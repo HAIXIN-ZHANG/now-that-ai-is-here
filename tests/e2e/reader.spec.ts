@@ -12,7 +12,7 @@ import { localEntries } from '../../site/content/local-edition.ts';
 import { chapterManifest, chapterPath, legacyHeadingAliases, type ChapterEntry } from '../../site/content/manifest.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { getMessages, type Locale } from '../../site/config/i18n.ts';
-import { readerCovers, bookCatalog } from '../../site/config/books.ts';
+import { bookCatalog } from '../../site/config/books.ts';
 import { readingParts } from '../../site/content/reading-parts.ts';
 import { homeContent } from '../../site/components/home-content.ts';
 
@@ -1191,7 +1191,7 @@ test('V4 home uses the local cover and real localized reading links across viewp
     const cover = hero.locator('.v4-cover');
     await expect(cover).toBeVisible();
     await expect(cover).toHaveAttribute('aria-hidden', 'true');
-    await expect(cover).toHaveAttribute('src', at(readerCovers.work[locale]));
+    await expect(cover).toHaveAttribute('src', at(bookCatalog.work.editions[locale].readerCover));
     await expect(cover).toHaveAttribute('alt', '');
     const geometry = await cover.evaluate(async (element: HTMLImageElement) => {
       await element.decode();
@@ -1213,9 +1213,9 @@ test('V4 home uses the local cover and real localized reading links across viewp
     if (width < 900) expect(geometry.bottom).toBeLessThan(geometry.introductionTop);
     else expect(geometry.right).toBeLessThan(geometry.introductionLeft);
     await expect(shelf.locator('.v4-shelf-cover')).toHaveCount(3);
-    for (const [book, artwork] of Object.entries(readerCovers)) {
-      const thumbnail = shelf.locator(`img[data-book="${book}"]`);
-      await expect(thumbnail).toHaveAttribute('src', at(artwork[locale]));
+    for (const book of Object.values(bookCatalog)) {
+      const thumbnail = shelf.locator(`img[data-book="${book.id}"]`);
+      await expect(thumbnail).toHaveAttribute('src', at(book.editions[locale].readerCover));
       await thumbnail.scrollIntoViewIfNeeded();
       const image = await thumbnail.evaluate(async (element: HTMLImageElement) => {
         await element.decode();
@@ -1232,7 +1232,7 @@ test('V4 home uses the local cover and real localized reading links across viewp
 
     await page.goto(at(bookCatalog.life.editions[locale].home));
     const companionCover = page.locator('.companion-cover img');
-    await expect(companionCover).toHaveAttribute('src', at(readerCovers.life[locale]));
+    await expect(companionCover).toHaveAttribute('src', at(bookCatalog.life.editions[locale].readerCover));
     await expect(companionCover).toHaveAttribute('alt', bookCatalog.life.editions[locale].title);
     const companionGeometry = await companionCover.evaluate(async (element: HTMLImageElement) => {
       await element.decode();
@@ -1339,7 +1339,7 @@ test('V4 homepage keeps local cover, chapter links and native desktop disclosure
       await expect(shelf).toBeAttached();
       const cover = page.locator('.v4-home-hero img.v4-cover');
       await expect(cover).toBeVisible();
-      await expect(cover).toHaveAttribute('src', at(readerCovers.work[locale]));
+      await expect(cover).toHaveAttribute('src', at(bookCatalog.work.editions[locale].readerCover));
       expect(await cover.evaluate(async (element: HTMLImageElement) => { await element.decode(); return element.naturalWidth; })).toBe(740);
       await expect(page.locator('.v4-home-bar').getByRole('link', { name: getMessages(locale).switchLabel, exact: true })).toBeVisible();
       expect(await page.evaluate(() => window.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

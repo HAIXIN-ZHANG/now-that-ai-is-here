@@ -5,23 +5,19 @@ import { getBook } from '../content/book.ts';
 import { englishEditionCounts } from '../content/english-edition.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import type { ReadingLocator } from '../reading-progress/model.ts';
-import { BookChoiceAnchor } from './book-choice-anchor.tsx';
+import { BookShelf } from './book-shelf.tsx';
 import { ChineseHomeHero } from './reading/chinese-home-hero.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { AppearanceControl } from './ui/appearance-control.tsx';
 import { VolumeOneDownload } from './volume-one-download.tsx';
 import { ReaderFooter } from './reader-footer.tsx';
-import { ReaderBookCover } from './reader-book-cover.tsx';
 import '../styles/chinese-reader-home.css';
 import '../styles/reader-editions.css';
-
-const guide = '活交给 AI，我去钓会儿鱼';
 
 export async function ChineseReaderHome({ revisedChapters }: {
   revisedChapters?: readonly ReadingLocator[];
 }) {
   const work = bookCatalog.work.editions.zh;
-  const life = bookCatalog.life.editions.zh;
   const chapters = await getBook();
   const availability = englishEditionCounts(chapters.map(chapter => chapter.entry));
   const reading = revisedChapters?.length ? revisedChapters : chapters.map(readingLocator);
@@ -33,31 +29,7 @@ export async function ChineseReaderHome({ revisedChapters }: {
           <Link href={work.entry}>目录 · {reading.length} 篇</Link>
           <VolumeOneDownload />
         </div>} />
-      <nav className="v4-home-shelf" id="books" aria-labelledby="v4-books-title">
-        <BookChoiceAnchor />
-        <h2 id="v4-books-title">三本书</h2>
-        <ul>
-          <li>
-            <Link href={work.home} aria-current="page">
-              <ReaderBookCover book="work" locale="zh" className="v4-shelf-cover" />
-              <span><strong>{work.title}</strong>
-                <small>中文 {reading.length} 篇 · 英文全文 {availability.preface + availability.full} 篇</small></span>
-            </Link>
-          </li>
-          <li>
-            <Link href={life.entry}>
-              <ReaderBookCover book="life" locale="zh" className="v4-shelf-cover" />
-              <span><strong>{life.title}</strong><small>{life.status}</small></span>
-            </Link>
-          </li>
-          <li>
-            <div className="v4-shelf-unavailable">
-              <ReaderBookCover book="guide" locale="zh" className="v4-shelf-cover" />
-              <span><strong>{guide}</strong><small>在开发中</small></span>
-            </div>
-          </li>
-        </ul>
-      </nav>
+      <BookShelf locale="zh" chineseCount={reading.length} english={availability} />
       <div className="v4-home-utilities">
         <AppearanceControl locale="zh" />
         <a href={site.repository} lang="en">GitHub ↗</a>

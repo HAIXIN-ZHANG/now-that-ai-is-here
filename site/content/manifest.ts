@@ -1,4 +1,4 @@
-import { bookCatalog, type BookId } from '../config/books.ts';
+import { bookCatalog, isRoutedBook, type BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 export type ChapterEntry = {
   id: string;
@@ -322,7 +322,7 @@ export function validateManifest(entries: readonly ChapterEntry[]): void {
   const previousOrder = new Map<BookId, number>();
   if (!entries.length) throw new Error('The reviewed manifest must not be empty');
   for (const chapter of entries) {
-    if (!Object.hasOwn(bookCatalog, chapter.bookId)) throw new Error(`Unknown book: ${chapter.id}`);
+    if (!isRoutedBook(chapter.bookId)) throw new Error(`Unknown book: ${chapter.id}`);
     const identity = `${chapter.locale}/${chapter.id}`;
     const route = chapterPath(chapter);
     if (identities.has(identity) || routes.has(route) || sources.has(chapter.source)) {

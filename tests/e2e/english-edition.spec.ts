@@ -130,6 +130,9 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
   const shelf = page.locator('#books');
   const cards = shelf.getByRole('listitem');
   await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toHaveAttribute('data-book-state', 'readable');
+  await expect(cards.nth(1)).toHaveAttribute('data-book-state', 'introduction-only');
+  await expect(cards.nth(2)).toHaveAttribute('data-book-state', 'not-yet-readable');
   await expect(shelf.getByRole('link')).toHaveCount(2);
   const work = cards.nth(0).getByRole('link');
   const life = cards.nth(1).getByRole('link');

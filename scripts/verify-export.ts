@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { parseBasePath, withBasePath } from '../site/config/deployment.ts';
 import { alternateLocalePath, getMessages } from '../site/config/i18n.ts';
 import { themeStorageKey } from '../site/theme/runtime.ts';
-import { bookCatalog, readerCovers } from '../site/config/books.ts';
+import { bookCatalog } from '../site/config/books.ts';
 import { site } from '../site/config/site.ts';
 import { volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
 import { englishAvailability, englishEditionCounts, englishOverviewLabel, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
@@ -294,7 +294,7 @@ for (const [page, language, title, alternatePath] of pages) {
     const cover = html.match(/<div class="book-cover companion-cover">\s*(<img\b[^>]*>)/)?.[1];
     const locale = language === 'en' ? 'en' : 'zh';
     assert.ok(cover, `${page}: missing Volume II cover`);
-    assert.equal(attributes(cover).src, basePath + readerCovers.life[locale], `${page}: wrong Volume II cover`);
+    assert.equal(attributes(cover).src, basePath + bookCatalog.life.editions[locale].readerCover, `${page}: wrong Volume II cover`);
   }
   if (!companion) assert.ok(html.includes('class="search-dialog"') && html.includes('aria-haspopup="dialog"'), `${page}: missing search dialog or trigger`);
   const messages = getMessages(language === 'en' ? 'en' : 'zh');
@@ -422,11 +422,19 @@ for (const [page, language, title, alternatePath] of pages) {
     assert.ok(hero, `${page}: V4 reading entry missing`);
     const cover = [...hero.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag)).find(image => image.class === 'v4-cover');
     assert.ok(cover && hero.includes('id="book-title"'), `${page}: V4 cover or book title missing`);
-    assert.equal(cover.src, basePath + readerCovers.work[locale], `${page}: wrong Volume I cover`);
-    const shelf = [...html.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag))
+    assert.equal(cover.src, basePath + bookCatalog.work.editions[locale].readerCover, `${page}: wrong Volume I cover`);
+    const shelf = html.match(/<nav class="v4-home-shelf"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(shelf, `${page}: missing three-book shelf`);
+    const shelfCovers = [...shelf.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag))
       .filter(image => image.class === 'v4-shelf-cover');
-    assert.deepEqual(shelf.map(image => [image['data-book'], image.src]),
-      Object.entries(readerCovers).map(([book, covers]) => [book, basePath + covers[locale]]), `${page}: incorrect book selection covers`);
+    assert.deepEqual(shelfCovers.map(image => [image['data-book'], image.src]),
+      Object.values(bookCatalog).map(book => [book.id, basePath + book.editions[locale].readerCover]),
+      `${page}: incorrect book selection covers`);
+    const shelfLinks = [...shelf.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    assert.deepEqual(shelfLinks.map(link => [link.href, link['aria-current']]), [
+      [basePath + bookCatalog.work.editions[locale].home, 'page'],
+      [basePath + bookCatalog.life.editions[locale].home, undefined],
+    ], `${page}: incorrect book selection routes`);
     const heroLinks = [...hero.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
     const entry = locale === 'en' ? chapterPath(translations[0].entry, 'en') : chapterPath(chapters[0].entry);
     assert.ok(heroLinks.some(link => link.class === 'v4-home-primary' && link.href === basePath + entry),
