@@ -20,14 +20,14 @@ All three keep the same light, story-like voice. The project is the author's per
 
 ## Order of work · rules for every role and AI
 
-The author, 28 November 2026: the product comes first, and its packaging, including LinkedIn, follows once there is a product. **Version 1 means Volume I is settled and its design is no longer changing.** Recorded in the [PDR-005 amendment](decisions/pdr-005-project-purpose.md#amendment--volume-i-first-promotion-last-28-november-2026).
+**Version 1 means Volume I is settled and its design is no longer changing.** The author’s [11 December decision](decisions/pdr-005-project-purpose.md#personal-project--11-december-2026) supersedes the earlier plan to promote the books later.
 
 1. **Do not start a later phase's work until the current phase's completion criteria are met.** There are three exceptions:
    - fixing bugs;
    - noting raw material for the guide (PR links, rework, rejected options), but not drafting its prose;
    - an exception the author explicitly approves.
 2. **A new idea outside the current phase goes into the backlog** in the [task queue](tasks/README.md). It is not designed or built.
-3. **Promotion work is not proposed before Phase 3.** That covers posts, the résumé, share cards and measurement. It never interrupts writing the book.
+3. **Keep the books and website a personal interest project.** No marketing, outreach campaigns or growth targets. Reader trials, corrections and ordinary links to share a passage remain welcome.
 4. **The design freezes when Phase 1 ends.** After that, a major change to typography, colour or layout needs a decision record that the author approves.
 5. **If it is unclear which phase something belongs to, ask the author.**
 
@@ -115,13 +115,10 @@ The author asked for these on 1 December, and changed how they are checked on 2 
 - **The remaining Volume I revision batches** as ongoing maintenance: Parts 6 and 7, then Part 3's permission chapter, then Parts 2, 4 and 5 ([revision plan](../book/planning/volume-one-revision-plan.md#revision-order-after-the-flagship-pieces)).
 - **A new A5 edition** once the revisions are stable. The 209-page edition stays available until then.
 
-## Phase 3 · Promotion and expansion
+## Phase 3 · Reader support and further editions
 
-**Promotion is to be decided (author, 29 November 2026).** The product comes first. The author will set aside separate time to think promotion through once the books and the reader are in good shape. Until then the lists below are candidates, not plans, and no role proposes promotion work.
+Choose later work by what readers need. Examples include English adaptations of the guide, a catalogue of the works and RSS for readers who want updates.
 
-- **English adaptations** of the flagship pieces and the guide, mainly for LinkedIn readers. The existing English preface and browser chapter stay.
-- **Presentation:** the author and works page, share and quote cards, and RSS.
-- **Outreach and measurement (to be decided):** candidates include LinkedIn posts, the résumé update, sharing pieces on outside platforms to bring readers back to the site, and Umami measurement.
 - **Features designed in V4 but not yet built:** the Part 4 interactive figure, chapter transitions other than the two in [PDR-012](decisions/pdr-012-v4-motion.md), and the ⌘K palette. The 3D shelf is also refined.
 - **Later features and formats** ([PDR-009](decisions/pdr-009-reader-feature-triage.md)):
   - email subscription and email feedback;
@@ -146,25 +143,16 @@ The author asked for these on 1 December, and changed how they are checked on 2 
 **Stopped:**
 
 - the offline bookshelf (the PDF covers offline reading) and the live code sandbox;
-- the project's own measurement collector (Umami, a third-party service, is planned for later);
+- the project's own measurement collector (any future usability measurement needs separate author approval);
 - six accent colours, replaced by three accents and four paper tones ([PDR-009](decisions/pdr-009-reader-feature-triage.md));
 - standing role chats, replaced by roles as hats bound to tools by mode ([PDR-008](decisions/pdr-008-roles-and-modes.md)).
 
 ## Signals to observe
 
-**Phases 1 and 2:** whether target readers can explain a flagship mechanism after reading it, and where they stall. **Phase 3 only:** promotion signals. No targets are set; record what actually happens. Until site measurement starts, use LinkedIn's own post analytics and the replies people actually send.
-
-- chapter visits referred from posts;
-- conversations, messages or interviews that mention the work;
-- peer shares or citations;
-- author-page visits;
-- whether target readers can explain a flagship mechanism afterwards.
-
-Visits measure access, not reading or understanding.
+Record what readers could explain afterwards, which example helped and where they got stuck. A reader who found the answer more easily elsewhere can help us identify a passage to rewrite.
 
 ## Waiting on the author
 
 - Decide when to run the [reader trial](audience/reader-trial-plan.md) with three to five readers, after T-011.
 - Check the V4 reader on a real iPhone and iPad as slices land.
-- Promotion as a whole, later and on its own time: channels, platforms and measurement are to be decided.
 - Whether the three works need a shared series name at all, in Phase 3. The author dropped the "…Then What?" pattern on 28 November: each book is about something different, and the name should not be forced.

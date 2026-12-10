@@ -4,6 +4,10 @@
 
 [Read in English](https://haixin-zhang.github.io/vibe-coding-then-what/read/) · [阅读中文版](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/) · [Chinese A5 PDFs / 中文 PDF](docs/reader-roadmap.md#downloads)
 
+I write these books and look after this site for the pleasure of it. I don’t market or promote them. If a chapter helps, I’m glad. If you close the tab thinking, “Well, that was a waste of time,” you get the last word.
+
+我写这几本书、折腾这个网站，纯粹是因为喜欢。不做营销，也不做推广。哪一章刚好帮上了忙，我很高兴。要是你合上书，心想“这写的什么玩意儿”，那也成。书是我写的，好不好看，你说了算。
+
 ## AI Wrote It. It Runs. Then What? · 《AI 写完了，能跑，然后呢？》
 
 A course website says “You’re enrolled.” Will the teacher find your name on the list tomorrow? Follow one sign-up through the page, the API and the database, then see what happens when the system goes live and a course assistant starts answering questions. For engineers who build with AI and want to understand the system they’re handing over.

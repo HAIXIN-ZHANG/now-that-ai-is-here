@@ -21,7 +21,7 @@ The author is the final authority on goals, voice, scope and publication. The AI
 
 ## Starting work
 
-Work follows three phases: Volume I, then the guide and Volume II, then promotion. Read the [order-of-work rules](docs/roadmap.md#order-of-work--rules-for-every-role-and-ai) first. In short: finish the current phase first, put new ideas in the backlog, and when in doubt ask the author.
+Work follows three phases: Volume I, then the guide and Volume II, then ongoing reader support. The books and site are a personal interest project. Do not plan marketing or promotion. Read the [order-of-work rules](docs/roadmap.md#order-of-work--rules-for-every-role-and-ai) first. In short: finish the current phase first, put new ideas in the backlog, and when in doubt ask the author.
 
 - **Asked to set up the team?** Follow [team setup](docs/team.md#setting-up-a-team): ask which roles to claim, propose sessions, and wait for approval.
 - **Otherwise, in every new session:**

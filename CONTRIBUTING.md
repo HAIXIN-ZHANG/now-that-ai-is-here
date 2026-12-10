@@ -2,6 +2,8 @@
 
 Help improve the books by **Jar & Prince Explore the World / 缸子太子与世界** and their reading website through a correction, a suggestion or a focused pull request. Find the books and reading links on the [author’s bookshelf](README.md).
 
+You don’t owe the project a star or a recommendation. “I tried the example and still couldn’t work out why it failed” is useful feedback.
+
 ## Report a problem or suggest an improvement
 
 Open a [GitHub issue](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues) for a typo, incorrect explanation, broken link, accessibility concern or feature suggestion. Where possible, include the page URL and section, what you expected, what happened, and a reliable source if the report concerns a technical claim. A short report is welcome; do not include private information or credentials.
