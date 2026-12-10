@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
+import { storageKey } from '../../site/theme/reading-size.ts';
 
 const chapter = withBasePath('/zh/read/p8-good-answer/', process.env.NEXT_PUBLIC_BASE_PATH);
 test.use({ viewport: { width: 390, height: 844 } });
@@ -32,6 +33,33 @@ test('reading-size changes keep the panel usable and survive reload independentl
   await expect(page.locator('html')).not.toHaveAttribute('data-reader-body', '');
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'purple');
   expect(await body.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeLessThan(largeBody);
+});
+
+test('a bookmarked paragraph lands at the saved large size before hydration and after reload', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  const chapterTwo = withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH);
+  await page.goto(chapterTwo);
+  const paragraph = page.locator('article p[id][data-passage-section]').nth(12);
+  const { id, section, version } = await paragraph.evaluate(element => ({
+    id: element.id,
+    section: element.getAttribute('data-passage-section')!,
+    version: element.closest('article')!.getAttribute('data-source-sha256')!.slice(0, 12),
+  }));
+  const bookmarked = new URL(page.url());
+  bookmarked.search = new URLSearchParams({ section, v: version }).toString();
+  bookmarked.hash = id;
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ scale: 1.45 })), storageKey);
+  const clientScripts = '**/_next/static/**/*.js';
+  // The parser must know the saved size even when client hydration is delayed.
+  await page.route(clientScripts, route => route.abort());
+  await page.goto(bookmarked.href);
+  await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
+  await expect(page.locator('#' + id)).toBeInViewport({ ratio: 0.5 });
+
+  await page.unroute(clientScripts);
+  await page.reload();
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await expect(page.locator('#' + id)).toBeInViewport({ ratio: 0.5 });
 });
 
 test('passage bookmark, editable card and explicit excerpt inclusion recover from a stale link', async ({ page }) => {
