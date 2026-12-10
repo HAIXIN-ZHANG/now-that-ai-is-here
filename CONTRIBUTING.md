@@ -1,6 +1,6 @@
 # Contributing
 
-Help improve **Vibe Coding, Then What?** through corrections, suggestions or a focused pull request. For reading links, available chapters and the book's direction, start with the [README](README.md). This page covers contributing to the book and its supporting website.
+Help improve the books by **Jar & Prince Explore the World / 缸子太子与世界** and their reading website through a correction, a suggestion or a focused pull request. Find the books and reading links on the [author’s bookshelf](README.md).
 
 ## Report a problem or suggest an improvement
 
@@ -10,7 +10,7 @@ For a security vulnerability, follow [SECURITY.md](SECURITY.md) rather than post
 
 ## Propose changes
 
-For a substantial change or a new chapter, start with an issue to discuss scope and evidence. Small, self-contained changes may be proposed through a pull request. Maintainers review proposed changes for technical accuracy, clarity and fit with the book.
+For a substantial change or a new chapter, start with an issue to discuss scope and evidence. Small, self-contained changes may be proposed through a pull request. Proposed changes are reviewed and accepted as described in [collaboration](docs/collaboration.md).
 
 Write explanations, examples and diagrams in your own words and design. Do not copy third-party text, images, diagrams or code without permission under applicable terms. Identify external sources and disclose any third-party material and its license. Do not submit private, employer-confidential or personal information.
 
@@ -68,4 +68,10 @@ A pull request, review, merge and public deployment are separate steps. Merging 
 
 ## Licensing status
 
-Project source code and original programming samples are offered under the [MIT License](LICENSE); original book prose and teaching diagrams, in every edition and language, are offered under [CC BY-SA 4.0](LICENSE-CONTENT.md). Before proposing a contribution, ensure you have the rights needed to submit it under the applicable project license, identify any third-party material and discuss exceptions with a maintainer. Do not assume a contribution changes ownership of your work or that these terms override third-party rights.
+Project source code and original programming samples are offered under the [MIT License](LICENSE). Original book prose and teaching diagrams are offered under CC BY-SA 4.0 to the extent the rights holders can grant those rights. Check the [content licence](LICENSE-CONTENT.md) for scope, attribution and exceptions. Before contributing, make sure you have the rights to submit the material under the applicable licence. Identify any third-party material and discuss exceptions with a maintainer. Submitting a contribution does not transfer ownership of your work or override third-party rights.
+
+For example, when reusing an abridged excerpt from the book’s English prose, the credit could read as follows.
+
+> Excerpt from [“What Is This Page Connected To?”](https://haixin-zhang.github.io/vibe-coding-then-what/read/a-page-and-a-system/) in *AI Wrote It. It Runs. Then What?* by Jason Zhang and named contributors, [project source](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Abridged for length.
+
+Use the credits and notices supplied with the piece you reuse. Describe any changes you actually made.
