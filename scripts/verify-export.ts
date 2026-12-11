@@ -13,6 +13,7 @@ import { volumeMapPath, volumePartPath, volumeParts } from '../site/config/volum
 import { englishAvailability, englishEditionCounts, englishOverviewLabel, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
 import { getEnglishBook, getOriginalBook, getReaderEnglishBook, getReaderEnglishProofs, getRevisedBook } from '../site/content/book.ts';
 import { chapterPath } from '../site/content/manifest.ts';
+import { localEntries } from '../site/content/local-edition.ts';
 import { loadPartOpeners } from '../site/content/part-openers.ts';
 import firstEditionFragments from '../site/content/first-edition-fragments.json' with { type: 'json' };
 import { loadReadingFigures, type ReadingFigure } from '../site/content/reading-figures.ts';
@@ -33,6 +34,12 @@ const pages: [string, string, string, string][] = [
   ['zh/read/index.html', 'zh-CN', '章节目录 | AI 写完了，能跑，然后呢？', '/read/'],
   ['404.html', 'en', 'This page seems to have wandered off | Books by Jar & Prince Explore the World', '/zh/'],
 ];
+// Match the print audit's ordered [chapter ID, Chinese source SHA-256] pairs.
+const sourceChaptersSha256 = createHash('sha256')
+  .update(JSON.stringify(localEntries.map(({ id, sha256 }) => [id, sha256]))).digest('hex');
+assert.equal(sourceChaptersSha256, revisedVolumeOnePdf.sourceChaptersSha256,
+  'The revised A5 PDF and Chinese web chapters differ. Rebuild the PDF or explicitly review and label the edition difference before release.');
+
 const [chapters, originals, translations, originalEnglish, proofs, partOpeners] = await Promise.all([
   getRevisedBook(), getOriginalBook(), getReaderEnglishBook(), getEnglishBook(), getReaderEnglishProofs(), loadPartOpeners(),
 ]);
