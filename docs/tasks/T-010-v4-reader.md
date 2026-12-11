@@ -113,6 +113,14 @@ The earlier reader was strong on behaviour, edge cases, accessibility and tests.
 
 ## Handoff
 
+### 11 December 2026 · Bookmark identity and language controls
+
+Developer, local follow-up to 1c57420. In passage-model, bookmark-store and reader-bookmarks, compare destinations without the source revision parameter, keep language, edition, section and fragment, display the newest saved copy and preserve unrelated stored history. Undo also checks the original href before removing a bookmark. No migration or write on load.
+
+Chapter-language now starts the button and native link names with the visible label. The four exact button selectors in reader and english-edition now include EN. The dialog title stays unchanged. Header-cold-start additionally checks the script-free link name. Passage-tools adds revision and anchor coverage.
+
+Passage-tools 6/6, changed-file lint, site and tools type checks passed. In-memory storage checks covered read-only deduplication, unrelated history and targeted removal. React static markup checks covered both controls in both languages. Browser suites, assistive technology, export and hosted CI were not run. Local handoff to the Tech Lead only, no publication.
+
 ### 10 December 2026 · Volume I RC1 browser regression
 
 The local implementation reopens the short reading from both localized directories, preserves the Contents focus through hydration and a viewport change, keeps native fragment links below the header, and keeps the complete script-free phone contents inside the viewport. Search dismisses a reader panel before opening and tracks focus only for the selected destination. The V4 reader footer exposes the existing feedback link on both homepages and the Chinese directory. The English directory has the same 44 px target.

@@ -15,6 +15,7 @@ export type ChapterLanguage = {
 export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; chapter: ChapterLanguage }) {
   const zh = locale === 'zh';
   const other = zh ? 'en' : 'zh';
+  const visible = zh ? 'EN' : '中文';
   const label = zh ? '阅读语言' : 'Reading language';
   const list = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -31,13 +32,13 @@ export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; cha
         : '英文概览 · 正文为中文'
     : chapter.trial ? 'Read the paired Chinese chapter' : 'Read the Chinese original';
   return <div className="chapter-language-control">
-    <button type="button" ref={trigger} className="chapter-language-trigger" aria-haspopup="dialog" aria-label={label}
+    <button type="button" ref={trigger} className="chapter-language-trigger" aria-haspopup="dialog" aria-label={`${visible} · ${label}`}
       onClick={() => {
         list.current?.showModal();
         close.current?.focus({ preventScroll: true });
-      }}>{zh ? 'EN' : '中文'}</button>
-    <Link href={chapter.href} hrefLang={other} className="chapter-language-native" aria-label={destination}>
-      {zh ? 'EN' : '中文'}
+      }}>{visible}</button>
+    <Link href={chapter.href} hrefLang={other} className="chapter-language-native" aria-label={`${visible} · ${destination}`}>
+      {visible}
     </Link>
     <dialog className="chapter-language-dialog" ref={list} aria-labelledby={title}
       onClick={event => { if (event.currentTarget === event.target) list.current?.close(); }}

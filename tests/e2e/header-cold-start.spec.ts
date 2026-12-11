@@ -178,6 +178,7 @@ test('script-free headers retain the real language and chapter links', async ({ 
     await page.goto(at(chapterPath(browserChapter!)));
     await expect(page.locator('.reader-header .chapter-language-native')).toHaveAttribute('href', at('/read/browser-foundations/'));
     await expect(page.locator('.reader-header .chapter-language-native')).toBeVisible();
+    await expect(page.locator('.reader-header .chapter-language-native')).toHaveAccessibleName('EN · 英文全文');
     const contents = page.locator('.reader-contents summary');
     await contents.press('Enter');
     const outline = page.getByRole('navigation', { name: '本章目录', exact: true });

@@ -93,7 +93,7 @@ export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapt
     const current = loadBookmarks();
     const item = current?.find(mark => sameBookmark(mark, undo.mark));
     // Never overwrite a different action committed after the change being undone.
-    if (!current || Boolean(item) !== undo.added || item && (item.label !== undo.mark.label || item.title !== undo.mark.title)) {
+    if (!current || Boolean(item) !== undo.added || item && (item.href !== undo.mark.href || item.label !== undo.mark.label || item.title !== undo.mark.title)) {
       announce('failed');
       return;
     }

@@ -96,7 +96,7 @@ test('counterpart and stale English resume start at the chapter top while retain
   await page.setViewportSize({ width: 320, height: 690 });
   await page.goto(at(aiSection));
   await setProgress(page, savedPosition);
-  await page.getByRole('button', { name: '阅读语言', exact: true }).click();
+  await page.getByRole('button', { name: 'EN · 阅读语言', exact: true }).click();
   const toEnglish = page.getByRole('dialog', { name: '阅读语言' }).getByRole('link', { name: /英文概览/ });
   await expect(toEnglish).toHaveAttribute('href', at(chapterPath(ai, 'en')));
   await toEnglish.click();

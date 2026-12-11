@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { parseMarkdown } from '../site/content/markdown.ts';
 import { chapterRecordings, findRecording, formatDuration } from '../site/content/chapter-recordings.ts';
 import { parseSizes, applySizes } from '../site/theme/reading-size.ts';
-import { passageUrl, readBookmarks, contextText } from '../site/components/reading/passage-model.ts';
+import { distinctBookmarks, passageUrl, readBookmarks, contextText } from '../site/components/reading/passage-model.ts';
 import { correctionUrl } from '../site/components/reading/sharing.ts';
 
 const paragraphs = (source: string) => parseMarkdown(source).tree.children
@@ -31,6 +31,20 @@ test('bookmark storage is restricted to real same-deployment reader paths', () =
     { ...mark, href: '/demo/zh/read/../../not-a-chapter' }, { ...mark, href: '/demo2/zh/read/intro/' }, null];
   assert.deepEqual(readBookmarks(JSON.stringify(damaged), 'https://example.test', '/demo'), [mark]);
   assert.deepEqual(readBookmarks('not json', 'https://example.test', ''), []);
+});
+
+test('bookmark identity ignores source revisions but retains edition, language, section and exact anchor', () => {
+  const origin = 'https://example.test';
+  const href = '/demo/zh/read/intro/?section=one&v=abcdef012345#passage-a';
+  const mark = { title: 'Book', label: 'Revised', href };
+  const prior = { ...mark, label: 'Old label', href: origin + href.replace('abcdef012345', '123456abcdef') };
+  const others = ['intro/', '/zh/', 'section=one', '#passage-a'].map((part, index) => ({
+    ...mark, href: href.replace(part, ['original-intro/', '/', 'section=two', '#passage-a-2'][index]),
+  }));
+  const saved = [mark, prior, ...others];
+  assert.deepEqual(distinctBookmarks(saved, origin), [mark, ...others]);
+  assert.equal(saved[1].href, origin + '/demo/zh/read/intro/?section=one&v=123456abcdef#passage-a');
+  assert.equal(distinctBookmarks([mark, { ...mark, href: href.replace('&v=abcdef012345', '') }], origin).length, 1);
 });
 
 test('only an explicitly included excerpt reaches an issue draft; editable context retains source and question', () => {

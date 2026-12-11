@@ -277,7 +277,7 @@ test('approved browser chapter renders illustrative source safely and every inde
       await expect(page).toHaveURL(new URL(at(entry.href), page.url()).href);
       await expect(page.locator(`[id="${entry.headingId}"]`)).toBeFocused();
     }
-    await page.getByRole('button', { name: '阅读语言', exact: true }).click();
+    await page.getByRole('button', { name: 'EN · 阅读语言', exact: true }).click();
     await page.getByRole('dialog', { name: '阅读语言', exact: true }).getByRole('link', { name: /英文全文/ }).click();
     await expect(page).toHaveURL(new RegExp(`${at('/read/')}[^/]+/$`));
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -350,7 +350,7 @@ test('entry, truthful availability, approved chapters, previous/next and static 
   await expect(page).toHaveURL(new RegExp(`${at(chapterPath(g01))}$`));
   await page.locator('.chapter-pagination a[rel="prev"]').click();
   await expect(page).toHaveURL(new RegExp(`${at(chapterPath(opening))}$`));
-  await page.getByRole('button', { name: '阅读语言', exact: true }).click();
+  await page.getByRole('button', { name: 'EN · 阅读语言', exact: true }).click();
   await page.getByRole('dialog', { name: '阅读语言', exact: true }).getByRole('link', { name: /英文全文/ }).click();
   await expect(page).toHaveURL(new RegExp(`${at(chapterPath(opening, 'en'))}$`));
   const missing = await request.get(at('/not-a-reviewed-chapter/'));
@@ -1058,7 +1058,7 @@ test('V4 nearby navigation closes without scrolling, coordinates overlays and re
       return box.top >= top && box.bottom <= bottom;
     })).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.getByRole('button', { name: '阅读语言', exact: true }).press('Enter');
+    await page.getByRole('button', { name: 'EN · 阅读语言', exact: true }).press('Enter');
     await page.getByRole('dialog', { name: '阅读语言', exact: true }).getByRole('link', { name: /英文全文/ }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   }
