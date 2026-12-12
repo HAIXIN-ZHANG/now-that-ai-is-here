@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 11 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 12 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -15,7 +15,7 @@ All three keep the same light, story-like voice. The project is the author's per
 | Work | Role | Where it stands |
 | --- | --- | --- |
 | **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | See [current language coverage and both A5 downloads](reader-roadmap.md#read-now). Editorial corrections under review remain local. |
-| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | Three trial chapters prepared locally. Further drafting awaits review. |
+| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | Chapters 01–08 are assembled for private review. There is no public reading route. |
 | **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Private reading draft with a preface, 50 essays and a closing. The public site carries an overview. |
 
 ## Order of work · rules for every role and AI
@@ -114,7 +114,7 @@ The original Bridge checkpoints are closed. No remaining stage requires the plug
 ## Phase 2 · The guide and Volume II
 
 - **The guide,** in three stages (T-008 moves its material first). Stage 3 waits until the roles-and-modes workflow has run on real tasks.
-- **The Volume II serial**, published on this site in the same reader. The home page is the landing for all three works: a shelf of three covers, each leading to its own book home. The routes already exist, for example `/books/everyday-life/`.
+- **The Volume II serial** will use the same reader. The shelf identifies all three books. Volume I has reading routes, Volume II has an introduction at `/books/everyday-life/` and its Chinese counterpart, and the production guide has no destination yet.
 - **The remaining Volume I revision batches** as ongoing maintenance: Parts 6 and 7, then Part 3's permission chapter, then Parts 2, 4 and 5 ([revision plan](../book/planning/volume-one-revision-plan.md#revision-order-after-the-flagship-pieces)).
 - **Print maintenance.** Retain the first edition. Review each revised PDF alongside its source chapters and publish only after separate approval.
 

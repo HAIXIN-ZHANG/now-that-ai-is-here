@@ -111,6 +111,8 @@ The earlier reader was strong on behaviour, edge cases, accessibility and tests.
 
 ## Product and design notes
 
+The reader keeps the story titles. Chapter numbers, selected technical terms and the map are additional ways to find a topic. Readers can choose a verified section across a revision. The default destination for an outdated position is still the chapter start.
+
 ## Approvals
 
 12 December 2026 · The author requested local fixes for the reader and publication audit, with the procedure and outstanding issues retained for Claude. Keep manuscripts, the first edition and existing links intact. No publication or workflow changes are included.
@@ -120,6 +122,10 @@ The earlier reader was strong on behaviour, edge cases, accessibility and tests.
 ### 12 December 2026 · Reader and print follow-up
 
 Local integration starts from the three-book shelf, bookmark identity, language labels and ordered print checks at `f8f97fd`. It also includes the saved text size fix from `293ceb3` and the public documentation corrections through `35d530c`. Production and local proofs remain separate.
+
+The local reader candidate is `6d3294aad07c1386e362b76b3e7c9dcb5c672d41`. Compare with `a68769d`. The PDF work is isolated at `4b1563d`, navigation and edition controls at `1573554` and search, position proofs and archived trial exits at `6d3294a`. The revised print code is A5-R3. It belongs to the published Chinese source set. Private revisions have no public route in this build.
+
+The section proofs cover the known 13b4a46 edition. A future edition needs its own verified baseline. A matching heading alone never authorises a jump. Chapter search uses public IDs checked against the manifest, including cached indexes. Keep the bilingual availability break after Chapter 21 until additional translations ship.
 
 ### 11 December 2026 · Bookmark identity and language controls
 
@@ -142,5 +148,13 @@ The Tech Lead reviews the candidate independently. Only the author may approve p
 ## Panel
 
 ## Review
+
+### 12 December 2026 · Tech Lead local verification
+
+The first browser run exposed a retained search expansion and outdated checks for named links, directory coverage and keyboard order. The mobile jump also scrolled the sheet header. The revised build resets the result grouping on reopen, scrolls only the list and checks the chapter destination and focus. Root and Pages exports each verified 144 pages and 13,242 local references. The local check passed all 104 unit tests and the Pages Chromium run passed 104 tests. An independent loopback check made 118 requests including both print downloads.
+
+The chapter query replay returned the right first result for 147 Chinese and 63 English inputs. A separate replay against draft revisions offered a checked section for 35 of 61 old positions and kept 26 at the chapter start. The A5-R3 check preserved 60 contents destinations and 241 links. The raw text check found no remaining Kangxi radicals. Only the printing identifier page differed in the rendered comparison.
+
+Direction review remains open. Verify physical mobile devices, assistive technology, native PDF search and sharing previews separately. No hosted checks, deployment or public read-back of this candidate have taken place.
 
 ## Integration

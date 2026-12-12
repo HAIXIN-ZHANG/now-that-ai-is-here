@@ -48,7 +48,10 @@ It checks:
 
 - `release.json`: exact full commit, project prefix, version, Chinese source
   hashes and English edition identities, including the distinction between
-  full text and overviews.
+  full text and overviews. The PDF entries identify the current revised
+  printing and the first edition. Before stamping, the release builder checks
+  both exported files. The smoke check downloads each file and compares its
+  SHA-256 with the expected edition.
 - Both language homes and directories, the companion pages and all admitted
   reading routes: HTTP 200, document language, edition and source identity
   where applicable, and same-origin assets under the Pages prefix. English
@@ -126,6 +129,13 @@ articles. The cover, 35 illustrations and 60 table-of-contents entries were
 verified in the corrected PDF. After deploying a revision that includes this correction,
 confirm its `release.json` and compare the downloaded PDF with the size and
 SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
+
+For the A5-R3 candidate, verify the printing code on page 2, the download
+label and `release.json` at `pdfs.revised.editionCode`. Search the downloaded
+file for “页面” and check a link from its contents. The page count alone
+cannot distinguish the previous 293-page file. See the
+[reproduction notes](../book/print/volume-one/README.md) for the text layer
+and layout checks. Treat a local stamp as rehearsal evidence only.
 
 The 209-page first edition remains at `/downloads/volume-one-zh-a5.pdf`. Its
 existing builder and checksum still apply.
