@@ -29,8 +29,18 @@ export function useLastPosition(
     href: alternateLocalePath(result.chapter.href, 'zh'),
     chapter: { ...result.chapter, title: revisedEnglish(result.chapter.chapterId)?.title
       ?? getMessages(locale).chapterLabels[result.chapter.chapterId] ?? result.chapter.title },
-    heading: undefined,
+    heading: undefined, recovered: undefined,
   };
+}
+
+export function RecoveredSectionLink({ locale, result }: {
+  locale: Locale; result: ReturnType<typeof useLastPosition>;
+}) {
+  if (!result?.recovered) return null;
+  return <a className="v4-home-restart" hrefLang={locale}
+    href={withBasePath(result.recovered.href, process.env.NEXT_PUBLIC_BASE_PATH)}>
+    {locale === 'zh' ? '回到原小节' : 'Return to the same section'} · {result.recovered.title}
+  </a>;
 }
 
 export function HomeReadingAction({ locale, chapters, english, firstLabel }: ReadingProps & { firstLabel: string }) {
@@ -44,6 +54,7 @@ export function HomeReadingAction({ locale, chapters, english, firstLabel }: Rea
       {label} <span aria-hidden="true">→</span>
     </a>
     {result ? <small id="last-section">{result.heading?.title ?? result.chapter.title}{locale === 'en' ? ` · ${englishStatus(result.chapter.chapterId)}` : ''}</small> : null}
+    <RecoveredSectionLink locale={locale} result={result} />
     {result?.stale ? <small id="changed-section">{copy.fallback}</small> : null}
   </div>;
 }
@@ -51,24 +62,23 @@ export function HomeReadingAction({ locale, chapters, english, firstLabel }: Rea
 export function ContinueReading({ locale, chapters, english, compact = false }: ReadingProps & { compact?: boolean }) {
   const result = useLastPosition(locale, chapters, english), messages = getMessages(locale), m = messages.continueReading;
   if (!result) return null;
+  const fallback = result.recovered ? (locale === 'zh' ? '本章已更新。' : 'This chapter has been revised.') : m.fallback;
   if (compact) return <section className="reader-bookmarks-continue" aria-label={locale === 'zh' ? '上次读到' : 'Last read'}>
     <h3>{locale === 'zh' ? '上次读到' : 'Last read'}</h3>
     <p>{result.heading?.title ?? result.chapter.title}</p>
     <a href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
       {result.stale ? m.restart : m.return}
     </a>
-    <small>{result.stale ? m.fallback : (locale === 'zh' ? '自动保存的阅读位置，独立于书签。' : 'Automatically saved reading position, separate from bookmarks.')}</small>
+    <RecoveredSectionLink locale={locale} result={result} />
+    <small>{result.stale ? fallback : (locale === 'zh' ? '自动保存的阅读位置，独立于书签。' : 'Automatically saved reading position, separate from bookmarks.')}</small>
   </section>;
   return <section className="continue-reading" aria-labelledby="continue-reading-title">
-    <h2 id="continue-reading-title">{m.title}</h2>
-    {locale === 'en' ? <p className="continue-language">{englishStatus(result.chapter.chapterId)}</p> : null}
-    <strong className="continue-chapter" lang={messages.lang}>{result.chapter.title}</strong>
-    {result.heading ? <p>{m.lastRead} <span>{result.heading.title}</span></p> : null}
-    {result.stale ? <p className="continue-fallback">{m.fallback}</p> : null}
-    <a className={action({ visual: 'primary' })} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
-      {result.stale ? m.restart : m.return} <span aria-hidden="true">→</span>
+    <h2 id="continue-reading-title" className="visually-hidden">{m.title}</h2>
+    <a className={action({ visual: 'quiet' })} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
+      {result.stale ? m.restart : m.resume} · <span className="continue-chapter" lang={messages.lang}>{result.chapter.title}</span>
+      {result.heading && result.heading.title !== result.chapter.title && <> · {result.heading.title}</>}
     </a>
-    <p className="continue-local">{m.local}</p>
-    <p>{m.shared}</p>
+    {result.stale && <p className="continue-fallback">{fallback}</p>}
+    <RecoveredSectionLink locale={locale} result={result} />
   </section>;
 }

@@ -71,7 +71,7 @@ test('figure 2-1 springs between its real placements and remains reversible and 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const { figure, trigger, scroll, origin, modal, image, passage } = await figureAtReadingPosition(page);
   const readingWidth = await page.evaluate(() => document.documentElement.offsetWidth);
-  await trigger.press('Enter');
+  await figure.locator('.chapter-figure-content svg').click();
   await expect(modal).toHaveAttribute('data-figure-motion', 'opening');
   const opening = await flightFrames(modal);
   const destination = (await image.boundingBox())!;
@@ -80,7 +80,7 @@ test('figure 2-1 springs between its real placements and remains reversible and 
   expect(Math.abs(opening.at(-1)! - destination.y)).toBeLessThan(2);
   expect(Math.abs(origin.y - destination.y)).toBeGreaterThan(15);
 
-  const zoom = modal.getByRole('button', { name: '放大', exact: true });
+  const zoom = modal.getByRole('button', { name: '放大至 150%', exact: true });
   const zoomViewport = modal.getByRole('region', { name: '图像滚动区' });
   await zoom.press('Enter');
   const zoomedWidth = (await image.boundingBox())!.width;
@@ -116,7 +116,7 @@ test('figure 2-1 springs between its real placements and remains reversible and 
   expect(documentWidths.content).toBe(documentWidths.layout);
   expect(documentWidths.offset).toBe(0);
   expect(documentWidths.windowOffset).toBe(0);
-  await modal.getByRole('button', { name: '还原大小' }).press('Enter');
+  await modal.getByRole('button', { name: '全图' }).press('Enter');
 
   const strip = (await modal.locator('.chapter-figure-dialog-actions').boundingBox())!;
   const x = Math.round(strip.x + 12);

@@ -47,7 +47,7 @@ for (const [from, to] of [[1194, 375], [375, 1194]]) {
     await page.goto(at('/zh/'));
     await page.locator('.v4-home-secondary').getByRole('link', { name: '目录 · 51 篇' }).click();
     await page.getByRole('link', {
-      name: '页面出现之前，浏览器在忙什么？', exact: true,
+      name: '第 2 章 · 页面出现之前，浏览器在忙什么？', exact: true,
     }).click();
     await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
     await page.evaluate(() => document.fonts.ready.then(() => undefined));

@@ -1,4 +1,5 @@
 const paths = {
+  bookmarks: 'M4 5v15l6-4 6 4V5zM8 2h11a1 1 0 0 1 1 1v13M7.5 9h5M7.5 12h5',
   bookmark: 'M6 4h12v16l-6-4-6 4z',
   back: 'm15 5-7 7 7 7',
   more: 'M5 12h.01M12 12h.01M19 12h.01',

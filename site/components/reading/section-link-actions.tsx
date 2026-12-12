@@ -19,7 +19,7 @@ export function SectionLinkActions({ context, headingId, headingTitle, chapterEn
   const [copy, setCopy] = useState<{ url: string; result: 'copied' | 'manual' } | null>(null);
 
   const report = <ReportAction context={context} create={() => ({ heading: headingTitle, url: sectionUrl(window.location.href, headingId) })}>
-    {chapterEnd ? (zh ? '发现问题？告诉作者' : 'Found a problem? Tell the author') : (zh ? '查看纠错信息' : 'Preview correction')}
+    {chapterEnd ? (zh ? '反馈问题' : 'Report a problem') : (zh ? '查看纠错信息' : 'Preview correction')}
   </ReportAction>;
 
   return <>

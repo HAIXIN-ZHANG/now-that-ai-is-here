@@ -19,7 +19,7 @@ export function readingMetadata(locale: Locale, bookId: BookId, page: PageIdenti
   const description = page.description ?? edition.description;
   // A local mount and a rehearsal prefix do not claim a different public canonical URL.
   const url = (route: string) => new URL(withBasePath(route, site.publicBasePath), site.publicOrigin);
-  const cover = { url: url(edition.socialCover.src), alt: edition.socialCover.alt, width: 480, height: 640 };
+  const cover = { url: url(edition.readerCover), alt: edition.title, width: 740, height: 1050 };
   return {
     title: { absolute: title }, description,
     alternates: { canonical: url(page.route).href,

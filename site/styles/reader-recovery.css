@@ -112,3 +112,15 @@ body:has(.reader-missing) > :is(.site-header, .site-footer) { display: none; }
 }
 
 .reader-missing:lang(en) > p:not(.reader-missing-code) { font-family: var(--fonts-reading-english); font-style: italic; }
+
+.reader-copy-location {
+  display: block;
+  margin-inline: auto;
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: var(--colors-fg-link);
+  cursor: pointer;
+  font: inherit;
+}
+.reader-report textarea { width: 100%; color: inherit; background: var(--colors-bg-subtle); }

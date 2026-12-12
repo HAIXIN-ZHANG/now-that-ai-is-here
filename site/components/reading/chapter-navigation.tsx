@@ -20,9 +20,12 @@ export function ChapterNavigation({ label, groups, showAvailability = true, curr
         return <li className={c.item} key={chapter.id}>
           {chapter.status === 'available'
             ? <Link className={c.link} href={chapter.href} lang={chapter.lang} aria-current={chapter.current ? 'page' : undefined}
-                aria-label={editionId ? chapter.title : undefined} aria-describedby={editionId} data-numbered={chapter.number !== undefined || undefined}>
+                aria-label={editionId && chapter.number === undefined ? chapter.title : undefined} aria-describedby={editionId} data-numbered={chapter.number !== undefined || undefined}>
               {chapter.number !== undefined && <span className="reader-contents-number" aria-hidden="true">{chapter.number}</span>}
-              <span className="reader-contents-title">{chapter.title}</span>{chapter.revision && <ChapterEdition id={editionId} revision={chapter.revision} />}
+              <span className="reader-contents-title">
+                {chapter.number !== undefined && <span className="visually-hidden">{chapter.lang === 'en' ? 'Chapter ' + chapter.number + ' · ' : '第 ' + chapter.number + ' 章 · '}</span>}
+                {chapter.title}
+              </span>{chapter.revision && <ChapterEdition id={editionId} revision={chapter.revision} />}
               {showAvailability ? <span className={c.availability}>{chapter.availability}</span> : null}
             </Link>
             : <span className={c.link} aria-disabled="true">{chapter.title}{showAvailability ? <span className={c.availability}>{chapter.availability}</span> : null}</span>}

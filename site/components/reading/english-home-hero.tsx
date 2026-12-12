@@ -8,7 +8,7 @@ import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { englishOverviewLabel, type englishEditionCounts } from '../../content/english-edition.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
-import { useLastPosition } from './continue-reading.tsx';
+import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 
 export function EnglishHomeHero({ chinese, english, availability, actions }: {
   chinese: readonly ReadingLocator[]; english: readonly ReadingLocator[]; availability: ReturnType<typeof englishEditionCounts>; actions: ReactNode;
@@ -22,6 +22,7 @@ export function EnglishHomeHero({ chinese, english, availability, actions }: {
     <div className="v4-home-introduction">
       <h1 id="book-title">{published.en.title.split(/(?<=\.)\s+/).map(line => <span key={line}>{line}{' '}</span>)}</h1>
       <p>{published.en.description}</p>
+      {!saved && <p className="v4-home-quote">The page says you’re enrolled. Why isn’t your name on the list?</p>}
       <p className="v4-english-availability">Available in English: <strong>the preface and Chapters 1–{availability.full}</strong>.
         Also available: {englishOverviewLabel(availability.overview)}. <Link href="/read/">See all chapters</Link>.</p>
     </div>
@@ -29,14 +30,15 @@ export function EnglishHomeHero({ chinese, english, availability, actions }: {
       {saved && <div className="v4-home-resume">
         <p>Last read · Saved only on this device</p>
         <strong id="v4-last-chapter">{saved.chapter.title}</strong>
-        {saved.stale ? <span id="v4-last-section">{copy.continueReading.fallback}</span>
+        {saved.stale ? <span id="v4-last-section">{saved.recovered ? 'This chapter has been revised.' : copy.continueReading.fallback}</span>
           : saved.heading && <span id="v4-last-section">{saved.heading.title}</span>}
       </div>}
       <a className="v4-home-primary" href={withBasePath(saved?.href ?? first, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang="en" aria-describedby={saved ? `v4-last-chapter${saved.heading || saved.stale ? ' v4-last-section' : ''}` : undefined}>
         {saved ? saved.stale ? copy.continueReading.restart : 'Continue reading' : copy.startReading}
       </a>
-      {saved && <Link className="v4-home-restart" href={first} hrefLang="en">Start from the beginning</Link>}
+      <RecoveredSectionLink result={saved} locale="en" />
+      {saved && saved.href !== first && <Link className="v4-home-restart" href={first} hrefLang="en">Start from the beginning</Link>}
       {actions}
     </div>
   </section>;

@@ -54,7 +54,7 @@
     padding: 6px 8px;
     overflow-wrap: anywhere;
   }
-  .reader-wide-contents-scroll nav ul a[data-numbered] { grid-template-columns: 1.15rem minmax(0, 1fr) auto; }
+  .reader-wide-contents-scroll nav ul a[data-numbered] { grid-template-columns: minmax(1.6em, max-content) minmax(0, 1fr) auto; }
   .reader-wide-contents-scroll nav ul a[aria-current="page"] {
     color: var(--colors-fg-link);
     background: var(--colors-bg-selected, var(--colors-bg-hover));

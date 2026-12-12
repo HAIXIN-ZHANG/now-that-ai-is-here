@@ -7,7 +7,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 test('reading-size changes keep the panel usable and survive reload independently of accent', async ({ page }) => {
   await page.goto(chapter);
-  const opener = page.locator('.reader-dock').getByRole('button', { name: '字号', exact: true });
+  const opener = page.locator('.reader-dock').getByRole('button', { name: '阅读设置', exact: true });
   await opener.click();
   const panel = page.getByRole('dialog', { name: '阅读设置', exact: true });
   await panel.getByRole('radio', { name: '紫色', exact: true }).check();
@@ -15,6 +15,8 @@ test('reading-size changes keep the panel usable and survive reload independentl
   await scale.focus();
   await scale.press('End');
   await expect(scale).toHaveAttribute('aria-valuetext', '145%');
+  await expect(panel.locator('.reader-scale-label output')).toHaveText('145%');
+  await expect(panel.locator('.reader-settings-example')).toContainText('Enrolled');
   await panel.getByRole('button', { name: /分别调整标题、代码和注释/ }).click();
   const headingSize = panel.getByLabel('小节标题');
   await headingSize.selectOption('small');

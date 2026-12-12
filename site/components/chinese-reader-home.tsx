@@ -9,7 +9,6 @@ import { BookShelf } from './book-shelf.tsx';
 import { ChineseHomeHero } from './reading/chinese-home-hero.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { AppearanceControl } from './ui/appearance-control.tsx';
-import { VolumeOneDownload } from './volume-one-download.tsx';
 import { ReaderFooter } from './reader-footer.tsx';
 import '../styles/chinese-reader-home.css';
 import '../styles/reader-editions.css';
@@ -27,7 +26,7 @@ export async function ChineseReaderHome({ revisedChapters }: {
       <ChineseHomeHero title={work.title} description={work.description} chapters={reading}
         actions={<div className="v4-home-secondary">
           <Link href={work.entry}>目录 · {reading.length} 篇</Link>
-          <VolumeOneDownload />
+          <Link href="/zh/read/map/">全书地图</Link>
         </div>} />
       <BookShelf locale="zh" chineseCount={reading.length} english={availability} />
       <div className="v4-home-utilities">

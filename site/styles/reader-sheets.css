@@ -85,12 +85,12 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 .reader-sheet-body .reader-book-navigation nav section a[data-numbered] {
-  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+  grid-template-columns: minmax(1.6em, max-content) minmax(0, 1fr) auto;
 }
 .reader-sheet-body .reader-book-navigation nav section a[aria-current="page"] {
   background: var(--colors-bg-selected, var(--colors-bg-hover));
 }
-.reader-contents-number { color: var(--colors-fg-muted); font-family: var(--fonts-reading-english); margin-inline-end: .35em; }
+.reader-contents-number { color: var(--colors-fg-muted); font-family: var(--fonts-reading-english); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .reader-text-settings { display: grid; gap: 10px; }
 .reader-text-settings fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .reader-text-settings legend,
@@ -268,3 +268,26 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
 
 .appearance-panel.reader-text-popover { width: min(360px, calc(100vw - 32px)); }
 .reader-text-popover-title { margin: 0 0 12px; font: 650 1.125rem/1.2 system-ui, sans-serif; }
+
+.reader-scale-label { display: flex; align-items: baseline; gap: 8px; }
+.reader-scale-label output { color: var(--colors-fg-default); font-variant-numeric: tabular-nums; }
+.reader-scale-label span { margin-inline-start: auto; }
+.reader-scale-control { position: relative; }
+.reader-scale-control::after {
+  content: '';
+  position: absolute;
+  grid-area: 1 / 2;
+  inset-inline-start: calc(25% + 3px);
+  bottom: 5px;
+  height: 5px;
+  width: 2px;
+  background: var(--colors-fg-muted);
+  pointer-events: none;
+}
+.reader-text-settings .reader-settings-example {
+  margin: 0;
+  text-align: center;
+  font-family: var(--fonts-reading-english), var(--fonts-reading-chinese);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

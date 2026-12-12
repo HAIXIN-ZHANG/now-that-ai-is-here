@@ -10,6 +10,20 @@ import '../../styles/reader-sheets.css';
 import '../../styles/volume-map.css';
 
 type ChapterContext = { path: string; title: string; number?: number; part: number };
+const questions: Record<VolumePart, [string, string]> = {
+  1: ['报名成功，名字怎么没进名单？', '浏览器 · 数据库'],
+  2: ['换个窗口，为什么还没报上名？', '布局 · 页面状态'],
+  3: ['没找到课，还是没查成？', '接口 · 状态码'],
+  4: ['最后一个名额，两个人都拿到了？', '事务 · 并发'],
+  5: ['转到第九十九份停电了，怎么办？', '队列 · 重试'],
+  6: ['网站更新了，旧页面还能用吗？', '部署 · 版本兼容'],
+  7: ['备份成功，名单就能找回来吗？', '日志 · 恢复'],
+  8: ['AI 凭什么说我能报名？', '检索 · 权限'],
+};
+function PartQuestion({ part }: { part: VolumePart }) {
+  const [question, terms] = questions[part];
+  return <span className="volume-map-question">{question}<small>{terms}</small></span>;
+}
 const fallback = '/zh/read/';
 const subscribe = () => () => {};
 const locationHref = () => window.location.href;
@@ -90,7 +104,7 @@ export function VolumeBookMap({ source, chapters }: { source: PartOpeners; chapt
           data-current={layer.parts.some(part => part === active) || undefined} key={layer.name}>
           {layer.parts.length === 1 ? <Link id={`part-${layer.parts[0]}`} href={volumePartPath(layer.parts[0])}
             aria-current={active === layer.parts[0] ? 'location' : undefined}>
-            <span className="volume-layer-label">{layer.name}</span>
+            <span className="volume-layer-label">{layer.name}<PartQuestion part={layer.parts[0]} /></span>
             <span className="volume-layer-part">{labelFor(layer.parts[0])}</span>
             <span className="volume-sr-only">{layer.description}</span>
           </Link> : <>
@@ -98,7 +112,9 @@ export function VolumeBookMap({ source, chapters }: { source: PartOpeners; chapt
             <div className="volume-layer-options" role="group" aria-label={layer.name}>
               {layer.parts.map(part => <Link key={part} id={`part-${part}`} href={volumePartPath(part)}
                 aria-describedby="volume-browser-layer-description"
-                aria-current={active === part ? 'location' : undefined}>{labelFor(part)}</Link>)}
+                aria-current={active === part ? 'location' : undefined}>
+                <PartQuestion part={part} /><span className="volume-layer-part">{labelFor(part)}</span>
+              </Link>)}
             </div>
             <span id="volume-browser-layer-description" className="volume-sr-only">{layer.description}</span>
           </>}

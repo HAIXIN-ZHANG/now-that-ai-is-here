@@ -45,7 +45,9 @@ test('English next steps distinguish an overview from a real adaptation', async 
 
   await page.goto(at('/read/p4-roll-call/'));
   await expect(next).toHaveAttribute('href', at('/read/after-ai-finishes/'));
-  await expect(next.locator('.chapter-next-label')).toHaveText('Next in English · Chapter 48');
+  await expect(next.locator('.chapter-next-label')).toHaveText('English overview · Chapter 48');
+  await expect(page.getByRole('link', { name: 'Continue in Chinese · Chapter 22' }))
+    .toHaveAttribute('href', at('/zh/read/p4-who-owns-the-row/'));
   await expect(page.locator('.chapter-end-next')).toHaveAttribute('href', at('/read/after-ai-finishes/'));
   await expect(page.locator('.chapter-end-next')).toHaveAccessibleName(/^Read overview/);
   await expect(next).toContainText('Overview · Chinese original');
@@ -69,12 +71,14 @@ test('chapter-end share falls back to the actual last section and reporting stay
   const link = new URL(await manual.inputValue());
   expect(link.pathname).toBe(at(zhChapter));
   expect(decodeURIComponent(link.hash.slice(1))).toBe(last);
-  await end.getByRole('button', { name: '发现问题？告诉作者', exact: true }).press('Enter');
-  const draft = new URL((await end.getByRole('link', { name: '在 GitHub 上继续 ↗' }).getAttribute('href'))!);
+  await end.getByRole('button', { name: '反馈问题', exact: true }).press('Enter');
+  const draft = new URL((await end.getByRole('link', { name: '前往 GitHub 提交公开反馈 ↗' }).getAttribute('href'))!);
   expect(draft.pathname.endsWith('/issues/new')).toBe(true);
   const publicLink = new URL('/vibe-coding-then-what' + zhChapter, 'https://haixin-zhang.github.io');
   publicLink.hash = link.hash;
   expect(draft.searchParams.get('body')).toContain(publicLink.href);
+  await end.getByRole('button', { name: /复制本章和小节信息/ }).click();
+  await expect(end.getByRole('textbox', { name: '手动复制出处' })).toHaveValue(new RegExp(publicLink.pathname));
   expect(draft.searchParams.get('body')).not.toContain(link.origin);
   await expect(page).toHaveURL(new RegExp(zhChapter + '$'));
 });
