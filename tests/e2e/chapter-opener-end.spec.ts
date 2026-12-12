@@ -46,8 +46,8 @@ test('English next steps distinguish an overview from a real adaptation', async 
   await page.goto(at('/read/p4-roll-call/'));
   await expect(next).toHaveAttribute('href', at('/read/after-ai-finishes/'));
   await expect(next.locator('.chapter-next-label')).toHaveText('English overview · Chapter 48');
-  await expect(page.getByRole('link', { name: 'Continue in Chinese · Chapter 22' }))
-    .toHaveAttribute('href', at('/zh/read/p4-who-owns-the-row/'));
+  await expect(page.locator('.chapter-end')).toContainText('The full English text pauses here.');
+  await expect(page.locator('.chapter-end a[href*="/zh/"]')).toHaveCount(0);
   await expect(page.locator('.chapter-end-next')).toHaveAttribute('href', at('/read/after-ai-finishes/'));
   await expect(page.locator('.chapter-end-next')).toHaveAccessibleName(/^Read overview/);
   await expect(next).toContainText('Overview · Chinese original');
@@ -56,6 +56,11 @@ test('English next steps distinguish an overview from a real adaptation', async 
   await next.press('Enter');
   await expect(page).toHaveURL(new RegExp('/read/after-ai-finishes/$'));
   await expect(page.locator('article[data-chapter-overview="P810"]')).toBeVisible();
+  const previous = page.locator('.chapter-end [rel="prev"]');
+  await expect(previous).toContainText('Back to Chapter 21');
+  await expect(previous).toHaveAttribute('href', at('/read/p4-roll-call/'));
+  await expect(page.locator('.chapter-end [rel="next"]')).toHaveCount(0);
+  await expect(page.locator('.chapter-end .pagination-index')).toHaveAttribute('href', at('/read/'));
   await expect(page.locator('article').getByRole('link', { name: 'Read the full chapter in Chinese', exact: true })).toHaveAttribute('href', at('/zh/read/after-ai-finishes/'));
 });
 

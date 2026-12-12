@@ -476,8 +476,9 @@ test('English search is honest and never fetches another-language corpus', { tag
   expect(await hits.evaluateAll(links => links.map(link => (link as HTMLAnchorElement).pathname))).toEqual(expect.arrayContaining([at(chapterPath(browserChapter, 'en'))]));
   for (const href of await hits.evaluateAll(links => links.map(link => (link as HTMLAnchorElement).pathname))) expect(fullTexts).toContain(href);
   await dialog.getByRole('searchbox').fill('Chapter 22');
-  await expect(dialog.getByRole('link', { name: 'Read Chapter 22 in Chinese' }))
-    .toHaveAttribute('href', at('/zh/read/p4-who-owns-the-row/'));
+  await expect(dialog).toContainText('Chapter 22 is not available in full in English.');
+  await expect(dialog.locator('a[href*="/zh/"]')).toHaveCount(0);
+  await expect(dialog.getByRole('link', { name: 'Open contents' })).toHaveAttribute('href', at('/read/'));
   await dialog.getByRole('searchbox').fill('unfindable-zzzz');
   await expect(dialog).toContainText('No results for “unfindable-zzzz” in English');
   await expect(dialog.locator('.search-results a')).toHaveCount(0);

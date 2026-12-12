@@ -99,7 +99,7 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
   const visible = expanded ? matches : preview;
   const canExpand = !expanded && matches.length > preview.length;
   const requested = requestedChapter(normalizeSearch(query));
-  const chineseOnly = locale === 'en' && requested && !composing && status === 'ready' &&
+  const missingEnglishText = locale === 'en' && requested && !composing && status === 'ready' &&
     !index?.entries.some(entry => entry.chapterId === requested.id) ? requested : undefined;
   function expandResults(after?: string) {
     const previous = new Set(preview.map(match => match.href));
@@ -217,16 +217,12 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
       </div>
       <section className="search-feedback" aria-busy={status === 'loading'} data-empty={emptyCorpus || noResults || undefined}>
         <p className="search-status" role="status">{headline}</p>
-        {chineseOnly && <Link href={`/zh/read/${chineseOnly.slug}/`} hrefLang="zh" className="reader-dialog-primary" onClick={closeForNavigation}>
-          Read Chapter {chineseOnly.number} in Chinese
-        </Link>}
+        {missingEnglishText && <p>Chapter {missingEnglishText.number} is not available in full in English.</p>}
         {status === 'error' ? <><p>{m.retryHint}</p><Button visual="quiet" onClick={() => void loadIndex()}>{m.retry}</Button>{' '}
           <Link href={browse} onClick={closeForNavigation}>{m.browse}</Link></>
           : emptyCorpus || noResults ? <>
-            {englishSearchCoverage && <p>English search covers {englishSearchCoverage}. The full book is in Chinese.</p>}
-            {locale === 'zh' && noResults && !emptyCorpus && <p>{m.fewer}</p>}
-            {locale === 'en' && hasQuery && <Link className="reader-dialog-primary"
-              href={`/zh/read/?${new URLSearchParams({ search: query.trim() })}`} onClick={closeForNavigation}>{m.searchChinese}</Link>}
+            {englishSearchCoverage && <p>English search covers {englishSearchCoverage}.</p>}
+            {noResults && !emptyCorpus && !missingEnglishText && <p>{m.fewer}</p>}
             <Link href={browse} onClick={closeForNavigation}>{locale === 'en' ? 'Open contents' : m.browse}</Link>
           </> : status !== 'loading' && (!hasQuery || composing) ? <p>{m.hint}</p> : null}
         {status === 'ready' && !!matches.length ? <ol ref={results} className="search-results">{visible.map(({ entry, kind, href, excerpt }, i) => {
