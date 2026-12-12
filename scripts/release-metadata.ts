@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { lstat, readdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { lstat, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { englishAvailability, hasEnglishEdition } from '../site/content/english-edition.ts';
@@ -8,6 +9,8 @@ import { getOriginalBook, getReaderEnglishProofs, getRevisedBook } from '../site
 import { localEntries } from '../site/content/local-edition.ts';
 import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
 import { parseBasePath } from '../site/config/deployment.ts';
+import firstPrint from '../book/print/volume-one/edition.json' with { type: 'json' };
+import { revisedVolumeOnePdf, volumeOnePdf } from '../site/content/downloads.ts';
 import { site } from '../site/config/site.ts';
 
 export const pagesBasePath = site.publicBasePath;
@@ -18,9 +21,22 @@ export function createReleaseMetadata(commit: unknown, basePath: string | undefi
   const prefix = parseBasePath(basePath);
   assert.equal(prefix, pagesBasePath, 'Release prefix must match the Pages project');
   validateManifest(entries);
+  const sourceDigest = createHash('sha256').update(JSON.stringify(entries.map(({ id, sha256 }) => [id, sha256]))).digest('hex');
+  assert.equal(sourceDigest, revisedVolumeOnePdf.sourceChaptersSha256, 'Revised PDF differs from release chapters');
   // Publish only the approved identity/hash projection, never source or review paths.
   return {
     version: 1, commit, basePath: prefix,
+    pdfs: {
+      revised: {
+        path: revisedVolumeOnePdf.path, editionCode: revisedVolumeOnePdf.editionCode,
+        pages: revisedVolumeOnePdf.pages, bytes: revisedVolumeOnePdf.bytes,
+        sha256: revisedVolumeOnePdf.sha256, sourceChaptersSha256: revisedVolumeOnePdf.sourceChaptersSha256,
+      },
+      first: {
+        path: volumeOnePdf.path, pages: volumeOnePdf.pages,
+        sha256: firstPrint.approvedPdfSha256, orderedSourceSha256: firstPrint.orderedSourceSha256,
+      },
+    },
     english: entries.filter(entry => hasEnglishEdition(entry.id)).map(entry => {
       const identity = { id: entry.id, locale: 'en', route: chapterPath(entry, 'en'), chineseSha256: entry.sha256 };
       if (englishAvailability(entry.id) === 'overview') return { ...identity, kind: 'overview' as const };
@@ -34,6 +50,11 @@ export function createReleaseMetadata(commit: unknown, basePath: string | undefi
 
 export function verifyReleaseMetadata(value: unknown, commit: unknown, basePath: string = pagesBasePath) {
   assert.deepEqual(value, createReleaseMetadata(commit, basePath), 'Public release identity or approved chapter set differs');
+}
+
+export function verifyPdfBytes(pdf: { path: string; sha256: string; bytes?: number }, bytes: Uint8Array) {
+  if (pdf.bytes !== undefined) assert.equal(bytes.length, pdf.bytes, `${pdf.path}: wrong PDF size`);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), pdf.sha256, `${pdf.path}: wrong PDF digest`);
 }
 
 // The Pages uploader dereferences links. Refuse them and unexpected hidden content before upload.
@@ -61,6 +82,9 @@ export async function writeReleaseMetadata(directory: string, commit: unknown, b
   const metadata = createReleaseMetadata(commit, basePath);
   await Promise.all([getRevisedBook(), getOriginalBook(), getReaderEnglishProofs()]);
   await inspectReleaseOutput(directory);
+  for (const pdf of Object.values(metadata.pdfs)) {
+    verifyPdfBytes(pdf, await readFile(path.join(directory, pdf.path.slice(1))));
+  }
   // A fresh build is required. Never follow or overwrite an existing release.json.
   await writeFile(path.join(directory, 'release.json'), `${JSON.stringify(metadata, null, 2)}\n`, { flag: 'wx' });
   const files = await inspectReleaseOutput(directory);

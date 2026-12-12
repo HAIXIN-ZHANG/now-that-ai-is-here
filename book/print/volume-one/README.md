@@ -2,7 +2,22 @@
 
 The [downloadable PDF](../../../site/public/downloads/volume-one-zh-a5.pdf) is the reviewed 209-page edition of 22 November 2026. Its [reading order](../../revisions/zh/volume-one-making-of/README.md) contains 51 Chinese chapters. The [edition record](edition.json) identifies the approved PDF bytes, ordered source digest and reference browser.
 
-## Rebuild
+## Reproduce the revised PDF
+
+`A5-R3` identifies a print build of the [293-page revised edition](../../../site/public/downloads/volume-one-zh-revised-a5.pdf). The Chinese chapter set is unchanged. The [download record](../../../site/content/volume-one-revised-a5.json) pairs this code with the ordered source digest, file size and SHA-256. The code appears on page 2.
+
+Use Python 3 with [pypdf](requirements.txt) in a checkout containing commit `13b4a46`. Run the following from the root with a fresh output directory.
+
+```sh
+mkdir -p .artifacts/print/a5-r3
+git show 13b4a46:site/public/downloads/volume-one-zh-revised-a5.pdf > .artifacts/print/a5-r3/base.pdf
+python3 book/print/volume-one/repair-revised.py .artifacts/print/a5-r3/base.pdf .artifacts/print/a5-r3/proof.pdf
+cmp .artifacts/print/a5-r3/proof.pdf site/public/downloads/volume-one-zh-revised-a5.pdf
+```
+
+The script takes the typeset PDF as input and checks its exact digest. It appends corrections to the font ToUnicode maps and the edition line. It compares raw extracted text on every page before any normalisation, checks the 60 contents links and verifies that all other page drawing streams are unchanged. Keep the separate normalised prose audit when typesetting new manuscripts. A change to the chapter set requires a new typeset proof.
+
+## Rebuild the first edition
 
 Use the project's Node 24 environment and installed packages from the root `package-lock.json`. The reference print environment uses macOS, Swift with PDFKit, locally installed Google Chrome, and Python 3 with the [pinned pypdf dependency](requirements.txt). Page breaks depend on the Songti SC, PingFang SC and Menlo fonts. The renderer uses the pinned Playwright and Markdown libraries in the website lockfile. No publication credentials or hosted services are required.
 
