@@ -125,10 +125,10 @@ const trialFiles: Readonly<Record<string, string>> = {
   'figures/browser-foundations/search-feedback-without-a-frame.svg': 'e1bec6293a6d6847237866041b284eb874d7e62d0f10ad6d4e194f86c256dfe8',
   'figures/browser-foundations/title-to-screen-en.svg': '62b83af1f01adcdf2a07456e6d615fa9a2973fc2d3ee89a484e4657061d7607b',
   'figures/browser-foundations/title-to-screen.svg': '677f963886556450dc6db1caae8b769300ee6b360077ce4d527ea6bde45aea46',
-  'index.html': 'aa3a7378cd42c338f6395a6e11c6df88a2815f2931b4c90aa952d838256eae5f',
-  'read/proof/a-page-and-a-system/index.html': '1d067cd1a704e78cd3efa0d6a71eb6f89983de8a5c17a5f4e6c214e7f870008e',
-  'read/proof/browser-foundations/index.html': '98e33e5a2dd04c62bb07d835f34204597faa36b0018445e741f62aac13b70f73',
-  'zh/read/preview-browser-foundations/index.html': '6ecedb029e5af4d911f34c0a8fcd63f47be2873e3c9b2174bc6df32030731ebf',
+  'index.html': 'a02c83be2b564445533c0362217921e1fd638e001e34b93c1741a2a4f9893bb3',
+  'read/proof/a-page-and-a-system/index.html': '71092ecee65e1e13af052984394c063498be698fb24c6daf4d2045076599df87',
+  'read/proof/browser-foundations/index.html': 'b719f13e85fdf9baa6dd1018405d781013762165c684ac0d75f932448360e12e',
+  'zh/read/preview-browser-foundations/index.html': '5a9a60e5fef2b41369983ab2124daae21a90df550de50dfca286da0bb3331cf8',
 };
 const trialPages = Object.keys(trialFiles).filter(file => file.endsWith('.html'));
 const actualPages = (await readdir(output, { recursive: true })).filter(file => file.endsWith('.html'));
@@ -496,6 +496,9 @@ for (const [file, hash] of Object.entries(trialFiles)) {
 const trialOrigin = 'https://static.invalid';
 const trialPrefix = basePath + '/beta/';
 for (const [page, html] of trialHtml) {
+  const edition = page.startsWith('read/proof/') ? '/read/' : '/zh/read/';
+  const onward = page.includes('browser-foundations')
+    ? ['browser-foundations', 'p1-course-boundaries'] : ['a-page-and-a-system'];
   const url = new URL(trialPrefix + page.slice(0, -'index.html'.length), trialOrigin);
   for (const [, tagName, tag] of html.matchAll(/<(a|script|link)\b([^>]*)>/g)) {
     const attrs = attributes(tag);
@@ -504,6 +507,15 @@ for (const [page, html] of trialHtml) {
     if (tagName === 'a' && reference.startsWith('https://')) continue; // Authored public citations.
     assert.doesNotMatch(reference, /^(?:[a-z][a-z0-9+.-]*:|\/)/i, `Trial ${page}: expected a relative URL`);
     const target = new URL(reference, url);
+    if (tagName === 'a' && attrs.class === 'trial-current') {
+      const slug = onward.shift();
+      assert.ok(slug, 'Unexpected extra edition exit');
+      const route = edition + slug + '/';
+      assert.equal(target.href, trialOrigin + basePath + route, 'Wrong edition or chapter in preview');
+      const current = chapterPages.get(route.slice(1) + 'index.html');
+      assert.ok(current?.body && !current.archived, 'Preview must lead to the current full chapter');
+      continue;
+    }
     assert.ok(target.origin === trialOrigin && target.pathname.startsWith(trialPrefix) && !target.search,
       `Trial ${page}: URL escaped the trial: ${reference}`);
     const destination = target.pathname.slice(trialPrefix.length) + (target.pathname.endsWith('/') ? 'index.html' : '');
@@ -511,6 +523,7 @@ for (const [page, html] of trialHtml) {
     if (target.hash) assert.ok(trialHtml.get(destination)?.includes(`id="${decodeURIComponent(target.hash.slice(1))}"`),
       `Trial ${page}: missing fragment ${reference}`);
   }
+  assert.equal(onward.length, 0, `Trial ${page}: missing current edition links`);
 }
 console.log(`Static trial verified: ${trialPages.length} pages, ${trialPaths.length} exact files, prefix=${trialPrefix}`);
 

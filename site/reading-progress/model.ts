@@ -1,5 +1,6 @@
 export type ReadingLocator = {
   chapterId: string; title: string; href: string; sourceHash: string;
+  previous?: { sourceHash: string; verified: readonly string[] };
   headings: readonly { id: string; title: string }[];
 };
 export type ReadingPosition = { version: 1; chapterId: string; headingId: string | null; sourceHash: string };
@@ -25,5 +26,8 @@ export function resolveReadingPosition(raw: string | null, chapters: readonly Re
   const heading = chapter.sourceHash === position.sourceHash
     ? chapter.headings.find(item => item.id === position.headingId) : undefined;
   const stale = chapter.sourceHash !== position.sourceHash || position.headingId !== null && !heading;
-  return { chapter, heading, stale, href: `${chapter.href}${heading ? `#${encodeURIComponent(heading.id)}` : ''}` };
+  const old = stale && position.headingId && chapter.previous?.sourceHash === position.sourceHash &&
+    chapter.previous.verified.includes(position.headingId) ? chapter.headings.find(item => item.id === position.headingId) : undefined;
+  const recovered = old && { title: old.title, href: `${chapter.href}#${encodeURIComponent(old.id)}` };
+  return { chapter, heading, stale, recovered, href: `${chapter.href}${heading ? `#${encodeURIComponent(heading.id)}` : ''}` };
 }

@@ -1,3 +1,4 @@
+import { getRevisedBook } from '../site/content/book.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadBook } from '../site/content/load-book.ts';
@@ -80,4 +81,32 @@ test('stable storage snapshots reflect durable values and notify only after veri
   unsubscribe(); values.set(readingStorageKey, 'corrupt'); store.notify();
   assert.equal(store.getSnapshot(), null);
   assert.equal(notifications, 2);
+});
+
+test('a verified unchanged section is optional on a new revision, never the automatic destination', async () => {
+  const original = (await getRevisedBook())[0];
+  const headingId = '老师明天要带什么去开门';
+  const raw = JSON.stringify({ version: 1, chapterId: original.entry.id, sourceHash: original.entry.sha256, headingId });
+  const revised = structuredClone(original);
+  revised.entry.sha256 = 'b'.repeat(64);
+  delete revised.entry.localPreview;
+  const resolve = () => resolveReadingPosition(raw, [readingLocator(revised)])!;
+  assert.equal(resolve().stale, true);
+  assert.equal(resolve().href, '/zh/read/before-we-start/');
+  assert.equal(resolve().recovered?.href, resolve().href + '#' + encodeURIComponent(headingId));
+  const index = revised.tree.children.findIndex(node => node.type === 'heading' && node.data?.id === headingId);
+  assert.ok(index > 0);
+  const target = revised.tree.children[index];
+  assert.ok(target.type === 'heading' && target.data);
+  target.data.id = 'same-title-different-id';
+  assert.equal(resolve().recovered, undefined);
+  assert.ok(!readingLocator(revised).previous?.verified.includes(target.data.id));
+  target.data.id = headingId;
+  revised.tree.children.splice(index + 1, 0, { type: 'paragraph', children: [{ type: 'text', value: 'Edited.' }] });
+  assert.equal(resolve().recovered, undefined);
+  revised.tree.children.splice(index + 1, 1);
+  const neighbor = revised.tree.children.slice(index + 1).find(node => node.type === 'heading');
+  assert.ok(neighbor);
+  neighbor.children = [{ type: 'text', value: 'Renamed' }];
+  assert.equal(resolve().recovered, undefined);
 });

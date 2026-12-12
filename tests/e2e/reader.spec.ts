@@ -9,7 +9,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { volumeOneDownloadLinks, revisedVolumeOnePdf } from '../../site/content/downloads.ts';
 import { localEnglishPairs } from '../../site/content/local-english-pairs.ts';
 import { localEntries } from '../../site/content/local-edition.ts';
-import { chapterManifest, chapterPath, legacyHeadingAliases, type ChapterEntry } from '../../site/content/manifest.ts';
+import { chapterManifest, chapterNumber, chapterPath, legacyHeadingAliases, type ChapterEntry } from '../../site/content/manifest.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { getMessages, type Locale } from '../../site/config/i18n.ts';
 import { bookCatalog } from '../../site/config/books.ts';
@@ -86,15 +86,21 @@ test('every real search match remains available with a truthful count and contex
     const response = await page.request.get(at('/search-index/zh.json'));
     expect(response.ok()).toBe(true);
     const index: SearchIndex = await response.json();
-    const expected = index.entries.filter(entry => `${entry.chapterTitle} ${entry.headingTitle} ${entry.text}`.includes('报名'));
+    const { searchEntries } = await import('../../site/content/search.ts');
+    const expected = searchEntries(index, '报名', 'zh');
     expect(expected).toHaveLength(115);
     expect(new Set(expected.map(entry => entry.href)).size).toBe(115);
     expect(expected.every(entry => !entry.href.includes('/original-'))).toBe(true);
     await expect(dialog.getByRole('status')).toHaveText(`${expected.length} 条匹配 · 中文完整版`);
     const links = dialog.locator('.search-results a');
+    await expect(links).toHaveCount(10);
+    const firstChapters = await links.evaluateAll(items => items.map(item => (item as HTMLAnchorElement).pathname));
+    expect(new Set(firstChapters).size).toBe(10);
+    await dialog.locator('.search-show-more').press('Enter');
     await expect(links).toHaveCount(expected.length);
+    await expect(dialog.locator('.search-results a:focus')).toHaveCount(1);
     expect(new Set(await links.evaluateAll(elements => elements.map(element => element.getAttribute('href'))))).toEqual(new Set(expected.map(entry => at(entry.href))));
-    const excerpts = await dialog.locator('.search-results li').evaluateAll(items => items.map(item => ({
+    const excerpts = await dialog.locator('.search-results li[data-search-kind="section"]').evaluateAll(items => items.map(item => ({
       firstMatch: item.querySelector('mark')?.textContent, length: Array.from(item.querySelector('p')!.innerText).length,
     })));
     expect(excerpts.every(({ firstMatch, length }) => firstMatch === '报名' && length <= 66)).toBe(true);
@@ -270,6 +276,7 @@ test('approved browser chapter renders illustrative source safely and every inde
     for (const entry of entries) {
       const dialog = await openSearch(page);
       await dialog.getByRole('searchbox').fill(entry.headingTitle);
+      if (entry.headingTitle === entry.chapterTitle) await dialog.locator('.search-show-more').click();
       const target = dialog.locator(`.search-results a[href="${at(entry.href)}"]`);
       await expect(target).toHaveCount(1);
       await expect(target.locator('strong')).toHaveText(entry.headingTitle);
@@ -468,6 +475,9 @@ test('English search is honest and never fetches another-language corpus', { tag
   const fullTexts = readableEdition('en').filter(entry => englishAvailability(entry.id) !== 'overview').map(entry => at(chapterPath(entry, 'en')));
   expect(await hits.evaluateAll(links => links.map(link => (link as HTMLAnchorElement).pathname))).toEqual(expect.arrayContaining([at(chapterPath(browserChapter, 'en'))]));
   for (const href of await hits.evaluateAll(links => links.map(link => (link as HTMLAnchorElement).pathname))) expect(fullTexts).toContain(href);
+  await dialog.getByRole('searchbox').fill('Chapter 22');
+  await expect(dialog.getByRole('link', { name: 'Read Chapter 22 in Chinese' }))
+    .toHaveAttribute('href', at('/zh/read/p4-who-owns-the-row/'));
   await dialog.getByRole('searchbox').fill('unfindable-zzzz');
   await expect(dialog).toContainText('No results for “unfindable-zzzz” in English');
   await expect(dialog.locator('.search-results a')).toHaveCount(0);
@@ -482,7 +492,7 @@ async function chooseAppearance(page: Page, label: string) {
   const panel = page.locator('.appearance-panel:popover-open, .reader-v4-sheet[data-sheet="text"][open]');
   if (!await panel.isVisible()) {
     if (page.viewportSize()!.width < 600 && await page.locator('.reader-header').isVisible()) {
-      await page.locator('.reader-dock').getByRole('button', { name: '字号', exact: true }).click();
+      await page.locator('.reader-dock').getByRole('button', { name: '阅读设置', exact: true }).click();
     } else await page.locator('.appearance-trigger:visible').click();
   }
   const choice = panel.getByRole('radio', { name: label, exact: true });
@@ -531,7 +541,7 @@ test('appearance separates System/Light/Dark and persists explicit choices acros
   await expect(page.locator('.appearance-panel:popover-open')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 900 });
   await expect(page.locator('.appearance-panel:popover-open')).toHaveCount(0);
-  const trigger = page.locator('.reader-dock').getByRole('button', { name: '字号', exact: true });
+  const trigger = page.locator('.reader-dock').getByRole('button', { name: '阅读设置', exact: true });
   await expect(trigger).toBeFocused();
   const beforeSettings = await page.evaluate(() => scrollY);
   await chooseAppearance(page, getMessages('zh').nightTheme);
@@ -572,7 +582,7 @@ test('copy denial reveals a real manual URL and correction is deliberate preview
   await expect(actions.locator('.correction-preview')).toHaveCount(0);
   await actions.getByRole('button', { name: '查看纠错信息', exact: true }).click();
   await expect(actions.locator('.correction-preview')).toContainText(revisedChapter.sha256);
-  const issue = new URL((await actions.getByRole('link', { name: /在 GitHub 上继续/ }).getAttribute('href'))!);
+  const issue = new URL((await actions.getByRole('link', { name: /前往 GitHub 提交公开反馈/ }).getAttribute('href'))!);
   expect(issue.origin + issue.pathname).toBe('https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues/new');
   const publicLink = new URL('/vibe-coding-then-what' + chapterPath(g01), 'https://haixin-zhang.github.io');
   publicLink.hash = expected.hash;
@@ -615,6 +625,8 @@ test('narrow keyboard navigation bounds real tables and preserves local code ove
   const sheet = page.getByRole('dialog', { name: '目录', exact: true });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole('button', { name: '完成' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(sheet.getByRole('button', { name: '附近章节', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   const outline = sheet.getByRole('navigation', { name: '本章目录', exact: true });
   await expect(outline.getByRole('link').first()).toBeFocused();
@@ -977,8 +989,17 @@ test('desktop disclosures preserve a centered reading column and direct section 
   const before = await article.boundingBox();
   expect(before?.width).toBe(640);
   await summary.press('Enter');
-  await expect(navigation.getByRole('link', { name: g01.title, exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('link', { name: '第 1 章 · ' + g01.title, exact: true })).toHaveAttribute('aria-current', 'page');
   const open = await article.boundingBox();
+  for (const number of [9, 10, 21, 49]) {
+    const digit = navigation.locator('.reader-contents-number').filter({ hasText: new RegExp('^' + number + '$') });
+    const singleLine = await digit.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects().length === 1 && element.scrollWidth <= element.clientWidth;
+    });
+    expect(singleLine, 'Chapter ' + number).toBe(true);
+  }
   expect(open?.width).toBe(before?.width);
   expect(open?.y).toBe(before?.y);
   expect(open?.x).toBeGreaterThanOrEqual(300);
@@ -1011,8 +1032,29 @@ test('chapter navigation remains usable with invalid legacy or denied storage', 
   await page.reload();
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
   await summary.press('Enter');
-  await page.locator('.reader-wide-contents').getByRole('link', { name: browserChapter.title, exact: true }).press('Enter');
+  await page.locator('.reader-wide-contents').getByRole('link', { name: '第 2 章 · ' + browserChapter.title, exact: true }).press('Enter');
   await expect(page.locator('article h1')).toHaveText(browserChapter.title);
+});
+
+test('nearby chapters centers Chapter 21 inside the list without scrolling the sheet heading', async ({ page }) => {
+  const entry = localEntries.find(item => chapterNumber(item) === 21)!;
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(at(chapterPath(entry)));
+    await page.locator('.reader-dock').getByRole('button', { name: '目录', exact: true }).press('Enter');
+    const sheet = page.getByRole('dialog', { name: '目录', exact: true });
+    const heading = sheet.locator('.reader-sheet-heading');
+    const before = await heading.boundingBox();
+    await sheet.getByRole('button', { name: '附近章节' }).press('Enter');
+    const active = sheet.getByRole('link', { name: '第 21 章 · ' + entry.title, exact: true });
+    await expect(active).toBeFocused();
+    await expect(active).toBeInViewport({ ratio: 1 });
+    expect(await heading.boundingBox()).toEqual(before);
+    expect(await sheet.evaluate(element => element.scrollTop)).toBe(0);
+    await expect(sheet.getByRole('button', { name: '完成' })).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+  }
 });
 
 test('V4 nearby navigation closes without scrolling, coordinates overlays and reconciles breakpoint focus', async ({ page }) => {
@@ -1032,6 +1074,10 @@ test('V4 nearby navigation closes without scrolling, coordinates overlays and re
     await contents.press('Enter');
     const chapters = page.getByRole('navigation', { name: '全书导航', exact: true });
     await expect(chapters).toBeVisible();
+    if (width < 600) {
+      await page.getByRole('button', { name: '附近章节' }).click();
+      await expect(chapters.locator('a[aria-current="page"]')).toBeFocused();
+    }
     expect(await page.evaluate(() => scrollY)).toBe(before);
     await page.keyboard.press('Escape');
     await expect(contents).toBeFocused();
@@ -1283,6 +1329,8 @@ test('V4 home keyboard navigation, real search, language switch and enlarged tex
     expect(expected).toHaveLength(locale === 'en' ? 60 : 115);
     await dialog.getByRole('searchbox').fill(term);
     const results = dialog.locator('.search-results a');
+    await expect(results).toHaveCount(10);
+    await dialog.locator('.search-show-more').click();
     await expect(results).toHaveCount(expected.length);
     expect(await results.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual(expected);
     if (locale === 'en') await expect(dialog).toContainText('English');
@@ -1387,12 +1435,14 @@ test('exact chapter-title search keeps chapter and real H1 destinations distinct
     const dialog = await openSearch(page), input = dialog.getByRole('searchbox');
     await input.fill(width === 320 ? `  ${browserChapter.title.normalize('NFKC')}  ` : browserChapter.title);
     await expect(dialog.getByRole('status')).toHaveText('2 条匹配 · 中文完整版');
+    await expect(dialog.locator('.search-results a')).toHaveCount(1);
+    await dialog.locator('.search-show-more').click();
     await expect(dialog.locator('.search-results a')).toHaveCount(2);
     const chapterResult = dialog.locator('[data-search-kind="chapter"] a'), sectionResult = dialog.locator('[data-search-kind="section"] a');
     await expect(chapterResult).toHaveAttribute('href', at(chapterPath(browserChapter)));
     await expect(sectionResult).toHaveAttribute('href', at(h1.href));
-    await expect(chapterResult.locator('span')).toHaveText('章节入口');
-    await expect(sectionResult.locator('span')).toHaveText('小节');
+    await expect(chapterResult.locator('span')).toHaveText('第 2 章');
+    await expect(sectionResult.locator('span')).toHaveText('第 2 章 · 章首');
     await expect(sectionResult.locator('mark')).toHaveCount(1);
     for (const result of [chapterResult, sectionResult]) await expect(result.locator('strong mark')).toHaveText(browserChapter.title);
     expect(await page.evaluate(() => window.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -1412,11 +1462,19 @@ test('exact chapter-title search keeps chapter and real H1 destinations distinct
       const header = window.document.querySelector('.reader-header');
       return Boolean(header && element.getBoundingClientRect().top >= header.getBoundingClientRect().bottom);
     })).toBe(true);
+    if (samePage && kind === 'chapter' && method === 'keyboard' && width === 390) {
+      const reopened = await openSearch(page);
+      await expect(reopened.getByRole('searchbox')).toBeFocused();
+      await expect(reopened.getByRole('searchbox')).toHaveValue(browserChapter.title);
+      await expect(reopened.locator('.search-results a')).toHaveCount(1);
+      await expect(reopened.locator('.search-show-more')).toBeVisible();
+      await page.keyboard.press('Escape');
+    }
     observations.push({ width, samePage, kind, method, url: page.url(), focus: await heading.getAttribute('id') });
   }
   // The input's direct Enter route uses the grouped chapter, with no fragment manufactured.
   await page.goto(at(chapterPath(g01))); const dialog = await openSearch(page);
-  await dialog.getByRole('searchbox').fill(browserChapter.title); await expect(dialog.locator('.search-results a')).toHaveCount(2);
+  await dialog.getByRole('searchbox').fill(browserChapter.title); await expect(dialog.locator('.search-results a')).toHaveCount(1);
   await dialog.getByRole('searchbox').press('Enter');
   await expect(page).toHaveURL(new URL(at(chapterPath(browserChapter)), page.url()).href);
   await expect(page.locator('article h1')).toBeFocused();
@@ -1424,7 +1482,7 @@ test('exact chapter-title search keeps chapter and real H1 destinations distinct
   const sectionDialog = await openSearch(page);
   await sectionDialog.getByRole('searchbox').fill(deep.headingTitle);
   const distinctSection = sectionDialog.locator(`[data-search-kind="section"] a[href="${at(deep.href)}"]`);
-  await expect(distinctSection.locator('span')).toHaveText(`小节 · ${browserChapter.title}`);
+  await expect(distinctSection.locator('span')).toContainText(`第 2 章 · 小节 · ${browserChapter.title}`);
   await expect(distinctSection.locator('strong')).toHaveText(deep.headingTitle);
   await page.keyboard.press('Escape');
   await attachGeometry(testInfo, 'exact-title-navigation', observations);
@@ -1442,7 +1500,7 @@ test('a pending chapter result never takes focus back from a later search intera
     await page.goto(at(chapterPath(g01)));
     const dialog = await openSearch(page);
     await dialog.getByRole('searchbox').fill(browserChapter.title);
-    await expect(dialog.locator('.search-results a')).toHaveCount(2);
+    await expect(dialog.locator('.search-results a')).toHaveCount(1);
     await dialog.locator('[data-search-kind="chapter"] a').click();
     await expect(dialog).not.toBeVisible();
     await expect.poll(() => held).toBeGreaterThan(0);
@@ -1480,15 +1538,17 @@ test('V4 directory shows real localized reading rows across viewports and appear
       await expect(link).toHaveAttribute('href', at(chapterPath(chapter, locale)));
       await expect(link).toHaveAttribute('hreflang', locale);
       await expect(link).toHaveAccessibleDescription(locale === 'en' ? 'English editions' : m.chineseEdition);
+      const number = chapterNumber(chapter);
+      const label = number ? (locale === 'zh' ? '第 ' + number + ' 章 · ' : 'Chapter ' + number + ' · ') + title : title;
       if (locale === 'en') {
         const availability = englishAvailability(chapter.id);
         const language = link.locator('.directory-chapter-language');
         await expect(language).toHaveAttribute('data-english-availability', availability);
         await expect(language).toHaveAttribute('aria-label', englishStatus(chapter.id));
         await expect(language).toHaveText(availability === 'overview' ? 'Overview' : 'Full text');
-        await expect(link).toHaveAccessibleName(title + ' ' + englishStatus(chapter.id));
+        await expect(link).toHaveAccessibleName(label + ' ' + englishStatus(chapter.id));
       } else {
-        await expect(link).toHaveAccessibleName(title);
+        await expect(link).toHaveAccessibleName(label);
         await expect(link.locator('.directory-chapter-language')).toHaveCount(0);
       }
       const benefit = page.locator('.available-chapters li').nth(index).locator('p');
@@ -1569,6 +1629,8 @@ test('V4 directory keyboard links, locale changes, search, appearance and enlarg
     expect(expected).toHaveLength(locale === 'en' ? 60 : 115);
     await dialog.getByRole('searchbox').fill(term);
     const results = dialog.locator('.search-results a');
+    await expect(results).toHaveCount(10);
+    await dialog.locator('.search-show-more').click();
     await expect(results).toHaveCount(expected.length);
     expect(await results.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual(expected);
     await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
@@ -1801,9 +1863,11 @@ test('the paper prototype opens its authored states and returns, and the approve
   await page.goto(at('/zh/read/'));
   const entries = volumeOneDownloadLinks('zh');
   const groups = page.locator('main .volume-one-downloads');
-  await expect(groups).toHaveCount(2);
+  await expect(groups).toHaveCount(1);
   for (const group of await groups.all()) {
     const links = group.getByRole('link');
+    await expect(links).toHaveCount(1);
+    await group.locator('summary').click();
     await expect(links).toHaveText(entries.map(entry => entry.label));
     for (const [index, entry] of entries.entries()) {
       await expect(links.nth(index)).toHaveAttribute('href', at(entry.path));
