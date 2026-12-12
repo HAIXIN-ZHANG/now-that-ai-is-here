@@ -111,7 +111,15 @@ The earlier reader was strong on behaviour, edge cases, accessibility and tests.
 
 ## Product and design notes
 
+## Approvals
+
+12 December 2026 · The author requested local fixes for the reader and publication audit, with the procedure and outstanding issues retained for Claude. Keep manuscripts, the first edition and existing links intact. No publication or workflow changes are included.
+
 ## Handoff
+
+### 12 December 2026 · Reader and print follow-up
+
+Local integration starts from the three-book shelf, bookmark identity, language labels and ordered print checks at `f8f97fd`. It also includes the saved text size fix from `293ceb3` and the public documentation corrections through `35d530c`. Production and local proofs remain separate.
 
 ### 11 December 2026 · Bookmark identity and language controls
 
