@@ -2,9 +2,23 @@
 
 The [downloadable PDF](../../../site/public/downloads/volume-one-zh-a5.pdf) is the reviewed 209-page edition of 22 November 2026. Its [reading order](../../revisions/zh/volume-one-making-of/README.md) contains 51 Chinese chapters. The [edition record](edition.json) identifies the approved PDF bytes, ordered source digest and reference browser.
 
-## Reproduce the revised PDF
+## A5-R4 · revised edition
 
-`A5-R3` identifies a print build of the [293-page revised edition](../../../site/public/downloads/volume-one-zh-revised-a5.pdf). The Chinese chapter set is unchanged. The [download record](../../../site/content/volume-one-revised-a5.json) pairs this code with the ordered source digest, file size and SHA-256. The code appears on page 2.
+The [293-page PDF](../../../site/public/downloads/volume-one-zh-revised-a5.pdf) carries the print code A5-R4 on page 2. Its [download record](../../../site/content/volume-one-revised-a5.json) identifies the ordered source digest, byte count and SHA-256. It includes the Chinese corrections and Chapter 22's grouping by both school and course.
+
+Reproduce the text-layer repair with Python 3 and [pypdf](requirements.txt) in a fresh directory. The script reads and checks the original typeset prefix preserved inside the PDF. It restores author metadata and corrects the font maps. This reproduces the PDF from a frozen typesetting pass. New manuscripts require new typesetting.
+
+```sh
+mkdir -p .artifacts/print/a5-r4
+python3 book/print/volume-one/repair-r4.py site/public/downloads/volume-one-zh-revised-a5.pdf .artifacts/print/a5-r4/proof.pdf
+cmp .artifacts/print/a5-r4/proof.pdf site/public/downloads/volume-one-zh-revised-a5.pdf
+```
+
+Before replacing a revised PDF, compare the h1–h4 text from each of the 51 exported Chinese reader articles with that chapter in the new PDF. Check all 222 headings in order and record the PDF digest. Also check unnormalised text before the normalised prose audit. In A5-R4, pypdf 6.21.4 finds 53 occurrences of “接口” and zero of “接又”. Both pypdf and pdfplumber 0.11.9 read “接口” on pages 6 and 8, “最后一把椅子” on page 141 and “school_id、course_id” on page 155. Check the 60 contents destinations and preserve the illustration and caption checks.
+
+## Reproduce the earlier A5-R3
+
+A5-R3 uses an earlier chapter set. Its historical text-layer pass did not resolve the “口” glyph in “接口”. The following replay preserves those bytes for comparison.
 
 Use Python 3 with [pypdf](requirements.txt) in a checkout containing commit `13b4a46`. Run the following from the root with a fresh output directory.
 
@@ -12,7 +26,7 @@ Use Python 3 with [pypdf](requirements.txt) in a checkout containing commit `13b
 mkdir -p .artifacts/print/a5-r3
 git show 13b4a46:site/public/downloads/volume-one-zh-revised-a5.pdf > .artifacts/print/a5-r3/base.pdf
 python3 book/print/volume-one/repair-revised.py .artifacts/print/a5-r3/base.pdf .artifacts/print/a5-r3/proof.pdf
-cmp .artifacts/print/a5-r3/proof.pdf site/public/downloads/volume-one-zh-revised-a5.pdf
+echo '29ef2fa9985c693da5f29b42f0c7c51dc6dcb541c525ed86f58fc3902cc7ef87  .artifacts/print/a5-r3/proof.pdf' | shasum -a 256 -c -
 ```
 
 The script takes the typeset PDF as input and checks its exact digest. It appends corrections to the font ToUnicode maps and the edition line. It compares raw extracted text on every page before any normalisation, checks the 60 contents links and verifies that all other page drawing streams are unchanged. Keep the separate normalised prose audit when typesetting new manuscripts. A change to the chapter set requires a new typeset proof.

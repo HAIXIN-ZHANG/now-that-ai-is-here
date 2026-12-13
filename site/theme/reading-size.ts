@@ -53,10 +53,9 @@ export function applySizes(root: HTMLElement, values: ReadingSizes) {
 }
 
 export function getPassageSizeBootstrap(): string {
-  // Apply the saved geometry before the browser restores a passage fragment or
-  // its scroll history. There is no scripted scroll or change to history.
+  // Apply saved sizes on every page before first paint, fragment navigation
+  // and native scroll restoration. Leave scroll and history to the browser.
   return `(function(config){
-    if (!/^#passage-[a-f0-9]{24}(?:-[0-9]+)?$/.test(window.location.hash)) return;
     try {
       const values = (${parseStoredSizes.toString()})(window.localStorage.getItem(${JSON.stringify(storageKey)}), config);
       (${applyStoredSizes.toString()})(document.documentElement, values, config);

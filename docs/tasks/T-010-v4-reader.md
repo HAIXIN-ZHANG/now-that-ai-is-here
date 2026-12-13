@@ -119,6 +119,10 @@ The reader keeps the story titles. Chapter numbers, selected technical terms and
 
 ## Handoff
 
+### 13 December 2026 · Revised reader and A5-R4
+
+This local candidate supersedes the 12 December print and reader proofs. It includes the paired editorial corrections and the Chapter 22 erratum. The weekly report groups by school and course across schools. Figure 22-1 retains its SVG and location with an updated source digest. English reading still ends at Chapter 21. Four archived preview HTML files intentionally link to the published edition. The other 14 preview assets and the 209-page first edition retain their original bytes.
+
 ### 12 December 2026 · Reader and print follow-up
 
 Local integration starts from the three-book shelf, bookmark identity, language labels and ordered print checks at `f8f97fd`. It also includes the saved text size fix from `293ceb3` and the public documentation corrections through `35d530c`. Production and local proofs remain separate.
@@ -148,6 +152,12 @@ The Tech Lead reviews the candidate independently. Only the author may approve p
 ## Panel
 
 ## Review
+
+### 13 December 2026 · Local verification of the follow-up
+
+The revised preface exposed a test that treated the incoming source as the prior edition. The test now uses the released source digest, retains the changed-section and boundary cases and checks that an unknown digest cannot restore a section. Both saved passage links and ordinary refresh and Back at 320 px and 145% passed in Chromium.
+
+Local checks passed with 104 unit tests, 105 Pages browser cases and eight root smoke cases. Each export verified 144 pages and 13,241 links and assets. The independent check collected 222 headings from the 51 exported Chinese articles on each path and found all of them in order on their PDF bookmark pages, excluding the contents. See the [print notes](../../book/print/volume-one/README.md) for the raw text check. Physical devices, hosted checks and publication remain separate.
 
 ### 12 December 2026 · Tech Lead local verification
 

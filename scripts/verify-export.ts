@@ -109,7 +109,8 @@ for (const part of partOpeners.sections) pages.push([
 ]);
 pages.push([volumeMapPath.slice(1) + 'index.html', 'zh-CN', '全书地图 | ' + getMessages('zh').title, '/read/']);
 const frameworkPages = ['404/index.html', '_not-found/index.html'];
-// The approved static excerpt is independent of the published book and its search indexes.
+// The four archived HTML pages now link to the published edition. Their 14
+// assets retain the original digests. Neither set belongs in the search indexes.
 const trialFiles: Readonly<Record<string, string>> = {
   'assets/reading.css': 'edbaa56520a27aec1cdc2765850b39e8fc003a845622009cd306aebe7eff07d9',
   'assets/reading.js': '048b6425e685fde13bd494a00acc7532e24ab704cee066e06daf62830d2b5fb4',
@@ -486,6 +487,8 @@ const trialPaths = exportedTrial.filter(entry => !entry.isDirectory());
 assert.ok(trialPaths.every(entry => entry.isFile()), 'The trial export must contain regular files only');
 assert.deepEqual(trialPaths.map(entry => path.relative(trialRoot, path.join(entry.parentPath, entry.name))).sort(),
   Object.keys(trialFiles).sort(), 'Unexpected file in the public trial');
+assert.equal(trialPages.length, 4, 'Expected four reviewed archived preview pages');
+assert.equal(trialPaths.length - trialPages.length, 14, 'Expected the 14 original preview assets');
 const trialHtml = new Map<string, string>();
 for (const [file, hash] of Object.entries(trialFiles)) {
   const bytes = await readFile(path.join(trialRoot, file));
@@ -497,7 +500,11 @@ const trialOrigin = 'https://static.invalid';
 const trialPrefix = basePath + '/beta/';
 for (const [page, html] of trialHtml) {
   const edition = page.startsWith('read/proof/') ? '/read/' : '/zh/read/';
-  const onward = page.includes('browser-foundations')
+  const badge = edition === '/read/' ? 'Archived preview' : '历史试读';
+  const number = page.includes('browser-foundations') ? 2 : 1;
+  assert.ok(html.includes(`<p class="trial-edition"><span aria-hidden="true">${badge} · ${number} / 2</span>`),
+    `Trial ${page}: missing archived preview label`);
+  const onward = number === 2
     ? ['browser-foundations', 'p1-course-boundaries'] : ['a-page-and-a-system'];
   const url = new URL(trialPrefix + page.slice(0, -'index.html'.length), trialOrigin);
   for (const [, tagName, tag] of html.matchAll(/<(a|script|link)\b([^>]*)>/g)) {

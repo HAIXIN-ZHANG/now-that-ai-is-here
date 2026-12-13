@@ -20,6 +20,33 @@ A pull request skips the browser tests only when every changed file is documenta
 
 The whole browser suite has eight minutes and each test has 30 seconds. On 28–29 November 2026, two full runs of 90 tests took 3 min 7 s and 4 min 2 s. When runs regularly pass six minutes, split the suite instead of raising the limit again. Splitting by file is uneven (79 and 11 tests), so check that the tests can run fully parallel first. To check a branch on both paths before merging a redesign, run **CI → Run workflow** on that branch. This dispatch does not publish the site.
 
+## Reader and PDF release checklist
+
+Before review, check the inputs for every release.
+
+- Refresh [published-sections.json](../site/reading-progress/published-sections.json)
+  from the **currently live** revision identified by its verified `release.json`.
+  Use its full Chinese and English chapters, excluding archives and overviews.
+  For each `locale/chapterId`, store the source SHA-256 followed by
+  [sectionProofs](../site/reading-progress/section-proof.ts) values in document
+  order. Record the live SHA and compare the regenerated rows, even if identical.
+  Using incoming drafts here would lose the proof for returning readers. Check
+  that only unchanged sections offer an optional return and unknown versions
+  still open at the chapter start.
+- For the archived preview update, state in the PR that **four** `/beta/` HTML
+  files intentionally changed because the full edition is live. Check
+  `python3 scripts/generate.py --check` and both export prefixes. Verify the
+  archive labels, same-language links to the current chapter and onward from
+  Chapter 2 to Chapter 3, and byte identity of the other 14 assets.
+- Whenever generating the revised Chinese A5 PDF, independently collect the
+  `h1`–`h4` headings inside each current reader `article` from the matching web
+  export, in reading order. Include the preface and closing. The current
+  baseline is 51 articles and 222 headings. Compare all of them in order with
+  the final PDF body text, excluding the contents. Ignore layout whitespace
+  only. Record the extractor, page matches and any differences. Stop for
+  review on any omission, reordering or unexplained change in totals. A check
+  against print HTML alone cannot catch headings lost in conversion.
+
 ## Release gate and manual dispatch
 
 1. Review the actual implementation and resolve findings with its original owner. Merge only after the reviewed PR head passes `Quality`, `Static export (root)` and `Static export (pages)`. Wait for all three checks to succeed on the exact integrated `main` SHA before dispatching the release. Record that SHA and the check-run links in Coordinator's release review.
@@ -130,10 +157,10 @@ verified in the corrected PDF. After deploying a revision that includes this cor
 confirm its `release.json` and compare the downloaded PDF with the size and
 SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
 
-For the A5-R3 candidate, verify the printing code on page 2, the download
+For the A5-R4 candidate, verify the printing code on page 2, the download
 label and `release.json` at `pdfs.revised.editionCode`. Search the downloaded
-file for “页面” and check a link from its contents. The page count alone
-cannot distinguish the previous 293-page file. See the
+file for “页面” and check a link from its contents. Page count alone cannot
+identify a printing. See the
 [reproduction notes](../book/print/volume-one/README.md) for the text layer
 and layout checks. Treat a local stamp as rehearsal evidence only.
 

@@ -37,6 +37,47 @@ test('reading-size changes keep the panel usable and survive reload independentl
   expect(await body.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeLessThan(largeBody);
 });
 
+test('saved 145% size precedes hydration and restores an unanchored mid-chapter reload and Back', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  await page.addInitScript(key => localStorage.setItem(key, JSON.stringify({ scale: 1.45 })), storageKey);
+  const clientScripts = '**/_next/static/**/*.js';
+  await page.route(clientScripts, route => route.abort());
+  await page.goto(chapter);
+  const url = page.url();
+  expect(new URL(url).hash).toBe('');
+  await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
+  await expect(page.locator('.chapter-layout')).not.toHaveAttribute('data-enhanced', 'true');
+  await page.unroute(clientScripts);
+  await page.reload();
+
+  const ready = async () => {
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  };
+  await ready();
+  const paragraphs = page.locator('article p[id][data-passage-section]');
+  const middle = paragraphs.nth(Math.floor(await paragraphs.count() / 2));
+  await middle.evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  const position = () => middle.evaluate(element => ({
+    id: element.id, top: Math.round(element.getBoundingClientRect().top), y: scrollY,
+  }));
+  const saved = await position();
+  expect(saved.y).toBeGreaterThan(690);
+  const restored = async () => {
+    await ready();
+    await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
+    await expect.poll(position).toEqual(saved);
+    await expect(middle).toBeInViewport();
+  };
+
+  await page.reload();
+  await restored();
+  await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
+  await page.goBack();
+  await restored();
+});
+
 test('a bookmarked paragraph lands at the saved large size before hydration and after reload', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 690 });
   const chapterTwo = withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH);

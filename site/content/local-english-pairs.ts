@@ -4,8 +4,8 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "opening",
     "slug": "before-we-start",
     "source": "book/adaptations/en/volume-one-revised-20261207/00-before-we-start.md",
-    "sha256": "a7c40b1f97cb4c43aed0746e779864043f92abdf4d90680fa24d9d7b62da8c4f",
-    "chineseSha256": "8d44e9812f9e3592f0f5e29f2acd0600de4de47f310c741a4385f797f2b50ed6",
+    "sha256": "0bf17c2591be983ceeebbf6c46c56ed55995d9a4673d933ba24bd62876c39ec3",
+    "chineseSha256": "a90efbcd0b6fba13f0d1d524e0efc75913d7103e3b49bb28fd617900cc80cb7b",
     "figures": {}
   },
   {
@@ -107,8 +107,8 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "05-enrolment-controls",
     "slug": "05-enrolment-controls",
     "source": "book/adaptations/en/volume-one-revised-20261207/05-enrolment-controls.md",
-    "sha256": "cad483dc1fa809f6b1d81b9e5338f1d3a45519a32ad194cdfb1076ea50a4d6c2",
-    "chineseSha256": "f718e6d487b11c18575213f2767a6de578965710bcf70269d6a69a9abd52c7bc",
+    "sha256": "4a7ad32e1aa7a2effbd68bba7f45e9bdee0bbf0fa9214db02f3b06644727441e",
+    "chineseSha256": "4f897147cec8db2c4f456a266574191ee07e891cfa3b835485909d391e5d8b4f",
     "figures": {}
   },
   {
@@ -141,7 +141,7 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p2-form-wait",
     "slug": "p2-form-wait",
     "source": "book/adaptations/en/volume-one-revised-20261207/p2-form-wait.md",
-    "sha256": "4b5cafa6ae21239ba0ec5fe534b42d105c9f826452979e5a704dc23d4bbb2010",
+    "sha256": "9fed88a76a9e458cedc0882d36d76685c597c6b6a6e0d70b7a8c621c97539b85",
     "chineseSha256": "d9a830622fadb533eb6cf0cdc6bbf2fda2873e3397d3804271fbabe6e6e5d6d8",
     "figures": {},
     "overlays": [
@@ -159,7 +159,7 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p2-two-windows",
     "slug": "p2-two-windows",
     "source": "book/adaptations/en/volume-one-revised-20261207/p2-two-windows.md",
-    "sha256": "d6312b9aa5bcd3727d1606b026d6ab6e88329f98d58df716ef7bcd2421e89780",
+    "sha256": "2777e7e0180cee07eb0f30a4f93325e9191345a24e5e5a06081204bf5a79a61e",
     "chineseSha256": "28dab667d83895adaf4486e61ff2f69f70a32b3366a748489764a7e4a842af3d",
     "figures": {},
     "overlays": [
@@ -177,8 +177,8 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p2-first-screen",
     "slug": "p2-first-screen",
     "source": "book/adaptations/en/volume-one-revised-20261207/p2-first-screen.md",
-    "sha256": "31b367053a09abe88a40b6fbd754e9d6c7414072621207eccc2936f11634c4b1",
-    "chineseSha256": "0c5b9df533808701951ce62e7ad7b83d3487508ab4901b94889cb33fb15fa3f5",
+    "sha256": "bfd8157c50366a2b841f6f6d365613a4cabe01cb409f6f4d795c190988c1c517",
+    "chineseSha256": "0a1a3df2177748d1e5639cf1be3b88b2ff374c12300505d7774e5aec19956c6f",
     "figures": {},
     "overlays": [
       {
@@ -211,8 +211,8 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p3-turn-page",
     "slug": "p3-turn-page",
     "source": "book/adaptations/en/volume-one-revised-20261207/p3-turn-page.md",
-    "sha256": "f3cfc33450d34ccadc275cba495943b29c1a057728c5615eb882ca02233a5c5c",
-    "chineseSha256": "a2d29f2e02b94ee5cab9937c9c880d12a16534e26c8168993d4c7b91cfb1ae69",
+    "sha256": "ff73aa391fd8beeb15bffed36bf9ef6ec939e67f71a30ab845b59363a7964cb1",
+    "chineseSha256": "f3b77f76191c46cebb2a7ec9e9de3cdc92b5f15f997a6e5c4e86e11b1e282e14",
     "figures": {},
     "overlays": [
       {
@@ -247,7 +247,7 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p3-callback",
     "slug": "p3-callback",
     "source": "book/adaptations/en/volume-one-revised-20261207/p3-callback.md",
-    "sha256": "eca22da9d9c57b7127e9dadf4c7496068003d91c1f58beba839d52757fbf3e26",
+    "sha256": "f63e229c9968ea6536bf4c5260166c5dac0e544a111087f3590a03c0007fd246",
     "chineseSha256": "034911ab1f0195b2b0f18069a77338ebe0145ba8d687ee4ea691c201b7fd7a2a",
     "figures": {}
   },
@@ -255,24 +255,24 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p3-new-file",
     "slug": "p3-new-file",
     "source": "book/adaptations/en/volume-one-revised-20261207/p3-new-file.md",
-    "sha256": "6e724c82f90dc583cc11191d99338e9fd9ff3f000a1eed02769b9399fb8ac07b",
-    "chineseSha256": "d730fa381d4f2c1beaffaf9e4a405ca56e46fc3d2a227fdbce7b27a765a55e66",
+    "sha256": "d1ca6d7d71b8074f35c35a0a76fc679bf618d43400e8a682f2e856bebebd6ddc",
+    "chineseSha256": "42b77e387d8acef258a778e3da4d235c1349cdddac4006fcc899933ffcc36c56",
     "figures": {}
   },
   {
     "id": "p4-derived",
     "slug": "p4-derived",
     "source": "book/adaptations/en/volume-one-revised-20261207/p4-derived.md",
-    "sha256": "5fef179b5e547b4aa5385ae4f499118d1edc23a927d03b84f46982e2dea6613a",
-    "chineseSha256": "4bc7da84557fa203e7763b58d49313b3c7b4510f76a7f7094d8b202bc5fe8aa3",
+    "sha256": "3fe506e85732fc029ddd661785dcf6659dd0da14a0cacfb4f75e81a29551ae9a",
+    "chineseSha256": "e5eb1810c9bda927d93dcbaa60767799c06f8afb7e7971b2b621c9c2c0eeedd2",
     "figures": {}
   },
   {
     "id": "p4-enrolment-events",
     "slug": "p4-enrolment-events",
     "source": "book/adaptations/en/volume-one-revised-20261207/p4-enrolment-events.md",
-    "sha256": "a436f8378f792f7bb2cdd2576046035a6f9d5b22e5ac030e66c7659eeeb09a95",
-    "chineseSha256": "16748703f44c017419e78ae5c24f02f41e7a333daaddb0df00bded14a6f71c86",
+    "sha256": "8aaa01f2e68834026c64ff91eaba26eb3a4d02499cdc609c901a038ec648931c",
+    "chineseSha256": "856da77c5567f24887c1d54155cf2fdc87d25e5bf729d0e034272eace112b703",
     "figures": {}
   },
   {
