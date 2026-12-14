@@ -1230,8 +1230,11 @@ test('V4 home uses the local cover and real localized reading links across viewp
     await expect(shelf.getByRole('listitem')).toHaveCount(3);
     await expect(shelf.getByRole('link')).toHaveCount(locale === 'zh' ? 7 : 5);
     await expect(shelf.locator('[aria-current="page"]')).toHaveAttribute('href', at(locale === 'en' ? '/' : '/zh/'));
-    await expect(shelf.getByRole('link', { name: /Where Does the Saved Time Go|省下来的时间/ }))
+    const second = bookCatalog.life.editions[locale];
+    await expect(shelf.getByRole('link', { name: second.title + ' ' + second.status, exact: true }))
       .toHaveAttribute('href', at(locale === 'en' ? '/books/everyday-life/' : '/zh/books/everyday-life/'));
+    await expect(shelf.getByRole('link', { name: (locale === 'zh' ? '开始阅读 · ' : 'Start reading · ') + second.title, exact: true }))
+      .toHaveAttribute('href', at(second.entry + 'opening/'));
     await expect(shelf.locator('.v4-shelf-unavailable a')).toHaveCount(0);
     if (locale === 'en') await expect(hero.locator('.v4-english-availability')).toContainText('the preface, Chapters 1–49, and the closing');
 
