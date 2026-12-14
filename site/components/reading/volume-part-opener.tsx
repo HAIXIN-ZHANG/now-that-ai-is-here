@@ -1,42 +1,48 @@
 import Link from 'next/link';
 import { bookCatalog } from '../../config/books.ts';
-import { mapFromPart } from '../../config/volume-map-paths.ts';
+import { localePath, type Locale } from '../../config/i18n.ts';
+import { mapFromPart, volumePartPath } from '../../config/volume-map-paths.ts';
 import { chapterNumber, chapterPath, type ChapterEntry } from '../../content/manifest.ts';
 import type { PartOpeners } from '../../content/part-openers.ts';
 import { VolumePartSurface } from './volume-book-map.tsx';
 
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
-export function VolumePartOpener({ source, chapters }: {
+export function VolumePartOpener({ source, chapters, locale = 'zh' }: {
   source: PartOpeners['sections'][number];
-  chapters: readonly ChapterEntry[];
+  chapters: readonly ChapterEntry[]; locale?: Locale;
 }) {
+  const en = locale === 'en';
+  const map = en ? 'A map of the book' : '全书地图';
+  const contents = en ? 'Back to contents' : '返回目录';
+  const edition = bookCatalog.work.editions[locale];
   return <VolumePartSurface>
     <header className="volume-map-header">
-      <Link className="volume-pane-close" href="/zh/read/" aria-label="返回目录" title="返回目录"><span aria-hidden="true">‹</span></Link>
-      <Link className="volume-part-book" href={bookCatalog.work.editions.zh.home}>{bookCatalog.work.editions.zh.title}</Link>
-      <Link className="volume-part-map-icon" href={mapFromPart(source.part)} aria-label="全书地图" title="全书地图">
+      <Link className="volume-pane-close" href={localePath(locale, 'read/')} aria-label={contents} title={contents}><span aria-hidden="true">‹</span></Link>
+      <Link className="volume-part-book" href={edition.home}>{edition.title}</Link>
+      <Link className="volume-part-map-icon" href={mapFromPart(source.part, locale)} aria-label={map} title={map}>
         <span aria-hidden="true">☰</span>
       </Link>
     </header>
-    <article className="volume-part-body" aria-labelledby="volume-part-title">
+    <article className="volume-part-body" data-map-locale={locale} aria-labelledby="volume-part-title">
       <header className="volume-part-start">
         <p className="volume-part-number" aria-label={source.label}>{roman[source.part - 1]}</p>
         <h1 id="volume-part-title">{source.name}</h1>
       </header>
       <p className="volume-part-intro">{source.introduction}</p>
-      <nav aria-label={`${source.label}章节`}>
+      <nav aria-label={en ? `${source.label} chapters` : `${source.label}章节`}>
         <ol className="volume-part-chapters">
           {chapters.map(chapter => <li key={chapter.id}>
-            <Link href={chapterPath(chapter)}>
+            <Link href={chapterPath(chapter, locale)}>
               <span className="volume-part-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>
-              <span><span className="volume-sr-only">第 {chapterNumber(chapter)} 章 · </span>{chapter.title}</span>
+              <span><span className="volume-sr-only">{en ? 'Chapter ' + chapterNumber(chapter) : '第 ' + chapterNumber(chapter) + ' 章'} · </span>{chapter.title}</span>
             </Link>
           </li>)}
         </ol>
       </nav>
-      <Link className="volume-part-map-link" href={mapFromPart(source.part)}>看全书地图 <span aria-hidden="true">→</span></Link>
-      <p><Link className="text-link" href="/read/" hrefLang="en" aria-label="打开英文目录">英文目录</Link></p>
+      <Link className="volume-part-map-link" href={mapFromPart(source.part, locale)}>{en ? map : '看全书地图'} <span aria-hidden="true">→</span></Link>
+      <p><Link className="text-link" href={volumePartPath(source.part, en ? 'zh' : 'en')}
+        hrefLang={en ? 'zh' : 'en'}>{en ? '中文' : 'English'}</Link></p>
     </article>
   </VolumePartSurface>;
 }

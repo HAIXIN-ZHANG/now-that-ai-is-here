@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 380" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="7" y="35" width="250" height="82" rx="9"/>
+    <rect x="7" y="129" width="250" height="65" rx="9"/>
+    <rect x="7" y="206" width="250" height="65" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+    <rect x="7" y="283" width="250" height="90" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+  </g>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="21" y="22" font-weight="700">Six checks before a course card</text>
+    <text x="21" y="56">1 Call completed</text>
+    <text x="138" y="56">2 Reply parses</text>
+    <text x="21" y="78">3 Field shape</text>
+    <text x="138" y="78">4 Allowed ID</text>
+    <text x="21" y="100">5 Student access</text>
+    <text x="138" y="100">6 Authorised basis</text>
+
+    <text x="21" y="154" font-weight="700">Reply 1 · phone permitted</text>
+    <text x="21" y="178">1–6 pass. Source supports it.</text>
+
+    <text x="21" y="231" font-weight="700">Reply 2 · weekly outdoor shoot</text>
+    <text x="21" y="255">1–5 pass. 6 fails: source is silent.</text>
+
+    <text x="21" y="308" font-weight="700">Reply 3 · course c-99</text>
+    <text x="21" y="332">1–3 pass. 4 fails: no such course.</text>
+    <text x="21" y="355">5–6 not attempted</text>
+  </g>
+</svg>

@@ -1,3 +1,5 @@
+import { bookMapPath } from '../../../config/volume-map-paths.ts';
+import { VolumeMapLink } from '../../../components/reading/volume-map-link.tsx';
 import { ReadingIndex } from '../../../components/reading-index.tsx';
 import { bookCatalog } from '../../../config/books.ts';
 import { getMessages } from '../../../config/i18n.ts';
@@ -11,5 +13,5 @@ export const metadata = {
 };
 
 export default function Chapters() {
-  return <ReadingIndex locale="en" />;
+  return <ReadingIndex locale="en" mapLink={<VolumeMapLink path={bookMapPath('en')}>A map of the book</VolumeMapLink>} />;
 }

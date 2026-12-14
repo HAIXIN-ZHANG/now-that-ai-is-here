@@ -2,19 +2,21 @@
 
 The [downloadable PDF](../../../site/public/downloads/volume-one-zh-a5.pdf) is the reviewed 209-page edition of 22 November 2026. Its [reading order](../../revisions/zh/volume-one-making-of/README.md) contains 51 Chinese chapters. The [edition record](edition.json) identifies the approved PDF bytes, ordered source digest and reference browser.
 
-## A5-R4 · revised edition
+## A5-R5 · revised edition
 
-The [293-page PDF](../../../site/public/downloads/volume-one-zh-revised-a5.pdf) carries the print code A5-R4 on page 2. Its [download record](../../../site/content/volume-one-revised-a5.json) identifies the ordered source digest, byte count and SHA-256. It includes the Chinese corrections and Chapter 22's grouping by both school and course.
+The [293-page PDF](../../../site/public/downloads/volume-one-zh-revised-a5.pdf) carries the print code A5-R5 on page 2. Its [download record](../../../site/content/volume-one-revised-a5.json) identifies the ordered source digest, byte count and SHA-256. It includes the Chinese corrections and Chapter 22's grouping by both school and course.
 
-Reproduce the text-layer repair with Python 3 and [pypdf](requirements.txt) in a fresh directory. The script reads and checks the original typeset prefix preserved inside the PDF. It restores author metadata and corrects the font maps. This reproduces the PDF from a frozen typesetting pass. New manuscripts require new typesetting.
+The new printing adds continuation marks and hanging indents on pages 69, 139, 142 and 145. The chapter sources and page count are unchanged. The previous printing, A5-R4, has SHA-256 `1a8cba8e24fda753822e5c18d971ad8c3fcc8dcad7ec366565f081131ea24666`. Keep [its repair script](repair-r4.py) with that printing.
+
+Reproduce the text-layer repair with Python 3 and [pypdf](requirements.txt) in a fresh directory. The script reads and checks the original typeset prefix preserved inside the PDF. It restores author metadata and corrects the font maps. It sets the printing code on page 2 to A5-R5. This reproduces the PDF from a frozen typesetting pass. New manuscripts require new typesetting.
 
 ```sh
-mkdir -p .artifacts/print/a5-r4
-python3 book/print/volume-one/repair-r4.py site/public/downloads/volume-one-zh-revised-a5.pdf .artifacts/print/a5-r4/proof.pdf
-cmp .artifacts/print/a5-r4/proof.pdf site/public/downloads/volume-one-zh-revised-a5.pdf
+mkdir -p .artifacts/print/a5-r5
+python3 book/print/volume-one/repair-r5.py site/public/downloads/volume-one-zh-revised-a5.pdf .artifacts/print/a5-r5/proof.pdf
+cmp .artifacts/print/a5-r5/proof.pdf site/public/downloads/volume-one-zh-revised-a5.pdf
 ```
 
-Before replacing a revised PDF, compare the h1–h4 text from each of the 51 exported Chinese reader articles with that chapter in the new PDF. Check all 222 headings in order and record the PDF digest. Also check unnormalised text before the normalised prose audit. In A5-R4, pypdf 6.21.4 finds 53 occurrences of “接口” and zero of “接又”. Both pypdf and pdfplumber 0.11.9 read “接口” on pages 6 and 8, “最后一把椅子” on page 141 and “school_id、course_id” on page 155. Check the 60 contents destinations and preserve the illustration and caption checks.
+Before replacing a revised PDF, compare the h1–h4 text from each of the 51 exported Chinese reader articles with that chapter in the new PDF. Check all 222 headings in order and record the PDF digest. Also check unnormalised text before the normalised prose audit. In A5-R5, pypdf 6.21.4 finds 53 occurrences of “接口” and zero of “接又”. Both pypdf and pdfplumber 0.11.9 read “接口” on pages 6 and 8, “最后一把椅子” on page 141 and “school_id、course_id” on page 155. Check the 60 contents destinations and preserve the illustration and caption checks.
 
 ## Reproduce the earlier A5-R3
 

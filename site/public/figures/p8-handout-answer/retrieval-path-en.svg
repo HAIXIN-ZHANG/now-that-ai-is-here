@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 449" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="12" y="46" width="74" height="55" rx="9"/>
+    <rect x="95" y="46" width="74" height="55" rx="9"/>
+    <rect x="178" y="46" width="74" height="55" rx="9"/>
+    <rect x="12" y="134" width="161" height="44" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+    <rect x="12" y="196" width="108" height="27" rx="9"/>
+    <rect x="144" y="196" width="108" height="27" rx="9"/>
+    <rect x="12" y="240" width="240" height="44" rx="9"/>
+    <rect x="12" y="298" width="240" height="44" rx="9"/>
+    <rect x="12" y="356" width="240" height="27" rx="9"/>
+    <rect x="12" y="402" width="240" height="43" rx="9" stroke-width="2"/>
+  </g>
+  <path d="M86 69h8m-4-4 4 4-4 4M169 69h8m-4-4 4 4-4 4"/>
+  <path d="M215 101v5H92.5v25m-4-4 4 4 4-4M73 119h19.5"/>
+  <path d="M173 156h17" stroke-dasharray="2 3"/>
+  <path d="M190 151v10" stroke-width="2"/>
+  <path d="M92.5 178v7H66v9m-4-4 4 4 4-4M92.5 185H198v9m-4-4 4 4 4-4"/>
+  <path d="M66 223v7h66v8m-4-4 4 4 4-4M198 223v7h-66"/>
+  <path d="M132 284v12m-4-4 4 4 4-4M132 342v12m-4-4 4 4 4-4M132 383v17m-4-4 4 4 4-4"/>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="12" y="36" font-weight="700">Ingest handouts</text>
+    <g text-anchor="middle">
+      <text x="49" y="61" font-weight="700">Register</text>
+      <text x="49" y="78" font-size="12.5">School</text>
+    <text x="49" y="95" font-size="12.5">Access</text>
+      <text x="132" y="61" font-weight="700">Chunk</text>
+      <text x="132" y="78" font-size="12.5">Keep each</text>
+    <text x="132" y="95" font-size="12.5">condition</text>
+      <text x="215" y="61" font-weight="700">Index</text>
+      <text x="215" y="78" font-size="12.5">School</text>
+    <text x="215" y="95" font-size="12.5">Version</text>
+    </g>
+    <text x="12" y="123" font-weight="700">Question</text>
+    <g text-anchor="middle">
+      <text x="92.5" y="150" font-weight="700">School + current access</text>
+      <text x="92.5" y="170" font-size="12.5">① Other-school leak</text>
+      <text x="222" y="150" font-size="12.5">Other files</text>
+      <text x="222" y="170" font-size="12.5" font-weight="700">Blocked.</text>
+      <text x="66" y="214" font-size="12.5">Keyword search</text>
+      <text x="198" y="214" font-size="12.5">Vector search</text>
+      <text x="132" y="256" font-weight="700">Merge, rerank, select passages</text>
+      <text x="132" y="276" font-size="12.5">② Retrieval: misses rain clause</text>
+      <text x="132" y="314" font-weight="700">Check version + access, then model</text>
+      <text x="132" y="334" font-size="12.5">③ Reading: misuses complete clause.</text>
+      <text x="132" y="374" font-weight="700">Answer with citations</text>
+    </g>
+    <text x="18" y="396" font-size="12.5">Open a citation</text>
+    <g text-anchor="middle">
+      <text x="132" y="418" font-weight="700">Recheck current access</text>
+      <text x="132" y="438" font-size="12.5">Open source only if authorised.</text>
+    </g>
+  </g>
+</svg>

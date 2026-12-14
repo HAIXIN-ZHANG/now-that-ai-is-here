@@ -3,6 +3,8 @@ import { test as base, expect, type Page } from '@playwright/test';
 import { getRevisedBook } from '../../site/content/book.ts';
 import { readingLocator } from '../../site/content/reading-locator.ts';
 import { chapterManifest, legacyHeadingAliases } from '../../site/content/manifest.ts';
+import { localEnglishPairs } from '../../site/content/local-english-pairs.ts';
+import { englishReadingKey } from '../../site/reading-progress/store.ts';
 import { readingStorageKey } from '../../site/reading-progress/model.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { getMessages } from '../../site/config/i18n.ts';
@@ -28,11 +30,14 @@ const test = base.extend<{ health: void }>({
   }, { auto: true }],
 });
 
-async function seed(page: Page, value: string | null) {
+const englishPosition = raw({ version: 1, chapterId: chapter.chapterId, headingId: null,
+  sourceHash: localEnglishPairs.find(pair => pair.id === chapter.chapterId)!.sha256 });
+
+async function seed(page: Page, value: string | null, key = readingStorageKey) {
   await page.evaluate(({ key, value }) => {
     if (value === null) window.localStorage.removeItem(key);
     else window.localStorage.setItem(key, value);
-  }, { key: readingStorageKey, value });
+  }, { key, value });
 }
 async function ready(page: Page, href = chapter.href) {
   await page.goto(at(href));
@@ -64,6 +69,11 @@ test('Continue starts absent, records a deliberate section and returns only by e
   for (const locale of ['zh', 'en'] as const) {
     await page.goto(at(locale === 'zh' ? '/zh/read/' : '/read/'));
     const copy = getMessages(locale).continueReading;
+    if (locale === 'en') {
+      await expect(panel(page)).toHaveCount(0);
+      await seed(page, englishPosition, englishReadingKey);
+      await page.reload();
+    }
     await expect(panel(page).getByRole('heading', { name: copy.title })).toBeVisible();
     if (locale === 'en') {
       const link = panel(page).getByRole('link');
@@ -217,16 +227,20 @@ test('Continue responds to real local-storage changes while ignoring unrelated s
   await page.goto(at('/read/'));
   const other = await context.newPage(); await other.goto(at('/zh/read/'));
   await seed(other, raw(saved()));
+  await expect(panel(page)).toHaveCount(0);
+  await seed(other, englishPosition, englishReadingKey);
+  await expect(panel(page)).toContainText(chapterEnglish.title);
+  await seed(other, null);
   await expect(panel(page)).toContainText(chapterEnglish.title);
   // Same-origin iframe sessionStorage events must not be confused with localStorage.
   await page.evaluate(({ key, next }) => {
     window.localStorage.setItem(key, next);
     window.dispatchEvent(new window.StorageEvent('storage', { key, storageArea: window.sessionStorage, newValue: next }));
     window.dispatchEvent(new window.StorageEvent('storage', { key: 'btf.theme', storageArea: window.localStorage, newValue: 'dark' }));
-  }, { key: readingStorageKey, next: raw(saved(opening)) });
+  }, { key: englishReadingKey, next: raw(saved(opening)) });
   await expect(panel(page)).toContainText(chapterEnglish.title);
-  await seed(other, null); await expect(panel(page)).toHaveCount(0);
-  await seed(other, raw(saved())); await expect(panel(page)).toContainText(chapterEnglish.title);
+  await seed(other, null, englishReadingKey); await expect(panel(page)).toHaveCount(0);
+  await seed(other, englishPosition, englishReadingKey); await expect(panel(page)).toContainText(chapterEnglish.title);
   await other.evaluate(() => window.localStorage.clear()); await expect(panel(page)).toHaveCount(0);
   await other.close();
 });
@@ -234,6 +248,7 @@ test('Continue responds to real local-storage changes while ignoring unrelated s
 test('Continue remains readable and keyboard reachable across locales, themes and screen sizes', async ({ page }, testInfo) => {
   test.setTimeout(45_000);
   await page.goto(at('/read/')); await seed(page, raw(saved()));
+  await seed(page, englishPosition, englishReadingKey);
   for (const {width,mode,locale} of [
     {width:1440,mode:'light',locale:'en'}, {width:1440,mode:'dark',locale:'zh'},
     {width:390,mode:'dark',locale:'en'}, {width:390,mode:'light',locale:'zh'},
@@ -320,5 +335,9 @@ test('Chinese homepage offers the deliberate saved position and restarts a stale
   await expect(link).toHaveAttribute('href', at(chapter.href));
   await expect(link).toHaveAccessibleDescription(/从章节开头/);
   await page.goto(at('/'));
-  await expect(page.locator('.v4-home-primary')).toHaveAttribute('href', at(chapter.href.replace('/zh/', '/')));
+  await expect(link).toHaveAttribute('href', at(opening.href.replace('/zh/', '/')));
+  await seed(page, englishPosition, englishReadingKey);
+  await page.reload();
+  await expect(link).toHaveAttribute('href', at(chapter.href.replace('/zh/', '/')));
+  expect(await snapshot(page)).toBe(raw({ ...saved(chapter, heading.id), sourceHash: 'a'.repeat(64) }));
 });

@@ -50,7 +50,7 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
     <span className="visually-hidden"> · {(zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title}</span>
   </Link>;
   const nextLink = next && <Link href={next.href} className="chapter-end-next">
-    {zh ? labels.next : next.overview ? 'Read overview' : gap ? 'Next in English' : 'Next chapter'}<span aria-hidden="true">›</span>
+    {zh ? labels.next : next.overview ? 'Read overview' : next.id === 'closing' ? 'Read the closing' : gap ? 'Next in English' : 'Next chapter'}<span aria-hidden="true">›</span>
     <span className="visually-hidden"> · {next.title}</span>
   </Link>;
 

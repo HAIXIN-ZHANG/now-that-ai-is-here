@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { volumeParts, type VolumePart } from '../config/volume-map-paths.ts';
-import { nodeText, parseMarkdown } from './markdown.ts';
+import { nodeText, parseMarkdown, walkMarkdown } from './markdown.ts';
+import { resolveChapterLink, type ChapterLinkTarget } from './links.ts';
+import { chapterPath } from './manifest.ts';
 import { readingPartTitle } from './reading-parts.ts';
 
 const approvedSource = 'book/revisions/zh/volume-one-r3-depth/part-openers.md';
@@ -43,3 +45,55 @@ export async function loadPartOpeners(root = process.cwd()) {
 }
 
 export type PartOpeners = Awaited<ReturnType<typeof loadPartOpeners>>;
+
+export type EnglishPartOpeners = PartOpeners & {
+  navigation: { label: string; href: string }[];
+};
+
+export async function loadEnglishPartOpeners(chapters: readonly ChapterLinkTarget[], root = process.cwd()): Promise<EnglishPartOpeners> {
+  const source = 'book/adaptations/en/volume-one-revised-20261207/part-openers.md';
+  const expected = 'ac8dcf4d756ae2e92b7b136f249b9ea2d18cf4e0f87b3b306c2f3d6a40ad1605';
+  // Validate the exact reviewed Chinese map alongside this adaptation.
+  const [bytes] = await Promise.all([readFile(path.join(root, source)), loadPartOpeners(root)]);
+  if (createHash('sha256').update(bytes).digest('hex') !== expected) throw new Error('Changed English book map source');
+  const { tree } = parseMarkdown(bytes.toString('utf8'));
+  const sections = volumeParts.map((part, index) => {
+    const title = readingPartTitle(part, 'en');
+    const [heading, paragraph] = tree.children.slice(1 + index * 2, 3 + index * 2);
+    if (heading?.type !== 'heading' || heading.depth !== 2 || nodeText(heading) !== title ||
+        paragraph?.type !== 'paragraph' || paragraph.children.some(child => child.type !== 'text')) {
+      throw new Error(`Unmatched English opener for part ${part}`);
+    }
+    const [label, name] = title.split(' · ');
+    return { part, label, name, title, introduction: nodeText(paragraph) };
+  });
+
+  const [heading, intro, diagram, bookends, startLinks, extra] = tree.children.slice(17);
+  if (heading?.type !== 'heading' || nodeText(heading) !== 'A map of the book' || intro?.type !== 'paragraph' ||
+      diagram?.type !== 'code' || diagram.lang !== 'text' || bookends?.type !== 'paragraph' ||
+      startLinks?.type !== 'list' || extra) throw new Error('Unmatched English book map structure');
+  const rows = [...diagram.value.matchAll(/^(\S[^\n]*)\n {2}(Parts? [IVX–]+) {2,}(\S[^\n]*)$/gm)];
+  if (rows.length !== partsByLayer.length) throw new Error('Expected seven approved English map layers');
+  const layers = rows.map(([, name, label, description], index) => {
+    const parts = partsByLayer[index];
+    const expectedLabel = index === 0 ? 'Parts I–II' : sections[parts[0] - 1].label;
+    if (label !== expectedLabel) throw new Error(`Unmatched English map layer: ${label}`);
+    return { name, parts, description };
+  });
+  const first = chapters[0]?.entry;
+  if (!first || first.locale !== 'en') throw new Error('Missing verified English map link targets');
+  const navigation: EnglishPartOpeners['navigation'] = [];
+  for (const block of [bookends, startLinks]) walkMarkdown(block, node => {
+    if (node.type !== 'link') return;
+    navigation.push({ label: nodeText(node), href: resolveChapterLink(node.url, { ...first, source }, chapters) });
+  });
+  const expectedLinks = [0, 9, ...volumeParts].map(part => {
+    const item = chapters.find(chapter => chapter.entry.part === part);
+    if (!item) throw new Error(`Missing English opening route for part ${part}`);
+    return chapterPath(item.entry);
+  });
+  if (navigation.length !== expectedLinks.length || navigation.some((link, i) => link.href !== expectedLinks[i])) {
+    throw new Error('Unmatched reviewed English map navigation');
+  }
+  return { sections, layers, mapIntroduction: nodeText(intro), navigation };
+}

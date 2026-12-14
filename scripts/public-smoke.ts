@@ -5,6 +5,7 @@ import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata, verifyPdfB
 import { readSearchIndex } from '../site/content/search.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog } from '../site/config/books.ts';
+import { bookMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
 import { site } from '../site/config/site.ts';
 
 const companions = (['en', 'zh'] as const).map(locale => {
@@ -96,6 +97,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   }
   const assets = new Set<string>();
   const translations = new Map(expected.english.map(edition => [edition.route, edition]));
+  const englishGuide = [bookMapPath('en'), ...volumeParts.map(part => volumePartPath(part, 'en'))];
   const routes = ['/', '/read/', '/zh/', '/zh/read/', ...expected.chapters.map(chapter => chapter.route),
     ...translations.keys(), ...companions.map(book => book.route)];
   const landings = new Map<Locale, string>();
@@ -119,9 +121,13 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     if (route === '/read/' || route === '/zh/read/') {
       const entries = locale === 'en' ? expected.english : expected.chapters;
       if (locale === 'en') {
-        assert.ok(document.includes('Overviews link to the full chapters in Chinese.'), 'English translation status must be explicit');
+        assert.ok(document.includes('Available in English: the preface, Chapters 1–49, and the closing.') &&
+          !document.includes('Overviews link to the full chapters in Chinese.'), 'English translation status must be explicit');
+        for (const path of englishGuide) assert.ok(links.some(({ attrs }) => attrs.href === pagesBasePath + path && isAvailable(attrs)),
+          'Missing English map or part opener');
         assert.ok(links.every(({ attrs: { href } }) => !href?.startsWith(`${pagesBasePath}/read/`) ||
-          href === `${pagesBasePath}/read/` || translations.has(href.slice(pagesBasePath.length))), 'Unexpected English chapter route');
+          href === `${pagesBasePath}/read/` || translations.has(href.slice(pagesBasePath.length)) ||
+          englishGuide.includes(href.slice(pagesBasePath.length))), 'Unexpected English chapter route');
       }
       const directory = links.filter(({ attrs }) => attrs['aria-describedby'] === 'directory-availability' && isAvailable(attrs));
       assert.deepEqual(directory.map(({ attrs }) => attrs.href), entries.map(entry => pagesBasePath + entry.route),

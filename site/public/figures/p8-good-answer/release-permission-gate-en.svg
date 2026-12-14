@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 387" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="12" y="46" width="240" height="172" rx="9"/>
+    <rect x="12" y="234" width="240" height="53" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+    <rect x="12" y="309" width="115" height="73" rx="9"/>
+    <rect x="137" y="309" width="115" height="73" rx="9" stroke-width="2"/>
+  </g>
+  <path d="M13 75h238M13 188h238"/>
+  <path d="M124 76v111M194 76v111" stroke-dasharray="2 4"/>
+  <path d="M132 218v13m-4-4 4 4 4-4"/>
+  <path d="M132 287v9H69.5v11m-4-4 4 4 4-4M132 296h62.5v11m-4-4 4 4 4-4"/>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="12" y="35" font-weight="700">Fictional trial · same conditions</text>
+    <text x="22" y="67" font-weight="700">Test card</text>
+    <text x="22" y="92" font-size="12.5">① Course ID</text>
+    <text x="22" y="113" font-size="12.5">② Wet weather</text>
+    <text x="22" y="131" font-size="12.5">Meeting point</text>
+    <text x="22" y="154" font-size="12.5">③ Lunch?</text>
+    <text x="22" y="178" font-size="12.5">④ No access</text>
+    <text x="22" y="207" font-weight="700">Correct</text>
+    <g text-anchor="middle">
+      <text x="159" y="67" font-weight="700">A</text>
+      <text x="223" y="67" font-weight="700">B</text>
+      <text x="159" y="92" font-size="12.5">Pass</text>
+      <text x="223" y="92" font-size="12.5">Pass</text>
+      <text x="159" y="122" font-size="12.5">Pass</text>
+      <text x="223" y="122" font-size="12.5">Pass</text>
+      <text x="159" y="154" font-weight="700">Guessed</text>
+      <text x="223" y="154" font-size="12.5">Pass</text>
+      <text x="159" y="178" font-size="12.5">Pass</text>
+      <text x="223" y="178" font-weight="700">Leaked</text>
+      <text x="159" y="207" font-weight="700">3/4</text>
+      <text x="223" y="207" font-weight="700">3/4</text>
+      <text x="132" y="256" font-weight="700">Permissions are a hard gate</text>
+      <text x="132" y="277" font-size="12.5">Out-of-scope candidates fail.</text>
+      <text x="69.5" y="329" font-weight="700">A · access pass</text>
+      <text x="69.5" y="350" font-size="12.5">Fix lunch first.</text>
+      <text x="69.5" y="370" font-size="12.5">Then pass checks.</text>
+      <text x="194.5" y="329" font-weight="700">B · hold back</text>
+      <text x="194.5" y="350" font-size="12.5">Fix access. Retest.</text>
+      <text x="194.5" y="370" font-size="12.5">Score can’t offset.</text>
+    </g>
+  </g>
+</svg>

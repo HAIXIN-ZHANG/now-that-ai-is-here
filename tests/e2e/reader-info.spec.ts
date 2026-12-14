@@ -152,7 +152,8 @@ test('English directory retains its footer and opens the actual Chinese reader d
   await page.setViewportSize({width:320,height:844});await page.goto(at('/read/'));
   await expect(page.getByRole('contentinfo').locator('.footer-byline')).toHaveText('Author: Jar & Prince Explore the World');
   await page.locator(`.available-chapters a[href="${at(chapter.replace('/zh/', '/'))}"]`).click();
-  await page.locator('article aside a[hreflang="zh"]').click();
+  await page.locator('.chapter-language-trigger').click();
+  await page.getByRole('dialog').getByRole('link', { name: /Read the paired Chinese chapter/ }).click();
   await expect.poll(()=>new URL(page.url()).pathname).toBe(at(chapter));
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced','true');
   await contentsTrigger(page).click();await info(page);

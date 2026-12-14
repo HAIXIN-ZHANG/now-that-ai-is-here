@@ -12,7 +12,7 @@ I write these books and look after this site for the pleasure of it. I don’t m
 
 A course website says “You’re enrolled.” Will the teacher find your name on the list tomorrow? Follow one sign-up through the page, the API and the database, then see what happens when the system goes live and a course assistant starts answering questions. For engineers who build with AI and want to understand the system they’re handing over.
 
-**Published.** Read the complete Chinese edition or start with the English chapters currently available. Try the [English preface](https://haixin-zhang.github.io/vibe-coding-then-what/read/before-we-start/), the [Chinese preface](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/before-we-start/) or [the chapter on how a browser builds a page](https://haixin-zhang.github.io/vibe-coding-then-what/read/browser-foundations/).
+This revision includes the preface, all 49 chapters and the closing in English and Chinese. The [live contents](https://haixin-zhang.github.io/vibe-coding-then-what/read/) show what you can read online today. Try the [English preface](https://haixin-zhang.github.io/vibe-coding-then-what/read/before-we-start/), the [Chinese preface](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/before-we-start/) or [the chapter on how a browser builds a page](https://haixin-zhang.github.io/vibe-coding-then-what/read/browser-foundations/).
 
 ## Where Does the Saved Time Go? · 《省下来的时间，去哪儿了？》
 

@@ -34,11 +34,10 @@ Before review, check the inputs for every release.
   Using incoming drafts here would lose the proof for returning readers. Check
   that only unchanged sections offer an optional return and unknown versions
   still open at the chapter start.
-- For the archived preview update, state in the PR that **four** `/beta/` HTML
-  files intentionally changed because the full edition is live. Check
-  `python3 scripts/generate.py --check` and both export prefixes. Verify the
-  archive labels, same-language links to the current chapter and onward from
-  Chapter 2 to Chapter 3, and byte identity of the other 14 assets.
+- Check the archived preview with `python3 scripts/generate.py --check` and
+  both export prefixes. Verify archive labels, same-language links to the
+  current chapter and onward from Chapter 2 to Chapter 3. Keep all 18 assets
+  byte-identical unless the PR explicitly lists the intended changes.
 - Whenever generating the revised Chinese A5 PDF, independently collect the
   `h1`–`h4` headings inside each current reader `article` from the matching web
   export, in reading order. Include the preface and closing. The current
@@ -95,7 +94,7 @@ The helper does not submit issues, follow external correction links, execute Jav
 
 After HTTP identity checks pass, the release operator uses the actual public site in a browser. Record the observed URL/SHA, viewport, actions/results and relevant evidence separately from local and CI results. Check the chapter set and interface belonging to the expected release SHA; a feature merged on newer main is not automatically part of an older deployment or recovery target.
 
-- Open both directories from their home pages. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and confirm an English overview leads to the full Chinese chapter. Check these paths against the edition range of the dispatched revision.
+- Open both directories from their home pages. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and follow the English links from Chapter 21 to 22 and from Chapter 48 through 49 to the closing. On an earlier release where Chapter 48 is an overview, check its link to the full Chinese chapter instead. Check these paths against the edition range of the dispatched revision.
 - Search in each language and open a result at its actual heading. Verify English search covers the published full-text editions for that revision.
 - System/Light/Dark preference works and survives refresh when storage is available. Search/share/correction UI renders correctly; inspect the correction preview without submitting an external issue.
 - At 320px and a normal desktop width, keyboard focus remains visible, navigation remains usable and the page has no horizontal overflow; code blocks and tables stay within their intended containers. Verify an overflowing code block scrolls locally. Ordinary tables may fit and are not required to overflow.
@@ -159,7 +158,14 @@ verified in the corrected PDF. After deploying a revision that includes this cor
 confirm its `release.json` and compare the downloaded PDF with the size and
 SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
 
-For the A5-R4 candidate, verify the printing code on page 2, the download
+## 14 December 2026 · English edition and A5-R5 candidate
+
+Verify both editions have the preface, 49 chapters, eight part openers, a map
+and the closing. Check that the English reader continues past Chapter 21,
+both languages resume independently and no preview banner appears. The four
+archived HTML pages and 14 other archive assets are unchanged from #86.
+
+For the A5-R5 candidate, verify the printing code on page 2, the download
 label and `release.json` at `pdfs.revised.editionCode`. Search the downloaded
 file for “页面” and check a link from its contents. Page count alone cannot
 identify a printing. See the

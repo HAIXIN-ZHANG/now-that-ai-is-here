@@ -6,7 +6,7 @@ import { bookCatalog } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
-import { englishOverviewLabel, type englishEditionCounts } from '../../content/english-edition.ts';
+import { englishOverviewLabel, englishReadingRange, type englishEditionCounts } from '../../content/english-edition.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 
@@ -23,8 +23,8 @@ export function EnglishHomeHero({ chinese, english, availability, actions }: {
       <h1 id="book-title">{published.en.title.split(/(?<=\.)\s+/).map(line => <span key={line}>{line}{' '}</span>)}</h1>
       <p>{published.en.description}</p>
       {!saved && <p className="v4-home-quote">The page says you’re enrolled. Why isn’t your name on the list?</p>}
-      <p className="v4-english-availability">Available in English: <strong>the preface and Chapters 1–{availability.full}</strong>.
-        Also available: {englishOverviewLabel(availability.overview)}. <Link href="/read/">See all chapters</Link>.</p>
+      <p className="v4-english-availability">Available in English: <strong>{englishReadingRange(availability)}</strong>.
+        {availability.overview > 0 && ` Also available: ${englishOverviewLabel(availability.overview)}.`}</p>
     </div>
     <div className="v4-home-reading" id="start-reading">
       {saved && <div className="v4-home-resume">

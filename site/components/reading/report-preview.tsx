@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { revisedVolumeOnePdf } from '../../content/downloads.ts';
+import { revisedPdfReference } from '../../content/downloads.ts';
 import { correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
 import '../../styles/reader-recovery.css';
 
@@ -20,7 +20,9 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   const url = reportLocation(context, draft.url);
   const issue = context.localPreview ? null
     : correctionUrl(context, draft.heading, url, include ? draft.excerpt : undefined);
-  const location = [reportBook(context), context.chapterTitle, draft.heading, url].join('\n');
+  const print = zh && issue && (context.bookId ?? 'work') === 'work' ? revisedPdfReference : null;
+  const location = [reportBook(context), context.chapterTitle, draft.heading, url,
+    ...(print ? ['本站中文修订版印本编号：' + print] : [])].join('\n');
   useLayoutEffect(() => {
     dialog.current?.showModal();
     cancel.current?.focus({ preventScroll: true });
@@ -48,8 +50,7 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
         <summary>{zh ? '出处与原稿版本' : 'Source location and version'}</summary>
         <dl>
           <div><dt>{zh ? '链接' : 'Link'}</dt><dd>{url}</dd></div>
-          {zh && issue && (context.bookId ?? 'work') === 'work' &&
-            <div><dt>本站中文修订版印本编号</dt><dd>{revisedVolumeOnePdf.editionCode}</dd></div>}
+          {print && <div><dt>本站中文修订版印本编号</dt><dd>{print}</dd></div>}
           <div><dt>{zh ? '原稿版本 SHA-256' : 'Source SHA-256'}</dt><dd><code>{context.sourceHash}</code></dd></div>
         </dl>
       </details>

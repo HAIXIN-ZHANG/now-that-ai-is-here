@@ -13,7 +13,7 @@ const commit = 'd390f53420f88deda0627328d140be058a91feac';
 test('release metadata exposes only exact public identities, canonical routes and reviewed hashes', () => {
   const metadata = createReleaseMetadata(commit, pagesBasePath);
   assert.deepEqual(Object.keys(metadata), ['version', 'commit', 'basePath', 'pdfs', 'english', 'chapters']);
-  assert.equal(metadata.pdfs.revised.editionCode, 'A5-R4');
+  assert.equal(metadata.pdfs.revised.editionCode, 'A5-R5');
   assert.equal(metadata.pdfs.revised.pages, 293);
   assert.equal(metadata.pdfs.first.pages, 209);
   assert.equal(metadata.chapters.length, 51);
@@ -21,17 +21,12 @@ test('release metadata exposes only exact public identities, canonical routes an
     id: chapter.id, locale: 'zh', route: chapterPath(chapter), sha256: chapter.sha256,
   })));
   assert.notEqual(metadata.chapters[0].sha256, chapterManifest[0].sha256);
-  assert.equal(localEnglishPairs.length, 22);
-  assert.deepEqual(metadata.english, [
-    ...localEnglishPairs.map(pair => ({
-      id: pair.id, locale: 'en', kind: 'body', route: `/read/${pair.slug}/`,
-      chineseSha256: pair.chineseSha256, sha256: pair.sha256,
-    })),
-    {
-      id: 'P810', locale: 'en', kind: 'overview', route: '/read/after-ai-finishes/',
-      chineseSha256: localEntries.find(entry => entry.id === 'P810')!.sha256,
-    },
-  ]);
+  assert.equal(localEnglishPairs.length, 51);
+  assert.deepEqual(localEnglishPairs.map(pair => pair.id), localEntries.map(entry => entry.id));
+  assert.deepEqual(metadata.english, localEnglishPairs.map(pair => ({
+    id: pair.id, locale: 'en', kind: 'body', route: `/read/${pair.slug}/`,
+    chineseSha256: pair.chineseSha256, sha256: pair.sha256,
+  })));
   for (const item of metadata.chapters) assert.deepEqual(Object.keys(item), ['id', 'locale', 'route', 'sha256']);
   verifyReleaseMetadata(JSON.parse(JSON.stringify(metadata)), commit);
   const changes: ((value: Omit<typeof metadata, 'basePath'> & { basePath: string; source?: string }) => void)[] = [

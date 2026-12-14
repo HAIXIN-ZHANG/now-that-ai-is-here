@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 367" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="2" y="34" width="260" height="58" rx="9"/>
+    <rect x="2" y="111" width="260" height="58" rx="9"/>
+    <rect x="2" y="188" width="260" height="58" rx="9"/>
+    <rect x="2" y="273" width="260" height="78" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+  </g>
+  <path d="M132 93v15m-4-4 4 4 4-4M132 170v15m-4-4 4 4 4-4M132 247v23m-4-4 4 4 4-4"/>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="2" y="19" font-weight="700">The index remembers the order</text>
+    <text x="15" y="58" font-weight="700">Publish version one · sequence 1</text>
+    <text x="15" y="80">The index can find version one.</text>
+    <text x="15" y="135" font-weight="700">Publish version two · sequence 2</text>
+    <text x="15" y="157">The index moves to version two.</text>
+    <text x="15" y="212" font-weight="700">Withdraw version two · sequence 3</text>
+    <text x="15" y="234">Remove text and summary; keep 3.</text>
+    <text x="15" y="297" font-weight="700">Replay version two · sequence 2</text>
+    <text x="15" y="319">The index checks the sequence on write.</text>
+    <text x="15" y="340">2 is older than 3. Nothing is restored.</text>
+  </g>
+</svg>

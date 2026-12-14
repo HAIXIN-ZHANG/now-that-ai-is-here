@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 279" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="12" y="46" width="240" height="146" rx="9"/>
+    <rect x="12" y="226" width="240" height="49" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+  </g>
+  <path d="M13 100h238M13 151h238"/>
+  <path d="M127 48v142M191 48v142" stroke-dasharray="2 4"/>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="12" y="35" font-weight="700">Fictional trial · same week</text>
+    <g text-anchor="middle">
+      <text x="159" y="65" font-weight="700">Old</text>
+      <text x="222" y="65" font-weight="700">New</text>
+    </g>
+    <text x="22" y="87" font-size="12.5">Eligible students</text>
+    <g text-anchor="middle">
+      <text x="159" y="87" font-weight="700">100</text>
+      <text x="222" y="87" font-weight="700">100</text>
+    </g>
+    <text x="22" y="120" font-weight="700">Asked teacher</text>
+    <text x="22" y="140" font-size="12.5">Via entry that day</text>
+    <g text-anchor="middle">
+      <text x="159" y="130">8</text>
+      <text x="222" y="130">16</text>
+    </g>
+    <text x="22" y="175" font-weight="700">No line on try 1</text>
+    <g text-anchor="middle">
+      <text x="159" y="175">4</text>
+      <text x="222" y="175">6</text>
+    </g>
+    <text x="12" y="213" font-size="12.5">Same student can count in both rows.</text>
+    <text x="22" y="246" font-weight="700">Unknown</text>
+    <text x="22" y="266" font-size="12.5">Wrong gate, never asked.</text>
+  </g>
+</svg>

@@ -12,7 +12,7 @@ export function chapterLanguageOptions(entry: ChapterEntry, locale: Locale): Cha
     : english === 'unavailable' ? '/read/'
       : original && revised ? originalEnglishPath(entry.slug) : chapterPath(entry, 'en');
   return {
-    english: english === 'preface' ? 'full' : english,
+    english: english === 'preface' || english === 'closing' ? 'full' : english,
     englishTitle: !original && revised ? revised.title : getMessages('en').chapterLabels[entry.id],
     englishEdition: original || fallbackOriginal ? 'original' as const : revised ? 'revised' as const : undefined,
     href, trial: entry.localPreview,

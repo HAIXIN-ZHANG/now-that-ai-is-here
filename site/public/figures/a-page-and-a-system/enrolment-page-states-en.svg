@@ -3,7 +3,7 @@
     <rect x="10" y="35" width="94" height="54" rx="9"/>
     <rect x="166" y="35" width="89" height="54" rx="9"/>
     <rect x="43" y="130" width="212" height="63" rx="9"/>
-    <rect x="43" y="216" width="212" height="60" rx="9"/>
+    <rect x="43" y="216" width="212" height="72" rx="9"/>
     <rect x="43" y="300" width="212" height="71" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
   </g>
   <path d="M104 64h59m-4-4 4 4-4 4"/>
@@ -19,6 +19,7 @@
     <text x="57" y="176">Show that they’re enrolled</text>
     <text x="57" y="240" font-weight="700">This request was rejected</text>
     <text x="57" y="261">Explain why</text>
+    <text x="57" y="280">If unsure, check enrolment.</text>
     <text x="57" y="324" font-weight="700">Enrolment still unknown</text>
     <text x="57" y="346">Show “Unconfirmed”</text>
     <text x="57" y="364">Offer a way to check</text>

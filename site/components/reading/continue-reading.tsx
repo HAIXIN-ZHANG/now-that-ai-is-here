@@ -1,6 +1,6 @@
 'use client';
 
-import { englishStatus, hasEnglishEdition, revisedEnglish } from '../../content/english-edition.ts';
+import { englishStatus } from '../../content/english-edition.ts';
 import { useSyncExternalStore } from 'react';
 import type { Locale } from '../../config/i18n.ts';
 import { alternateLocalePath, getMessages } from '../../config/i18n.ts';
@@ -21,16 +21,7 @@ export function useLastPosition(
   const result = resolveReadingPosition(raw, exactTrial ? [exactTrial] : chapters);
   const localEnglish = useSyncExternalStore(subscribeEnglishReading, getEnglishReadingSnapshot, getServerReadingSnapshot);
   if (locale === 'zh') return result;
-  const savedEnglish = resolveReadingPosition(localEnglish, english);
-  if (savedEnglish || !result) return savedEnglish;
-  if (!hasEnglishEdition(result.chapter.chapterId)) return null;
-  return {
-    ...result,
-    href: alternateLocalePath(result.chapter.href, 'zh'),
-    chapter: { ...result.chapter, title: revisedEnglish(result.chapter.chapterId)?.title
-      ?? getMessages(locale).chapterLabels[result.chapter.chapterId] ?? result.chapter.title },
-    heading: undefined, recovered: undefined,
-  };
+  return resolveReadingPosition(localEnglish, english);
 }
 
 export function RecoveredSectionLink({ locale, result }: {
