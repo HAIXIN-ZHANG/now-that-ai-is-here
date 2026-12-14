@@ -609,7 +609,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 41,
     "part": 7,
     "source": "book/revisions/zh/volume-one-o1-samples/p7-restore.md",
-    "sha256": "2058ca949bf27e9b75a4d1bd4888585ea54c472de604b2c69a8841cd1faab3c2",
+    "sha256": "5da28b06e6e83697cc7785652265cd8b3120a392bccadcc8a58191a87e806b1e",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "fa769b74a96be11ab28453ec7acd371578775d67",

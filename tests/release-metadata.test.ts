@@ -13,7 +13,7 @@ const commit = 'd390f53420f88deda0627328d140be058a91feac';
 test('release metadata exposes only exact public identities, canonical routes and reviewed hashes', () => {
   const metadata = createReleaseMetadata(commit, pagesBasePath);
   assert.deepEqual(Object.keys(metadata), ['version', 'commit', 'basePath', 'pdfs', 'english', 'chapters']);
-  assert.equal(metadata.pdfs.revised.editionCode, 'A5-R5');
+  assert.equal(metadata.pdfs.revised.editionCode, 'A5-R6');
   assert.equal(metadata.pdfs.revised.pages, 293);
   assert.equal(metadata.pdfs.first.pages, 209);
   assert.equal(metadata.chapters.length, 51);

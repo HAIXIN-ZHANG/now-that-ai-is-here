@@ -575,7 +575,7 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "slug": "p7-restore",
     "source": "book/adaptations/en/volume-one-revised-20261207/p7-restore.md",
     "sha256": "665eef6e8d0d764688af06cb9076ecf0e58aa4ab639e6939ecdd364ab134d61f",
-    "chineseSha256": "2058ca949bf27e9b75a4d1bd4888585ea54c472de604b2c69a8841cd1faab3c2",
+    "chineseSha256": "5da28b06e6e83697cc7785652265cd8b3120a392bccadcc8a58191a87e806b1e",
     "figures": {}
   },
   {
