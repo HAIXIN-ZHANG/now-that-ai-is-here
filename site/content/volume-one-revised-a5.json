@@ -1,5 +1,7 @@
 {
+  "editionCode": "A5-R4",
   "pages": 293,
-  "bytes": 4555717,
-  "sha256": "c975ef03fb5507e267760cd697af28e12b6f9ca9aa14faf009f7aad3419562a9"
+  "bytes": 4657250,
+  "sha256": "1a8cba8e24fda753822e5c18d971ad8c3fcc8dcad7ec366565f081131ea24666",
+  "sourceChaptersSha256": "b86ae101557980bc86eeae7b250d66b11ce830fc520b5f3876dfa11cb210b433"
 }

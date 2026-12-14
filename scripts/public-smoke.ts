@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata } from './release-metadata.ts';
+import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata, verifyPdfBytes } from './release-metadata.ts';
 import { readSearchIndex } from '../site/content/search.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog } from '../site/config/books.ts';
@@ -72,7 +72,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   const deadline = globalThis.AbortSignal.timeout(90_000);
   const requestBudget = 10 + expected.chapters.length + expected.english.length + 60;
   let requests = 0;
-  async function get(route: string, status = 200, type = /text\/html/) {
+  async function request(route: string, status: number, type: RegExp) {
     const destination = new URL(`${pagesBasePath}${route}`, target.origin);
     destination.searchParams.set('release-check', expected.commit);
     assert.ok(++requests <= requestBudget, 'Public smoke request budget exceeded');
@@ -81,11 +81,19 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     });
     assert.equal(response.status, status, `${route}: unexpected HTTP status`);
     assert.match(response.headers.get('content-type') || '', type, `${route}: unexpected content type`);
+    return response;
+  }
+  async function get(route: string, status = 200, type = /text\/html/) {
+    const response = await request(route, status, type);
     const text = await response.text();
     assert.ok(text.length > 0 && text.length < 5_000_000, `${route}: unexpected response size`);
     return text;
   }
   verifyReleaseMetadata(JSON.parse(await get('/release.json', 200, /application\/json/)), commit);
+  for (const pdf of Object.values(expected.pdfs)) {
+    const response = await request(pdf.path, 200, /^application\/pdf(?:;|$)/i);
+    verifyPdfBytes(pdf, new Uint8Array(await response.arrayBuffer()));
+  }
   const assets = new Set<string>();
   const translations = new Map(expected.english.map(edition => [edition.route, edition]));
   const routes = ['/', '/read/', '/zh/', '/zh/read/', ...expected.chapters.map(chapter => chapter.route),

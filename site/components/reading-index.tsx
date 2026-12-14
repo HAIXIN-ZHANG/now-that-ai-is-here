@@ -46,9 +46,11 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
         </div>}
         <p className="availability-note">{messages.availableNotice(chapters.length)}</p>
         {locale === 'en' && <p>Available in English: the preface and Chapters 1–{availability.full}. Overviews link to the full chapters in Chinese.</p>}
-        <p><VolumeOneDownload locale={locale} /></p>
         <ContinueReading locale={locale} english={english} chapters={chapters.map(readingLocator)} />
-        <p><BrowserShortReadingLink locale={locale} trial /></p>
+        <nav className="directory-jumps" aria-label={locale === 'zh' ? '按部分跳转' : 'Jump to a part'}>
+          {groups.filter(part => /^part-[1-8]$/.test(part.id)).map(part =>
+            <a key={part.id} href={'#' + part.id} aria-label={part.title}>{part.title.split(' · ')[0]}</a>)}
+        </nav>
         <section className="directory-chapters home-chapters" aria-labelledby="directory-available">
           <h2 id="directory-available" className={locale === 'zh' ? 'visually-hidden' : undefined}>{locale === 'en' ? 'In English' : messages.directory.available}</h2>
           <p id="directory-availability" className="visually-hidden">{locale === 'en' ? 'English editions' : messages.chineseEdition}</p>
@@ -56,9 +58,12 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
             <h3 id={part.id}>{localChapters && /^part-[1-8]$/.test(part.id)
               ? <Link href={`/zh/read/parts/${part.id.slice(5)}/`}>{part.title}</Link> : part.title}</h3>
             <ol className="available-chapters" start={part.entries[0].order}>{part.entries.map(chapter => <li key={chapter.id}>
-              <span className="directory-chapter-number" aria-hidden="true">{locale === 'en' ? chapterNumber(chapter) : chapter.localPreview ? chapterNumber(chapter) : String(chapter.order).padStart(2, '0')}</span>
+              <span className="directory-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>
               <div>
                 <Link href={chapterPath(chapter, locale)} hrefLang={locale} aria-describedby="directory-availability">
+                  {chapterNumber(chapter) !== undefined && <span className="visually-hidden">
+                    {locale === 'en' ? 'Chapter ' + chapterNumber(chapter) + ' · ' : '第 ' + chapterNumber(chapter) + ' 章 · '}
+                  </span>}
                   <span className="directory-chapter-title" lang={locale === 'en' && !revisedEnglish(chapter.id) && !messages.chapterLabels[chapter.id] ? 'zh-CN' : undefined}>
                     {locale === 'zh' && chapter.localPreview ? chapter.title : revisedEnglish(chapter.id)?.title ?? messages.chapterLabels[chapter.id] ?? chapter.title}
                   </span>
@@ -87,6 +92,8 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
               </Link></li>)}
           </ul>
         </details>}
+        <p><BrowserShortReadingLink locale={locale} trial /></p>
+        {locale === 'en' && <VolumeOneDownload locale="en" />}
         <a className="text-link" href={site.issues}>{messages.suggest} <span aria-hidden="true">↗</span></a>
       </section>
     </div>

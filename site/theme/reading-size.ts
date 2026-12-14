@@ -7,7 +7,17 @@ export type ReadingScale = typeof readingScales[number];
 export type ReadingSizes = { preset?: ReadingSize; scale?: ReadingScale } & Partial<Record<ReadingRole, ReadingSize>>;
 export const storageKey = 'vctw.reading-sizes.v1';
 
-export function parseSizes(raw: string | null): ReadingSizes {
+const measures = {
+  body: [1, 1.125, 1.375], title: [1.75, 2, 2.375], heading: [1.25, 1.4375, 1.75],
+  code: [.875, 1, 1.1875], notes: [.8125, .9375, 1.125],
+};
+
+const readingSizeConfig = { roles, sizes, readingScales, measures };
+type ReadingSizeConfig = typeof readingSizeConfig;
+
+// These two functions are also serialized into the document head. Their
+// configuration travels as an argument so the emitted script needs no imports.
+function parseStoredSizes(raw: string | null, { roles, sizes, readingScales }: ReadingSizeConfig): ReadingSizes {
   let data: unknown;
   try { data = JSON.parse(raw ?? '{}'); } catch { return {}; }
   if (!data || typeof data !== 'object') return {};
@@ -17,12 +27,7 @@ export function parseSizes(raw: string | null): ReadingSizes {
   return Object.fromEntries(entries);
 }
 
-const measures = {
-  body: [1, 1.125, 1.375], title: [1.75, 2, 2.375], heading: [1.25, 1.4375, 1.75],
-  code: [.875, 1, 1.1875], notes: [.8125, .9375, 1.125],
-};
-
-export function applySizes(root: HTMLElement, values: ReadingSizes) {
+function applyStoredSizes(root: HTMLElement, values: ReadingSizes, { roles, sizes, measures }: ReadingSizeConfig) {
   if (values.scale === undefined) {
     root.style.removeProperty('--reader-scale');
     delete root.dataset.readerScale;
@@ -37,4 +42,23 @@ export function applySizes(root: HTMLElement, values: ReadingSizes) {
     if (size) root.style.setProperty(property, measures[role][sizes.indexOf(size)] + 'rem');
     else root.style.removeProperty(property);
   }
+}
+
+export function parseSizes(raw: string | null): ReadingSizes {
+  return parseStoredSizes(raw, readingSizeConfig);
+}
+
+export function applySizes(root: HTMLElement, values: ReadingSizes) {
+  applyStoredSizes(root, values, readingSizeConfig);
+}
+
+export function getPassageSizeBootstrap(): string {
+  // Apply saved sizes on every page before first paint, fragment navigation
+  // and native scroll restoration. Leave scroll and history to the browser.
+  return `(function(config){
+    try {
+      const values = (${parseStoredSizes.toString()})(window.localStorage.getItem(${JSON.stringify(storageKey)}), config);
+      (${applyStoredSizes.toString()})(document.documentElement, values, config);
+    } catch {}
+  })(${JSON.stringify(readingSizeConfig)});`;
 }

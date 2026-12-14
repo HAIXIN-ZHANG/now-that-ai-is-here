@@ -111,7 +111,33 @@ The earlier reader was strong on behaviour, edge cases, accessibility and tests.
 
 ## Product and design notes
 
+The reader keeps the story titles. Chapter numbers, selected technical terms and the map are additional ways to find a topic. Readers can choose a verified section across a revision. The default destination for an outdated position is still the chapter start.
+
+## Approvals
+
+12 December 2026 · The author requested local fixes for the reader and publication audit, with the procedure and outstanding issues retained for Claude. Keep manuscripts, the first edition and existing links intact. No publication or workflow changes are included.
+
 ## Handoff
+
+### 13 December 2026 · Revised reader and A5-R4
+
+This local candidate supersedes the 12 December print and reader proofs. It includes the paired editorial corrections and the Chapter 22 erratum. The weekly report groups by school and course across schools. Figure 22-1 retains its SVG and location with an updated source digest. English reading still ends at Chapter 21. Four archived preview HTML files intentionally link to the published edition. The other 14 preview assets and the 209-page first edition retain their original bytes.
+
+### 12 December 2026 · Reader and print follow-up
+
+Local integration starts from the three-book shelf, bookmark identity, language labels and ordered print checks at `f8f97fd`. It also includes the saved text size fix from `293ceb3` and the public documentation corrections through `35d530c`. Production and local proofs remain separate.
+
+The local reader candidate is `6d3294aad07c1386e362b76b3e7c9dcb5c672d41`. Compare with `a68769d`. The PDF work is isolated at `4b1563d`, navigation and edition controls at `1573554` and search, position proofs and archived trial exits at `6d3294a`. The revised print code is A5-R3. It belongs to the published Chinese source set. Private revisions have no public route in this build.
+
+The section proofs cover the known 13b4a46 edition. A future edition needs its own verified baseline. A matching heading alone never authorises a jump. Chapter search uses public IDs checked against the manifest, including cached indexes. Keep the bilingual availability break after Chapter 21 until additional translations ship.
+
+### 11 December 2026 · Bookmark identity and language controls
+
+Developer, local follow-up to 1c57420. In passage-model, bookmark-store and reader-bookmarks, compare destinations without the source revision parameter, keep language, edition, section and fragment, display the newest saved copy and preserve unrelated stored history. Undo also checks the original href before removing a bookmark. No migration or write on load.
+
+Chapter-language now starts the button and native link names with the visible label. The four exact button selectors in reader and english-edition now include EN. The dialog title stays unchanged. Header-cold-start additionally checks the script-free link name. Passage-tools adds revision and anchor coverage.
+
+Passage-tools 6/6, changed-file lint, site and tools type checks passed. In-memory storage checks covered read-only deduplication, unrelated history and targeted removal. React static markup checks covered both controls in both languages. Browser suites, assistive technology, export and hosted CI were not run. Local handoff to the Tech Lead only, no publication.
 
 ### 10 December 2026 · Volume I RC1 browser regression
 
@@ -126,5 +152,19 @@ The Tech Lead reviews the candidate independently. Only the author may approve p
 ## Panel
 
 ## Review
+
+### 13 December 2026 · Local verification of the follow-up
+
+The revised preface exposed a test that treated the incoming source as the prior edition. The test now uses the released source digest, retains the changed-section and boundary cases and checks that an unknown digest cannot restore a section. Both saved passage links and ordinary refresh and Back at 320 px and 145% passed in Chromium.
+
+Local checks passed with 104 unit tests, 105 Pages browser cases and eight root smoke cases. Each export verified 144 pages and 13,241 links and assets. The independent check collected 222 headings from the 51 exported Chinese articles on each path and found all of them in order on their PDF bookmark pages, excluding the contents. See the [print notes](../../book/print/volume-one/README.md) for the raw text check. Physical devices, hosted checks and publication remain separate.
+
+### 12 December 2026 · Tech Lead local verification
+
+The first browser run exposed a retained search expansion and outdated checks for named links, directory coverage and keyboard order. The mobile jump also scrolled the sheet header. The revised build resets the result grouping on reopen, scrolls only the list and checks the chapter destination and focus. Root and Pages exports each verified 144 pages and 13,242 local references. The local check passed all 104 unit tests and the Pages Chromium run passed 104 tests. An independent loopback check made 118 requests including both print downloads.
+
+The chapter query replay returned the right first result for 147 Chinese and 63 English inputs. A separate replay against draft revisions offered a checked section for 35 of 61 old positions and kept 26 at the chapter start. The A5-R3 check preserved 60 contents destinations and 241 links. The raw text check found no remaining Kangxi radicals. Only the printing identifier page differed in the rendered comparison.
+
+Direction review remains open. Verify physical mobile devices, assistive technology, native PDF search and sharing previews separately. No hosted checks, deployment or public read-back of this candidate have taken place.
 
 ## Integration

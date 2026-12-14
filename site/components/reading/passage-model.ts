@@ -11,6 +11,23 @@ export function passageUrl(location: string, headingId: string, passageId: strin
 }
 
 export type Bookmark = { href: string; title: string; label: string };
+// A source revision annotates a link. Locale, edition, section and fragment still identify the destination.
+export function bookmarkKey(mark: Pick<Bookmark, 'href'>, origin: string) {
+  const url = new URL(mark.href, origin);
+  url.searchParams.delete('v');
+  return url.href;
+}
+
+export function distinctBookmarks(items: Bookmark[], origin: string) {
+  const seen = new Set<string>();
+  return items.filter(item => {
+    const key = bookmarkKey(item, origin);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function readBookmarks(raw: string | null, origin: string, prefix: string): Bookmark[] {
   let data: unknown;
   try { data = JSON.parse(raw ?? '[]'); } catch { return []; }

@@ -58,17 +58,7 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
             setAttempt(attempt + 1);
           }}>{english ? 'Reload image' : '重新加载'}</button>
       </div>}
-      <div className="chapter-figure-art" role="img" aria-label={alt} ref={inline} hidden={!ready}>
-        {children}
-        {backup && (
-          // eslint-disable-next-line @next/next/no-img-element -- retry the reviewed local figure URL.
-          <img className="chapter-figure-recovered" src={backup} alt="" onError={() => setFallback('failed')} onLoad={() => {
-            setFallback('ready');
-            requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
-          }} />
-        )}
-      </div>
-      <a hidden={!ready} className="chapter-figure-trigger" href={url} ref={trigger} aria-label={english ? `View Figure ${number}` : `查看图 ${number} 大图`}
+      <a hidden={!ready} className="chapter-figure-trigger" href={url} ref={trigger} aria-description={alt} aria-label={english ? `View Figure ${number}` : `查看图 ${number} 大图`}
         onClick={event => {
           if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
           const modal = dialog.current;
@@ -86,7 +76,17 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
             motion.current.open();
           }
         }}>
-        {english ? 'View larger image' : '查看大图'}
+        <div className="chapter-figure-art" role="img" aria-label={alt} ref={inline} hidden={!ready}>
+          {children}
+          {backup && (
+            // eslint-disable-next-line @next/next/no-img-element -- retry the reviewed local figure URL.
+            <img className="chapter-figure-recovered" src={backup} alt="" onError={() => setFallback('failed')} onLoad={() => {
+              setFallback('ready');
+              requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+            }} />
+          )}
+        </div>
+        <span>{english ? 'View larger image' : '查看大图'}</span>
       </a>
     </div>
     <dialog ref={dialog} className="chapter-figure-dialog" aria-label={english ? `Figure ${number} enlarged` : `图 ${number} 大图`} data-zoomed={zoomed || undefined}
@@ -112,9 +112,10 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
             motion.current?.settleOpen();
             if (zoomed) viewport.current?.scrollTo({ left: 0, top: 0, behavior: 'instant' });
             setZoomed(!zoomed);
-          }}>{zoomed ? (english ? 'Reset zoom' : '还原大小') : (english ? 'Zoom in' : '放大')}</button>
+          }}>{zoomed ? (english ? 'Fit image' : '全图') : (english ? 'Zoom to 150%' : '放大至 150%')}</button>
           <button type="button" ref={closeButton} onClick={close}>{english ? 'Close image' : '关闭大图'}</button>
         </div>
+        {zoomed && <p role="status">{english ? 'Scroll or swipe to see the whole image.' : '可滑动或滚动查看图片边缘。'}</p>}
         <div ref={viewport} className="chapter-figure-dialog-scroll" role="region" aria-label={english ? 'Scrollable image' : '图像滚动区'} tabIndex={0}>
           {!ready ? <p className="chapter-figure-fallback">{alt}</p>
             : <div className="chapter-figure-art" role="img" aria-label={alt}>

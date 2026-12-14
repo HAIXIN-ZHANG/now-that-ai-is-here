@@ -8,7 +8,7 @@ The same distinction comes up when the browser handles a response. A 404 is an H
 
 ## Save the original, then point the course page at it
 
-Suppose H1 is the record for the first version and points to a complete, readable original. Ms Wang sends an update. The application gives it a place of its own, H2. Students can still follow the current version to H1. If H2 is written straight over H1 and the upload breaks halfway, both are gone for practical purposes. The old file is damaged and the new one is incomplete. A version the whole class still uses deserves a name of its own.
+Suppose H1 is the record for the first version and points to a complete, readable original. Ms Wang sends an update. The application gives it a place of its own, H2. Students can still follow the current version to H1. Empty H1 first and write H2 into its place a chunk at a time, and a broken connection halfway through leaves the class with half a handout. Some stores wait until the whole file arrives before replacing the old one. Even then, giving H2 a place of its own lets Ms Wang leaf through it before it lands on everyone’s desk.
 
 The upload finishes and storage confirms it received the object. The application can check length, checksum, format and whatever it needs to establish readability, then record H2 as ready for consideration in its own database. Having the original and having a preview are two different stages. If the school promised a download once it had the original, it can publish that and mark the preview “Still generating”. If the school offers no original download and promises a preview the class can read on the course page, publication has to wait for that preview. Both are reasonable promises. They put the welcome mat out at different times.
 

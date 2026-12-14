@@ -33,7 +33,7 @@ export function BookNavigation({ chapters, currentId, locale, outline }: {
         id: 'english', title: 'In English', chapters: chapters.map(chapter => ({
           id: chapter.id, number: chapterNumber(chapter),
           title: revisedEnglish(chapter.id)?.title ?? messages.chapterLabels[chapter.id],
-          availability: englishAvailability(chapter.id) === 'overview' ? 'Overview' : 'Full text',
+          lang: 'en', availability: englishAvailability(chapter.id) === 'overview' ? 'Overview' : 'Full text',
           status: 'available', current: chapter.id === currentId, href: chapterPath(chapter, locale),
         })),
       }]} />

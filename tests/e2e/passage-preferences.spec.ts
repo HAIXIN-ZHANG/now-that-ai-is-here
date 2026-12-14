@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
+import { storageKey } from '../../site/theme/reading-size.ts';
 
 const chapter = withBasePath('/zh/read/p8-good-answer/', process.env.NEXT_PUBLIC_BASE_PATH);
 test.use({ viewport: { width: 390, height: 844 } });
 
 test('reading-size changes keep the panel usable and survive reload independently of accent', async ({ page }) => {
   await page.goto(chapter);
-  const opener = page.locator('.reader-dock').getByRole('button', { name: '字号', exact: true });
+  const opener = page.locator('.reader-dock').getByRole('button', { name: '阅读设置', exact: true });
   await opener.click();
   const panel = page.getByRole('dialog', { name: '阅读设置', exact: true });
   await panel.getByRole('radio', { name: '紫色', exact: true }).check();
@@ -14,6 +15,8 @@ test('reading-size changes keep the panel usable and survive reload independentl
   await scale.focus();
   await scale.press('End');
   await expect(scale).toHaveAttribute('aria-valuetext', '145%');
+  await expect(panel.locator('.reader-scale-label output')).toHaveText('145%');
+  await expect(panel.locator('.reader-settings-example')).toContainText('Enrolled');
   await panel.getByRole('button', { name: /分别调整标题、代码和注释/ }).click();
   const headingSize = panel.getByLabel('小节标题');
   await headingSize.selectOption('small');
@@ -32,6 +35,74 @@ test('reading-size changes keep the panel usable and survive reload independentl
   await expect(page.locator('html')).not.toHaveAttribute('data-reader-body', '');
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'purple');
   expect(await body.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeLessThan(largeBody);
+});
+
+test('saved 145% size precedes hydration and restores an unanchored mid-chapter reload and Back', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  await page.addInitScript(key => localStorage.setItem(key, JSON.stringify({ scale: 1.45 })), storageKey);
+  const clientScripts = '**/_next/static/**/*.js';
+  await page.route(clientScripts, route => route.abort());
+  await page.goto(chapter);
+  const url = page.url();
+  expect(new URL(url).hash).toBe('');
+  await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
+  await expect(page.locator('.chapter-layout')).not.toHaveAttribute('data-enhanced', 'true');
+  await page.unroute(clientScripts);
+  await page.reload();
+
+  const ready = async () => {
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  };
+  await ready();
+  const paragraphs = page.locator('article p[id][data-passage-section]');
+  const middle = paragraphs.nth(Math.floor(await paragraphs.count() / 2));
+  await middle.evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  const position = () => middle.evaluate(element => ({
+    id: element.id, top: Math.round(element.getBoundingClientRect().top), y: scrollY,
+  }));
+  const saved = await position();
+  expect(saved.y).toBeGreaterThan(690);
+  const restored = async () => {
+    await ready();
+    await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
+    await expect.poll(position).toEqual(saved);
+    await expect(middle).toBeInViewport();
+  };
+
+  await page.reload();
+  await restored();
+  await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
+  await page.goBack();
+  await restored();
+});
+
+test('a bookmarked paragraph lands at the saved large size before hydration and after reload', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  const chapterTwo = withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH);
+  await page.goto(chapterTwo);
+  const paragraph = page.locator('article p[id][data-passage-section]').nth(12);
+  const { id, section, version } = await paragraph.evaluate(element => ({
+    id: element.id,
+    section: element.getAttribute('data-passage-section')!,
+    version: element.closest('article')!.getAttribute('data-source-sha256')!.slice(0, 12),
+  }));
+  const bookmarked = new URL(page.url());
+  bookmarked.search = new URLSearchParams({ section, v: version }).toString();
+  bookmarked.hash = id;
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ scale: 1.45 })), storageKey);
+  const clientScripts = '**/_next/static/**/*.js';
+  // The parser must know the saved size even when client hydration is delayed.
+  await page.route(clientScripts, route => route.abort());
+  await page.goto(bookmarked.href);
+  await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
+  await expect(page.locator('#' + id)).toBeInViewport({ ratio: 0.5 });
+
+  await page.unroute(clientScripts);
+  await page.reload();
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await expect(page.locator('#' + id)).toBeInViewport({ ratio: 0.5 });
 });
 
 test('passage bookmark, editable card and explicit excerpt inclusion recover from a stale link', async ({ page }) => {

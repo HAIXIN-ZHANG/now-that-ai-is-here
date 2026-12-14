@@ -96,7 +96,7 @@ test('counterpart and stale English resume start at the chapter top while retain
   await page.setViewportSize({ width: 320, height: 690 });
   await page.goto(at(aiSection));
   await setProgress(page, savedPosition);
-  await page.getByRole('button', { name: '阅读语言', exact: true }).click();
+  await page.getByRole('button', { name: 'EN · 阅读语言', exact: true }).click();
   const toEnglish = page.getByRole('dialog', { name: '阅读语言' }).getByRole('link', { name: /英文概览/ });
   await expect(toEnglish).toHaveAttribute('href', at(chapterPath(ai, 'en')));
   await toEnglish.click();
@@ -117,7 +117,9 @@ test('counterpart and stale English resume start at the chapter top while retain
   await expect(resume).toContainText(english.chapterLabels[ai.id]);
   await expect(resume).toContainText(english.continueReading.fallback);
   expect(await resume.ariaSnapshot()).not.toMatch(/\p{Script=Han}/u);
-  await resume.getByRole('link', { name: english.continueReading.restart, exact: true }).click();
+  const restart = resume.getByRole('link', { name: english.continueReading.restart + ' · ' + english.chapterLabels[ai.id], exact: true });
+  await expect(restart).toHaveAttribute('href', at(chapterPath(ai, 'en')));
+  await restart.click();
   await expect(page).toHaveURL(new URL(at(chapterPath(ai, 'en')), page.url()).href);
   await page.locator('.chapter-overview-actions').getByRole('link', { name: /Read the full chapter in Chinese/ }).click();
   await expect(page).toHaveURL(new URL(at(chapterPath(ai)), page.url()).href);
@@ -130,6 +132,9 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
   const shelf = page.locator('#books');
   const cards = shelf.getByRole('listitem');
   await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toHaveAttribute('data-book-state', 'readable');
+  await expect(cards.nth(1)).toHaveAttribute('data-book-state', 'introduction-only');
+  await expect(cards.nth(2)).toHaveAttribute('data-book-state', 'not-yet-readable');
   await expect(shelf.getByRole('link')).toHaveCount(2);
   const work = cards.nth(0).getByRole('link');
   const life = cards.nth(1).getByRole('link');
@@ -138,14 +143,14 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
   await expect(work).toHaveAttribute('href', at(localePath(locale)));
   await expect(work.locator('strong')).toHaveText(bookCatalog.work.editions[locale].title);
   await expect(work.locator('small')).toHaveText(locale === 'en'
-    ? '51 pieces in Chinese · the preface and 21 chapters in full in English · 1 English overview'
-    : '中文 51 篇 · 英文全文 22 篇');
+    ? 'Read the book · 51 pieces in Chinese · the preface and 21 chapters in full in English · 1 English overview'
+    : '阅读全文 · 中文 51 篇 · 英文全文 22 篇');
   await expect(life).toHaveAttribute('href', at(localePath(locale, 'books/everyday-life/')));
   await expect(life.locator('strong')).toHaveText(bookCatalog.life.editions[locale].title);
-  await expect(life.locator('small')).toHaveText(bookCatalog.life.editions[locale].status);
+  await expect(life.locator('small')).toHaveText(locale === 'en' ? 'Read the introduction' : '查看本书介绍');
   await expect(guide.locator('strong')).toHaveText(locale === 'en'
     ? 'Leave It to the Agents. I’m Going Fishing.' : '活交给 AI，我去钓会儿鱼');
-  await expect(guide.locator('small')).toHaveText(locale === 'en' ? 'In development' : '在开发中');
+  await expect(guide.locator('small')).toHaveText(bookCatalog.guide.editions[locale].status);
   await expect(guide.getByRole('link')).toHaveCount(0);
   for (const card of [work, life, guide]) {
     await expect(card).toBeInViewport({ ratio: 1 });
@@ -172,6 +177,8 @@ for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
       await expect(page.getByRole('link', { name: messages.switchLabel, exact: true })).toHaveAttribute('href',
         at(localePath(locale === 'en' ? 'zh' : 'en', 'books/everyday-life/')));
       await expect(books()).toBeInViewport();
+      await expect(page.locator('.companion-overview #books li')).toHaveCount(3);
+      await expect(page.locator('.companion-overview #books a[aria-current]')).toHaveAttribute('href', companion);
       await books().click();
       await expectBookChoices(page, locale);
       await page.goBack();

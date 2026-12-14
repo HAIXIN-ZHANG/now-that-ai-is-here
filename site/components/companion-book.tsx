@@ -1,8 +1,8 @@
-import Link from 'next/link';
-import { BookChoiceAnchor } from './book-choice-anchor.tsx';
+import { BookShelf } from './book-shelf.tsx';
+import '../styles/chinese-reader-home.css';
 import { ReaderBookCover } from './reader-book-cover.tsx';
-import { getMessages, type Locale } from '../config/i18n.ts';
-import { bookCatalog, type BookId } from '../config/books.ts';
+import { type Locale } from '../config/i18n.ts';
+import { bookCatalog } from '../config/books.ts';
 
 export const companionCopy = {
   en: {
@@ -35,34 +35,9 @@ export function companionPath(locale: Locale) {
   return bookCatalog.life.editions[locale].entry;
 }
 
-export function VolumeSwitch({ locale, current, availableChapters }: { locale: Locale; current: BookId; availableChapters?: number }) {
-  const copy = companionCopy[locale];
-  const work = bookCatalog.work.editions[locale];
-  if (availableChapters !== undefined) {
-    const messages = getMessages(locale);
-    return <nav className="volume-switch book-choices" id="books" aria-label={copy.switchLabel}>
-      <BookChoiceAnchor />
-      <Link href={work.home} aria-current="page" className="selected-volume">
-        <ReaderBookCover book="work" locale={locale} />
-        <span>{work.title}</span>
-        <small>{messages.availableNotice(availableChapters)}</small>
-      </Link>
-      <Link href={companionPath(locale)}>
-        <span>{copy.title}</span>
-        <small>{copy.status}</small>
-      </Link>
-    </nav>;
-  }
-  return <nav className="volume-switch" aria-label={copy.switchLabel}>
-    <Link href={work.home} aria-current={current === 'work' ? 'page' : undefined}>{copy.work}</Link>
-    <Link href={companionPath(locale)} aria-current={current === 'life' ? 'page' : undefined}>{copy.life}</Link>
-  </nav>;
-}
-
 export function CompanionBook({ locale }: { locale: Locale }) {
   const copy = companionCopy[locale];
   return <article className="companion-overview">
-    <VolumeSwitch locale={locale} current="life" />
     <header className="companion-hero">
       <div className="companion-heading">
         <p className="home-byline">{copy.status}</p>
@@ -81,5 +56,6 @@ export function CompanionBook({ locale }: { locale: Locale }) {
           <p>{copy.previews[i]}</p>
         </details>)}</div>
     </section>
+    <BookShelf locale={locale} current="life" />
   </article>;
 }

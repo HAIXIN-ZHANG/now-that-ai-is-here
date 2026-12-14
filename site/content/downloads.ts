@@ -16,8 +16,8 @@ export function volumeOneDownloadLinks(locale: Locale) {
     {
       edition: 'revised',
       path: revisedVolumeOnePdf.path,
-      label: locale === 'zh' ? `下载修订版 A5 PDF（${revisedVolumeOnePdf.pages} 页）`
-        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.pages} pages)`,
+      label: locale === 'zh' ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页）`
+        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages)`,
     },
     {
       edition: 'first',

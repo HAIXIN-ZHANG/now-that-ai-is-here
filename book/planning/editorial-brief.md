@@ -167,7 +167,7 @@ The [approved Chinese sample](samples/zh/tomorrow-voice-reference.md) remains th
 
 ### Other proposed public copy
 
-Book names, the formal long subtitle and the audience/editorial direction above are confirmed. Concise marketing copy still needs author review. A possible description: **Stories and clear explanations connecting full-stack systems, product decisions and the experience of building with AI.** A lighter opening line remains: **The code works. What should we look at next?**
+Book names, the formal long subtitle and the audience/editorial direction above are confirmed. Describe what readers will find in each work. The author writes for pleasure and does not run promotions. A possible description: **Stories and clear explanations connecting full-stack systems, product decisions and the experience of building with AI.** A lighter opening line remains: **The code works. What should we look at next?**
 
 These are original copy proposals, not quotations or a new README/site assignment. Do not promise job level, productivity, reliability or completed content. Historical earlier descriptions remain in Git; accepted v1 positioning supersedes their narrower audience/scope.
 

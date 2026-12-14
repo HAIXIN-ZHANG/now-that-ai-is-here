@@ -1,8 +1,10 @@
+import { getRevisedBook } from '../site/content/book.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadBook } from '../site/content/load-book.ts';
 import { readingLocator } from '../site/content/reading-locator.ts';
 import { parseReadingPosition, resolveReadingPosition, readingStorageKey } from '../site/reading-progress/model.ts';
+import published from '../site/reading-progress/published-sections.json' with { type: 'json' };
 import { createReadingStore } from '../site/reading-progress/store.ts';
 import { legacyHeadingAliases } from '../site/content/manifest.ts';
 
@@ -80,4 +82,39 @@ test('stable storage snapshots reflect durable values and notify only after veri
   unsubscribe(); values.set(readingStorageKey, 'corrupt'); store.notify();
   assert.equal(store.getSnapshot(), null);
   assert.equal(notifications, 2);
+});
+
+test('a verified unchanged section is optional on a new revision, never the automatic destination', async () => {
+  const revised = structuredClone((await getRevisedBook())[0]);
+  assert.equal(revised.entry.id, 'opening');
+  const [sourceHash] = published['zh/opening'];
+  const headingId = '老师明天要带什么去开门';
+  const saved = { version: 1, chapterId: revised.entry.id, sourceHash, headingId };
+  // Simulate a new revision only when the fixture is still the published text.
+  if (revised.entry.sha256 === sourceHash) revised.entry.sha256 = 'b'.repeat(64);
+  delete revised.entry.localPreview;
+  const resolve = (hash = sourceHash) =>
+    resolveReadingPosition(JSON.stringify({ ...saved, sourceHash: hash }), [readingLocator(revised)])!;
+  assert.equal(resolve().stale, true);
+  assert.equal(resolve().href, '/zh/read/before-we-start/');
+  assert.equal(resolve().recovered?.href, resolve().href + '#' + encodeURIComponent(headingId));
+  const unknown = resolve('a'.repeat(64));
+  assert.equal(unknown.stale, true);
+  assert.equal(unknown.href, '/zh/read/before-we-start/');
+  assert.equal(unknown.recovered, undefined);
+  const index = revised.tree.children.findIndex(node => node.type === 'heading' && node.data?.id === headingId);
+  assert.ok(index > 0);
+  const target = revised.tree.children[index];
+  assert.ok(target.type === 'heading' && target.data);
+  target.data.id = 'same-title-different-id';
+  assert.equal(resolve().recovered, undefined);
+  assert.ok(!readingLocator(revised).previous?.verified.includes(target.data.id));
+  target.data.id = headingId;
+  revised.tree.children.splice(index + 1, 0, { type: 'paragraph', children: [{ type: 'text', value: 'Edited.' }] });
+  assert.equal(resolve().recovered, undefined);
+  revised.tree.children.splice(index + 1, 1);
+  const neighbor = revised.tree.children.slice(index + 1).find(node => node.type === 'heading');
+  assert.ok(neighbor);
+  neighbor.children = [{ type: 'text', value: 'Renamed' }];
+  assert.equal(resolve().recovered, undefined);
 });

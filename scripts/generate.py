@@ -76,19 +76,26 @@ def render_header(source, lang):
     return replace_once(r'<header class="trial-header">.*?</header>', source, render)
 
 
-def render_opener(source, lang, number):
+def edition_link(lang, number, depth, label):
+    slug = ("a-page-and-a-system", "browser-foundations", "p1-course-boundaries")[number - 1]
+    prefix = "../" * depth + ("zh/" if lang == "zh" else "")
+    return f'<a class="trial-current" href="{prefix}read/{slug}/">{label}</a>'
+
+
+def render_opener(source, lang, number, depth):
     old = re.search(r'<p class="chapter-reading-time trial-edition"><span>[^<]*</span><span>([^<]+)</span></p>', source)
     if old:
         byline = old[1]
         source = source.replace(old[0], '<p class="trial-edition"></p>', 1)
     else:
         byline = re.search(r'<span class="trial-byline">([^<]+)</span>', source)[1]
-    badge_label = f"两章试读 · 第 {number} 章" if lang == "zh" else f"Two-chapter preview · Chapter {number} of 2"
-    badge = f"两章试读 · {number} / 2" if lang == "zh" else f"Two-chapter preview · {number} / 2"
+    current = edition_link(lang, number, depth, "在正式版中读本章" if lang == "zh" else "Read the current chapter")
+    badge_label = f"历史试读 · 第 {number} 章" if lang == "zh" else f"Archived preview · Chapter {number} of 2"
+    badge = f"历史试读 · {number} / 2" if lang == "zh" else f"Archived preview · {number} / 2"
     source = replace_once(
         r'<p class="trial-edition">.*?</p>', source,
         lambda _: f'<p class="trial-edition"><span aria-hidden="true">{badge}</span>'
-                  f'<span class="trial-visually-hidden">{badge_label}</span></p>',
+                  f'<span class="trial-visually-hidden">{badge_label}</span><br>{current}</p>',
     )
     return replace_once(
         r'<p class="chapter-reading-time">(?:<span class="trial-byline">[^<]*</span>)?(<time [^>]+>[^<]+</time>)</p>',
@@ -131,7 +138,9 @@ def render_figures(source, page, lang, number):
     return re.sub(pattern, render, source, flags=re.S)
 
 
-def render_finish(source, lang):
+def render_finish(source, lang, depth):
+    onward = edition_link(lang, 3, depth, "继续读正式版第 3 章" if lang == "zh" else "Continue to Chapter 3 in the current edition")
+
     def render(match):
         card = match[0]
         title = re.search(r'<(?:strong|h2)>([^<]+)</(?:strong|h2)>', card)[1]
@@ -148,6 +157,7 @@ def render_finish(source, lang):
     <li>{prompts[0]}</li>
     <li>{prompts[1]}</li>
   </ul>
+  {onward}
   <nav class="trial-finish-actions" aria-label="{navigation}">
     {previous}
     <span class="trial-version">{version}</span>
@@ -188,10 +198,11 @@ def main():
         page = BETA / name
         original = page.read_bytes()
         source = original.decode("utf-8").replace("\r\n", "\n")
-        source = render_opener(render_header(source, lang), lang, number)
+        depth = len(Path(name).parts)
+        source = render_opener(render_header(source, lang), lang, number, depth)
         source = render_figures(source, page, lang, number)
         if number == 2:
-            source = render_finish(source, lang)
+            source = render_finish(source, lang, depth)
         source = render_dialog(source, lang).encode("utf-8")
         if source != original:
             pending.append((page, source))

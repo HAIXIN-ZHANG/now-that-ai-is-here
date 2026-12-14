@@ -53,7 +53,11 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
         <ReadingRoleSizes locale={locale} values={values} update={update} />
       </fieldset>
     </> : <>
-      <label className="reader-scale-label" htmlFor={id}>{zh ? '字号' : 'Text size'}</label>
+      <div className="reader-scale-label">
+        <label htmlFor={id}>{zh ? '字号' : 'Text size'}</label>
+        <output htmlFor={id}>{Math.round(readingScales[scaleIndex] * 100)}%</output>
+        <span>{zh ? '默认 100%' : 'Default 100%'}</span>
+      </div>
       <div className="reader-scale-control">
         <span aria-hidden="true">{zh ? '字' : 'A'}</span>
         <input id={id} type="range" min="0" max="4" step="1" value={scaleIndex}
@@ -66,6 +70,9 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
           }} />
         <span aria-hidden="true">{zh ? '字' : 'A'}</span>
       </div>
+      <p className="reader-settings-example" style={{ fontSize: readingScales[scaleIndex] + 'rem' }}>
+        {zh ? <>报名成功 <span lang="en">Enrolled</span></> : <>Enrolled <span lang="zh-CN">报名成功</span></>}
+      </p>
       <fieldset className="reader-tone-options">
         <legend>{zh ? '纸张' : 'Page tone'}</legend>
         {readerTones.map((value, i) => <label key={value} data-tone={value}>

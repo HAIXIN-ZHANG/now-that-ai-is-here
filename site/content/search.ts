@@ -1,3 +1,4 @@
+import { chapterTopics, requestedChapter } from './search-chapters.ts';
 import { bookCatalog, type BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 
@@ -78,22 +79,36 @@ export function searchEntries(index: SearchIndex, query: string, locale: Locale)
   const phrase = normalizeSearch(query);
   if (!phrase || index.locale !== locale) return [];
   const terms = [...new Set(phrase.split(' '))];
+  const requested = requestedChapter(phrase);
   const groupedChapters = new Set<string>();
-  return index.entries.filter(entry => entry.locale === locale).flatMap<SearchResult>(entry => {
+  const found: SearchResult[] = [];
+  for (const entry of index.entries) {
+    if (entry.locale !== locale) continue;
     const heading = normalizeSearch(entry.headingTitle), chapter = normalizeSearch(entry.chapterTitle), text = normalizeSearch(entry.text);
-    if (!terms.every(term => `${heading} ${chapter} ${text}`.includes(term))) return [];
-    if (chapter === phrase && !terms.every(term => `${heading} ${text}`.includes(term))) {
-      const identity = `${entry.locale}/${entry.chapterId}`;
-      if (groupedChapters.has(identity)) return [];
-      groupedChapters.add(identity);
-      // Group only inherited title hits; the indexed section and real section matches stay intact.
-      return [{ kind: 'chapter', href: entry.href.split('#')[0], entry, excerpt: '', score: 200 }];
+    const byNumber = requested?.id === entry.chapterId;
+    const byTopic = Object.hasOwn(chapterTopics, entry.chapterId) && chapterTopics[entry.chapterId][locale].includes(phrase);
+    const ownMatch = requested ? `${heading} ${text}`.includes(phrase) : terms.every(term => `${heading} ${text}`.includes(term));
+    const inherited = !ownMatch && terms.every(term => chapter.includes(term));
+    if ((byNumber || byTopic || inherited) && !groupedChapters.has(entry.chapterId)) {
+      groupedChapters.add(entry.chapterId);
+      found.push({ kind: 'chapter', href: entry.href.split('#')[0], entry, excerpt: '', score: byNumber ? 400 : byTopic ? 300 : 200 });
     }
+    if (!ownMatch && (requested || inherited || !terms.every(term => `${heading} ${chapter} ${text}`.includes(term)))) continue;
     const score = (heading === phrase ? 100 : 0) + (heading.includes(phrase) ? 20 : 0) +
       terms.reduce((total, term) => total + (heading.includes(term) ? 8 : 0) + (chapter.includes(term) ? 3 : 0) + (text.includes(term) ? 1 : 0), 0);
-    const excerpt = searchExcerpt(entry.text, query);
-    return [{ kind: 'section', href: entry.href, entry, excerpt, score }];
-  }).sort((a, b) => Number(a.kind === 'section') - Number(b.kind === 'section') || b.score - a.score);
+    found.push({ kind: 'section', href: entry.href, entry, get excerpt() { return searchExcerpt(entry.text, query); }, score });
+  }
+  return found.sort((a, b) => Number(a.kind === 'section') - Number(b.kind === 'section') || b.score - a.score);
+}
+
+export function groupSearchMatches(matches: readonly SearchResult[]) {
+  const groups = new Map<string, SearchResult[]>();
+  for (const match of matches) {
+    const group = groups.get(match.entry.chapterId);
+    if (group) group.push(match);
+    else groups.set(match.entry.chapterId, [match]);
+  }
+  return [...groups.values()];
 }
 
 export function readSearchIndex(value: unknown, locale: Locale, bookId: BookId = 'work', trial = false): SearchIndex {

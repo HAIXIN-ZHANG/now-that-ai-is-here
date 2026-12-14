@@ -1,33 +1,39 @@
-# Books on AI, work and everyday life
+# Books by Jar & Prince Explore the World
 
-What happens after AI helps you finish something? These two books follow that question from different sides of the same screen. You can start with either one as it becomes available.
+缸子太子与世界的书架
 
-### Vibe Coding, Then What? · 用 AI 写代码：能跑，然后呢？
+[Read in English](https://haixin-zhang.github.io/vibe-coding-then-what/read/) · [阅读中文版](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/) · [Chinese A5 PDFs / 中文 PDF](docs/reader-roadmap.md#downloads)
 
-*Understanding the Systems We Build, and Learning to Live with What We Can’t Fully Control*
+I write these books and look after this site for the pleasure of it. I don’t market or promote them. If a chapter helps, I’m glad. If you close the tab thinking, “Well, that was a waste of time,” you get the last word.
 
-A course website says “You’re enrolled.” The button worked. Is your name on the list? Follow a single sign-up through the interface, API and database, then see how an engineer can check what AI helped build. For developers who want to understand what happens beyond their part of a system.
+我写这几本书、折腾这个网站，纯粹是因为喜欢。不做营销，也不做推广。哪一章刚好帮上了忙，我很高兴。要是你合上书，心想“这写的什么玩意儿”，那也成。书是我写的，好不好看，你说了算。
 
-**Start reading in Chinese.** Open the [introduction](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/before-we-start/), follow the [course sign-up](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/a-page-and-a-system/), or see [how the browser turns a response into a page](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/browser-foundations/). The complete Chinese reading order contains 51 pieces, with a [downloadable A5 edition](https://haixin-zhang.github.io/vibe-coding-then-what/downloads/volume-one-zh-a5.pdf). The [English contents](https://haixin-zhang.github.io/vibe-coding-then-what/read/) offers the preface and browser chapter in full, plus two chapter introductions linking to the Chinese originals.
+## AI Wrote It. It Runs. Then What? · 《AI 写完了，能跑，然后呢？》
 
-We are revising the book with reader feedback, adding clearer technical explanations, worked examples and connections between chapters.
+A course website says “You’re enrolled.” Will the teacher find your name on the list tomorrow? Follow one sign-up through the page, the API and the database, then see what happens when the system goes live and a course assistant starts answering questions. For engineers who build with AI and want to understand the system they’re handing over.
 
-### Where Does the Saved Time Go? · 省下来的时间，去哪儿了？
+**Published.** Read the complete Chinese edition or start with the English chapters currently available. Try the [English preface](https://haixin-zhang.github.io/vibe-coding-then-what/read/before-we-start/), the [Chinese preface](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/before-we-start/) or [the chapter on how a browser builds a page](https://haixin-zhang.github.io/vibe-coding-then-what/read/browser-foundations/).
 
-This time you’re the person whose name is missing. AI helps you write the email in a minute. Who can actually check the list? The second book follows questions like this into everyday life, from changes at work to what you might do with a free afternoon. No programming background needed.
+## Where Does the Saved Time Go? · 《省下来的时间，去哪儿了？》
 
-**In development.** The first book’s published chapters are available above while this one is being written.
+AI helps you write the email. The reply comes back. Your name is still missing from the list. A serial about small encounters with AI at work and at home, and what we do with the time it gives us.
 
-See the [reader roadmap](docs/reader-roadmap.md) for what we’re working toward.
+**In development.** [Explore the themes](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/) · [看看这本书想聊什么](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/)
+
+## Leave It to the Agents. I'm Going Fishing. · 《活交给 AI，我去钓会儿鱼》
+
+A behind-the-scenes account of making these books with AI, from one chat window to separate roles, handoffs and review. It follows the work that came back for another pass and the decisions the author still had to make.
+
+**In development.** See the [reader roadmap](docs/reader-roadmap.md) for what is available and what is planned.
 
 ## About the author
 
-The books are written under the pen name **Jar & Prince Explore the World / 缸子太子与世界**. **Jason Zhang** maintains the project; a brief acknowledgment of AI's role in writing appears in the [introduction](book/revisions/zh/volume-one-making-of/00-before-we-start.md). Open to engineering opportunities and collaboration. Find Jason on [GitHub](https://github.com/HAIXIN-ZHANG).
+The books are written under the pen name **Jar & Prince Explore the World / 缸子太子与世界**. **Jason Zhang** maintains the project and is open to engineering opportunities and collaboration. AI helped organise sources, draft and revise the writing. The author makes the editorial decisions, checks the sources and marks the limits of the examples. [Read the acknowledgement in the preface](https://haixin-zhang.github.io/vibe-coding-then-what/read/before-we-start/) · [Find Jason on GitHub](https://github.com/HAIXIN-ZHANG)
 
-Questions, corrections and relevant sources are welcome through [GitHub issues](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues). See [contributing](CONTRIBUTING.md) for the review process and contribution expectations.
+Corrections, questions and relevant sources are welcome. [Report an issue](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues) · [Contributing and attribution](CONTRIBUTING.md)
 
-## License
+## Licence
 
-Project source code and original programming samples are offered under the [MIT License](LICENSE). Original book prose and teaching diagrams, in every edition and language, are offered under [CC BY-SA 4.0](LICENSE-CONTENT.md). Third-party material and project names or logos may be subject to separate rights; see the [content license notice](LICENSE-CONTENT.md) for scope and exceptions.
+Project source code and original programming examples are under the [MIT License](LICENSE). Original book prose and teaching diagrams, in all editions and languages, are under CC BY-SA 4.0 to the extent the rights holders can grant those rights. Third-party material, names and logos may have separate terms. [Content licence and attribution](LICENSE-CONTENT.md)
 
-Inspiration: [The Engineering Handbook](https://github.com/handbook-academy/engineering-handbook) for organizing engineering knowledge, and [HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter) for accessible, maintained public reading. These acknowledgments imply no affiliation, endorsement or reuse of their text, code or diagrams.
+The project takes inspiration from [The Engineering Handbook](https://github.com/handbook-academy/engineering-handbook) for organising technical knowledge and [HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter) for publishing work readers can return to. These acknowledgements imply no affiliation, endorsement or reuse of their work.

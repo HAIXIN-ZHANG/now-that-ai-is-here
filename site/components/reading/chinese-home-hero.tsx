@@ -6,7 +6,7 @@ import { withBasePath } from '../../config/deployment.ts';
 import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
-import { useLastPosition } from './continue-reading.tsx';
+import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 
 export function ChineseHomeHero({ title, description, chapters, actions }: {
   title: string;
@@ -24,18 +24,19 @@ export function ChineseHomeHero({ title, description, chapters, actions }: {
     <div className="v4-home-introduction">
       <h1 id="book-title">{title.split(/(?<=，)/).map(line => <span key={line}>{line}</span>)}</h1>
       <p>{description}</p>
-      {!saved && <blockquote className="v4-home-quote">AI 写得很快，快到你还没想清楚自己要什么，它已经礼貌地完成了。</blockquote>}
+      {!saved && <blockquote className="v4-home-quote">页面说报名成功，为什么名单里没有你？</blockquote>}
     </div>
     <div className="v4-home-reading">
       {saved && <div className="v4-home-resume">
         <p>上次读到 · 只保存在这台设备上</p>
         <strong id="v4-last-chapter">{saved.chapter.title}</strong>
         <span id="v4-last-section">{saved.heading?.title ?? ''}</span>
-        {saved.stale && <span id="v4-last-fallback">{m.fallback}</span>}
+        {saved.stale && <span id="v4-last-fallback">{saved.recovered ? '本章已更新。' : m.fallback}</span>}
       </div>}
       <a className="v4-home-primary" href={withBasePath(saved?.href ?? first, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang="zh" aria-describedby={labels}>{action}</a>
-      {saved && <Link className="v4-home-restart" href={first} hrefLang="zh">从头开始</Link>}
+      <RecoveredSectionLink result={saved} locale="zh" />
+      {saved && saved.href !== first && <Link className="v4-home-restart" href={first} hrefLang="zh">从头开始</Link>}
       {actions}
     </div>
   </section>;

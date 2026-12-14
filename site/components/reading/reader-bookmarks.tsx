@@ -93,7 +93,7 @@ export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapt
     const current = loadBookmarks();
     const item = current?.find(mark => sameBookmark(mark, undo.mark));
     // Never overwrite a different action committed after the change being undone.
-    if (!current || Boolean(item) !== undo.added || item && (item.label !== undo.mark.label || item.title !== undo.mark.title)) {
+    if (!current || Boolean(item) !== undo.added || item && (item.href !== undo.mark.href || item.label !== undo.mark.label || item.title !== undo.mark.title)) {
       announce('failed');
       return;
     }
@@ -145,11 +145,11 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
       <p className="reader-bookmarks-caption">{zh ? '书签只保存在这台设备上。清除浏览器数据会移除它们。' : 'Bookmarks are saved on this device. Clearing your browser data removes them.'}</p>
   </div>;
   if (sheet) return <ReaderSheet kind="bookmarks" triggerLabel={label} title={label} done={zh ? '关闭' : 'Close'}
-    icon={<ReaderIcon name="bookmark" />} actions={edit} onOpen={refresh}>{content}</ReaderSheet>;
+    icon={<ReaderIcon name="bookmarks" />} actions={edit} onOpen={refresh}>{content}</ReaderSheet>;
   return <>
-    <button ref={trigger} className="reader-dock-action" type="button" aria-haspopup="dialog" aria-controls={id} onClick={() => {
+    <button ref={trigger} className="reader-dock-action" data-reader-hint={zh ? '我的书签' : 'My bookmarks'} type="button" aria-haspopup="dialog" aria-controls={id} onClick={() => {
       refresh(); dialog.current?.showModal();
-    }}><ReaderIcon name="bookmark" /><span>{label}</span></button>
+    }}><ReaderIcon name="bookmarks" /><span>{label}</span></button>
     <dialog ref={dialog} id={id} className="reader-bookmarks" aria-label={label} onClose={() => { if (!leaving.current) trigger.current?.focus({ preventScroll: true }); }}
       onClick={event => {
         if (event.target instanceof Element && event.target.closest('a')) {

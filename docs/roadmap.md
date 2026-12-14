@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 29 November 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 12 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -10,24 +10,24 @@ AI now does the work and it runs, but the person who asked often cannot say what
 - The guide covers working with AI to make things.
 - Volume II covers everyday life with AI.
 
-All three keep the same light, story-like voice. The project is the author's personal synthesis and public portfolio, maintained over the long term ([PDR-005](decisions/pdr-005-project-purpose.md), [PDR-007](decisions/pdr-007-titles-and-positioning.md)).
+All three keep the same light, story-like voice. The project is the author's personal writing project, maintained over the long term ([PDR-005](decisions/pdr-005-project-purpose.md), [PDR-007](decisions/pdr-007-titles-and-positioning.md)).
 
 | Work | Role | Where it stands |
 | --- | --- | --- |
-| **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | 51 Chinese pieces and a 209-page A5 edition published; selective revision under way. English: preface and browser chapter |
-| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Half-length guide, from vibe coding to agentic coding, using this project as the case | Concept and trial narrative exist; to be restructured into three stages |
-| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | 20-chapter outline and two voice samples; serial not started |
+| **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | See [current language coverage and both A5 downloads](reader-roadmap.md#read-now). Editorial corrections under review remain local. |
+| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | Chapters 01–08 are assembled for private review. There is no public reading route. |
+| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Private reading draft with a preface, 50 essays and a closing. The public site carries an overview. |
 
 ## Order of work · rules for every role and AI
 
-The author, 28 November 2026: the product comes first, and its packaging, including LinkedIn, follows once there is a product. **Version 1 means Volume I is settled and its design is no longer changing.** Recorded in the [PDR-005 amendment](decisions/pdr-005-project-purpose.md#amendment--volume-i-first-promotion-last-28-november-2026).
+**Version 1 means Volume I is settled and its design is no longer changing.** The author’s [11 December decision](decisions/pdr-005-project-purpose.md#personal-project--11-december-2026) supersedes the earlier plan to promote the books later.
 
 1. **Do not start a later phase's work until the current phase's completion criteria are met.** There are three exceptions:
    - fixing bugs;
    - noting raw material for the guide (PR links, rework, rejected options), but not drafting its prose;
    - an exception the author explicitly approves.
 2. **A new idea outside the current phase goes into the backlog** in the [task queue](tasks/README.md). It is not designed or built.
-3. **Promotion work is not proposed before Phase 3.** That covers posts, the résumé, share cards and measurement. It never interrupts writing the book.
+3. **Keep the books and website a personal interest project.** No marketing, outreach campaigns or growth targets. Reader trials, corrections and ordinary links to share a passage remain welcome.
 4. **The design freezes when Phase 1 ends.** After that, a major change to typography, colour or layout needs a decision record that the author approves.
 5. **If it is unclear which phase something belongs to, ask the author.**
 
@@ -37,8 +37,8 @@ The author, 28 November 2026: the product comes first, and its packaging, includ
 
 - **Per-chapter revision plans** for the five flagship pieces and for Part 8: done on 28 November ([plans](../book/planning/phase-one-chapter-plans.md), [T-011](tasks/T-011-volume-one-flagship-revision.md)). The PostgreSQL example was desk-traced instead of run ([T-012](tasks/T-012-postgresql-example.md)) and the reader trial is [T-013](audience/reader-trial-plan.md).
 - **Audience-panel rehearsals:** not started; optional before each revision.
-- **Figma, without a paid plan:** [T-014](tasks/T-014-figma-bridge.md) builds a start-once plugin. The Visual Designer then draws V4 directly in a new Figma file with it ([drawing plan](design/v4/figma-plan.md)), from the Designer's references ([PDR-013](decisions/pdr-013-design-split.md)). Figma is always the first source for frontend design, so T-010 waits until the author accepts all of V4 there ([PDR-011](decisions/pdr-011-figma-first.md)).
-- **The V4 reader design:** done on 28 November. The [design of record](design/v4/reader-v4-design.html) covers every Phase 1 screen, and the [T-010 brief](tasks/T-010-v4-reader.md) splits it into eight slices. The author accepted it on 28 November ([PDR-010](decisions/pdr-010-v4-acceptance-and-edition.md)), together with the edition label, supported browsers and English adaptation note.
+- **Design handoff.** Use the official Figma connection. The author retired [T-014](tasks/T-014-figma-bridge.md). Keep the Bridge evidence for history and leave the plugin off.
+- **Reader maintenance.** Follow [Figma first](decisions/pdr-011-figma-first.md) for visual changes. Check reading position across revisions, both language paths and the manuscript behind each PDF. A merge does not publish the site. Follow the [manual release procedure](release.md).
 
 ## Phase 1 · Volume I v1: the book settles and the design stops changing
 
@@ -64,12 +64,15 @@ The author, 28 November 2026: the product comes first, and its packaging, includ
 
 The author asked for these on 1 December, and changed how they are checked on 2 December. **Stages say what the direction group checks. Work does not stop at each stage.** It follows the [working rhythm](../AGENTS.md#working-rhythm): the Tech Lead reviews each step and the work continues. At the end of each segment, the direction group checks every stage the segment completed. A stage marked **Stop** waits for that check, and for any author step shown, before the work that depends on it starts. No reply is not a pass. A pass does not approve a push, pull request, merge or publication. If the same blocking problem returns after two fixes, find the cause before continuing. If the direction group is out of allowance, safety checks and checks that other work is waiting for come first.
 
-**M1 · The plugin is ready for Figma**
-- **1.1** Plugin code, tests, batch 0 list and data for the five sample frames. **Stop:** this comes before the author creates the V4 file or starts the plugin.
+**M1 · Retired Bridge route (historical only)**
+
+The original Bridge checkpoints are closed. No remaining stage requires the plugin.
+
+- **1.1** Historical prototype and sample inputs retained as evidence only.
 
 **M2 · V4 is drawn in Figma** ([drawing checks](design/v4/figma-plan.md#early-checks))
 - **2.1** The five sample frames, drawn one after another. The Tech Lead compares each one with V4.
-- **2.2** A rough framework for every section, batches 1 to 7. **Stop:** the direction group checks 2.1 and 2.2 together, then T-014's final acceptance follows. **The author looks at the samples and frameworks.**
+- **2.2** A rough framework for every section, batches 1 to 7. The direction group checks the samples and framework together.
 - **2.3** Details and the motion boards, section by section. The Tech Lead checks each section, and the direction group checks at the end of the segment.
 - **2.4** All screens and motion boards. **Stop: the author accepts V4 in Figma.**
 
@@ -111,17 +114,14 @@ The author asked for these on 1 December, and changed how they are checked on 2 
 ## Phase 2 · The guide and Volume II
 
 - **The guide,** in three stages (T-008 moves its material first). Stage 3 waits until the roles-and-modes workflow has run on real tasks.
-- **The Volume II serial**, published on this site in the same reader. The home page is the landing for all three works: a shelf of three covers, each leading to its own book home. The routes already exist, for example `/books/everyday-life/`.
+- **The Volume II serial** will use the same reader. The shelf identifies all three books. Volume I has reading routes, Volume II has an introduction at `/books/everyday-life/` and its Chinese counterpart, and the production guide has no destination yet.
 - **The remaining Volume I revision batches** as ongoing maintenance: Parts 6 and 7, then Part 3's permission chapter, then Parts 2, 4 and 5 ([revision plan](../book/planning/volume-one-revision-plan.md#revision-order-after-the-flagship-pieces)).
-- **A new A5 edition** once the revisions are stable. The 209-page edition stays available until then.
+- **Print maintenance.** Retain the first edition. Review each revised PDF alongside its source chapters and publish only after separate approval.
 
-## Phase 3 · Promotion and expansion
+## Phase 3 · Reader support and further editions
 
-**Promotion is to be decided (author, 29 November 2026).** The product comes first. The author will set aside separate time to think promotion through once the books and the reader are in good shape. Until then the lists below are candidates, not plans, and no role proposes promotion work.
+Choose later work by what readers need. Examples include English adaptations of the guide, a catalogue of the works and RSS for readers who want updates.
 
-- **English adaptations** of the flagship pieces and the guide, mainly for LinkedIn readers. The existing English preface and browser chapter stay.
-- **Presentation:** the author and works page, share and quote cards, and RSS.
-- **Outreach and measurement (to be decided):** candidates include LinkedIn posts, the résumé update, sharing pieces on outside platforms to bring readers back to the site, and Umami measurement.
 - **Features designed in V4 but not yet built:** the Part 4 interactive figure, chapter transitions other than the two in [PDR-012](decisions/pdr-012-v4-motion.md), and the ⌘K palette. The 3D shelf is also refined.
 - **Later features and formats** ([PDR-009](decisions/pdr-009-reader-feature-triage.md)):
   - email subscription and email feedback;
@@ -146,25 +146,16 @@ The author asked for these on 1 December, and changed how they are checked on 2 
 **Stopped:**
 
 - the offline bookshelf (the PDF covers offline reading) and the live code sandbox;
-- the project's own measurement collector (Umami, a third-party service, is planned for later);
+- the project's own measurement collector (any future usability measurement needs separate author approval);
 - six accent colours, replaced by three accents and four paper tones ([PDR-009](decisions/pdr-009-reader-feature-triage.md));
 - standing role chats, replaced by roles as hats bound to tools by mode ([PDR-008](decisions/pdr-008-roles-and-modes.md)).
 
 ## Signals to observe
 
-**Phases 1 and 2:** whether target readers can explain a flagship mechanism after reading it, and where they stall. **Phase 3 only:** promotion signals. No targets are set; record what actually happens. Until site measurement starts, use LinkedIn's own post analytics and the replies people actually send.
-
-- chapter visits referred from posts;
-- conversations, messages or interviews that mention the work;
-- peer shares or citations;
-- author-page visits;
-- whether target readers can explain a flagship mechanism afterwards.
-
-Visits measure access, not reading or understanding.
+Record what readers could explain afterwards, which example helped and where they got stuck. A reader who found the answer more easily elsewhere can help us identify a passage to rewrite.
 
 ## Waiting on the author
 
 - Decide when to run the [reader trial](audience/reader-trial-plan.md) with three to five readers, after T-011.
 - Check the V4 reader on a real iPhone and iPad as slices land.
-- Promotion as a whole, later and on its own time: channels, platforms and measurement are to be decided.
 - Whether the three works need a shared series name at all, in Phase 3. The author dropped the "…Then What?" pattern on 28 November: each book is about something different, and the name should not be forced.

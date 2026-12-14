@@ -24,16 +24,18 @@ FROM published_courses
 WHERE school_id = $3
   AND (published_at, course_id) < ($1, $2)
 ORDER BY published_at DESC, course_id DESC
-LIMIT 2;
+LIMIT 3;
 ```
 
-*Code 14-1. Keep the school and order fixed and take two courses after the cursor.*
+*Code 14-1. Show two courses. Fetch one extra to see whether there’s another page.*
+
+On page one the query finds A, B and C. Show Lin A and B. Where do we put the bookmark? After B. Put it after C and a perfectly good course disappears between the pages. Ask for up to three again next time. Here we apply all the filters before paginating, so if we find two or fewer, we leave out the next-page marker.
 
 Compare the date first. For an equal date, compare the ID. Wednesday’s `c-17` gets through, then Tuesday’s `c-16`. Even a Wednesday `c-17` at School B stays out of this page. Store only Wednesday and we’re back to losing C again. [PostgreSQL 18 on row comparisons](https://www.postgresql.org/docs/18/functions-comparisons.html#ROW-WISE-COMPARISON)
 
 Try another one. The page says “5 courses in all”. Lin puts his phone down to get a glass of water. A teacher takes down a course while he’s away. When he comes back, four are left. Is that a bug? It depends on what five was meant to say. If it counted matches at the time of the first query, give the count a time. Most people looking for a course would rather see the four still available than go after the one that’s stopped running. If the course office needs to print School A’s catalogue as it was at nine, give them a fixed version, a time it was made and a rule for which export gets later changes. Let them start a fresh export if the version expires. Give every casual search a long-lived snapshot and a Next button can turn into the school’s most expensive collection.
 
-Lin finally gets to the last page. D comes back with no next-page marker, so the page can take Next away. Leave room for services that return a short page and still have more to show, because of permission filtering or internal batches. If the service temporarily can’t deliver C and D, keep A and B where they are and let Lin retry that page. Clear the list and turn the failure into “0 courses found”, and the empty array we spent the last chapter working out has come in the back door again.
+Lin finally gets to the last page. C and D come back with no next-page marker, so the page can take Next away. Leave room for services that return a short page and still have more to show, because of permission filtering or internal batches. If the service temporarily can’t deliver C and D, keep A and B where they are and let Lin retry that page. Clear the list and turn the failure into “0 courses found”, and the empty array we spent the last chapter working out has come in the back door again.
 
 To see whether the new API still works with the old page, have two colleagues act it out with the same paper catalogue. One inserts courses, takes them down and changes dates. The other only gets the bookmarks and courses the application sends. Fix the order first. Then change the filter, sign out and switch schools. Which trips carry on, and which have to start again? When they reach School B, Jo goes back to the first page. Next she wants a handout from one of its courses. Remembering just the title can still send her to the wrong classroom.
 

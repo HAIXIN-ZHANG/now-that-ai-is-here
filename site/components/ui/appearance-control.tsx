@@ -72,7 +72,7 @@ export function AppearanceControl({ locale, dock = false }: { locale: Locale; do
             panel.current.style.maxHeight = `${Math.max(44, (above ? rect.top : window.innerHeight - rect.bottom) - 8 - gutter)}px`;
           }
         }}>
-        {dock ? <><span className="reader-aa" aria-hidden="true">Aa</span><span>{locale === 'zh' ? '字号' : 'Text'}</span></> : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        {dock ? <><span className="reader-aa" aria-hidden="true">Aa</span><span>{locale === 'zh' ? '阅读设置' : 'Settings'}</span></> : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
           <g data-appearance-icon="dark"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z" /></g>
           <g data-appearance-icon="light"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></g>
         </svg>}

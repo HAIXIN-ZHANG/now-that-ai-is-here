@@ -162,6 +162,16 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   }, [layout]);
 
   const contents = <>
+    {contentsMode === 'sheet' && <button className="reader-nearby" type="button" onClick={event => {
+      const body = event.currentTarget.closest<HTMLElement>('.reader-sheet-body');
+      const link = body?.querySelector<HTMLAnchorElement>('.reader-book-navigation a[aria-current="page"]');
+      if (!body || !link) return;
+      // Center within the list only. The dialog itself must not scroll its heading away.
+      const panel = body.getBoundingClientRect();
+      const row = link.getBoundingClientRect();
+      if (panel.height) body.scrollTop += ((row.top + row.height / 2 - panel.top) / panel.height - .5) * body.clientHeight;
+      link.focus({ preventScroll: true });
+    }}>{zh ? '附近章节' : 'Nearby chapters'}</button>}
     {zh && outline && <div className="reader-outline">{outline}</div>}
     <div className="reader-book-navigation">
       <div id="reader-book-navigation">{navigation}</div>
@@ -210,7 +220,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
               hadSettingsFocus.current = false;
             }
           }}>
-          {mobile ? <ReaderSheet kind="text" triggerLabel={zh ? '字号' : 'Text'} title={zh ? '阅读设置' : 'Text settings'}
+          {mobile ? <ReaderSheet kind="text" triggerLabel={zh ? '阅读设置' : 'Settings'} title={zh ? '阅读设置' : 'Text settings'}
             done={done} icon={<span className="reader-aa" aria-hidden="true">Aa</span>}>
             <ReaderTextSettings locale={locale} />
           </ReaderSheet> : <AppearanceControl locale={locale} dock />}
@@ -240,6 +250,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
     <div className="reader-header-actions">
       {chapter.language && <ChapterLanguageSwitch locale={locale} chapter={chapter.language} />}
       <button type="button" className="reader-save-bookmark"
+      data-reader-hint={bookmarks.saved ? (zh ? '移除当前书签' : 'Remove bookmark') : (zh ? '保存此处' : 'Save here')}
       aria-label={bookmarks.saved ? (zh ? '移除当前书签' : 'Remove current bookmark') : (zh ? '保存当前书签' : 'Save current bookmark')}
       aria-pressed={bookmarks.saved} data-bookmark-effect={bookmarks.toast === 'added' || bookmarks.toast === 'removed' ? bookmarks.toast : undefined}
       onClick={bookmarks.toggle}><ReaderIcon name="bookmark" filled={bookmarks.saved} /></button>

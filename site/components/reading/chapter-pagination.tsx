@@ -35,25 +35,29 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
   const messages = getMessages(locale);
   const zh = locale === 'zh';
   const labels = messages.pagination;
-  const { previous } = chapterNeighbors(chapters, chapter);
+  const { previous, next: following } = chapterNeighbors(chapters, chapter);
   const next = chapterEndNext(locale, chapter, chapters, bodies);
-  const position = zh ? labels.next : 'Next in English';
+  const gap = !zh && following && following.order > chapter.order + 1;
+  const previousNumber = previous && chapterNumber(previous);
+  const backAcrossGap = !zh && previous && previous.order + 1 < chapter.order && previousNumber !== undefined;
+  const position = zh ? labels.next : next?.overview ? 'English overview' : 'Next in English';
   const nextLabel = next?.number === undefined ? position : `${position} · ${zh ? next.number : `Chapter ${next.number}`}`;
   const heading = source?.tree.children.findLast(block => block.type === 'heading');
   const headingId = heading?.data?.id;
 
   const previousLink = previous && <Link href={chapterPath(previous, locale)} rel="prev" className="chapter-end-prev">
-    <span aria-hidden="true">‹</span>{zh ? labels.previous : 'Previous'}
+    <span aria-hidden="true">‹</span>{zh ? labels.previous : backAcrossGap ? `Back to Chapter ${previousNumber}` : 'Previous'}
     <span className="visually-hidden"> · {(zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title}</span>
   </Link>;
   const nextLink = next && <Link href={next.href} className="chapter-end-next">
-    {zh ? labels.next : next.overview ? 'Read overview' : 'Next chapter'}<span aria-hidden="true">›</span>
+    {zh ? labels.next : next.overview ? 'Read overview' : gap ? 'Next in English' : 'Next chapter'}<span aria-hidden="true">›</span>
     <span className="visually-hidden"> · {next.title}</span>
   </Link>;
 
   return <>
     {next && <div className="chapter-end-marker" data-reader-end-marker aria-hidden="true" />}
     <nav className="chapter-pagination chapter-end" aria-label={labels.label}>
+      {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
       {next ? <Link href={next.href} rel="next" className="chapter-next">
         <span className="chapter-next-label">{nextLabel}</span>
         <strong className="chapter-next-title">{next.title}</strong>

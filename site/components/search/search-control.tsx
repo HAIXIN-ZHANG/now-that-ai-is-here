@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import type { Locale } from '../../config/i18n.ts';
@@ -8,7 +8,8 @@ import type { SearchEntry, SearchIndex } from '../../content/search.ts';
 import { englishEditionCounts, englishFullLabel } from '../../content/english-edition.ts';
 import { localePath } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
-import { readSearchIndex, searchEntries, normalizeSearch, highlightSearch } from '../../content/search.ts';
+import { readSearchIndex, searchEntries, groupSearchMatches, normalizeSearch, highlightSearch } from '../../content/search.ts';
+import { numberedChapters, requestedChapter } from '../../content/search-chapters.ts';
 import { Button } from '../ui/button.tsx';
 import { searchMessages } from './messages.ts';
 import { searchSource } from './search-source.ts';
@@ -25,6 +26,7 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
   const incomingSearch = useRef(false);
   const returnFocus = useRef<HTMLElement | null>(null), chapterNavigation = useRef<(() => void) | null>(null);
   const [query, setQuery] = useState(''), [composing, setComposing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [index, setIndex] = useState<SearchIndex | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const loadIndex = useCallback(async () => {
@@ -37,6 +39,8 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
   }, [locale, path, trial]);
   const open = useCallback(() => {
     if (!dialog.current || dialog.current.open) return;
+    // Returning to the same query does not fire an input change.
+    setExpanded(false);
     const active = document.activeElement;
     const trigger = dialog.current.previousElementSibling as HTMLElement | null;
     const dockElement = dialog.current.closest('.reader-dock');
@@ -58,6 +62,7 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
     const frame = window.requestAnimationFrame(() => {
       const query = takeReaderSearchAt(window.location.href);
       if (query !== undefined) {
+        setExpanded(false);
         setQuery(query);
         open();
       }
@@ -71,6 +76,7 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
     if (!term) return;
     const frame = requestAnimationFrame(() => {
       incomingSearch.current = true;
+      setExpanded(false);
       setQuery(term.slice(0, 160));
       open();
     });
@@ -87,7 +93,24 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
     document.addEventListener('keydown', shortcut);
     return () => document.removeEventListener('keydown', shortcut);
   }, [dock, open]);
-  const matches = index && !composing ? searchEntries(index, query, locale) : [];
+  const matches = useMemo(() => index && !composing ? searchEntries(index, query, locale) : [], [index, query, locale, composing]);
+  const groups = groupSearchMatches(matches);
+  const preview = groups.slice(0, 10).map(group => group[0]);
+  const visible = expanded ? matches : preview;
+  const canExpand = !expanded && matches.length > preview.length;
+  const requested = requestedChapter(normalizeSearch(query));
+  const missingEnglishText = locale === 'en' && requested && !composing && status === 'ready' &&
+    !index?.entries.some(entry => entry.chapterId === requested.id) ? requested : undefined;
+  function expandResults(after?: string) {
+    const previous = new Set(preview.map(match => match.href));
+    const start = after ? matches.findIndex(match => match.href === after) + 1 : 0;
+    const next = matches.findIndex((match, i) => i >= start && !previous.has(match.href));
+    const firstNew = matches.findIndex(match => !previous.has(match.href));
+    setExpanded(true);
+    requestAnimationFrame(() => {
+      if (dialog.current?.open) results.current?.querySelectorAll('a')[next >= 0 ? next : firstNew]?.focus();
+    });
+  }
   const highlight = (value: string) => highlightSearch(value, query).map((part, index) => part.matched
     ? <mark key={index}>{part.text}</mark> : part.text);
   function closeForNavigation() {
@@ -170,7 +193,9 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
         const links = [...(results.current?.querySelectorAll<HTMLAnchorElement>('a') || [])];
         const active = links.indexOf(document.activeElement as HTMLAnchorElement);
         if (event.key === 'ArrowDown' && links.length && (event.target === input.current || active >= 0)) {
-          event.preventDefault(); links[Math.min(active + 1, links.length - 1)].focus();
+          event.preventDefault();
+          if (canExpand && active === links.length - 1) expandResults(visible[active].href);
+          else links[Math.min(active + 1, links.length - 1)].focus();
         } else if (event.key === 'ArrowUp' && active >= 0) {
           event.preventDefault(); if (active === 0) input.current?.focus(); else links[active - 1].focus();
         } else if (event.key === 'Enter' && event.target === input.current && links.length) {
@@ -183,26 +208,32 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
         <div className="search-field">
           <span className="search-trigger-icon" aria-hidden="true" style={{ maskImage: `url("${withBasePath('/icons/reader/search.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />
           <input ref={input} id={`${id}-input`} type="search" value={query} maxLength={160} autoComplete="off" placeholder={m.placeholder}
-            onChange={event => setQuery(event.target.value)} onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} />
+            onChange={event => { setExpanded(false); setQuery(event.target.value); }} onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} />
           {query && <Button visual="quiet" className="search-clear" aria-label={m.clear} onClick={() => {
-            setQuery(''); input.current?.focus();
+            setExpanded(false); setQuery(''); input.current?.focus();
           }}>×</Button>}
         </div>
         <Button visual="quiet" className="search-close" onClick={() => dialog.current?.close()}>{m.close}</Button>
       </div>
       <section className="search-feedback" aria-busy={status === 'loading'} data-empty={emptyCorpus || noResults || undefined}>
         <p className="search-status" role="status">{headline}</p>
+        {missingEnglishText && <p>Chapter {missingEnglishText.number} is not available in full in English.</p>}
         {status === 'error' ? <><p>{m.retryHint}</p><Button visual="quiet" onClick={() => void loadIndex()}>{m.retry}</Button>{' '}
           <Link href={browse} onClick={closeForNavigation}>{m.browse}</Link></>
           : emptyCorpus || noResults ? <>
-            {englishSearchCoverage && <p>English search covers {englishSearchCoverage}. The full book is in Chinese.</p>}
-            {locale === 'zh' && noResults && !emptyCorpus && <p>{m.fewer}</p>}
-            {locale === 'en' && hasQuery && <Link className="reader-dialog-primary"
-              href={`/zh/read/?${new URLSearchParams({ search: query.trim() })}`} onClick={closeForNavigation}>{m.searchChinese}</Link>}
+            {englishSearchCoverage && <p>English search covers {englishSearchCoverage}.</p>}
+            {noResults && !emptyCorpus && !missingEnglishText && <p>{m.fewer}</p>}
             <Link href={browse} onClick={closeForNavigation}>{locale === 'en' ? 'Open contents' : m.browse}</Link>
           </> : status !== 'loading' && (!hasQuery || composing) ? <p>{m.hint}</p> : null}
-        {status === 'ready' && !!matches.length ? <ol ref={results} className="search-results">{matches.map(({ entry, kind, href, excerpt }) => {
-          const label = <><span>{trial && href.startsWith('/zh/read/preview-') && '修订版 · '}{kind === 'chapter' ? m.chapterResult : <>{m.sectionResult}{normalizeSearch(entry.headingTitle) !== normalizeSearch(entry.chapterTitle) ? <> · {highlight(entry.chapterTitle)}</> : null}</>}</span>
+        {status === 'ready' && !!matches.length ? <ol ref={results} className="search-results">{visible.map(({ entry, kind, href, excerpt }, i) => {
+          const number = numberedChapters.find(chapter => chapter.id === entry.chapterId)?.number;
+          const chapterLabel = number ? (locale === 'zh' ? `第 ${number} 章` : `Chapter ${number}`) : m.chapterResult;
+          const count = expanded ? 0 : groups[i].filter(hit => hit.kind === 'section').length;
+          const opening = normalizeSearch(entry.headingTitle) === normalizeSearch(entry.chapterTitle);
+          const section = opening ? (locale === 'zh' ? '章首' : 'Opening') : m.sectionResult;
+          const label = <><span>{trial && href.startsWith('/zh/read/preview-') && '修订版 · '}{chapterLabel}
+            {kind === 'section' && <> · {section}{!opening && <> · {highlight(entry.chapterTitle)}</>}</>}
+            {count > 1 && (locale === 'zh' ? ` · ${count} 处匹配` : ` · ${count} matches`)}</span>
             <strong>{highlight(kind === 'chapter' ? entry.chapterTitle : entry.headingTitle)}</strong></>;
           return <li key={href} data-search-kind={kind}>
             {kind === 'chapter' ? <Link href={href} onClick={event => navigateChapter(event, entry)}>{label}</Link>
@@ -210,6 +241,9 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
             {excerpt ? <p>{highlight(excerpt)}</p> : null}
           </li>;
         })}</ol> : null}
+        {canExpand && <Button visual="quiet" className="search-show-more" onClick={() => expandResults()}>
+          {locale === 'zh' ? `展开全部 ${matches.length} 条匹配` : `Show all ${matches.length} matches`}
+        </Button>}
       </section>
       <footer className="search-palette-footer">
         <span aria-hidden="true">{locale === 'zh' ? '↑↓ 选择 · 回车打开 · Esc 关闭' : '↑↓ Select · Enter to open · Esc to close'}</span>

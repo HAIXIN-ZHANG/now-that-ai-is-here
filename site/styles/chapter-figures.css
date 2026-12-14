@@ -20,17 +20,13 @@
   block-size: auto;
   margin-inline: auto;
 }
-.chapter-prose .chapter-figure-trigger {
+.chapter-prose .chapter-figure-trigger { display: block; cursor: zoom-in; text-decoration: none; }
+.chapter-prose .chapter-figure-trigger > span {
   display: inline-grid;
   align-items: center;
   min-block-size: 44px;
   color: var(--colors-fg-link);
   font-size: .875rem;
-}
-.chapter-figure-trigger::after {
-  position: absolute;
-  inset: 0;
-  content: "";
 }
 .chapter-figure figcaption {
   margin-block-start: .25rem;
@@ -38,7 +34,7 @@
   font-size: .875rem;
   line-height: 1.6;
 }
-.chapter-figure[data-figure-returned] .chapter-figure-content > .chapter-figure-art {
+.chapter-figure[data-figure-returned] .chapter-figure-content .chapter-figure-art {
   outline: 2px solid var(--colors-focus-ring);
   outline-offset: -2px;
 }
@@ -99,7 +95,12 @@ html:has(.chapter-figure-dialog[open]) { overflow: hidden; }
   min-block-size: 44px;
   padding-inline: .75rem;
   color: var(--colors-fg-link);
-  text-decoration: underline;
+  background: var(--colors-bg-subtle);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  font: 550 .875rem/1.4 system-ui, sans-serif;
+  margin-block-end: .5rem;
 }
 .chapter-figure-dialog-scroll {
   max-block-size: min(62dvh, 38rem);
@@ -124,7 +125,7 @@ html:has(.chapter-figure-dialog[open]) { overflow: hidden; }
     --fig-font: initial;
     background: transparent;
   }
-  .chapter-figure-trigger, .chapter-figure-dialog { display: none; }
+  .chapter-figure-trigger > span, .chapter-figure-dialog { display: none !important; }
 }
 
 .chapter-figure-recovered { display: block; max-inline-size: 100%; margin-inline: auto; }

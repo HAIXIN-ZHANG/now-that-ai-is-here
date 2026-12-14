@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createReleaseMetadata, pagesBasePath } from '../scripts/release-metadata.ts';
 import { smokePublicRelease, validatePublicTarget } from '../scripts/public-smoke.ts';
@@ -13,7 +14,7 @@ const englishOverview = '/read/after-ai-finishes/';
 const companionPath = 'books/everyday-life/';
 const companionTitles = { en: 'Where Does the Saved Time Go?', zh: '省下来的时间，去哪儿了？' };
 
-type FixtureResponse = { body: string; type: string; status: number };
+type FixtureResponse = { body: string; binary?: Buffer; type: string; status: number };
 type FixtureDocuments = Map<string, FixtureResponse>;
 type AlterFixture = (documents: FixtureDocuments) => unknown;
 
@@ -22,6 +23,10 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
   const documents = new Map<string, FixtureResponse>();
   function set(route: string, body: string, type = 'text/html', status = 200) { documents.set(`${pagesBasePath}${route}`, { body, type, status }); }
   set('/release.json', JSON.stringify(metadata), 'application/json');
+  for (const pdf of Object.values(metadata.pdfs)) {
+    const binary = await readFile(new URL(`../site/public${pdf.path}`, import.meta.url));
+    documents.set(pagesBasePath + pdf.path, { body: '', binary, type: 'application/pdf', status: 200 });
+  }
   for (const route of ['/', '/read/', '/zh/', '/zh/read/', ...metadata.chapters.map(chapter => chapter.route)]) {
     const chapter = metadata.chapters.find(item => item.route === route);
     const lang = route.startsWith('/zh/') ? 'zh-CN' : 'en';
@@ -71,7 +76,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
   const server = createServer((request, response) => {
     const item = documents.get(new URL(request.url!, 'http://127.0.0.1').pathname);
     response.writeHead(item?.status ?? 404, { 'Content-Type': item?.type ?? 'text/html' });
-    response.end(item?.body ?? 'missing');
+    response.end(item?.binary ?? item?.body ?? 'missing');
   });
   await new Promise<void>((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
   try { await run(`http://127.0.0.1:${listeningPort(server)}${pagesBasePath}/`); }
@@ -94,14 +99,18 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
     const routes = 6 + chapters.length + english.length;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
-    // Metadata + reading routes + two assets + two indexes + actual 404.
-    assert.equal(result.requests, routes + 6);
+    // Metadata + both PDFs + reading routes + two assets + two indexes + actual 404.
+    assert.equal(result.requests, routes + 8);
     await assert.rejects(smokePublicRelease({ url, commit: 'a'.repeat(40) }), /identity/);
   });
 });
 
 test('public smoke rejects incorrect release routes, assets, identities and search', async t => {
   const cases: [string, AlterFixture, RegExp][] = [
+    ['changed PDF with unchanged byte count', docs => {
+      const pdf = createReleaseMetadata(commit, pagesBasePath).pdfs.revised;
+      docs.get(pagesBasePath + pdf.path)!.binary![100] ^= 1;
+    }, /wrong PDF digest/],
     ['missing JavaScript', docs => docs.delete(`${pagesBasePath}/app.js`), /unexpected HTTP status/],
     ['asset outside Pages prefix', docs => {
       const doc = docs.get(`${pagesBasePath}/`)!;

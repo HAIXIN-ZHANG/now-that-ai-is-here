@@ -1,11 +1,11 @@
 import type { Bookmark } from './passage-model.ts';
-import { readBookmarks } from './passage-model.ts';
+import { bookmarkKey, distinctBookmarks, readBookmarks } from './passage-model.ts';
 
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const storageKey = 'vctw.reader-bookmarks.v1' + prefix;
 const changed = 'vctw:bookmarks';
 
-export function loadBookmarks(): Bookmark[] | null {
+function storedBookmarks(): Bookmark[] | null {
   try {
     const raw = window.localStorage.getItem(storageKey);
     if (raw !== null && !Array.isArray(JSON.parse(raw))) return null;
@@ -13,13 +13,19 @@ export function loadBookmarks(): Bookmark[] | null {
   } catch { return null; }
 }
 
+export function loadBookmarks(): Bookmark[] | null {
+  const items = storedBookmarks();
+  return items && distinctBookmarks(items, window.location.origin);
+}
+
 export function sameBookmark(left: Pick<Bookmark, 'href'>, right: Pick<Bookmark, 'href'>) {
-  return new URL(left.href, window.location.origin).href === new URL(right.href, window.location.origin).href;
+  return bookmarkKey(left, window.location.origin) === bookmarkKey(right, window.location.origin);
 }
 
 export function changeBookmark(mark: Bookmark, add: boolean): Bookmark[] | null {
   try {
-    const current = loadBookmarks();
+    // Keep unrelated historical entries intact when editing another bookmark.
+    const current = storedBookmarks();
     if (!current) return null;
     const items = current.filter(item => !sameBookmark(item, mark));
     if (add) items.unshift(mark);
@@ -27,7 +33,7 @@ export function changeBookmark(mark: Bookmark, add: boolean): Bookmark[] | null 
     window.localStorage.setItem(storageKey, raw);
     if (window.localStorage.getItem(storageKey) !== raw) return null;
     window.dispatchEvent(new Event(changed));
-    return items;
+    return distinctBookmarks(items, window.location.origin);
   } catch { return null; }
 }
 

@@ -9,7 +9,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 1,
     "part": 0,
     "source": "book/revisions/zh/volume-one-r3-depth/00-before-we-start.md",
-    "sha256": "8d44e9812f9e3592f0f5e29f2acd0600de4de47f310c741a4385f797f2b50ed6",
+    "sha256": "a90efbcd0b6fba13f0d1d524e0efc75913d7103e3b49bb28fd617900cc80cb7b",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "c898c81e448d4e18c5f51e5ed9d97cda5e80688b",
@@ -99,7 +99,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 7,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/05-enrolment-controls.md",
-    "sha256": "f718e6d487b11c18575213f2767a6de578965710bcf70269d6a69a9abd52c7bc",
+    "sha256": "4f897147cec8db2c4f456a266574191ee07e891cfa3b835485909d391e5d8b4f",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -174,7 +174,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 12,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/p2-first-screen.md",
-    "sha256": "0c5b9df533808701951ce62e7ad7b83d3487508ab4901b94889cb33fb15fa3f5",
+    "sha256": "0a1a3df2177748d1e5639cf1be3b88b2ff374c12300505d7774e5aec19956c6f",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -219,7 +219,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 15,
     "part": 3,
     "source": "book/revisions/zh/volume-one-r3-depth/p3-turn-page.md",
-    "sha256": "a2d29f2e02b94ee5cab9937c9c880d12a16534e26c8168993d4c7b91cfb1ae69",
+    "sha256": "f3b77f76191c46cebb2a7ec9e9de3cdc92b5f15f997a6e5c4e86e11b1e282e14",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3bb261e93643bfeceac773a8fc286776f6106ba0",
@@ -264,7 +264,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 18,
     "part": 3,
     "source": "book/revisions/zh/volume-one-r3-depth/p3-new-file.md",
-    "sha256": "d730fa381d4f2c1beaffaf9e4a405ca56e46fc3d2a227fdbce7b27a765a55e66",
+    "sha256": "42b77e387d8acef258a778e3da4d235c1349cdddac4006fcc899933ffcc36c56",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "619dfaf6ae617bd8a3f62dcab83a84e5797b53ac",
@@ -279,7 +279,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 19,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-derived.md",
-    "sha256": "4bc7da84557fa203e7763b58d49313b3c7b4510f76a7f7094d8b202bc5fe8aa3",
+    "sha256": "e5eb1810c9bda927d93dcbaa60767799c06f8afb7e7971b2b621c9c2c0eeedd2",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "ec21f0c04a25fe8aea7ec44c35817685958c7f73",
@@ -294,7 +294,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 20,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-enrolment-events.md",
-    "sha256": "16748703f44c017419e78ae5c24f02f41e7a333daaddb0df00bded14a6f71c86",
+    "sha256": "856da77c5567f24887c1d54155cf2fdc87d25e5bf729d0e034272eace112b703",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "2388347229bc4ab3e0512c1ad0b345a8e11fb15b",
@@ -339,7 +339,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 23,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-who-owns-the-row.md",
-    "sha256": "60f366aae49949bf79504723dc4cb5a8e7e52a87cb08e4ee52453e125bdfe259",
+    "sha256": "2c0254a151714271cec51fde63c81de3d476980aa0974a9e095310a54b580f0e",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "82c0cab8239f2163ed27a2b86d9be6719bfd1abb",
@@ -474,7 +474,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 32,
     "part": 6,
     "source": "book/revisions/zh/volume-one-r3-depth/p6-recoverable-worker.md",
-    "sha256": "f785d7b77bcb62514f64b35de42013e513b504c890b6c4de337ab61c507d5caa",
+    "sha256": "1fa1c7758dead5e172e138e13fbd10fa791210d3e5ffde4692ade18a325cbd03",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "7abb88c79bd6cecd883a5e3a7f8495aa42d1196b",
@@ -564,7 +564,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 38,
     "part": 7,
     "source": "book/revisions/zh/volume-one-r3-depth/p7-small-sample.md",
-    "sha256": "a0f0e366c7ee1454324a1fb777659b9b2c05be76d88690082212a6c363d03fec",
+    "sha256": "053d8139f0cf1c8c643f09dbfdcd68636a9ec48ad9f87f57bc6626d14c710717",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "88c96bb369ad6cff534c43a78fa004f13f931183",
@@ -624,7 +624,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 42,
     "part": 7,
     "source": "book/revisions/zh/volume-one-r3-depth/p7-reopen.md",
-    "sha256": "bcc404cc61af6167626e0da06f7c986d5ab20016e5b8f2fa1bd32796194edacd",
+    "sha256": "1481d8331a78728673dc93950f077fe98bd60db41d4d9c9d8491d6746547d336",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "5fcca54eb0cdf1676d7580b9032a3ec0479b0b68",
@@ -654,7 +654,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 44,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-reschedule.md",
-    "sha256": "9fb9c66d4016a8524a3c6cc7ddbb9fd60ff814c07b16aea66ce86d7120813642",
+    "sha256": "25ceb44378d34c3ee4485a6c06f69edbda06190d740564fa2af052f2182753bc",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "8e8b3eeb7b3e11955537c4e544bfbdb76243f493",
@@ -684,7 +684,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 46,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-handout-answer.md",
-    "sha256": "bc356e76c84ba0dd91bd2d6ba676a5659dcb80416d88ac25d5811507ad11acf1",
+    "sha256": "0e2d6448e5bcecb65531fdf5d41bba18216fc86e1d239671edfdfe8ce2d87816",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "122289fef5d594df8e0451a4d44b012b90409981",
@@ -961,7 +961,7 @@ export const localAnnotations = {
     ]
   },
   "p2-first-screen": {
-    "sourceHash": "0c5b9df533808701951ce62e7ad7b83d3487508ab4901b94889cb33fb15fa3f5",
+    "sourceHash": "0a1a3df2177748d1e5639cf1be3b88b2ff374c12300505d7774e5aec19956c6f",
     "figures": [
       {
         "filename": "shared-page-personal-data.svg",
@@ -976,7 +976,7 @@ export const localAnnotations = {
     ]
   },
   "p3-turn-page": {
-    "sourceHash": "a2d29f2e02b94ee5cab9937c9c880d12a16534e26c8168993d4c7b91cfb1ae69",
+    "sourceHash": "f3b77f76191c46cebb2a7ec9e9de3cdc92b5f15f997a6e5c4e86e11b1e282e14",
     "figures": [
       {
         "filename": "cursor-after-insert.svg",
@@ -1006,7 +1006,7 @@ export const localAnnotations = {
     ]
   },
   "p3-new-file": {
-    "sourceHash": "d730fa381d4f2c1beaffaf9e4a405ca56e46fc3d2a227fdbce7b27a765a55e66",
+    "sourceHash": "42b77e387d8acef258a778e3da4d235c1349cdddac4006fcc899933ffcc36c56",
     "figures": [
       {
         "filename": "upload-and-current-version.svg",
@@ -1021,7 +1021,7 @@ export const localAnnotations = {
     ]
   },
   "p4-derived": {
-    "sourceHash": "4bc7da84557fa203e7763b58d49313b3c7b4510f76a7f7094d8b202bc5fe8aa3",
+    "sourceHash": "e5eb1810c9bda927d93dcbaa60767799c06f8afb7e7971b2b621c9c2c0eeedd2",
     "figures": [
       {
         "filename": "unpublish-before-replay.svg",
@@ -1036,7 +1036,7 @@ export const localAnnotations = {
     ]
   },
   "p4-enrolment-events": {
-    "sourceHash": "16748703f44c017419e78ae5c24f02f41e7a333daaddb0df00bded14a6f71c86",
+    "sourceHash": "856da77c5567f24887c1d54155cf2fdc87d25e5bf729d0e034272eace112b703",
     "figures": [
       {
         "filename": "three-enrolment-counts.svg",
@@ -1051,7 +1051,7 @@ export const localAnnotations = {
     ]
   },
   "p4-who-owns-the-row": {
-    "sourceHash": "60f366aae49949bf79504723dc4cb5a8e7e52a87cb08e4ee52453e125bdfe259",
+    "sourceHash": "2c0254a151714271cec51fde63c81de3d476980aa0974a9e095310a54b580f0e",
     "figures": [
       {
         "filename": "title-and-confirmation-snapshot.svg",
@@ -1111,7 +1111,7 @@ export const localAnnotations = {
     ]
   },
   "p7-small-sample": {
-    "sourceHash": "a0f0e366c7ee1454324a1fb777659b9b2c05be76d88690082212a6c363d03fec",
+    "sourceHash": "053d8139f0cf1c8c643f09dbfdcd68636a9ec48ad9f87f57bc6626d14c710717",
     "figures": [
       {
         "filename": "trace-and-handout-search.svg",

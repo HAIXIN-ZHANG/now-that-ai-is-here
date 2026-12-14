@@ -30,7 +30,7 @@ export function VolumePartOpener({ source, chapters }: {
           {chapters.map(chapter => <li key={chapter.id}>
             <Link href={chapterPath(chapter)}>
               <span className="volume-part-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>
-              <span>{chapter.title}</span>
+              <span><span className="volume-sr-only">第 {chapterNumber(chapter)} 章 · </span>{chapter.title}</span>
             </Link>
           </li>)}
         </ol>

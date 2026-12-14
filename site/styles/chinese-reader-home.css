@@ -209,3 +209,18 @@ body:has(.v4-zh-home, .v4-en-home) > main { width: 100%; max-width: none; margin
 @media (scripting: none) {
   .v4-home-tools .search-trigger, .v4-home-utilities .appearance-control { display: none; }
 }
+
+.v4-home-shelf li > a[href] { grid-template-columns: 52px minmax(0, 1fr) auto; }
+.v4-home-shelf li > a > [aria-hidden="true"]:last-child { color: var(--colors-fg-muted); font-size: 1.25rem; }
+.companion-overview .v4-home-shelf {
+  --v4-home-reading-face: var(--fonts-reading-chinese);
+  display: block;
+  max-width: 42rem;
+  margin: 2rem auto 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.companion-overview:lang(en) .v4-home-shelf { --v4-home-reading-face: var(--fonts-reading-english); }
+.companion-overview .v4-home-shelf li > a { padding: 0; border-radius: 0; box-shadow: none; }
+.companion-overview .v4-home-shelf [aria-current]::after { display: none; }

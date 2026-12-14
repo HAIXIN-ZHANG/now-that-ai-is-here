@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { revisedVolumeOnePdf } from '../../content/downloads.ts';
 import { correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
 import '../../styles/reader-recovery.css';
 
@@ -13,11 +14,13 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const [include, setInclude] = useState(false);
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
   const zh = context.locale !== 'en';
   const title = zh ? '报告问题' : 'Report a problem';
   const url = reportLocation(context, draft.url);
   const issue = context.localPreview ? null
     : correctionUrl(context, draft.heading, url, include ? draft.excerpt : undefined);
+  const location = [reportBook(context), context.chapterTitle, draft.heading, url].join('\n');
   useLayoutEffect(() => {
     dialog.current?.showModal();
     cancel.current?.focus({ preventScroll: true });
@@ -45,6 +48,8 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
         <summary>{zh ? '出处与原稿版本' : 'Source location and version'}</summary>
         <dl>
           <div><dt>{zh ? '链接' : 'Link'}</dt><dd>{url}</dd></div>
+          {zh && issue && (context.bookId ?? 'work') === 'work' &&
+            <div><dt>本站中文修订版印本编号</dt><dd>{revisedVolumeOnePdf.editionCode}</dd></div>}
           <div><dt>{zh ? '原稿版本 SHA-256' : 'Source SHA-256'}</dt><dd><code>{context.sourceHash}</code></dd></div>
         </dl>
       </details>
@@ -54,9 +59,18 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
       </label>}
       {issue && <>
         <a className="reader-dialog-primary" href={issue} target="_blank" rel="noopener noreferrer">
-          {zh ? '在 GitHub 上继续' : 'Continue on GitHub'} ↗
+          {zh ? '前往 GitHub 提交公开反馈' : 'Post public feedback on GitHub'} ↗
         </a>
-        <p className="report-sign-in">{zh ? '需要 GitHub 账号' : 'A GitHub account is required'}</p>
+        <p className="report-sign-in">{zh ? '需要 GitHub 账号，提交后公开。' : 'Requires a GitHub account. Submissions are public.'}</p>
+        <button type="button" className="reader-copy-location" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(location);
+            setCopy('copied');
+          } catch { setCopy('manual'); }
+        }}>{zh ? '不方便公开？复制本章和小节信息' : 'Prefer not to post? Copy chapter and section details'}</button>
+        {copy === 'copied' && <p role="status">{zh ? '已复制出处' : 'Details copied'}</p>}
+        {copy === 'manual' && <textarea readOnly rows={4} aria-label={zh ? '手动复制出处' : 'Copy details manually'}
+          value={location} onFocus={event => event.currentTarget.select()} />}
       </>}
     </div>
   </dialog>;
