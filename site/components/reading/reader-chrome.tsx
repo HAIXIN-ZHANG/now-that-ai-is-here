@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { bookCatalog, readingRoot, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages, localePath } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
@@ -13,7 +14,7 @@ import { AppearanceControl } from '../ui/appearance-control.tsx';
 import { SearchControl } from '../search/search-control.tsx';
 import { ReadingDisclosure } from './reading-disclosure.tsx';
 import { ChapterLanguageSwitch, type ChapterLanguage } from './chapter-language.tsx';
-import { ReaderSheet } from './reader-sheet.tsx';
+import { ReaderSheet, centreCurrentChapter } from './reader-sheet.tsx';
 import { ReaderTextSettings } from './reader-text-settings.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
 import { useChapterEndDock } from './use-chapter-end-dock.ts';
@@ -29,6 +30,7 @@ function subscribeMobile(listener: () => void) {
 }
 
 export type ReaderChapter = {
+  bookId: BookId;
   title: string;
   sourceHash: string;
   language?: ChapterLanguage;
@@ -56,6 +58,8 @@ export function ReaderContentsLinks({ locale }: { locale: Locale }) {
 export function ReaderChrome({ locale, layout, chapter, navigation, outline, bookInfo, continuation, mapLink, wideContents }: Props) {
   const zh = locale === 'zh';
   const messages = getMessages(locale);
+  const work = chapter.bookId === 'work';
+  const title = bookCatalog[chapter.bookId].editions[locale].title;
   const header = useRef<HTMLElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const dockShell = useRef<HTMLDivElement>(null);
@@ -67,10 +71,11 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const mobile = useSyncExternalStore(subscribeMobile, readMobile, serverMobile);
   const [collapsed, setCollapsed] = useState(false);
   const [progress, setProgress] = useState(0);
-  const bookmarks = useChapterBookmarks(layout, chapter);
+  const bookmarks = useChapterBookmarks(layout, chapter, locale);
   const next = chapter.next;
   const { showNext, restoreTools } = useChapterEndDock(layout, dockShell, mobile && Boolean(next), chapter.sourceHash);
-  const nextNumber = next?.number === undefined ? undefined : zh ? `第 ${next.number} 章` : `Chapter ${next.number}`;
+  const nextNumber = next?.number === undefined ? undefined : chapter.bookId === 'life'
+    ? zh ? `第 ${next.number} 篇` : `Essay ${next.number}` : zh ? `第 ${next.number} 章` : `Chapter ${next.number}`;
   const nextAction = zh ? '继续读' : next?.overview ? 'Read overview' : 'Continue reading';
   const nextName = next && [nextAction, nextNumber, next.title].filter(Boolean).join(' · ');
   const contentsMode = wideContents ? 'wide' : mobile && !keepNativeContents ? 'sheet' : 'native';
@@ -166,10 +171,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
       const body = event.currentTarget.closest<HTMLElement>('.reader-sheet-body');
       const link = body?.querySelector<HTMLAnchorElement>('.reader-book-navigation a[aria-current="page"]');
       if (!body || !link) return;
-      // Center within the list only. The dialog itself must not scroll its heading away.
-      const panel = body.getBoundingClientRect();
-      const row = link.getBoundingClientRect();
-      if (panel.height) body.scrollTop += ((row.top + row.height / 2 - panel.top) / panel.height - .5) * body.clientHeight;
+      centreCurrentChapter(body);
       link.focus({ preventScroll: true });
     }}>{zh ? '附近章节' : 'Nearby chapters'}</button>}
     {outline && <div className="reader-outline">{outline}</div>}
@@ -177,18 +179,18 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
       <div id="reader-book-navigation">{navigation}</div>
       {bookInfo}
     </div>
-    <ReaderContentsLinks locale={locale} />
+    {work && <ReaderContentsLinks locale={locale} />}
   </>;
   const contentsLabel = zh ? '目录' : 'Contents';
   const done = zh ? '完成' : 'Done';
   const contentsIcon = <span className="reading-disclosure-icon" aria-hidden="true"
     style={{ maskImage: `url("${withBasePath('/icons/reader/section-list.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />;
   return <header ref={header} className="site-header reader-header">
-    <div className="reader-header-books"><BooksLink locale={locale}>
+    <div className="reader-header-books"><BooksLink locale={locale} href={work ? undefined : localePath(locale, 'books/')}>
       <ReaderIcon name="back" /><span>{messages.books}</span>
     </BooksLink></div>
-    <Link className="reader-header-title" href={localePath(locale)} aria-label={`${messages.title} · ${messages.home}`}>
-      <span className="reader-book-title">{messages.title}</span>
+    <Link className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${title} · ${work ? messages.home : messages.contents}`}>
+      <span className="reader-book-title">{title}</span>
       <span className="reader-current-title" aria-hidden="true">{chapter.title}</span>
     </Link>
     <div ref={dockShell} className="reader-dock" data-collapsed={collapsed && !showNext} data-next-mode={showNext}>
@@ -209,11 +211,11 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
               wideContents.toggle();
             }}>
             {contentsIcon}<span>{contentsLabel}</span>
-          </button> : contentsMode === 'sheet' ? <ReaderSheet kind="contents" triggerLabel={contentsLabel} title={contentsLabel} done={done}
+          </button> : contentsMode === 'sheet' ? <ReaderSheet kind="contents" centreCurrent={!work} triggerLabel={contentsLabel} title={contentsLabel} done={done}
             icon={contentsIcon} actions={mapLink}>{contents}</ReaderSheet> :
-            <ReadingDisclosure label={contentsLabel} dock>{mapLink}{contents}</ReadingDisclosure>}
+            <ReadingDisclosure label={contentsLabel} dock centreCurrent={!work}>{mapLink}{contents}</ReadingDisclosure>}
         </div>
-        <SearchControl locale={locale} dock />
+        <SearchControl locale={locale} bookId={chapter.bookId} dock />
         <div ref={settingsControl} onFocusCapture={() => { hadSettingsFocus.current = true; }}
           onBlurCapture={event => {
             if (event.relatedTarget && event.relatedTarget !== document.body && !event.currentTarget.contains(event.relatedTarget)) {

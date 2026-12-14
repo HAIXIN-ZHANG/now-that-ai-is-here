@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
 import { parseBasePath, withBasePath } from '../site/config/deployment.ts';
-import { alternateLocalePath, getMessages } from '../site/config/i18n.ts';
+import { getMessages } from '../site/config/i18n.ts';
 import { themeStorageKey } from '../site/theme/runtime.ts';
 import { bookCatalog } from '../site/config/books.ts';
+import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { site } from '../site/config/site.ts';
 import { bookMapPath, volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
 import { englishAvailability, englishEditionCounts, englishOverviewLabel, englishReadingRange, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
@@ -25,6 +26,10 @@ import { walkMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { readSearchIndex } from '../site/content/search.ts';
 
+import { previewRoutes } from '../site/content/preview-routes.ts';
+import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
+
+const additional = previewRoutes();
 const output = fileURLToPath(new URL('../site/out/', import.meta.url));
 const basePath = parseBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 const pages: [string, string, string, string][] = [
@@ -55,10 +60,6 @@ assert.deepEqual(proofs.map(({ body }) => body.entry.id), translations.map(({ en
   'An English full entry is missing a verified pairing with the current Chinese source');
 assert.equal(availability.full + availability.preface + availability.closing, translations.length, 'English counts must match the verified manuscripts');
 assert.equal(availability.overview, english.length - translations.length, 'Overview counts must match the available routes');
-for (const lang of ['en', 'zh'] as const) {
-  const edition = bookCatalog.life.editions[lang];
-  pages.push([edition.home.slice(1) + 'index.html', getMessages(lang).lang, edition.title, alternateLocalePath(edition.home, lang)]);
-}
 type Chapter = typeof chapters[number];
 type ChapterPage = {
   route: string;
@@ -140,7 +141,7 @@ const trialFiles: Readonly<Record<string, string>> = {
 };
 const trialPages = Object.keys(trialFiles).filter(file => file.endsWith('.html'));
 const actualPages = (await readdir(output, { recursive: true })).filter(file => file.endsWith('.html'));
-assert.deepEqual(actualPages.sort(), [...pages.map(([page]) => page), ...frameworkPages, ...trialPages.map(page => 'beta/' + page)].sort(),
+assert.deepEqual(actualPages.sort(), [...pages.map(([page]) => page), ...additional.map(item => item.route.slice(1) + 'index.html'), ...frameworkPages, ...trialPages.map(page => 'beta/' + page)].sort(),
   'Unexpected public page inventory');
 // The trial has its own "Archived preview" label. Chapters also discuss
 // document previews. Only private release markers are invalid on public pages.
@@ -317,19 +318,12 @@ for (const [page, language, title, alternatePath] of pages) {
   assert.ok(html.includes(`<title>${escapeHtml(title)}</title>`), `${page}: incorrect page title`);
   assert.match(html, /id="main"/, `${page}: missing skip-link target`);
   assert.match(html, /vibe-coding-then-what\/issues/, `${page}: outdated issue URL`);
-  const companion = page.includes('books/everyday-life/');
-  if (companion) {
-    const cover = html.match(/<div class="book-cover companion-cover">\s*(<img\b[^>]*>)/)?.[1];
-    const locale = language === 'en' ? 'en' : 'zh';
-    assert.ok(cover, `${page}: missing Volume II cover`);
-    assert.equal(attributes(cover).src, basePath + bookCatalog.life.editions[locale].readerCover, `${page}: wrong Volume II cover`);
-  }
-  if (!companion) assert.ok(html.includes('class="search-dialog"') && html.includes('aria-haspopup="dialog"'), `${page}: missing search dialog or trigger`);
+  assert.ok(html.includes('class="search-dialog"') && html.includes('aria-haspopup="dialog"'), `${page}: missing search dialog or trigger`);
   const messages = getMessages(language === 'en' ? 'en' : 'zh');
   const footers = [...html.matchAll(/<footer\b([^>]*)>([\s\S]*?)<\/footer>/g)]
     .filter(([, tag]) => attributes(tag).class?.split(/\s+/).includes('site-footer'));
   assert.equal(footers.length, 1, `${page}: expected one site footer`);
-  assert.ok(footers[0][2].includes(escapeHtml(companion ? bookCatalog.life.editions[language === 'en' ? 'en' : 'zh'].status : messages.editionLabel)), `${page}: missing footer edition`);
+  assert.ok(footers[0][2].includes(escapeHtml(messages.editionLabel)), `${page}: missing footer edition`);
   const bylines = [...footers[0][2].matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)]
     .filter(([, tag]) => attributes(tag).class?.split(/\s+/).includes('footer-byline'));
   assert.equal(bylines.length, 1, `${page}: expected one footer author line`);
@@ -372,7 +366,7 @@ for (const [page, language, title, alternatePath] of pages) {
       assert.ok(Object.hasOwn(attrs, 'download'), `${page}: PDF link lost download behavior`);
     }
   }
-  if (!companion) assert.ok(links.some(link => link.href === 'https://github.com/HAIXIN-ZHANG/vibe-coding-then-what'),
+  assert.ok(links.some(link => link.href === 'https://github.com/HAIXIN-ZHANG/vibe-coding-then-what'),
     `${page}: incorrect repository link`);
   assert.ok(links.some(link => link.href === 'https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues'),
     `${page}: incorrect feedback link`);
@@ -478,9 +472,15 @@ for (const [page, language, title, alternatePath] of pages) {
       Object.values(bookCatalog).map(book => [book.id, basePath + book.editions[locale].readerCover]),
       `${page}: incorrect book selection covers`);
     const shelfLinks = [...shelf.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    const start = locale === 'en' ? chapterPath(translations[0].entry, 'en') : chapterPath(chapters[0].entry);
     assert.deepEqual(shelfLinks.map(link => [link.href, link['aria-current']]), [
+      [basePath + (locale === 'zh' ? '/zh/books/' : '/books/'), undefined],
       [basePath + bookCatalog.work.editions[locale].home, 'page'],
+      [basePath + start, undefined],
       [basePath + bookCatalog.life.editions[locale].home, undefined],
+      [basePath + bookCatalog.life.editions[locale].entry + 'opening/', undefined],
+      ...(locale === 'zh' ? [[basePath + bookCatalog.guide.editions.zh.home, undefined],
+        [basePath + bookCatalog.guide.editions.zh.entry + 'opening/', undefined]] : []),
     ], `${page}: incorrect book selection routes`);
     const heroLinks = [...hero.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
     const entry = locale === 'en' ? chapterPath(translations[0].entry, 'en') : chapterPath(chapters[0].entry);
@@ -500,6 +500,10 @@ for (const [page, language, title, alternatePath] of pages) {
     }
   }
 
+  await verifyLocalLinks(html, links, page);
+}
+
+async function verifyLocalLinks(html: string, links: Record<string, string>[], page: string) {
   for (const { href } of links.filter(link => link.href?.startsWith('/') && link.href.includes('#'))) {
     const url = new URL(href, 'https://static.invalid');
     assert.ok(!basePath || url.pathname.startsWith(basePath + '/'), `${page}: fragment link escaped its base path`);
@@ -521,6 +525,66 @@ for (const [page, language, title, alternatePath] of pages) {
     assert.ok((await stat(target)).isFile(), `${page}: missing asset ${attribute}`);
     checked += 1;
   }
+}
+
+const expectedRoutes = pages.filter(([page]) => page !== '404.html' && !chapterPages.get(page)?.archived)
+  .map(([page]) => '/' + page.slice(0, -'index.html'.length));
+const sitemap = await readFile(path.join(output, 'sitemap.xml'), 'utf8');
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+assert.deepEqual(locations.sort(), [...expectedRoutes, ...additional.map(item => item.route)].map(canonicalUrl).sort(),
+  'Sitemap must match every indexable page exactly once, excluding archives, 404s and reserved slots');
+
+for (const { route, bookId, locale, title, kind, sha256 } of additional) {
+  const page = route.slice(1) + 'index.html';
+  const html = await readFile(path.join(output, page), 'utf8');
+  const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
+  const metadata = [...head.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  const meta = (key: string) => metadata.find(row => (row.property ?? row.name) === key)?.content;
+  const refs = [...head.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  const canonical = canonicalUrl(route);
+  const expected = title + ' | ' + (bookId === 'series' ? seriesMetadataName(locale) : bookCatalog[bookId].editions[locale].title);
+  assert.ok(html.includes('<html lang="' + getMessages(locale).lang + '"'), page + ': wrong language');
+  assert.ok(head.includes('<title>' + escapeHtml(expected) + '</title>'), page + ': wrong page title');
+  assert.deepEqual(refs.filter(row => row.rel === 'canonical').map(row => row.href), [canonical], page);
+  assert.equal(meta('og:url'), canonical, page);
+  assert.equal(meta('vctw:book'), bookId, page);
+  assert.equal(meta('vctw:edition'), locale, page);
+  assert.equal(meta('vctw:surface'), kind, page);
+  assert.ok(!meta('robots')?.includes('noindex'), page);
+  assert.ok(meta('description')?.trim(), page + ': missing description');
+  for (const platform of ['og', 'twitter']) {
+    assert.equal(meta(platform + ':title'), escapeHtml(expected).replaceAll('&amp;', '&'), page);
+    assert.equal(meta(platform + ':description'), meta('description'), page);
+    if (bookId !== 'series') assert.equal(meta(platform + ':image'), canonicalUrl(bookCatalog[bookId].editions[locale].readerCover), page);
+  }
+  const expectedAlternates = bookId === 'guide' ? [] : [route, locale === 'en' ? '/zh' + route : route.slice(3)];
+  assert.deepEqual(refs.filter(row => row.rel === 'alternate').map(row => row.href).sort(),
+    expectedAlternates.map(canonicalUrl).sort(), page + ': incorrect edition alternates');
+  if (kind === 'chapter') {
+    assert.equal(meta('vctw:chapter'), route.split('/').at(-2), page);
+  }
+  if (kind === 'chapter' || kind === 'companion') {
+    assert.ok(sha256 && html.includes('data-source-sha256="' + sha256 + '"'), page + ': wrong source digest');
+  }
+  const links = [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  if (kind === 'home' || kind === 'shelf') {
+    assert.ok(html.includes('id="main"') && html.includes('btf-theme-bootstrap'), page + ': missing reader shell');
+    const hrefs = new Set(links.map(link => link.href));
+    for (const book of Object.values(bookCatalog)) {
+      const landing = book.id === 'work' ? book.editions[locale].home
+        : additional.find(item => item.kind === 'home' && item.bookId === book.id && item.locale === locale)?.route;
+      if (!landing) {
+        assert.ok(!links.some(link => link.href?.includes('/books/production-guide/')), page + ': unadmitted guide link');
+        continue;
+      }
+      const first = book.id === 'work' ? chapterPath(chapters[0].entry, locale) : landing + 'read/opening/';
+      assert.ok(hrefs.has(basePath + landing) && hrefs.has(basePath + first), page + ': missing home or first text for ' + book.id);
+    }
+    if (kind === 'home') {
+      assert.ok(hrefs.has(basePath + route + 'read/') && html.includes('class="search-dialog"'), page + ': missing contents or search');
+    }
+  }
+  await verifyLocalLinks(html, links, page);
 }
 
 const trialRoot = path.join(output, 'beta');
@@ -589,5 +653,19 @@ for (const locale of ['en', 'zh'] as const) {
   }
 }
 
-console.log(`Static export verified: ${pages.length} pages, ${checked} local links/assets, basePath=${basePath || '/'}`);
+for (const edition of previewEditions()) {
+  const { bookId, locale } = edition;
+  const filename = bookId + '-' + locale + '.json';
+  const index = readSearchIndex(JSON.parse(await readFile(path.join(output, 'search-index', filename), 'utf8')), locale, bookId);
+  const source = previewChapters(edition);
+  assert.deepEqual(index, buildSearchIndex(source, locale, bookId), filename);
+  assert.equal(new Set(index.entries.map(entry => entry.chapterId)).size, source.length, filename);
+  for (const entry of index.entries) {
+    const [route, fragment] = entry.href.split('#');
+    const target = await readFile(path.join(output, route.slice(1), 'index.html'), 'utf8');
+    assert.ok(target.includes(`id="${decodeURIComponent(fragment)}"`), 'Search target missing: ' + entry.href);
+  }
+}
+
+console.log(`Static export verified: ${pages.length + additional.length} pages, ${checked} local links/assets, basePath=${basePath || '/'}`);
 console.log(`Static search indexes verified: zh=${sectionCounts.zh} reviewed sections; en=${sectionCounts.en}; all heading targets exist.`);

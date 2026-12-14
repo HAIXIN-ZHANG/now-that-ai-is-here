@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { bookCatalog } from '../../config/books.ts';
+import { readingRoot } from '../../config/books.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
 import { chapterNeighbors, chapterNumber, chapterPath, type ChapterEntry } from '../../content/manifest.ts';
 import type { LoadedChapter } from '../../content/load-book.ts';
@@ -40,37 +40,38 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
   const gap = !zh && following && following.order > chapter.order + 1;
   const previousNumber = previous && chapterNumber(previous);
   const backAcrossGap = !zh && previous && previous.order + 1 < chapter.order && previousNumber !== undefined;
-  const position = zh ? labels.next : next?.overview ? 'English overview' : 'Next in English';
-  const nextLabel = next?.number === undefined ? position : `${position} · ${zh ? next.number : `Chapter ${next.number}`}`;
+  const essay = chapter.bookId === 'life';
+  const position = essay ? (zh ? '下一篇' : 'Next essay') : zh ? labels.next : next?.overview ? 'English overview' : 'Next in English';
+  const nextLabel = next?.number === undefined ? position : `${position} · ${zh || essay ? next.number : `Chapter ${next.number}`}`;
   const heading = source?.tree.children.findLast(block => block.type === 'heading');
   const headingId = heading?.data?.id;
 
   const previousLink = previous && <Link href={chapterPath(previous, locale)} rel="prev" className="chapter-end-prev">
-    <span aria-hidden="true">‹</span>{zh ? labels.previous : backAcrossGap ? `Back to Chapter ${previousNumber}` : 'Previous'}
-    <span className="visually-hidden"> · {(zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title}</span>
+    <span aria-hidden="true">‹</span>{zh ? essay ? '上一篇' : labels.previous : backAcrossGap ? `Back to Chapter ${previousNumber}` : 'Previous'}
+    <span className="visually-hidden"> · {chapter.bookId !== 'work' ? previous.title : (zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title}</span>
   </Link>;
   const nextLink = next && <Link href={next.href} className="chapter-end-next">
-    {zh ? labels.next : next.overview ? 'Read overview' : next.id === 'closing' ? 'Read the closing' : gap ? 'Next in English' : 'Next chapter'}<span aria-hidden="true">›</span>
+    {essay ? position : zh ? labels.next : next.overview ? 'Read overview' : next.id === 'closing' ? 'Read the closing' : gap ? 'Next in English' : 'Next chapter'}<span aria-hidden="true">›</span>
     <span className="visually-hidden"> · {next.title}</span>
   </Link>;
 
   return <>
     {next && <div className="chapter-end-marker" data-reader-end-marker aria-hidden="true" />}
-    <nav className="chapter-pagination chapter-end" aria-label={labels.label}>
+    <nav className="chapter-pagination chapter-end" id="reader-chapter-end" tabIndex={-1} aria-label={labels.label}>
       {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
       {next ? <Link href={next.href} rel="next" className="chapter-next">
         <span className="chapter-next-label">{nextLabel}</span>
         <strong className="chapter-next-title">{next.title}</strong>
         {next.excerpt && <span className="chapter-next-excerpt">{next.excerpt}</span>}
         {next.overview && <span className="chapter-next-availability">{englishStatus(next.id)}</span>}
-      </Link> : <Link href={bookCatalog[chapter.bookId].editions[locale].entry} className="pagination-index chapter-next">
+      </Link> : <Link href={readingRoot(chapter.bookId, locale)} className="pagination-index chapter-next">
         <span className="chapter-next-label">{labels.last}</span>
         <strong className="chapter-next-title">{labels.directory}</strong>
       </Link>}
       {source && heading && headingId
         ? <SectionLinkActions chapterEnd={{ previous: previousLink, next: nextLink }} headingId={headingId} headingTitle={nodeText(heading)}
             context={{ chapterId: source.entry.id, chapterTitle: source.title, sourceHash: source.entry.sha256, locale,
-              bookId: chapter.bookId, chapterNumber: chapterNumber(chapter), publicPath: chapterPath(chapter, locale) }} />
+              bookId: chapter.bookId, localPreview: chapter.status === 'local-draft', chapterNumber: chapterNumber(chapter), publicPath: chapterPath(chapter, locale) }} />
         : <><div className="chapter-end-actions">{previousLink}{nextLink}</div></>}
     </nav>
   </>;

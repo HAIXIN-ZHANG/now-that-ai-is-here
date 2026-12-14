@@ -28,5 +28,6 @@ export function buildSearchIndex(chapters: readonly LoadedChapter[], locale: Loc
       } else if (current) current.text = `${current.text} ${publicText(node)}`.replace(/\s+/gu, ' ').trim();
     }
   }
-  return { version: 1, locale, entries };
+  // Keep the published Volume I index byte-compatible with cached clients.
+  return bookId === 'work' ? { version: 1, locale, entries } : { version: 1, bookId, locale, entries };
 }

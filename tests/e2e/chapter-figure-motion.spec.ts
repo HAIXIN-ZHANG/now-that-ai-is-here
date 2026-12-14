@@ -7,31 +7,51 @@ async function figureAtReadingPosition(page: Page) {
   await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
   const figure = page.locator('#chapter-figure-2-1');
   const trigger = figure.getByRole('link', { name: '查看图 2-1 大图' });
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await trigger.focus();
-  const scroll = await page.evaluate(() => scrollY);
   const inline = figure.locator('.chapter-figure-content svg');
-  const origin = (await inline.boundingBox())!;
+  const { scroll, origin } = await inline.evaluate(async element => {
+    const geometry = () => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { scroll: scrollY, origin: { x, y, width, height } };
+    };
+    let previous = geometry();
+    for (let stable = 0; stable < 2;) {
+      await new Promise(requestAnimationFrame);
+      const current = geometry();
+      stable = current.origin.width && current.origin.height && JSON.stringify(current) === JSON.stringify(previous) ? stable + 1 : 0;
+      previous = current;
+    }
+    return previous;
+  });
   const modal = figure.locator('dialog');
   const image = modal.locator('.chapter-figure-dialog-scroll svg');
   const passage = page.locator('#chapter-figure-2-1 + p[data-passage-section], #chapter-figure-2-1 + .chapter-figure-original + p[data-passage-section]');
   return { figure, trigger, scroll, origin, modal, image, passage };
 }
 
-async function flightFrames(modal: Locator) {
-  return modal.evaluate(element => new Promise<number[]>(resolve => {
-    const flight = element.querySelector('.chapter-figure-flight')!;
-    const positions: number[] = [];
-    function sample() {
-      if (!element.hasAttribute('data-figure-motion')) {
-        resolve(positions);
-        return;
+async function observeFlight(modal: Locator, phase: 'opening' | 'closing') {
+  // Observe the first actual transform before the click. A Playwright round trip
+  // after opening may already be several spring frames late on a busy machine.
+  return modal.evaluateHandle((element, expected) => ({
+    done: new Promise<number[]>(resolve => {
+      const flight = element.querySelector('.chapter-figure-flight')!;
+      const positions: number[] = [];
+      function sample() {
+        if (!element.hasAttribute('data-figure-motion')) return resolve(positions);
+        positions.push(flight.getBoundingClientRect().y);
+        requestAnimationFrame(sample);
       }
-      positions.push(flight.getBoundingClientRect().y);
-      requestAnimationFrame(sample);
-    }
-    sample();
-  }));
+      const observer = new MutationObserver(() => {
+        if (element.getAttribute('data-figure-motion') !== expected) return;
+        observer.disconnect();
+        sample();
+      });
+      observer.observe(element, { attributes: true, attributeFilter: ['data-figure-motion'] });
+    }),
+  }), phase);
 }
 
 async function timedMouseSwipe(page: Page, modal: Locator, x: number, y: number, destinationY: number, intervalMs: number) {
@@ -71,9 +91,11 @@ test('figure 2-1 springs between its real placements and remains reversible and 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const { figure, trigger, scroll, origin, modal, image, passage } = await figureAtReadingPosition(page);
   const readingWidth = await page.evaluate(() => document.documentElement.offsetWidth);
+  const sampler = await observeFlight(modal, 'opening');
   await figure.locator('.chapter-figure-content svg').click();
   await expect(modal).toHaveAttribute('data-figure-motion', 'opening');
-  const opening = await flightFrames(modal);
+  const opening = await sampler.evaluate(({ done }) => done);
+  await sampler.dispose();
   const destination = (await image.boundingBox())!;
   expect(opening.length).toBeGreaterThan(3);
   expect(Math.abs(opening[0] - origin.y)).toBeLessThan(12);
@@ -143,9 +165,11 @@ test('figure 2-1 springs between its real placements and remains reversible and 
   await expect(modal).not.toHaveAttribute('data-figure-motion', /./);
   await expect(modal).toBeVisible();
 
+  const returnSampler = await observeFlight(modal, 'closing');
   await timedMouseSwipe(page, modal, x, y, destination.y, 12);
   await expect(modal).toHaveAttribute('data-figure-motion', 'closing');
-  const closing = await flightFrames(modal);
+  const closing = await returnSampler.evaluate(({ done }) => done);
+  await returnSampler.dispose();
   expect(closing.length).toBeGreaterThan(3);
   expect(Math.abs(closing.at(-1)! - origin.y)).toBeLessThan(2);
   await expect(modal).toBeHidden();

@@ -25,36 +25,37 @@ export const bookCatalog = {
   },
   life: {
     id: 'life',
-    state: 'introduction-only',
+    state: 'readable',
     editions: {
       en: {
         title: 'Where Does the Saved Time Go?',
         description: 'When everyday tasks get faster, what do we want to do with the time we save?',
-        home: '/books/everyday-life/', entry: '/books/everyday-life/',
+        home: '/books/everyday-life/', entry: '/books/everyday-life/read/',
         readerCover: '/covers/volume-two-en.webp',
-        status: 'Introduction only',
+        status: 'Preface, 52 essays and epilogue',
       },
       zh: {
         title: '省下来的时间，去哪儿了？',
         description: '当事情做得越来越快，我们想怎样度过省下来的时间？',
-        home: '/zh/books/everyday-life/', entry: '/zh/books/everyday-life/',
+        home: '/zh/books/everyday-life/', entry: '/zh/books/everyday-life/read/',
         readerCover: '/covers/volume-two-zh.webp',
-        status: '仅开放本书介绍',
+        status: '序、52 篇与尾声',
       },
     },
   },
   guide: {
     id: 'guide',
-    state: 'not-yet-readable',
+    state: 'zh-beta',
     editions: {
       en: {
         title: 'Leave It to the Agents. I’m Going Fishing.',
-        status: 'In preparation',
+        status: 'In progress · No English edition',
         readerCover: '/covers/production-guide-en.webp',
       },
       zh: {
         title: '活交给 AI，我去钓会儿鱼',
-        status: '筹备中',
+        home: '/zh/books/production-guide/', entry: '/zh/books/production-guide/read/',
+        status: '中文 beta · 序、第 1–17 章',
         readerCover: '/covers/production-guide-zh.webp',
       },
     },
@@ -63,8 +64,15 @@ export const bookCatalog = {
 
 export type ShelfBookId = keyof typeof bookCatalog;
 
-// Manuscript identities require an existing book route.
-export type BookId = Exclude<ShelfBookId, typeof bookCatalog.guide.id>;
+export type BookId = ShelfBookId;
+
+export function readingRoot(bookId: BookId, locale: 'zh' | 'en') {
+  if (bookId === 'guide') {
+    if (locale !== 'zh') throw new Error('The guide has no English edition');
+    return bookCatalog.guide.editions.zh.entry;
+  }
+  return bookCatalog[bookId].editions[locale].entry;
+}
 
 export function isRoutedBook(bookId: string): bookId is BookId {
   return bookId !== bookCatalog.guide.id && Object.hasOwn(bookCatalog, bookId);

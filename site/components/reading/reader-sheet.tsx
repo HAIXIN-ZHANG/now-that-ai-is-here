@@ -7,8 +7,17 @@ import { contentsHeadingLanded } from './reading-progress.tsx';
 type Panel = 'contents' | 'text' | 'bookmarks';
 type Drag = { id: number; start: number; last: number; time: number; velocity: number };
 
-export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, onOpen, children }: {
-  kind: Panel; triggerLabel: string; title: string; done: string; icon: ReactNode; actions?: ReactNode; onOpen?: () => void; children: ReactNode;
+export function centreCurrentChapter(body: HTMLElement) {
+  const link = body.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
+  if (!link) return;
+  const panel = body.getBoundingClientRect();
+  const row = link.getBoundingClientRect();
+  // A transforming sheet uses visual coordinates. Move only its scrollable list.
+  if (panel.height) body.scrollTop += ((row.top + row.height / 2 - panel.top) / panel.height - .5) * body.offsetHeight;
+}
+
+export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, onOpen, centreCurrent, children }: {
+  kind: Panel; centreCurrent?: boolean; triggerLabel: string; title: string; done: string; icon: ReactNode; actions?: ReactNode; onOpen?: () => void; children: ReactNode;
 }) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -31,6 +40,10 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
     if (open && !dialog.open) {
       onOpen?.();
       dialog.showModal();
+      if (centreCurrent) {
+        const body = dialog.querySelector<HTMLElement>('.reader-sheet-body');
+        if (body) centreCurrentChapter(body);
+      }
       closeButton.current?.focus({ preventScroll: true });
     }
     if (!dialog.open) return;

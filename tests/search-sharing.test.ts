@@ -7,7 +7,7 @@ import test from 'node:test';
 import { loadBook } from '../site/content/load-book.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { normalizeSearch, searchEntries, groupSearchMatches, readSearchIndex, highlightSearch, type SearchIndex } from '../site/content/search.ts';
-import { sectionUrl, correctionUrl, reportBook } from '../site/components/reading/sharing.ts';
+import { canOpenCorrection, sectionUrl, correctionUrl, reportLocation, reportBook } from '../site/components/reading/sharing.ts';
 
 const chapters = await loadBook();
 const chinese = buildSearchIndex(chapters, 'zh');
@@ -149,6 +149,26 @@ test('correction drafts encode only explicit public chapter, heading, revision a
   assert.doesNotMatch(body!, /private=|discard=|book\/|docs\/|prompt|logs/);
   assert.ok(body!.startsWith(`书：${reportBook(context)}\n章节：${context.chapterTitle} (${context.chapterId})\n小节：状态？ & API\n链接：${location}\n原稿版本 SHA-256：${context.sourceHash}\n`));
   assert.ok(body!.endsWith('建议修改：\n'));
+});
+
+test('additional editions open a draft only for the exact live page, without unrelated URL fields', () => {
+  const path = '/books/everyday-life/read/essay-01/';
+  const context = { bookId: 'life', locale: 'en', chapterId: 'essay-01', chapterTitle: 'A title',
+    sourceHash: 'a'.repeat(64), publicPath: path } as const;
+  const live = 'https://haixin-zhang.github.io/vibe-coding-then-what' + path;
+  const current = live + '?unknown=personal#title';
+  assert.ok(canOpenCorrection(context, current));
+  assert.ok(!canOpenCorrection({ ...context, localPreview: true }, current));
+  assert.ok(!canOpenCorrection(context, live.replace('essay-01', 'essay-02')));
+  assert.ok(!canOpenCorrection(context, live.replace('/vibe-coding-then-what', '')));
+  assert.ok(!canOpenCorrection(context, live.replace('https://haixin-zhang.github.io', 'http://127.0.0.1')));
+  const url = reportLocation(context, current);
+  assert.equal(url, live + '#title');
+  const draft = new URL(correctionUrl(context, 'Title', url));
+  const body = draft.searchParams.get('body')!;
+  assert.ok(body.includes('Essay: A title (essay-01)'));
+  assert.ok(body.includes('Link: ' + url));
+  assert.doesNotMatch(body, /personal|unknown|印本/);
 });
 
 test('an exact real chapter title groups only inherited hits and retains the actual H1 fragment', () => {

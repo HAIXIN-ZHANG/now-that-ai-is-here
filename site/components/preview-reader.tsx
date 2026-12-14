@@ -1,0 +1,193 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
+import { getMessages, localePath, type Locale } from '../config/i18n.ts';
+import { readingMetadata } from '../config/page-metadata.ts';
+import { chapterOpening, firstChapterSentence } from '../content/chapter-display.ts';
+import { previewChapters, previewEditions, previewRoot, workKnownIssues, readPreviewFile, type PreviewEdition, type PreviewEntry } from '../content/preview-books.ts';
+import { chapterNumber } from '../content/manifest.ts';
+import { readingLocator } from '../content/reading-locator.ts';
+import { PreviewEntryPage, entryMetadata } from './preview-entry.tsx';
+import { ReaderLandingHeader } from './reader-landing-header.tsx';
+import { ChapterNavigation, type ChapterNavigationGroup } from './reading/chapter-navigation.tsx';
+import { ChapterOpener } from './reading/chapter-opener.tsx';
+import { ChapterPagination, chapterEndNext } from './reading/chapter-pagination.tsx';
+import { ContinueReading } from './reading/continue-reading.tsx';
+import { MarkdownContent } from './reading/markdown-content.tsx';
+import { PassageLanding } from './reading/chapter-media.tsx';
+import { PassageSelectionReport } from './reading/passage-selection-report.tsx';
+import { ReaderLayout } from './reading/reader-layout.tsx';
+import { ReadingProgress } from './reading/reading-progress.tsx';
+import { SectionLinkActions } from './reading/section-link-actions.tsx';
+import '../styles/reader-editions.css';
+
+type PreviewPage = { locale: Locale; bookId: BookId; edition?: PreviewEdition; row?: PreviewEntry; route: string };
+const pages = cache((locale: Locale) => {
+  const all: PreviewPage[] = [{ locale, bookId: 'work', route: previewRoot('work', locale) + 'known-issues/' }];
+  for (const edition of previewEditions().filter(item => item.locale === locale)) {
+    const { bookId } = edition;
+    const root = readingRoot(bookId, locale);
+    if (bookId === 'guide') all.push({ locale, bookId, edition, route: previewRoot(bookId, locale) });
+    all.push({ locale, bookId, edition, route: root });
+    for (const row of edition.entries) if (row.source) {
+      all.push({ locale, bookId, edition, row, route: root + row.slug + '/' });
+    }
+    for (const row of edition.about) {
+      all.push({ locale, bookId, edition, row, route: previewRoot(bookId, locale) + row.slug + '/' });
+    }
+  }
+  return all;
+});
+
+export function previewPaths(locale: Locale) {
+  return pages(locale).map(({ route }) => ({ reading: route.slice(localePath(locale, 'books/').length, -1).split('/') }));
+}
+
+function findPage(locale: Locale, reading: string[]) {
+  const route = localePath(locale, 'books/' + reading.join('/') + '/');
+  const page = pages(locale).find(item => item.route === route);
+  if (!page) notFound();
+  return page;
+}
+
+function alternate({ bookId, locale, route }: PreviewPage) {
+  if (bookId === 'guide') return;
+  return locale === 'zh' ? route.slice(3) : '/zh' + route;
+}
+
+function about({ row, locale }: PreviewPage) {
+  if (!row) return workKnownIssues(locale);
+  if (!row.source || !row.sha256 || !row.source.startsWith('about/')) throw new Error('Missing edition note');
+  const note = readPreviewFile(row.source, row.sha256);
+  if (note.title !== row.title) throw new Error('Edition heading mismatch');
+  return note;
+}
+
+export function previewMetadata(locale: Locale, reading: string[]) {
+  const page = findPage(locale, reading);
+  const { route, bookId, row, edition } = page;
+  if (bookId === 'guide' && !row && route === previewRoot('guide', locale)) return entryMetadata(locale, bookId);
+  const chapter = row && edition?.entries.includes(row);
+  const book = bookCatalog[bookId].editions[locale].title;
+  const directory = edition && !row;
+  const text = directory ? undefined : chapter ? previewChapters(edition!).find(item => item.entry.slug === row.slug)! : about(page);
+  const title = text?.title ?? (locale === 'zh' ? '目录' : 'Contents');
+  const description = text ? firstChapterSentence(text.tree, locale) ?? title
+    : book + (locale === 'zh' ? ' · 目录与篇目' : ' · Contents and essays');
+  return readingMetadata(locale, bookId, {
+    route, title: title + ' | ' + book, description, alternate: alternate(page),
+    ...(chapter ? { kind: 'chapter' as const, chapterId: row.slug } : { kind: directory ? 'directory' as const : 'companion' as const }),
+  });
+}
+
+function Footer({ page }: { page: PreviewPage }) {
+  const { locale, bookId, edition } = page;
+  const zh = locale === 'zh';
+  const other = alternate(page);
+  const root = previewRoot(bookId, locale);
+  const messages = getMessages(locale);
+  return <footer className="v4-reader-footer" aria-label={zh ? '关于本书' : 'About the book'}>
+    <p>{bookCatalog[bookId].editions[locale].title} · {messages.authorName}</p>
+    <nav aria-label={zh ? '页尾链接' : 'Footer links'}>
+      <Link href={readingRoot(bookId, locale)}>{bookId === 'work' ? messages.contents : zh ? '目录' : 'Contents'}</Link>
+      {edition && <Link href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
+      <Link href={root + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
+      {other && <Link href={other} hrefLang={zh ? 'en' : 'zh'}>{zh ? 'English' : '中文'}</Link>}
+      <Link href={localePath(locale, 'books/')}>{messages.books}</Link>
+    </nav>
+  </footer>;
+}
+
+// Keep the original order, including unavailable slots between readable chapters.
+function groups(edition: PreviewEdition, current?: string): ChapterNavigationGroup[] {
+  const { bookId, locale } = edition;
+  const result: ChapterNavigationGroup[] = [];
+  for (const row of edition.entries) {
+    const id = row.source ? row.partTitle ?? row.kind : 'reserved';
+    let group = result.at(-1);
+    if (group?.id !== id) {
+      group = { id, title: row.partTitle ?? (id === 'reserved' ? '后续篇目' : row.label), chapters: [] };
+      result.push(group);
+    }
+    const title = (row.number === null ? (!row.source && row.label ? row.label + ' · ' : '') : row.label + ' · ') + row.title;
+    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : '', status: 'available' as const,
+      href: readingRoot(bookId, locale) + row.slug + '/', current: current === row.slug }
+      : { id: row.slug, title, availability: '写作中', status: 'planned' as const };
+    group.chapters = [...group.chapters, entry];
+  }
+  return result;
+}
+
+export function PreviewReader({ locale, reading }: { locale: Locale; reading: string[] }) {
+  const page = findPage(locale, reading);
+  const { bookId, edition, row } = page;
+  const zh = locale === 'zh';
+  const other = alternate(page);
+  if (bookId === 'guide' && !row && page.route === previewRoot('guide', locale)) return <PreviewEntryPage locale={locale} current="guide" />;
+  const bookHome = bookId === 'work' ? localePath(locale) : previewRoot(bookId, locale);
+  const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}
+    language={other ? { href: other, label: zh ? 'English' : '中文' } : undefined} />;
+  const footer = <Footer page={page} />;
+  const contents = zh ? '目录' : 'Contents';
+  if (!edition || (row && edition.about.includes(row))) {
+    const note = about(page);
+    const sharing = { chapterId: row?.slug ?? 'known-issues', bookId, locale, chapterTitle: note.title,
+      sourceHash: note.sha256, publicPath: page.route };
+    return <div className="v4-zh-directory">{header}
+      <div className="chapter-column">
+        <p>{bookCatalog[bookId].editions[locale].title}</p>
+        <article className="chapter-prose" data-source-sha256={note.sha256}>
+          <MarkdownContent node={note.tree} sharing={sharing} />
+        </article>
+        <SectionLinkActions chapterEnd={{}} headingId={note.headingIds[0]} headingTitle={note.title} context={sharing} />
+      </div>{footer}
+    </div>;
+  }
+  const book = previewChapters(edition);
+  const locators = book.map(readingLocator);
+  const continuation = <ContinueReading locale={locale} bookId={bookId}
+    chapters={zh ? locators : []} english={zh ? [] : locators} compact={!!row} />;
+  const navigation = groups(edition, row?.slug);
+  if (!row) return <div className="v4-zh-directory">
+    {header}
+    <div className="directory-layout" data-edition={locale}>
+      <section className="reading-index" aria-labelledby="contents-title">
+        <p className="eyebrow"><Link href={bookHome}>{edition.title}</Link></p>
+        <h1 id="contents-title">{contents}</h1>
+        {edition.notice && <p>{edition.notice}</p>}
+        {continuation}
+        <div className="directory-chapters home-chapters">{navigation.map(group => <section key={group.id}>
+          <h2>{group.title}</h2>
+          <ol className="available-chapters">{group.chapters.map(item => <li key={item.id}>
+            <span aria-hidden="true" />
+            {item.href ? <Link href={item.href} prefetch={false}><span className="directory-chapter-title">{item.title}</span></Link>
+              : <p aria-disabled="true">{item.title} · {item.availability}</p>}
+          </li>)}</ol>
+        </section>)}</div>
+      </section>
+    </div>{footer}
+  </div>;
+  const chapter = book.find(item => item.entry.slug === row.slug);
+  if (!chapter) notFound();
+  const chapters = book.map(item => item.entry);
+  const opening = chapterOpening(chapter);
+  const sharing = { chapterId: row.slug, bookId, locale, chapterNumber: chapterNumber(chapter.entry), chapterTitle: row.title,
+    sourceHash: chapter.entry.sha256, publicPath: page.route };
+  return <ReaderLayout locale={locale} chapter={{ bookId, title: row.title, sourceHash: chapter.entry.sha256,
+    language: other ? { href: other, english: 'full' } : undefined,
+    next: chapterEndNext(locale, chapter.entry, chapters, book) }}
+    continuation={continuation} footer={footer}
+    navigation={<ChapterNavigation groups={navigation} label={contents} />}
+    outline={null} bookInfo={<Link className="book-overview" href={readingRoot(bookId, locale)}>{contents}</Link>}>
+    <article className="chapter-prose" data-chapter-id={row.slug} data-source-sha256={chapter.entry.sha256}>
+      <PassageLanding />
+      <PassageSelectionReport context={sharing} />
+      <ReadingProgress bookId={bookId} locale={locale} chapter={readingLocator(chapter)} />
+      <ChapterOpener chapter={chapter} opening={opening} sharing={sharing} partTitle={row.partTitle ?? row.label} />
+      {row.kind === 'opening' && edition.notice && <aside className="reader-adaptation-note">{edition.notice}</aside>}
+      {chapter.tree.children.map((block, i) => block !== opening.title && <MarkdownContent key={i} node={block} sharing={sharing} />)}
+    </article>
+    <ChapterPagination locale={locale} chapter={chapter.entry} chapters={chapters} bodies={book} source={chapter} />
+  </ReaderLayout>;
+}

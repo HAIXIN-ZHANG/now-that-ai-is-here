@@ -10,6 +10,7 @@ import type { SharingContext } from './sharing.ts';
 type Passage = { id: string; text: string };
 type Props = { context: SharingContext; headingId: string; headingTitle: string };
 export function PassageTools({ context, headingId, headingTitle }: Props) {
+  const scope = { bookId: context.bookId ?? 'work', locale: context.locale ?? 'zh' };
   const zh = context.locale !== 'en';
   const [open, setOpen] = useState(false);
   const [passages, setPassages] = useState<Passage[]>([]);
@@ -34,7 +35,7 @@ export function PassageTools({ context, headingId, headingTitle }: Props) {
       .map(p => ({ id: p.id, text: p.textContent ?? '' }));
     const currentId = window.getSelection()?.anchorNode?.parentElement?.closest('p[data-passage-section]')?.id;
     setPassages(paragraphs); setSelected(paragraphs.find(p => p.id === currentId)?.id ?? paragraphs[0]?.id ?? '');
-    setMarks(loadBookmarks() ?? []); clearResults(); setOpen(true);
+    setMarks(loadBookmarks(scope) ?? []); clearResults(); setOpen(true);
   }
   async function copy(value: string) {
     try {
@@ -44,7 +45,7 @@ export function PassageTools({ context, headingId, headingTitle }: Props) {
     }
   }
   function changeMark(href: string, add: boolean) {
-    const items = changeBookmark({ href, title: context.chapterTitle, label: chosen?.text.slice(0, 52) || headingTitle }, add);
+    const items = changeBookmark(scope, { href, title: context.chapterTitle, label: chosen?.text.slice(0, 52) || headingTitle }, add);
     if (items) {
       setMarks(items);
       setStatus(add ? (zh ? '书签已保存在本浏览器' : 'Bookmark saved in this browser') : (zh ? '已移除书签' : 'Bookmark removed'));
@@ -75,8 +76,7 @@ export function PassageTools({ context, headingId, headingTitle }: Props) {
         <textarea value={text} onChange={e => setText(e.target.value)} rows={7} /></label>
         <button type="button" onClick={() => copy(text)}>{zh ? '复制卡片' : 'Copy card'}</button></div>}
       {marks.length > 0 && <details><summary>{zh ? '此设备上的书签' : 'Bookmarks on this device'} ({marks.length})</summary>
-        <ul>{marks.map(mark => <li key={mark.href}><a href={mark.href} hrefLang={mark.href.includes('/zh/read/') ? 'zh' : 'en'}>{mark.title} · {mark.label}
-            {mark.href.includes('/zh/read/') !== zh && (zh ? ' · English' : ' · Chinese')}</a>{' '}
+        <ul>{marks.map(mark => <li key={mark.href}><a href={mark.href} hrefLang={scope.locale}>{mark.title} · {mark.label}</a>{' '}
           <button type="button" onClick={() => changeMark(mark.href, false)}>{zh ? '移除' : 'Remove'}</button></li>)}</ul>
       </details>}
       <span role="status">{status}</span>

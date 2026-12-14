@@ -7,21 +7,24 @@ import { readingTimeMinutes } from '../../content/reading-time.ts';
 import { MarkdownContent } from './markdown-content.tsx';
 import type { SharingContext } from './sharing.ts';
 
-export function ChapterOpener({ chapter, opening, sharing }: {
+export function ChapterOpener({ chapter, opening, sharing, partTitle }: {
+  partTitle?: string | null;
   chapter: LoadedChapter; opening: ReturnType<typeof chapterOpening>; sharing: SharingContext;
 }) {
   const { lead, title } = opening;
   const { locale, part } = chapter.entry;
-  const partLabel = readingPartTitle(part, locale);
+  const work = chapter.entry.bookId === 'work';
+  const partLabel = work ? readingPartTitle(part, locale) : partTitle;
   const number = chapterNumber(chapter.entry);
   const minuteCount = readingTimeMinutes(chapter.tree);
   const minutes = <p className="chapter-reading-time"><time dateTime={`PT${minuteCount}M`}>
     {locale === 'zh' ? `约 ${minuteCount} 分钟` : `${minuteCount} min read`}
   </time></p>;
-  const existingLead = getMessages(locale).chapterBenefits[chapter.entry.id];
+  const existingLead = work && getMessages(locale).chapterBenefits[chapter.entry.id];
   return <header className="chapter-opener">
     {partLabel && <p className="chapter-part-label">{partLabel}</p>}
-    {number !== undefined && <p className="chapter-number" aria-label={locale === 'zh' ? `第 ${number} 章` : `Chapter ${number}`}>{number}</p>}
+    {number !== undefined && <p className="chapter-number" aria-label={chapter.entry.bookId === 'life'
+      ? locale === 'zh' ? `第 ${number} 篇` : `Essay ${number}` : locale === 'zh' ? `第 ${number} 章` : `Chapter ${number}`}>{number}</p>}
     <MarkdownContent node={title} sharing={sharing} />
     {lead ? <div className="chapter-opening-grid">
       <p className="chapter-opening-passage" id={lead.paragraph.data?.passageId}

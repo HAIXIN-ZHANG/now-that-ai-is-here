@@ -12,6 +12,8 @@ const english = getMessages('en');
 const availability = 'Available in English: the preface, Chapters 1–49, and the closing.';
 const chapter48 = '/read/after-ai-finishes/';
 const companionPath = 'books/everyday-life/';
+const guidePath = '/zh/books/production-guide/';
+const guide = pagesBasePath + guidePath;
 const companionTitles = { en: 'Where Does the Saved Time Go?', zh: '省下来的时间，去哪儿了？' };
 
 type FixtureResponse = { body: string; binary?: Buffer; type: string; status: number };
@@ -22,6 +24,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
   const metadata = createReleaseMetadata(commit, pagesBasePath);
   const documents = new Map<string, FixtureResponse>();
   function set(route: string, body: string, type = 'text/html', status = 200) { documents.set(`${pagesBasePath}${route}`, { body, type, status }); }
+  const issues = (book: string) => `<a href="${pagesBasePath}${book}known-issues/">Issues</a>`;
   set('/release.json', JSON.stringify(metadata), 'application/json');
   for (const pdf of Object.values(metadata.pdfs)) {
     const binary = await readFile(new URL(`../site/public${pdf.path}`, import.meta.url));
@@ -34,7 +37,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const opening = route === '/' ? metadata.english[0].route : metadata.chapters[0].route;
     set(route, `<html lang="${lang}"><link rel="stylesheet" href="${pagesBasePath}/style.css"><script src="${pagesBasePath}/app.js"></script>
       ${landing ? `<a class="v4-home-primary" href="${pagesBasePath}${opening}">Start reading</a>` : ''}
-      ${chapter ? `<article data-chapter-id="${chapter.id}" data-source-sha256="${chapter.sha256}"><h2 id="heading">中文</h2></article>` : ''}</html>`);
+      ${chapter ? `<article data-chapter-id="${chapter.id}" data-source-sha256="${chapter.sha256}"><h2 id="heading">中文</h2></article>${issues('/zh/books/volume-one/')}` : ''}</html>`);
   }
   const directoryLink = ({ route }: { route: string }) => `<a aria-describedby="directory-availability" href="${pagesBasePath}${route}">Chapter</a>`;
   documents.get(`${pagesBasePath}/read/`)!.body += `<p id="directory-availability">${availability}</p>${metadata.english.map(directoryLink).join('')}`;
@@ -46,24 +49,56 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const chinese = metadata.chapters.find(chapter => chapter.id === entry.id)!;
     const original = `<a hrefLang="zh" href="${pagesBasePath}${chinese.route}">Original</a>`;
     const article = entry.kind === 'body'
-      ? `<article data-chapter-id="${entry.id}" data-source-sha256="${entry.sha256}"><h2 id="heading">English</h2></article>`
+      ? `<article data-chapter-id="${entry.id}" data-source-sha256="${entry.sha256}"><h2 id="heading">English</h2></article>${issues('/books/volume-one/')}`
       : `<article data-chapter-overview="${entry.id}"><p>${english.chapterAvailability}</p></article>`;
     set(entry.route, `<html lang="en">${article}${original}</html>`);
   }
+  const additional = metadata.additional!;
   for (const locale of ['en', 'zh'] as const) {
     const messages = getMessages(locale);
-    const home = pagesBasePath + localePath(locale);
-    const route = localePath(locale, companionPath);
-    const companion = pagesBasePath + route;
-    const selection = pagesBasePath + bookSelectionPath(locale);
-    const title = companionTitles[locale];
-    const landing = documents.get(home)!;
-    landing.body = landing.body.replace('</html>',
-      `<nav id="books" class="v4-home-shelf"><a href="${home}">${messages.title}</a><a href="${companion}">${title}</a></nav></html>`);
-    set(route, `<html lang="${messages.lang}"><head><title>${title}</title></head><body>
-      <header><a class="books-link" href="${selection}">${messages.books}</a></header>
-      <main><article class="companion-overview"><nav class="volume-switch"><a href="${home}">I</a><a href="${companion}" aria-current="page">II</a></nav><h1>${title}</h1></article></main>
-      </body></html>`);
+    const home = localePath(locale);
+    const shelf = localePath(locale, 'books/');
+    const life = localePath(locale, companionPath);
+    const first = (locale === 'en' ? metadata.english : metadata.chapters)[0].route;
+    const link = (path: string, attrs = '') => `<a${attrs} href="${pagesBasePath}${path}">Read</a>`;
+    const books = [home, life, ...(locale === 'zh' ? [guidePath] : [])];
+    function cards(current?: string) {
+      return books.map(book => link(book, book === current ? ' aria-current="page"' : '') +
+        (book === current && book !== home ? '' : link(book === home ? first : book + 'read/opening/'))).join('');
+    }
+    const landing = documents.get(pagesBasePath + home)!;
+    landing.body = landing.body.replace('</html>', `
+      <header><a class="books-link" aria-label="${messages.books}" href="${pagesBasePath}${bookSelectionPath(locale)}">${messages.books}</a></header>
+      <nav id="books" class="v4-home-shelf">${link(shelf)}${cards(home)}</nav></html>`);
+    set(shelf, `<html lang="${messages.lang}"><nav id="books" class="entry-list">${cards()}</nav></html>`);
+    for (const route of books.slice(1)) {
+      const isLife = route === life;
+      const title = isLife ? companionTitles[locale] : '活交给 AI，我去钓会儿鱼';
+      const directory = route + 'read/';
+      const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
+      set(route, `<html lang="${messages.lang}"><head><title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title></head><body>
+        <header>${link(shelf, ' aria-label="' + messages.books + '" class="v4-home-brand"')}</header>
+        <main><h1>${title}</h1>${link(directory + 'opening/', ' class="entry-primary"')}${link(directory)}
+          <nav id="books" class="entry-strip">${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
+        </body></html>`);
+      set(directory, `<html lang="${messages.lang}">${chapters.map(row => link(row.route)).join('')}</html>`);
+      const entries = chapters.map((chapter, i) => {
+        const slug = chapter.route.split('/').at(-2)!;
+        const previous = i ? link(chapters[i - 1].route, ' rel="prev"') : '';
+        const next = chapters[i + 1] ? link(chapters[i + 1].route, ' rel="next"') : '';
+        const pair = locale === 'en' ? 'zh' : 'en';
+        const sibling = isLife ? link(localePath(pair, companionPath + 'read/' + slug + '/'), ' hrefLang="' + pair + '"') : '';
+        set(chapter.route, `<html lang="${messages.lang}"><article data-chapter-id="${slug}" data-source-sha256="${chapter.sha256}">
+          <h1 id="heading">Title</h1></article>${previous}${next}${sibling}${issues(route)}</html>`);
+        return { chapterId: slug, chapterTitle: 'Title', headingId: 'heading', headingTitle: 'Title',
+          locale, sourceHash: chapter.sha256, href: chapter.route + '#heading', text: 'Text' };
+      });
+      const bookId = isLife ? 'life' : 'guide';
+      set(`/search-index/${bookId}-${locale}.json`, JSON.stringify({ version: 1, bookId, locale, entries }), 'application/json');
+    }
+    for (const page of additional.filter(row => row.locale === locale && row.kind === 'companion')) {
+      set(page.route, `<html lang="${messages.lang}"><article data-source-sha256="${page.sha256}">Note</article></html>`);
+    }
   }
   set('/style.css', 'body{color:black}', 'text/css');
   set('/app.js', 'console.log("public")', 'text/javascript');
@@ -100,10 +135,10 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
-    const routes = 6 + chapters.length + english.length;
+    const routes = 4 + chapters.length + english.length + 142;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
-    // Metadata + both PDFs + reading routes + two assets + two indexes + actual 404.
-    assert.equal(result.requests, routes + 8);
+    // Metadata + both PDFs + reading routes + two assets + five indexes + actual 404.
+    assert.equal(result.requests, routes + 11);
     await assert.rejects(smokePublicRelease({ url, commit: 'a'.repeat(40) }), /identity/);
   });
 });
@@ -181,12 +216,15 @@ test('public smoke rejects misleading Volume II responses and broken book select
   const zhRoute = pagesBasePath + localePath('zh', companionPath);
   const enHome = pagesBasePath + localePath('en');
   const zhHome = pagesBasePath + localePath('zh');
-  const enChoice = pagesBasePath + bookSelectionPath('en');
-  const zhChoice = pagesBasePath + bookSelectionPath('zh');
+  const enChoice = enHome + 'books/';
+  const zhChoice = zhHome + 'books/';
   const cases: [string, AlterFixture, RegExp][] = [
     ['missing route', docs => docs.delete(zhRoute), /unexpected HTTP status/],
     ['HTTP 200 serving the same-language Work book', docs => {
       docs.get(enRoute)!.body = docs.get(enHome)!.body;
+    }, /wrong companion title or content/],
+    ['Volume II has a stale page title', docs => {
+      docs.get(enRoute)!.body = docs.get(enRoute)!.body.replace(companionTitles.en, english.title);
     }, /wrong companion title or content/],
     ['HTTP 200 with the wrong document language', docs => {
       const doc = docs.get(zhRoute)!;
@@ -194,19 +232,19 @@ test('public smoke rejects misleading Volume II responses and broken book select
     }, /wrong document language/],
     ['Volume I marked current', docs => {
       const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace(' aria-current="page"', '').replace('<nav class="volume-switch"><a ', '<nav class="volume-switch"><a aria-current="page" ');
+      doc.body = doc.body.replace(' aria-current="page"', '').replace('class="entry-strip"><a ', 'class="entry-strip"><a aria-current="page" ');
     }, /incorrect current volume/],
     ['Books link targets the other edition', docs => {
       const doc = docs.get(zhRoute)!;
       doc.body = doc.body.replace(zhChoice, enChoice);
     }, /missing usable same-edition Books link/],
     ['Books link drops the fragment', docs => {
-      const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace(enChoice, enHome);
+      const doc = docs.get(enHome)!;
+      doc.body = doc.body.replace(enHome + '#books', enHome);
     }, /missing usable same-edition Books link/],
     ['Books link is hidden', docs => {
       const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('class="books-link"', 'class="books-link" hidden');
+      doc.body = doc.body.replace('class="v4-home-brand"', 'class="v4-home-brand" hidden');
     }, /missing usable same-edition Books link/],
     ['books target exists only in a script', docs => {
       const doc = docs.get(zhHome)!;
@@ -216,6 +254,49 @@ test('public smoke rejects misleading Volume II responses and broken book select
       const doc = docs.get(enHome)!;
       doc.body = doc.body.replace(enRoute, zhRoute);
     }, /incorrect book selection destinations/],
+    ['standalone shelf starts in a different language', docs => {
+      const doc = docs.get(zhChoice)!;
+      doc.body = doc.body.replace(zhRoute + 'read/opening/', enRoute + 'read/opening/');
+    }, /incorrect book selection destinations/],
+    ['unavailable English guide links to another language', docs => {
+      docs.get(enChoice)!.body += `<a href="${guide}">Guide</a>`;
+    }, /unexpected guide link/],
+    ['missing essay in the English directory', docs => {
+      const doc = docs.get(enRoute + 'read/')!;
+      doc.body = doc.body.replace('essay-25', 'essay-26');
+    }, /chapter directory identities/],
+    ['wrong essay digest', docs => {
+      const doc = docs.get(zhRoute + 'read/essay-40/')!;
+      doc.body = doc.body.replace('data-source-sha256="', 'data-source-sha256="x');
+    }, /wrong reviewed source identity/],
+    ['essay paired with the wrong English source', docs => {
+      const doc = docs.get(zhRoute + 'read/essay-38/')!;
+      doc.body = doc.body.replace(enRoute + 'read/essay-38/', enRoute + 'read/essay-37/');
+    }, /missing paired essay/],
+    ['guide skips chapter 16', docs => {
+      const doc = docs.get(guide + 'read/chapter-15/')!;
+      doc.body = doc.body.replace('chapter-16', 'chapter-17');
+    }, /wrong next chapter/],
+    ['unwritten guide chapter becomes clickable', docs => {
+      docs.get(guide + 'read/')!.body += `<a href="${guide}read/incident/">Draft</a>`;
+    }, /chapter directory identities/],
+    ['wrong known issues link on a Chinese chapter', docs => {
+      const doc = docs.get(zhRoute + 'read/essay-20/')!;
+      doc.body = doc.body.replace(zhRoute + 'known-issues/', guide + 'known-issues/');
+    }, /missing this edition’s known issues link/],
+    ['Volume I known issues missing', docs => docs.delete(zhChoice + 'volume-one/known-issues/'), /unexpected HTTP status/],
+    ['guide serves another book’s known issues', docs => {
+      docs.get(guide + 'known-issues/')!.body = docs.get(zhRoute + 'known-issues/')!.body;
+    }, /wrong reviewed source identity/],
+    ['guide receives Chinese life index', docs => {
+      docs.get(pagesBasePath + '/search-index/guide-zh.json')!.body = docs.get(pagesBasePath + '/search-index/life-zh.json')!.body;
+    }, /Invalid search index/],
+    ['missing English epilogue in search', docs => {
+      const doc = docs.get(pagesBasePath + '/search-index/life-en.json')!;
+      const index = JSON.parse(doc.body);
+      index.entries.pop();
+      doc.body = JSON.stringify(index);
+    }, /Missing search chapter: closing/],
   ];
   for (const [name, change, expected] of cases) await t.test(name, async () => {
     await fixture(change, async url => assert.rejects(smokePublicRelease({ url, commit }), expected));

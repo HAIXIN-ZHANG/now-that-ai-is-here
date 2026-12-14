@@ -15,7 +15,7 @@ This page is the queue: the only place where task status lives. Each task has on
 
 ## Queue · prepared 28 November 2026
 
-The Tech Lead coordinates one engineering task at a time alongside writing. Volume I corrections take priority. The author approved parallel local drafts of the guide and Volume II. Drafts, review and permission to publish are separate.
+The Tech Lead coordinates one engineering task at a time alongside writing. Volume I corrections take priority. The author approved parallel work on the guide and Volume II beta candidates. Drafts, review and permission to publish are separate.
 
 | ID | Task | Executes | Depends on | Status |
 | --- | --- | --- | --- | --- |
@@ -29,12 +29,12 @@ The Tech Lead coordinates one engineering task at a time alongside writing. Volu
 | T-005 | **Product documents.** PRD, vision, project index and Chinese stage summary rewritten, with the old versions archived. | PM | — | Done 28 Nov |
 | T-006 | [Titles and public pages](T-006-rename-and-public-pages.md) | Developer | Keep existing URLs and the first edition intact | In review · Local bookshelf and documentation updates. |
 | T-007 | **Admit the Volume I candidates to the site.** Adopt the revised preface, the trimmed Part 8 chapter and the retitled closing: update manifest hashes, search, links and tests. Add part openers and the whole-book map, which need part-introduction support in the reader. | Developer | T-006; part-opener rendering needs the V4 design | Partly ready |
-| T-008 | Production guide | Writer | Author-approved local exception | In review · Chapters 01–08 assembled for private review. No comparative experiment or publication authorised. |
-| T-018 | Volume II, everyday life with AI | Writer | Author-approved local exception | In review · Private Chinese draft and A5 proof. |
+| T-008 | Production guide | Writer | Author-approved local exception | In review · Chinese beta candidate with a short preface and Chapters 1–17. Three entries are reserved. No comparative experiment or publication authorised. |
+| T-018 | Volume II, everyday life with AI | Writer | Author-approved local exception | In review · Beta candidate with 54 pieces in Chinese and 54 in English. No PDF included. |
 | T-009 | **Reader usability measurement.** No campaign analytics. | Developer | Separate author approval and privacy review | On hold |
 | T-016 | [Content foundations](T-016-content-foundations.md) | Developer | Source and figure checks | Keep the English source check in force. Review further image support separately. |
-| T-010 | [V4 reader](T-010-v4-reader.md) | Developer | Figma for design changes | In review · `codex/english-release-20261214` · Full English edition and Chinese A5-R5 checked locally. #86 merged. Publication pending. |
-| T-011 | [Volume I editorial revisions](T-011-volume-one-flagship-revision.md) | Writer | Check Chinese sources and English pairings | In review · Local corrections and print proof. See [available editions](../reader-roadmap.md). |
+| T-010 | [V4 reader](T-010-v4-reader.md) | Developer | Figma for design changes | In review · Volume I is live in both languages. The guide and Volume II share its reader in this candidate. |
+| T-011 | [Volume I editorial revisions](T-011-volume-one-flagship-revision.md) | Writer | Check Chinese sources and English pairings | In review · The Chapter 40 correction and A5-R6 are live (#88). See [available editions](../reader-roadmap.md). |
 | T-012 | **Check the Part 4 PostgreSQL example.** Desk trace of every schedule against the PostgreSQL 18 documentation, instead of a container run (author, 28 Nov). | Delivery Lead | — | Done 28 Nov: [trace](../../book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-desk-trace-20261128.md). A container run is optional later |
 | T-013 | **Phase 1 reader trial** with three to five target readers on F1–F3. | Author runs it; PM prepares and records | T-011, deployed | Planned: [plan](../audience/reader-trial-plan.md) |
 

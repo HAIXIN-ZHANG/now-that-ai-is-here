@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 12 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 15 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -14,9 +14,9 @@ All three keep the same light, story-like voice. The project is the author's per
 
 | Work | Role | Where it stands |
 | --- | --- | --- |
-| **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | See [current language coverage and both A5 downloads](reader-roadmap.md#read-now). Editorial corrections under review remain local. |
-| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | Chapters 01–08 are assembled for private review. There is no public reading route. |
-| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Private reading draft with a preface, 50 essays and a closing. The public site carries an overview. |
+| **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | [Live in English and Chinese](reader-roadmap.md#read-now). The Chinese A5 downloads include the corrected A5-R6 and the first edition. |
+| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | Chinese beta candidate with a short preface and Chapters 1–17. Two chapters and the coda are marked “写作中”. No English edition. |
+| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Bilingual beta candidate with a preface, 52 essays and a closing in each language. No PDF included. |
 
 ## Order of work · rules for every role and AI
 
@@ -33,7 +33,7 @@ All three keep the same light, story-like voice. The project is the author's per
 
 ## Now
 
-**Phase 1 is the current phase.** The execution group and its configuration are recorded in [Current setup](team.md#current-setup). Assignments and task status live in the [queue](tasks/README.md). Each [milestone](#phase-1-milestones) has stages, and the direction group checks each stage before work moves on. Prepared so far:
+**Phase 1 is the current phase.** The author approved parallel work on the two beta candidates. Their inclusion in this revision does not authorise publication. The execution group and its configuration are recorded in [Current setup](team.md#current-setup). Assignments and task status live in the [queue](tasks/README.md). Each [milestone](#phase-1-milestones) has stages, and the direction group checks each stage before work moves on. Prepared so far:
 
 - **Per-chapter revision plans** for the five flagship pieces and for Part 8: done on 28 November ([plans](../book/planning/phase-one-chapter-plans.md), [T-011](tasks/T-011-volume-one-flagship-revision.md)). The PostgreSQL example was desk-traced instead of run ([T-012](tasks/T-012-postgresql-example.md)) and the reader trial is [T-013](audience/reader-trial-plan.md).
 - **Audience-panel rehearsals:** not started; optional before each revision.
@@ -114,7 +114,7 @@ The original Bridge checkpoints are closed. No remaining stage requires the plug
 ## Phase 2 · The guide and Volume II
 
 - **The guide,** in three stages (T-008 moves its material first). Stage 3 waits until the roles-and-modes workflow has run on real tasks.
-- **The Volume II serial** will use the same reader. The shelf identifies all three books. Volume I has reading routes, Volume II has an introduction at `/books/everyday-life/` and its Chinese counterpart, and the production guide has no destination yet.
+- **The Volume II serial and the guide** use the Volume I reader in this candidate. Keep search, bookmarks and reading position separate for each book and language. The [reader roadmap](reader-roadmap.md) distinguishes the beta candidates from the live edition.
 - **The remaining Volume I revision batches** as ongoing maintenance: Parts 6 and 7, then Part 3's permission chapter, then Parts 2, 4 and 5 ([revision plan](../book/planning/volume-one-revision-plan.md#revision-order-after-the-flagship-pieces)).
 - **Print maintenance.** Retain the first edition. Review each revised PDF alongside its source chapters and publish only after separate approval.
 

@@ -1,3 +1,5 @@
+import type { ShelfBookId } from '../config/books.ts';
+import type { Locale } from '../config/i18n.ts';
 import { parseReadingPosition, readingStorageKey } from './model.ts';
 import type { ReadingPosition } from './model.ts';
 
@@ -33,18 +35,36 @@ function browserStorage(): Storage | null {
   try { return typeof window === 'undefined' ? null : window.localStorage; } catch { return null; }
 }
 export const englishReadingKey = 'vctw.reading.v1.en.last';
-const store = createReadingStore(browserStorage);
-const englishStore = createReadingStore(browserStorage, englishReadingKey);
-export const getEnglishReadingSnapshot = englishStore.getSnapshot;
-export const writeEnglishReadingPosition = englishStore.write;
-export function subscribeEnglishReading(listener: () => void) {
-  const local = englishStore.subscribe(listener);
-  const external = subscribeExternalReadingChange(listener, englishReadingKey);
-  return () => { local(); external(); };
-}
-export const getReadingSnapshot = store.getSnapshot;
-export const writeReadingPosition = store.write;
 export const getServerReadingSnapshot = () => null;
+
+export function readingKey(bookId: ShelfBookId, locale: Locale) {
+  if (bookId === 'work') return locale === 'en' ? englishReadingKey : readingStorageKey;
+  return 'vctw.reading.v1.' + bookId + '.' + locale + '.last';
+}
+
+function browserReadingStore(key: string) {
+  const store = createReadingStore(browserStorage, key);
+  return {
+    key, getSnapshot: store.getSnapshot, write: store.write,
+    subscribe(listener: () => void) {
+      const local = store.subscribe(listener);
+      const external = subscribeExternalReadingChange(listener, key);
+      return () => { local(); external(); };
+    },
+  };
+}
+
+// Subscribers in the same tab must see writes from both the dock and page.
+const stores = new Map<string, ReturnType<typeof browserReadingStore>>();
+export function readingStore(bookId: ShelfBookId, locale: Locale) {
+  const key = readingKey(bookId, locale);
+  let store = stores.get(key);
+  if (!store) {
+    store = browserReadingStore(key);
+    stores.set(key, store);
+  }
+  return store;
+}
 
 export function subscribeExternalReadingChange(listener: () => void, key: string = readingStorageKey) {
   const change = (event: StorageEvent) => {
@@ -53,10 +73,4 @@ export function subscribeExternalReadingChange(listener: () => void, key: string
   };
   window.addEventListener('storage', change);
   return () => window.removeEventListener('storage', change);
-}
-
-export function subscribeReadingPosition(listener: () => void) {
-  const unsubscribe = store.subscribe(listener);
-  const external = subscribeExternalReadingChange(listener);
-  return () => { unsubscribe(); external(); };
 }

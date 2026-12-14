@@ -12,7 +12,20 @@ const commit = 'd390f53420f88deda0627328d140be058a91feac';
 
 test('release metadata exposes only exact public identities, canonical routes and reviewed hashes', () => {
   const metadata = createReleaseMetadata(commit, pagesBasePath);
-  assert.deepEqual(Object.keys(metadata), ['version', 'commit', 'basePath', 'pdfs', 'english', 'chapters']);
+  const keys = ['version', 'commit', 'basePath', 'pdfs', 'english', 'chapters'];
+  keys.push('additional');
+  const pages = metadata.additional;
+  assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
+  assert.equal(pages.length, 142);
+  assert.equal(pages.filter(page => page.kind === 'chapter').length, 126);
+  assert.equal(pages.filter(page => page.kind === 'home').length, 3);
+  assert.deepEqual(pages.filter(page => page.kind === 'shelf').map(page => page.route), ['/zh/books/', '/books/']);
+  assert.ok(!pages.some(page => page.bookId === 'guide' &&
+    (page.locale !== 'zh' || /incident|fishing|closing/.test(page.route))));
+  assert.ok(pages.some(page => page.bookId === 'guide' && page.route === '/zh/books/production-guide/read/chapter-16/'));
+  assert.ok(!pages.some(page => 'source' in page || 'title' in page));
+  assert.throws(() => verifyReleaseMetadata({ ...metadata, additional: pages.slice(1) }, commit));
+  assert.deepEqual(Object.keys(metadata), keys);
   assert.equal(metadata.pdfs.revised.editionCode, 'A5-R6');
   assert.equal(metadata.pdfs.revised.pages, 293);
   assert.equal(metadata.pdfs.first.pages, 209);
@@ -68,6 +81,22 @@ test('release writer requires a complete ordinary export and never overwrites ex
     await writeFile(path.join(directory, 'index.html'), 'home');
     await writeFile(path.join(directory, '404.html'), 'missing');
     await mkdir(path.join(directory, 'downloads'));
+    const extra = ['search-index/zh.json', 'search-index/en.json'];
+    await mkdir(path.join(directory, 'search-index'));
+    for (const { kind, bookId, locale } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
+      if (kind === 'directory') extra.push('search-index/' + bookId + '-' + locale + '.json');
+    }
+    for (const index of extra) await writeFile(path.join(directory, index), '{}');
+    for (const { route } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
+      const file = route.slice(1) + 'index.html';
+      await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
+      await writeFile(path.join(directory, file), 'fixture');
+      extra.push(file);
+    }
+    const stray = path.join(directory, 'search-index/unlisted.json');
+    await writeFile(stray, '{}');
+    await assert.rejects(writeReleaseMetadata(directory, commit, pagesBasePath), /Search indexes differ/);
+    await rm(stray);
     const pdfs = Object.values(createReleaseMetadata(commit, pagesBasePath).pdfs);
     const revised = path.join(directory, pdfs[0].path);
     await writeFile(revised, '%PDF-stale');
@@ -76,7 +105,7 @@ test('release writer requires a complete ordinary export and never overwrites ex
       await copyFile(new URL(`../site/public${pdf.path}`, import.meta.url), path.join(directory, pdf.path));
     }
     const written = await writeReleaseMetadata(directory, commit, pagesBasePath);
-    assert.deepEqual(written.files, ['404.html', ...pdfs.map(pdf => pdf.path.slice(1)).sort(), 'index.html', 'release.json']);
+    assert.deepEqual(written.files, ['404.html', ...pdfs.map(pdf => pdf.path.slice(1)), 'index.html', 'release.json', ...extra].sort());
     verifyReleaseMetadata(JSON.parse(await readFile(path.join(directory, 'release.json'), 'utf8')), commit);
     await assert.rejects(writeReleaseMetadata(directory, commit, pagesBasePath), /EEXIST/);
     await symlink(path.join(directory, 'index.html'), path.join(directory, 'leak.html'));

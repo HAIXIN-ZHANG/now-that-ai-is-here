@@ -159,6 +159,9 @@ body:has(.v4-zh-home, .v4-en-home) > main { width: 100%; max-width: none; margin
 .v4-home-shelf h2 { margin: 0 0 14px; color: var(--colors-fg-muted); font: 550 .8125rem/1.35 system-ui, sans-serif; }
 .v4-home-shelf ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .v4-home-shelf li { min-width: 0; }
+.home-book-controls { padding-inline-start: 64px; }
+.home-book-controls .entry-actions { display: flex; gap: 0 16px; flex-wrap: wrap; }
+.home-book-controls a { display: inline-flex; align-items: center; min-height: 44px; font: 500 .875rem/1.4 system-ui, sans-serif; }
 .v4-home-shelf li > :is(a, .v4-shelf-unavailable) {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
