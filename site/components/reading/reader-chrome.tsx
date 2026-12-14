@@ -172,7 +172,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
       if (panel.height) body.scrollTop += ((row.top + row.height / 2 - panel.top) / panel.height - .5) * body.clientHeight;
       link.focus({ preventScroll: true });
     }}>{zh ? '附近章节' : 'Nearby chapters'}</button>}
-    {zh && outline && <div className="reader-outline">{outline}</div>}
+    {outline && <div className="reader-outline">{outline}</div>}
     <div className="reader-book-navigation">
       <div id="reader-book-navigation">{navigation}</div>
       {bookInfo}

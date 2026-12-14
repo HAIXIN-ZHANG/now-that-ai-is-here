@@ -1,3 +1,5 @@
+import { mapFromChapter } from '../../../../config/volume-map-paths.ts';
+import { VolumeMapLink } from '../../../../components/reading/volume-map-link.tsx';
 import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -85,16 +87,17 @@ export default async function ChapterOverview({ params }: OverviewProps) {
       next: chapterEndNext('en', chapter, chapters, english) }}
       continuation={<ContinueReading locale="en" chapters={chinese.map(readingLocator)} english={english.map(readingLocator)} compact />}
       navigation={<BookNavigation chapters={chapters} currentId={chapter.id} locale="en" outline={outline} />}
-      outline={outline} bookInfo={<BookInfo locale="en" />}>
+      outline={outline} bookInfo={<BookInfo locale="en" />}
+      mapLink={!comparison && <VolumeMapLink path={mapFromChapter(route, chapter.part, 'en')}>A map of the book</VolumeMapLink>}>
       <article className="chapter-prose" data-chapter-id={chapter.id} data-source-sha256={body.entry.sha256}>
         <PassageLanding />
         <PassageSelectionReport context={sharing} />
         {!comparison && <ReadingProgress chapter={{ ...readingLocator(body), href: route }} locale="en" />}
-        <aside className="reader-adaptation-note">
-          {proof ? 'Paired with the current Chinese text. ' : 'Original English edition. '}
+        {!proof && <aside className="reader-adaptation-note">
+          Original English edition.{' '}
           <Link href={pairedChinese} hrefLang="zh">{counterpart}</Link>
           {comparison && <>{' · '}<Link href={chapterPath(chapter, 'en')}>Revised edition</Link></>}
-        </aside>
+        </aside>}
         <ChapterOpener chapter={body} opening={opening} sharing={sharing} />
         {blocks.map((node,index) => {
           if (node === opening.title || node === opening.lead?.paragraph || node === closingNavigation ||
@@ -102,6 +105,11 @@ export default async function ChapterOverview({ params }: OverviewProps) {
           if (proof && index > 0 && authoredCaption(blocks[index-1], node)) return null;
           const figure = proof?.figures.get(index);
           if (figure) return <ChapterFigure figure={figure} locale="en" key={index} />;
+          const textFigure = proof?.disclosedFigureText.get(index);
+          if (textFigure) return <details className="chapter-figure-original" key={index}>
+            <summary>Read the text version of Figure {textFigure}</summary>
+            <MarkdownContent node={node} sharing={sharing} />
+          </details>;
           const caption = proof ? authoredCaption(node, blocks[index+1]) : undefined;
           const overlay = proof?.overlays.get(index);
           return <Fragment key={index}>

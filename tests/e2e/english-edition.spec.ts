@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { bookSelectionPath, getMessages, localePath } from '../../site/config/i18n.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { chapterManifest, chapterNumber, chapterPath } from '../../site/content/manifest.ts';
+import { englishReadingKey } from '../../site/reading-progress/store.ts';
 import { readingStorageKey } from '../../site/reading-progress/model.ts';
 import { localEntries } from '../../site/content/local-edition.ts';
 import { localEnglishPairs } from '../../site/content/local-english-pairs.ts';
@@ -24,9 +25,9 @@ const setProgress = (page: Page, value: string|null) => page.evaluate(({ key, va
 }, { key: readingStorageKey, value });
 const aiSection = chapterPath(ai) + '#' + encodeURIComponent(section);
 
-test('fresh English reading stays in the edition through every overview and ordered chapter link', async ({ page }, testInfo) => {
-  expect(englishChapters.map(chapter => chapterNumber(chapter) ?? 'preface'))
-    .toEqual(['preface', ...Array.from({ length: 21 }, (_, index) => index + 1), 48]);
+test('fresh English reading stays in the edition through every ordered chapter and the closing', async ({ page }, testInfo) => {
+  expect(englishChapters.map(chapter => chapterNumber(chapter) ?? chapter.id))
+    .toEqual(['opening', ...Array.from({ length: 49 }, (_, index) => index + 1), 'closing']);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(at('/'));
   await page.locator('.v4-home-primary').click();
@@ -34,26 +35,18 @@ test('fresh English reading stays in the edition through every overview and orde
     const edition = localEnglishPairs.find(pair => pair.id === chapter.id);
     const revised = revisedEnglish(chapter.id);
     const title = revised?.title ?? english.chapterLabels[chapter.id];
-    const original = page.locator(edition ? '.reader-adaptation-note' : '.chapter-overview-actions')
-      .getByRole('link', { name: edition ? 'Read the revised Chinese' : /Read the full chapter in Chinese/ });
+    const original = page.locator('.chapter-language-native');
     const article = page.locator('main article');
     await expect(page).toHaveURL(new URL(at(chapterPath(chapter, 'en')), page.url()).href);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page).toHaveTitle(`${title} | ${english.title}`);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', `${(english.chapterBenefits[chapter.id] ?? revised?.title ?? chapter.title)} ${englishStatus(chapter.id)}.`);
     await expect(article.getByRole('heading', { level: 1 })).toHaveText(title);
-    if (edition) {
-      await expect(article).toHaveAttribute('data-chapter-id', chapter.id);
-      await expect(article).toHaveAttribute('data-source-sha256', edition.sha256);
-      await expect(article).not.toHaveAttribute('data-chapter-overview');
-      expect(localEntries.find(entry => entry.id === chapter.id)?.sha256).toBe(edition.chineseSha256);
-    } else {
-      await expect(article).toHaveAttribute('data-chapter-overview', 'P810');
-      await expect(article).not.toHaveAttribute('data-source-sha256');
-      await expect(article).toContainText(english.chapterBenefits[chapter.id]);
-      await expect(article).toContainText(english.chapterAvailability);
-      await expect(article.locator('pre, .section-actions, [data-source-sha256]')).toHaveCount(0);
-    }
+    expect(edition).toBeDefined();
+    await expect(article).toHaveAttribute('data-chapter-id', chapter.id);
+    await expect(article).toHaveAttribute('data-source-sha256', edition!.sha256);
+    await expect(article).not.toHaveAttribute('data-chapter-overview');
+    expect(localEntries.find(entry => entry.id === chapter.id)?.sha256).toBe(edition!.chineseSha256);
     await expect(original).toHaveAttribute('href', at(chapterPath(chapter)));
     await expect(original).toHaveAttribute('hreflang', 'zh');
     const adjacent = page.locator('nav.chapter-pagination');
@@ -67,7 +60,7 @@ test('fresh English reading stays in the edition through every overview and orde
       await forward.click();
     } else {
       await expect(adjacent.locator('[rel="next"]')).toHaveCount(0);
-      await page.screenshot({ path: testInfo.outputPath('english-overview-390.png') });
+      await page.screenshot({ path: testInfo.outputPath('english-closing-390.png') });
       await adjacent.getByRole('link', { name: /Browse chapters/ }).click();
       await expect(page).toHaveURL(new URL(at('/read/'), page.url()).href);
     }
@@ -97,33 +90,35 @@ test('counterpart and stale English resume start at the chapter top while retain
   await page.goto(at(aiSection));
   await setProgress(page, savedPosition);
   await page.getByRole('button', { name: 'EN · 阅读语言', exact: true }).click();
-  const toEnglish = page.getByRole('dialog', { name: '阅读语言' }).getByRole('link', { name: /英文概览/ });
+  const toEnglish = page.getByRole('dialog', { name: '阅读语言' }).getByRole('link', { name: /英文全文/ });
   await expect(toEnglish).toHaveAttribute('href', at(chapterPath(ai, 'en')));
   await toEnglish.click();
   await expect(page).toHaveURL(new URL(at(chapterPath(ai, 'en')), page.url()).href);
   expect(await getProgress(page)).toBe(savedPosition);
 
-  const toChinese = page.getByRole('banner').getByRole('link', { name: 'Read the full chapter in Chinese', exact: true });
+  await page.locator('.chapter-language-trigger').click();
+  const toChinese = page.getByRole('dialog').getByRole('link', { name: /Read the paired Chinese chapter/ });
   await expect(toChinese).toHaveAttribute('hreflang', 'zh');
   await expect(toChinese).toHaveAttribute('href', at(chapterPath(ai)));
   await toChinese.click();
   await expect(page).toHaveURL(new URL(at(chapterPath(ai)), page.url()).href);
   expect(await getProgress(page)).toBe(savedPosition);
 
-  const stale = JSON.stringify({ ...JSON.parse(savedPosition), sourceHash: 'a'.repeat(64) });
-  await setProgress(page, stale);
+  const stale = JSON.stringify({ version: 1, chapterId: ai.id, headingId: 'a-former-heading', sourceHash: 'a'.repeat(64) });
+  await page.evaluate(({ key, value }) => window.localStorage.setItem(key, value), { key: englishReadingKey, value: stale });
   await page.goto(at('/read/'));
   const resume = page.locator('.continue-reading');
-  await expect(resume).toContainText(english.chapterLabels[ai.id]);
+  await expect(resume).toContainText(revisedEnglish(ai.id)!.title);
   await expect(resume).toContainText(english.continueReading.fallback);
   expect(await resume.ariaSnapshot()).not.toMatch(/\p{Script=Han}/u);
-  const restart = resume.getByRole('link', { name: english.continueReading.restart + ' · ' + english.chapterLabels[ai.id], exact: true });
+  const restart = resume.getByRole('link', { name: english.continueReading.restart + ' · ' + revisedEnglish(ai.id)!.title, exact: true });
   await expect(restart).toHaveAttribute('href', at(chapterPath(ai, 'en')));
   await restart.click();
   await expect(page).toHaveURL(new URL(at(chapterPath(ai, 'en')), page.url()).href);
-  await page.locator('.chapter-overview-actions').getByRole('link', { name: /Read the full chapter in Chinese/ }).click();
+  await page.locator('.chapter-language-trigger').click();
+  await page.getByRole('dialog').getByRole('link', { name: /Read the paired Chinese chapter/ }).click();
   await expect(page).toHaveURL(new URL(at(chapterPath(ai)), page.url()).href);
-  expect(await getProgress(page)).toBe(stale);
+  expect(await getProgress(page)).toBe(savedPosition);
 });
 
 async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
@@ -143,8 +138,8 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
   await expect(work).toHaveAttribute('href', at(localePath(locale)));
   await expect(work.locator('strong')).toHaveText(bookCatalog.work.editions[locale].title);
   await expect(work.locator('small')).toHaveText(locale === 'en'
-    ? 'Read the book · 51 pieces in Chinese · the preface and 21 chapters in full in English · 1 English overview'
-    : '阅读全文 · 中文 51 篇 · 英文全文 22 篇');
+    ? 'Read the book · 51 pieces in Chinese · the preface, 49 chapters, and the closing in full in English'
+    : '阅读全文 · 中文 51 篇 · 英文全文 51 篇');
   await expect(life).toHaveAttribute('href', at(localePath(locale, 'books/everyday-life/')));
   await expect(life.locator('strong')).toHaveText(bookCatalog.life.editions[locale].title);
   await expect(life.locator('small')).toHaveText(locale === 'en' ? 'Read the introduction' : '查看本书介绍');

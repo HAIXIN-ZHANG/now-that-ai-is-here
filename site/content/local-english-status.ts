@@ -86,5 +86,121 @@ export const localEnglishStatus: Readonly<Partial<Record<string, { slug: string;
   "p4-roll-call": {
     "slug": "p4-roll-call",
     "title": "One Chair Left, Two Hands Reaching"
+  },
+  "p4-who-owns-the-row": {
+    "slug": "p4-who-owns-the-row",
+    "title": "We Renamed the Course. Why Do We Have to Call Three People?"
+  },
+  "p4-sunday-report": {
+    "slug": "p4-sunday-report",
+    "title": "How Did Sunday’s Class End Up in Next Week’s Report?"
+  },
+  "p5-opening-time": {
+    "slug": "p5-opening-time",
+    "title": "At Nine on the Dot, Everyone Presses the Button"
+  },
+  "p5-first-minute": {
+    "slug": "p5-first-minute",
+    "title": "It’s One Minute Past Nine. Who’s Still in the Queue?"
+  },
+  "p5-receipt": {
+    "slug": "p5-receipt",
+    "title": "Which Number Do I Use When I Try Again?"
+  },
+  "p5-handout-job": {
+    "slug": "p5-handout-job",
+    "title": "The Laptop’s Shut. Who’s Still Making the Preview?"
+  },
+  "p5-two-imports": {
+    "slug": "p5-two-imports",
+    "title": "Ninety-nine of a Hundred Handouts Made It. Which One Does She Send Again?"
+  },
+  "p5-replay": {
+    "slug": "p5-replay",
+    "title": "We’ve Fixed Search. Can We Leave the Teacher’s Inbox Alone?"
+  },
+  "p6-room": {
+    "slug": "p6-room",
+    "title": "What Got Left Behind When We Moved the Same Application?"
+  },
+  "p6-recoverable-worker": {
+    "slug": "p6-recoverable-worker",
+    "title": "At Page Four, Who Remembers the First Three?"
+  },
+  "p6-converter-change": {
+    "slug": "p6-converter-change",
+    "title": "We Changed the Converter. Do Both Schools Have to Start Again?"
+  },
+  "p6-cost": {
+    "slug": "p6-cost",
+    "title": "The Files Are in the Right Place. What’s the School Paying For?"
+  },
+  "p6-compatible-change": {
+    "slug": "p6-compatible-change",
+    "title": "The New Button Went Live. Yesterday’s Page Is Still Open"
+  },
+  "p6-release": {
+    "slug": "p6-release",
+    "title": "After the Release, Go and Sit With Ms Wang"
+  },
+  "p7-slow-search": {
+    "slug": "p7-slow-search",
+    "title": "Search Is Slow. Whose Clock Should We Look At?"
+  },
+  "p7-small-sample": {
+    "slug": "p7-small-sample",
+    "title": "Three Traces. Which Search Was Slow?"
+  },
+  "p7-queue-incident": {
+    "slug": "p7-queue-incident",
+    "title": "One Handout Found. Another Is Still Waiting for a Preview"
+  },
+  "p7-return-traffic": {
+    "slug": "p7-return-traffic",
+    "title": "The Workers Are Back. Do We Open the Doors All the Way?"
+  },
+  "p7-restore": {
+    "slug": "p7-restore",
+    "title": "The Backup Is Green. Can We Get the Roll Back?"
+  },
+  "p7-reopen": {
+    "slug": "p7-reopen",
+    "title": "We’ve Found the Roll. Can We Open the Door?"
+  },
+  "p8-ask": {
+    "slug": "p8-ask",
+    "title": "“Can I Enrol in This Course?” Should a Model Answer That?"
+  },
+  "p8-reschedule": {
+    "slug": "p8-reschedule",
+    "title": "I Only Asked If There Was a Place on Sunday"
+  },
+  "p8-stream": {
+    "slug": "p8-stream",
+    "title": "Can I Ask Something Else Halfway Through a Sentence?"
+  },
+  "p8-handout-answer": {
+    "slug": "p8-handout-answer",
+    "title": "Whose Page Twelve Did the Assistant Open?"
+  },
+  "p8-good-answer": {
+    "slug": "p8-good-answer",
+    "title": "Both Versions Got Three Right. Which One Can We Give to Students?"
+  },
+  "p8-release-decision": {
+    "slug": "p8-release-decision",
+    "title": "The Answer Came Faster. Why Did More Students Ask the Teacher?"
+  },
+  "P810": {
+    "slug": "after-ai-finishes",
+    "title": "Once AI Has Written the Code, What’s Left for Us?"
+  },
+  "p8-return-to-reader": {
+    "slug": "p8-return-to-reader",
+    "title": "The Button Kept Its Promise. I Wanted to Change the Request"
+  },
+  "closing": {
+    "slug": "closing",
+    "title": "A Programmer’s Guide to Knocking Off"
   }
 };

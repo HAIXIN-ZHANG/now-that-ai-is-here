@@ -5,7 +5,8 @@ import { useEffect, useRef, useSyncExternalStore, type PointerEvent, type ReactN
 import { withBasePath } from '../../config/deployment.ts';
 import { volumePart, volumePartPath, type VolumePart } from '../../config/volume-map-paths.ts';
 import { useReaderTone } from '../../theme/use-reader-tone.ts';
-import type { PartOpeners } from '../../content/part-openers.ts';
+import { localePath, type Locale } from '../../config/i18n.ts';
+import type { EnglishPartOpeners, PartOpeners } from '../../content/part-openers.ts';
 import '../../styles/reader-sheets.css';
 import '../../styles/volume-map.css';
 
@@ -20,23 +21,33 @@ const questions: Record<VolumePart, [string, string]> = {
   7: ['备份成功，名单就能找回来吗？', '日志 · 恢复'],
   8: ['AI 凭什么说我能报名？', '检索 · 权限'],
 };
-function PartQuestion({ part }: { part: VolumePart }) {
-  const [question, terms] = questions[part];
+const questionsEn: Record<VolumePart, [string, string]> = {
+  1: ['The page says you’re in. Why are you missing from the roll?', 'Browser · Database'],
+  2: ['Why does a second tab show a different result?', 'Layout · Page state'],
+  3: ['No classes, or a failed search?', 'APIs · Status codes'],
+  4: ['One seat left. How did two people get it?', 'Transactions · Concurrency'],
+  5: ['The power goes out on file 99. Where do we pick up?', 'Queues · Retries'],
+  6: ['Will an open tab still work after an update?', 'Deployment · Compatibility'],
+  7: ['The backup worked. Can we get the roll back?', 'Logs · Recovery'],
+  8: ['How does AI know I’m allowed to enrol?', 'Retrieval · Permissions'],
+};
+function PartQuestion({ part, locale }: { part: VolumePart; locale: Locale }) {
+  const [question, terms] = (locale === 'en' ? questionsEn : questions)[part];
   return <span className="volume-map-question">{question}<small>{terms}</small></span>;
 }
-const fallback = '/zh/read/';
+
 const subscribe = () => () => {};
 const locationHref = () => window.location.href;
 const noLocation = () => '';
 
-function mapContext(href: string, chapters: readonly ChapterContext[]) {
+function mapContext(href: string, chapters: readonly ChapterContext[], locale: Locale) {
   if (!href) return {};
   const url = new URL(href);
   const fromChapter = chapters.find(chapter => chapter.path === url.searchParams.get('chapter'));
   const fromPart = volumePart(Number(url.searchParams.get('part')));
   const fragmentPart = /^#part-([1-8])$/.exec(url.hash);
   const active = fromChapter ? volumePart(fromChapter.part) : fromPart ?? volumePart(Number(fragmentPart?.[1]));
-  const returnPath = fromChapter?.path ?? (fromPart && volumePartPath(fromPart));
+  const returnPath = fromChapter?.path ?? (fromPart && volumePartPath(fromPart, locale));
   return { fromChapter, fromPart, active, returnPath };
 }
 
@@ -45,12 +56,22 @@ export function VolumePartSurface({ children }: { children: ReactNode }) {
   return <div className="volume-part-shell" data-reader-tone={tone}>{children}</div>;
 }
 
-export function VolumeBookMap({ source, chapters }: { source: PartOpeners; chapters: readonly ChapterContext[] }) {
+const labels = {
+  zh: { chapter: '返回阅读', part: '返回该部分', contents: '返回目录', title: '全书地图', layers: '七层地图' },
+  en: { chapter: 'Back to reading', part: 'Back to this part', contents: 'Back to contents', title: 'A map of the book', layers: 'Seven layers' },
+};
+
+export function VolumeBookMap({ source, chapters, locale = 'zh', navigation }: {
+  source: PartOpeners; chapters: readonly ChapterContext[]; locale?: Locale; navigation?: EnglishPartOpeners['navigation'];
+}) {
   const { tone } = useReaderTone();
   const href = useSyncExternalStore(subscribe, locationHref, noLocation);
-  const { fromChapter, fromPart, active, returnPath } = mapContext(href, chapters);
-  const label = fromChapter ? '返回阅读' : fromPart ? '返回该部分' : '返回目录';
-  const back = withBasePath(returnPath || fallback, process.env.NEXT_PUBLIC_BASE_PATH);
+  const { fromChapter, fromPart, active, returnPath } = mapContext(href, chapters, locale);
+  const copy = labels[locale];
+  const label = fromChapter ? copy.chapter : fromPart ? copy.part : copy.contents;
+  const contents = localePath(locale, 'read/');
+  const back = withBasePath(returnPath || contents, process.env.NEXT_PUBLIC_BASE_PATH);
+  const visibleDescriptions = locale === 'en';
   const section = active && source.sections.find(item => item.part === active);
   const releasePress = useRef<(() => void) | null>(null);
   useEffect(() => () => releasePress.current?.(), []);
@@ -79,7 +100,7 @@ export function VolumeBookMap({ source, chapters }: { source: PartOpeners; chapt
   }
   function labelFor(part: VolumePart) { return source.sections[part - 1].label; }
 
-  return <div className="volume-map-shell" data-reader-tone={tone}>
+  return <div className="volume-map-shell" data-map-locale={locale} data-reader-tone={tone}>
     <header className="volume-map-header">
       <a className="volume-pane-close" href={back} aria-label={label} title={label}
         onClick={event => {
@@ -87,7 +108,7 @@ export function VolumeBookMap({ source, chapters }: { source: PartOpeners; chapt
           const previous = document.referrer && new URL(document.referrer);
           if (!previous || previous.origin !== window.location.origin || window.history.length < 2) return;
           const prefix = process.env.NEXT_PUBLIC_BASE_PATH;
-          const allowed = returnPath ? [back] : ['/zh/', '/zh/read/'].map(path => withBasePath(path, prefix));
+          const allowed = returnPath ? [back] : [localePath(locale), contents].map(path => withBasePath(path, prefix));
           if (allowed.includes(previous.pathname)) {
             event.preventDefault();
             window.history.back();
@@ -95,35 +116,39 @@ export function VolumeBookMap({ source, chapters }: { source: PartOpeners; chapt
         }}>
         <span aria-hidden="true">×</span>
       </a>
-      <h1>全书地图</h1>
+      <h1>{copy.title}</h1>
     </header>
-    <section className="volume-map-body" aria-label="七层地图">
+    <section className="volume-map-body" aria-label={copy.layers}>
       <p className="volume-map-intro">{source.mapIntroduction}</p>
       <ol className="volume-map-layers" onPointerDownCapture={preserveTapTarget}>
         {source.layers.map((layer, index) => <li className="volume-map-layer" data-layer={index + 1}
           data-current={layer.parts.some(part => part === active) || undefined} key={layer.name}>
-          {layer.parts.length === 1 ? <Link id={`part-${layer.parts[0]}`} href={volumePartPath(layer.parts[0])}
+          {layer.parts.length === 1 ? <Link id={`part-${layer.parts[0]}`} href={volumePartPath(layer.parts[0], locale)}
             aria-current={active === layer.parts[0] ? 'location' : undefined}>
-            <span className="volume-layer-label">{layer.name}<PartQuestion part={layer.parts[0]} /></span>
+            <span className="volume-layer-label">{layer.name}<PartQuestion locale={locale} part={layer.parts[0]} /></span>
             <span className="volume-layer-part">{labelFor(layer.parts[0])}</span>
-            <span className="volume-sr-only">{layer.description}</span>
+            <span className={visibleDescriptions ? "volume-layer-description" : "volume-sr-only"}>{layer.description}</span>
           </Link> : <>
             <span className="volume-layer-label">{layer.name}</span>
             <div className="volume-layer-options" role="group" aria-label={layer.name}>
-              {layer.parts.map(part => <Link key={part} id={`part-${part}`} href={volumePartPath(part)}
+              {layer.parts.map(part => <Link key={part} id={`part-${part}`} href={volumePartPath(part, locale)}
                 aria-describedby="volume-browser-layer-description"
                 aria-current={active === part ? 'location' : undefined}>
-                <PartQuestion part={part} /><span className="volume-layer-part">{labelFor(part)}</span>
+                <PartQuestion locale={locale} part={part} /><span className="volume-layer-part">{labelFor(part)}</span>
               </Link>)}
             </div>
-            <span id="volume-browser-layer-description" className="volume-sr-only">{layer.description}</span>
+            <span id="volume-browser-layer-description" className={visibleDescriptions ? "volume-layer-description" : "volume-sr-only"}>{layer.description}</span>
           </>}
         </li>)}
       </ol>
       {fromChapter || section ? <p className="volume-map-location">
-        你在这里：{section?.label ?? fromChapter?.title}
-        {fromChapter?.number !== undefined && ` · 第 ${fromChapter.number} 章`}
+        {locale === 'en' ? 'You are here: ' : '你在这里：'}{section?.label ?? fromChapter?.title}
+        {fromChapter?.number !== undefined && (locale === 'en' ? ` · Chapter ${fromChapter.number}` : ` · 第 ${fromChapter.number} 章`)}
       </p> : null}
+      {navigation && <nav aria-label="Start reading" className="volume-map-destinations">
+        <ul>{navigation.map(link => <li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}</ul>
+        <Link className="volume-map-link" href="/zh/read/map/" hrefLang="zh">中文地图</Link>
+      </nav>}
     </section>
   </div>;
 }

@@ -75,7 +75,8 @@ export function PassageTools({ context, headingId, headingTitle }: Props) {
         <textarea value={text} onChange={e => setText(e.target.value)} rows={7} /></label>
         <button type="button" onClick={() => copy(text)}>{zh ? '复制卡片' : 'Copy card'}</button></div>}
       {marks.length > 0 && <details><summary>{zh ? '此设备上的书签' : 'Bookmarks on this device'} ({marks.length})</summary>
-        <ul>{marks.map(mark => <li key={mark.href}><a href={mark.href}>{mark.title} · {mark.label}</a>{' '}
+        <ul>{marks.map(mark => <li key={mark.href}><a href={mark.href} hrefLang={mark.href.includes('/zh/read/') ? 'zh' : 'en'}>{mark.title} · {mark.label}
+            {mark.href.includes('/zh/read/') !== zh && (zh ? ' · English' : ' · Chinese')}</a>{' '}
           <button type="button" onClick={() => changeMark(mark.href, false)}>{zh ? '移除' : 'Remove'}</button></li>)}</ul>
       </details>}
       <span role="status">{status}</span>

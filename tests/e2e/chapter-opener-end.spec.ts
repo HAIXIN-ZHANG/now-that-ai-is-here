@@ -1,4 +1,5 @@
 import { test, expect as assertions } from '@playwright/test';
+import { revisedPdfReference } from '../../site/content/downloads.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
 
 const expect = assertions.configure({ timeout: 3000 });
@@ -28,7 +29,7 @@ test('opener and next chapter use the existing Chinese text, number and actual e
   await expect(page.locator('aside[aria-label="版本说明"]')).toContainText('初版');
 });
 
-test('English next steps distinguish an overview from a real adaptation', async ({ page }) => {
+test('English next steps continue through Chapter 22, the former overview and the closing', async ({ page }) => {
   await page.goto(at('/read/a-page-and-a-system/'));
   const next = page.locator('a[rel="next"]');
   await expect(next.locator('.chapter-next-label')).toHaveText('Next in English · Chapter 2');
@@ -44,24 +45,29 @@ test('English next steps distinguish an overview from a real adaptation', async 
   await expect(page).toHaveURL(new RegExp('/read/p1-course-boundaries/$'));
 
   await page.goto(at('/read/p4-roll-call/'));
-  await expect(next).toHaveAttribute('href', at('/read/after-ai-finishes/'));
-  await expect(next.locator('.chapter-next-label')).toHaveText('English overview · Chapter 48');
-  await expect(page.locator('.chapter-end')).toContainText('The full English text pauses here.');
+  await expect(next).toHaveAttribute('href', at('/read/p4-who-owns-the-row/'));
+  await expect(next.locator('.chapter-next-label')).toHaveText('Next in English · Chapter 22');
+  await expect(page.locator('.chapter-end')).not.toContainText('The full English text pauses here.');
   await expect(page.locator('.chapter-end a[href*="/zh/"]')).toHaveCount(0);
-  await expect(page.locator('.chapter-end-next')).toHaveAttribute('href', at('/read/after-ai-finishes/'));
-  await expect(page.locator('.chapter-end-next')).toHaveAccessibleName(/^Read overview/);
-  await expect(next).toContainText('Overview · Chinese original');
-  await expect(page.locator('a[rel="next"] .chapter-next-excerpt')).toHaveCount(0);
+  await expect(page.locator('.chapter-end-next')).toHaveAttribute('href', at('/read/p4-who-owns-the-row/'));
+  await expect(page.locator('.chapter-end-next')).toHaveAccessibleName(/^Next chapter/);
+  await expect(next.locator('.chapter-next-excerpt')).toHaveText('School A renames “Weekend Photography” to “Weekend Photography: At the Beach”.');
   await expect(page.locator('.chapter-end .chapter-edition-line')).toHaveCount(0);
   await next.press('Enter');
-  await expect(page).toHaveURL(new RegExp('/read/after-ai-finishes/$'));
-  await expect(page.locator('article[data-chapter-overview="P810"]')).toBeVisible();
-  const previous = page.locator('.chapter-end [rel="prev"]');
-  await expect(previous).toContainText('Back to Chapter 21');
-  await expect(previous).toHaveAttribute('href', at('/read/p4-roll-call/'));
+  await expect(page).toHaveURL(new RegExp('/read/p4-who-owns-the-row/$'));
+  await expect(page.locator('.chapter-end [rel="prev"]')).toHaveAttribute('href', at('/read/p4-roll-call/'));
+  await page.goto(at('/read/after-ai-finishes/'));
+  await expect(page.locator('article[data-chapter-id="P810"][data-source-sha256]')).toBeVisible();
+  await expect(page.locator('article[data-chapter-overview]')).toHaveCount(0);
+  await expect(page.locator('.chapter-end [rel="prev"]')).toHaveAttribute('href', at('/read/p8-release-decision/'));
+  await expect(next).toHaveAttribute('href', at('/read/p8-return-to-reader/'));
+  await next.press('Enter');
+  await expect(next).toHaveAttribute('href', at('/read/closing/'));
+  await next.press('Enter');
+  await expect(page.locator('article[data-chapter-id="closing"]')).toBeVisible();
   await expect(page.locator('.chapter-end [rel="next"]')).toHaveCount(0);
   await expect(page.locator('.chapter-end .pagination-index')).toHaveAttribute('href', at('/read/'));
-  await expect(page.locator('article').getByRole('link', { name: 'Read the full chapter in Chinese', exact: true })).toHaveAttribute('href', at('/zh/read/after-ai-finishes/'));
+  await expect(page.locator('.chapter-language-native')).toHaveAttribute('href', at('/zh/read/closing/'));
 });
 
 test('chapter-end share falls back to the actual last section and reporting stays a preview', async ({ page }) => {
@@ -82,8 +88,12 @@ test('chapter-end share falls back to the actual last section and reporting stay
   const publicLink = new URL('/vibe-coding-then-what' + zhChapter, 'https://haixin-zhang.github.io');
   publicLink.hash = link.hash;
   expect(draft.searchParams.get('body')).toContain(publicLink.href);
+  expect(draft.searchParams.get('body')).toContain(revisedPdfReference);
+  await end.locator('.report-location-details summary').click();
+  await expect(end.locator('.report-location-details')).toContainText(revisedPdfReference);
   await end.getByRole('button', { name: /复制本章和小节信息/ }).click();
   await expect(end.getByRole('textbox', { name: '手动复制出处' })).toHaveValue(new RegExp(publicLink.pathname));
+  expect(await end.getByRole('textbox', { name: '手动复制出处' }).inputValue()).toContain(revisedPdfReference);
   expect(draft.searchParams.get('body')).not.toContain(link.origin);
   await expect(page).toHaveURL(new RegExp(zhChapter + '$'));
 });

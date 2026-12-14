@@ -13,8 +13,8 @@ export function BookShelf({ locale, chineseCount, english, current = 'work' }: {
 }) {
   const action = locale === 'zh' ? '阅读全文' : 'Read the book';
   const availability = !english || !chineseCount ? '' : locale === 'zh'
-    ? `中文 ${chineseCount} 篇 · 英文全文 ${english.preface + english.full} 篇`
-    : `${chineseCount} pieces in Chinese · ${englishFullLabel(english)} in full in English · ${englishOverviewLabel(english.overview)}`;
+    ? `中文 ${chineseCount} 篇 · 英文全文 ${english.preface + english.full + english.closing} 篇`
+    : `${chineseCount} pieces in Chinese · ${englishFullLabel(english)} in full in English${english.overview ? ' · ' + englishOverviewLabel(english.overview) : ''}`;
 
   return <nav className={current === 'life' ? 'v4-home-shelf volume-switch' : 'v4-home-shelf'} id="books" aria-labelledby="v4-books-title">
     <BookChoiceAnchor />

@@ -1,4 +1,4 @@
-import { englishChapterForSlug, englishOverviewStatus, originalEnglishPath } from '../content/english-edition.ts';
+import { completeEnglishEdition, englishChapterForSlug, englishOverviewStatus, originalEnglishPath } from '../content/english-edition.ts';
 import type { AccentPreference } from '../theme/runtime.ts';
 import { bookCatalog } from './books.ts';
 
@@ -63,7 +63,7 @@ const messages = {
     description: bookCatalog.work.editions.en.description,
     home: 'Home',
     contents: 'Chapters',
-    books: 'Books', editionLabel: 'Chinese edition with selected chapters in English', chineseEdition: 'Chinese edition',
+    books: 'Books', editionLabel: completeEnglishEdition ? 'Complete editions in English and Chinese' : 'Chinese edition with selected chapters in English', chineseEdition: 'Chinese edition',
     navigation: 'Main navigation',
     skip: 'Skip to content',
     feedback: 'Questions & corrections',
@@ -196,7 +196,7 @@ export function languageSwitchTarget(pathname: string, locale: Locale, basePath:
     ? pathname.slice(basePath.length) || '/'
     : pathname;
   if (locale === 'zh' && /^\/zh\/read\/(?:parts\/[1-8]|map)\/?$/.test(path)) {
-    return { href: '/read/', text: '英文目录', ariaLabel: '打开英文目录' };
+    return { href: path.slice(3), text: 'English', ariaLabel: '打开对应英文页面' };
   }
   const match = /^\/(?:zh\/)?read\/([^/]+)\/?$/.exec(path);
   if (match) {

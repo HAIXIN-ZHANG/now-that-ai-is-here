@@ -115,9 +115,17 @@ The reader keeps the story titles. Chapter numbers, selected technical terms and
 
 ## Approvals
 
+14 December 2026 · Local preparation of the English edition and Chinese A5-R5. The earlier merge approval applied to #86 only. Publishing this branch, merging and deploying each need a separate decision.
+
 12 December 2026 · The author requested local fixes for the reader and publication audit, with the procedure and outstanding issues retained for Claude. Keep manuscripts, the first edition and existing links intact. No publication or workflow changes are included.
 
 ## Handoff
+
+### 14 December 2026 · Volume I in both languages
+
+Based on #86 (`beca0a5`). Both editions include 51 texts, eight part openers and a map. The English continuation, chapter reports, search and figures now use the full edition. The export guard rejects private preview labels while preserving the access-control example in Chapter 33. The 293-page Chinese A5-R5 wraps long lines and identifies the printing on page 2. The original 209-page PDF and archived preview are unchanged.
+
+Local checks passed on both root and Pages exports. Each had 182 pages, 17,127 links and assets, 222 search entries per language and 105 Chromium tests. The shared check passed 106 unit tests. The 222 Chinese article headings matched the PDF in order. At 320, 390 and 1280 px, checked English 21 to 22, 48 to 49 and the closing, figure focus return, separate reading positions and the archive exit. Also checked old bookmarks and four negative preview-label cases. Hosted checks, physical devices, Safari and production release remain unverified for this candidate. The contents redesign and font decision are separate.
 
 ### 13 December 2026 · Revised reader and A5-R4
 

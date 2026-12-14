@@ -1,6 +1,8 @@
 import { localEnglishStatus } from './local-english-status.ts';
 
 export const revisedEnglish = (id: string) => localEnglishStatus[id];
+// Approved English intake is continuous, so a reviewed closing marks the complete edition.
+export const completeEnglishEdition = Boolean(revisedEnglish('closing'));
 export const originalEnglishPath = (slug: string) => `/read/original-${slug}/`;
 
 // Only these reviewed editions have English routes. The order follows the Chinese contents.
@@ -29,7 +31,10 @@ export function englishChapterForSlug(slug: string) {
   return id ? { revised: current?.[1], original: original?.[1] } : undefined;
 }
 export function englishAvailability(id: string, original = false) {
-  if (!original && revisedEnglish(id)) return id === 'opening' ? 'preface' : 'full';
+  if (!original && revisedEnglish(id)) {
+    if (id === 'opening') return 'preface';
+    return id === 'closing' ? 'closing' : 'full';
+  }
   const edition = englishEditions[id];
   if (!edition) return 'unavailable';
   if (!edition.source) return 'overview';
@@ -37,15 +42,21 @@ export function englishAvailability(id: string, original = false) {
 }
 
 export function englishEditionCounts(entries: readonly { id: string }[]) {
-  const counts = { preface: 0, full: 0, overview: 0, unavailable: 0 };
+  const counts = { preface: 0, full: 0, closing: 0, overview: 0, unavailable: 0 };
   for (const entry of entries) counts[englishAvailability(entry.id)]++;
   return counts;
 }
 
-export function englishFullLabel(counts: Pick<ReturnType<typeof englishEditionCounts>, 'preface' | 'full'>): string {
+export function englishFullLabel(counts: Pick<ReturnType<typeof englishEditionCounts>, 'preface' | 'full' | 'closing'>): string {
   const chapters = `${counts.full} ${counts.full === 1 ? 'chapter' : 'chapters'}`;
+  if (counts.closing) return counts.preface ? `the preface, ${chapters}, and the closing` : `${chapters} and the closing`;
   if (!counts.preface) return chapters;
   return counts.full ? `the preface and ${chapters}` : 'the preface';
+}
+
+export function englishReadingRange(counts: ReturnType<typeof englishEditionCounts>): string {
+  return counts.closing ? `the preface, Chapters 1–${counts.full}, and the closing`
+    : `the preface and Chapters 1–${counts.full}`;
 }
 
 export const englishOverviewLabel = (count: number) => `${count} English ${count === 1 ? 'overview' : 'overviews'}`;
@@ -54,6 +65,7 @@ export const englishOverviewStatus = 'Overview · Chinese original';
 const englishLabels = {
   preface: 'Full preface in English',
   full: 'Full chapter in English',
+  closing: 'Full closing in English',
   overview: englishOverviewStatus,
   unavailable: 'Chinese original',
 };

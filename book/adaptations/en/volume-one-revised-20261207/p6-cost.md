@@ -1,0 +1,43 @@
+# The Files Are in the Right Place. What’s the School Paying For?
+
+Jo puts both schools’ weekend classes into a monthly report. School A uploaded one handout. The bill has more preview reads for that one book than for School B’s ten. Jo trusts her multiplication up to ten well enough. She asks if we’ve got the schools the wrong way round. To answer, follow this one book through the month before reading the big number at the bottom of the bill.
+
+Last chapter left Jo with three figures. Three pages changed, four attempts were made and both schools got ten readable images between them. Now she has three different things to account for: storage, delivery and conversion. How much space the shelf takes, how much students read and how much work the converter did all go in separate columns. Resist the temptation to call all three “number of files”. We’ll keep using fictional figures.
+
+## Six pages, no currency symbols yet
+
+Take a different six-page book from School A and look only at version two. Its original is 12 MB and its six preview images are 0.5 MB each. Use decimal MB and leave out headers and compression. Keeping just the original and its six images gives seven objects and 12 plus 3, or 15 MB of storage at that point. If the school needs the same-sized previous version for rollback, keeping both takes 30 MB. How long the old version sits there matters too. A file that arrived on Friday hasn’t occupied space for as long as one that’s been there all month, even if both are present on the last day.
+
+Suppose thirty students turn all six pages once, and there are no cache hits or original downloads. The reader delivers 180 images, or about 90 MB. Now let twenty students read just the first two pages and ten still read all six. That’s 40 plus 60, a hundred images and about 50 MB delivered. The shelf still holds 15 MB. The book didn’t get thinner because the students read less of it. Table 33-1 shows which numbers belong in which column.
+
+| What Jo wants to check | Figures in this example | What else to check |
+| --- | --- | --- |
+| How much was stored | 15 MB for one version, 30 MB if an equally large old version is also kept | Time in storage per object and any temporary files |
+| How much was delivered | Thirty students reading all six pages, about 90 MB. Twenty students reading two pages each plus ten reading all six, about 50 MB | Where the bytes were measured and whether the request hit a cache |
+| How much conversion work ran | The three repair pages in the last chapter took four attempts | Time and resources per attempt, including failures and retries |
+
+*Table 33-1. Keep storage, delivery and conversion in separate accounts.*
+
+If the browser has an image in its cache, the student still reads the page and there may be no network trip. If it’s the delivery layer that has it, the browser still receives the image over the network. The origin can save a read. A cloud bill can separate storage, requests and retrieval, and data transfer. To work out cost from the delivery bytes, first find out where they were measured and who’s paying for that part. This teaching example has no rates. [Amazon S3 as an example of billing categories](https://aws.amazon.com/s3/pricing/)
+
+The four conversion attempts go the same way. The first try at School B’s fourth page didn’t produce an image we could use. The effort has already been spent. Record how long each attempt took, what resources it used and which temporary objects it produced. Then ask what’s worth saving. How many times did we deliver the images? How many times did a worker start converting them? You’ll need two separate records to find out.
+
+Keep the access checks as well. A public poster can be reused in many places. A private preview for School A still has to go to the right people. Save origin reads by caching a specific version within the same authorised scope or delivering it via an entry that checks access. Giving both schools one ticket that only knows a filename may improve the cache hit rate and put a private handout in the wrong classroom. If revocation has to take effect immediately, account for that in the credential lifetime and caching rules. A lower bill and a private book open in the wrong class probably won’t make a good quarterly case study.
+
+## Make it early, or wait for the first reader?
+
+Ms Wang has the system prepare all six pages. The first student doesn’t have to sit at the door while she works, and a bad image can turn up early. Some extra reading may go a whole term without a visitor. The worker dutifully made six pages anyway. Convert a page when someone first visits it and you can skip work no one will use. If a whole class opens page one at once, coordinate around its version and page number, make only the preview work you need, and explain the wait and any failure. Thirty readers don’t need to put thirty pots on for one cover. The few seconds the first reader waits are a cost too. They may never make it into the finance table.
+
+There’s room in between. Prepare the two most-read pages at publication and verify the original, then leave the rest for actual visits or spare worker capacity. If the class has a start time and needs the handout beforehand, convert and check all of it early. On-demand work depends on which distinct pages and versions students really open. If they all want the same page and the work is coordinated, the later readers can use the image that’s already made.
+
+Put a long-running worker on the page as well. It handles ten books during the day. The machine stays on through eight hours overnight with no uploads. On-demand work can cut much of that idle cost. At the busy time, it may also start many instances at once, filling up storage requests and database connections. If teachers usually upload late on Fridays, keeping a few workers warm and adding more when the backlog grows can be easier to justify than running every day at peak capacity. Once capacity changes, look at all the resources it takes to finish one book. Did some waiting just move to a shared system further down? The savings of two schools using one platform come with the risk of sharing its queues.
+
+## The book that went missing at the end of the month
+
+A month later Jo withdraws the old version. The new page doesn’t offer it for download. Ms Wang would still like to keep it a few days in case she needs to roll back an issue with the layout. Decide on three lifetimes. How long can students open it? How long can operations retain it under restricted access for investigating a fault? Which layers must be dealt with if the business or author needs it deleted? Originals, previews, caches, historical indexes, temporary conversion output and backups have their own lifecycles. Taking away the link might leave dozens of paid-for temporary objects behind. Removing everything straight away may break the recovery window you promised.
+
+An inventory should let you trace the current course version to the objects it actually uses and find temporary files past their useful life. List candidate files first, check retention, references and recovery needs, then act within that scope and see what happens. “Old” in a filename isn’t much reason for a program to clear out the school’s current old_camera_guide. Ms Wang’s “Final”, “Final 2” and “Final this time really” once gave people a fairly orderly education in guessing dates from filenames.
+
+Jo takes one preview delivery billed to School A. She checks the school, handout and version on the delivery record and finds the matching publication. A single match can’t answer for the whole month. Next she looks at distinct versions published successfully at each school, the time spent on conversion attempts, useful and temporary storage, and bytes actually delivered. Some shared capacity still can’t be divided precisely. Next month a number goes up. Ask which kind it is. Did books stay on the shelf longer? How many bytes went to readers? Did a worker start more jobs? Start with the three rows in Table 33-1, before counting book spines. A popular School A handout might cost more because the whole class keeps reading it. If School B’s ten books all get stuck on page four and start over, its smaller bill can still be worth fixing first. Some old copies are worth keeping a few extra days so the teacher has a book she can use. Another kind of old copy isn’t ours to remove. Downstairs a student opened the enrolment page last night. She’s just finished breakfast and is about to press Submit on yesterday’s form.
+
+[Back to We Changed the Converter. Do Both Schools Have to Start Again?](./p6-converter-change.md)

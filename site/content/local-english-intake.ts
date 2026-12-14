@@ -8,7 +8,9 @@ import { nodeText, parseMarkdown, walkMarkdown } from './markdown.ts';
 import type { ReadingFigure } from './reading-figures.ts';
 
 type FigureProof = { url: string; sha256: string };
-type OverlayProof = FigureProof & { line: number; starts: string; caption: string; alt: string };
+type OverlayProof = FigureProof & {
+  line: number; starts: string; caption: string; alt: string; textVersion?: { line: number; text: string; disclosure?: true };
+};
 export type LocalEnglishPair = {
   id: string;
   slug: string;
@@ -26,6 +28,7 @@ export type LocalEnglishChapter = {
   figures: ReadonlyMap<number, ReadingFigure>;
   overlays: ReadonlyMap<number, ReadingFigure>;
   consumedFigureCaptions: ReadonlySet<number>;
+  disclosedFigureText: ReadonlyMap<number, string>;
 };
 
 async function verifiedFile(root: string, relative: string, expected: string, label: string) {
@@ -82,6 +85,7 @@ export async function loadLocalEnglish(
     });
     const figures = new Map<number, ReadingFigure>();
     const consumedFigureCaptions = new Set<number>();
+    const disclosedFigureText = new Map<number, string>();
     const used = new Set<string>();
     for (const [index, block] of parsed.tree.children.entries()) {
       const image = block.type === 'paragraph' && block.children.length === 1 ? block.children[0] : undefined;
@@ -114,6 +118,17 @@ export async function loadLocalEnglish(
           !item.caption.slice(`Figure ${number}. `.length).trim()) {
         throw new Error(`Unmatched English figure overlay: ${item.url}`);
       }
+      if (item.textVersion) {
+        const quoted = parsed.tree.children[index + 1];
+        if (quoted?.type !== 'blockquote' || quoted.position?.start.line !== item.textVersion.line ||
+            consumedFigureCaptions.has(index + 1) || disclosedFigureText.has(index + 1) ||
+            nodeText(quoted) !== item.textVersion.text ||
+            !item.textVersion.text.startsWith(`Figure ${number}, text version. `)) {
+          throw new Error(`Unmatched English figure text version: ${item.url}`);
+        }
+        if (item.textVersion.disclosure) disclosedFigureText.set(index + 1, number);
+        else consumedFigureCaptions.add(index + 1);
+      }
       const svg = await verifiedFile(publicDir, item.url.slice(1), item.sha256, item.url);
       used.add(item.url);
       overlays.set(index, { url: item.url, number, caption: item.caption, alt: item.alt, svg, place: 'after' });
@@ -126,7 +141,7 @@ export async function loadLocalEnglish(
     const body: LoadedChapter = { ...parsed, entry: {
       ...current.entry, title: parsed.title, source: pair.source, sha256: pair.sha256, locale: 'en',
     } };
-    results.push({ body, chineseHref: chapterPath(current.entry), figures, overlays, consumedFigureCaptions });
+    results.push({ body, chineseHref: chapterPath(current.entry), figures, overlays, consumedFigureCaptions, disclosedFigureText });
   }
 
   const targets = [...results.map(result => result.body), ...chinese];
@@ -134,6 +149,12 @@ export async function loadLocalEnglish(
     const fallback = pairs[index].chineseLinks ?? {};
     const used = new Set<string>();
     walkMarkdown(body.tree, node => {
+      if (node.type === 'paragraph' && body.entry.id === 'p8-handout-answer') {
+        // Like the Chinese reader, retain the label of this supplemental draft without creating a route.
+        node.children = node.children.flatMap(child =>
+          child.type === 'link' && child.url === '../../../revisions/zh/volume-one-o1-samples/p8-handout-instructions.md'
+            ? child.children : [child]);
+      }
       if (node.type !== 'link') return;
       if (!Object.hasOwn(fallback, node.url)) {
         node.url = resolveChapterLink(node.url, body.entry, targets);

@@ -1,6 +1,6 @@
 import { bookCatalog, type BookId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
-import { revisedVolumeOnePdf } from '../../content/downloads.ts';
+import { revisedPdfReference } from '../../content/downloads.ts';
 import { site } from '../../config/site.ts';
 
 export type SharingContext = {
@@ -40,7 +40,7 @@ export function correctionUrl(context: SharingContext, heading: string, url: str
   const fields = en
     ? [`Book: ${reportBook(context)}`, `Chapter: ${context.chapterTitle} (${context.chapterId})`, `Section: ${heading}`, `Link: ${url}`, `Source SHA-256: ${context.sourceHash}`]
     : [`书：${reportBook(context)}`, `章节：${context.chapterTitle} (${context.chapterId})`, `小节：${heading}`, `链接：${url}`, `原稿版本 SHA-256：${context.sourceHash}`];
-  if (!en && (context.bookId ?? 'work') === 'work') fields.push('本站中文修订版印本编号：' + revisedVolumeOnePdf.editionCode);
+  if (!en && (context.bookId ?? 'work') === 'work') fields.push('本站中文修订版印本编号：' + revisedPdfReference);
   if (excerpt) fields.push(excerpt);
   fields.push('', en ? 'Suggested correction:' : '建议修改：', '');
   issue.searchParams.set('body', fields.join('\n'));

@@ -9,12 +9,12 @@ import { alternateLocalePath, getMessages } from '../site/config/i18n.ts';
 import { themeStorageKey } from '../site/theme/runtime.ts';
 import { bookCatalog } from '../site/config/books.ts';
 import { site } from '../site/config/site.ts';
-import { volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
-import { englishAvailability, englishEditionCounts, englishOverviewLabel, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
+import { bookMapPath, volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
+import { englishAvailability, englishEditionCounts, englishOverviewLabel, englishReadingRange, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
 import { getEnglishBook, getOriginalBook, getReaderEnglishBook, getReaderEnglishProofs, getRevisedBook } from '../site/content/book.ts';
 import { chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
-import { loadPartOpeners } from '../site/content/part-openers.ts';
+import { loadEnglishPartOpeners, loadPartOpeners } from '../site/content/part-openers.ts';
 import firstEditionFragments from '../site/content/first-edition-fragments.json' with { type: 'json' };
 import { loadReadingFigures, type ReadingFigure } from '../site/content/reading-figures.ts';
 import { hasEnglishClosingNavigation } from '../site/components/reading/english-closing-navigation.ts';
@@ -48,11 +48,12 @@ assert.deepEqual(chapters.map(({ entry }) => [entry.id, entry.slug]), originals.
   'Revised Chinese and original archive inventories differ');
 const english = chapters.filter(chapter => hasEnglishEdition(chapter.entry.id));
 const availability = englishEditionCounts(chapters.map(chapter => chapter.entry));
-assert.deepEqual([availability.preface, availability.full, availability.overview], [1, 21, 1],
-  'Expected the approved English preface, 21 full chapters and one overview');
+assert.deepEqual(availability, { preface: 1, full: 49, closing: 1, overview: 0, unavailable: 0 },
+  'Expected the specifically reviewed full English preface, 49 chapters and closing');
+const englishParts = await loadEnglishPartOpeners(translations);
 assert.deepEqual(proofs.map(({ body }) => body.entry.id), translations.map(({ entry }) => entry.id),
   'An English full entry is missing a verified pairing with the current Chinese source');
-assert.equal(availability.full + availability.preface, translations.length, 'English counts must match the verified manuscripts');
+assert.equal(availability.full + availability.preface + availability.closing, translations.length, 'English counts must match the verified manuscripts');
 assert.equal(availability.overview, english.length - translations.length, 'Overview counts must match the available routes');
 for (const lang of ['en', 'zh'] as const) {
   const edition = bookCatalog.life.editions[lang];
@@ -104,10 +105,16 @@ for (const chapter of [...chapters, ...originals]) {
     ? originalEnglishPath(entry.slug) : archived && hasOriginalEnglish(entry.id) ? chapterPath(entry, 'en') : '/read/');
   addChapter({ route: chapterPath(entry), chapter, body: chapter, alternate, archived }, 'zh-CN', chapter.title, counterpart);
 }
-for (const part of partOpeners.sections) pages.push([
-  volumePartPath(part.part).slice(1) + 'index.html', 'zh-CN', part.title, '/read/',
-]);
-pages.push([volumeMapPath.slice(1) + 'index.html', 'zh-CN', '全书地图 | ' + getMessages('zh').title, '/read/']);
+for (const locale of ['zh', 'en'] as const) {
+  const source = locale === 'en' ? englishParts : partOpeners;
+  const language = getMessages(locale).lang;
+  const other = locale === 'en' ? 'zh' : 'en';
+  for (const part of source.sections) pages.push([
+    volumePartPath(part.part, locale).slice(1) + 'index.html', language, part.title, volumePartPath(part.part, other),
+  ]);
+  const mapTitle = locale === 'en' ? 'A map of the book' : '全书地图';
+  pages.push([bookMapPath(locale).slice(1) + 'index.html', language, mapTitle + ' | ' + getMessages(locale).title, bookMapPath(other)]);
+}
 const frameworkPages = ['404/index.html', '_not-found/index.html'];
 // The four archived HTML pages now link to the published edition. Their 14
 // assets retain the original digests. Neither set belongs in the search indexes.
@@ -135,6 +142,19 @@ const trialPages = Object.keys(trialFiles).filter(file => file.endsWith('.html')
 const actualPages = (await readdir(output, { recursive: true })).filter(file => file.endsWith('.html'));
 assert.deepEqual(actualPages.sort(), [...pages.map(([page]) => page), ...frameworkPages, ...trialPages.map(page => 'beta/' + page)].sort(),
   'Unexpected public page inventory');
+// The trial has its own "Archived preview" label. Chapters also discuss
+// document previews. Only private release markers are invalid on public pages.
+for (const file of actualPages) {
+  const html = await readFile(path.join(output, file), 'utf8');
+  // Chapter 33 uses this exact sentence in its access-control example and hydration data.
+  const markup = file === 'read/p6-cost/index.html'
+    ? html.replaceAll('A private preview for School A still has to go to the right people.', '')
+    : html;
+  const text = markup.replace(/<[^>]*>/g, ' ').replace(/&(?:nbsp|#160|#xA0);/gi, ' ');
+  const privateMarker = /\bprivate[\s-]+(?:proof|preview)\b/i;
+  assert.doesNotMatch(text, privateMarker, file + ': private release marker');
+  assert.doesNotMatch(markup, privateMarker, file + ': private release marker in markup');
+}
 let checked = 0;
 
 for (const [variant, width, height] of [['desktop', 410, 112], ['mobile', 304, 54]]) {
@@ -373,20 +393,31 @@ for (const [page, language, title, alternatePath] of pages) {
     verifyChapterPage(html, head, page, chapterPage, language, links);
     await verifyFigures(html, page, chapterPage);
   }
-  const part = partOpeners.sections.find(item => page === volumePartPath(item.part).slice(1) + 'index.html');
+  const mapLocale = language === 'en' ? 'en' : 'zh';
+  const mapSource = mapLocale === 'en' ? englishParts : partOpeners;
+  const book = mapLocale === 'en' ? translations : chapters;
+  const part = mapSource.sections.find(item => page === volumePartPath(item.part, mapLocale).slice(1) + 'index.html');
+  if (part || page === bookMapPath(mapLocale).slice(1) + 'index.html') {
+    const metadata = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    assert.ok(!metadata.some(meta => meta.name === 'robots' && /\bnoindex\b/.test(meta.content || '')),
+      `${page}: a public map or part opener still carries a private-proof indexing restriction`);
+  }
   if (part) {
     assert.ok(html.includes(escapeHtml(part.introduction)), `${page}: reviewed part opener missing`);
-    const expected = chapters.filter(item => item.entry.part === part.part).map(item => basePath + chapterPath(item.entry));
+    const expected = book.filter(item => item.entry.part === part.part).map(item => basePath + chapterPath(item.entry));
     for (const href of expected) assert.ok(links.some(link => link.href === href), `${page}: part chapter missing: ${href}`);
   }
-  if (page === volumeMapPath.slice(1) + 'index.html') {
-    assert.ok(html.includes(escapeHtml(partOpeners.mapIntroduction)), 'Map: approved introduction missing');
-    for (const layer of partOpeners.layers) {
+  if (page === bookMapPath(mapLocale).slice(1) + 'index.html') {
+    assert.ok(html.includes(escapeHtml(mapSource.mapIntroduction)), 'Map: approved introduction missing');
+    for (const layer of mapSource.layers) {
       assert.ok(html.includes(escapeHtml(layer.name)) && html.includes(escapeHtml(layer.description)), 'Map: approved layer missing');
     }
     for (const part of volumeParts) {
-      assert.ok(html.includes(`id="part-${part}"`) && links.some(link => link.href === basePath + volumePartPath(part)),
+      assert.ok(html.includes(`id="part-${part}"`) && links.some(link => link.href === basePath + volumePartPath(part, mapLocale)),
         `Map: part ${part} is not reachable`);
+    }
+    if (mapLocale === 'en') for (const link of englishParts.navigation) {
+      assert.ok(links.some(item => item.href === basePath + link.href), `English map: reviewed starting link missing: ${link.href}`);
     }
   }
   if (page === 'read/index.html' || page === 'zh/read/index.html') {
@@ -413,7 +444,15 @@ for (const [page, language, title, alternatePath] of pages) {
       const statuses = chapterLists.flatMap(([, list]) =>
         [...list.matchAll(/data-english-availability="([^"]+)"/g)].map(([, status]) => status));
       assert.deepEqual(statuses, english.map(({ entry }) => englishAvailability(entry.id)), 'Incorrect English directory status');
-      assert.ok(html.includes('Overviews link to the full chapters in Chinese.'), 'Missing English overview explanation');
+      assert.equal(html.includes('Overviews link to the full chapters in Chinese.'), availability.overview > 0,
+        'English overview explanation does not match availability');
+      assert.ok(html.includes(escapeHtml(bookCatalog.work.editions.en.availability(chapters.length))),
+        'English directory: incorrect edition coverage');
+      assert.doesNotMatch(html, /selected chapters (?:are available )?in English/i, 'Full English directory has partial-edition copy');
+      assert.ok(html.includes('Complete editions in English and Chinese'), 'English directory footer: complete edition missing');
+      assert.ok(links.some(link => link.href === basePath + bookMapPath('en')), 'English directory: map missing');
+      for (const part of volumeParts) assert.ok(links.some(link => link.href === basePath + volumePartPath(part, 'en')),
+        `English directory: part ${part} opener missing`);
       for (const chapter of chapters.filter(({ entry }) => !hasEnglishEdition(entry.id))) {
         assert.ok(links.some(link => link.href === basePath + chapterPath(chapter.entry) && link.hreflang === 'zh'),
           `English directory: missing Chinese route for ${chapter.entry.id}`);
@@ -452,9 +491,12 @@ for (const [page, language, title, alternatePath] of pages) {
     assert.match(html, /<nav[^>]*id="books"/, `${page}: book-selection destination missing`);
     assert.ok(!html.includes('figma.com/api/mcp/asset/'), `${page}: expiring design URL exposed`);
     if (locale === 'en') {
+      assert.equal(heroLinks.filter(link => link.href === basePath + bookCatalog.work.editions.en.entry).length, 1,
+        'English home: expected one contents action in the reader introduction');
       const heroText = hero.replace(/<!--[^]*?-->|<[^>]+>/g, '');
-      assert.ok(heroText.includes(`Available in English: the preface and Chapters 1–${availability.full}.`) &&
-        heroText.includes(`Also available: ${englishOverviewLabel(availability.overview)}.`), `${page}: English availability missing or incorrect`);
+      assert.ok(heroText.includes(`Available in English: ${englishReadingRange(availability)}.`), `${page}: English range is incorrect`);
+      assert.equal(heroText.includes(`Also available: ${englishOverviewLabel(availability.overview)}.`), availability.overview > 0,
+        `${page}: English overview count is incorrect`);
     }
   }
 

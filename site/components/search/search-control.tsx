@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import type { Locale } from '../../config/i18n.ts';
 import type { SearchEntry, SearchIndex } from '../../content/search.ts';
-import { englishEditionCounts, englishFullLabel } from '../../content/english-edition.ts';
+import { completeEnglishEdition, englishEditionCounts, englishFullLabel } from '../../content/english-edition.ts';
 import { localePath } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { readSearchIndex, searchEntries, groupSearchMatches, normalizeSearch, highlightSearch } from '../../content/search.ts';
@@ -160,7 +160,7 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
     ? englishFullLabel(englishEditionCounts([...new Set(index.entries.map(entry => entry.chapterId))].map(id => ({ id }))))
     : null;
   const headline = emptyCorpus ? m.unavailable : status === 'loading' ? m.loading : status === 'error' ? m.failed
-    : !hasQuery || composing ? (trial ? '搜索中文修订版' : m.ready)
+    : !hasQuery || composing ? (trial ? '搜索中文修订版' : locale === 'en' && completeEnglishEdition ? 'Search the English book' : m.ready)
       : locale === 'en' && matches.length === 1 ? '1 match · English chapters'
       : matches.length ? `${matches.length} ${trial ? '条匹配 · 修订版' : m.results}`
       : trial ? `没有找到“${query.trim()}”`

@@ -18,7 +18,7 @@ test('localized book identity and English catalog labels preserve the separate e
 });
 
 test('availability reflects a public count without importing the source manifest into shared messages', () => {
-  assert.match(getMessages('en').availableNotice(chapterManifest.length), /51 entries in the full Chinese edition/);
+  assert.match(getMessages('en').availableNotice(chapterManifest.length), /^51 pieces in each language[.]$/);
   assert.match(getMessages('zh').availableNotice(chapterManifest.length), /中文完整版 · 共 51 篇可阅读/);
   assert.equal(getMessages('en').chapterLabels.F01, 'How the Browser Builds a Page');
 });

@@ -33,7 +33,7 @@ The Tech Lead coordinates one engineering task at a time alongside writing. Volu
 | T-018 | Volume II, everyday life with AI | Writer | Author-approved local exception | In review · Private Chinese draft and A5 proof. |
 | T-009 | **Reader usability measurement.** No campaign analytics. | Developer | Separate author approval and privacy review | On hold |
 | T-016 | [Content foundations](T-016-content-foundations.md) | Developer | Source and figure checks | Keep the English source check in force. Review further image support separately. |
-| T-010 | [V4 reader](T-010-v4-reader.md) | Developer | Figma for design changes | In review · `codex/reader-repairs-20261212` · Reader navigation, continuity and A5-R4 verified locally. Direction review pending. |
+| T-010 | [V4 reader](T-010-v4-reader.md) | Developer | Figma for design changes | In review · `codex/english-release-20261214` · Full English edition and Chinese A5-R5 checked locally. #86 merged. Publication pending. |
 | T-011 | [Volume I editorial revisions](T-011-volume-one-flagship-revision.md) | Writer | Check Chinese sources and English pairings | In review · Local corrections and print proof. See [available editions](../reader-roadmap.md). |
 | T-012 | **Check the Part 4 PostgreSQL example.** Desk trace of every schedule against the PostgreSQL 18 documentation, instead of a container run (author, 28 Nov). | Delivery Lead | — | Done 28 Nov: [trace](../../book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-desk-trace-20261128.md). A container run is optional later |
 | T-013 | **Phase 1 reader trial** with three to five target readers on F1–F3. | Author runs it; PM prepares and records | T-011, deployed | Planned: [plan](../audience/reader-trial-plan.md) |

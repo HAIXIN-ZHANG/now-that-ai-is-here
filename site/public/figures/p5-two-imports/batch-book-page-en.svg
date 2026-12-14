@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 421" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="2" y="34" width="260" height="65" rx="9"/>
+    <rect x="16" y="123" width="246" height="65" rx="9"/>
+    <rect x="30" y="212" width="232" height="47" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+    <rect x="2" y="304" width="124" height="76" rx="9"/>
+    <rect x="138" y="304" width="124" height="76" rx="9"/>
+  </g>
+  <path d="M19 100v14h15v6m-4-4 4 4 4-4M34 189v14h15v6m-4-4 4 4 4-4M146 260v21H64v20m-4-4 4 4 4-4M146 281h54v20m-4-4 4 4 4-4"/>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="2" y="19" font-weight="700">From batch to the page to fix</text>
+    <text x="15" y="58" font-weight="700">Batch B7 · 100 handouts</text>
+    <text x="15" y="81">99 complete; 1 needs attention.</text>
+    <text x="29" y="147" font-weight="700">Item B7-03 · book three</text>
+    <text x="29" y="169">Handout and its source version.</text>
+    <text x="43" y="239" font-weight="700">Page four failed in this book.</text>
+    <text x="12" y="327" font-weight="700">Same original</text>
+    <text x="12" y="347">Check other pages</text>
+    <text x="12" y="367">Fill page four only</text>
+    <text x="148" y="327" font-weight="700">New original</text>
+    <text x="148" y="347">Use this version</text>
+    <text x="148" y="367">Redo this book.</text>
+    <text x="2" y="407">The other 99 keep their results.</text>
+  </g>
+</svg>

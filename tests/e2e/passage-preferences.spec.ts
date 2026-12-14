@@ -16,7 +16,7 @@ test('reading-size changes keep the panel usable and survive reload independentl
   await scale.press('End');
   await expect(scale).toHaveAttribute('aria-valuetext', '145%');
   await expect(panel.locator('.reader-scale-label output')).toHaveText('145%');
-  await expect(panel.locator('.reader-settings-example')).toContainText('Enrolled');
+  await expect(panel.locator('.reader-settings-example')).toHaveText('报名成功，名单上有你了。');
   await panel.getByRole('button', { name: /分别调整标题、代码和注释/ }).click();
   const headingSize = panel.getByLabel('小节标题');
   await headingSize.selectOption('small');

@@ -71,7 +71,7 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
         <span aria-hidden="true">{zh ? '字' : 'A'}</span>
       </div>
       <p className="reader-settings-example" style={{ fontSize: readingScales[scaleIndex] + 'rem' }}>
-        {zh ? <>报名成功 <span lang="en">Enrolled</span></> : <>Enrolled <span lang="zh-CN">报名成功</span></>}
+        {zh ? <>报名成功，名单上有你了。</> : <>You’re on the list.</>}
       </p>
       <fieldset className="reader-tone-options">
         <legend>{zh ? '纸张' : 'Page tone'}</legend>

@@ -9,8 +9,8 @@ import { bookSelectionPath, getMessages, localePath } from '../site/config/i18n.
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
-const availability = 'Overviews link to the full chapters in Chinese.';
-const englishOverview = '/read/after-ai-finishes/';
+const availability = 'Available in English: the preface, Chapters 1–49, and the closing.';
+const chapter48 = '/read/after-ai-finishes/';
 const companionPath = 'books/everyday-life/';
 const companionTitles = { en: 'Where Does the Saved Time Go?', zh: '省下来的时间，去哪儿了？' };
 
@@ -39,6 +39,9 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
   const directoryLink = ({ route }: { route: string }) => `<a aria-describedby="directory-availability" href="${pagesBasePath}${route}">Chapter</a>`;
   documents.get(`${pagesBasePath}/read/`)!.body += `<p id="directory-availability">${availability}</p>${metadata.english.map(directoryLink).join('')}`;
   documents.get(`${pagesBasePath}/zh/read/`)!.body += metadata.chapters.map(directoryLink).join('');
+  for (const guide of ['map', ...Array.from({ length: 8 }, (_, i) => 'parts/' + (i + 1))]) {
+    documents.get(`${pagesBasePath}/read/`)!.body += `<a href="${pagesBasePath}/read/${guide}/">Guide</a>`;
+  }
   for (const entry of metadata.english) {
     const chinese = metadata.chapters.find(chapter => chapter.id === entry.id)!;
     const original = `<a hrefLang="zh" href="${pagesBasePath}${chinese.route}">Original</a>`;
@@ -133,9 +136,17 @@ test('public smoke rejects incorrect release routes, assets, identities and sear
     ['invented English route', docs => {
       docs.get(`${pagesBasePath}/read/`)!.body += `<a href="${pagesBasePath}/read/invented/">invented</a>`;
     }, /Unexpected English chapter route/],
-    ['manuscript in the overview', docs => {
-      docs.get(`${pagesBasePath}${englishOverview}`)!.body += '<article data-source-sha256="unexpected">Body</article>';
-    }, /overview contains an unexpected manuscript/],
+    ['missing part opener', docs => {
+      const doc = docs.get(`${pagesBasePath}/read/`)!;
+      doc.body = doc.body.replace('/read/parts/8/', '/read/parts/7/');
+    }, /Missing English map or part opener/],
+    ['unexpected second manuscript in chapter 48', docs => {
+      docs.get(`${pagesBasePath}${chapter48}`)!.body += '<article data-source-sha256="unexpected">Body</article>';
+    }, /wrong reviewed source identity or hash/],
+    ['stale overview instead of full chapter 48', docs => {
+      const doc = docs.get(`${pagesBasePath}${chapter48}`)!;
+      doc.body = doc.body.replace(/<article.*?<[/]article>/, '<article data-chapter-overview="P810">Overview</article>');
+    }, /wrong reviewed source identity or hash/],
     ['Chinese home starts in English', docs => {
       const doc = docs.get(`${pagesBasePath}/zh/`)!;
       doc.body = doc.body.replace('/zh/read/before-we-start/', '/read/before-we-start/');

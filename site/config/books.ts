@@ -1,3 +1,5 @@
+import { completeEnglishEdition } from '../content/english-edition.ts';
+
 export const bookCatalog = {
   work: {
     id: 'work',
@@ -8,7 +10,9 @@ export const bookCatalog = {
         description: "Stories from the system behind the code you didn't write",
         home: '/', entry: '/read/',
         readerCover: '/covers/volume-one-en.webp',
-        availability: (count: number) => `${count} entries in the full Chinese edition. Selected chapters are available in English.`,
+        availability: (count: number) => completeEnglishEdition
+          ? `${count} pieces in each language.`
+          : `${count} entries in the full Chinese edition. Selected chapters are available in English.`,
       },
       zh: {
         title: 'AI 写完了，能跑，然后呢？',

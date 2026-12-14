@@ -11,13 +11,21 @@ export const revisedVolumeOnePdf = {
   ...revisedVolumeOneA5,
 } as const;
 
+export const revisedPdfPrint = {
+  zh: '代码续行版',
+  en: 'wrapped code',
+} as const;
+
+export const revisedPdfReference =
+  `${revisedVolumeOnePdf.editionCode} · ${revisedPdfPrint.zh} · SHA-256 ${revisedVolumeOnePdf.sha256.slice(0, 12)}…`;
+
 export function volumeOneDownloadLinks(locale: Locale) {
   return [
     {
       edition: 'revised',
       path: revisedVolumeOnePdf.path,
-      label: locale === 'zh' ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页）`
-        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages)`,
+      label: locale === 'zh' ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}）`
+        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en})`,
     },
     {
       edition: 'first',
