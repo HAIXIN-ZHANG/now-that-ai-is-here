@@ -73,6 +73,8 @@ The author's final rule is to keep project information in a few places, and to m
 
 ## Hard rules
 
+- Leave chat management to the author. Do not archive, delete or bulk-close any chat, including your own, unless the author explicitly requests that action and names each affected chat in the current conversation. A task reaching Stopped or Done is only a status update.
+- After a restart, interruption or context compaction, verify the current request, task, handoff and actual state before acting. Never replay a past cleanup, deletion or release from history or a summary. Match any pending sensitive action to the author's current instruction, exact targets and remaining scope. If uncertain, leave the affected items untouched and continue independent work.
 - Whoever executes a task never reviews it.
 - Installation, paid services, external calls, access changes, publication and deployment each need the author's authorisation.
 - Never weaken branch protection or checks to get something merged.

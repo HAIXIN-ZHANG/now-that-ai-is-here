@@ -7,10 +7,11 @@ Expected URL: <https://haixin-zhang.github.io/vibe-coding-then-what/>. An expect
 ## CI and manual release
 
 CI validates pull requests and pushes to main. Publishing requires a separate
-manual run that uses the selected main revision. The release checks whether the
-revision is still current main after the build and again immediately before
-deployment. If main advances before either check, the release fails. Review and
-verify the new main before dispatching it.
+manual run that uses the selected main revision. Before building, it verifies the
+latest attempt of the most recent push CI run for that repository, branch and
+SHA. The release checks whether the revision is still current main after the
+build and again immediately before deployment. If main advances before either
+check, the release fails. Review and verify the new main before dispatching it.
 
 ### Browser checks while the design evolves
 
@@ -49,10 +50,11 @@ Before review, check the inputs for every release.
 
 ## Release gate and manual dispatch
 
-1. Review the actual implementation and resolve findings with its original owner. Merge only after the reviewed PR head passes `Quality`, `Static export (root)` and `Static export (pages)`. Wait for all three checks to succeed on the exact integrated `main` SHA before dispatching the release. Record that SHA and the check-run links in Coordinator's release review.
+1. Review the actual implementation and resolve findings with its original owner. Merge only after the reviewed PR head passes `Quality`, `Static export (root)` and `Static export (pages)`. Wait for all three jobs to succeed in the latest attempt of the most recent **CI** run triggered by a push to the exact integrated `main` SHA in this repository. Record that SHA, the CI run and its attempt in Coordinator's release review.
 2. Confirm Pages Source is GitHub Actions, the default HTTPS domain has no unexpected custom domain, and the `github-pages` environment still allows only `main`, with no tags. These are operator preconditions; this workflow does not change settings or protections.
 3. In **Actions → Pages release → Run workflow**, select **main** and click **Run workflow**. There are no inputs. Verify the resulting run's event is `workflow_dispatch`, ref is `refs/heads/main` and full head SHA is the reviewed integrated SHA. If main moved to an unreviewed revision, stop before dispatch; if an incorrect run was already dispatched, do not accept it as the intended release. Repeat review/checks for the new main before release.
-4. Follow the build and deploy jobs to completion. The run checks out the immutable event SHA, installs the locked dependencies, runs the source checks, builds and verifies the Pages export, and runs the full browser suite. It then writes `release.json`, checks the ordinary-file export boundary, uploads only `site/out` and deploys that artifact. Build has only `contents:read`; the separate environment-gated deploy job has `contents:read` for the latest-main check and `pages:write`/`id-token:write`, and no checkout/npm step. Failed browser evidence is limited to the existing public-test artifact directory with seven-day retention.
+4. Follow the build and deploy jobs to completion. After checking out the immutable event SHA, the build verifies push CI before installing dependencies. PR CI and manual CI do not satisfy this gate. A missing, skipped, failed or unfinished job blocks the release, as does an unavailable check result. If a partial rerun leaves jobs missing from the latest attempt, choose **Re-run all jobs** on the matching push CI run and wait for it to finish before dispatching again.
+   The release then installs the locked dependencies, checks the source, builds and verifies the Pages export, and runs the full browser suite. It writes `release.json`, checks the ordinary-file export boundary, uploads only `site/out` and deploys that artifact. Build has `actions:read` for the CI gate and `contents:read` for checkout. The separate environment-gated deploy job has `contents:read` for the latest-main check and `pages:write`/`id-token:write`, with no checkout or npm step. Failed browser evidence is limited to the existing public-test artifact directory with seven-day retention.
 5. Record run URL/attempt, exact SHA, actual successful steps, deploy URL and timestamp. A deploy-job success still requires the public acceptance below. Keep current and previous known-good run IDs and their source SHAs for recovery.
 
 Workflow concurrency uses `pages-production`, `cancel-in-progress:false` and `queue:max`; a new run does not cancel a running deployment. GitHub allows up to 100 pending runs, but ordering of starts is not guaranteed. Observe the latest release and never manually cancel an active deploy as a routine release technique.
