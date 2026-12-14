@@ -62,10 +62,15 @@ test('keyboard disclosure retains the same reading passage and visible return fo
 test('reader disclosure icon and full-sized keyboard targets remain recognizable', async ({ page }) => {
   await page.setViewportSize({ width: 1261, height: 900 });
   await chapter(page);
-  for (const width of [1261, 1188, 390]) {
+  // A breakpoint replaces the previous trigger. Measure the one for the new layout.
+  for (const [width, trigger] of [
+    [1261, 'button[data-wide-contents-trigger]'], [1188, 'summary'], [390, 'button[aria-haspopup="dialog"]'],
+  ] as const) {
     await page.setViewportSize({ width, height: 900 });
-    const summary = page.locator('.reader-contents .reader-dock-action');
+    const summary = page.locator('.reader-contents ' + trigger + '.reader-dock-action');
     const image = summary.locator('.reading-disclosure-icon');
+    await expect(image).toBeVisible();
+    await page.evaluate(() => new Promise<number>(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(image).toBeVisible();
     const appearance = await image.evaluate(element => {
       const icon = element.getBoundingClientRect(), control = element.closest('.reader-dock-action')!.getBoundingClientRect();
