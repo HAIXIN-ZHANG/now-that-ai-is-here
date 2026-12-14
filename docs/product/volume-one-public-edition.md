@@ -45,7 +45,7 @@ Release requires all P0 journeys. P1 journeys should work at release. Disclose a
 ## Verification
 
 - Check both languages, 3 accents × 4 tones × 2 modes, enlarged text, reduced motion, denied storage and image failure. Include desktop Safari and Chrome plus real iPhone and iPad Safari.
-- Rehearse flagship pieces with the [audience panel](../roles/audience-panel.md) and relevant [personas](../audience/personas.md). Simulations yield hypotheses only. Then three to five target readers each read one flagship piece unaided. Follow the [T-013 question order](../audience/reader-trial-plan.md#how). Ask for the mechanism in their own words, change one condition, then ask where they slowed down or skipped.
+- Rehearse flagship pieces with the [audience panel](../roles/audience-panel.md) and relevant [personas](../audience/personas.md). Simulations yield hypotheses only. Then three to five target readers each read one flagship piece unaided and explain the mechanism in their own words. Follow the [T-013 question order](../audience/reader-trial-plan.md#how). Change one condition, then ask where they slowed down or skipped.
 - The Developer records checks. The Tech Lead reviews first. The PM checks the product and the Designer checks the interface. The Final Reviewer states which evidence they independently verified. The author decides.
 
 ## Signals after release
