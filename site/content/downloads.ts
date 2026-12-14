@@ -12,8 +12,8 @@ export const revisedVolumeOnePdf = {
 } as const;
 
 export const revisedPdfPrint = {
-  zh: '代码续行版',
-  en: 'wrapped code',
+  zh: '第 40 章勘误',
+  en: 'Chapter 40 correction',
 } as const;
 
 export const revisedPdfReference =

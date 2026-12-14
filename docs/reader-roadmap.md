@@ -13,7 +13,7 @@ The reader supports search, passage links, adjustable text and bookmarks saved o
 
 ## Downloads
 
-Check page 2 for the printing code. A5-R5 marks wrapped lines in code examples.
+Check page 2 for the printing code. A5-R6 corrects the recovery example in Chapter 40 on page 236. It keeps the continuation marks introduced in A5-R5.
 
 - [Chinese revised edition, A5 PDF (293 pages) / 中文修订版](https://haixin-zhang.github.io/vibe-coding-then-what/downloads/volume-one-zh-revised-a5.pdf)
 - [Chinese first edition, A5 PDF (209 pages) / 中文初版](https://haixin-zhang.github.io/vibe-coding-then-what/downloads/volume-one-zh-a5.pdf). The earlier text stays available as a separate edition.

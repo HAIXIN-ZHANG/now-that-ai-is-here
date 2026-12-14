@@ -5,7 +5,7 @@ import type { ReadingLocator } from '../reading-progress/model.ts';
 import { chapterPath } from './manifest.ts';
 import { nodeText, walkMarkdown } from './markdown.ts';
 
-// Snapshot of the released 13b4a46 sources, keyed by locale and chapter.
+// Released sources by locale and chapter. See docs/release.md for the baseline.
 // Each row stores the source SHA followed by sectionProofs values in document order.
 const baseline: Readonly<Record<string, readonly string[]>> = published;
 

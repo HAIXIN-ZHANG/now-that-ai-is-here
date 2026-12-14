@@ -158,6 +158,14 @@ verified in the corrected PDF. After deploying a revision that includes this cor
 confirm its `release.json` and compare the downloaded PDF with the size and
 SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
 
+## 15 December 2026 · Volume I maintenance candidate
+
+Chapter 40 now says that replay starts before the mistaken deletion. The English passage already describes that sequence. The chapter pairing was checked again. The Chinese [A5-R6 record](../site/content/volume-one-revised-a5.json) identifies the new print. The 209-page first edition is unchanged.
+
+The previous-section evidence comes from the public revision `d0572b9720c855b67cdabbfeb0bc1e67958cb28d` (51 Chinese and 51 English pieces). Recheck the live revision before release. In Chapter 40, verify that unchanged sections offer a return and the changed section does not silently restore an old position.
+
+Dependency note, 15 December. [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) affects the development dependency `minimatch` 11.0.8 used by lint tooling. A long-lived matcher cache can consume excess memory. Check the resolved tree and update to a compatible patched version (11.0.10 or later in the 11.x line) in a separate dependency review. This candidate does not change the lockfile.
+
 ## 14 December 2026 · English edition and A5-R5 candidate
 
 Verify both editions have the preface, 49 chapters, eight part openers, a map
