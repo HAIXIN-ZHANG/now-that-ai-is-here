@@ -44,7 +44,7 @@ The reader has separate reading positions and bookmarks for each book and langua
 | Week (Perth) | Work and decision points |
 | --- | --- |
 | 16–21 December | Verify all three books on the author's iPhone. Fix tablet contents and allow pinning from 1024 px. Prepare the bilingual revision log and same-language search across books. Audit all 12 [motion effects](design/v4/motion.md) and finish missing accepted effects with reduced-motion alternatives. Keep ordinary links and immediate colour changes wherever effects 2, 7 or 9 fail their technical checks. |
-| 22–28 December | Use the accepted designs to bring the phone dock to portrait touch tablets at 744–1023 px. Keep the header for landscape and keyboard or mouse use. Add passage sharing and pilot an interactive figure. If no Part 4 design matches, use the queue in Part 5, Chapters 24–25. Collect the author's notes from friends' reading. |
+| 22–28 December | Use the accepted designs to bring the phone dock to portrait touch tablets at 744–1023 px. Keep the header for landscape and keyboard or mouse use. Add passage sharing and pilot the accepted queue figure in Part 5, Chapter 24. Collect the author's notes from friends' reading. |
 | 29 December–4 January | The author approved 28 Volume I terms and three eight-chapter routes on 15 December. Review their Figma screens before implementation. Apply the first batch of reading corrections. |
 | 5–12 January | Review typography first, then shelf, interaction feedback and dark mode under [PDR-014](decisions/pdr-014-v4-1-refinement.md). Decide on a domain only when the author specifies the name and timing. Review where readers got stuck. |
 
