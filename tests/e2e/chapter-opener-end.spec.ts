@@ -122,3 +122,50 @@ test('an instant mobile jump past the end marker still shows the correct dock', 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(dock).toHaveAttribute('data-next-mode', 'false');
 });
+
+for (const locale of ['zh', 'en'] as const) {
+  test(`${locale} reading routes need a choice and leave ordinary chapter order intact`, async ({ page }) => {
+    const home = at(locale === 'zh' ? '/zh/' : '/');
+    const read = home + 'read/';
+    const six = read + '05-enrolment-controls/';
+    const next = page.locator('.chapter-end a[rel="next"]');
+    const progress = page.locator('.study-route-progress');
+    await page.goto(home);
+    const cards = page.locator('#reading-routes .study-route-card');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.locator('details[open]')).toHaveCount(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+    const heights = await cards.evaluateAll(items => items.map(item => item.getBoundingClientRect().height));
+    expect(new Set(heights).size).toBe(1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const front = cards.first();
+    await expect(front.locator('.study-route-title a')).toHaveAttribute('href', read + 'browser-foundations/?route=frontend');
+    await front.locator('summary').press('Enter');
+    await expect(front.locator('li a')).toHaveCount(8);
+    await front.locator('li a').nth(2).click();
+    await expect(progress).toHaveText(locale === 'zh' ? '前端路线 · 第 3 站，共 8 站' : 'Front-end route · stop 3 of 8');
+    await expect(page.locator('.chapter-end a[rel="prev"]')).toHaveAttribute('href', read + 'p2-course-card/?route=frontend');
+    const eight = read + 'p2-component-state/?route=frontend';
+    await expect(next).toHaveAttribute('href', eight);
+    await expect(page.locator('.reader-end-go')).toHaveAttribute('href', eight);
+    await next.click();
+    await expect(progress).toContainText(locale === 'zh' ? '第 4 站' : 'stop 4');
+    await page.goBack();
+    await expect(progress).toContainText(locale === 'zh' ? '第 3 站' : 'stop 3');
+    await page.locator('.study-route-status button').press('Enter');
+    await expect(page.locator('.study-route-status')).toBeFocused();
+    await expect.poll(() => new URL(page.url()).searchParams.has('route')).toBe(false);
+    await expect(next).toHaveAttribute('href', read + '06-colour-token-intent/');
+    await expect(next.locator('.chapter-next-label')).toHaveText(locale === 'zh' ? '下一章 · 第 7 章' : 'Next · Chapter 7');
+    await page.goto(six + '?route=product');
+    await expect(next).toHaveAttribute('href', read + 'p4-enrolment-events/?route=product');
+    await page.goto(read + 'p7-slow-search/?route=frontend');
+    await expect(page.locator('.study-route-next')).toHaveAttribute('href', home + '#reading-routes');
+    await expect(page.locator('.reader-end-go, .chapter-end a[rel="next"]')).toHaveCount(0);
+    await page.goto(six);
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await expect(progress).toHaveCount(0);
+    await expect(next).toHaveAttribute('href', read + '06-colour-token-intent/');
+  });
+}

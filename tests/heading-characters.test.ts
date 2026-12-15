@@ -34,6 +34,20 @@ test('validate the exported opener, excluding the lead, reading time and all oth
   assert.throws(() => openingText('a', html + html, chapter), /expected one opener/);
 });
 
+test('allow only short Han word spans inside the verified Chinese chapter link', () => {
+  const zh = { ...chapter, locale: 'zh', title: '浏览器 & 机会' } as const;
+  const fragment = '<span class="title-word">浏览</span>器 &amp; <span class="title-word">机会</span>';
+  const page = html.replace('lang="en"', 'lang="zh-CN"').replace('A &amp; B', fragment);
+  assert.deepEqual(openingText('a', page, zh), ['Part I', '1', zh.title]);
+  for (const change of ['heading-link', 'title-word', '浏览', '&amp;', '机会', '</span>']) {
+    assert.throws(() => openingText('a', page.replace(change, 'changed'), zh));
+  }
+  for (const invalid of ['', '<span class="title-word"></span>', '<span class="title-word">浏览器 &amp; 机会</span>']) {
+    assert.throws(() => openingText('a', page.replace(fragment, invalid), zh));
+  }
+  assert.throws(() => openingText('a', page.replace('zh-CN', 'en'), { ...zh, locale: 'en' }));
+});
+
 test('require every listed file, including Roman numerals, and collect unique Unicode scalars in order', t => {
   const root = mkdtempSync(path.join(tmpdir(), 'headings-'));
   t.after(() => rmSync(root, { recursive: true }));

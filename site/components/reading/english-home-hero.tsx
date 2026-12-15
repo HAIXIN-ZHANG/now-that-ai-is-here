@@ -10,8 +10,9 @@ import { englishOverviewLabel, englishReadingRange, type englishEditionCounts } 
 import { HomeCover } from './home-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 
-export function EnglishHomeHero({ chinese, english, availability, actions }: {
-  chinese: readonly ReadingLocator[]; english: readonly ReadingLocator[]; availability: ReturnType<typeof englishEditionCounts>; actions: ReactNode;
+export function EnglishHomeHero({ chinese, english, availability, routes, actions }: {
+  chinese: readonly ReadingLocator[]; english: readonly ReadingLocator[]; availability: ReturnType<typeof englishEditionCounts>;
+  routes: ReactNode; actions: ReactNode;
 }) {
   const published = bookCatalog.work.editions;
   const saved = useLastPosition('en', chinese, english);
@@ -39,7 +40,8 @@ export function EnglishHomeHero({ chinese, english, availability, actions }: {
       </a>
       <RecoveredSectionLink result={saved} locale="en" />
       {saved && saved.href !== first && <Link className="v4-home-restart" href={first} hrefLang="en">Start from the beginning</Link>}
-      {actions}
     </div>
+    {routes}
+    {actions}
   </section>;
 }

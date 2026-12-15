@@ -65,7 +65,13 @@ export function openingText(page: string, html: string, opening: Opening): strin
     assert.ok(article?.includes('data-source-sha256="' + chapter.sha256 + '"'), page + ': stale chapter');
   }
   const fields = [...body.matchAll(/<p class="(chapter-part-label|chapter-number|volume-part-number)"[^>]*>([^<]*)<\/p>|<h1\b[^>]*>([\s\S]*?)<\/h1>/g)]
-    .map(([, role, text, heading]) => [role ?? 'title', role ? text : heading.replace(/^<a\b[^>]*>([^<]*)<\/a>$/, '$1')]);
+    .map(([, role, text, heading]) => {
+      if (role) return [role, text];
+      if (!chapter) return ['title', heading];
+      const label = heading.match(/^<a class="heading-link"(?: href="#[^"]+")?>(.+)<\/a>$/)?.[1];
+      assert.ok(label, page + ': invalid title link');
+      return ['title', locale === 'zh' ? label.replace(/<span class="title-word">(\p{Script=Han}{2,4})<\/span>/gu, '$1') : label];
+    });
   const expected: [string, string][] = [];
   if (chapter) expected.push(['chapter-part-label', chapter.label]);
   if (number !== undefined) expected.push([chapter ? 'chapter-number' : 'volume-part-number', number]);

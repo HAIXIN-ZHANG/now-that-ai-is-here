@@ -1,3 +1,5 @@
+import { volumeOneStudy } from '../content/volume-one-study.ts';
+import { StudyRoutes } from './reading/study-routes.tsx';
 import Link from 'next/link';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { bookCatalog } from '../config/books.ts';
@@ -19,6 +21,7 @@ export async function HomePage() {
     <ReaderLandingHeader locale="en" />
     <div className="v4-home-body">
       <EnglishHomeHero chinese={chinese.map(readingLocator)} english={english.map(readingLocator)} availability={availability}
+        routes={<StudyRoutes study={volumeOneStudy(english, 'en')} locale="en" />}
         actions={<div className="v4-home-secondary">
           <Link href={work.entry}>Contents</Link>
           <Link href={bookMapPath('en')}>A map of the book</Link>

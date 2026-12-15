@@ -1,3 +1,6 @@
+import { glossaryForChapter, volumeOneStudy } from '../../../../content/volume-one-study.ts';
+import { chapterStops } from '../../../../components/reading/study-routes.tsx';
+import { ReadingRoute, RouteStatus } from '../../../../components/reading/reading-route.tsx';
 import { QueueFigure } from '../../../../components/reading/queue-figure.tsx';
 import { mapFromChapter } from '../../../../config/volume-map-paths.ts';
 import { VolumeMapLink } from '../../../../components/reading/volume-map-link.tsx';
@@ -84,7 +87,10 @@ export default async function ChapterOverview({ params }: OverviewProps) {
     const closingNavigation = hasEnglishClosingNavigation(last, bookChapters) ? last : undefined;
     const outline = body.headings.length > 0 && <OnThisPage label="On this page" headings={body.headings} />;
     const counterpart = proof ? 'Read the revised Chinese' : 'Read the original Chinese';
-    return <ReaderLayout locale="en" chapter={{ bookId: chapter.bookId, title: body.title, sourceHash: body.entry.sha256, language,
+    const study = comparison ? undefined : volumeOneStudy(english, 'en');
+    const glossary = study && glossaryForChapter(study, body);
+    const stops = study ? chapterStops(study, body.entry.id, 'en') : [];
+    return <ReadingRoute stops={stops} key={body.entry.sha256}><ReaderLayout locale="en" chapter={{ bookId: chapter.bookId, title: body.title, sourceHash: body.entry.sha256, language,
       next: chapterEndNext('en', chapter, chapters, english) }}
       continuation={<ContinueReading bookId={chapter.bookId} locale="en" chapters={[]} english={english.map(readingLocator)} compact />}
       navigation={<BookNavigation chapters={chapters} currentId={chapter.id} locale="en" outline={outline} />}
@@ -99,7 +105,8 @@ export default async function ChapterOverview({ params }: OverviewProps) {
           <Link href={pairedChinese} hrefLang="zh">{counterpart}</Link>
           {comparison && <>{' · '}<Link href={chapterPath(chapter, 'en')}>Revised edition</Link></>}
         </aside>}
-        <ChapterOpener chapter={body} opening={opening} sharing={sharing} />
+        <RouteStatus locale="en" />
+          <ChapterOpener chapter={body} opening={opening} sharing={sharing} />
         {blocks.map((node,index) => {
           if (node === opening.title || node === opening.lead?.paragraph || node === closingNavigation ||
               proof?.consumedFigureCaptions.has(index)) return null;
@@ -109,12 +116,12 @@ export default async function ChapterOverview({ params }: OverviewProps) {
           const textFigure = proof?.disclosedFigureText.get(index);
           if (textFigure) return <details className="chapter-figure-original" key={index}>
             <summary>Read the text version of Figure {textFigure}</summary>
-            <MarkdownContent node={node} sharing={sharing} />
+            <MarkdownContent glossary={glossary} node={node} sharing={sharing} />
           </details>;
           const caption = proof ? authoredCaption(node, blocks[index+1]) : undefined;
           const overlay = proof?.overlays.get(index);
           return <Fragment key={index}>
-            <MarkdownContent node={node} sharing={sharing} caption={caption} />
+            <MarkdownContent glossary={glossary} node={node} sharing={sharing} caption={caption} />
             {chapter.id === 'p5-opening-time' && node.type === 'paragraph' && node.data?.passageId === 'passage-e4c9a5d8189695905a74143c' &&
               <QueueFigure locale="en" />}
             {overlay && <ChapterFigure figure={overlay} locale="en" />}
@@ -122,7 +129,7 @@ export default async function ChapterOverview({ params }: OverviewProps) {
         })}
       </article>
       <ChapterPagination locale="en" chapter={chapter} chapters={chapters} bodies={english} source={body} />
-    </ReaderLayout>;
+    </ReaderLayout></ReadingRoute>;
   }
   return <div className="english-chapter-overview">
     <ReaderLandingHeader locale="en" language={{ href: pairedChinese, label: 'Read the full chapter in Chinese' }} />

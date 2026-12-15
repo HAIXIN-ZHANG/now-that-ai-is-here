@@ -4,21 +4,56 @@ import type { Nodes } from 'mdast';
 import Link from 'next/link';
 import { marginNote } from '../../content/margin-notes.ts';
 import { nodeText } from '../../content/markdown.ts';
+import type { Glossary } from '../../content/volume-one-study.ts';
+import { GlossaryWord } from './glossary-word.tsx';
 import type { AuthoredCaption } from './authored-caption.ts';
 import { CodeBlock } from './code-block.tsx';
 import { ComparisonTable } from './comparison-table.tsx';
 import type { SharingContext } from './sharing.ts';
 import { SectionActions } from './section-actions.tsx';
 
-export function MarkdownContent({ node, sharing: source, locale = source.locale ?? 'zh', noteLead, caption }: {
+const chineseWords = new Intl.Segmenter('zh-CN', { granularity: 'word' });
+
+// Keep short words together without introducing characters into the title or its anchor.
+function titleWords(text: string) {
+  const parts: ReactNode[] = [];
+  let start = 0;
+  const words = chineseWords.segment(text);
+  for (const { segment, index } of words) {
+    if (!/^\p{Script=Han}{2,4}$/u.test(segment)) continue;
+    // ICU may split a device suffix from its stem, as in 浏览 + 器.
+    const suffix = words.containing(index + segment.length)?.segment;
+    const word = suffix === '器' && [...segment].length < 4 ? segment + suffix : segment;
+    if (index > start) parts.push(text.slice(start, index));
+    parts.push(<span key={index} className="title-word">{word}</span>);
+    start = index + word.length;
+  }
+  if (start < text.length) parts.push(text.slice(start));
+  return parts;
+}
+
+export function MarkdownContent({ node, sharing: source, locale = source.locale ?? 'zh', noteLead, caption, glossary, balanceTitle }: {
   node: Nodes; sharing: SharingContext; locale?: 'en' | 'zh'; noteLead?: string; caption?: AuthoredCaption;
+  glossary?: Glossary; balanceTitle?: boolean;
 }): ReactNode {
   const sharing = source.locale === locale ? source : { ...source, locale };
   const zh = locale === 'zh';
-  const children = 'children' in node ? node.children.map((child, index) => <MarkdownContent key={index} node={child} sharing={sharing} />) : null;
+  const children = 'children' in node ? node.children.map((child, index) =>
+    <MarkdownContent key={index} node={child} sharing={sharing} glossary={glossary} />) : null;
   switch (node.type) {
     case 'root': return children;
-    case 'text': return node.value;
+    case 'text': {
+      const marks = glossary?.get(node);
+      if (!marks) return node.value;
+      const parts: ReactNode[] = [];
+      let start = 0;
+      for (const { offset, ...term } of marks) {
+        parts.push(node.value.slice(start, offset), <GlossaryWord key={offset} locale={locale} {...term} />);
+        start = offset + term.word.length;
+      }
+      parts.push(node.value.slice(start));
+      return parts;
+    }
     case 'paragraph': {
       const first = node.children[0];
       if (noteLead && node.children.length === 1 && first?.type === 'text' && first.value.startsWith(noteLead)) {
@@ -48,8 +83,10 @@ export function MarkdownContent({ node, sharing: source, locale = source.locale 
     case 'heading': {
       const id = node.data?.id;
       if (!id) throw new Error('Heading IDs must be assigned before rendering');
+      const label = balanceTitle && node.depth === 1 && node.children.length === 1 && node.children[0].type === 'text'
+        ? titleWords(node.children[0].value) : children;
       const heading = <div className="section-heading">{createElement(`h${node.depth}`, { id, tabIndex: -1 },
-        <a className="heading-link" href={`#${encodeURIComponent(id)}`}>{children}</a>)}
+        <a className="heading-link" href={`#${encodeURIComponent(id)}`}>{label}</a>)}
         <SectionActions context={sharing} headingId={id} headingTitle={nodeText(node)} /></div>;
       return (node.data?.legacyIds ?? []).reduce<ReactNode>((content, alias) =>
         <div id={alias} className="legacy-heading-target" role="group" aria-labelledby={id} tabIndex={-1}>{content}</div>, heading);

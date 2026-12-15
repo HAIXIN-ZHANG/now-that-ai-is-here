@@ -1,3 +1,6 @@
+import { glossaryForChapter, volumeOneStudy } from '../../content/volume-one-study.ts';
+import { chapterStops } from './study-routes.tsx';
+import { ReadingRoute, RouteStatus } from './reading-route.tsx';
 import { QueueFigure } from './queue-figure.tsx';
 import { FirstEditionLinks } from './first-edition-links.tsx';
 import { mapFromChapter } from '../../config/volume-map-paths.ts';
@@ -56,21 +59,25 @@ export async function ChapterReader({ chapter, book, navigationBook = book }: {
   };
   const revisedMap = !chapter.entry.archived &&
     <VolumeMapLink path={mapFromChapter(chapterPath(chapter.entry), chapter.entry.part)} />;
-  return <ReaderLayout locale="zh" mapLink={revisedMap || undefined} chapter={{ bookId: chapter.entry.bookId, title: chapter.title, sourceHash: chapter.entry.sha256, language: chapterLanguageOptions(chapter.entry, 'zh'),
+  const study = chapter.entry.archived ? undefined : volumeOneStudy(navigationBook, 'zh');
+  const glossary = study && glossaryForChapter(study, chapter);
+  const stops = study ? chapterStops(study, chapter.entry.id, 'zh') : [];
+  return <ReadingRoute stops={stops} key={chapter.entry.sha256}><ReaderLayout locale="zh" mapLink={revisedMap || undefined} chapter={{ bookId: chapter.entry.bookId, title: chapter.title, sourceHash: chapter.entry.sha256, language: chapterLanguageOptions(chapter.entry, 'zh'),
     next: chapterEndNext('zh', chapter.entry, chapters, book) }}
     continuation={<ContinueReading bookId={chapter.entry.bookId} locale="zh" chapters={navigationBook.map(readingLocator)} compact />} navigation={bookNavigation} outline={outline} bookInfo={<BookInfo locale="zh" />}>
       <article className="chapter-prose" data-chapter-id={chapter.entry.id} data-source-sha256={chapter.entry.sha256}>
         <PassageLanding />
         <PassageSelectionReport context={sharing} />
         {!chapter.entry.archived && <ReadingProgress bookId={chapter.entry.bookId} locale="zh" chapter={readingLocator(chapter)} />}
+        <RouteStatus locale="zh" />
         <ChapterOpener chapter={chapter} opening={opening} sharing={sharing} />
         <FirstEditionLinks chapter={chapter.entry} />
         {audio && <ChapterAudio recording={audio} />}
         {blocks.map((node, index) => {
           if (index === noteIndex || node === opening.title || node === opening.lead?.paragraph) return null;
           if (noteIndex > 0 && index === noteIndex - 1) return <div className="chapter-note-pair" key={index}>
-            <MarkdownContent node={node} sharing={sharing} />
-            <MarkdownContent node={blocks[noteIndex]} sharing={sharing} noteLead={browserNote} />
+            <MarkdownContent glossary={glossary} node={node} sharing={sharing} />
+            <MarkdownContent glossary={glossary} node={blocks[noteIndex]} sharing={sharing} noteLead={browserNote} />
           </div>;
           if (imageCaptions.has(index) || (chapter.entry.localPreview && index > 0 && authoredCaption(blocks[index - 1], node))) return null;
           const caption = chapter.entry.localPreview ? authoredCaption(node, blocks[index + 1]) : undefined;
@@ -82,8 +89,8 @@ export async function ChapterReader({ chapter, book, navigationBook = book }: {
             {figure?.place === 'before' && <ChapterFigure figure={figure} />}
             {figure?.place === 'before' ? <details className="chapter-figure-original">
               <summary>{figure.originalLabel ?? '查看原文文字图'}</summary>
-              <MarkdownContent node={node} sharing={sharing} caption={caption} />
-            </details> : <MarkdownContent node={node} sharing={sharing} caption={caption} />}
+              <MarkdownContent glossary={glossary} node={node} sharing={sharing} caption={caption} />
+            </details> : <MarkdownContent glossary={glossary} node={node} sharing={sharing} caption={caption} />}
             {chapter.entry.id === 'p5-opening-time' && node.type === 'paragraph' && node.data?.passageId === 'passage-4b1c89885d9c5dc4f86f5c5b' &&
               <QueueFigure locale="zh" />}
             {figure?.place === 'after' && <ChapterFigure figure={figure} />}
@@ -93,5 +100,5 @@ export async function ChapterReader({ chapter, book, navigationBook = book }: {
       </article>
       {chapter.entry.id === 'opening' && <CaseIndex trial={chapter.entry.localPreview} />}
       <ChapterPagination locale="zh" chapter={chapter.entry} chapters={chapters} bodies={book} source={chapter} />
-  </ReaderLayout>;
+  </ReaderLayout></ReadingRoute>;
 }
