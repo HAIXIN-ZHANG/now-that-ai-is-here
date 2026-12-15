@@ -16,7 +16,8 @@ export default defineConfig({
     accentRose: '[data-accent="rose"] &',
     accentGraphite: '[data-accent="graphite"] &',
     dark: '[data-theme="dark"] &',
-    system: ':not([data-theme]) &',
+    // A system fallback belongs on the document, never on unmarked descendants.
+    system: ':root:not([data-theme]) &',
     osDark: '@media (prefers-color-scheme: dark)',
   },
   theme: {

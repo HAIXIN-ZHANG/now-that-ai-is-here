@@ -242,3 +242,37 @@ test('Chapter 24 uses its steady-flow example and keeps the independent latency 
   await expect(plain.locator('.queue-try')).toBeHidden();
   await plain.close();
 });
+
+test('system dark keeps explicit paper tones and solid accents legible, including without JS', async ({ browser, page }) => {
+  const path = at('/zh/read/p5-opening-time/');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 320, height: 844 });
+  for (const mode of ['light', 'dark', 'system']) {
+    await page.goto(path);
+    await page.evaluate(mode => {
+      localStorage.setItem('vctw.reader-tone.v1', 'paper');
+      localStorage.setItem('btf.accent', 'purple');
+      localStorage.setItem('btf.theme', mode);
+    }, mode);
+    await page.reload();
+    const layout = page.locator('.chapter-layout');
+    await expect(layout).toHaveAttribute('data-reader-accent', 'purple');
+    await expect(layout).toHaveAttribute('data-reader-tone', 'paper');
+    const light = mode === 'light';
+    const background = light ? 'rgb(106, 69, 194)' : 'rgb(185, 163, 255)';
+    const foreground = light ? 'rgb(255, 255, 255)' : 'rgb(23, 25, 31)';
+    await expect(layout).toHaveCSS('background-color', light ? 'rgb(248, 244, 235)' : 'rgb(27, 24, 20)');
+    await expect(page.locator('.queue-figure')).toHaveCSS('color', light ? 'rgb(42, 37, 29)' : 'rgb(236, 228, 214)');
+    const button = page.locator('.queue-try');
+    await expect(button).toHaveCSS('background-color', background);
+    await expect(button).toHaveCSS('color', foreground);
+    await button.click();
+    await expect(page.locator('.queue-options input:checked + span')).toHaveCSS('color', foreground);
+    await expect(page.locator('.reader-end-go')).toHaveCSS('color', foreground);
+  }
+  const plain = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'dark' });
+  await plain.goto(path);
+  await expect(plain.locator('.queue-figure')).toHaveCSS('color', 'rgb(236, 238, 244)');
+  await expect(plain.locator('.queue-track > div').first()).toHaveCSS('background-color', 'rgb(145, 177, 255)');
+  await plain.close();
+});
