@@ -146,7 +146,12 @@ test('English map keeps the two browser choices and full-width descriptions besi
       });
       expect(layout).toEqual({ full: true, below: true });
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    // A non-overlay scrollbar reserves part of the configured viewport.
+    const viewport = await page.evaluate(() => ({
+      inner: window.innerWidth, client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth,
+    }));
+    expect(viewport.inner).toBe(width);
+    expect(viewport.scroll).toBe(viewport.client);
     await page.screenshot({ path: info.outputPath('map-en-' + width + '.png'), fullPage: true });
   }
 });
