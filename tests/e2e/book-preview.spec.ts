@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { readingRoot } from '../../site/config/books.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { bookmarkStorageKey } from '../../site/config/reader-scope.ts';
@@ -8,6 +8,15 @@ import { readingKey } from '../../site/reading-progress/store.ts';
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const at = (path: string) => withBasePath(path, prefix);
 const editions = previewEditions();
+
+// A classic vertical scrollbar uses part of the viewport. Measure both widths in the same layout.
+function documentWidth(page: Page) {
+  return page.evaluate(() => {
+    const { clientWidth, scrollWidth } = document.documentElement;
+    return { viewport: window.innerWidth, positive: clientWidth > 0, fits: scrollWidth === clientWidth };
+  });
+}
+
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
 test('unpublished guide slots and the English guide have no routes or search index', async ({ request }) => {
@@ -107,7 +116,7 @@ for (const edition of editions) {
     await page.goto(root + (bookId === 'guide' ? 'chapter-14/' : 'essay-35/'));
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 860 });
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expect.poll(() => documentWidth(page)).toEqual({ viewport: width, positive: true, fits: true });
     }
   });
 }
@@ -275,7 +284,7 @@ if (editions.length) {
           await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'));
           for (const width of [320, 390, 768, 1280]) {
             await page.setViewportSize({ width, height: 844 });
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            expect(await documentWidth(page)).toEqual({ viewport: width, positive: true, fits: true });
           }
         }
         await page.locator('.entry-primary').press('Enter');
