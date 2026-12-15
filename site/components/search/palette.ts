@@ -1,0 +1,69 @@
+import { bookCatalog, type BookId } from '../../config/books.ts';
+import type { Locale } from '../../config/i18n.ts';
+import type { buildPaletteIndex } from '../../content/build-search-index.ts';
+import { highlightSearch, normalizeSearch, readSearchIndex, searchEntries } from '../../content/search.ts';
+
+type Index = ReturnType<typeof buildPaletteIndex>;
+const books = ['work', 'life', 'guide'] as const;
+
+// Bind the source and validate its routes once, before accepting a query.
+// No English guide request or fallback to another language.
+export function paletteSearch(locale: Locale, indexes: Partial<Record<BookId, Index>>) {
+  const groups = books.map(bookId => {
+    const title = bookCatalog[bookId].editions[locale].title;
+    if (locale === 'en' && bookId === 'guide') return { bookId, title, unavailable: 'Chinese only' };
+    const index = indexes[bookId];
+    if (!index) throw new Error('Missing palette index for ' + bookId);
+    readSearchIndex(index, locale, bookId);
+    return { bookId, title, index };
+  });
+
+  return (query: string) => {
+    const terms = normalizeSearch(query).split(' ');
+    return groups.map(({ bookId, title, unavailable, index }) => ({
+      bookId, title, unavailable,
+      results: index ? searchEntries(index, query, locale, bookId).map(match => {
+        const { entry } = match;
+        const rows = index.passages[entry.href] ?? [];
+        // Prefer a complete passage match. A section-level match (for example
+        // a code block or multiple paragraphs) retains its real heading target.
+        const passage = match.kind === 'section' && rows.find(row => {
+          const text = normalizeSearch(row.text);
+          return terms.every(term => text.includes(term));
+        });
+        const href = passage && /^passage-[a-f0-9]{24}(?:-\d+)?$/.test(passage.id)
+          ? entry.href.split('#')[0] + '?section=' + encodeURIComponent(entry.headingId) + '#' + passage.id
+          : match.href;
+        return {
+          href, chapter: entry.chapterTitle, section: entry.headingTitle,
+          get preview() {
+            return highlightSearch(passage ? passage.text : match.excerpt || entry.headingTitle, query);
+          },
+        };
+      }) : [],
+    }));
+  };
+}
+
+type Group = ReturnType<ReturnType<typeof paletteSearch>>[number];
+type Key = Pick<KeyboardEvent, 'key'> & Partial<Pick<KeyboardEvent,
+  'ctrlKey' | 'metaKey' | 'altKey' | 'isComposing' | 'keyCode' | 'defaultPrevented'>>;
+
+// null means closed, -1 means the query input. The surface owns the actual
+// focus and navigation so this code cannot replace the current reader sheet.
+export function paletteCommand(event: Key, active: number | null, groups: readonly Group[], editing = false) {
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey) return;
+  if (event.ctrlKey || event.metaKey) {
+    if (!editing && event.key.toLowerCase() === 'k') return { action: 'open', active: -1 } as const;
+    return;
+  }
+  if (active === null) return;
+  if (event.key === 'Escape') return { action: 'close', restoreFocus: true } as const;
+  const results = groups.flatMap(group => group.results);
+  if (event.key === 'ArrowDown' && results.length) {
+    return { action: 'select', active: Math.min(active + 1, results.length - 1) } as const;
+  }
+  if (event.key === 'ArrowUp' && active >= 0) return { action: 'select', active: active - 1 } as const;
+  const result = results[Math.max(0, active)];
+  if (event.key === 'Enter' && result) return { action: 'visit', href: result.href, highlightMs: 2000 } as const;
+}

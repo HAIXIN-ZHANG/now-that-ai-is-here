@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { getRevisedBook, getReaderEnglishBook } from '../site/content/book.ts';
+import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
+import { buildPaletteIndex } from '../site/content/build-search-index.ts';
+import { paletteCommand, paletteSearch } from '../site/components/search/palette.ts';
+
+test('the palette searches reviewed passages across books without borrowing another language', async () => {
+  const extras = previewEditions();
+  for (const locale of ['zh', 'en'] as const) {
+    const work = buildPaletteIndex(await (locale === 'zh' ? getRevisedBook() : getReaderEnglishBook()), locale, 'work');
+    const editions = extras.filter(item => item.locale === locale);
+    const search = paletteSearch(locale, { work, ...Object.fromEntries(editions.map(edition =>
+      [edition.bookId, buildPaletteIndex(previewChapters(edition), locale, edition.bookId)])) });
+    const query = locale === 'zh' ? '我' : 'the';
+    const groups = search(query);
+    assert.deepEqual(groups.map(group => group.bookId), ['work', 'life', 'guide']);
+    assert.equal(search('   ').flatMap(group => group.results).length, 0);
+    for (const group of groups) {
+      if (locale === 'en' && group.bookId === 'guide') {
+        assert.equal(group.unavailable, 'Chinese only');
+        assert.equal(group.results.length, 0);
+        continue;
+      }
+      const passage = group.results.find(row => row.href.includes('#passage-'));
+      assert.ok(passage);
+      assert.ok(passage.preview.some(part => part.matched));
+      assert.equal(passage.href.startsWith('/zh/'), locale === 'zh');
+      assert.ok(passage.chapter && passage.section);
+    }
+    const last = groups[0].results.length - 1;
+    assert.deepEqual(paletteCommand({ key: 'ArrowDown' }, last, groups), { action: 'select', active: last + 1 });
+    assert.deepEqual(paletteCommand({ key: 'ArrowUp' }, last + 1, groups), { action: 'select', active: last });
+    assert.deepEqual(paletteCommand({ key: 'Enter' }, last + 1, groups),
+      { action: 'visit', href: groups[1].results[0].href, highlightMs: 2000 });
+    assert.throws(() => paletteSearch(locale === 'en' ? 'zh' : 'en', { work }), /Invalid search index/);
+    assert.throws(() => paletteSearch(locale, { work, life: work }), /Invalid search index/);
+  }
+});
+
+test('keyboard commands preserve composition, editing, focus return and empty searches', () => {
+  for (const event of [{ key: 'K', metaKey: true }, { key: 'k', ctrlKey: true }]) {
+    assert.deepEqual(paletteCommand(event, null, []), { action: 'open', active: -1 });
+    assert.equal(paletteCommand(event, null, [], true), undefined);
+  }
+  assert.equal(paletteCommand({ key: 'Escape', isComposing: true }, 0, []), undefined);
+  assert.deepEqual(paletteCommand({ key: 'Escape' }, -1, []), { action: 'close', restoreFocus: true });
+  for (const key of ['ArrowDown', 'Enter', 'Tab']) assert.equal(paletteCommand({ key }, -1, []), undefined);
+});
