@@ -100,7 +100,7 @@ jobs:
         run: npm run test:e2e:smoke
       - name: Run the full reading regression suite
         if: ${{ steps.scope.outputs.docs_only != 'true' && (github.event_name == 'workflow_dispatch' || matrix.deployment == 'pages') }}
-        run: npm run test:e2e
+        run: npm run test:e2e -- --workers=${{ matrix.deployment == 'pages' && 2 || 1 }}
       - name: Retain failed public browser-check evidence
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

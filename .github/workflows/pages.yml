@@ -61,7 +61,7 @@ jobs:
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
       - name: Run the full reading regression suite
-        run: npm run test:e2e
+        run: npm run test:e2e -- --workers=2
       - name: Stamp public release identity and validate output boundary
         run: npm run release:metadata
       - name: Upload only the validated static export
