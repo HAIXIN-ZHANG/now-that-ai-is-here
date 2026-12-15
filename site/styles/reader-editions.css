@@ -88,6 +88,8 @@ html:has(.chapter-language-dialog[open]) { overflow: hidden; }
 .reader-dock:has(.reader-text-popover:popover-open) .appearance-trigger { color: var(--colors-fg-link); background: var(--colors-bg-selected); }
 @media (min-width: 600px) {
   .chapter-language-dialog { inset: 0; width: min(480px, calc(100% - 32px)); margin: auto; border-radius: 18px; }
+}
+@media (min-width: 600px) and (not ((744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait))) {
   .reader-dock .reader-dock-action > span:not(.reader-aa, .search-trigger-icon, .reading-disclosure-icon) {
     position: absolute;
     width: 1px;
@@ -97,7 +99,7 @@ html:has(.chapter-language-dialog[open]) { overflow: hidden; }
     white-space: nowrap;
   }
 }
-@media (width < 600px) {
+@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) {
   .chapter-layout .v4-reader-footer { padding-block-end: calc(110px + env(safe-area-inset-bottom)); }
 }
 @media (scripting: none) {

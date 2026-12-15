@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type Reac
 
 import { contentsHeadingLanded } from './reading-progress.tsx';
 
+export const mobileQuery = '(width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)';
+
 type Panel = 'contents' | 'text' | 'bookmarks';
 type Drag = { pose: string; id: number; start: number; last: number; time: number; velocity: number };
 
@@ -79,8 +81,8 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
   }
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 600px)');
-    function resize() { if (query.matches && sheet.current?.open) sheet.current.close(); }
+    const query = window.matchMedia(mobileQuery);
+    function resize() { if (!query.matches && sheet.current?.open) sheet.current.close(); }
     query.addEventListener('change', resize);
     return () => { query.removeEventListener('change', resize); animation.current?.cancel(); };
   }, []);

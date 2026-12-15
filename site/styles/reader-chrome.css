@@ -243,7 +243,7 @@ body:has(.reader-header) > .site-header { display: none; }
 
 .reader-end-dock { display: none; }
 
-@media (width < 600px) {
+@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) {
   html:has(.reader-header) { scroll-padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
   .chapter-layout:has(.reader-header) .reader-body { padding-bottom: 0; }
   .reader-header.site-header { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 52px; }
@@ -389,7 +389,7 @@ body:has(.reader-header) > .site-header { display: none; }
     width: 100%;
   }
 }
-@media (scripting: none) and (width < 600px) {
+@media (scripting: none) and (width < 600px), (scripting: none) and (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) {
   .reader-header.site-header:has(.reader-contents details[open]) {
     display: flex;
     flex-wrap: wrap;
@@ -401,7 +401,7 @@ body:has(.reader-header) > .site-header { display: none; }
   }
 }
 
-@media (width < 600px) and (prefers-reduced-motion: reduce) {
+@media (width < 600px) and (prefers-reduced-motion: reduce), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) and (prefers-reduced-motion: reduce) {
   .reader-dock:has(.reader-end-dock) .reader-dock-controls,
   .reader-end-dock::before,
   .reader-dock[data-next-mode="true"] .reader-end-dock > :is(a, button),

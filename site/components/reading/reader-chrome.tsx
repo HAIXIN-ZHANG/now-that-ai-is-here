@@ -14,13 +14,12 @@ import { AppearanceControl } from '../ui/appearance-control.tsx';
 import { SearchControl } from '../search/search-control.tsx';
 import { ReadingDisclosure } from './reading-disclosure.tsx';
 import { ChapterLanguageSwitch, type ChapterLanguage } from './chapter-language.tsx';
-import { ReaderSheet, centreCurrentChapter } from './reader-sheet.tsx';
+import { ReaderSheet, centreCurrentChapter, mobileQuery } from './reader-sheet.tsx';
 import { ReaderTextSettings } from './reader-text-settings.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
 import { useChapterEndDock } from './use-chapter-end-dock.ts';
 import { ReaderBookmarkList, toastText, useChapterBookmarks } from './reader-bookmarks.tsx';
 
-const mobileQuery = '(width < 600px)';
 const readMobile = () => window.matchMedia(mobileQuery).matches;
 const serverMobile = () => false;
 function subscribeMobile(listener: () => void) {

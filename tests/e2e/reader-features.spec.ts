@@ -80,3 +80,45 @@ test('desktop palette previews one language, returns focus and lands on the sele
     expect((await target.boundingBox())!.y).toBeGreaterThan(50);
   }
 });
+
+test('tablet dock follows touch portrait, safe width, rotation and split view', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 820, height: 1180 }, reducedMotion: 'reduce' });
+  await page.goto(at('/zh/read/browser-foundations/'));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  const dock = page.locator('.reader-dock');
+  const actions = page.locator('.reader-dock-action:visible');
+  await expect(actions).toHaveCount(4);
+  expect(await actions.evaluateAll(items => items.every(item => {
+    const box = item.getBoundingClientRect();
+    return box.width >= 44 && box.height >= 44;
+  }))).toBeTruthy();
+  for (const i of [0, 1, 2, 3]) {
+    await actions.nth(i).tap();
+    const sheet = page.locator('.reader-dock dialog[open]');
+    await expect(sheet).toBeVisible();
+    const bounds = (await sheet.boundingBox())!;
+    expect(bounds.width).toBeLessThanOrEqual(560);
+    expect(bounds.x + bounds.width / 2).toBeCloseTo(410, 0);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+  }
+  // Escape above deliberately protects the focused tool. Return to touch input.
+  await page.touchscreen.tap(400, 500);
+  await page.mouse.move(400, 500);
+  await page.mouse.wheel(0, 900);
+  await expect(dock).toHaveAttribute('data-collapsed', 'true');
+  const y = await page.evaluate(() => scrollY);
+  await page.locator('.reader-progress-pill').tap();
+  await expect(dock).toHaveAttribute('data-collapsed', 'false');
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+  for (const [width, height, fixed] of [[1180, 820, false], [820, 744, false], [743, 1180, false],
+    [744, 1180, true], [1023, 1180, true], [1024, 1180, false], [590, 1180, true]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(dock).toHaveCSS('position', fixed ? 'fixed' : 'relative');
+  }
+  await page.close();
+  const mouse = await browser.newPage({ viewport: { width: 820, height: 1180 } });
+  await mouse.goto(at('/read/browser-foundations/'));
+  await expect(mouse.locator('.reader-dock')).toHaveCSS('position', 'relative');
+  await mouse.close();
+});
