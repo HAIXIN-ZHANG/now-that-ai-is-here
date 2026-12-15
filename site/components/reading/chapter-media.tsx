@@ -7,11 +7,22 @@ import { withBasePath } from '../../config/deployment.ts';
 
 export function PassageLanding() {
   useEffect(() => {
+    let clear: (() => void) | undefined;
     function recover() {
+      clear?.();
       const { hash, search } = window.location;
       if (!/^#passage-[a-f0-9]{24}(?:-\d+)?$/.test(hash)) return;
       const article = document.querySelector('.chapter-prose');
-      if (!article || article.contains(document.getElementById(hash.slice(1)))) return;
+      if (!article) return;
+      const passage = document.getElementById(hash.slice(1));
+      if (passage && article.contains(passage)) {
+        passage.focus({ preventScroll: true });
+        passage.scrollIntoView({ block: 'start', behavior: 'instant' });
+        passage.dataset.passageArrival = '';
+        const timer = window.setTimeout(() => delete passage.dataset.passageArrival, 2000);
+        clear = () => { window.clearTimeout(timer); delete passage.dataset.passageArrival; };
+        return;
+      }
       const section = document.getElementById(new URLSearchParams(search).get('section') ?? '');
       const target = section && article.contains(section) ? section : article.querySelector('h1');
       if (target instanceof HTMLElement) {
@@ -21,7 +32,7 @@ export function PassageLanding() {
     }
     recover();
     window.addEventListener('hashchange', recover);
-    return () => window.removeEventListener('hashchange', recover);
+    return () => { clear?.(); window.removeEventListener('hashchange', recover); };
   }, []);
   return null;
 }

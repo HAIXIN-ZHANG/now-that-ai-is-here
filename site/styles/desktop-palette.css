@@ -1,0 +1,26 @@
+.search-across { display: none; }
+@media (min-width: 1024px) {
+  .search-across { display: inline-flex; }
+}
+dialog[data-reader-search]:has(.desktop-palette) { top: min(14vh, 126px); }
+.desktop-palette { font: .9375rem/1.48 system-ui, sans-serif; overflow-wrap: anywhere; color: var(--colors-fg-default); }
+.desktop-palette .search-toolbar { padding: 5px 24px; min-height: 56px; }
+.desktop-palette .search-field { display: flex; background: transparent; }
+.desktop-palette input { color: inherit; width: 100%; }
+.desktop-palette :is(footer, small, .search-toolbar > span, .palette-list p) {
+  color: var(--colors-fg-muted); font: 500 .8125rem/1.45 system-ui, sans-serif;
+}
+.palette-body { display: grid; grid-template-columns: 292px 1fr; height: min(432px, 75dvh - 114px); }
+.palette-list, .palette-preview { overflow: auto; overscroll-behavior: contain; }
+.palette-list { padding: 24px 12px; border-right: 1px solid var(--colors-border-default); }
+.palette-list [role=group] { margin-bottom: 18px; }
+.palette-list p { margin: 0 12px 9px; }
+.palette-list a { display: grid; align-content: center; padding: 10px 12px; min-height: 66px; border-radius: 10px; color: inherit; text-decoration: none; }
+.palette-list [aria-selected=true] { background: var(--colors-bg-subtle); color: var(--colors-fg-link); }
+.palette-preview { padding: 28px 25px; font: 1.0625rem/1.85 var(--fonts-reading-chinese); }
+.palette-preview:lang(en) { font: 1.125rem/1.6 var(--fonts-reading-english); }
+.palette-preview :is(small, strong) { display: block; margin-bottom: 16px; }
+.palette-preview b { color: var(--colors-fg-link); font-weight: 700; }
+.palette-empty { min-height: 176px; padding: 50px 40px; text-align: center; }
+.desktop-palette footer { display: flex; justify-content: space-between; align-items: center; min-height: 54px; padding: 4px 24px; border-top: 1px solid var(--colors-border-default); }
+.desktop-palette button { color: inherit; font: inherit; border: 0; background: transparent; min-height: 44px; cursor: pointer; }

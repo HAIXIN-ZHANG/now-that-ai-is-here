@@ -1,5 +1,5 @@
 import { getRevisedBook, getReaderEnglishBook, type ReadingBook } from '../../../content/book.ts';
-import { buildSearchIndex } from '../../../content/build-search-index.ts';
+import { buildPaletteIndex, buildSearchIndex } from '../../../content/build-search-index.ts';
 import { indexFilename } from '../../../components/search/search-source.ts';
 import type { ReaderScope } from '../../../config/reader-scope.ts';
 
@@ -17,12 +17,18 @@ const editions: (ReaderScope & { load: () => Promise<ReadingBook> })[] = [
 ];
 
 export function generateStaticParams() {
-  return editions.map(({ bookId, locale }) => ({ locale: indexFilename(bookId, locale) }));
+  return editions.flatMap(({ bookId, locale }) => {
+    const filename = indexFilename(bookId, locale);
+    return [{ locale: filename }, { locale: 'palette-' + filename }];
+  });
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string }> }) {
   const filename = (await params).locale;
-  const edition = editions.find(({ bookId, locale }) => indexFilename(bookId, locale) === filename);
+  const palette = filename.startsWith('palette-');
+  const edition = editions.find(({ bookId, locale }) =>
+    (palette ? 'palette-' : '') + indexFilename(bookId, locale) === filename);
   if (!edition) return new Response(null, { status: 404 });
-  return Response.json(buildSearchIndex(await edition.load(), edition.locale, edition.bookId));
+  const build = palette ? buildPaletteIndex : buildSearchIndex;
+  return Response.json(build(await edition.load(), edition.locale, edition.bookId));
 }

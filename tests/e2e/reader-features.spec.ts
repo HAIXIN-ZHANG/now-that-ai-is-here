@@ -39,3 +39,44 @@ test('chapter notice requires a prior visit before the update and can be dismiss
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
   await expect(notice).toHaveCount(0);
 });
+
+test('desktop palette previews one language, returns focus and lands on the selected passage', async ({ page }) => {
+  const indexes: string[] = [];
+  page.on('request', request => { if (request.url().includes('/palette-')) indexes.push(request.url()); });
+  for (const [width, path, word] of [[1440, '/read/browser-foundations/', 'browser'], [1024, '/zh/read/browser-foundations/', '浏览器']] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(at(path));
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    const origin = page.locator('article h2').first();
+    await origin.focus();
+    await page.keyboard.press('Control+k');
+    const palette = page.locator('.desktop-palette');
+    const box = palette.getByRole('combobox');
+    await expect(box).toBeFocused();
+    await box.fill(word);
+    await expect(palette.locator('.palette-preview b').first()).toHaveText(new RegExp(word, 'i'));
+    if (word === 'browser') {
+      await expect(palette).toContainText('Chinese only');
+      expect(indexes.length).toBe(2);
+      expect(indexes.every(url => url.endsWith('en.json'))).toBeTruthy();
+    }
+    await box.press('ArrowDown');
+    await box.press('ArrowDown');
+    await expect(palette.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
+    await box.press('ArrowUp');
+    await box.press('Escape');
+    await expect(origin).toBeFocused();
+    await page.locator('.search-trigger:visible').click();
+    await page.locator('.search-across:visible').click();
+    await box.fill('zzzz-not-a-real-result');
+    await expect(palette).toContainText(/No results|没有找到/);
+    await box.fill(word);
+    await expect(palette.getByRole('option').first()).toHaveAttribute('href', /#passage-/);
+    await box.press('Enter');
+    const target = page.locator('article :target');
+    await expect(target).toBeFocused();
+    await expect(target).toHaveAttribute('data-passage-arrival', '');
+    await expect(target).toBeInViewport();
+    expect((await target.boundingBox())!.y).toBeGreaterThan(50);
+  }
+});
