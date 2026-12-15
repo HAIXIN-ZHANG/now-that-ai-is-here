@@ -1,5 +1,7 @@
 'use client';
 
+import { createPortal } from 'react-dom';
+import '../../styles/passage-share.css';
 import { useEffect, useRef, useState } from 'react';
 import { passageUrl } from './passage-model.ts';
 import { ReportPreview, type ReportDraft } from './report-preview.tsx';
@@ -10,10 +12,20 @@ type SelectedPassage = { draft: ReportDraft; x: number; y: number; passage: HTML
 export function PassageSelectionReport({ context }: { context: SharingContext }) {
   const root = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<SelectedPassage | null>(null);
+  const zh = context.locale !== 'en';
+  const copyLabel = zh ? '复制这一段的链接' : 'Copy link to this passage';
+  const [paragraphs, setParagraphs] = useState<HTMLElement[]>([]);
+  const manual = useRef<HTMLDialogElement>(null);
+  const copied = useRef<HTMLSpanElement>(null);
+  const timer = useRef(0);
   const [active, setActive] = useState<SelectedPassage | null>(null);
   useEffect(() => {
     const article = root.current?.closest('article');
     if (!article) return;
+    // Add controls only to real rendered passages. Keep their text out of
+    // paragraph textContent, which supplies excerpts, bookmarks and progress.
+    const frame = requestAnimationFrame(() => setParagraphs(
+      [...article.querySelectorAll<HTMLElement>('p[id][data-passage-section]')]));
     function readSelection() {
       const selection = window.getSelection();
       const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
@@ -35,23 +47,55 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
       }
       setSelected({
         draft: { heading: heading.textContent, url: passageUrl(location.href, section, start.id, context.sourceHash), excerpt },
-        passage: start, x: Math.min(window.innerWidth - 85, Math.max(85, box.left + box.width / 2)),
-        y: box.top >= 105 ? box.top - 48 : Math.min(window.innerHeight - 48, box.bottom + 4),
+        passage: start, x: window.innerWidth < 360 ? window.innerWidth / 2 : Math.min(window.innerWidth - 175, Math.max(175, box.left + box.width / 2)),
+        y: box.top >= 154 ? box.top - 72 : Math.min(window.innerHeight - 96, box.bottom + 4),
       });
     }
     document.addEventListener('selectionchange', readSelection);
     window.addEventListener('scroll', readSelection, { passive: true });
     window.addEventListener('resize', readSelection);
     return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer.current);
       document.removeEventListener('selectionchange', readSelection);
       window.removeEventListener('scroll', readSelection);
       window.removeEventListener('resize', readSelection);
     };
   }, [context.sourceHash]);
+  async function copy(paragraph: HTMLElement) {
+    const url = passageUrl(location.href, paragraph.dataset.passageSection!, paragraph.id, context.sourceHash);
+    try {
+      await navigator.clipboard.writeText(url);
+      if (!copied.current) return;
+      copied.current.textContent = zh ? '已复制' : 'Copied';
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => { if (copied.current) copied.current.textContent = ''; }, 2000);
+    } catch {
+      const field = manual.current?.querySelector('textarea');
+      if (!manual.current || !field) return;
+      field.value = url;
+      manual.current.showModal();
+      field.focus({ preventScroll: true });
+      field.select();
+    }
+  }
+
   return <div ref={root} className="reader-selection-report">
-    {selected && !active && <button type="button" aria-haspopup="dialog" className="reader-selection-action"
-      style={{ left: selected.x, top: selected.y }} onPointerDown={event => event.preventDefault()}
-      onClick={() => setActive(selected)}>{context.locale === 'en' ? 'Report selected text' : '反馈选中文字'}</button>}
+    {paragraphs.map(paragraph => createPortal(
+      <button className="passage-copy" type="button" aria-label={copyLabel}
+        onClick={() => void copy(paragraph)} />, paragraph, paragraph.id))}
+    <span className="passage-copied" role="status" ref={copied} />
+    <dialog className="reader-report passage-manual" ref={manual} aria-label={copyLabel}>
+      <label>{zh ? '手动复制' : 'Copy manually'}<textarea readOnly onFocus={event => event.target.select()} /></label>
+      <button type="button" onClick={() => manual.current?.close()}>{zh ? '关闭' : 'Close'}</button>
+    </dialog>
+    {selected && !active && <div className="reader-selection-action passage-menu"
+      style={{ left: selected.x, top: selected.y }} onPointerDown={event => event.preventDefault()}>
+      <button type="button" onClick={() => void copy(selected.passage)}>{copyLabel}</button>
+      <button type="button" aria-haspopup="dialog" onClick={() => setActive(selected)}>
+        {zh ? '反馈选中文字' : 'Report selected text'}
+      </button>
+    </div>}
     {active && <ReportPreview context={context} draft={active.draft} dismiss={() => setActive(null)} returnFocus={() => {
       active.passage.focus({ preventScroll: true });
     }} />}

@@ -6,6 +6,7 @@ import { formatDuration } from '../../content/chapter-recordings.ts';
 import { withBasePath } from '../../config/deployment.ts';
 
 export function PassageLanding() {
+  const notice = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let clear: (() => void) | undefined;
     function recover() {
@@ -25,16 +26,25 @@ export function PassageLanding() {
       }
       const section = document.getElementById(new URLSearchParams(search).get('section') ?? '');
       const target = section && article.contains(section) ? section : article.querySelector('h1');
-      if (target instanceof HTMLElement) {
+      if (target instanceof HTMLElement && notice.current) {
+        const banner = notice.current;
+        const en = document.documentElement.lang === 'en';
+        banner.textContent = target === section
+          ? en ? 'This passage has changed. You’re at the start of its section.' : '这一段后来改过，已带你到所在小节'
+          : en ? 'This passage and section are unavailable. You’re at the chapter opening.' : '这一段和原小节都已找不到，已带你到章首';
+        const timer = window.setTimeout(() => { banner.textContent = ''; }, 6000);
+        clear = () => { window.clearTimeout(timer); banner.textContent = ''; };
         target.focus({ preventScroll: true });
-        target.scrollIntoView();
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        const overlap = banner.getBoundingClientRect().bottom + 14 - target.getBoundingClientRect().top;
+        if (overlap > 0) window.scrollBy({ top: -overlap, behavior: 'instant' });
       }
     }
     recover();
     window.addEventListener('hashchange', recover);
     return () => { clear?.(); window.removeEventListener('hashchange', recover); };
   }, []);
-  return null;
+  return <div className="passage-recovery" ref={notice} role="status" />;
 }
 
 export function ChapterAudio({ recording }: { recording: ChapterRecording }) {

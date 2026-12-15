@@ -122,3 +122,52 @@ test('tablet dock follows touch portrait, safe width, rotation and split view', 
   await expect(mouse.locator('.reader-dock')).toHaveCSS('position', 'relative');
   await mouse.close();
 });
+
+test('passage copy supports keyboard, manual fallback, selection and revised destinations', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(at('/zh/read/browser-foundations/'));
+  const passage = page.locator('article p[data-passage-section]').nth(5);
+  const copy = passage.getByRole('button', { name: '复制这一段的链接' });
+  await passage.hover();
+  await expect(copy).toHaveCSS('opacity', '1');
+  expect((await copy.boundingBox())!.width).toBe(44);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
+  await copy.press('Enter');
+  const manual = page.locator('dialog.passage-manual textarea');
+  await expect(manual).toBeFocused();
+  const url = new URL(await manual.inputValue());
+  expect(url.hash).toBe('#' + await passage.getAttribute('id'));
+  expect(url.searchParams.get('section')).toBe(await passage.getAttribute('data-passage-section'));
+  expect(url.searchParams.get('v')).toMatch(/^[a-f0-9]{12}$/);
+  await manual.press('Escape');
+  await expect(copy).toBeFocused();
+  await page.goto(url.href);
+  await expect(passage).toHaveAttribute('data-passage-arrival', '');
+  await expect(passage).toHaveCSS('animation-name', 'none');
+  await expect(passage).not.toHaveAttribute('data-passage-arrival', '');
+  url.hash = 'passage-' + '0'.repeat(24);
+  await page.goto(url.href);
+  const notice = page.locator('.passage-recovery');
+  await expect(notice).toHaveText('这一段后来改过，已带你到所在小节');
+  const heading = page.locator('article h2:focus,article h1:focus,article h3:focus');
+  await expect(heading).toHaveAttribute('id', url.searchParams.get('section')!);
+  expect((await heading.boundingBox())!.y).toBeGreaterThan((await notice.boundingBox())!.y + (await notice.boundingBox())!.height);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(at('/books/everyday-life/read/essay-01/'));
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
+    value: { async writeText(url: string) { document.body.dataset.testCopy = url; } },
+  }));
+  const selected = page.locator('article p[data-passage-section]').first();
+  await selected.scrollIntoViewIfNeeded();
+  await selected.evaluate(element => {
+    const range = new Range();
+    range.selectNodeContents(element);
+    getSelection()?.removeAllRanges();
+    getSelection()?.addRange(range);
+  });
+  await page.locator('.passage-menu').getByRole('button', { name: 'Copy link to this passage' }).click();
+  await expect(page.locator('.passage-copied')).toHaveText('Copied');
+  const copied = new URL((await page.locator('body').getAttribute('data-test-copy'))!);
+  expect(copied.pathname).toBe(at('/books/everyday-life/read/essay-01/'));
+  expect(copied.hash).toBe('#' + await selected.getAttribute('id'));
+});
