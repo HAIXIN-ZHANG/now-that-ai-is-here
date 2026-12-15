@@ -27,6 +27,16 @@ export function paletteSearch(locale: Locale, indexes: Partial<Record<BookId, In
       const words = new Set(normalizeSearch(value).match(/[\p{Script=Latin}\p{N}_]+/gu));
       return latin.every(term => words.has(term));
     }
+    function preview(text: string, whole: boolean) {
+      const parts = highlightSearch(text, query);
+      if (!whole || !latin.length) return parts;
+      return parts.map((part, i) => {
+        if (!part.matched || !latin.includes(normalizeSearch(part.text))) return part;
+        const attached = /[\p{Script=Latin}\p{N}_]$/u.test(parts[i - 1]?.text ?? '') ||
+          /^[\p{Script=Latin}\p{N}_]/u.test(parts[i + 1]?.text ?? '');
+        return attached ? { ...part, matched: false } : part;
+      });
+    }
     return groups.map(({ bookId, title, unavailable, index }) => {
       if (!index) return { bookId, title, unavailable, results: [] };
       const numbered = bookId === 'work' && requestedChapter(normalizeSearch(query));
@@ -47,14 +57,19 @@ export function paletteSearch(locale: Locale, indexes: Partial<Record<BookId, In
         const chapterOnly = match.kind === 'chapter';
         const whole = wholeWords(passage?.text ?? (chapterOnly ? entry.chapterTitle : entry.headingTitle + ' ' + entry.text));
         if (passage && whole) exact.add(entry.chapterId);
+        const heading = entry.chapterTitle + ' ' + entry.headingTitle;
+        // The sheet scorer also rewards partial heading matches. Do not give
+        // "Line" that boost for "Lin" when ranking whole-word passages.
+        const headingRank = !latin.length ? 0 : wholeWords(heading) ? 1 :
+          latin.some(term => normalizeSearch(heading).includes(term)) ? -1 : 0;
         return {
-          whole,
+          whole, headingRank,
           href, chapter: entry.chapterTitle, section: chapterOnly ? '' : entry.headingTitle,
           chapterId: entry.chapterId, kind: passage ? 'passage' : match.kind,
           get preview() {
-            if (chapterOnly) return highlightSearch(entry.chapterTitle, query);
+            if (chapterOnly) return preview(entry.chapterTitle, whole);
             const text = passage?.text ?? match.excerpt;
-            return highlightSearch(terms.some(term => normalizeSearch(text).includes(term)) ? text : entry.headingTitle, query);
+            return preview(terms.some(term => normalizeSearch(text).includes(term)) ? text : entry.headingTitle, whole);
           },
         };
       });
@@ -62,7 +77,7 @@ export function paletteSearch(locale: Locale, indexes: Partial<Record<BookId, In
       const hasWord = hits.some(hit => hit.whole);
       const results = numbered ? hits : hits.filter(hit => (!hasWord || hit.whole) &&
         (hit.kind !== 'chapter' || !exact.has(hit.chapterId)))
-        .sort((a, b) => Number(b.kind === 'passage') - Number(a.kind === 'passage'));
+        .sort((a, b) => Number(b.kind === 'passage') - Number(a.kind === 'passage') || b.headingRank - a.headingRank);
       return { bookId, title, unavailable, results };
     });
   };
