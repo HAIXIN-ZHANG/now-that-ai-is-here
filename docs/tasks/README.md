@@ -13,9 +13,9 @@ This page is the queue: the only place where task status lives. Each task has on
 
 **The [Phase 1 milestones](../roadmap.md#phase-1-milestones) list the review stages and their checkpoints**.
 
-## Queue · prepared 28 November 2026
+## Queue · updated 15 December 2026
 
-The Tech Lead coordinates one engineering task at a time alongside writing. Volume I corrections take priority. The author approved parallel work on the guide and Volume II beta candidates. Drafts, review and permission to publish are separate.
+The Tech Lead coordinates one engineering task at a time alongside writing. Volume I corrections take priority. The [four-week plan](../roadmap.md#now) brings selected reader work forward. Review, publishing a branch, merging and releasing are separate decisions.
 
 | ID | Task | Executes | Depends on | Status |
 | --- | --- | --- | --- | --- |
@@ -29,14 +29,20 @@ The Tech Lead coordinates one engineering task at a time alongside writing. Volu
 | T-005 | **Product documents.** PRD, vision, project index and Chinese stage summary rewritten, with the old versions archived. | PM | — | Done 28 Nov |
 | T-006 | [Titles and public pages](T-006-rename-and-public-pages.md) | Developer | Keep existing URLs and the first edition intact | In review · Local bookshelf and documentation updates. |
 | T-007 | **Admit the Volume I candidates to the site.** Adopt the revised preface, the trimmed Part 8 chapter and the retitled closing: update manifest hashes, search, links and tests. Add part openers and the whole-book map, which need part-introduction support in the reader. | Developer | T-006; part-opener rendering needs the V4 design | Partly ready |
-| T-008 | Production guide | Writer | Author-approved local exception | In review · Chinese beta candidate with a short preface and Chapters 1–17. Three entries are reserved. No comparative experiment or publication authorised. |
-| T-018 | Volume II, everyday life with AI | Writer | Author-approved local exception | In review · Beta candidate with 54 pieces in Chinese and 54 in English. No PDF included. |
+| T-008 | Production guide | Writer | Author supplies the three remaining pieces | Chinese beta live in #89 with a preface and Chapters 1–17. No English edition. |
+| T-018 | Volume II, everyday life with AI | Writer | Author read-through | Bilingual beta live in #89. Each language has 54 pieces. No PDF. |
 | T-009 | **Reader usability measurement.** No campaign analytics. | Developer | Separate author approval and privacy review | On hold |
 | T-016 | [Content foundations](T-016-content-foundations.md) | Developer | Source and figure checks | Keep the English source check in force. Review further image support separately. |
-| T-010 | [V4 reader](T-010-v4-reader.md) | Developer | Figma for design changes | In review · Volume I is live in both languages. The guide and Volume II share its reader in this candidate. |
+| T-010 | [V4 reader](T-010-v4-reader.md) | Developer | Figma for design changes | Shared reader live in #89. The author’s iPhone walk remains open. |
 | T-011 | [Volume I editorial revisions](T-011-volume-one-flagship-revision.md) | Writer | Check Chinese sources and English pairings | In review · The Chapter 40 correction and A5-R6 are live (#88). See [available editions](../reader-roadmap.md). |
 | T-012 | **Check the Part 4 PostgreSQL example.** Desk trace of every schedule against the PostgreSQL 18 documentation, instead of a container run (author, 28 Nov). | Delivery Lead | — | Done 28 Nov: [trace](../../book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-desk-trace-20261128.md). A container run is optional later |
-| T-013 | **Phase 1 reader trial** with three to five target readers on F1–F3. | Author runs it; PM prepares and records | T-011, deployed | Planned: [plan](../audience/reader-trial-plan.md) |
+| T-013 | [Reader trial](../audience/reader-trial-plan.md) | Author with friends | Author chooses readers and timing | Planned. Track the Volume I retelling exercise separately from general feedback in T-022. |
+| T-019 | Tablet contents, update history (W1), search preview (W6), motion (U3), portrait dock, passage links (W2) and interactive figure (W5) | Developer and Visual Designer | V4 for existing controls. Author accepts new Figma frames before new UI. | On 15 Dec 2026 the author accepted the 50 frames in B1, B2, B3, B5 and B6 on Figma page 10. [Draft #92](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/92) at `8d14879` implements all five groups. It has not been merged or released. |
+| T-020 | Volume I glossary cards (W3) and routes for frontend, backend and product readers (W4) | Writer, then Visual Designer and Developer | Author approves the lists, then the Figma screens | Author approved 28 terms and three routes of eight chapters each on 15 Dec 2026. B7 designs await author review. |
+| T-021 | V4.1 heading font, typography, bookshelf, interaction feedback and dark mode (U1, U2, U4, U6, U7) | Designer and Visual Designer | Author approves a decision record and separately permits the font download | [PDR-014](../decisions/pdr-014-v4-1-refinement.md) and the official download approved on 15 Dec 2026. Figma review precedes implementation. |
+| T-022 | Corrections across all three works | Writer and Tech Lead | Notes supplied by the author | Ready for feedback. Group by book, piece and language for weekly review. |
+
+**Maintenance.** Dependabot alert #3 concerns a [low-severity matching cache issue](https://github.com/advisories/GHSA-3924-r96c-gp9w) in minimatch 11.0.8. Only development tools in the ESLint dependency tree use it. The static reader does not ship this package. [PR #90](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/90) merged the lockfile fix for 11.0.10 on 15 Dec 2026.
 
 ## Backlog
 
