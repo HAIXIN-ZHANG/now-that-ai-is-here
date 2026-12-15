@@ -15,7 +15,9 @@ dialog[data-reader-search]:has(.desktop-palette) { top: min(14vh, 126px); }
 .palette-list { padding: 24px 12px; border-right: 1px solid var(--colors-border-default); }
 .palette-list [role=group] { margin-bottom: 18px; }
 .palette-list p { margin: 0 12px 9px; }
-.palette-list a { display: grid; align-content: center; padding: 10px 12px; min-height: 66px; border-radius: 10px; color: inherit; text-decoration: none; }
+.palette-list a { display: grid; grid-template-columns: 2ch 1fr; column-gap: 8px; align-content: center; padding: 10px 12px; min-height: 66px; border-radius: 10px; color: inherit; text-decoration: none; }
+.palette-list .palette-number { text-align: end; font-variant-numeric: tabular-nums; }
+.palette-list small { grid-column: 2; }
 .palette-list [aria-selected=true] { background: var(--colors-bg-subtle); color: var(--colors-fg-link); }
 .palette-preview { padding: 28px 25px; font: 1.0625rem/1.85 var(--fonts-reading-chinese); }
 .palette-preview:lang(en) { font: 1.125rem/1.6 var(--fonts-reading-english); }

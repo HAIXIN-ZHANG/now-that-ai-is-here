@@ -64,6 +64,15 @@ test('desktop palette previews one language, returns focus and lands on the sele
     await box.press('ArrowDown');
     await expect(palette.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
     await box.press('ArrowUp');
+    const list = palette.getByRole('listbox');
+    for (let i = 0; i < 9; i++) await box.press('ArrowDown');
+    expect(await list.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+    await box.fill(word === 'browser' ? 'page' : '页面');
+    const first = palette.getByRole('option').first();
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+    await expect(first).toBeInViewport({ ratio: 1 });
+    expect(await list.evaluate(node => node.scrollTop)).toBe(0);
+    expect(await palette.locator('.palette-preview').evaluate(node => node.scrollTop)).toBe(0);
     await box.press('Escape');
     await expect(origin).toBeFocused();
     await page.locator('.search-trigger:visible').click();

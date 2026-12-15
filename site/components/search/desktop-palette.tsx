@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Locale } from '../../config/i18n.ts';
 import type { BookId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
@@ -23,6 +23,8 @@ function numberOf(book: BookId, id: string) {
 
 export function DesktopPalette({ locale, id, initial, close, visit, collapse }: Props) {
   const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(initial);
   const [active, select] = useState(-1);
   const [composing, compose] = useState(false);
@@ -59,6 +61,13 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse }: 
     ? lookup(query) : [], [lookup, composing, query]);
   const matches = groups.flatMap(group => group.results);
   const selected = matches[Math.max(active, 0)];
+  // A new query selects its first result. Keep that item and its preview visible.
+  useLayoutEffect(() => {
+    if (results.current) results.current.scrollTop = 0;
+  }, [query]);
+  useLayoutEffect(() => {
+    if (preview.current) preview.current.scrollTop = 0;
+  }, [query, selected]);
   const indexes = new Map(matches.map((hit, i) => [hit, i]));
   const option = (i: number) => id + '-result-' + i;
   return <div className="desktop-palette" onKeyDown={event => {
@@ -89,7 +98,7 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse }: 
       <span id={id + '-scope'}>{zh ? '仅搜中文' : 'English only'}</span>
     </div>
     {selected ? <div className="palette-body">
-      <div className="palette-list" role="listbox" aria-label={m.title} id={id + '-list'}>
+      <div ref={results} className="palette-list" role="listbox" aria-label={m.title} id={id + '-list'}>
         {groups.map(group => <div role="group" key={group.bookId} aria-label={labels[group.bookId]}>
           <p>{labels[group.bookId]}</p>
           {group.unavailable && <p>{group.unavailable}</p>}
@@ -98,13 +107,14 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse }: 
             const number = numberOf(group.bookId, result.chapterId);
             return <a key={result.href} id={option(i)} href={path(result.href)} role="option"
               aria-selected={selected === result} tabIndex={-1} onMouseMove={() => select(i)} onClick={visit}>
-              {number && number + '　'}{result.chapter}
+              <span className="palette-number">{number}</span>
+              <span>{result.chapter}</span>
               {result.section && result.section !== result.chapter && <small>{result.section}</small>}
             </a>;
           })}
         </div>)}
       </div>
-      <div className="palette-preview" aria-live="polite" aria-atomic="true">
+      <div ref={preview} className="palette-preview" aria-live="polite" aria-atomic="true">
         <small>{selected.chapter}</small>
         {selected.section && selected.chapter !== selected.section && <strong>{selected.section}</strong>}
         <p>{selected.preview.map((part, i) => part.matched ? <b key={i}>{part.text}</b> : part.text)}</p>
