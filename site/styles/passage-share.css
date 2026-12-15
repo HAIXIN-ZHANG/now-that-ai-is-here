@@ -1,8 +1,36 @@
-.passage-copy { display: none; }
+/* With no margin, keep the control in the accessibility tree and give
+   keyboard focus its own line after the passage. */
+.passage-copy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  border: 0;
+  scroll-margin-block: 110px;
+}
+.passage-copy:focus-visible {
+  position: static;
+  display: block;
+  width: fit-content;
+  height: auto;
+  min-height: 44px;
+  clip-path: none;
+  color: var(--colors-fg-link);
+  background: var(--colors-bg-subtle);
+  font: .875rem/1.5 system-ui, sans-serif;
+  padding: 4px 10px;
+}
+.passage-copy:focus-visible::before { content: attr(aria-label); }
+.chapter-opening-grid:has(.passage-copy:focus-visible) { display: block; }
 @media (min-width: 800px) and (hover: hover), (min-width: 1024px) {
   .chapter-prose p[data-passage-section]:not(:has(.chapter-margin-note)) { position: relative; }
   .chapter-prose .passage-copy {
     display: grid;
+    clip-path: none;
+    overflow: visible;
+    padding: 0;
     place-items: center;
     position: absolute;
     top: 0;
@@ -19,7 +47,7 @@
     scroll-margin-block: 90px;
   }
   p:has(.chapter-margin-note) > .passage-copy { top: auto; }
-  .passage-copy::before { content: '¶'; }
+  .chapter-prose .passage-copy::before { content: '¶'; }
   p:hover > .passage-copy, .passage-copy:focus-visible { opacity: 1; }
   .passage-copy:is(:hover,:focus-visible)::after {
     position: absolute;
@@ -68,4 +96,25 @@
 .chapter-prose p[data-passage-arrival] { border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .chapter-prose p[data-passage-arrival] { box-shadow: -3px 0 var(--colors-fg-link); }
+}
+
+/* At 1024 the pinned rail leaves 42px or less beside the column. */
+@media (1024px <= width < 1080px) {
+  .chapter-layout[data-wide-contents="open"] .chapter-prose .passage-copy {
+    right: auto;
+    left: 0;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .chapter-layout[data-wide-contents="open"] .chapter-prose .passage-copy:focus-visible {
+    position: static;
+    clip-path: none;
+    width: fit-content;
+    height: auto;
+    padding: 4px 10px;
+    font: .875rem/1.5 system-ui, sans-serif;
+  }
+  .chapter-layout[data-wide-contents="open"] .passage-copy:focus-visible::before { content: attr(aria-label); }
+  .chapter-layout[data-wide-contents="open"] .passage-copy::after { display: none; }
 }

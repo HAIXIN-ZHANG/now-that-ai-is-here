@@ -152,22 +152,53 @@ test('passage copy supports keyboard, manual fallback, selection and revised des
   const heading = page.locator('article h2:focus,article h1:focus,article h3:focus');
   await expect(heading).toHaveAttribute('id', url.searchParams.get('section')!);
   expect((await heading.boundingBox())!.y).toBeGreaterThan((await notice.boundingBox())!.y + (await notice.boundingBox())!.height);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 320, height: 844 });
   await page.goto(at('/books/everyday-life/read/essay-01/'));
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
     value: { async writeText(url: string) { document.body.dataset.testCopy = url; } },
   }));
   const selected = page.locator('article p[data-passage-section]').first();
-  await selected.scrollIntoViewIfNeeded();
+  const keyboard = selected.getByRole('button', { name: 'Copy link to this passage' });
+  await page.keyboard.press('Tab');
+  await keyboard.focus();
+  await expect(keyboard).toBeFocused();
+  expect((await keyboard.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await keyboard.press('Enter');
+  await expect(page.locator('.passage-copied')).toHaveText('Copied');
+  await selected.focus();
+  await selected.evaluate(element => element.scrollIntoView({ block: 'center' }));
   await selected.evaluate(element => {
     const range = new Range();
     range.selectNodeContents(element);
     getSelection()?.removeAllRanges();
     getSelection()?.addRange(range);
   });
-  await page.locator('.passage-menu').getByRole('button', { name: 'Copy link to this passage' }).click();
+  const menu = page.locator('.passage-menu');
+  await expect(menu).toBeVisible();
+  const controls = (await menu.boundingBox())!;
+  const selection = (await selected.boundingBox())!;
+  expect(controls.x).toBeGreaterThanOrEqual(0);
+  expect(controls.x + controls.width).toBeLessThanOrEqual(320);
+  expect(controls.y + controls.height <= selection.y || controls.y >= selection.y + selection.height).toBeTruthy();
+  await menu.getByRole('button', { name: 'Copy link to this passage' }).click();
   await expect(page.locator('.passage-copied')).toHaveText('Copied');
   const copied = new URL((await page.locator('body').getAttribute('data-test-copy'))!);
   expect(copied.pathname).toBe(at('/books/everyday-life/read/essay-01/'));
   expect(copied.hash).toBe('#' + await selected.getAttribute('id'));
+});
+
+test('passage copy stays clear of the pinned 300px rail at 1024', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(at('/zh/read/browser-foundations/'));
+  await page.locator('.reader-contents .reader-dock-action').press('Enter');
+  await page.locator('[data-contents-pin]:visible').click();
+  await expect(page.locator('.reader-wide-contents')).toBeInViewport();
+  await page.keyboard.press('Tab');
+  const copy = page.locator('p .passage-copy').nth(6);
+  await copy.focus();
+  const bounds = (await copy.boundingBox())!;
+  expect(bounds.x).toBeGreaterThanOrEqual(300);
+  expect(bounds.height).toBeGreaterThanOrEqual(44);
+  await expect(copy).toBeInViewport();
 });
