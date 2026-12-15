@@ -243,7 +243,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
             window.requestAnimationFrame(() => dock.current?.querySelector<HTMLElement>('.reader-contents .reader-dock-action')?.focus({ preventScroll: true }));
           }
         }}><ReaderIcon name="grid" /></button>
-        <a className="reader-end-go" href={withBasePath(next.href, process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={nextName}>
+        <a className="reader-end-go" data-chapter-link="dock" href={withBasePath(next.href, process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={nextName}>
           <span>{nextAction}{nextNumber && ` · ${nextNumber}`}</span><span aria-hidden="true">›</span>
         </a>
       </div>}

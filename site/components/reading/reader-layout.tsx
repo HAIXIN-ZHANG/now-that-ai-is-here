@@ -6,7 +6,7 @@ import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
 import { useTheme } from '../../theme/use-theme.ts';
 import { useReaderTone } from '../../theme/use-reader-tone.ts';
-import { takeBookReturn } from './book-return.ts';
+import { clearBookReturn, takeBookReturn, rememberBookReturn } from './book-return.ts';
 import { ReaderChrome, ReaderContentsLinks } from './reader-chrome.tsx';
 import { useReaderContentsPreference } from './reader-contents-preference.ts';
 import { ReaderWideContents } from './reader-wide-contents.tsx';
@@ -82,6 +82,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     const releaseViewport = preserveReadingViewport(layout);
     const header = layout.querySelector<HTMLElement>('.reader-header');
     const returnPlace = takeBookReturn();
+    let chapterReturn = returnPlace?.focus === 'chapter';
     let pendingHash = returnPlace === undefined ? window.location.hash : '';
     let frame = 0;
     let returnFrame = 0;
@@ -134,7 +135,12 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
       });
     };
     // A fragment owns its landing only until the reader deliberately scrolls or interacts again.
-    const relinquish = () => { pendingHash = ''; window.cancelAnimationFrame(returnFrame); returnFrame = 0; };
+    const relinquish = () => {
+      pendingHash = '';
+      if (chapterReturn) { clearBookReturn(); chapterReturn = false; }
+      window.cancelAnimationFrame(returnFrame);
+      returnFrame = 0;
+    };
     const observer = new ResizeObserver(schedule);
     for (const element of [header, layout.querySelector('.reader-body')]) if (element) observer.observe(element);
     window.addEventListener('hashchange', navigate);
@@ -145,6 +151,12 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     else returnFrame = window.requestAnimationFrame(() => {
       returnFrame = 0;
       window.scrollTo({ top: returnPlace.top, behavior: 'instant' });
+      if (returnPlace.focus === 'chapter') {
+        const link = Array.from(layout.querySelectorAll<HTMLAnchorElement>('a[data-chapter-link]'))
+          .find(item => item.dataset.chapterLink === returnPlace.link && item.getClientRects().length && !item.closest('[inert]'));
+        link?.focus({ preventScroll: true });
+        return;
+      }
       const selector = returnPlace.focus === 'map'
         ? '.reader-header .reader-contents .reader-dock-action, .reader-header .reader-progress-pill'
         : '.reader-header .books-link';
@@ -167,7 +179,17 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     return () => window.removeEventListener('scroll', dismiss);
   }, [movedSection]);
 
-  return <div ref={root} className="chapter-layout" data-reader-locale={locale} data-enhanced={ready}
+  return <div ref={root} onClickCapture={event => {
+    // The entry still carries its original shared passage even at chapter end.
+    if (!location.hash || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[data-chapter-link]');
+    if (!link || link.pathname === location.pathname) return;
+    // A native hash jump can create an entry with no router state. Keep the next
+    // chapter navigation native too so Back can restore the entire document.
+    if (!window.history.state) event.stopPropagation();
+    rememberBookReturn('chapter', link.dataset.chapterLink);
+  }} className="chapter-layout" data-reader-locale={locale} data-enhanced={ready}
     data-reader-tone={tone} data-reader-accent={readerAccent} data-wide-contents={contentsOpen ? 'open' : undefined}>
     <a className="skip-link" href="#reader-chapter-end">{chapter.bookId === 'life'
       ? zh ? '跳到本篇末尾' : 'Skip to the end of this essay'

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChapterRecording } from '../../content/chapter-recordings.ts';
 import { formatDuration } from '../../content/chapter-recordings.ts';
+import { returningToChapter } from './book-return.ts';
 import { withBasePath } from '../../config/deployment.ts';
 
 export function PassageLanding() {
@@ -33,14 +34,29 @@ export function PassageLanding() {
           ? en ? 'This passage has changed. You’re at the start of its section.' : '这一段后来改过，已带你到所在小节'
           : en ? 'This passage and section are unavailable. You’re at the chapter opening.' : '这一段和原小节都已找不到，已带你到章首';
         const timer = window.setTimeout(() => { banner.textContent = ''; }, 6000);
-        clear = () => { window.clearTimeout(timer); banner.textContent = ''; };
+        const align = () => {
+          if (document.activeElement !== target || location.hash !== hash) return;
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          const overlap = banner.getBoundingClientRect().bottom + 14 - target.getBoundingClientRect().top;
+          if (overlap > 0) window.scrollBy({ top: -overlap, behavior: 'instant' });
+        };
         target.focus({ preventScroll: true });
-        target.scrollIntoView({ block: 'start', behavior: 'instant' });
-        const overlap = banner.getBoundingClientRect().bottom + 14 - target.getBoundingClientRect().top;
-        if (overlap > 0) window.scrollBy({ top: -overlap, behavior: 'instant' });
+        align();
+        // During reload, native scroll restoration can follow the initial fallback.
+        let frame = 0;
+        const shown = () => { frame = window.requestAnimationFrame(align); };
+        const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+        if (navigation?.type === 'reload' && document.readyState !== 'complete') {
+          window.addEventListener('pageshow', shown, { once: true });
+        }
+        clear = () => {
+          window.clearTimeout(timer); banner.textContent = '';
+          window.removeEventListener('pageshow', shown);
+          window.cancelAnimationFrame(frame);
+        };
       }
     }
-    recover();
+    if (!returningToChapter()) recover();
     window.addEventListener('hashchange', recover);
     return () => { clear?.(); window.removeEventListener('hashchange', recover); };
   }, []);

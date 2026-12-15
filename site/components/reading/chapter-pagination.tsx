@@ -51,7 +51,7 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
   const heading = source?.tree.children.findLast(block => block.type === 'heading');
   const headingId = heading?.data?.id;
 
-  const previousLink = previous && <Link href={chapterPath(previous, locale)} rel="prev" className="chapter-end-prev">
+  const previousLink = previous && <Link href={chapterPath(previous, locale)} data-chapter-link="previous" rel="prev" className="chapter-end-prev">
     <span aria-hidden="true">‹</span>{zh ? essay ? '上一篇' : labels.previous : backAcrossGap ? `Back to Chapter ${previousNumber}` : 'Previous'}
     <span className="visually-hidden"> · {chapter.bookId !== 'work' ? previous.title : (zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title}</span>
   </Link>;
@@ -59,7 +59,7 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
     ? next?.id === 'closing' ? '继续阅读尾声' : '继续阅读下一章'
     : essay ? position : zh ? labels.next : next?.overview ? 'Read overview'
       : next?.id === 'closing' ? 'Read the closing' : gap ? 'Next in English' : 'Next chapter';
-  const nextLink = next && <Link href={next.href} className="chapter-end-next">
+  const nextLink = next && <Link href={next.href} data-chapter-link="next" className="chapter-end-next">
     {nextAction}{!readingVolumeOne && <span aria-hidden="true">›</span>}
     <span className="visually-hidden"> · {next.title}</span>
   </Link>;
@@ -70,7 +70,7 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
       route={log.route} changedAt={latest?.changedAt} />}
     <nav className="chapter-pagination chapter-end" id="reader-chapter-end" data-volume-one={readingVolumeOne || undefined} tabIndex={-1} aria-label={labels.label}>
       {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
-      {next ? <Link href={next.href} rel="next" className="chapter-next">
+      {next ? <Link href={next.href} data-chapter-link="preview" rel="next" className="chapter-next">
         <span className="chapter-next-label">{nextLabel}</span>
         <strong className="chapter-next-title">{next.title}</strong>
         {next.excerpt && <span className="chapter-next-excerpt">{next.excerpt}</span>}
