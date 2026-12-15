@@ -547,6 +547,9 @@ test('appearance separates System/Light/Dark and persists explicit choices acros
   await expect(page.locator('.appearance-panel:popover-open')).toHaveCount(0);
   const trigger = page.locator('.reader-dock').getByRole('button', { name: '阅读设置', exact: true });
   await expect(trigger).toBeFocused();
+  // The width change restores the live passage over two frames. Measure the
+  // settings interaction only after that independent adjustment has finished.
+  await page.evaluate(() => new Promise<number>(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve))));
   const beforeSettings = await page.evaluate(() => scrollY);
   await chooseAppearance(page, getMessages('zh').nightTheme);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
