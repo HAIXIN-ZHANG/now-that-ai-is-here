@@ -39,3 +39,6 @@
   .update-log { margin-top: 74px; font-size: 1.1875rem; }
   .update-log h1 { font-size: 2.125rem; }
 }
+
+/* The log provides its own 22px reading gutter inside the full-width landing shell. */
+main.shell:has(.update-log) { margin: 0; padding: 0; max-width: none; width: 100%; }

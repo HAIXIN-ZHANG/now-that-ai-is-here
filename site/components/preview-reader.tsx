@@ -134,10 +134,12 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const other = alternate(page);
   if (bookId === 'guide' && !row && page.route === previewRoot('guide', locale)) return <PreviewEntryPage locale={locale} current="guide" />;
   const bookHome = bookId === 'work' ? localePath(locale) : previewRoot(bookId, locale);
+  const log = page.route.endsWith('/updates/');
   const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}
+    brandHref={log ? bookHome : undefined} bookTitle={log ? bookCatalog[bookId].editions[locale].title : undefined}
     language={other ? { href: other, label: zh ? 'English' : '中文' } : undefined} />;
   const footer = <Footer page={page} />;
-  if (page.route.endsWith('/updates/')) return <div className="v4-zh-directory">
+  if (log) return <div className="v4-zh-directory">
     {header}<UpdateLog bookId={bookId} locale={locale} />{footer}
   </div>;
   const contents = zh ? '目录' : 'Contents';
