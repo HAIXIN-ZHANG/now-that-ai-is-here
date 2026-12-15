@@ -56,9 +56,9 @@ for (const [from, to] of [[1194, 375], [375, 1194]]) {
     const summary = outline.locator('.reader-dock-action');
     const heading = page.getByRole('heading', { name: sectionTitle, exact: true });
     await summary.press('Enter');
-    await outline.locator('.reader-outline').getByRole('link', { name: sectionTitle, exact: true }).press('Enter');
+    await outline.locator(from >= 820 ? '.reader-current-chapter-outline' : '.reader-outline').getByRole('link', { name: sectionTitle, exact: true }).press('Enter');
     await expect(heading).toBeFocused();
-    await expect(outline.locator('.reader-outline')).toBeHidden();
+    await expect(outline.locator(from >= 820 ? '.reader-current-chapter-outline' : '.reader-outline')).toBeHidden();
     const sectionUrl = page.url();
 
     const diagram = page.locator('article figure.chapter-figure').filter({ hasText: '图 2-1　浏览器结合文档和样式规则' });
@@ -83,9 +83,9 @@ for (const [from, to] of [[1194, 375], [375, 1194]]) {
     const pill = page.locator('.reader-progress-pill');
     if (await pill.isVisible()) await pill.press('Enter');
     await summary.press('Enter');
-    await expect(outline.locator('.reader-outline')).toBeVisible();
+    await expect(outline.locator(to >= 820 ? '.reader-current-chapter-outline' : '.reader-outline')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(outline.locator('.reader-outline')).toBeHidden();
+    await expect(outline.locator(to >= 820 ? '.reader-current-chapter-outline' : '.reader-outline')).toBeHidden();
     await expect(summary).toBeFocused();
     const y = await page.evaluate(() => window.scrollY);
     await page.keyboard.press('PageDown');

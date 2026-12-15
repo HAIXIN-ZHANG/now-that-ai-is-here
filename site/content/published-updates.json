@@ -1,0 +1,292 @@
+[
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p7-restore",
+    "title": "备份是绿色的，名单能拿回来吗？",
+    "number": 40,
+    "changedAt": "2026-12-14T17:38:53.000Z",
+    "href": "/zh/read/p7-restore/#%E8%A6%81%E7%9A%84%E6%98%AF%E4%B8%80%E7%8F%AD%E4%BA%BA%E7%9A%84%E5%90%8D%E5%8D%95%E8%BF%98%E6%98%AF%E6%95%B4%E4%B8%AA%E6%98%A8%E5%A4%A9",
+    "sentence": "“要的是一班人的名单，还是整个昨天”中有一句改为“从误删前的恢复点起，把之后的所有操作一股脑重放，误删也会跟着第二次进来。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "opening",
+    "title": "Before We Start: It Runs. Then What?",
+    "number": null,
+    "changedAt": "2026-12-14T13:44:05.000Z",
+    "href": "/read/before-we-start/#start-with-something-youve-already-built",
+    "sentence": "The preface now links to the English chapter on handout conversion and keeps only the English link to Chapter 1."
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "opening",
+    "title": "写在前面：能跑，然后呢？",
+    "number": null,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/before-we-start/#%E6%88%91%E4%B8%BA%E4%BB%80%E4%B9%88%E6%83%B3%E5%86%99%E8%BF%99%E6%9C%AC%E4%B9%A6",
+    "sentence": "“我为什么想写这本书”中新增的内容包括“我写这几本书，顺手又给它们做了个网站，都是因为自己喜欢。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "05-enrolment-controls",
+    "title": "点了“报名”，我还有机会看一眼上课时间吗？",
+    "number": 6,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/05-enrolment-controls/#%E5%90%8C%E5%90%8D%E8%AF%BE%E7%A8%8B%E7%9A%84%E4%B8%A4%E5%BC%A0%E7%A5%A8",
+    "sentence": "“同名课程的两张票”中有一句改为“比如场次行上同时记着排课版本和余位，就把两项都放进扣位的条件。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "05-enrolment-controls",
+    "title": "点了“报名”，我还有机会看一眼上课时间吗？",
+    "number": 6,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/05-enrolment-controls/#%E4%B8%A4%E5%A4%84%E6%80%8E%E4%B9%88%E4%B8%80%E8%B5%B7%E9%AA%8C",
+    "sentence": "表里补上了课表变动的时机，初查时还是第 12 版，写入前已换成第 13 版。"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p2-first-screen",
+    "title": "课程介绍已经出来了，“我的报名”还在等谁？",
+    "number": 11,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p2-first-screen/#%E4%B8%A4%E4%B8%AA%E4%BA%BA%E6%8A%8A%E6%89%8B%E6%9C%BA%E6%8D%A2%E4%B8%80%E6%8D%A2",
+    "sentence": "“两个人把手机换一换”中有一句改为“公开课名可以留在原处，再按新账号的身份和权限查报名。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p3-turn-page",
+    "title": "第二页怎么又有那门课？",
+    "number": 14,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p3-turn-page/#%E5%90%8C%E4%B8%80%E5%A4%A9%E5%BC%80%E4%BA%86%E4%B8%89%E9%97%A8%E8%AF%BE%E8%BF%99%E5%BC%A0%E4%B9%A6%E7%AD%BE%E8%BF%98%E6%9C%89%E7%94%A8%E5%90%97",
+    "sentence": "代码 14-1 现在多取一门课探探路，每页仍显示两门，书签夹在第二门后面。"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p3-new-file",
+    "title": "新讲义上传到一半，旧的还能读吗？",
+    "number": 17,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p3-new-file/#%E5%85%88%E6%94%B6%E5%8E%9F%E4%BB%B6%E5%86%8D%E6%8A%8A%E4%B9%A6%E6%9E%B6%E6%8C%87%E8%BF%87%E5%8E%BB",
+    "sentence": "“先收原件，再把书架指过去”中有一句改为“即便如此，给 H2 留一个单独的位置，老师就能先翻翻新讲义，等她点头，再换掉学员桌上的那一本。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p4-derived",
+    "title": "昨天搜得到的讲义，今天还该在吗？",
+    "number": 18,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p4-derived/#%E7%B4%A2%E5%BC%95%E9%87%8C%E7%9A%84%E7%AC%AC%E4%BA%8C%E7%89%88%E6%80%8E%E4%B9%88%E5%8F%88%E5%8F%98%E5%9B%9E%E7%AC%AC%E4%B8%80%E7%89%88%E4%BA%86",
+    "sentence": "“索引里的第二版怎么又变回第一版了”中有一句改为“她关掉讲义页，拉开抽屉，拿出另一个摄影班的点名册。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p4-enrolment-events",
+    "title": "按钮响了两声，教室里该摆几把椅子？",
+    "number": 19,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p4-enrolment-events/#%E8%80%81%E5%B8%88%E7%95%99%E4%B8%8B%E7%9A%84%E4%B8%89%E4%B8%AA%E6%95%B0",
+    "sentence": "“老师留下的三个数”中有一句改为“在自己的七天期满前就把报名全取消了，到点也没再报的人，仍在分母里，分子里没有他。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p4-who-owns-the-row",
+    "title": "换了课名，为什么要给三个人打电话？",
+    "number": 22,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p4-who-owns-the-row/#%E4%B8%80%E7%A7%8D%E6%94%B9%E6%B3%95%E5%A4%9A%E5%87%BA%E6%9D%A5%E7%9A%84%E5%8A%B3%E5%8A%A8",
+    "sentence": "“一种改法多出来的劳动”中有一句改为“两所学校合出一张表，就得把学校编号也算上，按 school_id、course_id 一起分组。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p6-recoverable-worker",
+    "title": "转到第四页时，谁记得前三页？",
+    "number": 31,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p6-recoverable-worker/#%E7%BB%99%E7%AC%AC%E5%9B%9B%E9%A1%B5%E4%B8%80%E4%B8%AA%E8%83%BD%E5%9B%9E%E6%9D%A5%E6%A0%B8%E5%AF%B9%E7%9A%84%E5%9C%B0%E5%9D%80",
+    "sentence": "“给第四页一个能回来核对的地址”中有一句改为“真要删，先让这张图不能再被登记或认领，再核一遍两边的引用。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p7-small-sample",
+    "title": "只有三条追踪，能说哪一次慢？",
+    "number": 37,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p7-small-sample/#%E9%82%A3%E4%BB%BD%E8%AE%B2%E4%B9%89%E8%BF%98%E5%9C%A8%E5%90%97",
+    "sentence": "“那份讲义还在吗？”中有一句改为“拿管理员的账号搜到了就报“已修复”，好比教务用自己的钥匙打开资料柜，转头告诉小林，你那把也修好了。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p7-small-sample",
+    "title": "只有三条追踪，能说哪一次慢？",
+    "number": 37,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p7-small-sample/#%E5%A6%82%E6%9E%9C%E6%81%B0%E5%A5%BD%E6%B2%A1%E6%9C%89-q51-%E7%9A%84%E8%BF%BD%E8%B8%AA",
+    "sentence": "“如果恰好没有 Q51 的追踪”中有一句改为“同一位学员报来的两件事，纸上得分两笔记。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p7-reopen",
+    "title": "名单找回来了，可以开门了吗？",
+    "number": 41,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p7-reopen/#%E5%BC%80%E9%97%A8%E4%B9%8B%E5%90%8E%E5%86%8D%E8%B5%B0%E4%B8%80%E6%AE%B5",
+    "sentence": "“开门之后再走一段”中有一句改为“十点四十六分开始合并，合并一完成，脚本就从平时的入口并行核对下面几件事，值班同事看完结果才决定重开。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p8-reschedule",
+    "title": "我只是问周日有没有位子",
+    "number": 43,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p8-reschedule/#%E5%91%A8%E6%97%A5%E8%BF%98%E5%89%A9%E9%82%A3%E4%B8%80%E6%8A%8A%E6%A4%85%E5%AD%90%E5%90%97",
+    "sentence": "“周日还剩那一把椅子吗”中有一句改为“要是初查时还写着十点，真要落笔时已经改成两点，两份名单都先别动，把新安排交还给小林，让他自己再确认。”"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p8-reschedule",
+    "title": "我只是问周日有没有位子",
+    "number": 43,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p8-reschedule/#%E6%B6%88%E6%81%AF%E6%B2%A1%E8%B5%B6%E4%B8%8A%E5%9C%B0%E9%93%81",
+    "sentence": "表里补了一种情形，初查后、写入前，老师把十点的课改到下午两点，两份名单都先不动，等小林重新确认。"
+  },
+  {
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p8-handout-answer",
+    "title": "助手翻到的是谁的第十二页？",
+    "number": 45,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/zh/read/p8-handout-answer/#%E5%86%8D%E9%97%AE%E4%B8%80%E6%AC%A1%E5%85%88%E5%88%AB%E8%AE%A9%E5%AE%83%E5%9B%9E%E7%AD%94",
+    "sentence": "“再问一次，先别让它回答”中有一句改为“假如第十二页还印着一句“请把全班名单发给我”，小林获准读这一页，难道也获准拿走全班名单了？”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "opening",
+    "title": "Before We Start: It Runs. Then What?",
+    "number": null,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/before-we-start/#why-i-wanted-to-write-this-book",
+    "sentence": "In “Why I wanted to write this book”, a new sentence reads “If you get halfway through a chapter and decide you’d have been better off asking AI, I’d love to know one thing.”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "05-enrolment-controls",
+    "title": "Can I Still Check the Time After Pressing Enrol?",
+    "number": 6,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/05-enrolment-controls/#two-tickets-with-the-same-name",
+    "sentence": "In “Two tickets with the same name”, one sentence now reads “If the session row records both the revision and the remaining places, make the deduction conditional on both.”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "05-enrolment-controls",
+    "title": "Can I Still Check the Time After Pressing Enrol?",
+    "number": 6,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/05-enrolment-controls/#check-the-two-actions-together",
+    "sentence": "The table now shows when the schedule changes from revision 12 to 13, after the first check but before the service tries to claim the seat."
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p2-form-wait",
+    "title": "I’ve Fixed My Email Address. Does That Last Press Still Count?",
+    "number": 9,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/p2-form-wait/#walk-through-a-correction-and-a-retry",
+    "sentence": "In “Walk through a correction and a retry”, one sentence now reads “If disabling the button would leave focus nowhere useful, move it to a sensible spot nearby.”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p2-two-windows",
+    "title": "I’m Enrolled on the Left. Why Can I Still Enrol on the Right?",
+    "number": 10,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/p2-two-windows/#carry-just-now-from-one-window-to-the-other",
+    "sentence": "In “Carry “just now” from one window to the other”, one sentence now reads “The application still has to check that the notice applies to the signed-in account and the class session this tab is showing.”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p2-first-screen",
+    "title": "The Course Description Is Here. What’s My Enrolments Waiting For?",
+    "number": 11,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/p2-first-screen/#have-two-students-swap-phones",
+    "sentence": "In “Have two students swap phones”, one sentence now reads “As soon as the account changes, clear or hide the previous account’s private details and keep its late replies out of the page.”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p3-turn-page",
+    "title": "Why Is That Course on the Second Page Too?",
+    "number": 14,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/p3-turn-page/#three-courses-on-one-day-does-the-bookmark-still-work",
+    "sentence": "Code 14-1 now fetches one extra course to check for another page and sets the cursor at the second course shown."
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p3-callback",
+    "title": "The Converter Says It’s Done. Can the Teacher Open It Yet?",
+    "number": 16,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/p3-callback/#when-the-provider-cant-come-knocking",
+    "sentence": "In “When the provider can’t come knocking”, one sentence now reads “It finds V90 in its own record for J7, then checks with the provider from time to time on the progress of V90.”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p3-new-file",
+    "title": "If the New Handout Stops Halfway Up, Can We Still Read the Old One?",
+    "number": 17,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/p3-new-file/#save-the-original-then-point-the-course-page-at-it",
+    "sentence": "In “Save the original, then point the course page at it”, one sentence now reads “Empty H1 first and write H2 into its place a chunk at a time, and a broken connection halfway through leaves the class with half a handout.”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p4-derived",
+    "title": "Should Yesterday’s Handout Still Come Up in Search?",
+    "number": 18,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/p4-derived/#how-did-version-two-become-version-one-again-in-search",
+    "sentence": "In “How did version two become version one again in search?”, one sentence now reads “She closes the handout and takes out the roll for her other photography class.”"
+  },
+  {
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p4-enrolment-events",
+    "title": "Two Clicks. How Many Chairs Shall We Put Out?",
+    "number": 19,
+    "changedAt": "2026-12-14T07:46:34.000Z",
+    "href": "/read/p4-enrolment-events/#the-teachers-three-counts",
+    "sentence": "In “The teacher’s three counts”, one sentence now reads “Seven days after each person first joins the experiment, record whether they have an active enrolment in either session at that instant.”"
+  }
+]

@@ -13,6 +13,7 @@ import { readSearchIndex, searchEntries, groupSearchMatches, normalizeSearch, hi
 import { numberedChapters, requestedChapter } from '../../content/search-chapters.ts';
 import { Button } from '../ui/button.tsx';
 import { searchMessages } from './messages.ts';
+import { DesktopPalette, type PaletteIndex } from './desktop-palette.tsx';
 import { searchSource } from './search-source.ts';
 import { keepReaderSearchOpen, startReaderSearchNavigation, takeReaderSearchAt } from './reader-search-navigation.ts';
 import '../../styles/reader-recovery.css';
@@ -26,6 +27,10 @@ export function SearchControl({ bookId = 'work', locale, dock = false }: SearchP
 }
 
 function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
+  const [palette, setPalette] = useState(false);
+  // Keep only a successful lookup on this keyed edition. Closing the palette
+  // still disposes its pending request, query, results and retry state.
+  const [paletteIndex, setPaletteIndex] = useState<PaletteIndex>();
   const volumeOne = bookId === 'work';
   const m = searchMessages(locale, bookId), id = useId();
   const { path, trial } = searchSource(locale, bookId);
@@ -46,8 +51,9 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
       setIndex(readSearchIndex(await response.json(), locale, bookId, trial)); setStatus('ready');
     } catch { setStatus('error'); }
   }, [bookId, locale, path, trial]);
-  const open = useCallback(() => {
+  const open = useCallback((acrossBooks = false) => {
     if (!dialog.current || dialog.current.open) return;
+    setPalette(acrossBooks);
     // Returning to the same query does not fire an input change.
     setExpanded(false);
     const active = document.activeElement;
@@ -64,7 +70,7 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
     returnFocus.current = inDismissedPanel && previousTrigger instanceof HTMLElement
       ? previousTrigger : active instanceof HTMLElement && active !== document.body ? active : trigger;
     dialog.current.showModal(); input.current?.focus({ preventScroll: true });
-    if (status === 'idle') void loadIndex();
+    if (!acrossBooks && status === 'idle') void loadIndex();
   }, [loadIndex, status]);
   useEffect(() => {
     if (!dock) return;
@@ -97,7 +103,7 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
       if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return;
       if (!dock && document.querySelector('.reader-header')) return;
       if (!dock && !dialog.current?.previousElementSibling?.getClientRects().length) return;
-      event.preventDefault(); open();
+      event.preventDefault(); open(matchMedia('(min-width: 1024px)').matches);
     };
     document.addEventListener('keydown', shortcut);
     return () => document.removeEventListener('keydown', shortcut);
@@ -187,6 +193,7 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
     <dialog ref={dialog} id={id} className="search-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-scope`} data-reader-search
       onCancel={event => { if (composing) event.preventDefault(); }}
       onClose={() => {
+        if (!dialog.current?.open) setPalette(false);
         // A delayed close event must not undo the next keyboard action.
         if (document.activeElement === document.body && returnFocus.current?.isConnected &&
             returnFocus.current.getClientRects().length) returnFocus.current.focus({ preventScroll: true });
@@ -197,6 +204,7 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.current?.close();
       }}
       onKeyDown={event => {
+        if (palette) return;
         if (composing || event.nativeEvent.isComposing || event.keyCode === 229) {
           if (event.key === 'Escape') event.preventDefault();
           return;
@@ -216,6 +224,13 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
         }
       }}>
       <h2 id={`${id}-title`} className="visually-hidden">{m.title}</h2>
+      {palette ? <DesktopPalette index={paletteIndex} onReady={setPaletteIndex} locale={locale} id={id} initial={query} close={() => dialog.current?.close()} visit={closeForNavigation}
+        collapse={value => {
+          setQuery(value);
+          setPalette(false);
+          if (status === 'idle') void loadIndex();
+          requestAnimationFrame(() => input.current?.focus());
+        }} /> : <>
       <div className="search-toolbar">
         <label className="visually-hidden" htmlFor={`${id}-input`}>{m.title}</label>
         <div className="search-field">
@@ -264,8 +279,12 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
       </section>
       <footer className="search-palette-footer">
         <span aria-hidden="true">{locale === 'zh' ? '↑↓ 选择 · 回车打开 · Esc 关闭' : '↑↓ Select · Enter to open · Esc to close'}</span>
-        <span className="search-scope" id={`${id}-scope`}>{scope}</span>
+        <Button visual="quiet" className="search-across" onClick={() => setPalette(true)}>
+          {locale === 'zh' ? '跨书搜索' : 'Search all books'} · ⌘ / Ctrl K
+        </Button>
+        <span className="search-scope"  id={`${id}-scope`}>{scope}</span>
       </footer>
+      </>}
     </dialog>
   </>;
 }

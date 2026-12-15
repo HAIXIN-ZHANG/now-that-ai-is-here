@@ -1,6 +1,13 @@
 /* Foundation selectors now live in panda/global-styles.ts, using UI04 semantic roles. */
 @layer reset, base, tokens, recipes, utilities;
 
+/* These controls use a solid accent, distinct from Panda's pale accent surface. */
+:root { --colors-on-accent: var(--colors-palette-white); }
+:root[data-theme="dark"] { --colors-on-accent: var(--colors-palette-dark); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --colors-on-accent: var(--colors-palette-dark); }
+}
+
 .reader-size-settings label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; }
 .reader-size-settings select, .passage-tools select, .chapter-audio select { max-width: 100%; min-height: 44px; color: inherit; background: var(--colors-bg-surface); }
 .reader-size-settings summary, .reader-size-settings button { cursor: pointer; min-height: 44px; align-content: center; }
@@ -30,3 +37,9 @@
 .browser-short-reading { margin-block: 1.75rem; line-height: 1.65; }
 .browser-short-reading li p { margin-block-start: .25rem; }
 .case-index li { margin-block: .5rem; }
+
+.chapter-prose [data-passage-arrival] { background: var(--colors-bg-selected); }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-prose [data-passage-arrival] { animation: passage-arrival 2s both; }
+  @keyframes passage-arrival { 75% { background: var(--colors-bg-selected); } to { background: transparent; } }
+}

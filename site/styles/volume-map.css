@@ -34,6 +34,8 @@ body:has(.volume-map-shell, .volume-part-shell) > main { width: 100%; max-width:
 .volume-map-layers, .volume-part-chapters { list-style: none; margin: 0; padding: 0; }
 .volume-map-layers { display: grid; gap: 5px; }
 .volume-map-layer {
+  isolation: isolate;
+  position: relative;
   display: flex;
   min-width: 0;
   align-items: center;
@@ -45,10 +47,21 @@ body:has(.volume-map-shell, .volume-part-shell) > main { width: 100%; max-width:
 }
 .volume-map-layer[data-layer="5"] { margin-top: 15px; position: relative; }
 .volume-map-layer[data-layer="5"]::before { content: ''; position: absolute; inset: -9px 0 auto; border-top: 1px dashed var(--colors-border-default); }
-.volume-map-layer:is([data-current], :has(:target)) {
+.volume-layer-tint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  visibility: hidden;
   background: var(--colors-bg-selected, var(--colors-bg-hover));
 }
-.volume-map-layer:is([data-current], :has(:target)) .volume-layer-label { color: var(--colors-fg-link); }
+.volume-map-layer[data-chosen] .volume-layer-tint { visibility: visible; }
+.volume-map-layers:not(:has([data-chosen])) .volume-map-layer:is([data-current], :has(:target)) {
+  background: var(--colors-bg-selected, var(--colors-bg-hover));
+}
+.volume-map-layer[data-chosen] .volume-layer-label,
+.volume-map-layers:not(:has([data-chosen])) .volume-map-layer:is([data-current], :has(:target)) .volume-layer-label { color: var(--colors-fg-link); }
 .volume-map-layer a {
   min-height: 44px;
   scroll-margin-block-start: 60px;
@@ -56,7 +69,7 @@ body:has(.volume-map-shell, .volume-part-shell) > main { width: 100%; max-width:
   text-decoration: none;
   touch-action: manipulation;
 }
-.volume-map-layer a:only-child { display: flex; width: 100%; gap: .5rem; align-items: center; justify-content: space-between; }
+.volume-map-layer > a { display: flex; width: 100%; gap: .5rem; align-items: center; justify-content: space-between; }
 .volume-map-layer a:is(:hover, :focus-visible, :target, [aria-current]) { color: var(--colors-fg-link); text-decoration: underline; }
 .volume-layer-label { overflow-wrap: anywhere; font: 400 .875rem/1.5 var(--fonts-reading-chinese); }
 .volume-layer-part, .volume-layer-options a { font: 550 .6875rem/1.35 system-ui, sans-serif; }
@@ -121,7 +134,7 @@ body:has(.volume-map-shell, .volume-part-shell) > main { width: 100%; max-width:
 }
 [data-map-locale="en"] .volume-part-intro { text-align: start; }
 [data-map-locale="en"] .volume-map-layer { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-[data-map-locale="en"] .volume-map-layer > a:only-child {
+[data-map-locale="en"] .volume-map-layer > a {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr) auto;

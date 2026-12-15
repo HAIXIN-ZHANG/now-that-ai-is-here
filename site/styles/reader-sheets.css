@@ -245,6 +245,12 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
 .chapter-layout[data-reader-accent="blue"] { --colors-accent-default: #1958cf; --colors-fg-link: #1958cf; }
 .chapter-layout[data-reader-accent="purple"] { --colors-accent-default: #6a45c2; --colors-fg-link: #6a45c2; }
 .chapter-layout[data-reader-accent="graphite"] { --colors-accent-default: #4a4d56; --colors-fg-link: #4a4d56; }
+/* Before theme boot (or without JS) the server supplies the default blue. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .chapter-layout[data-reader-accent="blue"] {
+    --colors-accent-default: #91b1ff; --colors-fg-link: #91b1ff;
+  }
+}
 [data-theme="dark"] .chapter-layout[data-reader-accent="blue"] { --colors-accent-default: #91b1ff; --colors-fg-link: #91b1ff; }
 [data-theme="dark"] .chapter-layout[data-reader-accent="purple"] { --colors-accent-default: #b9a3ff; --colors-fg-link: #b9a3ff; }
 [data-theme="dark"] .chapter-layout[data-reader-accent="graphite"] { --colors-accent-default: #b9bac4; --colors-fg-link: #b9bac4; }
@@ -290,4 +296,40 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
   font-family: var(--fonts-reading-english), var(--fonts-reading-chinese);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+/* The native popover still owns dismissal, tab order and Escape. */
+@media (min-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .reader-text-popover {
+    transform: scale(.4);
+    opacity: 0;
+    filter: blur(8px);
+    pointer-events: none;
+    transition: transform 240ms ease-in, filter 240ms ease-in, opacity 240ms,
+      display 240ms allow-discrete, overlay 240ms allow-discrete;
+  }
+  .reader-text-popover:popover-open {
+    pointer-events: auto;
+    transition: transform 340ms cubic-bezier(.18,.85,.29,1.09), filter 340ms, opacity 180ms;
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+  @starting-style {
+    .reader-text-popover:popover-open { transform: scale(.4); filter: blur(8px); opacity: 0; }
+  }
+}
+
+@media (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) {
+  .reader-dock .reader-v4-sheet button,
+  .reader-dock dialog[data-reader-search] button { min-inline-size: 44px; }
+  .reader-dock dialog[data-reader-search] .search-field input { min-block-size: 44px; }
+  .reader-v4-sheet,
+  .reader-dock dialog.search-dialog[data-reader-search] {
+    inset: auto 0 0;
+    width: min(560px, 100%);
+    margin: 0 auto;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }

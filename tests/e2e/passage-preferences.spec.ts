@@ -139,3 +139,68 @@ test('passage bookmark, editable card and explicit excerpt inclusion recover fro
   await page.goto(link.href);
   await expect.poll(() => page.evaluate(() => document.activeElement!.id)).toBe(link.searchParams.get('section'));
 });
+
+test('Back to a chapter with a fragment retains the departure and allows another jump', async ({ page }) => {
+  await page.setViewportSize({ width: 1240, height: 820 });
+  const path = withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH);
+  const chapterTwo = page.locator('article[data-chapter-id="F01"]');
+  for (const kind of ['passage', 'section']) {
+    await page.goto(path);
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    const passage = chapterTwo.locator('p[id][data-passage-section]').nth(10);
+    const target = new URL(page.url());
+    const section = (await passage.getAttribute('data-passage-section'))!;
+    if (kind === 'passage') target.searchParams.set('section', section);
+    target.hash = kind === 'passage' ? (await passage.getAttribute('id'))! : section;
+    await page.goto(target.href);
+    await expect(chapterTwo.locator(':target')).toBeFocused();
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page.mouse.move(580, 415); await page.mouse.wheel(0, 100_000);
+    const next = page.locator('.chapter-end-next');
+    await expect(next).toBeInViewport();
+    const end = await page.evaluate(() => scrollY);
+    await next.click();
+    await expect(page).toHaveURL(/\/p1-course-boundaries\/$/);
+    await expect(chapterTwo).toHaveCount(0);
+    await page.goBack();
+    await expect(chapterTwo).toBeVisible();
+    await expect(next).toBeFocused();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(end);
+    await page.goto(target.href);
+    await expect(chapterTwo.locator(':target')).toBeInViewport();
+  }
+});
+
+test('changing size keeps a new fragment clear of the header without reviving one left behind', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 820, height: 1180 }, hasTouch: true, reducedMotion: 'reduce' });
+  await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
+  const dock = page.locator('.reader-dock-action:visible');
+  const panel = page.locator('dialog[open]');
+  await dock.first().tap();
+  const section = panel.locator('.reader-outline a').nth(6);
+  const id = decodeURIComponent((await section.getAttribute('href'))!.slice(1));
+  await section.tap();
+  const heading = page.locator('article').locator('[id="' + id + '"]');
+  await expect(heading).toBeFocused();
+  const top = () => heading.evaluate(element => element.getBoundingClientRect().top);
+  const landing = await top();
+  expect(landing).toBeGreaterThanOrEqual(await page.locator('.reader-header').evaluate(header => header.getBoundingClientRect().bottom));
+  async function resize(key: 'End' | 'Home') {
+    const pill = page.locator('.reader-progress-pill:visible');
+    if (await pill.count()) await pill.tap();
+    await dock.nth(2).tap();
+    await panel.locator('input[type=range]').first().press(key);
+    await panel.getByRole('button', { name: '完成' }).tap();
+    await expect(panel).toHaveCount(0);
+  }
+  await resize('End');
+  await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
+  expect(Math.abs(await top() - landing)).toBeLessThanOrEqual(1);
+  await page.mouse.move(410, 590);
+  await page.mouse.wheel(0, 1200);
+  await expect(heading).not.toBeInViewport();
+  await resize('Home');
+  expect(await top()).toBeLessThan(0);
+  await page.close();
+});

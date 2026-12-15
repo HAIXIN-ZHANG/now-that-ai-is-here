@@ -35,7 +35,7 @@ test('nearby tools preserve native disclosure focus and stay reachable across wi
     const position=await page.evaluate(()=>window.scrollY),top=await page.locator('article').evaluate(e=>e.getBoundingClientRect().top);
     await summary.focus();
     await summary.press('Enter');
-    await expect(page.locator('.reader-outline nav')).toBeVisible();
+    await expect(page.locator(width >= 820 ? '.reader-contents .reader-current-chapter-outline nav' : '.reader-outline nav')).toBeVisible();
     if (width < 600) {
       const sheet = page.getByRole('dialog', { name: '目录', exact: true });
       await expectVisibleKeyboardFocus(sheet.getByRole('button', { name: '完成' }));
@@ -47,7 +47,7 @@ test('nearby tools preserve native disclosure focus and stay reachable across wi
     expect(await page.evaluate(()=>window.scrollY)).toBe(position);
     await page.screenshot({path:testInfo.outputPath(`toolbar-${width}-${theme}-open.png`)});
     await page.keyboard.press('Escape');
-    await expect(page.locator('.reader-outline nav')).toBeHidden();
+    await expect(page.locator(width >= 820 ? '.reader-contents .reader-current-chapter-outline nav' : '.reader-outline nav')).toBeHidden();
     await expectVisibleKeyboardFocus(summary);
     await page.evaluate(()=>window.scrollTo(0,600));
     expect(await status.evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(0);
@@ -113,7 +113,7 @@ for(const javaScriptEnabled of [true,false])test(`direct fragments and open nati
       await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
       const summary=page.locator('.reader-contents .reader-dock-action');await summary.focus();await summary.press('Enter');
       const panel=page.locator(javaScriptEnabled && width < 600 ? 'dialog[data-sheet=contents]' : '.reader-contents .reading-disclosure-body');await expect(panel).toBeVisible();
-      const next=page.locator('.reader-outline a').nth(2),nextId=decodeURIComponent((await next.getAttribute('href'))!.slice(1));
+      const next=panel.locator(width >= 820 ? '.reader-current-chapter-outline a' : '.reader-outline a').nth(2),nextId=decodeURIComponent((await next.getAttribute('href'))!.slice(1));
       await next.click();const destination=page.locator(`[id="${nextId}"]`);await expect(destination).toBeFocused();
       if(javaScriptEnabled)await expect(panel).toBeHidden();else await expect(panel).toBeVisible();
       await clearance(destination, javaScriptEnabled ? undefined : '.reader-contents .reading-disclosure-body');

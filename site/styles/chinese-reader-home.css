@@ -47,13 +47,23 @@ body:has(.v4-zh-home, .v4-en-home) > main { width: 100%; max-width: none; margin
 .v4-home-tools :is(.search-trigger-label, kbd) { display: none; }
 .v4-home-body { max-width: 1072px; margin-inline: auto; padding-inline: clamp(16px, 5.65vw, 32px); }
 .v4-home-hero { display: grid; min-width: 0; padding-block-start: 22px; align-items: center; }
+.v4-home-cover {
+  width: min(220px, 100%);
+  justify-self: center;
+  perspective: 1250px;
+}
+.v4-cover-plane {
+  position: relative;
+  transform: rotateY(var(--cover-rest, -10deg)) rotateX(0deg);
+  pointer-events: none;
+}
 .v4-cover {
   display: block;
   width: min(220px, 100%);
   height: auto;
   border-radius: 3px 9px 9px 3px;
   box-shadow: 0 15px 28px rgb(16 53 123 / .3);
-  transform: perspective(1250px) rotateY(-10deg);
+
   justify-self: center;
 }
 .v4-cover-compact {
@@ -185,7 +195,8 @@ body:has(.v4-zh-home, .v4-en-home) > main { width: 100%; max-width: none; margin
     column-gap: clamp(38px, 6vw, 80px);
     padding-block-start: 58px;
   }
-  .v4-cover { grid-row: 1 / 3; width: 100%; }
+  .v4-cover, .v4-home-cover { grid-row: 1 / 3; width: 100%; }
+  .v4-home-cover { --cover-rest: -12deg; }
   .v4-home-introduction { margin: 0; align-self: end; }
   .v4-home-introduction h1 { font-size: clamp(1.95rem, 3.25vw, 2.875rem); }
   .v4-home-introduction h1 span { display: inline; }
@@ -205,9 +216,25 @@ body:has(.v4-zh-home, .v4-en-home) > main { width: 100%; max-width: none; margin
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .v4-cover { transition: transform 280ms ease; }
+  .v4-cover-plane {
+    transition: transform 380ms cubic-bezier(.18,.86,.24,1.08), scale 400ms cubic-bezier(.2,.8,.2,1);
+  }
+  .v4-cover-plane::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    border-radius: 3px 9px 9px 3px;
+    background: radial-gradient(ellipse at var(--cover-glint, 50%) 20%, #fff4, transparent 70%);
+    box-shadow: 3px 0 #faf9f5, 4px 0 #bbb, 6px 0 #fff, 7px 0 #5558;
+    transition: opacity 220ms;
+  }
+  .v4-home-cover[data-turning] .v4-cover-plane {
+    transform: rotateY(calc(var(--cover-rest, -10deg) + var(--cover-yaw))) rotateX(var(--cover-pitch));
+    scale: 1.035;
+  }
+  .v4-home-cover[data-turning] .v4-cover-plane::after { opacity: 1; }
 }
-.v4-home-hero:not([data-returning="true"]):is(:hover, :focus-within) .v4-cover { transform: none; }
 
 @media (scripting: none) {
   .v4-home-tools .search-trigger, .v4-home-utilities .appearance-control { display: none; }

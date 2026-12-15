@@ -403,7 +403,9 @@ test('search locks the reading position while results scroll and restores normal
     if (closeWith === 'Escape') { await heading.focus(); await page.keyboard.press('Control+k'); }
     else await page.getByRole('button', { name: '搜索章节', exact: true }).click();
     const dialog = page.getByRole('dialog'); await expect(dialog).toBeVisible();
-    if (await dialog.getByRole('searchbox').inputValue()) await dialog.getByRole('searchbox').fill('');
+    const palette = closeWith === 'Escape';
+    const field = dialog.getByRole(palette ? 'combobox' : 'searchbox');
+    if (await field.inputValue()) await field.fill('');
     await expect(dialog).toContainText('搜索已提供的章节');
     const position = await page.evaluate(() => window.scrollY);
     await page.mouse.move(2, 850);
@@ -411,14 +413,15 @@ test('search locks the reading position while results scroll and restores normal
     // A rendered frame observes the delivered wheel; no sleep or retry can hide movement.
     await page.evaluate(() => new Promise<number>(resolve => window.requestAnimationFrame(resolve)));
     expect(await page.evaluate(() => window.scrollY), 'modal backdrop must not scroll the reader').toBe(position);
-    await dialog.getByRole('searchbox').fill('状态');
-    const first = dialog.locator('.search-results a').first();
+    await field.fill('状态');
+    const first = dialog.locator(palette ? '.palette-list a' : '.search-results a').first();
     await expect(first).toBeVisible();
     const destination = new URL((await first.getAttribute('href'))!, page.url());
-    const bounds = await dialog.boundingBox();
+    const scrollable = palette ? dialog.locator('.palette-list') : dialog;
+    const bounds = await scrollable.boundingBox();
     await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height - 20);
     await page.mouse.wheel(0, 500);
-    await expect.poll(() => dialog.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await expect.poll(() => scrollable.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
     expect(await page.evaluate(() => window.scrollY)).toBe(position);
     if (closeWith === 'Escape') await page.keyboard.press('Escape');
     else if (closeWith === 'Close') await dialog.getByRole('button', { name: '关闭', exact: true }).click();
@@ -544,6 +547,9 @@ test('appearance separates System/Light/Dark and persists explicit choices acros
   await expect(page.locator('.appearance-panel:popover-open')).toHaveCount(0);
   const trigger = page.locator('.reader-dock').getByRole('button', { name: '阅读设置', exact: true });
   await expect(trigger).toBeFocused();
+  // The width change restores the live passage over two frames. Measure the
+  // settings interaction only after that independent adjustment has finished.
+  await page.evaluate(() => new Promise<number>(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve))));
   const beforeSettings = await page.evaluate(() => scrollY);
   await chooseAppearance(page, getMessages('zh').nightTheme);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

@@ -1,0 +1,44 @@
+.update-log {
+  width: min(640px, 100% - 44px);
+  margin: 46px auto;
+  font: 1.0625rem/1.85 var(--fonts-reading-chinese);
+  overflow-wrap: anywhere;
+}
+.update-log:lang(en) { font: 1.125rem/1.6 var(--fonts-reading-english); }
+.update-log > p:first-child, .update-log h2 {
+  color: var(--colors-fg-link);
+  font: 500 .8125rem/1.5 system-ui, sans-serif;
+  margin: 0;
+  text-transform: uppercase;
+}
+.update-log h1 { font: bold 1.875rem/1.35 var(--fonts-reading-chinese); margin: 12px 0 40px; }
+.update-log:lang(en) h1 { font-family: var(--fonts-reading-english); }
+.update-log h2, .update-log .update-empty {
+  color: var(--colors-fg-muted);
+  border-bottom: 1px solid var(--colors-border-default);
+  padding-bottom: 14px;
+  text-transform: none;
+}
+.update-log section { margin-bottom: 50px; }
+.update-log h3 { font: inherit; font-weight: bold; line-height: 1.4; margin: 22px 0 10px; }
+.update-log section p { margin: 0; }
+.update-log a, .update-notice :is(a,button) { color: var(--colors-fg-link); text-decoration: none; }
+.update-log a:hover, .update-notice :is(a,button):hover { text-decoration: underline; }
+.update-notice {
+  background: var(--colors-bg-subtle);
+  padding: 16px 16px 6px;
+  margin: 24px 0;
+  border-radius: 12px;
+  font: .9375rem/1.5 system-ui, sans-serif;
+  position: relative;
+}
+.update-notice p { margin: 0 56px 8px 0; }
+.update-notice button { position: absolute; top: 5px; right: 8px; border: 0; cursor: pointer; background: none; }
+.update-notice :is(a,button) { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; font: inherit; }
+@media (min-width: 1200px) {
+  .update-log { margin-top: 74px; font-size: 1.1875rem; }
+  .update-log h1 { font-size: 2.125rem; }
+}
+
+/* The log provides its own 22px reading gutter inside the full-width landing shell. */
+main.shell:has(.update-log) { margin: 0; padding: 0; max-width: none; width: 100%; }

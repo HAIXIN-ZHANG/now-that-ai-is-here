@@ -1,3 +1,4 @@
+import { QueueFigure } from './queue-figure.tsx';
 import { FirstEditionLinks } from './first-edition-links.tsx';
 import { mapFromChapter } from '../../config/volume-map-paths.ts';
 import { VolumeMapLink } from './volume-map-link.tsx';
@@ -83,6 +84,8 @@ export async function ChapterReader({ chapter, book, navigationBook = book }: {
               <summary>{figure.originalLabel ?? '查看原文文字图'}</summary>
               <MarkdownContent node={node} sharing={sharing} caption={caption} />
             </details> : <MarkdownContent node={node} sharing={sharing} caption={caption} />}
+            {chapter.entry.id === 'p5-opening-time' && node.type === 'paragraph' && node.data?.passageId === 'passage-4b1c89885d9c5dc4f86f5c5b' &&
+              <QueueFigure locale="zh" />}
             {figure?.place === 'after' && <ChapterFigure figure={figure} />}
           </Fragment>;
         })}

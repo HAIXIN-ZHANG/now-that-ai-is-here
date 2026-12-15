@@ -1,0 +1,26 @@
+import Link from 'next/link';
+import type { ReaderScope } from '../../config/reader-scope.ts';
+import { publishedLog } from '../../content/published-log.ts';
+import '../../styles/update-log.css';
+
+export function UpdateLog({ bookId, locale }: ReaderScope) {
+  const { days, title, sha256 } = publishedLog({ bookId, locale });
+  const zh = locale === 'zh';
+  const book = { work: zh ? '第一册' : 'Volume I', life: zh ? '第二册' : 'Volume II', guide: '制作指南' };
+  const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+  return <article className="update-log" data-source-sha256={sha256}>
+    <p>{book[bookId]}</p>
+    <h1>{title}</h1>
+    {!days.length && <p className="update-empty">{zh ? '还没有更新' : 'No updates yet'}</p>}
+    {days.map(({ date, updates }) => {
+      const [y, m, d] = date.split('-');
+      return <section key={date}>
+        <h2><time dateTime={date}>{zh ? y + ' 年 ' + Number(m) + ' 月 ' + Number(d) + ' 日' : format.format(Date.parse(date))}</time></h2>
+        {updates.map(({ href, title, number, sentence }, i) => <div key={i}>
+          <h3><Link href={href}>{number !== null && (zh ? '第 ' + number + ' 章 · ' : 'Chapter ' + number + ' · ')}{title}</Link></h3>
+          <p>{sentence}</p>
+        </div>)}
+      </section>;
+    })}
+  </article>;
+}
