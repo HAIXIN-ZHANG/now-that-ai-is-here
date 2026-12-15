@@ -27,10 +27,11 @@ function checkedEditions(pages: ExtraPage[]) {
     assert.ok(chapters.every(row => row.sha256 && row.route === directory + row.id + '/'), directory + ': invalid chapter');
     return { bookId, locale, home, directory, chapters };
   });
-  const routes = books.flatMap(book => [book.home, book.directory, book.home + 'about/', book.home + 'known-issues/',
+  const routes = books.flatMap(book => [book.home, book.directory, book.home + 'about/', book.home + 'known-issues/', book.home + 'updates/',
     ...book.chapters.map(row => row.route)]);
   for (const locale of ['en', 'zh'] as const) {
-    routes.push(localePath(locale, 'books/'), localePath(locale, 'books/volume-one/known-issues/'));
+    routes.push(localePath(locale, 'books/'), localePath(locale, 'books/volume-one/known-issues/'),
+      localePath(locale, 'books/volume-one/updates/'));
   }
   assert.deepEqual(pages.map(row => row.route).sort(), routes.sort(), 'Incomplete or unapproved book routes');
   assert.equal(new Set(routes).size, routes.length, 'Duplicate edition route');
