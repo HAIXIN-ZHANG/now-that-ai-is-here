@@ -9,12 +9,15 @@ const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const at = (path: string) => withBasePath(path, prefix);
 const editions = previewEditions();
 
-// A classic vertical scrollbar uses part of the viewport. Measure both widths in the same layout.
-function documentWidth(page: Page) {
-  return page.evaluate(() => {
-    const { clientWidth, scrollWidth } = document.documentElement;
-    return { viewport: window.innerWidth, positive: clientWidth > 0, fits: scrollWidth === clientWidth };
-  });
+// A stable scrollbar gutter can shrink the root box without shrinking the viewport or clientWidth.
+function widthMismatch(page: Page, expected: number) {
+  return page.evaluate(width => {
+    const { clientWidth, offsetWidth, scrollWidth } = document.documentElement;
+    const viewport = window.innerWidth;
+    if (viewport === width && 0 < offsetWidth && offsetWidth <= clientWidth &&
+      clientWidth <= viewport && scrollWidth === offsetWidth) return null;
+    return { expected: width, viewport, clientWidth, offsetWidth, scrollWidth };
+  }, expected);
 }
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -116,7 +119,7 @@ for (const edition of editions) {
     await page.goto(root + (bookId === 'guide' ? 'chapter-14/' : 'essay-35/'));
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 860 });
-      await expect.poll(() => documentWidth(page)).toEqual({ viewport: width, positive: true, fits: true });
+      await expect.poll(() => widthMismatch(page, width)).toBeNull();
     }
   });
 }
@@ -284,7 +287,7 @@ if (editions.length) {
           await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'));
           for (const width of [320, 390, 768, 1280]) {
             await page.setViewportSize({ width, height: 844 });
-            expect(await documentWidth(page)).toEqual({ viewport: width, positive: true, fits: true });
+            expect(await widthMismatch(page, width)).toBeNull();
           }
         }
         await page.locator('.entry-primary').press('Enter');
