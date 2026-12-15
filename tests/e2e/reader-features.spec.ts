@@ -202,3 +202,36 @@ test('passage copy stays clear of the pinned 300px rail at 1024', async ({ page 
   expect(bounds.height).toBeGreaterThanOrEqual(44);
   await expect(copy).toBeInViewport();
 });
+
+test('Chapter 24 uses its steady-flow example and keeps the independent latency sample separate', async ({ browser, page }) => {
+  for (const [width, path] of [[390, '/zh/read/p5-opening-time/'], [1440, '/read/p5-opening-time/']] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
+    await page.goto(at(path));
+    const figure = page.locator('article .queue-figure');
+    await expect(figure).toHaveCount(1);
+    await expect(figure.locator('.queue-sample')).toContainText(/100.*90.*0.1.*10.*3.*0.39.*P95.*3/);
+    await expect(figure.locator('.queue-row')).toHaveCount(2);
+    const start = figure.locator('.queue-try');
+    await start.press('Enter');
+    const radios = figure.getByRole('radio');
+    await expect(radios.first()).toBeFocused();
+    await expect(radios.first()).toBeChecked();
+    const status = figure.getByRole('status');
+    await expect(status).toHaveAttribute('aria-atomic', 'true');
+    await expect(status).toContainText(/8 ÷ 0.2 = 40.*600.*400.*200.*5/);
+    await page.keyboard.press('ArrowRight');
+    await expect(radios.last()).toBeChecked();
+    await expect(status).toContainText(/8 ÷ 0.5 = 16.*600.*160.*440.*27.5/);
+    if (width === 390) await expect(figure.locator('.queue-track > div')).toHaveCSS('transition-duration', '0s');
+    await page.keyboard.press('ArrowLeft');
+    await expect(radios.first()).toBeChecked();
+    await figure.locator('.queue-return').press('Enter');
+    await expect(start).toBeFocused();
+  }
+  const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
+  await plain.goto(at('/zh/read/p5-opening-time/'));
+  await expect(plain.locator('.queue-figure')).toContainText('没办完的从 200 份增到 440 份，含正在办的');
+  await expect(plain.locator('.queue-try')).toBeHidden();
+  await plain.close();
+});

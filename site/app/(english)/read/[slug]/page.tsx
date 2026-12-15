@@ -1,3 +1,4 @@
+import { QueueFigure } from '../../../../components/reading/queue-figure.tsx';
 import { mapFromChapter } from '../../../../config/volume-map-paths.ts';
 import { VolumeMapLink } from '../../../../components/reading/volume-map-link.tsx';
 import { Fragment } from 'react';
@@ -114,6 +115,8 @@ export default async function ChapterOverview({ params }: OverviewProps) {
           const overlay = proof?.overlays.get(index);
           return <Fragment key={index}>
             <MarkdownContent node={node} sharing={sharing} caption={caption} />
+            {chapter.id === 'p5-opening-time' && node.type === 'paragraph' && node.data?.passageId === 'passage-e4c9a5d8189695905a74143c' &&
+              <QueueFigure locale="en" />}
             {overlay && <ChapterFigure figure={overlay} locale="en" />}
           </Fragment>;
         })}
