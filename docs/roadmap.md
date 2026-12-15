@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 15 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 16 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -44,7 +44,7 @@ The reader has separate reading positions and bookmarks for each book and langua
 | Week (Perth) | Work and decision points |
 | --- | --- |
 | 16–21 December | Check the released reader, prepare a browser test timing proposal, redirect the first group of historical references, inventory the second group and draft bilingual margin notes for Chapters 14 and 40. |
-| 22–28 December | Verify the glossary and route data, heading font subset size (≤150 KB) and theme contrast. Implement B7 and V4.1 typography only after the author accepts their respective designs. Review corrections received. **Checkpoint A, around 28 December**, covers both weeks. Propose a deletion only if the first migration has merged and a fresh reference count supports it. |
+| 22–28 December | **Checkpoint A was reviewed early.** The author accepted B7 and U1/U2 for local preview on 16 December. Review glossary cards, opt-in routes, heading typography (≤150 KB) and theme contrast together. Check devices and reader corrections before release. Propose a deletion only after its migration merges and a fresh reference count supports it. |
 | 29 December–4 January | After direction review and author approval, release the approved first batch together. Review dark and paper themes first, then shelf and interaction studies under [PDR-014](decisions/pdr-014-v4-1-refinement.md). Place only approved notes. Redirect and recheck the second group. Reserve any proposed deletions for checkpoint B. |
 | 5–12 January | Implement only accepted designs. Group feedback by reading obstacle, effort and finish. A custom domain waits for a name and date from the author. **Checkpoint B, around 11 January**, covers the second batch and next steps. |
 
