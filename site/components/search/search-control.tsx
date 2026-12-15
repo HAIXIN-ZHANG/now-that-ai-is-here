@@ -6,7 +6,8 @@ import type { MouseEvent } from 'react';
 import type { Locale } from '../../config/i18n.ts';
 import type { SearchEntry, SearchIndex } from '../../content/search.ts';
 import { completeEnglishEdition, englishEditionCounts, englishFullLabel } from '../../content/english-edition.ts';
-import { localePath } from '../../config/i18n.ts';
+import type { BookId } from '../../config/books.ts';
+import { chapterRoot } from '../../config/reader-scope.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { readSearchIndex, searchEntries, groupSearchMatches, normalizeSearch, highlightSearch } from '../../content/search.ts';
 import { numberedChapters, requestedChapter } from '../../content/search-chapters.ts';
@@ -17,11 +18,19 @@ import { keepReaderSearchOpen, startReaderSearchNavigation, takeReaderSearchAt }
 import '../../styles/reader-recovery.css';
 import '../../styles/reader-search.css';
 
-export function SearchControl({ locale, dock = false }: { locale: Locale; dock?: boolean }) {
-  const m = searchMessages(locale), id = useId();
-  const { path, trial } = searchSource(locale);
-  const scope = trial ? '搜索范围：第一册中文修订版' : locale === 'en' ? 'Search scope: full English texts in this edition' : m.scope;
-  const browse = localePath(locale, 'read/');
+type SearchProps = { bookId?: BookId; locale: Locale; dock?: boolean };
+
+export function SearchControl({ bookId = 'work', locale, dock = false }: SearchProps) {
+  // A pending fetch, query and results belong to this edition only.
+  return <EditionSearch key={bookId + locale} locale={locale} bookId={bookId} dock={dock} />;
+}
+
+function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
+  const volumeOne = bookId === 'work';
+  const m = searchMessages(locale, bookId), id = useId();
+  const { path, trial } = searchSource(locale, bookId);
+  const scope = !volumeOne ? m.scope : trial ? '搜索范围：第一册中文修订版' : locale === 'en' ? 'Search scope: full English texts in this edition' : m.scope;
+  const browse = chapterRoot({ bookId, locale });
   const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), results = useRef<HTMLOListElement>(null);
   const incomingSearch = useRef(false);
   const returnFocus = useRef<HTMLElement | null>(null), chapterNavigation = useRef<(() => void) | null>(null);
@@ -34,9 +43,9 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
     try {
       const response = await fetch(withBasePath(path, process.env.NEXT_PUBLIC_BASE_PATH), { cache: 'no-store' });
       if (!response.ok) throw new Error('Search index unavailable');
-      setIndex(readSearchIndex(await response.json(), locale, 'work', trial)); setStatus('ready');
+      setIndex(readSearchIndex(await response.json(), locale, bookId, trial)); setStatus('ready');
     } catch { setStatus('error'); }
-  }, [locale, path, trial]);
+  }, [bookId, locale, path, trial]);
   const open = useCallback(() => {
     if (!dialog.current || dialog.current.open) return;
     // Returning to the same query does not fire an input change.
@@ -93,12 +102,12 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
     document.addEventListener('keydown', shortcut);
     return () => document.removeEventListener('keydown', shortcut);
   }, [dock, open]);
-  const matches = useMemo(() => index && !composing ? searchEntries(index, query, locale) : [], [index, query, locale, composing]);
+  const matches = useMemo(() => index && !composing ? searchEntries(index, query, locale, bookId) : [], [index, query, locale, bookId, composing]);
   const groups = groupSearchMatches(matches);
   const preview = groups.slice(0, 10).map(group => group[0]);
   const visible = expanded ? matches : preview;
   const canExpand = !expanded && matches.length > preview.length;
-  const requested = requestedChapter(normalizeSearch(query));
+  const requested = volumeOne ? requestedChapter(normalizeSearch(query)) : undefined;
   const missingEnglishText = locale === 'en' && requested && !composing && status === 'ready' &&
     !index?.entries.some(entry => entry.chapterId === requested.id) ? requested : undefined;
   function expandResults(after?: string) {
@@ -156,12 +165,12 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
   const hasQuery = !!normalizeSearch(query);
   const emptyCorpus = status === 'ready' && !index?.entries.length;
   const noResults = status === 'ready' && hasQuery && !matches.length && !composing;
-  const englishSearchCoverage = locale === 'en' && noResults && !emptyCorpus && index
+  const englishSearchCoverage = volumeOne && locale === 'en' && noResults && !emptyCorpus && index
     ? englishFullLabel(englishEditionCounts([...new Set(index.entries.map(entry => entry.chapterId))].map(id => ({ id }))))
     : null;
   const headline = emptyCorpus ? m.unavailable : status === 'loading' ? m.loading : status === 'error' ? m.failed
-    : !hasQuery || composing ? (trial ? '搜索中文修订版' : locale === 'en' && completeEnglishEdition ? 'Search the English book' : m.ready)
-      : locale === 'en' && matches.length === 1 ? '1 match · English chapters'
+    : !hasQuery || composing ? (trial ? '搜索中文修订版' : volumeOne && locale === 'en' && completeEnglishEdition ? 'Search the English book' : m.ready)
+      : locale === 'en' && matches.length === 1 ? (volumeOne ? '1 match · English chapters' : '1 match · English essays')
       : matches.length ? `${matches.length} ${trial ? '条匹配 · 修订版' : m.results}`
       : trial ? `没有找到“${query.trim()}”`
       : locale === 'en' && status === 'ready' ? `No results for “${query.trim()}” in English` : m.empty;
@@ -177,7 +186,11 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
     </Button>
     <dialog ref={dialog} id={id} className="search-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-scope`} data-reader-search
       onCancel={event => { if (composing) event.preventDefault(); }}
-      onClose={() => { if (returnFocus.current?.isConnected && returnFocus.current.getClientRects().length) returnFocus.current.focus({ preventScroll: true }); }}
+      onClose={() => {
+        // A delayed close event must not undo the next keyboard action.
+        if (document.activeElement === document.body && returnFocus.current?.isConnected &&
+            returnFocus.current.getClientRects().length) returnFocus.current.focus({ preventScroll: true });
+      }}
       onClick={event => {
         if (event.target !== event.currentTarget) return;
         const rect = event.currentTarget.getBoundingClientRect();
@@ -226,11 +239,15 @@ export function SearchControl({ locale, dock = false }: { locale: Locale; dock?:
             <Link href={browse} onClick={closeForNavigation}>{locale === 'en' ? 'Open contents' : m.browse}</Link>
           </> : status !== 'loading' && (!hasQuery || composing) ? <p>{m.hint}</p> : null}
         {status === 'ready' && !!matches.length ? <ol ref={results} className="search-results">{visible.map(({ entry, kind, href, excerpt }, i) => {
-          const number = numberedChapters.find(chapter => chapter.id === entry.chapterId)?.number;
-          const chapterLabel = number ? (locale === 'zh' ? `第 ${number} 章` : `Chapter ${number}`) : m.chapterResult;
+          const number = volumeOne ? numberedChapters.find(chapter => chapter.id === entry.chapterId)?.number : undefined;
+          const localNumber = !volumeOne && entry.chapterId.match(/^(?:essay|chapter)-(\d+)$/);
+          const chapterLabel = localNumber ? (locale === 'zh' ? '第 ' + Number(localNumber[1]) + (bookId === 'life' ? ' 篇' : ' 章') : 'Essay ' + Number(localNumber[1]))
+            : !volumeOne && entry.chapterId === 'opening' ? (locale === 'zh' ? '序' : 'Preface')
+            : !volumeOne && entry.chapterId === 'closing' ? (locale === 'zh' ? '尾声' : 'Afterword')
+            : number ? (locale === 'zh' ? `第 ${number} 章` : `Chapter ${number}`) : m.chapterResult;
           const count = expanded ? 0 : groups[i].filter(hit => hit.kind === 'section').length;
           const opening = normalizeSearch(entry.headingTitle) === normalizeSearch(entry.chapterTitle);
-          const section = opening ? (locale === 'zh' ? '章首' : 'Opening') : m.sectionResult;
+          const section = opening ? (locale === 'zh' ? bookId === 'life' ? '篇首' : '章首' : 'Opening') : m.sectionResult;
           const label = <><span>{trial && href.startsWith('/zh/read/preview-') && '修订版 · '}{chapterLabel}
             {kind === 'section' && <> · {section}{!opening && <> · {highlight(entry.chapterTitle)}</>}</>}
             {count > 1 && (locale === 'zh' ? ` · ${count} 处匹配` : ` · ${count} matches`)}</span>

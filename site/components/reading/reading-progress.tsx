@@ -2,15 +2,23 @@
 
 import { useEffect } from 'react';
 import type { ReadingLocator, ReadingPosition } from '../../reading-progress/model.ts';
-import { englishReadingKey, subscribeExternalReadingChange, writeEnglishReadingPosition, writeReadingPosition } from '../../reading-progress/store.ts';
+import { readingStore, subscribeExternalReadingChange } from '../../reading-progress/store.ts';
+import { ownsChapter, type ReaderScope } from '../../config/reader-scope.ts';
 import { withBasePath } from '../../config/deployment.ts';
 
 export const contentsHeadingLanded = 'reader-contents-heading-landed';
 
-export function ReadingProgress({ chapter, locale = 'zh' }: { chapter: ReadingLocator; locale?: 'en' | 'zh' }) {
+export function ReadingProgress({ chapter, locale, bookId }: ReaderScope & { chapter: ReadingLocator }) {
   useEffect(() => {
+    if (!ownsChapter({ bookId, locale }, chapter.href)) return;
+    const store = readingStore(bookId, locale);
     const article = document.querySelector<HTMLElement>(`article[data-chapter-id="${CSS.escape(chapter.chapterId)}"]`);
     if (!article) return;
+    // Read the essay's existing anchors once from this page. Sending a list
+    // of every paragraph in the book would slow down every reader page.
+    const stops = bookId === 'life' && chapter.headings.length === 1
+      ? [...article.querySelectorAll<HTMLElement>('p[id^="passage-"][data-passage-section]')]
+      : [];
     const controller = new AbortController();
     let gesture: { y: number; expires: number } | null = null;
     let dragging = false, failed = false, lastAttempt = -Infinity, timer = 0, frame = 0, lastScrollY = window.scrollY;
@@ -20,10 +28,11 @@ export function ReadingProgress({ chapter, locale = 'zh' }: { chapter: ReadingLo
     const position = (headingId: string | null): ReadingPosition => ({ version: 1, chapterId: chapter.chapterId, headingId, sourceHash: chapter.sourceHash });
     const flush = () => {
       window.clearTimeout(timer); timer = 0;
-      if (!pending || failed || suspended()) { pending = null; return; }
+      if (!pending || failed || suspended() ||
+          window.location.pathname !== withBasePath(chapter.href, process.env.NEXT_PUBLIC_BASE_PATH)) { pending = null; return; }
       const current = pending; pending = null; lastAttempt = window.performance.now();
       // A blocked/quota-limited recorder stays disabled until this chapter mounts again.
-      failed = !(locale === 'en' ? writeEnglishReadingPosition : writeReadingPosition)(current);
+      failed = !store.write(current);
     };
     const stage = (headingId: string | null) => {
       if (failed || suspended()) return;
@@ -37,11 +46,15 @@ export function ReadingProgress({ chapter, locale = 'zh' }: { chapter: ReadingLo
       disarm(); pending = null; window.clearTimeout(timer); timer = 0;
       window.cancelAnimationFrame(frame); frame = 0;
     };
-    const external = subscribeExternalReadingChange(cancelPending, locale === 'en' ? englishReadingKey : undefined);
+    const external = subscribeExternalReadingChange(cancelPending, store.key);
     const arm = (event: Event) => {
       if (!event.isTrusted || failed || suspended() || !(event.target instanceof Element)) return;
       if (event.target.closest('input, textarea, select, [contenteditable], button, summary, [role="separator"]')) return;
-      if (!article.contains(event.target) && !event.target.closest('.reading-disclosure-body') &&
+      // A long wheel jump can arrive with its target already over the margin
+      // below the final paragraph. Restrict this case to the same essay column.
+      const essayWheel = stops.length && event.type === 'wheel' &&
+        event.target.closest('.chapter-column') === article.parentElement;
+      if (!essayWheel && !article.contains(event.target) && !event.target.closest('.reading-disclosure-body') &&
         event.target !== document.body && event.target !== document.documentElement) return;
       // Compositor scrolling can precede delivery of the trusted wheel event.
       // Compare against the last observed document scroll, not that already-moved offset.
@@ -62,6 +75,18 @@ export function ReadingProgress({ chapter, locale = 'zh' }: { chapter: ReadingLo
       const header = article.closest('.chapter-layout')?.querySelector('.reader-header');
       const stickyBottom = header?.getBoundingClientRect().bottom ?? 0;
       const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      if (stops.length) {
+        // Last stop at or just above the reading line, without scanning the
+        // whole essay on each scroll. Only ordinary, trusted reading gets here.
+        let start = 0;
+        let end = stops.length;
+        while (start < end) {
+          const mid = Math.floor((start + end) / 2);
+          if (stops[mid].getBoundingClientRect().top <= stickyBottom + 32) start = mid + 1;
+          else end = mid;
+        }
+        if (start) return stage(stops[start - 1].id);
+      }
       const heading = [...chapter.headings].reverse().find(item => {
         const element = document.getElementById(item.id);
         return element && article.contains(element) && element.getBoundingClientRect().top <= (atEnd ? window.innerHeight : stickyBottom + 32);
@@ -118,6 +143,6 @@ export function ReadingProgress({ chapter, locale = 'zh' }: { chapter: ReadingLo
     return () => {
       controller.abort(); external(); window.clearTimeout(timer); window.cancelAnimationFrame(frame);
     };
-  }, [chapter, locale]);
+  }, [chapter, locale, bookId]);
   return null;
 }

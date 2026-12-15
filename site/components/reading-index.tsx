@@ -49,7 +49,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
         <p className="availability-note">{messages.availableNotice(chapters.length)}</p>
         {locale === 'en' && <p>Available in English: {englishReadingRange(availability)}.
           {availability.overview > 0 && ' Overviews link to the full chapters in Chinese.'}</p>}
-        <ContinueReading locale={locale} english={english} chapters={chapters.map(readingLocator)} />
+        <ContinueReading locale={locale} english={english} chapters={locale === 'en' ? [] : chapters.map(readingLocator)} />
         <nav className="directory-jumps" aria-label={locale === 'zh' ? '按部分跳转' : 'Jump to a part'}>
           {groups.filter(part => /^part-[1-8]$/.test(part.id)).map(part =>
             <a key={part.id} href={'#' + part.id} aria-label={part.title}>{part.title.split(' · ')[0]}</a>)}
@@ -61,11 +61,11 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
             const number = volumePart(Number(part.id.slice(5)));
             const opener = number && (locale === 'en' || localChapters) ? volumePartPath(number, locale) : undefined;
             return <section key={part.id} aria-labelledby={part.id}>
-            <h3 id={part.id}>{opener ? <Link href={opener}>{part.title}</Link> : part.title}</h3>
+            <h3 id={part.id}>{opener ? <Link prefetch={false} href={opener}>{part.title}</Link> : part.title}</h3>
             <ol className="available-chapters" start={part.entries[0].order}>{part.entries.map(chapter => <li key={chapter.id}>
               <span className="directory-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>
               <div>
-                <Link href={chapterPath(chapter, locale)} hrefLang={locale} aria-describedby="directory-availability">
+                <Link prefetch={false} href={chapterPath(chapter, locale)} hrefLang={locale} aria-describedby="directory-availability">
                   {chapterNumber(chapter) !== undefined && <span className="visually-hidden">
                     {locale === 'en' ? 'Chapter ' + chapterNumber(chapter) + ' · ' : '第 ' + chapterNumber(chapter) + ' 章 · '}
                   </span>}
@@ -83,7 +83,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
             </li>)}</ol>
             {locale === 'zh' && part.id === 'part-9' && closing ? <ul className="closing-sections">
               {closing.headings.filter(heading => heading.level === 2).map(heading => <li key={heading.id}>
-                <Link href={chapterPath(closing.entry) + '#' + encodeURIComponent(heading.id)}>{heading.title}</Link>
+                <Link prefetch={false} href={chapterPath(closing.entry) + '#' + encodeURIComponent(heading.id)}>{heading.title}</Link>
               </li>)}
             </ul> : null}
           </section>; })}
@@ -92,7 +92,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
           <summary>More chapters in Chinese ({availability.unavailable})</summary>
           <ul className="english-chinese-destinations">
             {chapters.filter(({ entry }) => !hasEnglishEdition(entry.id)).map(({ entry, title }) =>
-              <li key={entry.id}><Link href={chapterPath(entry, 'zh')} hrefLang="zh" lang="zh-CN">
+              <li key={entry.id}><Link prefetch={false} href={chapterPath(entry, 'zh')} hrefLang="zh" lang="zh-CN">
                 {chapterNumber(entry) ? `第 ${chapterNumber(entry)} 章 · ` : ''}{title}
               </Link></li>)}
           </ul>

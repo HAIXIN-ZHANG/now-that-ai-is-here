@@ -1,10 +1,11 @@
 'use client';
 
+import { centreCurrentChapter } from './reader-sheet.tsx';
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { withBasePath } from '../../config/deployment.ts';
 
-export function ReadingDisclosure({ label, compactLabel, dock = false, children }: { label: string; compactLabel?: string; dock?: boolean; children: ReactNode }) {
+export function ReadingDisclosure({ label, compactLabel, dock = false, centreCurrent, children }: { label: string; centreCurrent?: boolean; compactLabel?: string; dock?: boolean; children: ReactNode }) {
   const details = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -51,6 +52,10 @@ export function ReadingDisclosure({ label, compactLabel, dock = false, children 
       if (event.target instanceof Element && event.target.closest('a')) close();
     }} onToggle={event => {
       if (!event.currentTarget.open) return;
+      if (centreCurrent) {
+        const body = event.currentTarget.querySelector<HTMLElement>('.reading-disclosure-body');
+        if (body) centreCurrentChapter(body);
+      }
       for (const popover of document.querySelectorAll<HTMLElement>('.appearance-panel:popover-open')) popover.hidePopover();
       // Keep one nearby navigation panel open without changing the reading position.
       for (const sibling of event.currentTarget.closest('.reading-tools')?.querySelectorAll<HTMLDetailsElement>('details[open]') ?? []) {

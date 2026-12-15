@@ -1,3 +1,5 @@
+import { ownsChapter, type ReaderScope } from '../config/reader-scope.ts';
+
 export type ReadingLocator = {
   chapterId: string; title: string; href: string; sourceHash: string;
   previous?: { sourceHash: string; verified: readonly string[] };
@@ -19,15 +21,21 @@ export function parseReadingPosition(raw: string | null): ReadingPosition | null
   } catch { return null; }
 }
 
-export function resolveReadingPosition(raw: string | null, chapters: readonly ReadingLocator[]) {
+export function resolveReadingPosition(raw: string | null, chapters: readonly ReadingLocator[], scope?: ReaderScope) {
   const position = parseReadingPosition(raw);
-  const chapter = position && chapters.find(item => item.chapterId === position.chapterId);
+  const chapter = position && chapters.find(item => item.chapterId === position.chapterId && (!scope || ownsChapter(scope, item.href)));
   if (!position || !chapter) return null;
   const heading = chapter.sourceHash === position.sourceHash
     ? chapter.headings.find(item => item.id === position.headingId) : undefined;
-  const stale = chapter.sourceHash !== position.sourceHash || position.headingId !== null && !heading;
+  // An essay has no subsection headings. Keep its occasional nearby passage in
+  // the existing local record, never free text, coordinates or a stored URL.
+  const nearby = scope?.bookId === 'life' && chapter.headings.length === 1 &&
+    chapter.sourceHash === position.sourceHash && position.headingId !== null &&
+    /^passage-[a-f0-9]{24}(?:-[1-9]\d{0,5})?$/.test(position.headingId);
+  const stale = chapter.sourceHash !== position.sourceHash || position.headingId !== null && !heading && !nearby;
   const old = stale && position.headingId && chapter.previous?.sourceHash === position.sourceHash &&
     chapter.previous.verified.includes(position.headingId) ? chapter.headings.find(item => item.id === position.headingId) : undefined;
   const recovered = old && { title: old.title, href: `${chapter.href}#${encodeURIComponent(old.id)}` };
-  return { chapter, heading, stale, recovered, href: `${chapter.href}${heading ? `#${encodeURIComponent(heading.id)}` : ''}` };
+  const anchor = nearby ? position.headingId : heading?.id;
+  return { chapter, heading, stale, recovered, nearby, href: chapter.href + (anchor ? '#' + encodeURIComponent(anchor) : '') };
 }

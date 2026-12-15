@@ -118,3 +118,22 @@ test('a verified unchanged section is optional on a new revision, never the auto
   neighbor.children = [{ type: 'text', value: 'Renamed' }];
   assert.equal(resolve().recovered, undefined);
 });
+
+test('nearby locations require an essay with matching source, scope and a strictly shaped passage ID', () => {
+  const scope = { bookId: 'life', locale: 'en' } as const;
+  const essay = { ...chapter, href: '/books/everyday-life/read/essay-01/', chapterId: 'essay-01', headings: chapter.headings.slice(0, 1) };
+  const record = { ...position, chapterId: essay.chapterId, headingId: 'passage-' + 'a'.repeat(24) + '-2' };
+  const raw = JSON.stringify(record);
+  const match = resolveReadingPosition(raw, [essay], scope);
+  assert.equal(match?.href, essay.href + '#' + record.headingId);
+  assert.equal(match?.nearby, true);
+  assert.equal(resolveReadingPosition(raw, [essay], { ...scope, locale: 'zh' }), null);
+  assert.equal(resolveReadingPosition(raw, [essay], { ...scope, bookId: 'work' }), null);
+  assert.equal(resolveReadingPosition(raw, [{ ...essay, headings: chapter.headings }], scope)?.href, essay.href);
+  for (const replacement of [{ sourceHash: '0'.repeat(64) }, { headingId: 'passage-bad' },
+    { headingId: record.headingId + '/alt' }, { headingId: record.headingId + '?query' }]) {
+    const changed = resolveReadingPosition(JSON.stringify({ ...record, ...replacement }), [essay], scope)!;
+    assert.equal(changed.stale, true);
+    assert.equal(changed.href, essay.href);
+  }
+});

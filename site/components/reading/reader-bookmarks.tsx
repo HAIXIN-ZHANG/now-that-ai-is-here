@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useMemo, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
+import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { changeBookmark, loadBookmarks, sameBookmark, subscribeBookmarks } from './bookmark-store.ts';
 import type { Bookmark } from './passage-model.ts';
@@ -11,7 +12,7 @@ import { ReaderIcon } from './reader-icon.tsx';
 
 type Toast = 'added' | 'removed' | 'failed' | 'undone';
 type Undo = { mark: Bookmark; added: boolean };
-type Chapter = { title: string; sourceHash: string };
+type Chapter = { bookId: BookId; title: string; sourceHash: string };
 
 function currentBookmark(layout: HTMLElement | null, chapter: Chapter): Bookmark | null {
   const article = layout?.querySelector('article.chapter-prose');
@@ -39,7 +40,8 @@ function currentBookmark(layout: HTMLElement | null, chapter: Chapter): Bookmark
     label: paragraph?.textContent?.trim().slice(0, 72) || heading.querySelector('.heading-link')?.textContent || chapter.title };
 }
 
-export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapter: Chapter) {
+export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapter: Chapter, locale: Locale) {
+  const scope = useMemo(() => ({ bookId: chapter.bookId, locale }), [chapter.bookId, locale]);
   const [marks, setMarks] = useState<Bookmark[] | null>(null);
   const [active, setActive] = useState<Bookmark | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -47,7 +49,7 @@ export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapt
   const timer = useRef(0);
   useEffect(() => {
     let frame = 0;
-    const refresh = () => setMarks(loadBookmarks());
+    const refresh = () => setMarks(loadBookmarks(scope));
     const locate = () => {
       frame = 0;
       const current = currentBookmark(layout.current, chapter);
@@ -55,7 +57,7 @@ export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapt
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(locate); };
     refresh(); locate();
-    const release = subscribeBookmarks(refresh);
+    const release = subscribeBookmarks(scope, refresh);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     window.addEventListener('hashchange', onScroll);
@@ -64,7 +66,7 @@ export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapt
       window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll);
       window.removeEventListener('hashchange', onScroll);
     };
-  }, [layout, chapter]);
+  }, [layout, chapter, scope]);
 
   function announce(result: Toast) {
     window.clearTimeout(timer.current);
@@ -73,7 +75,7 @@ export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapt
   }
 
   function mutate(mark: Bookmark, add: boolean) {
-    const next = changeBookmark(mark, add);
+    const next = changeBookmark(scope, mark, add);
     if (!next) { announce('failed'); return; }
     setMarks(next);
     setUndo({ mark, added: add });
@@ -84,25 +86,25 @@ export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapt
     const mark = currentBookmark(layout.current, chapter);
     if (!mark) return;
     setActive(mark);
-    const existing = loadBookmarks()?.find(item => sameBookmark(item, mark));
+    const existing = loadBookmarks(scope)?.find(item => sameBookmark(item, mark));
     mutate(existing ?? mark, !existing);
   }
 
   function undoChange() {
     if (!undo) return;
-    const current = loadBookmarks();
+    const current = loadBookmarks(scope);
     const item = current?.find(mark => sameBookmark(mark, undo.mark));
     // Never overwrite a different action committed after the change being undone.
     if (!current || Boolean(item) !== undo.added || item && (item.href !== undo.mark.href || item.label !== undo.mark.label || item.title !== undo.mark.title)) {
       announce('failed');
       return;
     }
-    const next = changeBookmark(undo.mark, !undo.added);
+    const next = changeBookmark(scope, undo.mark, !undo.added);
     if (!next) { announce('failed'); return; }
     setMarks(next); setUndo(null); announce('undone');
   }
 
-  return { marks, toast, undo, mutate, toggle, undoChange, refresh: () => setMarks(loadBookmarks()),
+  return { marks, toast, undo, mutate, toggle, undoChange, refresh: () => setMarks(loadBookmarks(scope)),
     saved: active !== null && marks?.some(mark => sameBookmark(mark, active)) === true };
 }
 type BookmarkApi = ReturnType<typeof useChapterBookmarks>;
@@ -131,11 +133,10 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
         : bookmarks.marks.length === 0 ? <p>{zh ? '还没有书签。' : 'No bookmarks yet.'}</p>
         : <ul className="reader-bookmarks-list">{bookmarks.marks.map(mark => {
           const pathname = new URL(mark.href, window.location.origin).pathname;
-          const target = pathname.includes('/zh/read/') ? 'zh' : 'en';
           const original = /\/read\/original-[^/]+\/$/.test(pathname);
           return <li key={mark.href}>
-            <a href={mark.href} hrefLang={target}>
-              <span>{mark.label}</span><small>{mark.title}{original && (zh ? ' · 初版' : ' · First edition')}{target !== locale ? (target === 'zh' ? ' · 中文原文 / Chinese' : ' · English / 英文') : ''}</small>
+            <a href={mark.href} hrefLang={locale}>
+              <span>{mark.label}</span><small>{mark.title}{original && (zh ? ' · 初版' : ' · First edition')}</small>
             </a>
             {editing && <button type="button" onClick={() => bookmarks.mutate(mark, false)}>{zh ? '移除' : 'Remove'}</button>}
           </li>;

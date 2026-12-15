@@ -83,16 +83,16 @@ export default async function ChapterOverview({ params }: OverviewProps) {
     const closingNavigation = hasEnglishClosingNavigation(last, bookChapters) ? last : undefined;
     const outline = body.headings.length > 0 && <OnThisPage label="On this page" headings={body.headings} />;
     const counterpart = proof ? 'Read the revised Chinese' : 'Read the original Chinese';
-    return <ReaderLayout locale="en" chapter={{ title: body.title, sourceHash: body.entry.sha256, language,
+    return <ReaderLayout locale="en" chapter={{ bookId: chapter.bookId, title: body.title, sourceHash: body.entry.sha256, language,
       next: chapterEndNext('en', chapter, chapters, english) }}
-      continuation={<ContinueReading locale="en" chapters={chinese.map(readingLocator)} english={english.map(readingLocator)} compact />}
+      continuation={<ContinueReading bookId={chapter.bookId} locale="en" chapters={[]} english={english.map(readingLocator)} compact />}
       navigation={<BookNavigation chapters={chapters} currentId={chapter.id} locale="en" outline={outline} />}
       outline={outline} bookInfo={<BookInfo locale="en" />}
       mapLink={!comparison && <VolumeMapLink path={mapFromChapter(route, chapter.part, 'en')}>A map of the book</VolumeMapLink>}>
       <article className="chapter-prose" data-chapter-id={chapter.id} data-source-sha256={body.entry.sha256}>
         <PassageLanding />
         <PassageSelectionReport context={sharing} />
-        {!comparison && <ReadingProgress chapter={{ ...readingLocator(body), href: route }} locale="en" />}
+        {!comparison && <ReadingProgress bookId={chapter.bookId} chapter={{ ...readingLocator(body), href: route }} locale="en" />}
         {!proof && <aside className="reader-adaptation-note">
           Original English edition.{' '}
           <Link href={pairedChinese} hrefLang="zh">{counterpart}</Link>

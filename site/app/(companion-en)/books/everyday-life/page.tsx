@@ -1,8 +1,7 @@
+import { entryMetadata } from '../../../../components/preview-entry.tsx';
 import { CompanionBook } from '../../../../components/companion-book.tsx';
-import { bookCatalog } from '../../../../config/books.ts';
-import { readingMetadata } from '../../../../config/page-metadata.ts';
 
-export const metadata = readingMetadata('en', 'life', { kind: 'companion', route: bookCatalog.life.editions.en.home });
+export const metadata = entryMetadata('en', 'life');
 
 export default function VolumeTwo() {
   return <CompanionBook locale="en" />;

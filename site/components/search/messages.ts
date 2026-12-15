@@ -1,3 +1,4 @@
+import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 
 const messages = {
@@ -18,4 +19,21 @@ const messages = {
   },
 } satisfies Record<Locale, Record<string, string>>;
 
-export function searchMessages(locale: Locale) { return messages[locale]; }
+export function searchMessages(locale: Locale, bookId: BookId = 'work') {
+  const shared = messages[locale];
+  if (bookId === 'work') return shared;
+  if (locale === 'en') return {
+    ...shared, title: 'Search essays', placeholder: 'Search essays…',
+    scope: 'Search scope: English essays in this book', ready: 'Search this book',
+    empty: 'No matching essays', unavailable: 'No essays are available to search yet.',
+    retryHint: 'Your query is retained. Try again or open the contents.', browse: 'Open contents',
+    results: 'matches · English essays', chapterResult: 'Essay',
+  };
+  const noun = bookId === 'life' ? '篇目' : '章节';
+  return {
+    ...shared, title: '搜索' + noun, placeholder: '搜索' + noun + '…',
+    scope: '搜索范围：本书中文正文', ready: '搜索本书', empty: '本书中没有匹配的内容',
+    unavailable: '目前没有可搜索的正文。', results: '条匹配 · 本书中文正文',
+    retryHint: '已保留搜索内容。请重试，或打开目录。', browse: '打开目录', chapterResult: noun,
+  };
+}

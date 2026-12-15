@@ -33,10 +33,11 @@ type ReaderLayoutProps = {
   outline: ReactNode;
   bookInfo: ReactNode;
   mapLink?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
 };
 
-export function ReaderLayout({ locale, chapter, continuation, navigation, outline, bookInfo, mapLink, children }: ReaderLayoutProps) {
+export function ReaderLayout({ locale, chapter, continuation, navigation, outline, bookInfo, mapLink, footer, children }: ReaderLayoutProps) {
   const root = useRef<HTMLDivElement>(null);
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const zh = locale === 'zh';
@@ -168,28 +169,31 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
 
   return <div ref={root} className="chapter-layout" data-reader-locale={locale} data-enhanced={ready}
     data-reader-tone={tone} data-reader-accent={readerAccent} data-wide-contents={contentsOpen ? 'open' : undefined}>
-    <ReaderChrome locale={locale} chapter={chapter} layout={root} navigation={navigation}
+    <a className="skip-link" href="#reader-chapter-end">{chapter.bookId === 'life'
+      ? zh ? '跳到本篇末尾' : 'Skip to the end of this essay'
+      : zh ? '跳到本章末尾' : 'Skip to the end of this chapter'}</a>
+    <ReaderChrome key={chapter.bookId + locale} locale={locale} chapter={chapter} layout={root} navigation={navigation}
       outline={outline} bookInfo={bookInfo} continuation={continuation} mapLink={mapLink}
       wideContents={wide ? { id: railId, open: contentsOpen, toggle: toggleContents } : undefined} />
-    {wide && <ReaderWideContents id={railId} open={contentsOpen} pinned={pinned} locale={locale} chapterHash={chapter.sourceHash}
+    {wide && <ReaderWideContents centreCurrent={chapter.bookId !== 'work'} id={railId} open={contentsOpen} pinned={pinned} locale={locale} chapterHash={chapter.sourceHash}
       togglePin={() => {
         setOpenedChapter(chapter.sourceHash);
         setPinned(!pinned);
       }} dismiss={closeContents}>
       {navigation}
       {bookInfo}
-      <ReaderContentsLinks locale={locale} />
+      {chapter.bookId === 'work' && <ReaderContentsLinks locale={locale} />}
       {mapLink}
     </ReaderWideContents>}
     <div className="reader-body">
       <div className="chapter-column">
-        {zh && <p className="chapter-context visually-hidden">{getMessages(locale).chineseEdition}</p>}
+        {zh && chapter.bookId === 'work' && <p className="chapter-context visually-hidden">{getMessages(locale).chineseEdition}</p>}
         {movedSection && <p className="reader-recovery-notice" role="status">{zh
           ? '你分享的那一节已经换了位置，先帮你打开这一章的开头。'
           : 'That section has moved. You’re at the start of this chapter.'}</p>}
         {children}
       </div>
     </div>
-    <ReaderFooter locale={locale} languageHref={chapter.language?.href} mapLink={mapLink} showLanguage={zh} />
+    {footer ?? <ReaderFooter locale={locale} languageHref={chapter.language?.href} mapLink={mapLink} showLanguage={zh} />}
   </div>;
 }

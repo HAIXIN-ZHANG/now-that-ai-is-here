@@ -12,19 +12,19 @@ I write these books and look after this site for the pleasure of it. I don’t m
 
 A course website says “You’re enrolled.” Will the teacher find your name on the list tomorrow? Follow one sign-up through the page, the API and the database, then see what happens when the system goes live and a course assistant starts answering questions. For engineers who build with AI and want to understand the system they’re handing over.
 
-This revision includes the preface, all 49 chapters and the closing in English and Chinese. The [live contents](https://haixin-zhang.github.io/vibe-coding-then-what/read/) show what you can read online today. Try the [English preface](https://haixin-zhang.github.io/vibe-coding-then-what/read/before-we-start/), the [Chinese preface](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/before-we-start/) or [the chapter on how a browser builds a page](https://haixin-zhang.github.io/vibe-coding-then-what/read/browser-foundations/).
+The preface, all 49 chapters and the closing are online in English and Chinese. The revised Chinese PDF is A5-R6. The [live contents](https://haixin-zhang.github.io/vibe-coding-then-what/read/) show what you can read online today. Try the [English preface](https://haixin-zhang.github.io/vibe-coding-then-what/read/before-we-start/), the [Chinese preface](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/before-we-start/) or [the chapter on how a browser builds a page](https://haixin-zhang.github.io/vibe-coding-then-what/read/browser-foundations/).
 
 ## Where Does the Saved Time Go? · 《省下来的时间，去哪儿了？》
 
 AI helps you write the email. The reply comes back. Your name is still missing from the list. A serial about small encounters with AI at work and at home, and what we do with the time it gives us.
 
-**In development.** [Explore the themes](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/) · [看看这本书想聊什么](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/)
+**Beta candidate.** This revision includes 54 pieces in English and 54 in Chinese, from the preface through 52 essays to the closing. No PDF is included. [Explore the themes](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/) · [看看这本书想聊什么](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/)
 
 ## Leave It to the Agents. I'm Going Fishing. · 《活交给 AI，我去钓会儿鱼》
 
 A behind-the-scenes account of making these books with AI, from one chat window to separate roles, handoffs and review. It follows the work that came back for another pass and the decisions the author still had to make.
 
-**In development.** See the [reader roadmap](docs/reader-roadmap.md) for what is available and what is planned.
+**Chinese beta candidate.** This revision includes a short preface and Chapters 1–17. Three more entries are marked “写作中”. There’s no English edition yet. See the [reader roadmap](docs/reader-roadmap.md) for what’s online.
 
 ## About the author
 

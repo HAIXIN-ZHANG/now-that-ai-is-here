@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { centreCurrentChapter } from './reader-sheet.tsx';
 import type { Locale } from '../../config/i18n.ts';
 
-export function ReaderWideContents({ id, locale, open, pinned, togglePin, dismiss, chapterHash, children }: {
+export function ReaderWideContents({ id, locale, open, pinned, togglePin, dismiss, chapterHash, centreCurrent, children }: {
   id: string;
   locale: Locale;
   open: boolean;
@@ -11,6 +12,7 @@ export function ReaderWideContents({ id, locale, open, pinned, togglePin, dismis
   togglePin: () => void;
   dismiss: () => void;
   chapterHash: string;
+  centreCurrent: boolean;
   children: ReactNode;
 }) {
   const panel = useRef<HTMLElement>(null);
@@ -29,7 +31,8 @@ export function ReaderWideContents({ id, locale, open, pinned, togglePin, dismis
       return heading && article?.contains(heading) ? [{ link, heading }] : [];
     });
     const chapter = scroll.querySelector('[aria-current="page"]');
-    if (chapter) {
+    if (centreCurrent) centreCurrentChapter(scroll);
+    else if (chapter) {
       const top = scroll.getBoundingClientRect().top;
       const groupTop = chapter.closest('section')?.getBoundingClientRect().top ?? top;
       scroll.scrollTop += Math.max(groupTop - top - 8, chapter.getBoundingClientRect().top - top - 116);
@@ -56,7 +59,7 @@ export function ReaderWideContents({ id, locale, open, pinned, togglePin, dismis
       window.removeEventListener('hashchange', schedule);
       cancelAnimationFrame(frame);
     };
-  }, [open, chapterHash]);
+  }, [open, chapterHash, centreCurrent]);
 
   return <aside ref={panel} id={id} className="reader-wide-contents" data-open={open}
     aria-labelledby={id + '-title'} aria-hidden={!open} inert={!open}

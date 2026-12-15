@@ -13,14 +13,16 @@ The reader supports search, passage links, adjustable text and bookmarks saved o
 
 ## Downloads
 
-Check page 2 for the printing code. A5-R6 corrects the recovery example in Chapter 40 on page 236. It keeps the continuation marks introduced in A5-R5.
+Both downloads are for Volume I in Chinese. Page 2 of the revised edition gives the printing code. A5-R6 is live and corrects the recovery example in Chapter 40 on page 236. It keeps the continuation marks introduced in A5-R5.
 
 - [Chinese revised edition, A5 PDF (293 pages) / 中文修订版](https://haixin-zhang.github.io/vibe-coding-then-what/downloads/volume-one-zh-revised-a5.pdf)
 - [Chinese first edition, A5 PDF (209 pages) / 中文初版](https://haixin-zhang.github.io/vibe-coding-then-what/downloads/volume-one-zh-a5.pdf). The earlier text stays available as a separate edition.
 
 ## In development
 
-- **Where Does the Saved Time Go? · 《省下来的时间，去哪儿了？》** is planned as a serial about living with AI. The public overview introduces the themes while the chapters are being written. [English overview](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/) · [中文介绍](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/)
-- **Leave It to the Agents. I'm Going Fishing. · 《活交给 AI，我去钓会儿鱼》** follows how the author worked with AI to make the books, including the handoffs and revisions. The guide is being written.
+This revision includes the two beta candidates below. Their chapters will appear on the website only after a separate release.
+
+- **Where Does the Saved Time Go? · 《省下来的时间，去哪儿了？》** is a serial about living with AI. Each language edition has 54 pieces, including a preface, 52 essays in ten parts and a closing. No PDF is included. [English overview](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/) · [中文介绍](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/)
+- **Leave It to the Agents. I'm Going Fishing. · 《活交给 AI，我去钓会儿鱼》** follows how the author worked with AI to make the books, including the handoffs and revisions. The Chinese draft includes a short preface and Chapters 1–17. Two chapters and the coda are marked “写作中”. There’s no English edition yet.
 
 Tell us where you lost the thread or what was awkward to use. [Share feedback](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues)

@@ -1228,10 +1228,13 @@ test('V4 home uses the local cover and real localized reading links across viewp
       .toHaveAttribute('href', at(contents));
     const shelf = page.locator('#books');
     await expect(shelf.getByRole('listitem')).toHaveCount(3);
-    await expect(shelf.getByRole('link')).toHaveCount(2);
+    await expect(shelf.getByRole('link')).toHaveCount(locale === 'zh' ? 7 : 5);
     await expect(shelf.locator('[aria-current="page"]')).toHaveAttribute('href', at(locale === 'en' ? '/' : '/zh/'));
-    await expect(shelf.getByRole('link', { name: /Where Does the Saved Time Go|省下来的时间/ }))
+    const second = bookCatalog.life.editions[locale];
+    await expect(shelf.getByRole('link', { name: second.title + ' ' + second.status, exact: true }))
       .toHaveAttribute('href', at(locale === 'en' ? '/books/everyday-life/' : '/zh/books/everyday-life/'));
+    await expect(shelf.getByRole('link', { name: (locale === 'zh' ? '开始阅读 · ' : 'Start reading · ') + second.title, exact: true }))
+      .toHaveAttribute('href', at(second.entry + 'opening/'));
     await expect(shelf.locator('.v4-shelf-unavailable a')).toHaveCount(0);
     if (locale === 'en') await expect(hero.locator('.v4-english-availability')).toContainText('the preface, Chapters 1–49, and the closing');
 
@@ -1278,7 +1281,7 @@ test('V4 home uses the local cover and real localized reading links across viewp
     await page.screenshot({ path: testInfo.outputPath('home-' + locale + '-' + width + '-' + mode + '.png'), fullPage: true });
 
     await page.goto(at(bookCatalog.life.editions[locale].home));
-    const companionCover = page.locator('.companion-cover img');
+    const companionCover = page.locator('.entry-cover img');
     await expect(companionCover).toHaveAttribute('src', at(bookCatalog.life.editions[locale].readerCover));
     await expect(companionCover).toHaveAttribute('alt', bookCatalog.life.editions[locale].title);
     const companionGeometry = await companionCover.evaluate(async (element: HTMLImageElement) => {
@@ -1379,7 +1382,7 @@ test('V4 homepage keeps local cover, chapter links and native desktop disclosure
       await page.goto(home);
       const shelf = page.locator('#books');
       await expect(shelf.locator('li')).toHaveCount(3);
-      await expect(shelf.locator('a')).toHaveCount(2);
+      await expect(shelf.locator('a')).toHaveCount(locale === 'zh' ? 7 : 5);
       await expect(shelf.locator('a[aria-current="page"]')).toHaveAttribute('href', home);
       await shelf.locator('a[href="' + companion + '"]').click();
       await expect(page).toHaveURL(new URL(companion, baseURL).href);

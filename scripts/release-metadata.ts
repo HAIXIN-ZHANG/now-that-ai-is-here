@@ -11,6 +11,7 @@ import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
 import { parseBasePath } from '../site/config/deployment.ts';
 import firstPrint from '../book/print/volume-one/edition.json' with { type: 'json' };
 import { revisedVolumeOnePdf, volumeOnePdf } from '../site/content/downloads.ts';
+import { previewRoutes } from '../site/content/preview-routes.ts';
 import { site } from '../site/config/site.ts';
 
 export const pagesBasePath = site.publicBasePath;
@@ -23,6 +24,8 @@ export function createReleaseMetadata(commit: unknown, basePath: string | undefi
   validateManifest(entries);
   const sourceDigest = createHash('sha256').update(JSON.stringify(entries.map(({ id, sha256 }) => [id, sha256]))).digest('hex');
   assert.equal(sourceDigest, revisedVolumeOnePdf.sourceChaptersSha256, 'Revised PDF differs from release chapters');
+  const additional = previewRoutes().map(({ bookId, locale, kind, route, sha256 }) =>
+    ({ bookId, locale, kind, route, ...(sha256 ? { sha256 } : {}) }));
   // Publish only the approved identity/hash projection, never source or review paths.
   return {
     version: 1, commit, basePath: prefix,
@@ -45,6 +48,7 @@ export function createReleaseMetadata(commit: unknown, basePath: string | undefi
       return { ...identity, kind: 'body' as const, sha256: pair.sha256 };
     }),
     chapters: entries.map(entry => ({ id: entry.id, locale: entry.locale, route: chapterPath(entry), sha256: entry.sha256 })),
+    additional,
   };
 }
 
@@ -81,7 +85,16 @@ export async function inspectReleaseOutput(directory: string) {
 export async function writeReleaseMetadata(directory: string, commit: unknown, basePath: string | undefined) {
   const metadata = createReleaseMetadata(commit, basePath);
   await Promise.all([getRevisedBook(), getOriginalBook(), getReaderEnglishProofs()]);
-  await inspectReleaseOutput(directory);
+  const inventory = await inspectReleaseOutput(directory);
+  // Do not stamp a private preview as a normal release if the caller lost its environment.
+  const additionalPages = inventory.filter(file => /^(?:zh\/)?books\/(?:.*\/)?index\.html$/.test(file));
+  assert.deepEqual(additionalPages, metadata.additional.map(page => page.route.slice(1) + 'index.html').sort(),
+    'Additional book pages differ from release scope');
+  const indexes = inventory.filter(file => file.startsWith('search-index/') && file.endsWith('.json'));
+  const extraIndexes = metadata.additional.filter(page => page.kind === 'directory')
+    .map(page => 'search-index/' + page.bookId + '-' + page.locale + '.json');
+  assert.deepEqual(indexes, ['search-index/zh.json', 'search-index/en.json', ...extraIndexes].sort(),
+    'Search indexes differ from release scope');
   for (const pdf of Object.values(metadata.pdfs)) {
     verifyPdfBytes(pdf, await readFile(path.join(directory, pdf.path.slice(1))));
   }

@@ -7,6 +7,8 @@ body:has(.reader-header) > .site-header { display: none; }
   --reading-tools-height: 0px;
 }
 
+.chapter-layout #reader-chapter-end { scroll-margin-block-start: calc(var(--reader-sticky-header) + 1rem); }
+
 .reader-header.site-header {
   --reader-lift: 0;
   position: sticky;

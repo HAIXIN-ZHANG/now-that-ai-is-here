@@ -1,4 +1,4 @@
-import { bookCatalog, isRoutedBook, type BookId } from '../config/books.ts';
+import { readingRoot, isRoutedBook, type BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 export type ChapterEntry = {
   id: string;
@@ -10,7 +10,7 @@ export type ChapterEntry = {
   part: number;
   source: string;
   sha256: string;
-  status: 'reviewed-draft';
+  status: 'reviewed-draft' | 'local-draft';
   revision: 'revised' | 'first-edition';
   review: string;
   localPreview?: true;
@@ -297,7 +297,7 @@ export const legacyHeadingAliases: readonly { chapterId: string; legacyId: strin
 
 export function chapterPath(chapter: Pick<ChapterEntry, 'slug' | 'bookId' | 'archived'> & { locale?: Locale }, locale: Locale = chapter.locale ?? 'zh'): string {
   const slug = locale === 'zh' && chapter.archived ? `original-${chapter.slug}` : chapter.slug;
-  return `${bookCatalog[chapter.bookId].editions[locale].home}read/${slug}/`;
+  return `${readingRoot(chapter.bookId, locale)}${slug}/`;
 }
 
 export function chaptersForBook(entries: readonly ChapterEntry[], bookId: BookId): ChapterEntry[] {
@@ -311,8 +311,8 @@ export function chapterNeighbors(entries: readonly ChapterEntry[], chapter: Chap
   return { previous: chapters[index - 1], next: chapters[index + 1] };
 }
 
-export function chapterNumber(chapter: Pick<ChapterEntry, 'order' | 'part'>): number | undefined {
-  return chapter.part === 0 || chapter.part === 9 ? undefined : chapter.order - 1;
+export function chapterNumber(chapter: Pick<ChapterEntry, 'order' | 'part'> & { bookId?: BookId }): number | undefined {
+  return chapter.part === 0 || chapter.part === 9 && chapter.bookId !== 'life' ? undefined : chapter.order - 1;
 }
 
 export function validateManifest(entries: readonly ChapterEntry[]): void {

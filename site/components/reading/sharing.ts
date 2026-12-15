@@ -13,6 +13,15 @@ export function reportBook(context: SharingContext) {
   return bookCatalog[context.bookId ?? 'work'].editions[context.locale ?? 'zh'].title;
 }
 
+// New editions may generate a public correction draft only on the exact published page.
+// Existing Volume I chapter previews keep their established canonical-link behaviour.
+export function canOpenCorrection(context: SharingContext, current: string) {
+  if (context.localPreview) return false;
+  if (!context.publicPath?.match(/^\/(?:zh\/)?books\//)) return (context.bookId ?? 'work') === 'work';
+  const url = new URL(current);
+  return url.origin === site.publicOrigin && url.pathname === withBasePath(context.publicPath, site.publicBasePath);
+}
+
 export function reportLocation(context: SharingContext, localUrl: string): string {
   if (!context.publicPath || context.localPreview) return localUrl;
   const source = new URL(localUrl);
@@ -37,9 +46,10 @@ export function correctionUrl(context: SharingContext, heading: string, url: str
   const issue = new URL(site.issues + '/new');
   const en = context.locale === 'en';
   issue.searchParams.set('title', en ? `Correction: ${context.chapterTitle} · ${heading}` : `纠错：${context.chapterTitle} · ${heading}`);
+  const label = context.bookId === 'life' ? (en ? 'Essay' : '篇目') : (en ? 'Chapter' : '章节');
   const fields = en
-    ? [`Book: ${reportBook(context)}`, `Chapter: ${context.chapterTitle} (${context.chapterId})`, `Section: ${heading}`, `Link: ${url}`, `Source SHA-256: ${context.sourceHash}`]
-    : [`书：${reportBook(context)}`, `章节：${context.chapterTitle} (${context.chapterId})`, `小节：${heading}`, `链接：${url}`, `原稿版本 SHA-256：${context.sourceHash}`];
+    ? [`Book: ${reportBook(context)}`, `${label}: ${context.chapterTitle} (${context.chapterId})`, `Section: ${heading}`, `Link: ${url}`, `Source SHA-256: ${context.sourceHash}`]
+    : [`书：${reportBook(context)}`, `${label}：${context.chapterTitle} (${context.chapterId})`, `小节：${heading}`, `链接：${url}`, `原稿版本 SHA-256：${context.sourceHash}`];
   if (!en && (context.bookId ?? 'work') === 'work') fields.push('本站中文修订版印本编号：' + revisedPdfReference);
   if (excerpt) fields.push(excerpt);
   fields.push('', en ? 'Suggested correction:' : '建议修改：', '');

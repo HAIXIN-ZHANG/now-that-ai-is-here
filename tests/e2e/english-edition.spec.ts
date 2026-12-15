@@ -128,11 +128,13 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
   const cards = shelf.getByRole('listitem');
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0)).toHaveAttribute('data-book-state', 'readable');
-  await expect(cards.nth(1)).toHaveAttribute('data-book-state', 'introduction-only');
-  await expect(cards.nth(2)).toHaveAttribute('data-book-state', 'not-yet-readable');
-  await expect(shelf.getByRole('link')).toHaveCount(2);
-  const work = cards.nth(0).getByRole('link');
-  const life = cards.nth(1).getByRole('link');
+  const beta = locale === 'zh';
+  await expect(cards.nth(1)).toHaveAttribute('data-book-state', 'readable');
+  await expect(cards.nth(2)).toHaveAttribute('data-book-state', beta ? 'readable' : 'not-yet-readable');
+  await expect(shelf.locator('li > a')).toHaveCount(beta ? 3 : 2);
+  await expect(shelf.locator('.entry-actions')).toHaveCount(beta ? 3 : 2);
+  const work = cards.nth(0).locator(':scope > a');
+  const life = cards.nth(1).locator(':scope > a');
   const guide = cards.nth(2);
   await expect(work).toHaveAttribute('aria-current', 'page');
   await expect(work).toHaveAttribute('href', at(localePath(locale)));
@@ -142,11 +144,11 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
     : '阅读全文 · 中文 51 篇 · 英文全文 51 篇');
   await expect(life).toHaveAttribute('href', at(localePath(locale, 'books/everyday-life/')));
   await expect(life.locator('strong')).toHaveText(bookCatalog.life.editions[locale].title);
-  await expect(life.locator('small')).toHaveText(locale === 'en' ? 'Read the introduction' : '查看本书介绍');
+  await expect(life.locator('small')).toHaveText(locale === 'en' ? 'Preface, 52 essays and afterword' : '序、52 篇与尾声');
   await expect(guide.locator('strong')).toHaveText(locale === 'en'
     ? 'Leave It to the Agents. I’m Going Fishing.' : '活交给 AI，我去钓会儿鱼');
-  await expect(guide.locator('small')).toHaveText(bookCatalog.guide.editions[locale].status);
-  await expect(guide.getByRole('link')).toHaveCount(0);
+  await expect(guide.locator('small')).toHaveText(beta ? '中文 beta · 序、第 1–17 章' : 'In progress · No English edition');
+  await expect(guide.getByRole('link')).toHaveCount(beta ? 2 : 0);
   for (const card of [work, life, guide]) {
     await expect(card).toBeInViewport({ ratio: 1 });
     await expect(card.locator('strong')).toBeInViewport({ ratio: 1 });
@@ -172,10 +174,12 @@ for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
       await expect(page.getByRole('link', { name: messages.switchLabel, exact: true })).toHaveAttribute('href',
         at(localePath(locale === 'en' ? 'zh' : 'en', 'books/everyday-life/')));
       await expect(books()).toBeInViewport();
-      await expect(page.locator('.companion-overview #books li')).toHaveCount(3);
-      await expect(page.locator('.companion-overview #books a[aria-current]')).toHaveAttribute('href', companion);
+      const mini = page.locator('.entry-strip');
+      await expect(mini.locator('li')).toHaveCount(3);
+      await expect(mini.locator('a[aria-current]')).toHaveAttribute('href', companion);
       await books().click();
-      await expectBookChoices(page, locale);
+      await expect(page).toHaveURL(new URL(at(localePath(locale, 'books/')), page.url()).href);
+      await expect(page.locator('.entry-list li')).toHaveCount(3);
       await page.goBack();
       await expect(page).toHaveURL(new URL(companion, page.url()).href);
       expect(await getProgress(page)).toBe(progress);

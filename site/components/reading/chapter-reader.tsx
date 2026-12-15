@@ -55,13 +55,13 @@ export async function ChapterReader({ chapter, book, navigationBook = book }: {
   };
   const revisedMap = !chapter.entry.archived &&
     <VolumeMapLink path={mapFromChapter(chapterPath(chapter.entry), chapter.entry.part)} />;
-  return <ReaderLayout locale="zh" mapLink={revisedMap || undefined} chapter={{ title: chapter.title, sourceHash: chapter.entry.sha256, language: chapterLanguageOptions(chapter.entry, 'zh'),
+  return <ReaderLayout locale="zh" mapLink={revisedMap || undefined} chapter={{ bookId: chapter.entry.bookId, title: chapter.title, sourceHash: chapter.entry.sha256, language: chapterLanguageOptions(chapter.entry, 'zh'),
     next: chapterEndNext('zh', chapter.entry, chapters, book) }}
-    continuation={<ContinueReading locale="zh" chapters={navigationBook.map(readingLocator)} compact />} navigation={bookNavigation} outline={outline} bookInfo={<BookInfo locale="zh" />}>
+    continuation={<ContinueReading bookId={chapter.entry.bookId} locale="zh" chapters={navigationBook.map(readingLocator)} compact />} navigation={bookNavigation} outline={outline} bookInfo={<BookInfo locale="zh" />}>
       <article className="chapter-prose" data-chapter-id={chapter.entry.id} data-source-sha256={chapter.entry.sha256}>
         <PassageLanding />
         <PassageSelectionReport context={sharing} />
-        {!chapter.entry.archived && <ReadingProgress chapter={readingLocator(chapter)} />}
+        {!chapter.entry.archived && <ReadingProgress bookId={chapter.entry.bookId} locale="zh" chapter={readingLocator(chapter)} />}
         <ChapterOpener chapter={chapter} opening={opening} sharing={sharing} />
         <FirstEditionLinks chapter={chapter.entry} />
         {audio && <ChapterAudio recording={audio} />}

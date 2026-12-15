@@ -81,3 +81,28 @@ test('section link tools open on touch hold and keep the original heading positi
   await page.keyboard.press('Escape');
   await expect(section.locator(':scope > summary')).toBeFocused();
 });
+
+test('one legacy storage key keeps both languages while each bookmarks sheet shows only its own', async ({ page }) => {
+  const en = { title: 'Keep English', label: 'Older English', href: at('/read/browser-foundations/') };
+  const zh = { title: '保留中文', label: '初版链接', href: at('/zh/read/original-browser-foundations/') };
+  await page.goto(chapter);
+  await page.evaluate(({ key, marks }) => localStorage.setItem(key, JSON.stringify(marks)), { key, marks: [en, zh] });
+  await page.reload();
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await page.getByRole('button', { name: '保存当前书签' }).press('Enter');
+  await page.getByRole('button', { name: '书签', exact: true }).press('Enter');
+  const list = page.locator('dialog[open] .reader-bookmarks-list');
+  await expect(list.getByRole('link')).toHaveCount(2);
+  await expect(list).not.toContainText(en.label);
+  await page.getByRole('button', { name: '撤销上一次书签操作' }).press('Enter');
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key)).toEqual([en, zh]);
+  await list.getByRole('link').press('Enter');
+  await expect(page).toHaveURL(zh.href);
+  await expect(page.locator('article.chapter-prose')).toBeVisible();
+  await page.goto(en.href);
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await page.getByRole('button', { name: 'Bookmarks', exact: true }).press('Enter');
+  await expect(list.getByRole('link')).toHaveCount(1);
+  await expect(list).toContainText(en.label);
+  await expect(list).not.toContainText(zh.label);
+});

@@ -19,7 +19,7 @@ export function ChapterNavigation({ label, groups, showAvailability = true, curr
         const editionId = chapter.status === 'available' && chapter.revision ? `chapter-edition-${chapter.id}` : undefined;
         return <li className={c.item} key={chapter.id}>
           {chapter.status === 'available'
-            ? <Link className={c.link} href={chapter.href} lang={chapter.lang} aria-current={chapter.current ? 'page' : undefined}
+            ? <Link prefetch={false} className={c.link} href={chapter.href} lang={chapter.lang} aria-current={chapter.current ? 'page' : undefined}
                 aria-label={editionId && chapter.number === undefined ? chapter.title : undefined} aria-describedby={editionId} data-numbered={chapter.number !== undefined || undefined}>
               {chapter.number !== undefined && <span className="reader-contents-number" aria-hidden="true">{chapter.number}</span>}
               <span className="reader-contents-title">

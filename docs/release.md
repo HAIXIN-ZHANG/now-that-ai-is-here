@@ -25,15 +25,17 @@ The whole browser suite has eight minutes and each test has 30 seconds. On 28–
 
 Before review, check the inputs for every release.
 
-- Refresh [published-sections.json](../site/reading-progress/published-sections.json)
-  from the **currently live** revision identified by its verified `release.json`.
-  Use its full Chinese and English chapters, excluding archives and overviews.
-  For each `locale/chapterId`, store the source SHA-256 followed by
-  [sectionProofs](../site/reading-progress/section-proof.ts) values in document
-  order. Record the live SHA and compare the regenerated rows, even if identical.
-  Using incoming drafts here would lose the proof for returning readers. Check
-  that only unchanged sections offer an optional return and unknown versions
-  still open at the chapter start.
+- Recompute the Volume I rows in [published-sections.json](../site/reading-progress/published-sections.json)
+  from the live SHA verified against `release.json`. Use full texts in both
+  languages, excluding archives and overviews. For each `locale/chapterId`,
+  compare the source SHA-256 and [sectionProofs](../site/reading-progress/section-proof.ts)
+  in document order. Record the live SHA and differences.
+- Update a row only when that chapter changes in the incoming release. Use
+  the live row, never the incoming draft. For unchanged chapters keep the
+  last distinct published version's proofs. Replacing them with the current
+  text would remove the optional return for readers of the earlier version.
+  Check that only unchanged sections offer a return and unknown versions
+  open at the chapter start.
 - Check the archived preview with `python3 scripts/generate.py --check` and
   both export prefixes. Verify archive labels, same-language links to the
   current chapter and onward from Chapter 2 to Chapter 3. Keep all 18 assets
@@ -68,8 +70,12 @@ npm run release:smoke -- https://haixin-zhang.github.io/vibe-coding-then-what/ F
 
 Replace the placeholder with the actual reviewed SHA from the run. The helper
 uses cache-busting GET requests, a ten-second timeout per request, and a
-90-second deadline for the run. Its request budget is 70 plus the number of
-Chinese and English routes in the release metadata. It accepts the official
+90-second deadline for the run. The multi-book candidate allows up to
+`70 + chapters.length + english.length + additional.size` requests (314
+with 51 + 51 Volume I texts and 142 distinct `additional` routes). The 142
+cover 126 texts (54 per language for Volume II and 18 for the Chinese guide),
+eight About or Known Issues pages, three directories, three home pages and
+two shelves. Two home pages reuse existing URLs. The helper accepts the official
 Pages origin or explicit IPv4 loopback on the exact Pages prefix and rejects
 credentials, redirects and other prefixes. Its default target is IPv4 loopback.
 It checks:
@@ -84,8 +90,9 @@ It checks:
   reading routes: HTTP 200, document language, edition and source identity
   where applicable, and same-origin assets under the Pages prefix. English
   overviews link to the corresponding Chinese chapters.
-- Both search indexes: entries and heading anchors match the published
-  full-text sources for that language.
+- Five search indexes in the multi-book candidate (`zh`, `en`, `life-zh`,
+  `life-en` and `guide-zh`). Each covers its own full texts and checks
+  source hashes, routes and heading anchors against the matching edition.
 - An unknown prefixed route: HTTP 404 with bilingual recovery text and noindex.
 
 The helper does not submit issues, follow external correction links, execute JavaScript or prove browser behavior. If propagation gives a mismatch, record the actual result and retry after a short bounded interval; never change the expected SHA merely to match stale public output.
@@ -94,8 +101,15 @@ The helper does not submit issues, follow external correction links, execute Jav
 
 After HTTP identity checks pass, the release operator uses the actual public site in a browser. Record the observed URL/SHA, viewport, actions/results and relevant evidence separately from local and CI results. Check the chapter set and interface belonging to the expected release SHA; a feature merged on newer main is not automatically part of an older deployment or recovery target.
 
-- Open both directories from their home pages. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and follow the English links from Chapter 21 to 22 and from Chapter 48 through 49 to the closing. On an earlier release where Chapter 48 is an overview, check its link to the full Chinese chapter instead. Check these paths against the edition range of the dispatched revision.
-- Search in each language and open a result at its actual heading. Verify English search covers the published full-text editions for that revision.
+- Open both Volume I directories from their home pages. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and follow the English links from Chapter 21 to 22 and from Chapter 48 through 49 to the closing. On an earlier release where Chapter 48 is an overview, check its link to the full Chinese chapter instead. Check these paths against the edition range of the dispatched revision.
+- For a release containing both betas, enter through each language's shelf.
+  In Volume II, switch languages on the same essay and follow 52 → closing
+  in both languages. In the Chinese guide follow 15 → 16 → 17. Check the
+  three unfinished entries have no reading routes and no English guide is offered.
+- In one browser, save distinct progress and bookmarks in each available
+  edition. Refresh, resume and search in each. Verify English search covers
+  the released full texts. Open a hit at its heading and check the book and
+  language in the issue preview without submitting it.
 - System/Light/Dark preference works and survives refresh when storage is available. Search/share/correction UI renders correctly; inspect the correction preview without submitting an external issue.
 - At 320px and a normal desktop width, keyboard focus remains visible, navigation remains usable and the page has no horizontal overflow; code blocks and tables stay within their intended containers. Verify an overflowing code block scrolls locally. Ordinary tables may fit and are not required to overflow.
 - An unknown URL renders the bilingual 404 and links back under the project prefix. Check the browser for unexpected console/page errors and failed site asset requests.
@@ -158,13 +172,23 @@ verified in the corrected PDF. After deploying a revision that includes this cor
 confirm its `release.json` and compare the downloaded PDF with the size and
 SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
 
-## 15 December 2026 · Volume I maintenance candidate
+## 15 December 2026 · Volume I maintenance release
 
-Chapter 40 now says that replay starts before the mistaken deletion. The English passage already describes that sequence. The chapter pairing was checked again. The Chinese [A5-R6 record](../site/content/volume-one-revised-a5.json) identifies the new print. The 209-page first edition is unchanged.
+[Pages run 49351859956](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/actions/runs/49351859956)
+published #88 at `5dbffe3b28dcdfb7c4b18907272c8b208936fbaa`. The public
+Chinese Chapter 40 and page 236 of the 293-page [A5-R6](../site/content/volume-one-revised-a5.json)
+now say replay starts before the mistaken deletion. The English passage
+already gave that sequence. The 209-page first edition is unchanged.
+This release did not include the Volume II or guide betas.
 
-The previous-section evidence comes from the public revision `d0572b9720c855b67cdabbfeb0bc1e67958cb28d` (51 Chinese and 51 English pieces). Recheck the live revision before release. In Chapter 40, verify that unchanged sections offer a return and the changed section does not silently restore an old position.
+Recomputing all 102 Volume I rows at `5dbffe3` against the stored proofs
+from `d0572b9720c855b67cdabbfeb0bc1e67958cb28d` found one difference,
+`zh/p7-restore`. Three sections matched and one changed. The multi-book
+candidate keeps the same Volume I texts as `5dbffe3`, so retain the earlier
+row. With progress saved on `d0572b9`, check that the three matching sections
+offer a return and the changed section opens at the chapter start.
 
-Dependency note, 15 December. [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) affects the development dependency `minimatch` 11.0.8 used by lint tooling. A long-lived matcher cache can consume excess memory. Check the resolved tree and update to a compatible patched version (11.0.10 or later in the 11.x line) in a separate dependency review. This candidate does not change the lockfile.
+Dependency note, 15 December. [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) affects the development dependency `minimatch` 11.0.8 used by lint tooling. A long-lived matcher cache can consume excess memory. Check the resolved tree and update to a compatible patched version (11.0.10 or later in the 11.x line) in a separate dependency review. #88 did not change the lockfile.
 
 ## 14 December 2026 · English edition and A5-R5 candidate
 

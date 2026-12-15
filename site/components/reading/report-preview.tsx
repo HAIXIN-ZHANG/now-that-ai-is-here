@@ -2,7 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { revisedPdfReference } from '../../content/downloads.ts';
-import { correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
+import { canOpenCorrection, correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
 import '../../styles/reader-recovery.css';
 
 export type ReportDraft = { heading: string; url: string; excerpt?: string };
@@ -18,7 +18,7 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   const zh = context.locale !== 'en';
   const title = zh ? '报告问题' : 'Report a problem';
   const url = reportLocation(context, draft.url);
-  const issue = context.localPreview ? null
+  const issue = !canOpenCorrection(context, window.location.href) ? null
     : correctionUrl(context, draft.heading, url, include ? draft.excerpt : undefined);
   const print = zh && issue && (context.bookId ?? 'work') === 'work' ? revisedPdfReference : null;
   const location = [reportBook(context), context.chapterTitle, draft.heading, url,
@@ -36,13 +36,13 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
         <h2 id={id}>{title}</h2>
         <button ref={cancel} type="button" className="reader-report-cancel" onClick={() => dialog.current?.close()}>{zh ? '取消' : 'Cancel'}</button>
       </header>
-      <p>{context.localPreview
-        ? (zh ? '修订版反馈预览。以下内容不会发送。' : 'This feedback preview stays on this device.')
+      <p>{!issue
+        ? (zh ? '反馈预览。以下内容不会发送。' : 'This feedback preview stays on this device.')
         : (zh ? '会打开 GitHub 并填入下面的内容。你可以编辑草稿，再自行提交。' : 'GitHub opens a draft with the details below. You can edit it before submitting.')}</p>
       <dl>
         <div><dt>{zh ? '书' : 'Book'}</dt><dd>{reportBook(context)}</dd></div>
-        <div><dt>{zh ? '章节' : 'Chapter'}</dt><dd>{context.chapterNumber !== undefined &&
-          (zh ? `第 ${context.chapterNumber} 章 · ` : `Chapter ${context.chapterNumber} · `)}{context.chapterTitle}</dd></div>
+        <div><dt>{context.bookId === 'life' ? (zh ? '篇目' : 'Essay') : zh ? '章节' : 'Chapter'}</dt><dd>{context.chapterNumber !== undefined &&
+          (context.bookId === 'life' ? (zh ? `第 ${context.chapterNumber} 篇 · ` : `Essay ${context.chapterNumber} · `) : zh ? `第 ${context.chapterNumber} 章 · ` : `Chapter ${context.chapterNumber} · `)}{context.chapterTitle}</dd></div>
         <div><dt>{zh ? '小节' : 'Section'}</dt><dd>{draft.heading}</dd></div>
         {draft.excerpt && <div><dt>{zh ? '选中的文字' : 'Selected text'}</dt><dd><blockquote>{draft.excerpt}</blockquote></dd></div>}
       </dl>
@@ -88,6 +88,10 @@ export function ReportAction({ context, create, children, onStart }: {
       setDraft(create());
     }}>{children}</button>
     {draft && <ReportPreview context={context} draft={draft} dismiss={() => setDraft(null)}
-      returnFocus={() => trigger.current?.focus({ preventScroll: true })} />}
+      returnFocus={() => {
+        // Native close restores focus before it queues the close event.
+        // Do not take it back if the reader has already moved to another link.
+        if (document.activeElement === document.body) trigger.current?.focus({ preventScroll: true });
+      }} />}
   </>;
 }
