@@ -144,7 +144,7 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
     : '阅读全文 · 中文 51 篇 · 英文全文 51 篇');
   await expect(life).toHaveAttribute('href', at(localePath(locale, 'books/everyday-life/')));
   await expect(life.locator('strong')).toHaveText(bookCatalog.life.editions[locale].title);
-  await expect(life.locator('small')).toHaveText(locale === 'en' ? 'Preface, 52 essays and epilogue' : '序、52 篇与尾声');
+  await expect(life.locator('small')).toHaveText(locale === 'en' ? 'Preface, 52 essays and afterword' : '序、52 篇与尾声');
   await expect(guide.locator('strong')).toHaveText(locale === 'en'
     ? 'Leave It to the Agents. I’m Going Fishing.' : '活交给 AI，我去钓会儿鱼');
   await expect(guide.locator('small')).toHaveText(beta ? '中文 beta · 序、第 1–17 章' : 'In progress · No English edition');

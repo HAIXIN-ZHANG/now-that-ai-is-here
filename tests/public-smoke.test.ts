@@ -291,7 +291,7 @@ test('public smoke rejects misleading Volume II responses and broken book select
     ['guide receives Chinese life index', docs => {
       docs.get(pagesBasePath + '/search-index/guide-zh.json')!.body = docs.get(pagesBasePath + '/search-index/life-zh.json')!.body;
     }, /Invalid search index/],
-    ['missing English epilogue in search', docs => {
+    ['missing English afterword in search', docs => {
       const doc = docs.get(pagesBasePath + '/search-index/life-en.json')!;
       const index = JSON.parse(doc.body);
       index.entries.pop();

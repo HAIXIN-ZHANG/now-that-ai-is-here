@@ -32,7 +32,7 @@ export const bookCatalog = {
         description: 'When everyday tasks get faster, what do we want to do with the time we save?',
         home: '/books/everyday-life/', entry: '/books/everyday-life/read/',
         readerCover: '/covers/volume-two-en.webp',
-        status: 'Preface, 52 essays and epilogue',
+        status: 'Preface, 52 essays and afterword',
       },
       zh: {
         title: '省下来的时间，去哪儿了？',

@@ -14,7 +14,7 @@ const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_
 
 function shelfScope(id: BookId, locale: Locale, available: boolean) {
   const zh = locale === 'zh';
-  if (id === 'life') return zh ? '序、52 篇与尾声' : 'Preface, 52 essays and epilogue';
+  if (id === 'life') return zh ? '序、52 篇与尾声' : 'Preface, 52 essays and afterword';
   if (id === 'work') return zh ? '中英文全本' : 'Chinese and English';
   return available ? '中文 beta · 序、第 1–17 章' : zh ? '写作中' : 'In progress · No English edition';
 }
@@ -26,7 +26,7 @@ function usePlace({ item, locale }: Props) {
   const label = number && !(item.id !== 'guide' && number === item.chapters.length - 1)
     ? zh ? '第 ' + number + (item.id === 'life' ? ' 篇' : ' 章')
       : (item.id === 'life' ? 'Essay ' : 'Chapter ') + number
-    : number ? (zh ? '尾声' : item.id === 'work' ? 'Closing' : 'Epilogue') : (zh ? '序' : 'Preface');
+    : number ? (zh ? '尾声' : item.id === 'work' ? 'Closing' : 'Afterword') : (zh ? '序' : 'Preface');
   const last = (zh ? '上次读到 · ' : 'Last read · ') + label;
   const copy = getMessages(locale).continueReading;
   return { saved, last, fallback: saved?.stale ? copy.fallback : null,
