@@ -146,12 +146,15 @@ test('English map keeps the two browser choices and full-width descriptions besi
       });
       expect(layout).toEqual({ full: true, below: true });
     }
-    // A non-overlay scrollbar reserves part of the configured viewport.
-    const viewport = await page.evaluate(() => ({
-      inner: window.innerWidth, client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth,
-    }));
+    // A stable gutter can narrow the layout even when clientWidth still includes it.
+    const viewport = await page.evaluate(() => {
+      const root = document.documentElement;
+      return { inner: innerWidth, client: root.clientWidth, layout: root.getBoundingClientRect().width, scroll: root.scrollWidth };
+    });
     expect(viewport.inner).toBe(width);
-    expect(viewport.scroll).toBe(viewport.client);
+    expect(viewport.layout).toBeLessThanOrEqual(width);
+    expect(viewport.scroll).toBeLessThanOrEqual(viewport.client);
+    expect(viewport.scroll).toBe(viewport.layout);
     await page.screenshot({ path: info.outputPath('map-en-' + width + '.png'), fullPage: true });
   }
 });

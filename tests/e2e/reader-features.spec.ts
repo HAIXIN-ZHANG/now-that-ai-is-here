@@ -113,9 +113,23 @@ test('tablet dock follows touch portrait, safe width, rotation and split view', 
     await actions.nth(i).tap();
     const sheet = page.locator('.reader-dock dialog[open]');
     await expect(sheet).toBeVisible();
-    const bounds = (await sheet.boundingBox())!;
+    // Opening a sheet locks scrolling but leaves the stable gutter in place.
+    const bounds = await sheet.evaluate(element => {
+      const root = document.documentElement;
+      const layout = root.getBoundingClientRect();
+      const panel = element.getBoundingClientRect();
+      return {
+        inner: innerWidth, client: root.clientWidth, scroll: root.scrollWidth, layout: layout.width,
+        width: panel.width, left: panel.left - layout.left, right: layout.right - panel.right,
+      };
+    });
+    expect(bounds.inner).toBe(820);
+    expect(bounds.layout).toBeLessThanOrEqual(bounds.inner);
+    expect(bounds.scroll).toBeLessThanOrEqual(bounds.client);
     expect(bounds.width).toBeLessThanOrEqual(560);
-    expect(bounds.x + bounds.width / 2).toBeCloseTo(410, 0);
+    expect(bounds.left).toBeGreaterThanOrEqual(0);
+    expect(bounds.right).toBeGreaterThanOrEqual(0);
+    expect(bounds.left).toBeCloseTo(bounds.right, 0);
     const controls = sheet.locator('.reader-sheet-heading button:visible, .search-toolbar :is(input,button):visible');
     expect(await controls.count()).toBeGreaterThan(0);
     expect(await controls.evaluateAll(items => items.every(item => {
