@@ -1,3 +1,5 @@
+import { UpdateLog } from './reading/update-log.tsx';
+import { publishedLog } from '../content/published-log.ts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -37,6 +39,9 @@ const pages = cache((locale: Locale) => {
       all.push({ locale, bookId, edition, row, route: previewRoot(bookId, locale) + row.slug + '/' });
     }
   }
+  for (const bookId of new Set(all.map(item => item.bookId))) {
+    all.push({ locale, bookId, route: publishedLog({ bookId, locale }).route });
+  }
   return all;
 });
 
@@ -70,6 +75,9 @@ export function previewMetadata(locale: Locale, reading: string[]) {
   if (bookId === 'guide' && !row && route === previewRoot('guide', locale)) return entryMetadata(locale, bookId);
   const chapter = row && edition?.entries.includes(row);
   const book = bookCatalog[bookId].editions[locale].title;
+  if (route.endsWith('/updates/')) return readingMetadata(locale, bookId, {
+    kind: 'companion', route, title: publishedLog(page).title + ' | ' + book, alternate: alternate(page),
+  });
   const directory = edition && !row;
   const text = directory ? undefined : chapter ? previewChapters(edition!).find(item => item.entry.slug === row.slug)! : about(page);
   const title = text?.title ?? (locale === 'zh' ? '目录' : 'Contents');
@@ -129,6 +137,9 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}
     language={other ? { href: other, label: zh ? 'English' : '中文' } : undefined} />;
   const footer = <Footer page={page} />;
+  if (page.route.endsWith('/updates/')) return <div className="v4-zh-directory">
+    {header}<UpdateLog bookId={bookId} locale={locale} />{footer}
+  </div>;
   const contents = zh ? '目录' : 'Contents';
   if (!edition || (row && edition.about.includes(row))) {
     const note = about(page);

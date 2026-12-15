@@ -25,6 +25,6 @@ export function updateDays(entries: readonly EditionUpdate[], bookId: BookId, lo
 }
 
 // Times are scoped by the caller to this book, chapter and language.
-export function changedSinceVisit(update: EditionUpdate, previousVisit?: number, dismissedAt = 0) {
+export function changedSinceVisit(update: Pick<EditionUpdate, 'changedAt'>, previousVisit?: number, dismissedAt = 0) {
   return previousVisit !== undefined && Date.parse(update.changedAt) > Math.max(previousVisit, dismissedAt);
 }

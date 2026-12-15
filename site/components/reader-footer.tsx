@@ -24,6 +24,7 @@ export function ReaderFooter({ locale, languageHref, mapLink, roomyCredits = fal
     <nav aria-label={zh ? '页尾链接' : 'Footer links'}>
       <Link href={localePath(locale, 'read/')}>{messages.contents}</Link>
       {mapLink}
+      {roomyCredits && <Link href={localePath(locale, 'books/volume-one/updates/')}>{zh ? '更新记录' : 'Updates'}</Link>}
       <VolumeOneDownload locale={locale} />
       {showFeedback && <a href={site.issues}>{messages.feedback}</a>}
       {showLanguage && <Link href={languageHref ?? localePath(other)} hrefLang={other} lang={zh ? 'en' : 'zh-CN'}>

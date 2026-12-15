@@ -1,3 +1,5 @@
+import { UpdateNotice } from './update-notice.tsx';
+import { publishedLog } from '../../content/published-log.ts';
 import Link from 'next/link';
 import { readingRoot } from '../../config/books.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
@@ -34,6 +36,8 @@ export function chapterEndNext(locale: Locale, chapter: ChapterEntry, chapters: 
 export function ChapterPagination({ locale, chapter, chapters, bodies, source }: Props) {
   const messages = getMessages(locale);
   const zh = locale === 'zh';
+  const log = publishedLog({ bookId: chapter.bookId, locale });
+  const latest = log.days.flatMap(day => day.updates).find(row => row.chapterId === chapter.id);
   const labels = messages.pagination;
   const { previous, next: following } = chapterNeighbors(chapters, chapter);
   const next = chapterEndNext(locale, chapter, chapters, bodies);
@@ -57,6 +61,8 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
 
   return <>
     {next && <div className="chapter-end-marker" data-reader-end-marker aria-hidden="true" />}
+    {source && <UpdateNotice key={chapter.id} locale={locale} bookId={chapter.bookId} chapterId={chapter.id}
+      route={log.route} changedAt={latest?.changedAt} />}
     <nav className="chapter-pagination chapter-end" id="reader-chapter-end" tabIndex={-1} aria-label={labels.label}>
       {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
       {next ? <Link href={next.href} rel="next" className="chapter-next">
