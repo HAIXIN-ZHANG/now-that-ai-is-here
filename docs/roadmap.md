@@ -44,9 +44,9 @@ The reader has separate reading positions and bookmarks for each book and langua
 | Week (Perth) | Work and decision points |
 | --- | --- |
 | 16–21 December | Verify all three books on the author's iPhone. Fix tablet contents and allow pinning from 1024 px. Prepare the bilingual revision log and same-language search across books. Audit all 12 [motion effects](design/v4/motion.md) and finish missing accepted effects with reduced-motion alternatives. Keep ordinary links and immediate colour changes wherever effects 2, 7 or 9 fail their technical checks. |
-| 22–28 December | After Figma acceptance, bring the phone dock to portrait touch tablets at 744–1023 px. Keep the header for landscape and keyboard or mouse use. Add passage sharing and pilot an interactive figure. If no Part 4 design matches, use the queue in Part 5, Chapters 24–25. Collect the author's notes from friends' reading. |
-| 29 December–4 January | Review up to 30 Volume I terms and three reading routes. Drafts may start early. Get the author's approval of the lists before drawing the screens, then approval of the screens before implementation. Apply the first batch of reading corrections. |
-| 5–12 January | Review V4.1 typography, shelf, feedback and dark mode under a separate decision record. Only proceed after approval. Decide on a domain only when the author specifies the name and timing. Review where readers got stuck. |
+| 22–28 December | Use the accepted designs to bring the phone dock to portrait touch tablets at 744–1023 px. Keep the header for landscape and keyboard or mouse use. Add passage sharing and pilot an interactive figure. If no Part 4 design matches, use the queue in Part 5, Chapters 24–25. Collect the author's notes from friends' reading. |
+| 29 December–4 January | The author approved 28 Volume I terms and three eight-chapter routes on 15 December. Review their Figma screens before implementation. Apply the first batch of reading corrections. |
+| 5–12 January | Review typography first, then shelf, interaction feedback and dark mode under [PDR-014](decisions/pdr-014-v4-1-refinement.md). Decide on a domain only when the author specifies the name and timing. Review where readers got stuck. |
 
 General feedback on the three works goes to T-022. Only the agreed Volume I retelling exercise counts towards T-013. The [reader trial](audience/reader-trial-plan.md), [document consolidation](tasks/T-015-consolidate-history.md) and the author's decision to close Phase 1 and freeze V4 remain open.
 
@@ -168,8 +168,7 @@ Record what readers could explain afterwards, which example helped and where the
 
 - Walk the live shelf, Volume II and the guide on an iPhone. Choose which books friends will read, how many people to invite and when.
 - Supply the guide's incident chapter, fishing chapter and coda.
-- Accept new Figma screens and the proposed Volume I terms and routes before their respective next steps.
-- Decide on the V4.1 record and, separately, a Source Han Serif download. No font change is approved yet.
+- Review the glossary and route designs and the V4.1 specifications in Figma before implementation.
 - Decide on the domain name and timing, and whether the works need a shared series name.
 - Keep an offline bookshelf and reading-record import/export on hold. Any reopening needs an explicit decision.
 - Keep promotion off. Sharing with friends does not authorise outreach on LinkedIn or elsewhere.
