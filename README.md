@@ -2,7 +2,7 @@
 
 缸子太子与世界的书架
 
-[Read in English](https://haixin-zhang.github.io/vibe-coding-then-what/read/) · [阅读中文版](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/) · [Chinese A5 PDFs / 中文 PDF](docs/reader-roadmap.md#downloads)
+[English bookshelf](https://haixin-zhang.github.io/vibe-coding-then-what/books/) · [中文书架](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/) · [Chinese A5 PDFs / 中文 PDF](docs/reader-roadmap.md#downloads)
 
 I write these books and look after this site for the pleasure of it. I don’t market or promote them. If a chapter helps, I’m glad. If you close the tab thinking, “Well, that was a waste of time,” you get the last word.
 
@@ -18,13 +18,13 @@ The preface, all 49 chapters and the closing are online in English and Chinese. 
 
 AI helps you write the email. The reply comes back. Your name is still missing from the list. A serial about small encounters with AI at work and at home, and what we do with the time it gives us.
 
-**Beta candidate.** This revision includes 54 pieces in English and 54 in Chinese, from the preface through 52 essays to the closing. No PDF is included. [Explore the themes](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/) · [看看这本书想聊什么](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/)
+**Live beta.** Both editions include a preface, 52 essays and an afterword. No PDF is included. [Read in English](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/) · [阅读中文版](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/)
 
 ## Leave It to the Agents. I'm Going Fishing. · 《活交给 AI，我去钓会儿鱼》
 
 A behind-the-scenes account of making these books with AI, from one chat window to separate roles, handoffs and review. It follows the work that came back for another pass and the decisions the author still had to make.
 
-**Chinese beta candidate.** This revision includes a short preface and Chapters 1–17. Three more entries are marked “写作中”. There’s no English edition yet. See the [reader roadmap](docs/reader-roadmap.md) for what’s online.
+**[中文试读版](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/production-guide/read/)** includes a short preface and Chapters 1–17. Three more entries are marked “写作中”. There’s no English edition yet. See the [reader roadmap](docs/reader-roadmap.md) for what’s online.
 
 ## About the author
 

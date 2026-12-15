@@ -15,8 +15,8 @@ All three keep the same light, story-like voice. The project is the author's per
 | Work | Role | Where it stands |
 | --- | --- | --- |
 | **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | [Live in English and Chinese](reader-roadmap.md#read-now). The Chinese A5 downloads include the corrected A5-R6 and the first edition. |
-| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | Chinese beta candidate with a short preface and Chapters 1–17. Two chapters and the coda are marked “写作中”. No English edition. |
-| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Bilingual beta candidate with a preface, 52 essays and a closing in each language. No PDF included. |
+| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/production-guide/read/) with a short preface and Chapters 1–17. Two chapters and the coda are marked “写作中”. No English edition. |
+| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. No PDF included. |
 
 ## Order of work · rules for every role and AI
 
@@ -31,14 +31,24 @@ All three keep the same light, story-like voice. The project is the author's per
 4. **The design freezes when Phase 1 ends.** After that, a major change to typography, colour or layout needs a decision record that the author approves.
 5. **If it is unclear which phase something belongs to, ask the author.**
 
+**Exception approved on 15 December 2026.** The author asked to start six reader improvements before Phase 1 closes. These are the update log, passage links and sharing, Volume I glossary cards and reading routes, cross-book search with ⌘K, the interactive figure pilot and the remaining accepted motion effects. Rules 2–5 still apply. Changes to V4 typography, colours or layout require an approved decision record. The [frozen items](#frozen-and-what-would-thaw-it) keep their existing conditions.
+
 ## Now
 
-**Phase 1 is the current phase.** The author approved parallel work on the two beta candidates. Their inclusion in this revision does not authorise publication. The execution group and its configuration are recorded in [Current setup](team.md#current-setup). Assignments and task status live in the [queue](tasks/README.md). Each [milestone](#phase-1-milestones) has stages, and the direction group checks each stage before work moves on. Prepared so far:
+**Phase 1 is the current phase.** The three books share the V4 reader. [Release #89](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/89) brought the bilingual Volume II beta and the Chinese guide online on 15 December. The [reader roadmap](reader-roadmap.md) lists the editions and both Volume I PDFs, A5-R6 and the 209-page first edition. The author is reading the books again and will send corrections in batches.
 
-- **Per-chapter revision plans** for the five flagship pieces and for Part 8: done on 28 November ([plans](../book/planning/phase-one-chapter-plans.md), [T-011](tasks/T-011-volume-one-flagship-revision.md)). The PostgreSQL example was desk-traced instead of run ([T-012](tasks/T-012-postgresql-example.md)) and the reader trial is [T-013](audience/reader-trial-plan.md).
-- **Audience-panel rehearsals:** not started; optional before each revision.
-- **Design handoff.** Use the official Figma connection. The author retired [T-014](tasks/T-014-figma-bridge.md). Keep the Bridge evidence for history and leave the plugin off.
-- **Reader maintenance.** Follow [Figma first](decisions/pdr-011-figma-first.md) for visual changes. Check reading position across revisions, both language paths and the manuscript behind each PDF. A merge does not publish the site. Follow the [manual release procedure](release.md).
+The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. Keep the existing single-book search until the author accepts the new design. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
+
+**16 December 2026 – 12 January 2027.** Each week ends with one consolidated handoff and at most one release. The author approves pushes, merges and releases separately. See the [task queue](tasks/README.md) for assignments and the [team](team.md#current-setup) for the current roles.
+
+| Week (Perth) | Work and decision points |
+| --- | --- |
+| 16–21 December | Verify all three books on the author's iPhone. Fix tablet contents and allow pinning from 1024 px. Prepare the bilingual revision log and same-language search across books. Audit all 12 [motion effects](design/v4/motion.md) and finish missing accepted effects with reduced-motion alternatives. Keep ordinary links and immediate colour changes wherever effects 2, 7 or 9 fail their technical checks. |
+| 22–28 December | After Figma acceptance, bring the phone dock to portrait touch tablets at 744–1023 px. Keep the header for landscape and keyboard or mouse use. Add passage sharing and pilot an interactive figure. If no Part 4 design matches, use the queue in Part 5, Chapters 24–25. Collect the author's notes from friends' reading. |
+| 29 December–4 January | Review up to 30 Volume I terms and three reading routes. Drafts may start early. Get the author's approval of the lists before drawing the screens, then approval of the screens before implementation. Apply the first batch of reading corrections. |
+| 5–12 January | Review V4.1 typography, shelf, feedback and dark mode under a separate decision record. Only proceed after approval. Decide on a domain only when the author specifies the name and timing. Review where readers got stuck. |
+
+General feedback on the three works goes to T-022. Only the agreed Volume I retelling exercise counts towards T-013. The [reader trial](audience/reader-trial-plan.md), [document consolidation](tasks/T-015-consolidate-history.md) and the author's decision to close Phase 1 and freeze V4 remain open.
 
 ## Phase 1 · Volume I v1: the book settles and the design stops changing
 
@@ -114,7 +124,7 @@ The original Bridge checkpoints are closed. No remaining stage requires the plug
 ## Phase 2 · The guide and Volume II
 
 - **The guide,** in three stages (T-008 moves its material first). Stage 3 waits until the roles-and-modes workflow has run on real tasks.
-- **The Volume II serial and the guide** use the Volume I reader in this candidate. Keep search, bookmarks and reading position separate for each book and language. The [reader roadmap](reader-roadmap.md) distinguishes the beta candidates from the live edition.
+- **The Volume II serial and the guide** use the Volume I reader. Each search result belongs to one book and language. Preserve that identity when grouping results across books.
 - **The remaining Volume I revision batches** as ongoing maintenance: Parts 6 and 7, then Part 3's permission chapter, then Parts 2, 4 and 5 ([revision plan](../book/planning/volume-one-revision-plan.md#revision-order-after-the-flagship-pieces)).
 - **Print maintenance.** Retain the first edition. Review each revised PDF alongside its source chapters and publish only after separate approval.
 
@@ -122,12 +132,12 @@ The original Bridge checkpoints are closed. No remaining stage requires the plug
 
 Choose later work by what readers need. Examples include English adaptations of the guide, a catalogue of the works and RSS for readers who want updates.
 
-- **Features designed in V4 but not yet built:** the Part 4 interactive figure, chapter transitions other than the two in [PDR-012](decisions/pdr-012-v4-motion.md), and the ⌘K palette. The 3D shelf is also refined.
+- **Reader features.** The [four-week plan](#now) brings selected features forward. Other chapter transitions remain deferred under [PDR-012](decisions/pdr-012-v4-motion.md). A 3D shelf needs separate approval.
 - **Later features and formats** ([PDR-009](decisions/pdr-009-reader-feature-triage.md)):
-  - email subscription and email feedback;
-  - glossary cards, reading routes, paragraph links and an update feed;
-  - further English adaptations;
-  - collecting Volume II into a book;
+  - Email subscription and email feedback.
+  - An update feed beyond the on-site revision log, if readers ask for it.
+  - Further English adaptations.
+  - Collecting Volume II into a book.
   - EPUB editions.
 
 ## Frozen, and what would thaw it
@@ -156,6 +166,10 @@ Record what readers could explain afterwards, which example helped and where the
 
 ## Waiting on the author
 
-- Decide when to run the [reader trial](audience/reader-trial-plan.md) with three to five readers, after T-011.
-- Check the V4 reader on a real iPhone and iPad as slices land.
-- Whether the three works need a shared series name at all, in Phase 3. The author dropped the "…Then What?" pattern on 28 November: each book is about something different, and the name should not be forced.
+- Walk the live shelf, Volume II and the guide on an iPhone. Choose which books friends will read, how many people to invite and when.
+- Supply the guide's incident chapter, fishing chapter and coda.
+- Accept new Figma screens and the proposed Volume I terms and routes before their respective next steps.
+- Decide on the V4.1 record and, separately, a Source Han Serif download. No font change is approved yet.
+- Decide on the domain name and timing, and whether the works need a shared series name.
+- Keep an offline bookshelf and reading-record import/export on hold. Any reopening needs an explicit decision.
+- Keep promotion off. Sharing with friends does not authorise outreach on LinkedIn or elsewhere.
