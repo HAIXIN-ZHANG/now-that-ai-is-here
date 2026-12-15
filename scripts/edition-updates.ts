@@ -1,4 +1,5 @@
 // Run locally with full history. Never require Git during static builds.
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fromMarkdown } from 'mdast-util-from-markdown';
@@ -136,6 +137,20 @@ export async function editionUpdates() {
       updates.push(...sectionUpdates(chapter, change, new Date(date).toISOString()));
     }
   }
+  // A reviewed summary replaces only its exact publicly generated sentence.
+  // Never transfer an editorial judgment to a later revision or another section.
+  const wording: Record<string, { before: string; after: string }> = JSON.parse(
+    readFileSync('scripts/edition-summaries.json', 'utf8'));
+  for (const update of updates) {
+    const { bookId, locale, chapterId, changedAt, href } = update;
+    const key = JSON.stringify([bookId, locale, chapterId, changedAt, href]);
+    const reviewed = wording[key];
+    if (!reviewed) continue;
+    if (update.sentence !== reviewed.before) throw new Error('Edition summary needs a new review for ' + href);
+    update.sentence = reviewed.after;
+    delete wording[key];
+  }
+  if (Object.keys(wording).length) throw new Error('Unmatched edition summary');
   return { updates, evidence };
 }
 

@@ -1,0 +1,26 @@
+{
+  "[\"work\",\"en\",\"opening\",\"2026-12-14T13:44:05.000Z\",\"/read/before-we-start/#start-with-something-youve-already-built\"]": {
+    "before": "Some text in “Start with something you’ve already built” was removed.",
+    "after": "The preface now links to the English chapter on handout conversion and keeps only the English link to Chapter 1."
+  },
+  "[\"work\",\"zh\",\"05-enrolment-controls\",\"2026-12-14T07:46:34.000Z\",\"/zh/read/05-enrolment-controls/#%E4%B8%A4%E5%A4%84%E6%80%8E%E4%B9%88%E4%B8%80%E8%B5%B7%E9%AA%8C\"]": {
+    "before": "调整了“两处怎么一起验”中的表格。",
+    "after": "表里补上了课表变动的时机，初查时还是第 12 版，写入前已换成第 13 版。"
+  },
+  "[\"work\",\"zh\",\"p3-turn-page\",\"2026-12-14T07:46:34.000Z\",\"/zh/read/p3-turn-page/#%E5%90%8C%E4%B8%80%E5%A4%A9%E5%BC%80%E4%BA%86%E4%B8%89%E9%97%A8%E8%AF%BE%E8%BF%99%E5%BC%A0%E4%B9%A6%E7%AD%BE%E8%BF%98%E6%9C%89%E7%94%A8%E5%90%97\"]": {
+    "before": "调整了“同一天开了三门课，这张书签还有用吗？”中的代码示例和文字。",
+    "after": "代码 14-1 现在多取一门课探探路，每页仍显示两门，书签夹在第二门后面。"
+  },
+  "[\"work\",\"zh\",\"p8-reschedule\",\"2026-12-14T07:46:34.000Z\",\"/zh/read/p8-reschedule/#%E6%B6%88%E6%81%AF%E6%B2%A1%E8%B5%B6%E4%B8%8A%E5%9C%B0%E9%93%81\"]": {
+    "before": "调整了“消息没赶上地铁”中的表格。",
+    "after": "表里补了一种情形，初查后、写入前，老师把十点的课改到下午两点，两份名单都先不动，等小林重新确认。"
+  },
+  "[\"work\",\"en\",\"05-enrolment-controls\",\"2026-12-14T07:46:34.000Z\",\"/read/05-enrolment-controls/#check-the-two-actions-together\"]": {
+    "before": "The table in “Check the two actions together” was revised.",
+    "after": "The table now shows when the schedule changes from revision 12 to 13, after the first check but before the service tries to claim the seat."
+  },
+  "[\"work\",\"en\",\"p3-turn-page\",\"2026-12-14T07:46:34.000Z\",\"/read/p3-turn-page/#three-courses-on-one-day-does-the-bookmark-still-work\"]": {
+    "before": "The code example and text in “Three courses on one day. Does the bookmark still work?” were revised.",
+    "after": "Code 14-1 now fetches one extra course to check for another page and sets the cursor at the second course shown."
+  }
+}
