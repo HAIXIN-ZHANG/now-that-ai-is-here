@@ -66,6 +66,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const contentsControl = useRef<HTMLDivElement>(null);
   const settingsControl = useRef<HTMLDivElement>(null);
   const hadContentsFocus = useRef(false);
+  const focusOnReveal = useRef(false);
   const hadSettingsFocus = useRef(false);
   const [keepNativeContents, setKeepNativeContents] = useState(false);
   const mobile = useSyncExternalStore(subscribeMobile, readMobile, serverMobile);
@@ -79,6 +80,14 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const nextAction = zh ? '继续读' : next?.overview ? 'Read overview' : 'Continue reading';
   const nextName = next && [nextAction, nextNumber, next.title].filter(Boolean).join(' · ');
   const contentsMode = wideContents ? 'wide' : mobile && !keepNativeContents ? 'sheet' : 'native';
+
+  // Transfer keyboard focus when the tools leave inert, before the next
+  // keystroke can move to a different control.
+  useLayoutEffect(() => {
+    if (!focusOnReveal.current || collapsed || showNext) return;
+    focusOnReveal.current = false;
+    contentsControl.current?.querySelector<HTMLElement>('.reader-dock-action')?.focus({ preventScroll: true });
+  }, [collapsed, showNext]);
 
   useLayoutEffect(() => {
     // Preserve a disclosure the reader opened using native HTML while scripts loaded.
@@ -237,11 +246,9 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
       </div>
       {next && <div className="reader-end-dock" inert={!showNext}>
         <button type="button" className="reader-end-tools" aria-label={zh ? '显示阅读工具' : 'Show reading tools'} onClick={event => {
+          focusOnReveal.current = event.detail === 0;
           setCollapsed(false);
           restoreTools();
-          if (event.detail === 0) {
-            window.requestAnimationFrame(() => dock.current?.querySelector<HTMLElement>('.reader-contents .reader-dock-action')?.focus({ preventScroll: true }));
-          }
         }}><ReaderIcon name="grid" /></button>
         <a className="reader-end-go" data-chapter-link="dock" href={withBasePath(next.href, process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={nextName}>
           <span>{nextAction}{nextNumber && ` · ${nextNumber}`}</span><span aria-hidden="true">›</span>
@@ -250,8 +257,8 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
       {collapsed && !showNext && <button type="button" className="reader-progress-pill"
         aria-label={zh ? `展开阅读工具 · ${progress}%` : `Expand reading tools · ${progress}%`}
         onClick={event => {
+          focusOnReveal.current = event.detail === 0;
           setCollapsed(false);
-          if (event.detail === 0) window.requestAnimationFrame(() => dock.current?.querySelector<HTMLElement>('.reader-contents .reader-dock-action')?.focus({ preventScroll: true }));
         }}><span className="reader-progress-ring" aria-hidden="true" style={{ '--reader-percent': `${progress}%` } as CSSProperties} />
         {progress}%</button>}
     </div>
