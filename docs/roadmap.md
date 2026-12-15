@@ -37,7 +37,7 @@ All three keep the same light, story-like voice. The project is the author's per
 
 **Phase 1 is the current phase.** The three books share the V4 reader. [Release #89](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/89) brought the bilingual Volume II beta and the Chinese guide online on 15 December. The [reader roadmap](reader-roadmap.md) lists the editions and both Volume I PDFs, A5-R6 and the 209-page first edition. The author is reading the books again and will send corrections in batches.
 
-The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. Keep the existing single-book search until the author accepts the new design. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
+The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. The live reader searches one book at a time. [Draft #92](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/92) keeps that option and adds desktop search across books in the current language. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
 
 **16 December 2026 – 12 January 2027.** Each week ends with one consolidated handoff and at most one release. The author approves pushes, merges and releases separately. See the [task queue](tasks/README.md) for assignments and the [team](team.md#current-setup) for the current roles.
 
