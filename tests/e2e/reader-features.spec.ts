@@ -108,6 +108,12 @@ test('tablet dock follows touch portrait, safe width, rotation and split view', 
     const bounds = (await sheet.boundingBox())!;
     expect(bounds.width).toBeLessThanOrEqual(560);
     expect(bounds.x + bounds.width / 2).toBeCloseTo(410, 0);
+    const controls = sheet.locator('.reader-sheet-heading button:visible, .search-toolbar :is(input,button):visible');
+    expect(await controls.count()).toBeGreaterThan(0);
+    expect(await controls.evaluateAll(items => items.every(item => {
+      const box = item.getBoundingClientRect();
+      return box.width >= 44 && box.height >= 44;
+    }))).toBeTruthy();
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);
   }
