@@ -44,11 +44,13 @@ test('desktop palette previews one language, returns focus and lands on the sele
   const indexes: string[] = [];
   page.on('request', request => { if (request.url().includes('/palette-')) indexes.push(request.url()); });
   for (const [width, path, word] of [[1440, '/read/browser-foundations/', 'browser'], [1024, '/zh/read/browser-foundations/', '浏览器']] as const) {
+    indexes.length = 0;
     await page.setViewportSize({ width, height: 900 });
     await page.goto(at(path));
     await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
     const origin = page.locator('article h2').first();
     await origin.focus();
+    expect(indexes).toHaveLength(0);
     await page.keyboard.press('Control+k');
     const palette = page.locator('.desktop-palette');
     const box = palette.getByRole('combobox');
@@ -59,7 +61,11 @@ test('desktop palette previews one language, returns focus and lands on the sele
       await expect(palette).toContainText('Chinese only');
       expect(indexes.length).toBe(2);
       expect(indexes.every(url => url.endsWith('en.json'))).toBeTruthy();
+    } else {
+      expect(indexes).toHaveLength(3);
+      expect(indexes.every(url => url.endsWith('zh.json'))).toBeTruthy();
     }
+    const initialIndexes = [...indexes];
     await box.press('ArrowDown');
     await box.press('ArrowDown');
     await expect(palette.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
@@ -77,10 +83,12 @@ test('desktop palette previews one language, returns focus and lands on the sele
     await expect(origin).toBeFocused();
     await page.locator('.search-trigger:visible').click();
     await page.locator('.search-across:visible').click();
+    await expect(box).toHaveValue('');
     await box.fill('zzzz-not-a-real-result');
     await expect(palette).toContainText(/No results|没有找到/);
     await box.fill(word);
     await expect(palette.getByRole('option').first()).toHaveAttribute('href', /#passage-/);
+    expect(indexes).toEqual(initialIndexes);
     await box.press('Enter');
     const target = page.locator('article :target');
     await expect(target).toBeFocused();

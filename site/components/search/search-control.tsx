@@ -13,7 +13,7 @@ import { readSearchIndex, searchEntries, groupSearchMatches, normalizeSearch, hi
 import { numberedChapters, requestedChapter } from '../../content/search-chapters.ts';
 import { Button } from '../ui/button.tsx';
 import { searchMessages } from './messages.ts';
-import { DesktopPalette } from './desktop-palette.tsx';
+import { DesktopPalette, type PaletteIndex } from './desktop-palette.tsx';
 import { searchSource } from './search-source.ts';
 import { keepReaderSearchOpen, startReaderSearchNavigation, takeReaderSearchAt } from './reader-search-navigation.ts';
 import '../../styles/reader-recovery.css';
@@ -28,6 +28,9 @@ export function SearchControl({ bookId = 'work', locale, dock = false }: SearchP
 
 function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
   const [palette, setPalette] = useState(false);
+  // Keep only a successful lookup on this keyed edition. Closing the palette
+  // still disposes its pending request, query, results and retry state.
+  const [paletteIndex, setPaletteIndex] = useState<PaletteIndex>();
   const volumeOne = bookId === 'work';
   const m = searchMessages(locale, bookId), id = useId();
   const { path, trial } = searchSource(locale, bookId);
@@ -221,7 +224,7 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
         }
       }}>
       <h2 id={`${id}-title`} className="visually-hidden">{m.title}</h2>
-      {palette ? <DesktopPalette locale={locale} id={id} initial={query} close={() => dialog.current?.close()} visit={closeForNavigation}
+      {palette ? <DesktopPalette index={paletteIndex} onReady={setPaletteIndex} locale={locale} id={id} initial={query} close={() => dialog.current?.close()} visit={closeForNavigation}
         collapse={value => {
           setQuery(value);
           setPalette(false);

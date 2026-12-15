@@ -11,7 +11,9 @@ import { indexFilename } from './search-source.ts';
 import '../../styles/desktop-palette.css';
 
 const path = (value: string) => withBasePath(value, process.env.NEXT_PUBLIC_BASE_PATH);
+export type PaletteIndex = { lookup: ReturnType<typeof paletteSearch> };
 type Props = {
+  index?: PaletteIndex; onReady(index: PaletteIndex): void;
   locale: Locale; id: string; initial: string; close(): void; visit(): void; collapse(value: string): void;
 };
 
@@ -21,7 +23,7 @@ function numberOf(book: BookId, id: string) {
   return local ? Number(local[1]) : undefined;
 }
 
-export function DesktopPalette({ locale, id, initial, close, visit, collapse }: Props) {
+export function DesktopPalette({ locale, id, initial, close, visit, collapse, index, onReady }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -29,7 +31,7 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse }: 
   const [active, select] = useState(-1);
   const [composing, compose] = useState(false);
   const [attempt, retry] = useState(0);
-  const [lookup, setLookup] = useState<ReturnType<typeof paletteSearch> | 'error'>();
+  const [failed, setFailed] = useState(false);
   const zh = locale === 'zh';
   const m = searchMessages(locale);
   const labels = zh ? { work: '第一册', life: '第二册', guide: '制作指南' } : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
@@ -41,6 +43,9 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse }: 
   }, [collapse, query]);
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
+  }, [attempt]);
+  useEffect(() => {
+    if (index) return;
     const controller = new AbortController();
     const books: BookId[] = locale === 'en' ? ['work', 'life'] : ['work', 'life', 'guide'];
     async function prepare() {
@@ -50,15 +55,18 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse }: 
         if (!response.ok) throw new Error('Missing palette index');
         return [book, await response.json()];
       }));
-      const search = paletteSearch(locale, Object.fromEntries(entries));
-      if (!controller.signal.aborted) setLookup(() => search);
+      if (!controller.signal.aborted) onReady({ lookup: paletteSearch(locale, Object.fromEntries(entries)) });
     }
-    void prepare().catch(() => { if (!controller.signal.aborted) setLookup('error'); });
+    void prepare().catch(() => {
+      if (controller.signal.aborted) return;
+      controller.abort();
+      setFailed(true);
+    });
     return () => controller.abort();
-  }, [attempt, locale]);
+  }, [attempt, index, locale, onReady]);
 
-  const groups = useMemo(() => typeof lookup === 'function' && !composing && query.trim()
-    ? lookup(query) : [], [lookup, composing, query]);
+  const groups = useMemo(() => index && !composing && query.trim()
+    ? index.lookup(query) : [], [index, composing, query]);
   const matches = groups.flatMap(group => group.results);
   const selected = matches[Math.max(active, 0)];
   // A new query selects its first result. Keep that item and its preview visible.
@@ -120,9 +128,9 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse }: 
         <p>{selected.preview.map((part, i) => part.matched ? <b key={i}>{part.text}</b> : part.text)}</p>
       </div>
     </div> : <div className="palette-empty" role="status">
-      {!lookup ? m.loading : lookup === 'error' ? <>{m.failed} <button type="button" onClick={() => {
-        setLookup(undefined); retry(value => value + 1);
-      }}>{m.retry}</button></> : !query.trim() || composing ? m.ready : <>
+      {failed ? <>{m.failed} <button type="button" onClick={() => {
+        setFailed(false); retry(value => value + 1);
+      }}>{m.retry}</button></> : !index ? m.loading : !query.trim() || composing ? m.ready : <>
         <strong>{zh ? '没有找到“' + query + '”' : 'No results for “' + query + '” in English'}</strong>
         <p>{zh ? '试试另一本书里的说法，或切换到英文搜索。' : 'Try wording from another book or switch to Chinese.'}</p>
       </>}
