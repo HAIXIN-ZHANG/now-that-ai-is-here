@@ -45,6 +45,7 @@ type Props = {
   bookInfo: ReactNode;
   mapLink?: ReactNode;
   continuation: ReactNode;
+  onPin?: () => void;
   wideContents?: { id: string; open: boolean; toggle: () => void };
 };
 
@@ -55,7 +56,7 @@ export function ReaderContentsLinks({ locale }: { locale: Locale }) {
   </div>;
 }
 
-export function ReaderChrome({ locale, layout, chapter, navigation, outline, bookInfo, continuation, mapLink, wideContents }: Props) {
+export function ReaderChrome({ locale, layout, chapter, navigation, outline, bookInfo, continuation, mapLink, onPin, wideContents }: Props) {
   const zh = locale === 'zh';
   const messages = getMessages(locale);
   const work = chapter.bookId === 'work';
@@ -213,7 +214,13 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
             {contentsIcon}<span>{contentsLabel}</span>
           </button> : contentsMode === 'sheet' ? <ReaderSheet kind="contents" centreCurrent={!work} triggerLabel={contentsLabel} title={contentsLabel} done={done}
             icon={contentsIcon} actions={mapLink}>{contents}</ReaderSheet> :
-            <ReadingDisclosure label={contentsLabel} dock centreCurrent={!work}>{mapLink}{contents}</ReadingDisclosure>}
+            <ReadingDisclosure label={contentsLabel} dock centreCurrent={!work}>
+              {(mapLink || onPin) && <div className="reader-contents-actions">
+                {mapLink}
+                {onPin && <button type="button" data-contents-pin onClick={onPin}>{zh ? '固定' : 'Pin'}</button>}
+              </div>}
+              {contents}
+            </ReadingDisclosure>}
         </div>
         <SearchControl locale={locale} bookId={chapter.bookId} dock />
         <div ref={settingsControl} onFocusCapture={() => { hadSettingsFocus.current = true; }}

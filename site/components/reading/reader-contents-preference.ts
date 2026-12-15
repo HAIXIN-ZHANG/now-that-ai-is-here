@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from 'react';
 
-const query = '(min-width: 1200px)';
+const desktop = '(min-width: 1200px)';
+const canPin = '(min-width: 1024px)';
 const key = 'vctw.reader-contents-pinned.v1';
 const eventName = 'reader-contents-preference';
 const no = () => false;
@@ -31,13 +32,20 @@ function subscribePin(listener: () => void) {
 }
 
 function subscribeWidth(listener: () => void) {
-  const viewport = window.matchMedia(query);
+  const viewport = window.matchMedia(desktop);
+  const tablet = window.matchMedia(canPin);
+  tablet.addEventListener('change', listener);
   viewport.addEventListener('change', listener);
-  return () => viewport.removeEventListener('change', listener);
+  return () => {
+    tablet.removeEventListener('change', listener);
+    viewport.removeEventListener('change', listener);
+  };
 }
 
 export function useReaderContentsPreference() {
-  const wide = useSyncExternalStore(subscribeWidth, () => window.matchMedia(query).matches, no);
+  const width = useSyncExternalStore(subscribeWidth,
+    () => window.matchMedia(desktop).matches ? 'desktop' : window.matchMedia(canPin).matches ? 'tablet' : 'small',
+    () => 'small');
   const pinned = useSyncExternalStore(subscribePin, currentPin, no);
   function setPinned(next: boolean) {
     inMemory = next;
@@ -50,5 +58,5 @@ export function useReaderContentsPreference() {
     }
     window.dispatchEvent(new Event(eventName));
   }
-  return { wide, pinned, setPinned };
+  return { wide: width === 'desktop' || width === 'tablet' && pinned, tablet: width === 'tablet', pinned, setPinned };
 }

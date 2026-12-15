@@ -42,7 +42,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const zh = locale === 'zh';
   const railId = useId();
-  const { wide, pinned, setPinned } = useReaderContentsPreference();
+  const { wide, tablet, pinned, setPinned } = useReaderContentsPreference();
   const [movedSection, setMovedSection] = useState(false);
   const [openedChapter, setOpenedChapter] = useState<string | null>(null);
   const contentsOpen = wide && (pinned || openedChapter === chapter.sourceHash);
@@ -174,9 +174,17 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
       : zh ? '跳到本章末尾' : 'Skip to the end of this chapter'}</a>
     <ReaderChrome key={chapter.bookId + locale} locale={locale} chapter={chapter} layout={root} navigation={navigation}
       outline={outline} bookInfo={bookInfo} continuation={continuation} mapLink={mapLink}
+      onPin={tablet ? () => {
+        focusContentsOnOpen.current = true;
+        setPinned(true);
+      } : undefined}
       wideContents={wide ? { id: railId, open: contentsOpen, toggle: toggleContents } : undefined} />
     {wide && <ReaderWideContents centreCurrent={chapter.bookId !== 'work'} id={railId} open={contentsOpen} pinned={pinned} locale={locale} chapterHash={chapter.sourceHash}
       togglePin={() => {
+        if (tablet) {
+          closeContents();
+          return;
+        }
         setOpenedChapter(chapter.sourceHash);
         setPinned(!pinned);
       }} dismiss={closeContents}>
