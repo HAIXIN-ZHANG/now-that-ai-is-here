@@ -1,5 +1,6 @@
 import { bookCatalog, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
+import { requestedChapter } from '../../content/search-chapters.ts';
 import type { buildPaletteIndex } from '../../content/build-search-index.ts';
 import { highlightSearch, normalizeSearch, readSearchIndex, searchEntries } from '../../content/search.ts';
 
@@ -20,9 +21,11 @@ export function paletteSearch(locale: Locale, indexes: Partial<Record<BookId, In
 
   return (query: string) => {
     const terms = normalizeSearch(query).split(' ');
-    return groups.map(({ bookId, title, unavailable, index }) => ({
-      bookId, title, unavailable,
-      results: index ? searchEntries(index, query, locale, bookId).map(match => {
+    return groups.map(({ bookId, title, unavailable, index }) => {
+      if (!index) return { bookId, title, unavailable, results: [] };
+      const numbered = bookId === 'work' && requestedChapter(normalizeSearch(query));
+      const exact = new Set<string>();
+      const hits = searchEntries(index, query, locale, bookId).map(match => {
         const { entry } = match;
         const rows = index.passages[entry.href] ?? [];
         // Prefer a complete passage match. A section-level match (for example
@@ -34,14 +37,22 @@ export function paletteSearch(locale: Locale, indexes: Partial<Record<BookId, In
         const href = passage && /^passage-[a-f0-9]{24}(?:-\d+)?$/.test(passage.id)
           ? entry.href.split('#')[0] + '?section=' + encodeURIComponent(entry.headingId) + '#' + passage.id
           : match.href;
+        const chapterOnly = match.kind === 'chapter';
+        if (passage) exact.add(entry.chapterId);
         return {
-          href, chapter: entry.chapterTitle, section: entry.headingTitle,
+          href, chapter: entry.chapterTitle, section: chapterOnly ? '' : entry.headingTitle,
+          chapterId: entry.chapterId, kind: passage ? 'passage' : match.kind,
           get preview() {
-            return highlightSearch(passage ? passage.text : match.excerpt || entry.headingTitle, query);
+            if (chapterOnly) return highlightSearch(entry.chapterTitle, query);
+            const text = passage ? passage.text : match.excerpt;
+            return highlightSearch(terms.some(term => normalizeSearch(text).includes(term)) ? text : entry.headingTitle, query);
           },
         };
-      }) : [],
-    }));
+      });
+      const results = numbered ? hits : hits.filter(hit => hit.kind !== 'chapter' || !exact.has(hit.chapterId))
+        .sort((a, b) => Number(b.kind === 'passage') - Number(a.kind === 'passage'));
+      return { bookId, title, unavailable, results };
+    });
   };
 }
 

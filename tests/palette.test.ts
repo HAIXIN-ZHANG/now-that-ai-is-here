@@ -28,6 +28,16 @@ test('the palette searches reviewed passages across books without borrowing anot
       assert.equal(passage.href.startsWith('/zh/'), locale === 'zh');
       assert.ok(passage.chapter && passage.section);
     }
+    const [book] = search(locale === 'zh' ? '浏览器' : 'browser');
+    const first = book.results[0];
+    assert.equal(first.kind, 'passage');
+    assert.ok(first.preview.some(part => part.matched));
+    assert.match(first.href, /#passage-/);
+    assert.ok(!book.results.some(row => row.chapterId === 'F01' && row.kind === 'chapter'));
+    const chapter = search(locale === 'zh' ? '第 2 章' : 'Chapter 2')[0].results[0];
+    assert.equal(chapter.kind, 'chapter');
+    assert.equal(chapter.section, '');
+    assert.equal(chapter.preview.map(part => part.text).join(''), chapter.chapter);
     const last = groups[0].results.length - 1;
     assert.deepEqual(paletteCommand({ key: 'ArrowDown' }, last, groups), { action: 'select', active: last + 1 });
     assert.deepEqual(paletteCommand({ key: 'ArrowUp' }, last + 1, groups), { action: 'select', active: last });
