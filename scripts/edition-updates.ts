@@ -75,10 +75,13 @@ function describe({ added, removed }: Change, heading: string, current: string, 
     : { text: 'text', table: 'table', code: 'code example' };
   const what = new Intl.ListFormat(zh ? 'zh' : 'en').format([...kinds].map(kind => names[kind]));
   const verb = !added.length ? 'removed' : !removed.length ? 'added' : 'revised';
-  // Quote only a single short prose correction still present in the current edition.
-  const quote = added.find(row => row.kind === 'text' && current.includes(row.sentence))?.sentence;
-  if (kinds.size === 1 && added.length === 1 && quote && quote.length <= (zh ? 72 : 150)) {
-    if (zh) return '“' + heading + '”' + (removed.length ? '中有一句改为' : '中补了一句') + '“' + quote + '”';
+  // A representative sentence must still be present in this very section.
+  // Prefer a complete, substantive line over a transition or a tiny fragment.
+  const quote = added.filter(row => row.kind === 'text' && current.includes(row.sentence)
+    && row.sentence.length <= (zh ? 72 : 150) && /[。！？.!?][”’]?$/u.test(row.sentence))
+    .sort((a, b) => b.sentence.length - a.sentence.length)[0]?.sentence;
+  if (kinds.size === 1 && quote) {
+    if (zh) return '“' + heading + '”' + (removed.length ? '中有一句改为' : '中新增的内容包括') + '“' + quote + '”';
     return 'In “' + heading + '”, ' + (removed.length ? 'one sentence now reads' : 'a new sentence reads') + ' “' + quote + '”';
   }
   if (zh) return ({ removed: '删减了', added: '补充了', revised: '调整了' }[verb]) + '“' + heading + '”中的' + what + '。';
