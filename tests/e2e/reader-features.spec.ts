@@ -210,6 +210,9 @@ test('Chapter 24 uses its steady-flow example and keeps the independent latency 
     await page.goto(at(path));
     const figure = page.locator('article .queue-figure');
     await expect(figure).toHaveCount(1);
+    const anchor = width === 390 ? 'passage-4b1c89885d9c5dc4f86f5c5b' : 'passage-e4c9a5d8189695905a74143c';
+    await expect(page.locator('#' + anchor + ' + .queue-figure')).toHaveCount(1);
+    await expect(figure).toContainText(/5 (秒|seconds).*27.5 (秒|seconds)/);
     await expect(figure.locator('.queue-sample')).toContainText(/100.*90.*0.1.*10.*3.*0.39.*P95.*3/);
     await expect(figure.locator('.queue-row')).toHaveCount(2);
     const start = figure.locator('.queue-try');
@@ -232,6 +235,10 @@ test('Chapter 24 uses its steady-flow example and keeps the independent latency 
   const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
   await plain.goto(at('/zh/read/p5-opening-time/'));
   await expect(plain.locator('.queue-figure')).toContainText('没办完的从 200 份增到 440 份，含正在办的');
+  await expect(plain.locator('.queue-figure')).toContainText('分别约需 5 秒和 27.5 秒');
+  await expect(plain.locator('.queue-try')).toBeHidden();
+  await plain.goto(at('/read/p5-opening-time/'));
+  await expect(plain.locator('.queue-figure')).toContainText('clearing the entire backlog takes about 5 seconds and 27.5 seconds');
   await expect(plain.locator('.queue-try')).toBeHidden();
   await plain.close();
 });
