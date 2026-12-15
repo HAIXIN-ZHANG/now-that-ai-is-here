@@ -38,6 +38,14 @@ test('the palette searches reviewed passages across books without borrowing anot
     assert.equal(chapter.kind, 'chapter');
     assert.equal(chapter.section, '');
     assert.equal(chapter.preview.map(part => part.text).join(''), chapter.chapter);
+    if (locale === 'en') {
+      for (const word of ['Lin', 'cat']) {
+        const hits = search(word)[0].results;
+        assert.ok(hits.length);
+        assert.match(hits[0].preview.map(part => part.text).join(''), word === 'Lin' ? /\blin\b/i : /\bcat\b/i);
+      }
+      assert.ok(search('brows')[0].results.length);
+    }
     const last = groups[0].results.length - 1;
     assert.deepEqual(paletteCommand({ key: 'ArrowDown' }, last, groups), { action: 'select', active: last + 1 });
     assert.deepEqual(paletteCommand({ key: 'ArrowUp' }, last + 1, groups), { action: 'select', active: last });
