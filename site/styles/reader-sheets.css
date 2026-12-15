@@ -291,3 +291,25 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+/* The native popover still owns dismissal, tab order and Escape. */
+@media (min-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .reader-text-popover {
+    transform: scale(.4);
+    opacity: 0;
+    filter: blur(8px);
+    pointer-events: none;
+    transition: transform 240ms ease-in, filter 240ms ease-in, opacity 240ms,
+      display 240ms allow-discrete, overlay 240ms allow-discrete;
+  }
+  .reader-text-popover:popover-open {
+    pointer-events: auto;
+    transition: transform 340ms cubic-bezier(.18,.85,.29,1.09), filter 340ms, opacity 180ms;
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+  @starting-style {
+    .reader-text-popover:popover-open { transform: scale(.4); filter: blur(8px); opacity: 0; }
+  }
+}

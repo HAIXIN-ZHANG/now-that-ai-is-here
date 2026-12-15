@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type Reac
 import { contentsHeadingLanded } from './reading-progress.tsx';
 
 type Panel = 'contents' | 'text' | 'bookmarks';
-type Drag = { id: number; start: number; last: number; time: number; velocity: number };
+type Drag = { pose: string; id: number; start: number; last: number; time: number; velocity: number };
 
 export function centreCurrentChapter(body: HTMLElement) {
   const link = body.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
@@ -51,11 +51,15 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
     dialog.dataset.closing = String(!open);
     if (reduced || !dialog.animate) {
       dialog.style.transform = '';
+      dialog.style.opacity = '';
+      dialog.style.borderRadius = '';
       if (!open) dialog.close();
       return;
     }
 
     dialog.style.transform = '';
+    dialog.style.opacity = '';
+    dialog.style.borderRadius = '';
     const panel = dialog.getBoundingClientRect();
     const dock = source.getBoundingClientRect();
     const folded = {
@@ -105,10 +109,16 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
     if (!event.isPrimary || event.button !== 0) return;
     const dialog = sheet.current;
     if (!dialog) return;
+    // Catch a moving sheet at its visible pose, before cancelling the animation.
+    const style = getComputedStyle(dialog);
+    const pose = style.transform === 'none' ? '' : style.transform;
+    dialog.style.transform = pose;
+    dialog.style.opacity = style.opacity;
+    dialog.style.borderRadius = style.borderRadius;
     animation.current?.cancel();
     closing.current = false;
     dialog.dataset.closing = 'false';
-    drag.current = { id: event.pointerId, start: event.clientY, last: event.clientY, time: event.timeStamp, velocity: 0 };
+    drag.current = { pose, id: event.pointerId, start: event.clientY, last: event.clientY, time: event.timeStamp, velocity: 0 };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -119,7 +129,7 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
     gesture.last = event.clientY;
     gesture.time = event.timeStamp;
     const delta = event.clientY - gesture.start;
-    sheet.current.style.transform = `translateY(${delta >= 0 ? delta : Math.max(-60, delta * .2)}px)`;
+    sheet.current.style.transform = `translateY(${delta >= 0 ? delta : Math.max(-60, delta * .2)}px) ${gesture.pose}`;
   }
 
   function endDrag(event: PointerEvent<HTMLElement>) {
@@ -140,7 +150,14 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
       onClick={click}
       onClose={() => {
         closing.current = false;
-        if (sheet.current) sheet.current.style.transform = '';
+        drag.current = null;
+        animation.current?.cancel();
+        animation.current = null;
+        if (sheet.current) {
+          sheet.current.style.transform = '';
+          sheet.current.style.opacity = '';
+          sheet.current.style.borderRadius = '';
+        }
         const selected = landing.current;
         landing.current = null;
         if (sheet.current?.closest('.reader-dock')?.querySelector('dialog[data-reader-search][open]')) return;

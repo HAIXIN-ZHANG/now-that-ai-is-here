@@ -360,16 +360,19 @@ body:has(.reader-header) > .site-header { display: none; }
   }
   .reader-save-bookmark[data-bookmark-effect="added"] svg { animation: reader-mark-fill 460ms ease-out; }
   .reader-save-bookmark[data-bookmark-effect="removed"] svg { animation: reader-mark-fill 200ms ease-out; }
-  .reader-bookmark-ribbon { animation: reader-ribbon 1.36s cubic-bezier(.28,1.3,.48,1) both; }
-  .reader-bookmark-toast[data-visible="true"] { animation: reader-toast 180ms ease-out; }
+  .reader-bookmark-ribbon { animation: reader-ribbon 1.3s linear both; }
+  .reader-bookmark-toast[data-visible="true"] { animation: reader-toast 400ms cubic-bezier(.18,.86,.24,1.08); }
 }
 @keyframes reader-mark-fill { 0%, 100% { scale: 1; } 38% { scale: 1.18; } 68% { scale: .96; } }
 @keyframes reader-ribbon {
-  0% { transform: scaleY(0); opacity: 1; transform-origin: top; }
-  30%, 66% { transform: scaleY(1); opacity: 1; transform-origin: top; }
+  0% { transform: scaleY(0); opacity: 1; transform-origin: top; animation-timing-function: cubic-bezier(.2,1.55,.44,1); }
+  38%, 69.23% { transform: scaleY(1); opacity: 1; transform-origin: top; animation-timing-function: ease-in-out; }
   100% { transform: scaleY(0); opacity: 0; transform-origin: top; }
 }
-@keyframes reader-toast { from { opacity: 0; } to { opacity: 1; } }
+@keyframes reader-toast {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
 @media (forced-colors: active) {
   .reader-header.site-header, .reader-dock { background: Canvas; border: 1px solid CanvasText; }
   .reader-progress-track > div { background: Highlight; forced-color-adjust: none; }

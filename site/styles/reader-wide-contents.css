@@ -121,3 +121,13 @@
   }
   .reader-wide-contents[data-open="true"] { transition-timing-function: cubic-bezier(.25,.78,.28,1), step-start; }
 }
+
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+  .chapter-layout[data-wide-contents="open"] .chapter-margin-note {
+    animation: reader-note-inline 460ms ease-out;
+  }
+}
+@keyframes reader-note-inline {
+  0%, 32% { opacity: 0; }
+  100% { opacity: 1; }
+}

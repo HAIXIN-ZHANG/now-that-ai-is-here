@@ -75,9 +75,29 @@ export function VolumeBookMap({ source, chapters, locale = 'zh', navigation }: {
   const section = active && source.sections.find(item => item.part === active);
   const releasePress = useRef<(() => void) | null>(null);
   useEffect(() => () => releasePress.current?.(), []);
+  function chooseLayer(target: EventTarget) {
+    if (!(target instanceof Element) || !target.closest('a')) return;
+    const row = target.closest<HTMLElement>('.volume-map-layer');
+    const layers = row?.parentElement;
+    if (!row || !layers) return;
+    const previous = layers.querySelector<HTMLElement>('[data-chosen]') ??
+      layers.querySelector<HTMLElement>('[data-current]');
+    if (previous === row) return;
+    previous?.removeAttribute('data-chosen');
+    row.dataset.chosen = 'true';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !row.animate) return;
+    // Move the tint only. Links stay at their hit positions throughout.
+    const marker = row.querySelector<HTMLElement>('.volume-layer-tint');
+    marker?.animate([
+      { transform: 'translateY(' + ((previous?.offsetTop ?? row.offsetTop) - row.offsetTop) + 'px)', opacity: .4 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 380, easing: 'cubic-bezier(.18,.86,.24,1.08)' });
+  }
+
   function preserveTapTarget(event: PointerEvent<HTMLOListElement>) {
     if (!event.isPrimary || event.button || !(event.target instanceof Element) || !event.target.closest('a')) return;
     const layers = event.currentTarget;
+    chooseLayer(event.target);
     if (!layers.getAnimations({ subtree: true }).some(animation => animation.playState === 'running')) return;
     releasePress.current?.();
     const press = new AbortController();
@@ -120,9 +140,10 @@ export function VolumeBookMap({ source, chapters, locale = 'zh', navigation }: {
     </header>
     <section className="volume-map-body" aria-label={copy.layers}>
       <p className="volume-map-intro">{source.mapIntroduction}</p>
-      <ol className="volume-map-layers" onPointerDownCapture={preserveTapTarget}>
+      <ol className="volume-map-layers" onPointerDownCapture={preserveTapTarget} onFocus={event => chooseLayer(event.target)}>
         {source.layers.map((layer, index) => <li className="volume-map-layer" data-layer={index + 1}
           data-current={layer.parts.some(part => part === active) || undefined} key={layer.name}>
+          <span className="volume-layer-tint" aria-hidden="true" />
           {layer.parts.length === 1 ? <Link id={`part-${layer.parts[0]}`} href={volumePartPath(layer.parts[0], locale)}
             aria-current={active === layer.parts[0] ? 'location' : undefined}>
             <span className="volume-layer-label">{layer.name}<PartQuestion locale={locale} part={layer.parts[0]} /></span>
