@@ -37,16 +37,16 @@ All three keep the same light, story-like voice. The project is the author's per
 
 **Phase 1 is the current phase.** The three books share the V4 reader. [Release #89](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/89) brought the bilingual Volume II beta and the Chinese guide online on 15 December. The [reader roadmap](reader-roadmap.md) lists the editions and both Volume I PDFs, A5-R6 and the 209-page first edition. The author is reading the books again and will send corrections in batches.
 
-The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. The live reader searches one book at a time. [Draft #92](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/92) keeps that option and adds desktop search across books in the current language. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
+The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. [Release #92](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/92) added same-language desktop search across books alongside search within a book. It also shipped the revision log, tablet controls, passage links and the Chapter 24 queue figure. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
 
-**16 December 2026 – 12 January 2027.** Each week ends with one consolidated handoff and at most one release. The author approves pushes, merges and releases separately. See the [task queue](tasks/README.md) for assignments and the [team](team.md#current-setup) for the current roles.
+**16 December 2026 – 12 January 2027.** The Tech Lead reviews each item as it is ready. Collect one review request per fortnight. When one item needs a decision, continue independent work. Report critical reading or data loss issues immediately. For this plan only, the author has approved branch pushes and draft PRs for listed tasks. CI changes, downloads, installations, spending, deletion, merges and releases still require separate approval. The [task queue](tasks/README.md) records assignments.
 
 | Week (Perth) | Work and decision points |
 | --- | --- |
-| 16–21 December | Verify all three books on the author's iPhone. Fix tablet contents and allow pinning from 1024 px. Prepare the bilingual revision log and same-language search across books. Audit all 12 [motion effects](design/v4/motion.md) and finish missing accepted effects with reduced-motion alternatives. Keep ordinary links and immediate colour changes wherever effects 2, 7 or 9 fail their technical checks. |
-| 22–28 December | Use the accepted designs to bring the phone dock to portrait touch tablets at 744–1023 px. Keep the header for landscape and keyboard or mouse use. Add passage sharing and pilot the accepted queue figure in Part 5, Chapter 24. Collect the author's notes from friends' reading. |
-| 29 December–4 January | The author approved 28 Volume I terms and three eight-chapter routes on 15 December. Review their Figma screens before implementation. Apply the first batch of reading corrections. |
-| 5–12 January | Review typography first, then shelf, interaction feedback and dark mode under [PDR-014](decisions/pdr-014-v4-1-refinement.md). Decide on a domain only when the author specifies the name and timing. Review where readers got stuck. |
+| 16–21 December | Check the released reader, prepare a browser test timing proposal, redirect the first group of historical references, inventory the second group and draft bilingual margin notes for Chapters 14 and 40. |
+| 22–28 December | Verify the glossary and route data, heading font subset size (≤150 KB) and theme contrast. Implement B7 and V4.1 typography only after the author accepts their respective designs. Review corrections received. **Checkpoint A, around 28 December**, covers both weeks. Propose a deletion only if the first migration has merged and a fresh reference count supports it. |
+| 29 December–4 January | After direction review and author approval, release the approved first batch together. Review dark and paper themes first, then shelf and interaction studies under [PDR-014](decisions/pdr-014-v4-1-refinement.md). Place only approved notes. Redirect and recheck the second group. Reserve any proposed deletions for checkpoint B. |
+| 5–12 January | Implement only accepted designs. Group feedback by reading obstacle, effort and finish. A custom domain waits for a name and date from the author. **Checkpoint B, around 11 January**, covers the second batch and next steps. |
 
 General feedback on the three works goes to T-022. Only the agreed Volume I retelling exercise counts towards T-013. The [reader trial](audience/reader-trial-plan.md), [document consolidation](tasks/T-015-consolidate-history.md) and the author's decision to close Phase 1 and freeze V4 remain open.
 
@@ -57,9 +57,8 @@ General feedback on the three works goes to T-022. Only the agreed Volume I rete
 - **Tidy the documents as the work goes on:** [T-015](tasks/T-015-consolidate-history.md) tidies one group of old documents after each milestone and includes the remaining T-004 work. T-002 settles the old branches and worktrees.
 - **Rename** to the new titles (T-006).
 - **Admit** the revised preface, the trimmed Part 8 chapter, the retitled closing, the part openers and the whole-book map (T-007).
-- **Revise the five flagship pieces** (T-011). The Writer's standard-sample r1 drafts are the starting point for the Part 2 and Part 4 pieces.
+- **Flagship revisions** ([T-011](tasks/T-011-volume-one-flagship-revision.md#review)). The accepted Part 2 and Part 4 calibration drafts set the standard for the series. The later manuscript drafts had separate reviews on 28 November. F4 r1 received Fix and recheck and F5 r1 received Pass with follow-ups. The plans record the status before those reviews. The [PostgreSQL example](tasks/T-012-postgresql-example.md) was traced on paper. Running it requires separate approval.
 - **Deepen Part 8**, the thinnest part and the one closest to the title.
-- **Run the Part 4 PostgreSQL example** where the facilities allow it.
 - **Build the V4 reader** (T-010):
   - typography, the single-column skeleton, and chapter openers and ends;
   - the phone bottom sheet, and text settings (size, paper tone, accent);
