@@ -14,13 +14,12 @@ import { AppearanceControl } from '../ui/appearance-control.tsx';
 import { SearchControl } from '../search/search-control.tsx';
 import { ReadingDisclosure } from './reading-disclosure.tsx';
 import { ChapterLanguageSwitch, type ChapterLanguage } from './chapter-language.tsx';
-import { ReaderSheet, centreCurrentChapter } from './reader-sheet.tsx';
+import { ReaderSheet, centreCurrentChapter, mobileQuery } from './reader-sheet.tsx';
 import { ReaderTextSettings } from './reader-text-settings.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
 import { useChapterEndDock } from './use-chapter-end-dock.ts';
 import { ReaderBookmarkList, toastText, useChapterBookmarks } from './reader-bookmarks.tsx';
 
-const mobileQuery = '(width < 600px)';
 const readMobile = () => window.matchMedia(mobileQuery).matches;
 const serverMobile = () => false;
 function subscribeMobile(listener: () => void) {
@@ -45,6 +44,7 @@ type Props = {
   bookInfo: ReactNode;
   mapLink?: ReactNode;
   continuation: ReactNode;
+  onPin?: () => void;
   wideContents?: { id: string; open: boolean; toggle: () => void };
 };
 
@@ -55,7 +55,7 @@ export function ReaderContentsLinks({ locale }: { locale: Locale }) {
   </div>;
 }
 
-export function ReaderChrome({ locale, layout, chapter, navigation, outline, bookInfo, continuation, mapLink, wideContents }: Props) {
+export function ReaderChrome({ locale, layout, chapter, navigation, outline, bookInfo, continuation, mapLink, onPin, wideContents }: Props) {
   const zh = locale === 'zh';
   const messages = getMessages(locale);
   const work = chapter.bookId === 'work';
@@ -66,6 +66,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const contentsControl = useRef<HTMLDivElement>(null);
   const settingsControl = useRef<HTMLDivElement>(null);
   const hadContentsFocus = useRef(false);
+  const focusOnReveal = useRef(false);
   const hadSettingsFocus = useRef(false);
   const [keepNativeContents, setKeepNativeContents] = useState(false);
   const mobile = useSyncExternalStore(subscribeMobile, readMobile, serverMobile);
@@ -79,6 +80,14 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const nextAction = zh ? '继续读' : next?.overview ? 'Read overview' : 'Continue reading';
   const nextName = next && [nextAction, nextNumber, next.title].filter(Boolean).join(' · ');
   const contentsMode = wideContents ? 'wide' : mobile && !keepNativeContents ? 'sheet' : 'native';
+
+  // Transfer keyboard focus when the tools leave inert, before the next
+  // keystroke can move to a different control.
+  useLayoutEffect(() => {
+    if (!focusOnReveal.current || collapsed || showNext) return;
+    focusOnReveal.current = false;
+    contentsControl.current?.querySelector<HTMLElement>('.reader-dock-action')?.focus({ preventScroll: true });
+  }, [collapsed, showNext]);
 
   useLayoutEffect(() => {
     // Preserve a disclosure the reader opened using native HTML while scripts loaded.
@@ -213,7 +222,13 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
             {contentsIcon}<span>{contentsLabel}</span>
           </button> : contentsMode === 'sheet' ? <ReaderSheet kind="contents" centreCurrent={!work} triggerLabel={contentsLabel} title={contentsLabel} done={done}
             icon={contentsIcon} actions={mapLink}>{contents}</ReaderSheet> :
-            <ReadingDisclosure label={contentsLabel} dock centreCurrent={!work}>{mapLink}{contents}</ReadingDisclosure>}
+            <ReadingDisclosure label={contentsLabel} dock centreCurrent={!work}>
+              {(mapLink || onPin) && <div className="reader-contents-actions">
+                {mapLink}
+                {onPin && <button type="button" data-contents-pin onClick={onPin}>{zh ? '固定' : 'Pin'}</button>}
+              </div>}
+              {contents}
+            </ReadingDisclosure>}
         </div>
         <SearchControl locale={locale} bookId={chapter.bookId} dock />
         <div ref={settingsControl} onFocusCapture={() => { hadSettingsFocus.current = true; }}
@@ -231,21 +246,19 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
       </div>
       {next && <div className="reader-end-dock" inert={!showNext}>
         <button type="button" className="reader-end-tools" aria-label={zh ? '显示阅读工具' : 'Show reading tools'} onClick={event => {
+          focusOnReveal.current = event.detail === 0;
           setCollapsed(false);
           restoreTools();
-          if (event.detail === 0) {
-            window.requestAnimationFrame(() => dock.current?.querySelector<HTMLElement>('.reader-contents .reader-dock-action')?.focus({ preventScroll: true }));
-          }
         }}><ReaderIcon name="grid" /></button>
-        <a className="reader-end-go" href={withBasePath(next.href, process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={nextName}>
+        <a className="reader-end-go" data-chapter-link="dock" href={withBasePath(next.href, process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={nextName}>
           <span>{nextAction}{nextNumber && ` · ${nextNumber}`}</span><span aria-hidden="true">›</span>
         </a>
       </div>}
       {collapsed && !showNext && <button type="button" className="reader-progress-pill"
         aria-label={zh ? `展开阅读工具 · ${progress}%` : `Expand reading tools · ${progress}%`}
         onClick={event => {
+          focusOnReveal.current = event.detail === 0;
           setCollapsed(false);
-          if (event.detail === 0) window.requestAnimationFrame(() => dock.current?.querySelector<HTMLElement>('.reader-contents .reader-dock-action')?.focus({ preventScroll: true }));
         }}><span className="reader-progress-ring" aria-hidden="true" style={{ '--reader-percent': `${progress}%` } as CSSProperties} />
         {progress}%</button>}
     </div>

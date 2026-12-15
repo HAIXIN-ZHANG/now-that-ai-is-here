@@ -135,7 +135,7 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
-    const routes = 4 + chapters.length + english.length + 142;
+    const routes = 4 + chapters.length + english.length + 147;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + both PDFs + reading routes + two assets + five indexes + actual 404.
     assert.equal(result.requests, routes + 11);

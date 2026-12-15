@@ -16,7 +16,11 @@ test('release metadata exposes only exact public identities, canonical routes an
   keys.push('additional');
   const pages = metadata.additional;
   assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
-  assert.equal(pages.length, 142);
+  assert.equal(pages.length, 147);
+  assert.deepEqual(pages.filter(page => page.route.endsWith('/updates/')).map(page => page.route).sort(), [
+    '/books/everyday-life/updates/', '/books/volume-one/updates/', '/zh/books/everyday-life/updates/',
+    '/zh/books/production-guide/updates/', '/zh/books/volume-one/updates/',
+  ]);
   assert.equal(pages.filter(page => page.kind === 'chapter').length, 126);
   assert.equal(pages.filter(page => page.kind === 'home').length, 3);
   assert.deepEqual(pages.filter(page => page.kind === 'shelf').map(page => page.route), ['/zh/books/', '/books/']);
@@ -86,6 +90,7 @@ test('release writer requires a complete ordinary export and never overwrites ex
     for (const { kind, bookId, locale } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
       if (kind === 'directory') extra.push('search-index/' + bookId + '-' + locale + '.json');
     }
+    extra.push(...extra.map(file => file.replace('search-index/', 'search-index/palette-')));
     for (const index of extra) await writeFile(path.join(directory, index), '{}');
     for (const { route } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
       const file = route.slice(1) + 'index.html';

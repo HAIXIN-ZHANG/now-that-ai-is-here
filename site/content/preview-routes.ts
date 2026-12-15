@@ -1,3 +1,4 @@
+import { publishedLog } from './published-log.ts';
 import type { BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { previewEditions, previewRoot, workKnownIssues, readPreviewFile } from './preview-books.ts';
@@ -36,6 +37,10 @@ export function previewRoutes(): RecordPage[] {
       title: locale === 'zh' ? '三本书' : 'Three books' });
     const { title, sha256 } = workKnownIssues(locale);
     pages.push({ bookId: 'work', locale, kind: 'companion', route: previewRoot('work', locale) + 'known-issues/', title, sha256 });
+  }
+  for (const { bookId, locale } of [...editions, { bookId: 'work', locale: 'zh' } as const, { bookId: 'work', locale: 'en' } as const]) {
+    const { route, title, sha256 } = publishedLog({ bookId, locale });
+    pages.push({ bookId, locale, kind: 'companion', route, title, sha256 });
   }
   return pages;
 }

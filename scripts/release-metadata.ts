@@ -93,7 +93,9 @@ export async function writeReleaseMetadata(directory: string, commit: unknown, b
   const indexes = inventory.filter(file => file.startsWith('search-index/') && file.endsWith('.json'));
   const extraIndexes = metadata.additional.filter(page => page.kind === 'directory')
     .map(page => 'search-index/' + page.bookId + '-' + page.locale + '.json');
-  assert.deepEqual(indexes, ['search-index/zh.json', 'search-index/en.json', ...extraIndexes].sort(),
+  const sheetIndexes = ['search-index/zh.json', 'search-index/en.json', ...extraIndexes];
+  const paletteIndexes = sheetIndexes.map(file => file.replace('search-index/', 'search-index/palette-'));
+  assert.deepEqual(indexes, [...sheetIndexes, ...paletteIndexes].sort(),
     'Search indexes differ from release scope');
   for (const pdf of Object.values(metadata.pdfs)) {
     verifyPdfBytes(pdf, await readFile(path.join(directory, pdf.path.slice(1))));

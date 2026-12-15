@@ -106,3 +106,26 @@ test('one legacy storage key keeps both languages while each bookmarks sheet sho
   await expect(list).toContainText(en.label);
   await expect(list).not.toContainText(zh.label);
 });
+
+test('revealing the tools never steals focus back from a subsequent bookmark action', async ({ page }) => {
+  for (const end of [false, true]) {
+    await page.goto(chapter);
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.mouse.wheel(0, end ? 100_000 : 850);
+    const reveal = page.locator(end ? '.reader-end-dock:not([inert]) .reader-end-tools' : '.reader-progress-pill');
+    await expect(reveal).toBeVisible();
+    const save = page.locator('.reader-save-bookmark');
+    // Reproduce a second action immediately after the controls are interactive.
+    await page.locator('.reader-dock-controls').evaluate(bar => {
+      const observer = new MutationObserver(() => {
+        if (bar.hasAttribute('inert')) return;
+        observer.disconnect();
+        document.querySelector<HTMLElement>('.reader-save-bookmark')!.focus();
+      });
+      observer.observe(bar, { attributes: true, attributeFilter: ['inert'] });
+    });
+    await reveal.press('Enter');
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect(save).toBeFocused();
+  }
+});

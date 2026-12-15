@@ -3,7 +3,7 @@
 }
 .v4-en-home .v4-home-introduction h1 { font-size: clamp(1.625rem, 7.2vw, 1.8rem); font-weight: 550; }
 .v4-en-home .v4-home-introduction > p:not(.v4-english-availability) { font-style: italic; }
-.v4-en-home .v4-home-hero[data-returning="false"] .v4-cover { width: min(176px, 100%); }
+.v4-en-home .v4-home-hero[data-returning="false"] .v4-home-cover { width: min(176px, 100%); }
 .v4-en-home .v4-home-introduction .v4-english-availability {
   margin-block-start: 20px;
   padding: 8px 12px;
@@ -32,7 +32,7 @@
 .v4-reader-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
 body:has(.v4-reader-footer) > .site-footer { display: none; }
 @media (min-width: 900px) {
-  .v4-en-home .v4-home-hero[data-returning="false"] .v4-cover { width: 100%; }
+  .v4-en-home .v4-home-hero[data-returning="false"] .v4-home-cover { width: 100%; }
   .v4-en-home .v4-home-introduction h1 { font-size: clamp(1.95rem, 3.25vw, 2.875rem); }
   .v4-en-home .v4-home-introduction h1 span { display: block; }
   .v4-en-home .v4-home-introduction .v4-english-availability { margin-block-start: 24px; }
@@ -88,6 +88,8 @@ html:has(.chapter-language-dialog[open]) { overflow: hidden; }
 .reader-dock:has(.reader-text-popover:popover-open) .appearance-trigger { color: var(--colors-fg-link); background: var(--colors-bg-selected); }
 @media (min-width: 600px) {
   .chapter-language-dialog { inset: 0; width: min(480px, calc(100% - 32px)); margin: auto; border-radius: 18px; }
+}
+@media (min-width: 600px) and (not ((744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait))) {
   .reader-dock .reader-dock-action > span:not(.reader-aa, .search-trigger-icon, .reading-disclosure-icon) {
     position: absolute;
     width: 1px;
@@ -97,7 +99,7 @@ html:has(.chapter-language-dialog[open]) { overflow: hidden; }
     white-space: nowrap;
   }
 }
-@media (width < 600px) {
+@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) {
   .chapter-layout .v4-reader-footer { padding-block-end: calc(110px + env(safe-area-inset-bottom)); }
 }
 @media (scripting: none) {
@@ -250,3 +252,66 @@ body:has(.english-chapter-overview) > .site-header { display: none; }
 }
 .reading-index .continue-reading .continue-chapter { display: inline; margin: 0; font: inherit; }
 .v4-home-reading .v4-home-restart { max-width: 100%; overflow-wrap: anywhere; }
+
+.v4-reader-footer[data-volume-one] {
+  padding-inline-start: calc(var(--reader-contents-space, 0px) + clamp(16px, 6vw, 80px));
+  align-items: baseline;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.v4-reader-footer[data-volume-one] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  text-decoration: none;
+}
+.chapter-footer-byline::before { content: " · "; white-space: pre; }
+@media (pointer: fine) {
+  .v4-reader-footer[data-volume-one] > div a { min-height: 28px; }
+}
+@media (width < 600px) {
+  .chapter-footer-byline { display: block; }
+  .chapter-footer-byline::before { content: none; }
+}
+.v4-reader-footer[data-volume-one] nav {
+  align-items: baseline;
+  justify-content: end;
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+.chapter-pdfs {
+  width: fit-content;
+  max-width: 100%;
+  scroll-margin-bottom: 24px;
+}
+.chapter-pdfs summary {
+  width: fit-content;
+  margin-inline-start: auto;
+  cursor: pointer;
+  line-height: 44px;
+}
+.v4-reader-footer[data-volume-one] .chapter-pdfs a {
+  display: flex;
+  padding-block: 4px;
+  color: var(--colors-fg-link);
+  font: inherit;
+}
+.v4-reader-footer[data-volume-one] :is(a, summary):is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+@media (width >= 900px) {
+  .v4-reader-footer[data-volume-one] .chapter-pdfs a {
+    justify-content: end;
+    text-align: end;
+    max-width: 32rem;
+  }
+}
+@media (width < 900px) {
+  .v4-reader-footer[data-volume-one] nav { flex-basis: 100%; justify-content: start; }
+  .chapter-pdfs { margin-inline-start: auto; }
+  .chapter-pdfs[open] { width: 100%; }
+}
+@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) {
+  .chapter-pdfs { scroll-margin-bottom: calc(110px + env(safe-area-inset-bottom)); }
+}

@@ -37,3 +37,9 @@
 .browser-short-reading { margin-block: 1.75rem; line-height: 1.65; }
 .browser-short-reading li p { margin-block-start: .25rem; }
 .case-index li { margin-block: .5rem; }
+
+.chapter-prose [data-passage-arrival] { background: var(--colors-bg-selected); }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-prose [data-passage-arrival] { animation: passage-arrival 2s both; }
+  @keyframes passage-arrival { 75% { background: var(--colors-bg-selected); } to { background: transparent; } }
+}

@@ -68,6 +68,8 @@ export function AppearanceControl({ locale, dock = false }: { locale: Locale; do
             panel.current.style.top = above ? 'auto' : `${rect.bottom + 8}px`;
             panel.current.style.bottom = above ? `${window.innerHeight - rect.top + 8}px` : 'auto';
             panel.current.style.left = `${left}px`;
+            if (dock) panel.current.style.transformOrigin =
+              (rect.left + rect.width / 2 - left) + 'px ' + (above ? '100%' : '0%');
             panel.current.style.right = 'auto';
             panel.current.style.maxHeight = `${Math.max(44, (above ? rect.top : window.innerHeight - rect.bottom) - 8 - gutter)}px`;
           }
