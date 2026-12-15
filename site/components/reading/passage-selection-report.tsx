@@ -15,6 +15,7 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
   const zh = context.locale !== 'en';
   const copyLabel = zh ? '复制这一段的链接' : 'Copy link to this passage';
   const [paragraphs, setParagraphs] = useState<HTMLElement[]>([]);
+  const [manualUrl, setManualUrl] = useState<string | null>(null);
   const manual = useRef<HTMLDialogElement>(null);
   const copied = useRef<HTMLSpanElement>(null);
   const timer = useRef(0);
@@ -62,6 +63,12 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
       window.removeEventListener('resize', readSelection);
     };
   }, [context.sourceHash]);
+  useEffect(() => {
+    if (!manualUrl || !manual.current) return;
+    manual.current.showModal();
+    manual.current.querySelector('textarea')?.focus({ preventScroll: true });
+  }, [manualUrl]);
+
   async function copy(paragraph: HTMLElement) {
     const url = passageUrl(location.href, paragraph.dataset.passageSection!, paragraph.id, context.sourceHash);
     try {
@@ -71,12 +78,7 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
       clearTimeout(timer.current);
       timer.current = window.setTimeout(() => { if (copied.current) copied.current.textContent = ''; }, 2000);
     } catch {
-      const field = manual.current?.querySelector('textarea');
-      if (!manual.current || !field) return;
-      field.value = url;
-      manual.current.showModal();
-      field.focus({ preventScroll: true });
-      field.select();
+      setManualUrl(url);
     }
   }
 
@@ -85,10 +87,11 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
       <button className="passage-copy" type="button" aria-label={copyLabel}
         onClick={() => void copy(paragraph)} />, paragraph, paragraph.id))}
     <span className="passage-copied" role="status" ref={copied} />
-    <dialog className="reader-report passage-manual" ref={manual} aria-label={copyLabel}>
-      <label>{zh ? '手动复制' : 'Copy manually'}<textarea readOnly onFocus={event => event.target.select()} /></label>
+    {manualUrl && <dialog className="reader-report passage-manual" ref={manual} aria-label={copyLabel}
+      onClose={() => setManualUrl(null)}>
+      <label>{zh ? '手动复制' : 'Copy manually'}<textarea value={manualUrl} readOnly onFocus={event => event.target.select()} /></label>
       <button type="button" onClick={() => manual.current?.close()}>{zh ? '关闭' : 'Close'}</button>
-    </dialog>
+    </dialog>}
     {selected && !active && <div className="reader-selection-action passage-menu"
       style={{ left: selected.x, top: selected.y }} onPointerDown={event => event.preventDefault()}>
       <button type="button" onClick={() => void copy(selected.passage)}>{copyLabel}</button>

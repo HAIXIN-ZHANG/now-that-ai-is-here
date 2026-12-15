@@ -132,15 +132,19 @@ test('passage copy supports keyboard, manual fallback, selection and revised des
   await expect(copy).toHaveCSS('opacity', '1');
   expect((await copy.boundingBox())!.width).toBe(44);
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
-  await copy.press('Enter');
   const manual = page.locator('dialog.passage-manual textarea');
+  await expect(manual).toHaveCount(0);
+  await copy.press('Enter');
   await expect(manual).toBeFocused();
   const url = new URL(await manual.inputValue());
   expect(url.hash).toBe('#' + await passage.getAttribute('id'));
   expect(url.searchParams.get('section')).toBe(await passage.getAttribute('data-passage-section'));
   expect(url.searchParams.get('v')).toMatch(/^[a-f0-9]{12}$/);
+  expect(await manual.evaluate((field: HTMLTextAreaElement) =>
+    field.value.slice(field.selectionStart, field.selectionEnd))).toBe(url.href);
   await manual.press('Escape');
   await expect(copy).toBeFocused();
+  await expect(manual).toHaveCount(0);
   await page.goto(url.href);
   await expect(passage).toHaveAttribute('data-passage-arrival', '');
   await expect(passage).toHaveCSS('animation-name', 'none');
