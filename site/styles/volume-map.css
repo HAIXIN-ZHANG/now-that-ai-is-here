@@ -134,7 +134,7 @@ body:has(.volume-map-shell, .volume-part-shell) > main { width: 100%; max-width:
 }
 [data-map-locale="en"] .volume-part-intro { text-align: start; }
 [data-map-locale="en"] .volume-map-layer { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-[data-map-locale="en"] .volume-map-layer > a:only-child {
+[data-map-locale="en"] .volume-map-layer > a {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr) auto;

@@ -124,3 +124,29 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await expect(trigger).toBeFocused();
   });
 }
+
+test('English map keeps the two browser choices and full-width descriptions beside the moving tint', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(at('/read/map/'));
+    const layers = page.locator('.volume-map-layer');
+    await expect(layers.first().locator('.volume-layer-options a')).toHaveCount(2);
+    await expect(layers.first().locator('a')).toHaveCount(2);
+    const links = page.locator('.volume-map-layer > a');
+    await expect(links).toHaveCount(6);
+    await page.evaluate(() => document.fonts.ready);
+    for (const link of await links.all()) {
+      await expect(link).toHaveCSS('display', 'grid');
+      const layout = await link.evaluate(element => {
+        const row = element.getBoundingClientRect();
+        const label = element.querySelector('.volume-layer-label')!.getBoundingClientRect();
+        const description = element.querySelector('.volume-layer-description')!.getBoundingClientRect();
+        return { full: Math.abs(row.width - description.width) < 1, below: description.top >= label.bottom };
+      });
+      expect(layout).toEqual({ full: true, below: true });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.screenshot({ path: info.outputPath('map-en-' + width + '.png'), fullPage: true });
+  }
+});
