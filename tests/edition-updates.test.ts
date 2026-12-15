@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changedSentences } from '../scripts/edition-updates.ts';
+import { changes, sectionUpdates } from '../scripts/edition-updates.ts';
 import { changedSinceVisit, updateDays } from '../site/content/edition-updates.ts';
 import { getRevisedBook, getReaderEnglishBook } from '../site/content/book.ts';
 import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
+
+function changedSentences(chapter: Parameters<typeof sectionUpdates>[0], before: string, after: string, at: string) {
+  return sectionUpdates(chapter, changes(before, after, chapter.entry.locale), at);
+}
 
 const when = '2026-12-14T17:38:53.000Z';
 test('edition entries point to a real heading, isolate the sentence, and never publish paths', async () => {
@@ -11,7 +15,12 @@ test('edition entries point to a real heading, isolate the sentence, and never p
   const heading = chapter.headings[2];
   const before = '## ' + heading.title + '\n\n前句。中句。后句。';
   const [entry] = changedSentences(chapter, before, before.replace('中句', '[修订](private-path.md)'), when);
-  assert.equal(entry.sentence, '这一处改为“修订。”');
+  assert.match(entry.sentence, /调整了/);
+  assert.doesNotMatch(entry.sentence, /修订/);
+  const grouped = changedSentences(chapter, before, before + '\n\n新增内容。\n\n```sql\nLIMIT 3;\n```', when);
+  assert.equal(grouped.length, 1);
+  assert.match(grouped[0].sentence, /补充了.*代码示例/);
+  assert.doesNotMatch(grouped[0].sentence, /LIMIT/);
   assert.equal(entry.href, '/zh/read/p7-restore/#' + encodeURIComponent(heading.id));
   assert.equal(entry.number, 40);
   assert.doesNotMatch(JSON.stringify(entry), /sha|private-path|source|reviewer|commit/);

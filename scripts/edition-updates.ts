@@ -33,57 +33,82 @@ function sources(revision: string) {
   return rows;
 }
 
+type Piece = { heading: string; kind: 'text' | 'code' | 'table'; sentence: string };
+type Change = { added: Piece[]; removed: Piece[] };
+
 function sentences(source: string, locale: string) {
   const tree = fromMarkdown(source, { extensions: [gfmTable()], mdastExtensions: [gfmTableFromMarkdown()] });
   const splitter = new Intl.Segmenter(locale, { granularity: 'sentence' });
   let heading = '';
-  const rows: { heading: string; sentence: string }[] = [];
+  const rows: Piece[] = [];
   walkMarkdown(tree, node => {
     if (node.type === 'heading') heading = nodeText(node);
     if (node.type === 'code') {
       for (const line of node.value.split('\n').map(line => line.trim()).filter(Boolean)) {
-        rows.push({ heading, sentence: line });
+        rows.push({ heading, kind: 'code', sentence: line });
       }
       return;
     }
-    if (!['paragraph', 'heading', 'tableCell'].includes(node.type)) return;
+    if (!['paragraph', 'tableCell'].includes(node.type)) return;
     const text = nodeText(node).replace(/\s+/gu, ' ').trim();
-    for (const part of splitter.segment(text)) rows.push({ heading, sentence: part.segment.trim() });
+    const kind = node.type === 'tableCell' ? 'table' : 'text';
+    for (const part of splitter.segment(text)) rows.push({ heading, kind, sentence: part.segment.trim() });
   });
   return rows;
 }
 
-export function changedSentences(chapter: LoadedChapter, before: string, after: string, changedAt: string) {
+export function changes(before: string, after: string, locale: string) {
+  const removed = sentences(before, locale);
+  const added: Piece[] = [];
+  for (const row of sentences(after, locale)) {
+    const index = removed.findIndex(old => old.heading === row.heading &&
+      old.kind === row.kind && old.sentence === row.sentence);
+    if (index < 0) added.push(row);
+    else removed.splice(index, 1);
+  }
+  return { added, removed };
+}
+
+function describe({ added, removed }: Change, heading: string, current: string, zh: boolean) {
+  const kinds = new Set([...added, ...removed].map(piece => piece.kind));
+  const names = zh ? { text: '文字', table: '表格', code: '代码示例' }
+    : { text: 'text', table: 'table', code: 'code example' };
+  const what = new Intl.ListFormat(zh ? 'zh' : 'en').format([...kinds].map(kind => names[kind]));
+  const verb = !added.length ? 'removed' : !removed.length ? 'added' : 'revised';
+  // Quote only a single short prose correction still present in the current edition.
+  const quote = added.find(row => row.kind === 'text' && current.includes(row.sentence))?.sentence;
+  if (kinds.size === 1 && added.length === 1 && quote && quote.length <= (zh ? 72 : 150)) {
+    if (zh) return '“' + heading + '”' + (removed.length ? '中有一句改为' : '中补了一句') + '“' + quote + '”';
+    return 'In “' + heading + '”, ' + (removed.length ? 'one sentence now reads' : 'a new sentence reads') + ' “' + quote + '”';
+  }
+  if (zh) return ({ removed: '删减了', added: '补充了', revised: '调整了' }[verb]) + '“' + heading + '”中的' + what + '。';
+  return (verb === 'removed' && what === 'text' ? 'Some ' : 'The ') + what + ' in “' + heading + '” ' + (kinds.size > 1 ? 'were ' : 'was ') + verb + '.';
+}
+
+export function sectionUpdates(chapter: LoadedChapter, change: Change, changedAt: string) {
   const { entry, title } = chapter;
   const { bookId, locale, id: chapterId } = entry;
-  const current = new Map<string, string>();
+  const current = new Map<string, { id: string; text: string }>();
+  let section;
   for (const node of chapter.tree.children) {
-    if (node.type === 'heading' && node.data?.id) current.set(nodeText(node), node.data.id);
+    if (node.type === 'heading' && node.data?.id) {
+      section = { id: node.data.id, text: '' };
+      current.set(nodeText(node), section);
+    } else if (section) section.text += nodeText(node) + '\n';
   }
-  const old = sentences(before, locale);
-  const next = sentences(after, locale);
-  const counts = new Map<string, number>();
-  for (const { sentence } of old) counts.set(sentence, (counts.get(sentence) ?? 0) + 1);
-  const rows: EditionUpdate[] = [];
-  function record(heading: string, sentence: string) {
-    const id = current.get(heading) ?? chapter.headingIds[0];
-    rows.push({
-      bookId, locale, chapterId, title, number: chapterNumber(entry) ?? null, changedAt,
-      href: chapterPath(entry) + '#' + encodeURIComponent(id), sentence,
-    });
+  const groups = new Map<string, Change>();
+  for (const side of ['added', 'removed'] as const) {
+    for (const row of change[side]) {
+      const name = current.has(row.heading) ? row.heading : title;
+      if (!groups.has(name)) groups.set(name, { added: [], removed: [] });
+      groups.get(name)![side].push(row);
+    }
   }
-  for (const { heading, sentence } of next) {
-    const count = counts.get(sentence) ?? 0;
-    if (count) counts.set(sentence, count - 1);
-    else record(heading, locale === 'zh' ? '这一处改为“' + sentence + '”' : 'This passage now reads “' + sentence + '”');
-  }
-  // Keep pure deletions visible without republishing obsolete guidance.
-  if (!rows.length) {
-    const removed = old.find(row => counts.get(row.sentence));
-    if (removed) record(removed.heading, locale === 'zh'
-      ? '删去了“' + removed.heading + '”中的一段文字。' : 'A passage was removed from “' + removed.heading + '”.');
-  }
-  return rows;
+  return Array.from(groups, ([name, delta]): EditionUpdate => ({
+    bookId, locale, chapterId, title, number: chapterNumber(entry) ?? null, changedAt,
+    href: chapterPath(entry) + '#' + encodeURIComponent(current.get(name)?.id ?? chapter.headingIds[0]),
+    sentence: describe(delta, name, current.get(name)?.text ?? '', locale === 'zh'),
+  }));
 }
 
 export async function editionUpdates() {
@@ -91,6 +116,7 @@ export async function editionUpdates() {
   const commits = git('log', '--first-parent', '--format=%H %cI', revisedEdition + '..origin/main', '--',
     'site/content/local-edition.ts', 'site/content/local-english-pairs.ts', 'book/editions/index.json').trim();
   const updates: EditionUpdate[] = [];
+  const evidence = [];
   for (const line of commits.split('\n').filter(Boolean)) {
     const [revision, date] = line.split(' ');
     const previous = revision + '^1';
@@ -102,10 +128,15 @@ export async function editionUpdates() {
       const before = file(previous, path), after = file(revision, path);
       if (createHash('sha256').update(before).digest('hex') !== old.get(path) ||
           createHash('sha256').update(after).digest('hex') !== next.get(path)) throw new Error('Edition source mismatch');
-      updates.push(...changedSentences(chapter, before, after, new Date(date).toISOString()));
+      const change = changes(before, after, entry.locale);
+      evidence.push({ revision, path, ...change });
+      updates.push(...sectionUpdates(chapter, change, new Date(date).toISOString()));
     }
   }
-  return updates;
+  return { updates, evidence };
 }
 
-if (import.meta.main) console.log(JSON.stringify(await editionUpdates(), null, 2));
+if (import.meta.main) {
+  const { updates, evidence } = await editionUpdates();
+  console.log(JSON.stringify(process.argv.includes('--private-evidence') ? evidence : updates, null, 2));
+}
