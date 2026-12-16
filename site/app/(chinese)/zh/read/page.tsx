@@ -18,7 +18,7 @@ export const metadata = {
 export default async function Chapters() {
   return <div className="v4-zh-directory">
     <ReaderLandingHeader locale="zh" directory />
-    <ReadingIndex locale="zh" localChapters={await getRevisedBook()} mapLink={<Link href="/zh/read/map/">全书地图</Link>} />
-    <ReaderFooter locale="zh" languageHref="/read/" roomyCredits showFeedback extra={<><Link href="/zh/#books">选书</Link><AppearanceControl locale="zh" /></>} />
+    <ReadingIndex locale="zh" localChapters={await getRevisedBook()} mapLink={<Link prefetch={false} href="/zh/read/map/">全书地图</Link>} />
+    <ReaderFooter prefetch={false} locale="zh" languageHref="/read/" roomyCredits showFeedback extra={<><Link prefetch={false} href="/zh/#books">选书</Link><AppearanceControl locale="zh" /></>} />
   </div>;
 }

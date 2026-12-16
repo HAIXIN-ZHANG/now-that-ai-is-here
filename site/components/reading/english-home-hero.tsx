@@ -39,7 +39,7 @@ export function EnglishHomeHero({ chinese, english, availability, routes, action
         {saved ? saved.stale ? copy.continueReading.restart : 'Continue reading' : copy.startReading}
       </a>
       <RecoveredSectionLink result={saved} locale="en" />
-      {saved && saved.href !== first && <Link className="v4-home-restart" href={first} hrefLang="en">Start from the beginning</Link>}
+      {saved && saved.href !== first && <Link prefetch={false} className="v4-home-restart" href={first} hrefLang="en">Start from the beginning</Link>}
     </div>
     {routes}
     {actions}

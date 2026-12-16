@@ -1,3 +1,4 @@
+import { tabKey } from './support/keyboard-input.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { readingRoot } from '../../site/config/books.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
@@ -184,14 +185,14 @@ for (const js of [true, false]) {
           const skip = page.locator('a[href="#reader-chapter-end"]');
           await expect(skip).not.toBeInViewport();
           await page.locator('#main').focus();
-          await page.keyboard.press('Tab');
+          await page.keyboard.press(tabKey(page));
           await expect(skip).toBeFocused();
           await expect(skip).toBeInViewport();
           await page.keyboard.press('Enter');
           const end = page.locator('#reader-chapter-end');
           await expect(end).toBeFocused();
           await expect(end).toBeInViewport();
-          await page.keyboard.press('Tab');
+          await page.keyboard.press(tabKey(page));
           await expect(end.locator('a[rel=next]')).toBeFocused();
         }
         expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.includes('reading.v1')))).toEqual([]);

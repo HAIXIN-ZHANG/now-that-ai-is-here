@@ -37,7 +37,7 @@ export function ChineseHomeHero({ title, description, chapters, routes, actions 
       <a className="v4-home-primary" href={withBasePath(saved?.href ?? first, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang="zh" aria-describedby={labels}>{action}</a>
       <RecoveredSectionLink result={saved} locale="zh" />
-      {saved && saved.href !== first && <Link className="v4-home-restart" href={first} hrefLang="zh">从头开始</Link>}
+      {saved && saved.href !== first && <Link prefetch={false} className="v4-home-restart" href={first} hrefLang="zh">从头开始</Link>}
     </div>
     {routes}
     {actions}

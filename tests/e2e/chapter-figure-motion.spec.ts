@@ -1,3 +1,4 @@
+import { scrollKeyOptions } from './support/keyboard-input.ts';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
 
@@ -6,7 +7,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 async function figureAtReadingPosition(page: Page) {
   await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
   const figure = page.locator('#chapter-figure-2-1');
-  const trigger = figure.getByRole('link', { name: '查看图 2-1 大图' });
+  const trigger = figure.getByRole('link', { name: '查看大图 · 图 2-1', exact: true });
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -55,20 +56,30 @@ async function observeFlight(modal: Locator, phase: 'opening' | 'closing') {
 }
 
 async function timedMouseSwipe(page: Page, modal: Locator, x: number, y: number, destinationY: number, intervalMs: number) {
-  const input = await page.context().newCDPSession(page);
+  const input = page.context().browser()?.browserType().name() === 'webkit' ? null : await page.context().newCDPSession(page);
   const start = Date.now() / 1000;
   const distance = 105;
-  const send = (type: 'mouseMoved' | 'mousePressed' | 'mouseReleased',
-    offset: number, elapsedMs: number, held: boolean) => input.send('Input.dispatchMouseEvent', {
-    type,
-    x,
-    y: y + offset,
-    timestamp: start + elapsedMs / 1000,
-    button: type === 'mouseMoved' && !held ? 'none' : 'left',
-    buttons: held ? 1 : 0,
-    force: held ? 0.5 : 0,
-    clickCount: type === 'mouseMoved' ? 0 : 1,
-  });
+  const send = async (type: 'mouseMoved' | 'mousePressed' | 'mouseReleased',
+    offset: number, elapsedMs: number, held: boolean) => {
+    // WebKit has no CDP clock. Pace the same mouse input against elapsed time.
+    if (!input) {
+      const remaining = elapsedMs - (Date.now() - start * 1000);
+      if (remaining > 0) await page.waitForTimeout(remaining);
+      if (type === 'mouseMoved') return page.mouse.move(x, y + offset);
+      if (type === 'mousePressed') return page.mouse.down();
+      return page.mouse.up();
+    }
+    return input.send('Input.dispatchMouseEvent', {
+      type,
+      x,
+      y: y + offset,
+      timestamp: start + elapsedMs / 1000,
+      button: type === 'mouseMoved' && !held ? 'none' : 'left',
+      buttons: held ? 1 : 0,
+      force: held ? 0.5 : 0,
+      clickCount: type === 'mouseMoved' ? 0 : 1,
+    });
+  };
 
   try {
     // Use browser-generated pointer events with fixed sample and release times.
@@ -83,7 +94,7 @@ async function timedMouseSwipe(page: Page, modal: Locator, x: number, y: number,
     expect(flight.y - destinationY).toBeCloseTo(distance, 0);
     await send('mouseReleased', distance, intervalMs * 4 + 12, false);
   } finally {
-    await input.detach();
+    await input?.detach();
   }
 }
 
@@ -92,7 +103,10 @@ test('figure 2-1 springs between its real placements and remains reversible and 
   const { figure, trigger, scroll, origin, modal, image, passage } = await figureAtReadingPosition(page);
   const readingWidth = await page.evaluate(() => document.documentElement.offsetWidth);
   const sampler = await observeFlight(modal, 'opening');
-  await figure.locator('.chapter-figure-content svg').click();
+  // The zoom link covers the illustration. Exercise the actual centre of the SVG.
+  const centre = { x: origin.x + origin.width / 2, y: origin.y + origin.height / 2 };
+  expect(await trigger.evaluate((link, { x, y }) => link.contains(document.elementFromPoint(x, y)), centre)).toBe(true);
+  await page.mouse.click(centre.x, centre.y);
   await expect(modal).toHaveAttribute('data-figure-motion', 'opening');
   const opening = await sampler.evaluate(({ done }) => done);
   await sampler.dispose();
@@ -121,7 +135,7 @@ test('figure 2-1 springs between its real placements and remains reversible and 
   expect(Math.abs(zoomedWidth - zoomGeometry.artContent)).toBeLessThanOrEqual(1);
   expect(zoomedWidth).toBeGreaterThan(destination.width);
   await zoomViewport.focus();
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight', scrollKeyOptions(page));
   await expect.poll(() => zoomViewport.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
   const documentWidths = await page.evaluate(() => ({
     viewport: innerWidth,
