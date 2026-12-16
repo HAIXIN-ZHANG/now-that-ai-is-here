@@ -1,3 +1,4 @@
+import { scrollKeyOptions, tabKey } from './support/keyboard-input.ts';
 import { test, expect } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { getRevisedBook } from '../../site/content/book.ts';
@@ -31,14 +32,14 @@ test('existing tables scroll by keyboard without moving the published caption or
   expect(geometry.scrollable).toBeGreaterThan(geometry.width);
   const x = await caption.evaluate(element => element.getBoundingClientRect().x);
   await region.focus();
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight', scrollKeyOptions(page));
   await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
   expect(await caption.evaluate(element => element.getBoundingClientRect().x)).toBe(x);
   expect(await page.evaluate(() => ({
     x: scrollX,
     overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
   }))).toEqual({ x: 0, overflow: false });
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(region).not.toBeFocused();
 });
 
@@ -62,7 +63,7 @@ test('source code stays keyboard-scrollable and clipboard refusal exposes select
   const source = f01.tree.children.find(node => node.type === 'code')!;
   await expect(pre.locator('code')).toHaveJSProperty('textContent', source.value);
   await pre.focus();
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight', scrollKeyOptions(page));
   await expect.poll(() => pre.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
   expect(await page.evaluate(() => ({
     x: scrollX,

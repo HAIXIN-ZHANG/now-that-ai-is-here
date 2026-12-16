@@ -25,6 +25,23 @@ function geometry(page: Page) {
   });
 }
 
+// WebKit can defer FontFaceSet.ready until load, which our script gate prevents.
+// Wait for the actual heading, prose and header faces, then let their layout paint.
+async function openingFonts(page: Page) {
+  if (page.context().browser()?.browserType().name() !== 'webkit') {
+    await page.evaluate(() => document.fonts.ready);
+    return;
+  }
+  await page.evaluate(async () => {
+    const elements = document.querySelectorAll('main h1, article > p:first-of-type, .reader-header, .v4-home-bar');
+    await Promise.all([...elements].map(element => {
+      const style = getComputedStyle(element);
+      return document.fonts.load(style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily, element.textContent ?? '');
+    }));
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+}
+
 async function delayScripts(page: Page) {
   let release!: () => void;
   let requests = 0;
@@ -51,7 +68,7 @@ for (const width of [320, 390]) {
           await page.goto(at(route), { waitUntil: 'commit' });
           await expect(page.locator('main h1')).toBeVisible();
           await expect(page.locator('.reader-header, .v4-home-bar')).toBeVisible();
-          await page.evaluate(() => document.fonts.ready);
+          await openingFonts(page);
           await expect.poll(scripts.requests).toBeGreaterThan(0);
           const before = await geometry(page);
           scripts.release();
@@ -83,7 +100,7 @@ test('a shared fragment and a deliberate Continue keep the real section readable
   try {
     await page.goto(at(sectionPath), { waitUntil: 'commit' });
     await expect(page.locator('article h1')).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await openingFonts(page);
     const before = await geometry(page);
     scripts.release();
     await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');

@@ -182,7 +182,9 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
       : locale === 'en' && status === 'ready' ? `No results for “${query.trim()}” in English` : m.empty;
   return <>
     <Button visual="search" className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.title} aria-haspopup="dialog" aria-controls={id}
-      onClick={() => {
+      onClick={event => {
+        // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
+        event.currentTarget.focus({ preventScroll: true });
         keepReaderSearchOpen(window.location.href, query);
         open();
       }}>

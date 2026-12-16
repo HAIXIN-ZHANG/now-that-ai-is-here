@@ -159,7 +159,9 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
     }
     const resize = () => measure('layout');
     function readerIntent(event: Event) {
-      if (event.isTrusted) scrollIntentUntil = performance.now() + 600;
+      // A wide-screen wheel gesture must not collapse the mobile dock when
+      // narrowing the viewport restores the current passage by scrolling.
+      if (event.isTrusted && readMobile()) scrollIntentUntil = performance.now() + 600;
     }
     function keyboardIntent(event: KeyboardEvent) {
       if (event.target instanceof Element && event.target.closest('input, textarea, select, button, summary, [contenteditable]')) return;
