@@ -40,6 +40,10 @@ dialog[data-reader-search] .search-field input {
   border-radius: inherit;
   font: inherit;
 }
+dialog[data-reader-search] .search-field input::placeholder {
+  color: var(--colors-fg-muted);
+  opacity: 1;
+}
 dialog[data-reader-search] input::-webkit-search-cancel-button { display: none; }
 dialog[data-reader-search] :is(.search-clear, .search-close) {
   flex: none;

@@ -38,6 +38,23 @@
   .chapter-opening-grid .chapter-opening-rest { grid-row: 3; }
 }
 
+.chapter-note-fold > summary {
+  width: fit-content;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--colors-fg-link);
+  font: 500 .84375rem/24px system-ui, sans-serif;
+}
+.chapter-note-fold .chapter-margin-note::before { content: none; }
+@media (width < 1280px) {
+  .chapter-note-pair > aside.chapter-margin-note { display: none; }
+}
+@media (min-width: 1280px) {
+  .chapter-note-fold { display: none; }
+}
+
 @media (min-width: 1200px) {
   .chapter-opener { padding-block-start: 56px; }
   .chapter-prose .chapter-part-label { margin-bottom: 12px; }

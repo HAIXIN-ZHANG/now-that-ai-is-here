@@ -209,6 +209,13 @@ body:has(.reader-header) > .site-header { display: none; }
 .chapter-prose .section-heading :is(h2, h3, h4, h5, h6) { margin-block-start: 0; }
 .section-heading .section-actions { position: absolute; inset: 0 0 auto auto; z-index: 1; margin: 0; }
 .section-heading .section-actions[open] { z-index: 3; }
+/* Leave the title and its focus ring full width. The control shares the reading-time row. */
+.chapter-opener .section-heading { padding-block-end: 6px; }
+.chapter-opener .section-heading > .section-actions { inset-block-start: 100%; }
+@media (width < 40rem) {
+  /* A full-width lead starts after 18px. Keep the entire 44px target clear of its first line. */
+  .chapter-opener .section-heading + :is(.chapter-lead, .chapter-opening-grid) { padding-block-start: 26px; }
+}
 .section-heading .section-actions > summary {
   width: 44px;
   height: 44px;
@@ -221,9 +228,11 @@ body:has(.reader-header) > .site-header { display: none; }
   opacity: 0;
 }
 .section-heading .section-actions > summary::-webkit-details-marker { display: none; }
+.chapter-opener:hover .section-actions > summary,
 .section-heading:is(:hover, :focus-within) .section-actions > summary,
 .section-heading .section-actions[open] > summary { opacity: 1; background: var(--colors-bg-subtle); }
 .section-heading .section-actions:not([open]) > summary { pointer-events: none; }
+.chapter-opener:hover .section-actions:not([open]) > summary,
 .section-heading:hover .section-actions:not([open]) > summary,
 .section-heading:focus-within .section-actions:not([open]) > summary { pointer-events: auto; }
 .section-heading .section-actions-body {

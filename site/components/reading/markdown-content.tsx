@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import type { ReactNode } from 'react';
 import type { Nodes } from 'mdast';
 import Link from 'next/link';
+import { marginNote } from '../../content/margin-notes.ts';
 import { nodeText } from '../../content/markdown.ts';
 import type { AuthoredCaption } from './authored-caption.ts';
 import { CodeBlock } from './code-block.tsx';
@@ -25,7 +26,19 @@ export function MarkdownContent({ node, sharing: source, locale = source.locale 
           <span className="chapter-margin-note" role="note" aria-label="注">{noteLead}</span>{first.value.slice(noteLead.length)}
         </p>;
       }
-      return <p id={node.data?.passageId} data-passage-section={node.data?.sectionId} tabIndex={-1}>{children}</p>;
+      const paragraph = <p id={node.data?.passageId} data-passage-section={node.data?.sectionId} tabIndex={-1}>{children}</p>;
+      const note = sharing.bookId === 'work' && node.data?.passageId &&
+        marginNote(sharing.chapterId, locale, sharing.sourceHash, node.data.passageId);
+      if (!note) return paragraph;
+      const label = zh ? '注' : 'Note';
+      return <div className="chapter-note-pair">
+        {paragraph}
+        <aside className="chapter-margin-note" role="note" aria-label={label}>{note}</aside>
+        <details className="chapter-note-fold">
+          <summary>{label}</summary>
+          <span className="chapter-margin-note" role="note">{note}</span>
+        </details>
+      </div>;
     }
     case 'strong': return <strong>{children}</strong>;
     case 'emphasis': return <em>{children}</em>;
