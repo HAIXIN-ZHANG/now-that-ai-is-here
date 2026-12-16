@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -73,4 +73,12 @@ test('the WOFF2 file budget uses decimal bytes and checks the declared length', 
   assert.throws(() => subsetBytes(Buffer.concat([header, Buffer.alloc(1)])), /exceeds 150000/);
   assert.throws(() => subsetBytes(header.subarray(0, 100)), /Invalid WOFF2/);
   assert.throws(() => subsetBytes(Buffer.alloc(100)), /Invalid WOFF2/);
+});
+
+test('the published heading subset fits the file limit and ships with its licence', () => {
+  const font = new URL('../site/public/fonts/VibeHeadingSerif-Bold.woff2', import.meta.url);
+  subsetBytes(readFileSync(font));
+  const licence = readFileSync(new URL('VibeHeadingSerif-LICENSE.txt', font), 'utf8');
+  assert.match(licence, /Copyright .* Adobe/);
+  assert.match(licence, /SIL OPEN FONT LICENSE Version 1\.1/);
 });
