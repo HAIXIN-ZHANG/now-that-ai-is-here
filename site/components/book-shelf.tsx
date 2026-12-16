@@ -24,7 +24,7 @@ export async function BookShelf({ locale, chineseCount, english, current = 'work
 
   return <nav className={current === 'life' ? 'v4-home-shelf volume-switch' : 'v4-home-shelf'} id="books" aria-labelledby="v4-books-title">
     <BookChoiceAnchor />
-    <h2 id="v4-books-title"><Link href={locale === 'zh' ? '/zh/books/' : '/books/'}>{locale === 'zh' ? '三本书' : 'Three books'} ›</Link></h2>
+    <h2 id="v4-books-title"><Link prefetch={false} href={locale === 'zh' ? '/zh/books/' : '/books/'}>{locale === 'zh' ? '三本书' : 'Three books'} ›</Link></h2>
     <ul>
       {Object.values(bookCatalog).map(book => {
         const { title } = book.editions[locale];
@@ -39,7 +39,7 @@ export async function BookShelf({ locale, chineseCount, english, current = 'work
         return <li key={book.id} data-book-state={targets.length ? 'readable' : 'not-yet-readable'}>
           {!targets.length
             ? <div className="v4-shelf-unavailable">{content}</div>
-            : <Link href={home} aria-current={book.id === current ? 'page' : undefined}>{content}<span aria-hidden="true">›</span></Link>}
+            : <Link prefetch={false} href={home} aria-current={book.id === current ? 'page' : undefined}>{content}<span aria-hidden="true">›</span></Link>}
           {targets.length > 0 && <div className="home-book-controls">
             <EditionActions item={{ id: book.id, home, chapters: targets }} locale={locale} inline />
           </div>}

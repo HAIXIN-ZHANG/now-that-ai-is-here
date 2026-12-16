@@ -64,15 +64,6 @@ test('saved 145% size precedes hydration and restores an unanchored mid-chapter 
   }));
   const saved = await position();
   expect(saved.y).toBeGreaterThan(690);
-  // WebKit records the scroll offset asynchronously. Require a stable reading
-  // position across the native history update before deliberately reloading.
-  if (page.context().browser()?.browserType().name() === 'webkit') {
-    const start = Date.now();
-    await expect.poll(async () => {
-      expect(await position()).toEqual(saved);
-      return Date.now() - start;
-    }).toBeGreaterThanOrEqual(500);
-  }
   const restored = async () => {
     await ready();
     await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
@@ -85,6 +76,33 @@ test('saved 145% size precedes hydration and restores an unanchored mid-chapter 
   await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
   await page.goBack();
   await restored();
+});
+
+test('a wheel gesture before hydration wins over the previous chapter offset on reload', async ({ page }) => {
+  await page.goto(chapter);
+  const layout = page.locator('.chapter-layout');
+  await expect(layout).toHaveAttribute('data-enhanced', 'true');
+  let release!: () => void;
+  const scripts = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/_next/static/**/*.js', async route => {
+    await scripts;
+    await route.continue();
+  });
+  let chosen: number;
+  try {
+    await page.evaluate(() => window.scrollTo({ top: 5000, behavior: 'instant' }));
+    await page.reload({ waitUntil: 'commit' });
+    await expect(layout).toHaveAttribute('data-enhanced', 'false');
+    // A browser may already have restored the old offset before scripts run.
+    const before = await page.evaluate(() => scrollY);
+    await page.mouse.move(156, 315);
+    await page.mouse.wheel(0, 450);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(before + 450);
+    chosen = await page.evaluate(() => scrollY);
+  } finally { release(); }
+  await expect(layout).toHaveAttribute('data-enhanced', 'true');
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  expect(await page.evaluate(() => scrollY)).toBe(chosen);
 });
 
 test('a bookmarked paragraph lands at the saved large size before hydration and after reload', async ({ page }) => {

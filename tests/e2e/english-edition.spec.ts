@@ -263,3 +263,29 @@ for (const [width, shared] of [[320, true], [1280, true], [320, false]] as const
     expect(await getProgress(page)).toBe(progress);
   });
 }
+
+test('landing pages switch editions by direct document navigation without racing route prefetch', async ({ page }) => {
+  const documents: string[] = [], speculative: string[] = [], errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (request.isNavigationRequest()) documents.push(url.pathname);
+    if (url.searchParams.has('_rsc') || request.method() === 'HEAD') speculative.push(url.pathname);
+  });
+
+  for (const path of ['/', '/read/', '/books/everyday-life/']) {
+    const chinese = at('/zh' + path), english = at(path);
+    await page.goto(chinese);
+    for (const [lang, target] of [['en', english], ['zh', chinese]] as const) {
+      const link = page.locator(`.v4-home-bar a[hreflang="${lang}"]:visible, .site-header .chapter-header-links a[hreflang="${lang}"]:visible`);
+      await expect(link).toHaveAttribute('href', target);
+      await link.click();
+      await expect(page).toHaveURL(target);
+      await expect(page.locator('html')).toHaveAttribute('lang', getMessages(lang).lang);
+      await expect(page.locator('main h1').first()).toBeVisible();
+    }
+    expect(documents.splice(0)).toEqual([chinese, english, chinese]);
+  }
+  expect(speculative).toEqual([]);
+  expect(errors).toEqual([]);
+});

@@ -203,10 +203,10 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const contentsIcon = <span className="reading-disclosure-icon" aria-hidden="true"
     style={{ maskImage: `url("${withBasePath('/icons/reader/section-list.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />;
   return <header ref={header} className="site-header reader-header">
-    <div className="reader-header-books"><BooksLink locale={locale} href={work ? undefined : localePath(locale, 'books/')}>
+    <div className="reader-header-books"><BooksLink prefetch={work ? false : undefined} locale={locale} href={work ? undefined : localePath(locale, 'books/')}>
       <ReaderIcon name="back" /><span>{messages.books}</span>
     </BooksLink></div>
-    <Link className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.home : messages.contents}`}>
+    <Link prefetch={work ? false : undefined} className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.home : messages.contents}`}>
       {routeTitle ? <span className="study-route-progress" data-left={route?.left}>{routeTitle}</span> : <>
         <span className="reader-book-title">{title}</span>
         <span className="reader-current-title" aria-hidden="true">{chapter.title}</span>
