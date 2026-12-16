@@ -242,6 +242,6 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
         {children}
       </div>
     </div>
-    {footer ?? <ReaderFooter volumeOneChapter={chapter.bookId === 'work'} locale={locale} languageHref={chapter.language?.href} mapLink={mapLink} showLanguage={zh} />}
+    {footer ?? <ReaderFooter prefetch={false} volumeOneChapter={chapter.bookId === 'work'} locale={locale} languageHref={chapter.language?.href} mapLink={mapLink} showLanguage={zh} />}
   </div>;
 }
