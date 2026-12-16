@@ -6,7 +6,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 async function figureAtReadingPosition(page: Page) {
   await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
   const figure = page.locator('#chapter-figure-2-1');
-  const trigger = figure.getByRole('link', { name: '查看图 2-1 大图' });
+  const trigger = figure.getByRole('link', { name: '查看大图 · 图 2-1', exact: true });
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -92,7 +92,10 @@ test('figure 2-1 springs between its real placements and remains reversible and 
   const { figure, trigger, scroll, origin, modal, image, passage } = await figureAtReadingPosition(page);
   const readingWidth = await page.evaluate(() => document.documentElement.offsetWidth);
   const sampler = await observeFlight(modal, 'opening');
-  await figure.locator('.chapter-figure-content svg').click();
+  // The zoom link covers the illustration. Exercise the actual centre of the SVG.
+  const centre = { x: origin.x + origin.width / 2, y: origin.y + origin.height / 2 };
+  expect(await trigger.evaluate((link, { x, y }) => link.contains(document.elementFromPoint(x, y)), centre)).toBe(true);
+  await page.mouse.click(centre.x, centre.y);
   await expect(modal).toHaveAttribute('data-figure-motion', 'opening');
   const opening = await sampler.evaluate(({ done }) => done);
   await sampler.dispose();

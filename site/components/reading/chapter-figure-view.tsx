@@ -58,7 +58,17 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
             setAttempt(attempt + 1);
           }}>{english ? 'Reload image' : '重新加载'}</button>
       </div>}
-      <a hidden={!ready} className="chapter-figure-trigger" href={url} ref={trigger} aria-description={alt} aria-label={english ? `View Figure ${number}` : `查看图 ${number} 大图`}
+      <div className="chapter-figure-art" role="img" aria-label={alt} ref={inline} hidden={!ready}>
+        {children}
+        {backup && (
+          // eslint-disable-next-line @next/next/no-img-element -- retry the reviewed local figure URL.
+          <img className="chapter-figure-recovered" src={backup} alt="" onError={() => setFallback('failed')} onLoad={() => {
+            setFallback('ready');
+            requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+          }} />
+        )}
+      </div>
+      <a hidden={!ready} className="chapter-figure-trigger" href={url} ref={trigger} aria-label={english ? `View larger image · Figure ${number}` : `查看大图 · 图 ${number}`}
         onClick={event => {
           if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
           const modal = dialog.current;
@@ -76,16 +86,6 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
             motion.current.open();
           }
         }}>
-        <div className="chapter-figure-art" role="img" aria-label={alt} ref={inline} hidden={!ready}>
-          {children}
-          {backup && (
-            // eslint-disable-next-line @next/next/no-img-element -- retry the reviewed local figure URL.
-            <img className="chapter-figure-recovered" src={backup} alt="" onError={() => setFallback('failed')} onLoad={() => {
-              setFallback('ready');
-              requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
-            }} />
-          )}
-        </div>
         <span>{english ? 'View larger image' : '查看大图'}</span>
       </a>
     </div>

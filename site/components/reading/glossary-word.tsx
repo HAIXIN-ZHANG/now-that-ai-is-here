@@ -68,11 +68,13 @@ export function GlossaryWord({ locale, word, definition, label, href }: Term) {
     }
     sheet.current?.showModal();
     card?.showPopover({ source });
-    position();
+    // WebKit fires focus before it scrolls an off-screen term into view.
+    const firstFrame = card ? requestAnimationFrame(position) : null;
     query.addEventListener('change', close);
     window.addEventListener('resize', position);
     window.addEventListener('scroll', position);
     return () => {
+      if (firstFrame !== null) cancelAnimationFrame(firstFrame);
       query.removeEventListener('change', close);
       window.removeEventListener('resize', position);
       window.removeEventListener('scroll', position);
@@ -125,6 +127,11 @@ export function GlossaryWord({ locale, word, definition, label, href }: Term) {
         </dialog>
       : <div ref={popover} id={id} className="glossary-popover glossary-card" role="dialog" popover="auto"
           aria-label={word} aria-describedby={id + '-definition'}
+          onMouseDown={event => {
+            // On WebKit a mouse or tap can blur the term to <main> and dismiss
+            // the popover before the destination receives its click.
+            if (event.button === 0 && (event.target as Element).closest('a, button')) event.preventDefault();
+          }}
           onToggle={event => { if (event.newState === 'closed') dismissed(); }}
           onBlur={event => {
             if (event.relatedTarget && event.relatedTarget !== trigger.current &&
