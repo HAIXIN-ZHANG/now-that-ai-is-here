@@ -204,7 +204,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
     <div className="reader-header-books"><BooksLink locale={locale} href={work ? undefined : localePath(locale, 'books/')}>
       <ReaderIcon name="back" /><span>{messages.books}</span>
     </BooksLink></div>
-    <Link className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || title} · ${work ? messages.home : messages.contents}`}>
+    <Link className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.home : messages.contents}`}>
       {routeTitle ? <span className="study-route-progress" data-left={route?.left}>{routeTitle}</span> : <>
         <span className="reader-book-title">{title}</span>
         <span className="reader-current-title" aria-hidden="true">{chapter.title}</span>

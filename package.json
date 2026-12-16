@@ -33,6 +33,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.4.6",
     "@pandacss/dev": "2.5.0",

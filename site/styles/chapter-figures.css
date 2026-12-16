@@ -21,6 +21,8 @@
   margin-inline: auto;
 }
 .chapter-prose .chapter-figure-trigger { display: block; cursor: zoom-in; text-decoration: none; }
+/* Keep the whole illustration clickable without putting SVG text into the zoom link. */
+.chapter-figure-trigger::before { content: ""; position: absolute; inset: 0; }
 .chapter-prose .chapter-figure-trigger > span {
   display: inline-grid;
   align-items: center;
