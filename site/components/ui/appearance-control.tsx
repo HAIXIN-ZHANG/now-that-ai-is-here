@@ -80,6 +80,12 @@ export function AppearanceControl({ locale, dock = false }: { locale: Locale; do
         </svg>}
       </IconButton>
       <div id={id} ref={panel} popover="auto" aria-label={dock ? settingsLabel : m.appearance} className={dock ? "appearance-panel reader-text-popover" : "appearance-panel"}
+        onClickCapture={event => {
+          // WebKit can blur a clicked radio to <main>, so Escape misses this popover.
+          if (event.target instanceof Element) {
+            event.target.closest<HTMLElement>('input, button')?.focus({ preventScroll: true });
+          }
+        }}
         onKeyDown={event => {
           if (event.key !== 'Escape') return;
           event.preventDefault(); event.stopPropagation();

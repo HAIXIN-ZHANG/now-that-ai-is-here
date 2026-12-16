@@ -159,7 +159,9 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
     }
     const resize = () => measure('layout');
     function readerIntent(event: Event) {
-      if (event.isTrusted) scrollIntentUntil = performance.now() + 600;
+      // A wide-screen wheel gesture must not collapse the mobile dock when
+      // narrowing the viewport restores the current passage by scrolling.
+      if (event.isTrusted && readMobile()) scrollIntentUntil = performance.now() + 600;
     }
     function keyboardIntent(event: KeyboardEvent) {
       if (event.target instanceof Element && event.target.closest('input, textarea, select, button, summary, [contenteditable]')) return;
@@ -204,7 +206,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
     <div className="reader-header-books"><BooksLink prefetch={work ? false : undefined} locale={locale} href={work ? undefined : localePath(locale, 'books/')}>
       <ReaderIcon name="back" /><span>{messages.books}</span>
     </BooksLink></div>
-    <Link prefetch={work ? false : undefined} className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || title} · ${work ? messages.home : messages.contents}`}>
+    <Link prefetch={work ? false : undefined} className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.home : messages.contents}`}>
       {routeTitle ? <span className="study-route-progress" data-left={route?.left}>{routeTitle}</span> : <>
         <span className="reader-book-title">{title}</span>
         <span className="reader-current-title" aria-hidden="true">{chapter.title}</span>

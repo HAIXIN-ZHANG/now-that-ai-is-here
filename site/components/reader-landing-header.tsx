@@ -13,8 +13,8 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
   // Avoid speculative HEAD and RSC requests on these navigation-heavy pages.
   // Switching editions crosses root layouts and needs a document navigation anyway.
   const alternatePath = language?.href ?? localePath(alternate, directory ? 'read/' : '');
-  return <header className="v4-home-bar" role="banner">
-    <Link prefetch={false} href={brandHref ?? localePath(locale)} aria-label={bookTitle ?? (brandHref ? messages.books : undefined)} className="v4-home-brand">
+  return <header className="v4-home-bar">
+    <Link prefetch={false} href={brandHref ?? localePath(locale)} aria-label={bookTitle ?? (brandHref ? `${messages.authorName} · ${messages.books}` : undefined)} className="v4-home-brand">
       <span className="v4-home-mark" aria-hidden="true" />{bookTitle ?? messages.authorName}
     </Link>
     <div className="v4-home-tools">
