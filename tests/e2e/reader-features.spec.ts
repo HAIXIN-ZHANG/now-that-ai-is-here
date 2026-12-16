@@ -1,3 +1,4 @@
+import { tabKey } from './support/keyboard-input.ts';
 import { expect, test } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
 
@@ -24,14 +25,14 @@ test('glossary keeps the passage intact, restores focus and avoids self-links in
   const link = card.getByRole('link', { name: /第 21 章/ });
   await expect(link).toHaveAttribute('href', at('/zh/read/p4-roll-call/#passage-e13dc29e7e5e2260aa1aede3'));
   await expect(link).toHaveCSS('color', 'rgb(185, 163, 255)');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(link).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(card).toHaveCount(0);
   await expect(term).toBeFocused();
   await term.press('Enter');
   await expect(card).toBeVisible();
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(tabKey(page, true));
   await expect(card).toHaveCount(0);
   await expect(term).not.toBeFocused();
 

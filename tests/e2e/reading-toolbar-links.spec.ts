@@ -1,3 +1,4 @@
+import { tabKey } from './support/keyboard-input.ts';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { expectVisibleKeyboardFocus } from './support/reading-assertions.ts';
@@ -76,7 +77,7 @@ test('real inline links preserve source text and readable focus in both themes',
       expect(s.text).toBe(name);await expect(link).toHaveAttribute('href',/^https:\/\//);
       if(name===bodyLinks[1])expect(s.next!.startsWith('区分了这两类依赖。')).toBe(true);
       await link.hover();await expect(link).toBeVisible();
-      await page.mouse.move(1,1);await link.focus();await link.press('Shift+Tab');await page.keyboard.press('Tab');await expectVisibleKeyboardFocus(link);
+      await page.mouse.move(1,1);await link.focus();await link.press(tabKey(page, true));await page.keyboard.press(tabKey(page));await expectVisibleKeyboardFocus(link);
     }
     await page.screenshot({path:testInfo.outputPath(`prose-link-${theme}-focus.png`)});
     await expect(page.locator('article')).toHaveAttribute('data-source-sha256',localEntries.find(entry => entry.id === 'F01')!.sha256);
@@ -95,7 +96,7 @@ test('enlarged inline English and Chinese links wrap without chips, clipping or 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     await page.screenshot({path:testInfo.outputPath(`link-320-amplified-${bodyLinks.indexOf(name)}.png`)});
   }
-  await page.emulateMedia({forcedColors:'active'});const link=page.getByRole('link',{name:bodyLinks[1],exact:true});await link.focus();await link.press('Shift+Tab');await page.keyboard.press('Tab');
+  await page.emulateMedia({forcedColors:'active'});const link=page.getByRole('link',{name:bodyLinks[1],exact:true});await link.focus();await link.press(tabKey(page, true));await page.keyboard.press(tabKey(page));
   expect(await link.evaluate(e=>window.getComputedStyle(e).textDecorationLine)).toBe('underline');
   await expectVisibleKeyboardFocus(link);
   await page.screenshot({path:testInfo.outputPath('prose-link-forced-colors.png')});
