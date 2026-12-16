@@ -51,8 +51,8 @@ test('glossary keeps the passage intact, restores focus and avoids self-links in
 test('edition logs contain only admitted, language-specific section links, also without JS', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   for (const [home, label, count] of [
-    ['/zh/', '更新记录', 17], ['/', 'Updates', 12], ['/zh/books/everyday-life/', '更新记录', 0],
-    ['/books/everyday-life/', 'Updates', 0], ['/zh/books/production-guide/', '更新记录', 0],
+    ['/zh/', '更新记录', 17], ['/', 'Updates', 12], ['/zh/books/everyday-life/', '更新记录', 1],
+    ['/books/everyday-life/', 'Updates', 1], ['/zh/books/production-guide/', '更新记录', 0],
   ] as const) {
     await page.goto(at(home));
     await page.getByRole('link', { name: label, exact: true }).click();
@@ -62,6 +62,12 @@ test('edition logs contain only admitted, language-specific section links, also 
       await expect(first).toContainText('第 40 章');
       await first.click();
       await expect(page.locator(':target')).toBeInViewport();
+    } else if (count === 1) {
+      const essay = page.locator('.update-log h3 a');
+      await expect(essay).toContainText(home.startsWith('/zh/') ? '第 50 篇' : 'Essay 50');
+      await expect(essay).toHaveAttribute('href', new RegExp(at(home + 'read/essay-50/') + '#.+$'));
+      await essay.click();
+      await expect(page.locator('article h1:target')).toBeInViewport();
     } else if (!count) await expect(page.locator('.update-empty')).toBeVisible();
   }
   await page.close();

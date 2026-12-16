@@ -1,5 +1,25 @@
 [
   {
+    "bookId": "life",
+    "locale": "zh",
+    "chapterId": "essay-50",
+    "title": "那个下午，先留给自己",
+    "number": 50,
+    "changedAt": "2026-12-16T01:47:56.000Z",
+    "href": "/zh/books/everyday-life/read/essay-50/#%E9%82%A3%E4%B8%AA%E4%B8%8B%E5%8D%88%E5%85%88%E7%95%99%E7%BB%99%E8%87%AA%E5%B7%B1",
+    "sentence": "解释了“九九六”指早九晚九、一周六天。"
+  },
+  {
+    "bookId": "life",
+    "locale": "en",
+    "chapterId": "essay-50",
+    "title": "Keep That Afternoon for Yourself",
+    "number": 50,
+    "changedAt": "2026-12-16T01:47:56.000Z",
+    "href": "/books/everyday-life/read/essay-50/#keep-that-afternoon-for-yourself",
+    "sentence": "Added a brief explanation of 996 (nine to nine, six days a week)."
+  },
+  {
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p7-restore",

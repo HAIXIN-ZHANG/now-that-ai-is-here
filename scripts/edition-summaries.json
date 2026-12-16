@@ -22,5 +22,13 @@
   "[\"work\",\"en\",\"p3-turn-page\",\"2026-12-14T07:46:34.000Z\",\"/read/p3-turn-page/#three-courses-on-one-day-does-the-bookmark-still-work\"]": {
     "before": "The code example and text in “Three courses on one day. Does the bookmark still work?” were revised.",
     "after": "Code 14-1 now fetches one extra course to check for another page and sets the cursor at the second course shown."
+  },
+  "[\"life\",\"zh\",\"essay-50\",\"2026-12-16T01:47:56.000Z\",\"/zh/books/everyday-life/read/essay-50/#%E9%82%A3%E4%B8%AA%E4%B8%8B%E5%8D%88%E5%85%88%E7%95%99%E7%BB%99%E8%87%AA%E5%B7%B1\"]": {
+    "before": "调整了“那个下午，先留给自己”中的文字。",
+    "after": "解释了“九九六”指早九晚九、一周六天。"
+  },
+  "[\"life\",\"en\",\"essay-50\",\"2026-12-16T01:47:56.000Z\",\"/books/everyday-life/read/essay-50/#keep-that-afternoon-for-yourself\"]": {
+    "before": "The text in “Keep That Afternoon for Yourself” was revised.",
+    "after": "Added a brief explanation of 996 (nine to nine, six days a week)."
   }
 }
