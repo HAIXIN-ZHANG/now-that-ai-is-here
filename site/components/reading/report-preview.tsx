@@ -83,7 +83,9 @@ export function ReportAction({ context, create, children, onStart }: {
   const [draft, setDraft] = useState<ReportDraft | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   return <>
-    <button ref={trigger} type="button" className="reader-report-trigger" aria-haspopup="dialog" onClick={() => {
+    <button ref={trigger} type="button" className="reader-report-trigger" aria-haspopup="dialog" onClick={event => {
+      // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
+      event.currentTarget.focus({ preventScroll: true });
       onStart?.();
       setDraft(create());
     }}>{children}</button>
