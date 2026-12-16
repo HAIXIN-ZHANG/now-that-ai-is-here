@@ -1,8 +1,10 @@
-# Reader checks
+# Engineering
+
+## Reader checks
 
 Start with the failure a reader would notice. The [release guide](release.md) owns production checks, dispatch and recovery. The [task queue](tasks/README.md) tracks T-023. Use a check from an open draft on its own branch until it lands.
 
-## Reproduce a failure
+### Reproduce a failure
 
 Use the Node version in `.nvmrc` and the locked dependencies. Run these commands at the repository root in an isolated checkout. Check that Chromium is available and port 4179 is free. A build replaces the previous export. If changing prefixes triggers a Turbopack cache conflict, use separate clean worktrees. Finish checking one prefix before building the other.
 
@@ -28,9 +30,11 @@ NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run test:e2e -- --workers=2
 
 To narrow a browser failure append `--grep 'part of the test title'` after the npm argument separator. Start with the first failure and its trace in `.artifacts/playwright/`. Reproduce on the same prefix and viewport. Preserve the failing case before fixing it. Keep retries at zero.
 
-## Coverage and limits
+### Coverage and limits
 
 - Default CI runs quality and both exports. Root runs Chromium smoke tests and Pages runs the full suite. Documentation-only PRs can skip browser steps. Check each job in the same attempt.
-- The T-023 drafts add colour pairs, rendered paper contrast, heading measurements, initial response sizes, cross-book state and targeted axe checks. A size increase over 10% is a warning. Decoded bytes include prefetch and differ from compressed network transfer. Investigate serious and critical axe findings. Record moderate findings separately.
-- For an optional engine comparison on macOS or Linux, build locally, run `npm run test:e2e:install:webkit` in the WebKit branch and then `npm run test:e2e:webkit`. Set the Pages prefix as above when needed. Inspect the product, the test's assumptions and OS differences separately.
-- Physical iPhone, Safari and VoiceOver require separate evidence. With VoiceOver check home, contents, a chapter, reading settings and search. Record announced titles, controls, focus movement and where focus returns on close. Keep these observations separate from automated scans.
+- T-023 covers colour pairs, rendered paper contrast, heading measurements, initial response sizes, cross-book state and targeted axe checks. A size increase over 10% is a warning. Decoded bytes include prefetch and differ from compressed network transfer. Investigate serious and critical axe findings. Record moderate findings separately.
+- Playwright WebKit runs locally on macOS or Linux, outside CI. After building, run `npm run test:e2e:install:webkit` once with approval, then `npm run test:e2e:webkit`. Set the Pages prefix as above when needed.
+  - [Reading position](../tests/e2e/passage-preferences.spec.ts) covers immediate reload at 145% text size and a scroll before hydration. On the local WebKit build, the reader corrected a stale position only for the same history entry and URL, with no query or fragment and unchanged viewport and page height. Reader input takes priority. Without the Navigation API or access to `sessionStorage`, the browser restores the position itself and can lose a recent scroll.
+  - [Edition switching](../tests/e2e/english-edition.spec.ts) checks full document navigation from home, contents and Volume II. In a separate local WebKit check with prefetch delayed by 160 ms, three forced reloads at a chapter end cancelled two prefetch requests in total. No page errors or HTTP failures occurred, and the next-chapter clicks succeeded.
+- These local results do not verify Safari on a real device. The iPhone walkthrough and VoiceOver checks still need separate evidence. With VoiceOver check home, contents, a chapter, reading settings and search. Record announced titles, controls, focus movement and where focus returns on close. Keep these observations separate from automated scans.

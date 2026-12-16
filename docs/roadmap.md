@@ -41,6 +41,8 @@ The reader has separate reading positions and bookmarks for each book and langua
 
 **Checkpoint C · work in order of readiness.** The author approved the combined release of #99, #100 and #97. The next review covers public verification, device checks and [test foundations](engineering.md). Record what was actually tested and what still needs a device. Escalate unreadable pages or data loss immediately.
 
+Pushes, merges, installations and releases each need the author's own approval in the execution chat.
+
 1. Verify reading routes, definitions, margin notes, headings and edition history on the released revision. Keep the one-file historical retirement in its own draft.
 2. Reproduce theme failures, compare browser engines and measure accessibility, heading shifts and load costs. Keep optional WebKit local. New checks retain zero retries.
 3. Collect reader feedback by book, piece and language. Review U6 feedback with the author before implementation. Keep U4 at design study stage pending trial feedback. Covers stay unchanged.
