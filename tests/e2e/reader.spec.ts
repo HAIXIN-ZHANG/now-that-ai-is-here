@@ -1,3 +1,4 @@
+import { scrollKeyOptions, tabKey } from './support/keyboard-input.ts';
 import { englishAvailability, englishStatus, hasEnglishEdition, revisedEnglish } from '../../site/content/english-edition.ts';
 import { test as base, expect, type Page, type TestInfo } from '@playwright/test';
 import type { SearchIndex } from '../../site/content/search.ts';
@@ -15,6 +16,7 @@ import { getMessages, type Locale } from '../../site/config/i18n.ts';
 import { bookCatalog } from '../../site/config/books.ts';
 import { readingParts } from '../../site/content/reading-parts.ts';
 import { homeContent } from '../../site/components/home-content.ts';
+import { fixtureLoad, setFixtureViewport, settleBeforeReset } from './fixture-load.ts';
 
 declare global {
   interface Window {
@@ -79,7 +81,7 @@ async function openSearch(page: Page) {
 
 test('every real search match remains available with a truthful count and contextual highlights', async ({ page }) => {
   for (const width of [1440, 390, 320]) {
-    await page.setViewportSize({ width, height: 844 });
+    await setFixtureViewport(page, { width, height: 844 });
     await page.goto(at('/zh/read/'));
     const dialog = await openSearch(page);
     await dialog.getByRole('searchbox').fill('报名');
@@ -195,7 +197,7 @@ test('localized chrome and matching page roles remain coherent across languages 
       await expect(page.locator('main')).toBeVisible();
       await expect(page.locator('main h1')).toHaveCount(1);
       if (!directory) await expect(page.locator('main h1')).toHaveText(locale === 'zh' ? messages.title : /AI Wrote It\. It Runs\. Then What\?/);
-      const header = page.locator('header[role="banner"]:visible, body > header:visible');
+      const header = page.locator('header.v4-home-bar:visible, body > header:visible');
       await expect(header).toHaveCount(1);
       const search = page.getByRole('button', { name: locale === 'en' ? 'Search chapters' : '搜索章节', exact: true });
       await expect(search).toBeVisible();
@@ -236,7 +238,7 @@ test('approved browser chapter renders illustrative source safely and every inde
   const source = (await getRevisedBook()).find(chapter => chapter.entry.id === browserChapter.id);
   expect(entries.map(entry => entry.headingId)).toEqual(source!.headingIds);
   for (const width of [1440, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
+    await setFixtureViewport(page, { width, height: 900 });
     await page.goto(at(chapterPath(browserChapter)));
     await expect(page).toHaveTitle(`${browserChapter.title} | ${getMessages('zh').title}`);
     const article = page.locator('article');
@@ -269,7 +271,7 @@ test('approved browser chapter renders illustrative source safely and every inde
     }
     await attachGeometry(testInfo, `browser-content-geometry-${width}`, regions);
     if (width <= 390) {
-      const code = article.locator('pre').first(); await code.focus(); await code.press('ArrowRight');
+      const code = article.locator('pre').first(); await code.focus(); await code.press('ArrowRight', scrollKeyOptions(page));
       expect(await code.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
       await expect.poll(() => code.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
     }
@@ -632,9 +634,9 @@ test('narrow keyboard navigation bounds real tables and preserves local code ove
   const sheet = page.getByRole('dialog', { name: '目录', exact: true });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole('button', { name: '完成' })).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(sheet.getByRole('button', { name: '附近章节', exact: true })).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   const outline = sheet.getByRole('navigation', { name: '本章目录', exact: true });
   await expect(outline.getByRole('link').first()).toBeFocused();
   await page.keyboard.press('Escape');
@@ -677,7 +679,7 @@ test('bounded long inline-code fixture scrolls within the actual rendered table'
   }, fixtureText);
   await expect.poll(() => region.evaluate(element => element.scrollWidth - element.clientWidth)).toBeGreaterThan(0);
   await region.focus(); await expect(region).toBeFocused();
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight', scrollKeyOptions(page));
   await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
   const [after] = await region.evaluateAll(tableGeometry);
   expect(after.overflowX).toMatch(/^(auto|scroll)$/);
@@ -759,7 +761,7 @@ test('V2 twelve appearance/accent combinations render readable controls without 
   await attachGeometry(testInfo, 'appearance-computed-colors', measurements);
 });
 
-test('V2 native groups remain open, wrap readable names and preserve focus across actual viewport changes', async ({ page }, testInfo) => {
+test('V2 native groups remain open, wrap readable names and preserve focus across actual viewport changes', async ({ page, browserName }, testInfo) => {
   for (const { locale, width } of [{locale:'en',width:1440},{locale:'zh',width:390},{locale:'en',width:320},{locale:'zh',width:320}] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(at(locale === 'en' ? '/read/' : '/zh/read/'));
@@ -787,6 +789,20 @@ test('V2 native groups remain open, wrap readable names and preserve focus acros
     await trigger.click();
     // Deliberate outside focus must survive native light-dismiss.
     const outside = page.locator('.available-chapters a').first();
+    if (browserName === 'webkit') {
+      // Safari/WebKit may dismiss the popover without focusing a clicked link.
+      await expect(panel).toBeVisible();
+      await outside.evaluate(element => element.addEventListener('click', event => event.preventDefault(), { once: true }));
+      await outside.click();
+      await expect(panel).not.toBeVisible();
+      await expect(trigger).not.toBeFocused();
+      // Explicit tabindex is a test fixture for mouse focus in this engine.
+      // Product links do not need this attribute to be keyboard tab stops.
+      await trigger.click();
+      await expect(panel).toBeVisible();
+      await outside.evaluate(element => element.setAttribute('tabindex', '0'));
+      await expect(outside).not.toBeFocused();
+    }
     await outside.evaluate(element => element.addEventListener('click', event => event.preventDefault(), { once: true }));
     await outside.click(); await expect(outside).toBeFocused();
     await expect(panel).not.toBeVisible();
@@ -929,7 +945,7 @@ for (const javaScriptEnabled of [true, false]) test(`reviewed source identity an
           await page.screenshot({ path: testInfo.outputPath(`intake-${width}-legacy-direct.png`) });
           await expect(target).toHaveAttribute('role', 'group');
           await expect(target).toHaveAccessibleName('我为什么想写这本书');
-          await page.keyboard.press('Tab');
+          await page.keyboard.press(tabKey(page));
           await expect(target.locator('.heading-link')).toBeFocused();
           await page.keyboard.press('Enter');
           await expect(page.locator(`[id="${canonicalId}"]`)).toBeFocused();
@@ -956,7 +972,7 @@ for (const javaScriptEnabled of [true, false]) test(`reviewed source identity an
         await expect(page.locator('.reader-dock .reader-contents .reader-dock-action')).toBeVisible();
         observations.push({ controlledResize: width, beforeRelease, afterRelease: await assertFragmentLanding(legacyId) });
         await page.screenshot({ path: testInfo.outputPath(`fragment-controlled-${width}.png`) });
-        await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+        await page.keyboard.press(tabKey(page)); await page.keyboard.press('Enter');
         await expect(page.locator(`[id="${canonicalId}"]`)).toBeFocused();
         await assertFragmentLanding(canonicalId);
       }
@@ -1030,12 +1046,14 @@ test('chapter navigation remains usable with invalid legacy or denied storage', 
   await page.goto(at(chapterPath(g01)));
   const raw = '{"mode":"hidden","width":"100vw"}';
   await page.evaluate(value => window.localStorage.setItem('btf.readerNavigation', value), raw);
+  await settleBeforeReset(page);
   await page.reload();
   const summary = page.locator('[data-wide-contents-trigger]');
   await summary.press('Enter');
   await expect(page.locator('.reader-wide-contents').getByRole('navigation', { name: '全书导航', exact: true })).toBeVisible();
   expect(await page.evaluate(() => window.localStorage.getItem('btf.readerNavigation'))).toBe(raw);
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('QA denied'); } }));
+  await settleBeforeReset(page);
   await page.reload();
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
   await summary.press('Enter');
@@ -1121,9 +1139,10 @@ test('V4 real chapter remains readable across appearances, accents, widths and e
   const g01 = localEntries.find(entry => entry.id === 'G01')!;
   const measurements = [];
   for (const [width, mode] of [[1440,'light'],[900,'dark'],[768,'light'],[390,'dark'],[320,'light']] as const) {
-    await page.setViewportSize({ width, height: 900 });
+    await setFixtureViewport(page, { width, height: 900 });
     await page.goto(at(chapterPath(g01)));
     await page.evaluate(({ mode }) => { window.__btfTheme!.setPreference(mode); window.__btfTheme!.setAccent(mode === 'light' ? 'blue' : 'purple'); }, { mode });
+    await settleBeforeReset(page);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
     await expect(page.locator('html')).toHaveAttribute('data-accent', mode === 'light' ? 'blue' : 'purple');
@@ -1149,7 +1168,7 @@ test('V4 real chapter remains readable across appearances, accents, widths and e
       expect(await page.evaluate(() => window.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
   }
-  await page.setViewportSize({ width: 320, height: 844 }); await page.goto(at(chapterPath(g01)));
+  await setFixtureViewport(page, { width: 320, height: 844 }); await page.goto(at(chapterPath(g01)));
   await page.evaluate(() => {
     const elements = [...window.document.querySelectorAll<HTMLElement>('.site-header, .site-header a, .site-header button, article, article h1, article h2, .reading-tools summary')];
     const styles = elements.map(element => ({ element, size: parseFloat(window.getComputedStyle(element).fontSize), line: parseFloat(window.getComputedStyle(element).lineHeight) }));
@@ -1218,10 +1237,10 @@ test('V4 home uses the local cover and real localized reading links across viewp
   for (const locale of ['en', 'zh'] as const) for (const [width, mode] of [[1440,'light'],[390,'dark'],[320,'light']] as const) {
     const m = getMessages(locale);
     const contents = locale === 'en' ? '/read/' : '/zh/read/';
-    await page.setViewportSize({ width, height: 1000 });
-    await page.goto(at(locale === 'en' ? '/' : '/zh/'));
+    await setFixtureViewport(page, { width, height: 1000 });
+    await page.goto(at(locale === 'en' ? '/' : '/zh/'), fixtureLoad(page));
     await page.evaluate(mode => { window.__btfTheme!.setPreference(mode); window.__btfTheme!.setAccent(mode === 'light' ? 'green' : 'purple'); }, mode);
-    await page.reload();
+    await page.reload(fixtureLoad(page));
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
     await expect(page.locator('html')).toHaveAttribute('data-accent', mode === 'light' ? 'green' : 'purple');
     await expect(page.locator('h1')).toHaveCount(1);
@@ -1286,7 +1305,7 @@ test('V4 home uses the local cover and real localized reading links across viewp
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: testInfo.outputPath('home-' + locale + '-' + width + '-' + mode + '.png'), fullPage: true });
 
-    await page.goto(at(bookCatalog.life.editions[locale].home));
+    await page.goto(at(bookCatalog.life.editions[locale].home), fixtureLoad(page));
     const companionCover = page.locator('.entry-cover img');
     await expect(companionCover).toHaveAttribute('src', at(bookCatalog.life.editions[locale].readerCover));
     await expect(companionCover).toHaveAttribute('alt', bookCatalog.life.editions[locale].title);
@@ -1312,8 +1331,8 @@ test('V4 home keyboard navigation, real search, language switch and enlarged tex
   const { searchEntries } = await import('../../site/content/search.ts');
   for (const locale of ['en', 'zh'] as const) {
     const m = getMessages(locale), home = at(locale === 'en' ? '/' : '/zh/');
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto(home);
+    await setFixtureViewport(page, { width: 1440, height: 1000 });
+    await page.goto(home, fixtureLoad(page));
     const contents = page.locator('.v4-home-secondary').getByRole('link', { name: locale === 'en' ? 'Contents' : '目录 · 51 篇', exact: true });
     await contents.focus();
     await expect(contents).toBeFocused();
@@ -1329,7 +1348,8 @@ test('V4 home keyboard navigation, real search, language switch and enlarged tex
     await expect(page.locator('main article')).toHaveAttribute('data-chapter-id', opening.id);
     const prefaceSha = locale === 'en' ? localEnglishPairs.find(pair => pair.id === opening.id)!.sha256 : localEntries[0].sha256;
     await expect(page.locator('main article')).toHaveAttribute('data-source-sha256', prefaceSha);
-    await page.goto(home);
+    await settleBeforeReset(page);
+    await page.goto(home, fixtureLoad(page));
     const search = page.getByRole('button', { name: locale === 'en' ? 'Search chapters' : '搜索章节', exact: true });
     await search.click();
     const dialog = page.getByRole('dialog');
@@ -1359,8 +1379,9 @@ test('V4 home keyboard navigation, real search, language switch and enlarged tex
     await expect(page.locator('html')).toHaveAttribute('lang', targetMessages.lang);
     await expect(page.locator('#book-title')).toBeVisible();
     await expect(page.locator('#book-title')).toHaveText(targetMessages.title);
+    await settleBeforeReset(page);
   }
-  await page.goto(at('/zh/'));
+  await page.goto(at('/zh/'), fixtureLoad(page));
   await page.evaluate(() => {
     const elements = [...window.document.querySelectorAll<HTMLElement>(
       '.v4-home-bar a, .v4-home-bar button, .v4-home-introduction h1, .v4-home-introduction p, .v4-home-reading a, .v4-home-shelf strong, .v4-home-shelf small')];
@@ -1597,13 +1618,13 @@ test('V4 directory keyboard links, locale changes, search, appearance and enlarg
   const { searchEntries } = await import('../../site/content/search.ts');
   for (const locale of ['en', 'zh'] as const) {
     const m = getMessages(locale), route = at(locale === 'en' ? '/read/' : '/zh/read/');
-    await page.setViewportSize({ width: 1440, height: 950 });
+    await setFixtureViewport(page, { width: 1440, height: 950 });
     const entries = localEntries.filter(entry => locale === 'zh' || hasEnglishEdition(entry.id));
     // Full link coverage lives in the export check. Exercise keyboard navigation at
     // the start, middle and end so the interaction test stays bounded as the book grows.
     for (const index of new Set([0, Math.floor(entries.length / 2), entries.length - 1])) {
       const chapter = entries[index];
-      await page.goto(route);
+      await page.goto(route, fixtureLoad(page));
       const link = page.locator('.available-chapters a').nth(index);
       await link.focus(); await expect(link).toBeFocused(); await link.press('Enter');
       await expect(page).toHaveURL(new URL(at(chapterPath(chapter, locale)), page.url()).href);
@@ -1623,8 +1644,9 @@ test('V4 directory keyboard links, locale changes, search, appearance and enlarg
         if (neighbor) await expect(pager).toHaveAttribute('href', at(chapterPath(neighbor, locale)));
         else await expect(pager).toHaveCount(0);
       }
+      await settleBeforeReset(page);
     }
-    await page.goto(route);
+    await page.goto(route, fixtureLoad(page));
     await page.getByRole('button', { name: locale === 'en' ? 'Search chapters' : '搜索章节', exact: true }).click();
     const dialog = page.getByRole('dialog'); await expect(dialog).toBeVisible();
     const term = locale === 'en' ? 'enrolment' : '报名';
@@ -1642,7 +1664,7 @@ test('V4 directory keyboard links, locale changes, search, appearance and enlarg
     await page.getByRole('button', { name: new RegExp(m.appearance) }).click();
     await page.getByRole('radio', { name: m.nightTheme, exact: true }).check();
     await page.keyboard.press('Escape');
-    await page.reload(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.reload(fixtureLoad(page)); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.setViewportSize({ width: 320, height: 844 });
     if (locale === 'en') await page.locator('.chapter-header-menu > summary').press('Enter');
     const switchLink = locale === 'en' ? page.getByRole('link', { name: m.switchLabel, exact: true })
@@ -1653,7 +1675,8 @@ test('V4 directory keyboard links, locale changes, search, appearance and enlarg
     await expect(page).toHaveURL(new URL(at(targetLocale === 'zh' ? '/zh/read/' : '/read/'), page.url()).href);
     await expect(page.locator('html')).toHaveAttribute('lang', target.lang);
     await expect(page.locator('#contents-title')).toHaveText(targetLocale === 'en' ? target.directory.title : '目录');
-    await page.goto(route);
+    await settleBeforeReset(page);
+    await page.goto(route, fixtureLoad(page));
     await page.evaluate(() => {
       const root = window.document.querySelector('.reading-index');
       const sizes = [...root!.querySelectorAll<HTMLElement>('h1, h2, p, a, span, li')].map(element => {
@@ -1860,7 +1883,7 @@ test('the paper prototype opens its authored states and returns, and the approve
   await page.goto(at(chapterPath(revised)));
   await expect(article).toHaveAttribute('data-source-sha256', revised.sha256);
   await expect(article.getByRole('table', { name: /表 5-1/ })).toContainText('纸七');
-  const illustration = article.getByRole('link', { name: '查看图 5-1 大图', exact: true });
+  const illustration = article.getByRole('link', { name: '查看大图 · 图 5-1', exact: true });
   await illustration.click(); await expect(page.getByRole('dialog', { name: /图 5-1/ })).toBeVisible();
   await page.keyboard.press('Escape'); await expect(illustration).toBeFocused();
 
