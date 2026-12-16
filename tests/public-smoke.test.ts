@@ -56,6 +56,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
   const additional = metadata.additional!;
   for (const locale of ['en', 'zh'] as const) {
     const messages = getMessages(locale);
+    const byline = messages.authorName.replaceAll('&', '&amp;');
     const home = localePath(locale);
     const shelf = localePath(locale, 'books/');
     const life = localePath(locale, companionPath);
@@ -77,7 +78,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       const directory = route + 'read/';
       const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
       set(route, `<html lang="${messages.lang}"><head><title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title></head><body>
-        <header>${link(shelf, ' aria-label="' + messages.books + '" class="v4-home-brand"')}</header>
+        <header><a aria-label="${byline} · ${messages.books}" class="v4-home-brand" href="${pagesBasePath}${shelf}"><span class="v4-home-mark" aria-hidden="true"></span>${byline}</a></header>
         <main><h1>${title}</h1>${link(directory + 'opening/', ' class="entry-primary"')}${link(directory)}
           <nav id="books" class="entry-strip">${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
         </body></html>`);
@@ -241,6 +242,18 @@ test('public smoke rejects misleading Volume II responses and broken book select
     ['Books link drops the fragment', docs => {
       const doc = docs.get(enHome)!;
       doc.body = doc.body.replace(enHome + '#books', enHome);
+    }, /missing usable same-edition Books link/],
+    ['companion Books link still uses the old name', docs => {
+      const doc = docs.get(zhRoute)!;
+      doc.body = doc.body.replace('aria-label="缸子太子与世界 · 选书"', 'aria-label="选书"');
+    }, /missing usable same-edition Books link/],
+    ['companion Books link hides its visible byline', docs => {
+      const doc = docs.get(enRoute)!;
+      doc.body = doc.body.replace('</span>Jar &amp; Prince Explore the World</a>', '</span><span hidden>Jar &amp; Prince Explore the World</span></a>');
+    }, /missing usable same-edition Books link/],
+    ['companion Books link double escapes the accessible name', docs => {
+      const doc = docs.get(enRoute)!;
+      doc.body = doc.body.replace('aria-label="Jar &amp;', 'aria-label="Jar &amp;amp;');
     }, /missing usable same-edition Books link/],
     ['Books link is hidden', docs => {
       const doc = docs.get(enRoute)!;
