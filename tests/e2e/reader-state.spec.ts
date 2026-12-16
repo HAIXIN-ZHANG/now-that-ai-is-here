@@ -57,6 +57,15 @@ test('denied storage still permits chapter navigation across all available editi
     await next.click();
     await expect(page).toHaveURL(destination);
     await expect(page.locator('article h1')).toBeVisible();
+    if (page.context().browser()?.browserType().name() === 'webkit') {
+      // A client transition may inherit networkidle from the previous chapter.
+      // Wait for this destination's reader before resetting to a different edition.
+      const slug = new URL(destination).pathname.slice(at(root).length).replace(/\/$/, '');
+      const reader = page.locator('.chapter-layout[data-enhanced="true"] article[data-chapter-id]');
+      await expect(reader).toHaveAttribute('data-chapter-id', slug);
+      await expect(reader.locator('h1')).toBeInViewport();
+      await page.waitForLoadState('networkidle');
+    }
   }
   expect(errors).toEqual([]);
 });

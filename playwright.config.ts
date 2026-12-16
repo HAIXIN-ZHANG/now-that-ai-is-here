@@ -18,7 +18,7 @@ export default defineConfig({
   reporter: process.env.CI === 'true' ? [['list'], ['github']] : 'list',
   outputDir: '.artifacts/playwright',
   use: {
-    browserName: 'chromium',
+    browserName: process.env.E2E_BROWSER === 'webkit' ? 'webkit' : 'chromium',
     baseURL: 'http://127.0.0.1:4179',
     viewport: { width: 1440, height: 900 },
     trace: 'retain-on-failure',

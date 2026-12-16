@@ -64,6 +64,15 @@ test('saved 145% size precedes hydration and restores an unanchored mid-chapter 
   }));
   const saved = await position();
   expect(saved.y).toBeGreaterThan(690);
+  // WebKit records the scroll offset asynchronously. Require a stable reading
+  // position across the native history update before deliberately reloading.
+  if (page.context().browser()?.browserType().name() === 'webkit') {
+    const start = Date.now();
+    await expect.poll(async () => {
+      expect(await position()).toEqual(saved);
+      return Date.now() - start;
+    }).toBeGreaterThanOrEqual(500);
+  }
   const restored = async () => {
     await ready();
     await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
