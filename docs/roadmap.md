@@ -39,14 +39,12 @@ All three keep the same light, story-like voice. The project is the author's per
 
 The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. [Release #92](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/92) added same-language desktop search across books alongside search within a book. It also shipped the revision log, tablet controls, passage links and the Chapter 24 queue figure. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
 
-**16 December 2026 – 12 January 2027.** The Tech Lead reviews each item as it is ready. Collect one review request per fortnight. When one item needs a decision, continue independent work. Report critical reading or data loss issues immediately. For this plan only, the author has approved branch pushes and draft PRs for listed tasks. CI changes, downloads, installations, spending, deletion, merges and releases still require separate approval. The [task queue](tasks/README.md) records assignments.
+**Checkpoint C · work in order of readiness.** The author approved the combined release of #99, #100 and #97. The next review covers public verification, device checks and [test foundations](engineering.md). Record what was actually tested and what still needs a device. Escalate unreadable pages or data loss immediately.
 
-| Week (Perth) | Work and decision points |
-| --- | --- |
-| 16–21 December | Check the released reader, prepare a browser test timing proposal, redirect the first group of historical references, inventory the second group and draft bilingual margin notes for Chapters 14 and 40. |
-| 22–28 December | **Checkpoint A was reviewed early.** The author accepted B7 and U1/U2 for local preview on 16 December. Review glossary cards, opt-in routes, heading typography (≤150 KB) and theme contrast together. Check devices and reader corrections before release. Propose a deletion only after its migration merges and a fresh reference count supports it. |
-| 29 December–4 January | After direction review and author approval, release the approved first batch together. Review dark and paper themes first, then shelf and interaction studies under [PDR-014](decisions/pdr-014-v4-1-refinement.md). Place only approved notes. Redirect and recheck the second group. Reserve any proposed deletions for checkpoint B. |
-| 5–12 January | Implement only accepted designs. Group feedback by reading obstacle, effort and finish. A custom domain waits for a name and date from the author. **Checkpoint B, around 11 January**, covers the second batch and next steps. |
+1. Verify reading routes, definitions, margin notes, headings and edition history on the released revision. Keep the one-file historical retirement in its own draft.
+2. Reproduce theme failures, compare browser engines and measure accessibility, heading shifts and load costs. Keep optional WebKit local. New checks retain zero retries.
+3. Collect reader feedback by book, piece and language. Review U6 feedback with the author before implementation. Keep U4 at design study stage pending trial feedback. Covers stay unchanged.
+4. Review the five Phase 1 completion conditions below with the author before freezing V4 and V4.1 or choosing new work.
 
 General feedback on the three works goes to T-022. Only the agreed Volume I retelling exercise counts towards T-013. The [reader trial](audience/reader-trial-plan.md), [document consolidation](tasks/T-015-consolidate-history.md) and the author's decision to close Phase 1 and freeze V4 remain open.
 
