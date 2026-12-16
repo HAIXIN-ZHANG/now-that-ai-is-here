@@ -28,8 +28,8 @@ export async function ChineseReaderHome({ revisedChapters }: {
       <ChineseHomeHero title={work.title} description={work.description} chapters={reading}
         routes={<StudyRoutes study={volumeOneStudy(await getRevisedBook(), 'zh')} locale="zh" />}
         actions={<div className="v4-home-secondary">
-          <Link href={work.entry}>目录 · {reading.length} 篇</Link>
-          <Link href="/zh/read/map/">全书地图</Link>
+          <Link prefetch={false} href={work.entry}>目录 · {reading.length} 篇</Link>
+          <Link prefetch={false} href="/zh/read/map/">全书地图</Link>
         </div>} />
       <BookShelf locale="zh" chineseCount={reading.length} english={availability} />
       <div className="v4-home-utilities">
@@ -37,6 +37,6 @@ export async function ChineseReaderHome({ revisedChapters }: {
         <a href={site.repository} lang="en">GitHub ↗</a>
       </div>
     </div>
-    <ReaderFooter locale="zh" roomyCredits showFeedback />
+    <ReaderFooter prefetch={false} locale="zh" roomyCredits showFeedback />
   </div>;
 }

@@ -1,3 +1,4 @@
+import { getReloadGuard } from '../components/reading/reload-position.ts';
 import { withBasePath } from '../config/deployment.ts';
 import { getPassageSizeBootstrap } from '../theme/reading-size.ts';
 import { getThemeBootstrap } from '../theme/runtime.ts';
@@ -15,7 +16,7 @@ export function ThemeHead() {
         font-weight: 700;
         font-display: swap;
       }`}</style>
-      <script id="btf-passage-size-bootstrap" dangerouslySetInnerHTML={{ __html: getPassageSizeBootstrap() }} />
+      <script id="btf-passage-size-bootstrap" dangerouslySetInnerHTML={{ __html: getPassageSizeBootstrap() + getReloadGuard() }} />
       <script id="btf-theme-bootstrap" dangerouslySetInnerHTML={{ __html: getThemeBootstrap() }} />
     </head>
   );

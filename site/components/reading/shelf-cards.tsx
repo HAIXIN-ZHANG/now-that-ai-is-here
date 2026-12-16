@@ -56,7 +56,7 @@ export function BookEntry({ item, locale, quote }: Props & { quote: string }) {
         <a className="entry-primary" href={local(saved?.href ?? start)} aria-describedby={saved ? 'last-read' : undefined}>
           {saved && !fallback && !zh ? 'Continue reading' : action}
         </a>
-        <Link href={readingRoot(item.id, locale)}>{zh ? '目录' : 'Contents'}</Link>
+        <Link prefetch={false} href={readingRoot(item.id, locale)}>{zh ? '目录' : 'Contents'}</Link>
         {saved && <a href={local(start)}>{zh ? '从头读' : 'Start again'}</a>}
       </div>
       <small>{shelfScope(item.id, locale, true)}</small>
@@ -93,7 +93,7 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
         <ReaderBookCover book={item.id} locale={locale} />
         <div>
           {!current && <small>{books[item.id]}</small>}
-          <h2>{item.home ? <Link href={item.home} aria-current={active ? 'page' : undefined}>{title}</Link> : title}</h2>
+          <h2>{item.home ? <Link prefetch={false} href={item.home} aria-current={active ? 'page' : undefined}>{title}</Link> : title}</h2>
           {active ? <small>{zh ? '当前这本' : 'Current book'}</small> : item.home
             ? <EditionActions item={item} locale={locale} /> : <small>{shelfScope(item.id, locale, false)}</small>}
         </div>

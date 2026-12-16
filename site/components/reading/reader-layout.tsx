@@ -19,6 +19,7 @@ import '../../styles/chapter-opener-end.css';
 import '../../styles/reader-recovery.css';
 import { ReaderFooter } from '../reader-footer.tsx';
 import '../../styles/reader-editions.css';
+import { rememberReloadPosition, takeReloadPosition } from './reload-position.ts';
 import { preserveReadingViewport } from './reading-viewport.ts';
 
 const subscribeReady = () => () => {};
@@ -82,10 +83,19 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     const releaseViewport = preserveReadingViewport(layout);
     const header = layout.querySelector<HTMLElement>('.reader-header');
     const returnPlace = takeBookReturn();
+    const reload = takeReloadPosition();
     let chapterReturn = returnPlace?.focus === 'chapter';
     let pendingHash = returnPlace === undefined ? window.location.hash : '';
     let frame = 0;
     let returnFrame = 0;
+    let reloadFrame = 0;
+    const restoreReload = () => {
+      if (reload) reloadFrame = window.requestAnimationFrame(reload);
+    };
+    const cancelReload = () => {
+      window.removeEventListener('pageshow', restoreReload);
+      window.cancelAnimationFrame(reloadFrame);
+    };
     const correctFragment = () => {
       frame = 0;
       if (!pendingHash || pendingHash !== window.location.hash) return;
@@ -136,6 +146,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     };
     // A fragment owns its landing only until the reader deliberately scrolls or interacts again.
     const relinquish = () => {
+      cancelReload();
       pendingHash = '';
       if (chapterReturn) { clearBookReturn(); chapterReturn = false; }
       window.cancelAnimationFrame(returnFrame);
@@ -147,6 +158,11 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     window.addEventListener('click', repeatFragment);
     const intents = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const;
     for (const type of intents) window.addEventListener(type, relinquish, { capture: true, passive: true });
+    window.addEventListener('pagehide', rememberReloadPosition);
+    if (reload && !returnPlace) {
+      if (document.readyState === 'complete') restoreReload();
+      else window.addEventListener('pageshow', restoreReload, { once: true });
+    }
     if (returnPlace === undefined) schedule();
     else returnFrame = window.requestAnimationFrame(() => {
       returnFrame = 0;
@@ -165,6 +181,8 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     });
     return () => {
       releaseViewport();
+      cancelReload();
+      window.removeEventListener('pagehide', rememberReloadPosition);
       window.cancelAnimationFrame(frame); window.cancelAnimationFrame(returnFrame); observer.disconnect(); window.removeEventListener('hashchange', navigate);
       window.removeEventListener('click', repeatFragment);
       for (const type of intents) window.removeEventListener(type, relinquish, true);
