@@ -1,0 +1,78 @@
+{
+  "root": {
+    "/": {
+      "html": 179316,
+      "total": 1269733
+    },
+    "/read/": {
+      "html": 141243,
+      "total": 1146565
+    },
+    "/read/browser-foundations/": {
+      "html": 287034,
+      "total": 1363678
+    },
+    "/books/everyday-life/read/essay-01/": {
+      "html": 151349,
+      "total": 1211978
+    },
+    "/zh/": {
+      "html": 152625,
+      "total": 1250112
+    },
+    "/zh/read/": {
+      "html": 133470,
+      "total": 1070697
+    },
+    "/zh/read/browser-foundations/": {
+      "html": 319807,
+      "total": 1382251
+    },
+    "/zh/books/everyday-life/read/essay-01/": {
+      "html": 142512,
+      "total": 1209693
+    },
+    "/zh/books/production-guide/read/chapter-01/": {
+      "html": 83954,
+      "total": 1128513
+    }
+  },
+  "pages": {
+    "/": {
+      "html": 182365,
+      "total": 1275872
+    },
+    "/read/": {
+      "html": 143905,
+      "total": 1151914
+    },
+    "/read/browser-foundations/": {
+      "html": 290554,
+      "total": 1368456
+    },
+    "/books/everyday-life/read/essay-01/": {
+      "html": 154319,
+      "total": 1216164
+    },
+    "/zh/": {
+      "html": 155744,
+      "total": 1256321
+    },
+    "/zh/read/": {
+      "html": 136352,
+      "total": 1076019
+    },
+    "/zh/read/browser-foundations/": {
+      "html": 324339,
+      "total": 1388083
+    },
+    "/zh/books/everyday-life/read/essay-01/": {
+      "html": 145482,
+      "total": 1213923
+    },
+    "/zh/books/production-guide/read/chapter-01/": {
+      "html": 86066,
+      "total": 1131885
+    }
+  }
+}

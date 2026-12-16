@@ -1,5 +1,6 @@
 import type { Locale } from '../config/i18n.ts';
 import Link from 'next/link';
+import { withBasePath } from '../config/deployment.ts';
 import { site } from '../config/site.ts';
 import { getMessages, localePath } from '../config/i18n.ts';
 import { LanguageSwitch } from './language-switch.tsx';
@@ -13,19 +14,19 @@ export function SiteHeader({ locale, languageHome = false }: { locale: Locale; l
   const otherLocale = locale === 'en' ? 'zh' : 'en';
   return (
     <header className={languageHome ? 'site-header shell' : 'site-header shell responsive-header'}>
-      <Link className="wordmark" href={localePath(locale)} aria-label={`${messages.title} · ${messages.home}`} lang={messages.lang}>
+      <Link prefetch={false} className="wordmark" href={localePath(locale)} aria-label={`${messages.title} · ${messages.home}`} lang={messages.lang}>
         <span>{messages.title.slice(0, -messages.titleLines[1].length)}</span><span>{messages.titleLines[1]}</span>
       </Link>
       <SearchControl locale={locale} />
       <nav aria-label={messages.navigation}>
-        <BooksLink locale={locale} />
+        <BooksLink prefetch={false} locale={locale} />
         <ChapterHeaderMenu label={messages.navigation} responsive={!languageHome}>
-        <Link href={localePath(locale, 'read/')}>{messages.contents}</Link>
+        <Link prefetch={false} href={localePath(locale, 'read/')}>{messages.contents}</Link>
         {languageHome ? (
-          <Link href={localePath(otherLocale)} hrefLang={otherLocale} aria-label={messages.switchLabel}>
+          <a href={withBasePath(localePath(otherLocale), process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={otherLocale} aria-label={messages.switchLabel}>
             {messages.switchText}
-          </Link>
-        ) : <LanguageSwitch locale={locale} />}
+          </a>
+        ) : <LanguageSwitch native locale={locale} />}
         <a href={site.repository} lang="en">GitHub <span aria-hidden="true">↗</span></a>
         </ChapterHeaderMenu>
         <AppearanceControl locale={locale} />

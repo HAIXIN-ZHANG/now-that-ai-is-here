@@ -17,11 +17,15 @@ check, the release fails. Review and verify the new main before dispatching it.
 
 Pull requests and pushes to main run lint, type checks, unit tests, both static builds and export verification. They then run the full browser suite on the Pages prefix. On root, they run the tests tagged `@smoke`, which cover entry, chapter navigation, search, resume, links without JavaScript and split-view reading. Failed tests are marked on the pull request and the run summary.
 
+On macOS or Linux, optionally compare WebKit after a local build with `npm run test:e2e:install:webkit` and `npm run test:e2e:webkit`. Repeat the install after `npm ci` replaces `node_modules`. Use the same `NEXT_PUBLIC_BASE_PATH` as the build. This local check does not gate releases or replace testing Safari on an iPhone.
+
 A pull request skips the browser tests only when every changed file is documentation: `docs/`, `book/planning/` or one of the root guides listed in [`ci-browser-scope.mjs`](../scripts/ci-browser-scope.mjs). Any other file, or a change that cannot be read, runs them. Pushes to main always run the browser checks, including documentation-only changes.
 
 The whole browser suite has eight minutes and each test has 30 seconds. On 28–29 November 2026, two full runs of 90 tests took 3 min 7 s and 4 min 2 s. When runs regularly pass six minutes, split the suite instead of raising the limit again. Splitting by file is uneven (79 and 11 tests), so check that the tests can run fully parallel first. To check a branch on both paths before merging a redesign, run **CI → Run workflow** on that branch. This dispatch does not publish the site.
 
 ## Reader and PDF release checklist
+
+Compare Chinese Chapter 2 with the 16 December 2026 cold-load baseline before each release. Use the local Pages export, a fresh 390 × 844 mobile Chromium context, disabled cache, 40 ms latency, 1,250,000 B/s down and 625,000 B/s up. Take the median of nine navigation loadEventEnd readings. The combined reader update measured 1,096 ms and 1,246,801 transferred bytes, up 115,786 bytes from the prior export. Sum navigation and resource transferSize after document.fonts.ready. The difference includes both typography and other reader changes. Explain a slowdown above 10% in the release report. Keep compressed transfer, decoded size and on-device timing separate. See the [test map](engineering.md).
 
 Before review, check the inputs for every release.
 
