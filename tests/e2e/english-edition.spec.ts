@@ -173,11 +173,12 @@ for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
       await expect(page).toHaveURL(new URL(companion, page.url()).href);
       await expect(page.getByRole('link', { name: messages.switchLabel, exact: true })).toHaveAttribute('href',
         at(localePath(locale === 'en' ? 'zh' : 'en', 'books/everyday-life/')));
-      await expect(books()).toBeInViewport();
+      const backToBooks = page.getByRole('link', { name: `${messages.authorName} · ${messages.books}`, exact: true });
+      await expect(backToBooks).toBeInViewport();
       const mini = page.locator('.entry-strip');
       await expect(mini.locator('li')).toHaveCount(3);
       await expect(mini.locator('a[aria-current]')).toHaveAttribute('href', companion);
-      await books().click();
+      await backToBooks.click();
       await expect(page).toHaveURL(new URL(at(localePath(locale, 'books/')), page.url()).href);
       await expect(page.locator('.entry-list li')).toHaveCount(3);
       await page.goBack();

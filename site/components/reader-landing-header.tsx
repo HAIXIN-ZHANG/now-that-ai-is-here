@@ -9,8 +9,8 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
 }) {
   const messages = getMessages(locale);
   const alternate = locale === 'zh' ? 'en' : 'zh';
-  return <header className="v4-home-bar" role="banner">
-    <Link href={brandHref ?? localePath(locale)} aria-label={bookTitle ?? (brandHref ? messages.books : undefined)} className="v4-home-brand">
+  return <header className="v4-home-bar">
+    <Link href={brandHref ?? localePath(locale)} aria-label={bookTitle ?? (brandHref ? `${messages.authorName} · ${messages.books}` : undefined)} className="v4-home-brand">
       <span className="v4-home-mark" aria-hidden="true" />{bookTitle ?? messages.authorName}
     </Link>
     <div className="v4-home-tools">

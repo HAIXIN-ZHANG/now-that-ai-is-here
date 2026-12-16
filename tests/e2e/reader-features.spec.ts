@@ -49,6 +49,28 @@ test('glossary keeps the passage intact, restores focus and avoids self-links in
   expect(page.url()).toBe(before);
 });
 
+for (const input of ['mouse', 'touch'] as const) {
+  test(`glossary popover follows the chapter link on ${input} activation`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, hasTouch: input === 'touch', viewport: { width: 1024, height: 844 } });
+    try {
+      await page.goto(at('/zh/read/05-enrolment-controls/'));
+      const passage = page.locator('#passage-8a143297c30fbfbbae7cfecf');
+      const term = passage.getByRole('button', { name: '事务', exact: true });
+      await term.scrollIntoViewIfNeeded();
+      if (input === 'touch') await term.tap();
+      else await term.click();
+      const link = page.locator('.glossary-popover').getByRole('link', { name: /第 21 章/ });
+      if (input === 'touch') await link.tap();
+      else await link.click();
+      const id = 'passage-e13dc29e7e5e2260aa1aede3';
+      await expect(page).toHaveURL(at('/zh/read/p4-roll-call/#' + id));
+      await expect(page.locator('#' + id)).toBeInViewport();
+    } finally {
+      await page.close();
+    }
+  });
+}
+
 test('edition logs contain only admitted, language-specific section links, also without JS', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   for (const [home, label, count] of [

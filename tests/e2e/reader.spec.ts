@@ -197,7 +197,7 @@ test('localized chrome and matching page roles remain coherent across languages 
       await expect(page.locator('main')).toBeVisible();
       await expect(page.locator('main h1')).toHaveCount(1);
       if (!directory) await expect(page.locator('main h1')).toHaveText(locale === 'zh' ? messages.title : /AI Wrote It\. It Runs\. Then What\?/);
-      const header = page.locator('header[role="banner"]:visible, body > header:visible');
+      const header = page.locator('header.v4-home-bar:visible, body > header:visible');
       await expect(header).toHaveCount(1);
       const search = page.getByRole('button', { name: locale === 'en' ? 'Search chapters' : '搜索章节', exact: true });
       await expect(search).toBeVisible();
@@ -1883,7 +1883,7 @@ test('the paper prototype opens its authored states and returns, and the approve
   await page.goto(at(chapterPath(revised)));
   await expect(article).toHaveAttribute('data-source-sha256', revised.sha256);
   await expect(article.getByRole('table', { name: /表 5-1/ })).toContainText('纸七');
-  const illustration = article.getByRole('link', { name: '查看图 5-1 大图', exact: true });
+  const illustration = article.getByRole('link', { name: '查看大图 · 图 5-1', exact: true });
   await illustration.click(); await expect(page.getByRole('dialog', { name: /图 5-1/ })).toBeVisible();
   await page.keyboard.press('Escape'); await expect(illustration).toBeFocused();
 
