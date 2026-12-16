@@ -4,11 +4,55 @@ import { withBasePath } from '../../site/config/deployment.ts';
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const at = (path: string) => withBasePath(path, base);
 
+test('glossary keeps the passage intact, restores focus and avoids self-links in the sheet', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('vctw.reader-tone.v1', 'paper');
+    localStorage.setItem('btf.accent', 'purple');
+    localStorage.setItem('btf.theme', 'dark');
+  });
+  await page.goto(at('/zh/read/05-enrolment-controls/'));
+  const layout = page.locator('.chapter-layout');
+  await expect(layout).toHaveAttribute('data-enhanced', 'true');
+  const passage = page.locator('#passage-8a143297c30fbfbbae7cfecf');
+  const term = passage.getByRole('button', { name: '事务', exact: true });
+  const original = await passage.textContent();
+  await term.focus();
+  const card = page.locator('.glossary-card');
+  await expect(card).toHaveCSS('width', '360px');
+  await expect(card).toHaveCSS('background-color', 'rgb(38, 34, 28)');
+  expect(await passage.textContent()).toBe(original);
+  const link = card.getByRole('link', { name: /第 21 章/ });
+  await expect(link).toHaveAttribute('href', at('/zh/read/p4-roll-call/#passage-e13dc29e7e5e2260aa1aede3'));
+  await expect(link).toHaveCSS('color', 'rgb(185, 163, 255)');
+  await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+  await expect(term).toBeFocused();
+  await term.press('Enter');
+  await expect(card).toBeVisible();
+  await page.keyboard.press('Shift+Tab');
+  await expect(card).toHaveCount(0);
+  await expect(term).not.toBeFocused();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(at('/read/browser-foundations/'));
+  await expect(layout).toHaveAttribute('data-enhanced', 'true');
+  const same = page.locator('.glossary-word').filter({ hasText: /^layout$/ });
+  await same.click();
+  await expect(card).toHaveAttribute('data-sheet', 'glossary');
+  const before = page.url();
+  await card.getByRole('button', { name: /Chapter 2/ }).click();
+  await expect(card).toHaveCount(0);
+  await expect(same).toBeFocused();
+  expect(page.url()).toBe(before);
+});
+
 test('edition logs contain only admitted, language-specific section links, also without JS', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   for (const [home, label, count] of [
-    ['/zh/', '更新记录', 17], ['/', 'Updates', 12], ['/zh/books/everyday-life/', '更新记录', 0],
-    ['/books/everyday-life/', 'Updates', 0], ['/zh/books/production-guide/', '更新记录', 0],
+    ['/zh/', '更新记录', 17], ['/', 'Updates', 12], ['/zh/books/everyday-life/', '更新记录', 1],
+    ['/books/everyday-life/', 'Updates', 1], ['/zh/books/production-guide/', '更新记录', 0],
   ] as const) {
     await page.goto(at(home));
     await page.getByRole('link', { name: label, exact: true }).click();
@@ -18,6 +62,12 @@ test('edition logs contain only admitted, language-specific section links, also 
       await expect(first).toContainText('第 40 章');
       await first.click();
       await expect(page.locator(':target')).toBeInViewport();
+    } else if (count === 1) {
+      const essay = page.locator('.update-log h3 a');
+      await expect(essay).toContainText(home.startsWith('/zh/') ? '第 50 篇' : 'Essay 50');
+      await expect(essay).toHaveAttribute('href', new RegExp(at(home + 'read/essay-50/') + '#.+$'));
+      await essay.click();
+      await expect(page.locator('article h1:target')).toBeInViewport();
     } else if (!count) await expect(page.locator('.update-empty')).toBeVisible();
   }
   await page.close();

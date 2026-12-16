@@ -156,7 +156,10 @@ test('Back to a chapter with a fragment retains the departure and allows another
     await expect(chapterTwo.locator(':target')).toBeFocused();
     await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    await page.mouse.move(580, 415); await page.mouse.wheel(0, 100_000);
+    await page.mouse.move(580, 415);
+    // Scroll to the end without leaving elastic overscroll in flight during Back.
+    const remaining = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY);
+    await page.mouse.wheel(0, remaining);
     const next = page.locator('.chapter-end-next');
     await expect(next).toBeInViewport();
     const end = await page.evaluate(() => scrollY);

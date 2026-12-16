@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import type { Nodes, Paragraph } from 'mdast';
+import type { Nodes, Paragraph, Text } from 'mdast';
 import { withBasePath } from '../config/deployment.ts';
 import type { Locale } from '../config/i18n.ts';
 import type { LoadedChapter } from './load-book.ts';
@@ -22,18 +22,19 @@ type Edition = {
 
 // Use the reviewed offsets only. A mark must fit inside one text node, even
 // when the paragraph contains links or inline code that contribute to textContent.
-function matches(node: Nodes, mark: Mark, start = 0): boolean {
+function locate(node: Nodes, mark: Mark, start = 0): { node: Text; offset: number } | undefined {
   if (node.type === 'text') {
-    return start <= mark.start16 && mark.end16 <= start + node.value.length &&
-      node.value.slice(mark.start16 - start, mark.end16 - start) === mark.word;
+    const offset = mark.start16 - start;
+    if (offset >= 0 && mark.end16 <= start + node.value.length &&
+      node.value.slice(offset, mark.end16 - start) === mark.word) return { node, offset };
+    return;
   }
-  if (node.type !== 'paragraph' && node.type !== 'strong' && node.type !== 'emphasis') return false;
+  if (node.type !== 'paragraph' && node.type !== 'strong' && node.type !== 'emphasis') return;
   for (const child of node.children) {
     const end = start + nodeText(child).length;
-    if (end > mark.start16) return matches(child, mark, start);
+    if (end > mark.start16) return locate(child, mark, start);
     start = end;
   }
-  return false;
 }
 
 export function volumeOneStudy(book: readonly LoadedChapter[], locale: Locale) {
@@ -43,6 +44,7 @@ export function volumeOneStudy(book: readonly LoadedChapter[], locale: Locale) {
   }
   const edition: Edition = JSON.parse(bytes.toString('utf8')).editions[locale];
   const { terms, chapters, routes } = edition;
+  const positions = new Map<Mark, { node: Text; offset: number }>();
   const sources = new Map(book.map(chapter => [chapter.entry.id, chapter]));
   if (sources.size !== book.length) throw new Error('Duplicate chapter in study edition.');
   for (const [id, chapter] of Object.entries(chapters)) {
@@ -61,14 +63,16 @@ export function volumeOneStudy(book: readonly LoadedChapter[], locale: Locale) {
     });
     for (const mark of chapter.marks) {
       const paragraph = paragraphs.get(mark.passageId);
-      if (!terms[mark.termId] || !paragraph || !matches(paragraph, mark)) throw new Error('Invalid study mark: ' + id + '/' + mark.termId);
+      const position = paragraph && locate(paragraph, mark);
+      if (!terms[mark.termId] || !position) throw new Error('Invalid study mark: ' + id + '/' + mark.termId);
+      positions.set(mark, position);
     }
     for (const term of Object.values(terms)) {
       if (term.chapterId === id && !paragraphs.has(term.passageId)) throw new Error('Missing explanation: ' + term.name);
     }
   }
   return {
-    terms, chapters, routes,
+    terms, chapters, routes, positions,
     // Route membership alone never replaces the reader's ordinary chapter order.
     step(chapterId: string, activeRoute?: string): Step | undefined {
       if (!activeRoute || !Object.hasOwn(routes, activeRoute) || !Object.hasOwn(chapters, chapterId)) return;
@@ -81,4 +85,32 @@ export function volumeOneStudy(book: readonly LoadedChapter[], locale: Locale) {
       return { kind: 'link' as const, href: withBasePath(chapters[chapterId].path, basePath) + '#' + passageId };
     },
   };
+}
+
+type GlossaryEntry = {
+  offset: number; word: string; definition: string; label: string; href?: string;
+};
+export type Glossary = ReadonlyMap<Text, readonly GlossaryEntry[]>;
+
+// The Markdown renderer consumes this index on the server. Only a term's own
+// sentence and destination cross the client boundary with the marked word.
+export function glossaryForChapter(study: ReturnType<typeof volumeOneStudy>, chapter: LoadedChapter): Glossary | undefined {
+  const { id, locale, bookId, archived, sha256 } = chapter.entry;
+  const source = study.chapters[id];
+  if (bookId !== 'work' || archived || !source?.marks.length) return;
+  if (source.sourceSha256 !== sha256) throw new Error('Wrong glossary edition: ' + id);
+  const glossary = new Map<Text, GlossaryEntry[]>();
+  for (const mark of source.marks) {
+    const { node, offset } = study.positions.get(mark)!;
+    const { definition, chapterId } = study.terms[mark.termId];
+    const { number, title } = study.chapters[chapterId];
+    const label = (locale === 'zh' ? '第 ' + number + ' 章' : 'Chapter ' + number) + '  ·  ' + title;
+    const target = study.explanation(mark.termId, { chapterId: id, passageId: mark.passageId }, process.env.NEXT_PUBLIC_BASE_PATH);
+    if (!target) throw new Error('Missing glossary destination: ' + mark.termId);
+    const entries = glossary.get(node) ?? [];
+    entries.push({ offset, word: mark.word, definition, label, href: target.kind === 'link' ? target.href : undefined });
+    glossary.set(node, entries);
+  }
+  for (const entries of glossary.values()) entries.sort((a, b) => a.offset - b.offset);
+  return glossary;
 }
