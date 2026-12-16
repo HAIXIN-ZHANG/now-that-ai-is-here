@@ -21,11 +21,13 @@ export function ChapterOpener({ chapter, opening, sharing, partTitle }: {
     {locale === 'zh' ? `约 ${minuteCount} 分钟` : `${minuteCount} min read`}
   </time></p>;
   const existingLead = work && getMessages(locale).chapterBenefits[chapter.entry.id];
-  return <header className="chapter-opener">
+  // The heading font inventory excludes the original Volume I comparisons.
+  const original = work && !chapter.entry.localPreview;
+  return <header className="chapter-opener" data-original={original || undefined}>
     {partLabel && <p className="chapter-part-label">{partLabel}</p>}
     {number !== undefined && <p className="chapter-number" aria-label={chapter.entry.bookId === 'life'
       ? locale === 'zh' ? `第 ${number} 篇` : `Essay ${number}` : locale === 'zh' ? `第 ${number} 章` : `Chapter ${number}`}>{number}</p>}
-    <MarkdownContent node={title} sharing={sharing} />
+    <MarkdownContent node={title} sharing={sharing} balanceTitle={locale === 'zh' && !original} />
     {lead ? <div className="chapter-opening-grid">
       <p className="chapter-opening-passage" id={lead.paragraph.data?.passageId}
         data-passage-section={lead.paragraph.data?.sectionId} tabIndex={-1}>

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useReadingRoute } from './reading-route.tsx';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { bookCatalog, readingRoot, type BookId } from '../../config/books.ts';
@@ -73,11 +74,16 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const [collapsed, setCollapsed] = useState(false);
   const [progress, setProgress] = useState(0);
   const bookmarks = useChapterBookmarks(layout, chapter, locale);
-  const next = chapter.next;
+  const route = useReadingRoute();
+  const stop = route && !route.left ? route.stop : undefined;
+  const next = stop ? stop.next && { ...stop.next, overview: false } : chapter.next;
+  const routeTitle = route && (route.left
+    ? zh ? `第 ${route.stop.number} 章` : `Chapter ${route.stop.number}`
+    : route.stop.progress);
   const { showNext, restoreTools } = useChapterEndDock(layout, dockShell, mobile && Boolean(next), chapter.sourceHash);
   const nextNumber = next?.number === undefined ? undefined : chapter.bookId === 'life'
     ? zh ? `第 ${next.number} 篇` : `Essay ${next.number}` : zh ? `第 ${next.number} 章` : `Chapter ${next.number}`;
-  const nextAction = zh ? '继续读' : next?.overview ? 'Read overview' : 'Continue reading';
+  const nextAction = stop ? zh ? '路线下一站' : 'Next stop' : zh ? '继续读' : next?.overview ? 'Read overview' : 'Continue reading';
   const nextName = next && [nextAction, nextNumber, next.title].filter(Boolean).join(' · ');
   const contentsMode = wideContents ? 'wide' : mobile && !keepNativeContents ? 'sheet' : 'native';
 
@@ -198,9 +204,11 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
     <div className="reader-header-books"><BooksLink locale={locale} href={work ? undefined : localePath(locale, 'books/')}>
       <ReaderIcon name="back" /><span>{messages.books}</span>
     </BooksLink></div>
-    <Link className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${title} · ${work ? messages.home : messages.contents}`}>
-      <span className="reader-book-title">{title}</span>
-      <span className="reader-current-title" aria-hidden="true">{chapter.title}</span>
+    <Link className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || title} · ${work ? messages.home : messages.contents}`}>
+      {routeTitle ? <span className="study-route-progress" data-left={route?.left}>{routeTitle}</span> : <>
+        <span className="reader-book-title">{title}</span>
+        <span className="reader-current-title" aria-hidden="true">{chapter.title}</span>
+      </>}
     </Link>
     <div ref={dockShell} className="reader-dock" data-collapsed={collapsed && !showNext} data-next-mode={showNext}>
       <div ref={dock} className="reading-tools reader-dock-controls" role="navigation" aria-label={zh ? '阅读工具' : 'Reading tools'} inert={collapsed || showNext}>

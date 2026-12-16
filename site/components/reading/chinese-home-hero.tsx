@@ -8,10 +8,11 @@ import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { HomeCover } from './home-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 
-export function ChineseHomeHero({ title, description, chapters, actions }: {
+export function ChineseHomeHero({ title, description, chapters, routes, actions }: {
   title: string;
   description: string;
   chapters: readonly ReadingLocator[];
+  routes: ReactNode;
   actions: ReactNode;
 }) {
   const saved = useLastPosition('zh', chapters);
@@ -37,7 +38,8 @@ export function ChineseHomeHero({ title, description, chapters, actions }: {
         hrefLang="zh" aria-describedby={labels}>{action}</a>
       <RecoveredSectionLink result={saved} locale="zh" />
       {saved && saved.href !== first && <Link className="v4-home-restart" href={first} hrefLang="zh">从头开始</Link>}
-      {actions}
     </div>
+    {routes}
+    {actions}
   </section>;
 }

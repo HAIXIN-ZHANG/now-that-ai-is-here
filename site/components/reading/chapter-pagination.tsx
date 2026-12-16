@@ -1,3 +1,4 @@
+import { BookNextLabel, RouteNext, RoutePrevious } from './reading-route.tsx';
 import { UpdateNotice } from './update-notice.tsx';
 import { publishedLog } from '../../content/published-log.ts';
 import Link from 'next/link';
@@ -51,10 +52,10 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
   const heading = source?.tree.children.findLast(block => block.type === 'heading');
   const headingId = heading?.data?.id;
 
-  const previousLink = previous && <Link href={chapterPath(previous, locale)} data-chapter-link="previous" rel="prev" className="chapter-end-prev">
+  const previousLink = <RoutePrevious locale={locale}>{previous && <Link href={chapterPath(previous, locale)} data-chapter-link="previous" rel="prev" className="chapter-end-prev">
     <span aria-hidden="true">‹</span>{zh ? essay ? '上一篇' : labels.previous : backAcrossGap ? `Back to Chapter ${previousNumber}` : 'Previous'}
     <span className="visually-hidden"> · {chapter.bookId !== 'work' ? previous.title : (zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title}</span>
-  </Link>;
+  </Link>}</RoutePrevious>;
   const nextAction = readingVolumeOne && zh
     ? next?.id === 'closing' ? '继续阅读尾声' : '继续阅读下一章'
     : essay ? position : zh ? labels.next : next?.overview ? 'Read overview'
@@ -69,17 +70,19 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
     {source && <UpdateNotice key={chapter.id} locale={locale} bookId={chapter.bookId} chapterId={chapter.id}
       route={log.route} changedAt={latest?.changedAt} />}
     <nav className="chapter-pagination chapter-end" id="reader-chapter-end" data-volume-one={readingVolumeOne || undefined} tabIndex={-1} aria-label={labels.label}>
-      {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
-      {next ? <Link href={next.href} data-chapter-link="preview" rel="next" className="chapter-next">
-        <span className="chapter-next-label">{nextLabel}</span>
-        <strong className="chapter-next-title">{next.title}</strong>
-        {next.excerpt && <span className="chapter-next-excerpt">{next.excerpt}</span>}
-        {next.overview && <span className="chapter-next-availability">{englishStatus(next.id)}</span>}
-      </Link> : <Link href={readingRoot(chapter.bookId, locale)} className="pagination-index chapter-next">
-        <span className="chapter-next-label">{labels.last}</span>
-        <strong className="chapter-next-title">{labels.directory}</strong>
-      </Link>}
-      {readingVolumeOne && nextLink}
+      <RouteNext locale={locale}>
+        {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
+        {next ? <Link href={next.href} data-chapter-link="preview" rel="next" className="chapter-next">
+          <BookNextLabel locale={locale} number={next.number}>{nextLabel}</BookNextLabel>
+          <strong className="chapter-next-title">{next.title}</strong>
+          {next.excerpt && <span className="chapter-next-excerpt">{next.excerpt}</span>}
+          {next.overview && <span className="chapter-next-availability">{englishStatus(next.id)}</span>}
+        </Link> : <Link href={readingRoot(chapter.bookId, locale)} className="pagination-index chapter-next">
+          <span className="chapter-next-label">{labels.last}</span>
+          <strong className="chapter-next-title">{labels.directory}</strong>
+        </Link>}
+        {readingVolumeOne && nextLink}
+      </RouteNext>
       {source && heading && headingId
         ? <SectionLinkActions chapterEnd={{ previous: previousLink, next: readingVolumeOne ? undefined : nextLink }} headingId={headingId} headingTitle={nodeText(heading)}
             context={{ chapterId: source.entry.id, chapterTitle: source.title, sourceHash: source.entry.sha256, locale,

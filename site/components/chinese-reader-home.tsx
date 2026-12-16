@@ -1,7 +1,9 @@
+import { volumeOneStudy } from '../content/volume-one-study.ts';
+import { StudyRoutes } from './reading/study-routes.tsx';
 import Link from 'next/link';
 import { bookCatalog } from '../config/books.ts';
 import { site } from '../config/site.ts';
-import { getBook } from '../content/book.ts';
+import { getBook, getRevisedBook } from '../content/book.ts';
 import { englishEditionCounts } from '../content/english-edition.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import type { ReadingLocator } from '../reading-progress/model.ts';
@@ -24,6 +26,7 @@ export async function ChineseReaderHome({ revisedChapters }: {
     <ReaderLandingHeader locale="zh" />
     <div className="v4-home-body">
       <ChineseHomeHero title={work.title} description={work.description} chapters={reading}
+        routes={<StudyRoutes study={volumeOneStudy(await getRevisedBook(), 'zh')} locale="zh" />}
         actions={<div className="v4-home-secondary">
           <Link href={work.entry}>目录 · {reading.length} 篇</Link>
           <Link href="/zh/read/map/">全书地图</Link>

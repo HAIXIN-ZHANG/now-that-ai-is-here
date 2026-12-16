@@ -9,6 +9,53 @@ export const mobileQuery = '(width < 600px), (744px <= width < 1024px) and (poin
 type Panel = 'contents' | 'text' | 'bookmarks';
 type Drag = { pose: string; id: number; start: number; last: number; time: number; velocity: number };
 
+export function useSheetDrag(move: (open: boolean) => void, onStart?: () => void) {
+  const drag = useRef<Drag | null>(null);
+
+  function beginDrag(event: PointerEvent<HTMLElement>) {
+    if (!event.isPrimary || event.button !== 0) return;
+    const dialog = event.currentTarget.closest('dialog');
+    if (!dialog) return;
+    // Catch a moving sheet at its visible pose, before cancelling the animation.
+    const style = getComputedStyle(dialog);
+    const pose = style.transform === 'none' ? '' : style.transform;
+    dialog.style.transform = pose;
+    dialog.style.opacity = style.opacity;
+    dialog.style.borderRadius = style.borderRadius;
+    onStart?.();
+    dialog.dataset.closing = 'false';
+    drag.current = { pose, id: event.pointerId, start: event.clientY, last: event.clientY, time: event.timeStamp, velocity: 0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function dragSheet(event: PointerEvent<HTMLElement>) {
+    const gesture = drag.current;
+    const dialog = event.currentTarget.closest('dialog');
+    if (!gesture || gesture.id !== event.pointerId || !dialog) return;
+    gesture.velocity = (event.clientY - gesture.last) / Math.max(1, event.timeStamp - gesture.time);
+    gesture.last = event.clientY;
+    gesture.time = event.timeStamp;
+    const delta = event.clientY - gesture.start;
+    dialog.style.transform = `translateY(${delta >= 0 ? delta : Math.max(-60, delta * .2)}px) ${gesture.pose}`;
+  }
+
+  function endDrag(event: PointerEvent<HTMLElement>) {
+    const gesture = drag.current;
+    const dialog = event.currentTarget.closest('dialog');
+    if (!gesture || !dialog || gesture.id !== event.pointerId) return;
+    const distance = event.clientY - gesture.start;
+    const speed = event.timeStamp - gesture.time < 80 ? gesture.velocity : 0;
+    drag.current = null;
+    move(event.type === 'pointercancel' || distance + speed * 160 < dialog.offsetHeight * .36);
+  }
+
+  return {
+    handle: <div className="reader-sheet-grab" aria-hidden="true" onPointerDown={beginDrag}
+      onPointerMove={dragSheet} onPointerUp={endDrag} onPointerCancel={endDrag}><span /></div>,
+    resetDrag: () => { drag.current = null; },
+  };
+}
+
 export function centreCurrentChapter(body: HTMLElement) {
   const link = body.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
   if (!link) return;
@@ -27,7 +74,10 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
   const closeButton = useRef<HTMLButtonElement>(null);
   const animation = useRef<Animation | null>(null);
   const closing = useRef(false);
-  const drag = useRef<Drag | null>(null);
+  const { handle, resetDrag } = useSheetDrag(move, () => {
+    animation.current?.cancel();
+    closing.current = false;
+  });
   const landing = useRef<{ target: HTMLElement; byReader: boolean } | null>(null);
 
   function move(open: boolean) {
@@ -107,43 +157,6 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
     }
   }
 
-  function beginDrag(event: PointerEvent<HTMLElement>) {
-    if (!event.isPrimary || event.button !== 0) return;
-    const dialog = sheet.current;
-    if (!dialog) return;
-    // Catch a moving sheet at its visible pose, before cancelling the animation.
-    const style = getComputedStyle(dialog);
-    const pose = style.transform === 'none' ? '' : style.transform;
-    dialog.style.transform = pose;
-    dialog.style.opacity = style.opacity;
-    dialog.style.borderRadius = style.borderRadius;
-    animation.current?.cancel();
-    closing.current = false;
-    dialog.dataset.closing = 'false';
-    drag.current = { pose, id: event.pointerId, start: event.clientY, last: event.clientY, time: event.timeStamp, velocity: 0 };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
-  function dragSheet(event: PointerEvent<HTMLElement>) {
-    const gesture = drag.current;
-    if (!gesture || gesture.id !== event.pointerId || !sheet.current) return;
-    gesture.velocity = (event.clientY - gesture.last) / Math.max(1, event.timeStamp - gesture.time);
-    gesture.last = event.clientY;
-    gesture.time = event.timeStamp;
-    const delta = event.clientY - gesture.start;
-    sheet.current.style.transform = `translateY(${delta >= 0 ? delta : Math.max(-60, delta * .2)}px) ${gesture.pose}`;
-  }
-
-  function endDrag(event: PointerEvent<HTMLElement>) {
-    const gesture = drag.current;
-    const dialog = sheet.current;
-    if (!gesture || !dialog || gesture.id !== event.pointerId) return;
-    const distance = event.clientY - gesture.start;
-    const speed = event.timeStamp - gesture.time < 80 ? gesture.velocity : 0;
-    drag.current = null;
-    move(event.type === 'pointercancel' || distance + speed * 160 < dialog.offsetHeight * .36);
-  }
-
   return <div className="reader-v4-sheet-control">
     <button ref={trigger} type="button" className="reader-dock-action" aria-controls={id} aria-haspopup="dialog"
       onClick={() => move(true)}>{icon}<span>{triggerLabel}</span></button>
@@ -152,7 +165,7 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
       onClick={click}
       onClose={() => {
         closing.current = false;
-        drag.current = null;
+        resetDrag();
         animation.current?.cancel();
         animation.current = null;
         if (sheet.current) {
@@ -170,8 +183,7 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
         }
       }}>
       <div className="reader-v4-sheet-inner">
-        <div className="reader-sheet-grab" aria-hidden="true" onPointerDown={beginDrag}
-          onPointerMove={dragSheet} onPointerUp={endDrag} onPointerCancel={endDrag}><span /></div>
+        {handle}
         <div className="reader-sheet-heading">
           <h2 id={id + '-title'}>{title}</h2>
           <div className="reader-sheet-actions">
