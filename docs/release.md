@@ -25,6 +25,8 @@ The whole browser suite has eight minutes and each test has 30 seconds. On 28–
 
 ## Reader and PDF release checklist
 
+Compare Chinese Chapter 2 with the 16 December 2026 cold-load baseline before each release. Use the local Pages export, a fresh 390 × 844 mobile Chromium context, disabled cache, 40 ms latency, 1,250,000 B/s down and 625,000 B/s up. Take the median of nine navigation loadEventEnd readings. The combined reader update measured 1,096 ms and 1,246,801 transferred bytes, up 115,786 bytes from the prior export. Sum navigation and resource transferSize after document.fonts.ready. The difference includes both typography and other reader changes. Explain a slowdown above 10% in the release report. Keep compressed transfer, decoded size and on-device timing separate. See the [test map](engineering.md).
+
 Before review, check the inputs for every release.
 
 - Recompute the Volume I rows in [published-sections.json](../site/reading-progress/published-sections.json)

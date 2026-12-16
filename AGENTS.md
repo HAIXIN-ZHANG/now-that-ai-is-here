@@ -64,7 +64,7 @@ The author's final rule is to keep project information in a few places, and to m
 | `AGENTS.md` | Agent roles, ways of working, checks and hand-offs |
 | The [PRD](docs/product/volume-one-public-edition.md) | Product requirements, design rules and lasting decisions |
 | The [roadmap](docs/roadmap.md) | Milestones, stages, task status and what comes next |
-| `docs/engineering.md`, created in T-015 batch 4 | Code standards, tests, security and releases |
+| [Engineering](docs/engineering.md) | T-023 starts with reader checks. T-015 batch 4 will add the remaining code standards, tests, security and release guidance. |
 
 - **Do not add a Markdown file if one of these can hold the content.** Update the existing text instead of adding another version, and link to it instead of copying it. Until T-015 moves a subject, its current page still applies.
 - **Each active task may have one file** for its Brief, Approvals, Handoff and Review. When it is done, move what still applies into a main document, with its source. T-015 then proposes the task file for deletion.
