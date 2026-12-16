@@ -1,3 +1,4 @@
+import { tabKey } from './support/keyboard-input.ts';
 import { test as base, expect, type Page } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { expectVisibleKeyboardFocus } from './support/reading-assertions.ts';
@@ -117,7 +118,7 @@ test('reading actions retain forced-color focus and usable visible icons', async
   await page.emulateMedia({ forcedColors: 'active' });
   const outline = page.locator('.reader-contents .reader-dock-action');
   for (const control of [trigger, search, outline]) {
-    await control.focus(); await control.press('Shift+Tab'); await page.keyboard.press('Tab');
+    await control.focus(); await control.press(tabKey(page, true)); await page.keyboard.press(tabKey(page));
     await expectVisibleKeyboardFocus(control);
   }
   const image = outline.locator('.reading-disclosure-icon');
@@ -155,8 +156,8 @@ test('non-reader localized footer identifies the approved author below the title
     await expect(feedback).toBeVisible();
     expect((await feedback.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await feedback.focus();
-    await feedback.press('Shift+Tab');
-    await page.keyboard.press('Tab');
+    await feedback.press(tabKey(page, true));
+    await page.keyboard.press(tabKey(page));
     await expectVisibleKeyboardFocus(feedback);
     await expect(feedback).toHaveAttribute('href','https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues');
     await expect(page.locator('.reading-attribution')).toHaveCount(0);

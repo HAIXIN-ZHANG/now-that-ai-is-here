@@ -1,3 +1,4 @@
+import { tabKey } from './support/keyboard-input.ts';
 import { hasEnglishEdition, revisedEnglish } from '../../site/content/english-edition.ts';
 import { test as base, expect, type Page } from '@playwright/test';
 import { getRevisedBook } from '../../site/content/book.ts';
@@ -8,6 +9,7 @@ import { englishReadingKey } from '../../site/reading-progress/store.ts';
 import { readingStorageKey } from '../../site/reading-progress/model.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { getMessages } from '../../site/config/i18n.ts';
+import { fixtureLoad, settleBeforeReset } from './fixture-load.ts';
 
 const chapters = (await getRevisedBook()).map(readingLocator);
 const [opening, chapter] = chapters;
@@ -57,7 +59,7 @@ async function section(page: Page, index: number) {
 }
 
 test('Continue starts absent, records a deliberate section and returns only by explicit native link', async ({ page }, testInfo) => {
-  await page.goto(at('/zh/read/'));
+  await page.goto(at('/zh/read/'), fixtureLoad(page));
   await expect(panel(page)).toHaveCount(0);
   await expect(page.locator('.available-chapters a')).toHaveCount(chapters.length);
   await ready(page);
@@ -67,12 +69,12 @@ test('Continue starts absent, records a deliberate section and returns only by e
   const reloads = [];
   await expect.poll(() => snapshot(page)).toBe(raw(saved(chapter, heading.id)));
   for (const locale of ['zh', 'en'] as const) {
-    await page.goto(at(locale === 'zh' ? '/zh/read/' : '/read/'));
+    await page.goto(at(locale === 'zh' ? '/zh/read/' : '/read/'), fixtureLoad(page));
     const copy = getMessages(locale).continueReading;
     if (locale === 'en') {
       await expect(panel(page)).toHaveCount(0);
       await seed(page, englishPosition, englishReadingKey);
-      await page.reload();
+      await page.reload(fixtureLoad(page));
     }
     await expect(panel(page).getByRole('heading', { name: copy.title })).toBeVisible();
     if (locale === 'en') {
@@ -81,6 +83,7 @@ test('Continue starts absent, records a deliberate section and returns only by e
       await link.click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       expect(await snapshot(page)).toBe(raw(saved(chapter, heading.id)));
+      await settleBeforeReset(page);
       continue;
     }
     await expect(panel(page)).toContainText(chapter.title);
@@ -91,6 +94,7 @@ test('Continue starts absent, records a deliberate section and returns only by e
     await link.focus(); await link.press('Enter');
     await expect(target).toBeFocused();
     await expect(page).toHaveURL(destination);
+    await settleBeforeReset(page);
     await page.reload();
     // Passive reload may restore document focus. It must retain the explicit section and saved place.
     await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
@@ -105,37 +109,39 @@ test('Continue starts absent, records a deliberate section and returns only by e
       activeTag: document.activeElement?.tagName, activeId: document.activeElement?.id,
       headingId: element.id, top: element.getBoundingClientRect().top, bottom: element.getBoundingClientRect().bottom,
     }), locale));
+    await settleBeforeReset(page);
   }
   await testInfo.attach('native-reload-position', { body: JSON.stringify(reloads, null, 2), contentType: 'application/json' });
   for (const route of ['/', '/zh/']) {
-    await page.goto(at(route));
+    await page.goto(at(route), fixtureLoad(page));
     await expect(panel(page)).toHaveCount(0);
   }
 });
 
 test('Continue rejects corrupt destinations and uses the current chapter start for stale positions', async ({ page }) => {
-  await page.goto(at('/zh/read/'));
+  await page.goto(at('/zh/read/'), fixtureLoad(page));
   for (const value of ['bad JSON', raw({ ...saved(), version: 2 }), ' '.repeat(2049),
     raw({ ...saved(), chapterId: 'removed' }), raw({ ...saved(), href: 'https://untrusted.example/' })]) {
-    await seed(page, value); await page.reload();
+    await seed(page, value); await page.reload(fixtureLoad(page));
     await expect(panel(page)).toHaveCount(0);
     await expect(page.locator('.available-chapters a')).toHaveCount(chapters.length);
   }
   for (const position of [{ ...saved(), sourceHash: 'a'.repeat(64) }, { ...saved(), headingId: 'removed-heading' },
     { ...saved(), headingId: legacyHeadingAliases[0].legacyId }]) {
-    await seed(page, raw(position)); await page.reload();
+    await seed(page, raw(position)); await page.reload(fixtureLoad(page));
     await expect(panel(page).getByRole('link')).toHaveAttribute('href', at(chapter.href));
     await expect(panel(page).locator('.continue-fallback')).toBeVisible();
     await panel(page).getByRole('link').click();
     await expect(page).toHaveURL(new URL(at(chapter.href), page.url()).href);
     await expect(page.locator('h1')).toBeInViewport();
     expect(await snapshot(page)).toBe(raw(position));
-    await page.goto(at('/zh/read/'));
+    await settleBeforeReset(page);
+    await page.goto(at('/zh/read/'), fixtureLoad(page));
   }
 });
 
 test('shared and legacy entry, passive movement, overlays and resize never replace confirmed progress', async ({ page }) => {
-  await page.goto(at('/zh/read/')); const confirmed = raw(saved(opening)); await seed(page, confirmed);
+  await page.goto(at('/zh/read/'), fixtureLoad(page)); const confirmed = raw(saved(opening)); await seed(page, confirmed);
   const alias = legacyHeadingAliases[0];
   for (const [item, id] of [[chapter, chapter.headings[3].id], [opening, alias.legacyId]] as const) {
     await ready(page, `${item.href}#${encodeURIComponent(id)}`);
@@ -262,7 +268,7 @@ test('Continue remains readable and keyboard reachable across locales, themes an
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).locator('.continue-chapter')).toHaveAttribute('lang', getMessages(locale).lang);
     const link = panel(page).getByRole('link'); await link.focus();
-    await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press(tabKey(page)); await page.keyboard.press(tabKey(page, true));
     await expect(link).toBeFocused();
     const geometry = await link.evaluate(element => {
       const style = window.getComputedStyle(element), rect = element.getBoundingClientRect();
@@ -315,7 +321,7 @@ test('a saved public pre-R2 heading resumes at the chapter start and the old sha
 
 test('Chinese homepage offers the deliberate saved position and restarts a stale chapter', { tag: '@smoke' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(at('/zh/'));
+  await page.goto(at('/zh/'), fixtureLoad(page));
   const link = page.locator('.v4-home-primary');
   await expect(link).toHaveAccessibleName('开始阅读');
   await expect(link).toHaveAttribute('href', at(opening.href));
@@ -323,21 +329,22 @@ test('Chinese homepage offers the deliberate saved position and restarts a stale
   await ready(page);
   const heading = await section(page, 2);
   await expect.poll(() => snapshot(page)).toBe(raw(saved(chapter, heading.id)));
-  await page.goto(at('/zh/'));
+  await page.goto(at('/zh/'), fixtureLoad(page));
   await expect(link).toHaveAccessibleName('继续阅读');
   await expect(link).toHaveAccessibleDescription(chapter.title + ' ' + heading.title);
   await link.press('Enter');
   await expect(page.locator(`[id="${heading.id}"]`)).toBeFocused();
-  await page.goto(at('/zh/'));
+  await settleBeforeReset(page);
+  await page.goto(at('/zh/'), fixtureLoad(page));
   await seed(page, raw({ ...saved(chapter, heading.id), sourceHash: 'a'.repeat(64) }));
-  await page.reload();
+  await page.reload(fixtureLoad(page));
   await expect(link).toHaveAccessibleName('从本章开头读起');
   await expect(link).toHaveAttribute('href', at(chapter.href));
   await expect(link).toHaveAccessibleDescription(/从章节开头/);
-  await page.goto(at('/'));
+  await page.goto(at('/'), fixtureLoad(page));
   await expect(link).toHaveAttribute('href', at(opening.href.replace('/zh/', '/')));
   await seed(page, englishPosition, englishReadingKey);
-  await page.reload();
+  await page.reload(fixtureLoad(page));
   await expect(link).toHaveAttribute('href', at(chapter.href.replace('/zh/', '/')));
   expect(await snapshot(page)).toBe(raw({ ...saved(chapter, heading.id), sourceHash: 'a'.repeat(64) }));
 });

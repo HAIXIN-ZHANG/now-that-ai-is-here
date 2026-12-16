@@ -46,7 +46,7 @@
 }
 
 :is(.chapter-opener:not([data-original]), .volume-part-start) :is(.chapter-part-label, .chapter-number, .volume-part-number, h1) {
-  font-family: "Reading Proof", var(--title-fallback);
+  font-family: "Vibe Heading Serif", var(--title-fallback);
   font-weight: 700;
   text-wrap: balance;
   overflow-wrap: anywhere;
