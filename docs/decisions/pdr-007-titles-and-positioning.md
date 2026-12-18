@@ -2,6 +2,12 @@
 
 Status: **Accepted.** The author confirmed the titles and positioning on 27 November 2026 after an outside desk review. Decision-maker: author. Recorded: 27 November 2026 against main `9acaa05`. Implementation PR: none. The rename is executed with the [PDR-005 adoption sequence](pdr-005-project-purpose.md#adoption-sequence).
 
+## Series identity
+
+On 18 December 2026 the author chose **Now That AI Is Here** as the series name, localized as **既然 AI 已经来了** in Chinese. The English tagline is *On software, work, and everyday life.* The name covers the project and the shared bookshelf. Each book keeps its own titles, subtitles and bylines.
+
+This supersedes the November deferral of a series name, the restriction to the author page and the instruction to keep the old repository name and Pages prefix. The repository becomes `HAIXIN-ZHANG/now-that-ai-is-here` and the Pages base becomes `/now-that-ai-is-here/`. Keep all routes below that prefix, including chapter slugs, passage IDs and download filenames. Preserve historical records and the original 209-page PDF unchanged. In the 293-page revised PDF, update only the two link destinations. Keep the text and layout intact. The [release runbook](../release.md) governs the switch and public checks.
+
 ## Context
 
 Three things were unclear before this decision:
@@ -52,12 +58,12 @@ People now let AI do the work. It runs, but they do not know what it did. An eng
 ## Consequences
 
 - **Rename scope:** site titles, metadata, README, the cover artwork that carries the English title, and the next PDF. The current English title appears in 25 files.
-- **What does not change:**
+- **Unchanged in November** (see the [December amendment](#series-identity)).
   - The repository slug `vibe-coding-then-what` and published URLs, so links already shared keep working.
   - The approved 209-page PDF, which remains the earlier edition under its original title.
   - Dated historical records, which keep the titles they used at the time.
 - **Supersedes:** the title and audience statements in the [project vision](../project-vision.md) and the earlier title lines in the [outline](../../book/planning/outline.md#two-book-series) and the [life-volume outline](../../book/planning/volume-two-outline.md).
-- **Series name:** still open, decided in Phase 3. Amended 28 November 2026 (author): the "…Then What?" candidate and the 「然后呢」 pattern are dropped. The three works (Volume I, the guide and Volume II, "two and a half books") each cover something different, so the series is not named by forcing one phrase onto all of them. Having no series name is an acceptable outcome; the author and works page can list the three works with one line each. Any name appears only on that page.
+- **Series name on 28 November 2026** (superseded). The author deferred the decision to Phase 3. The "…Then What?" candidate and the 「然后呢」 pattern are dropped. The three works (Volume I, the guide and Volume II, "two and a half books") each cover something different, so the series is not named by forcing one phrase onto all of them. Having no series name is an acceptable outcome; the author and works page can list the three works with one line each. Any name appears only on that page.
 
 ## Alternatives considered
 

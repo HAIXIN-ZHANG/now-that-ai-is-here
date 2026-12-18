@@ -15,8 +15,8 @@ npm run verify:export
 npm run test:e2e:smoke
 
 npm run build:pages
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run test:e2e -- --workers=2
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e -- --workers=2
 ```
 
 | Symptom | First check | Evidence to keep |
