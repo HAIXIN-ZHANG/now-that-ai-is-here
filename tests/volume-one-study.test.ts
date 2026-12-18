@@ -25,7 +25,7 @@ for (const locale of ['zh', 'en'] as const) {
       assert.deepEqual(study.explanation(id, term), { kind: 'focus', passageId: term.passageId });
       const mark = study.chapters[term.chapterId].marks.find(item => item.termId === id);
       if (mark?.passageId === term.passageId) same++;
-      for (const prefix of ['', '/vibe-coding-then-what']) {
+      for (const prefix of ['', '/now-that-ai-is-here']) {
         assert.deepEqual(study.explanation(id, { chapterId: 'opening', passageId: '' }, prefix),
           { kind: 'link', href: prefix + chapterPath(target.entry) + '#' + term.passageId });
       }

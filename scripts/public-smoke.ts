@@ -85,9 +85,14 @@ function verifyShelf(html: string, route: string, locale: Locale, first: string,
 
   const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
   const selection = pagesBasePath + (home ? shelf : bookSelectionPath(locale));
+  const { authorName, books: booksLabel } = getMessages(locale);
+  const accessibleName = home ? `${authorName} · ${booksLabel}` : booksLabel;
+  // Companion headers prepend an empty decorative mark. Only direct text
+  // counts as the visible label. React escapes the English byline's ampersand.
+  const visibleLabel = (text: string) => (home ? text.replace(/^<span\b[^>]*><\/span>/, '').trim() : text).replaceAll('&amp;', '&');
   assert.ok(linksIn(header).some(({ attrs, text }) => attrs.href === selection && isAvailable(attrs) &&
     attrs.class?.split(/\s+/).includes(home ? 'v4-home-brand' : 'books-link') &&
-    attrs['aria-label'] === getMessages(locale).books && (home || text === getMessages(locale).books)),
+    attrs['aria-label']?.replaceAll('&amp;', '&') === accessibleName && visibleLabel(text) === (home ? authorName : booksLabel)),
   route + ': missing usable same-edition Books link');
   if (!home) return;
 

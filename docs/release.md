@@ -2,7 +2,9 @@
 
 The release operator is a maintainer explicitly assigned to the release or recovery. That operator coordinates review, Git integration, setting verification, dispatch and observed public acceptance under the owner's applicable authorization. In the project's existing workflow, Coordinator performs that responsibility. This runbook grants no additional access or publication authorization: preserve the protected public repository, required checks and main-only `github-pages` environment.
 
-Expected URL: <https://haixin-zhang.github.io/vibe-coding-then-what/>. An expected URL or successful build is not evidence that the site is live.
+Expected URL: <https://haixin-zhang.github.io/now-that-ai-is-here/>. An expected URL or successful build is not evidence that the site is live.
+
+The [series migration](decisions/pdr-007-titles-and-positioning.md#series-identity) changes the project prefix. GitHub [does not redirect Pages URLs on a repository rename](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository). In the same browser on the same origin, the reader retains existing in-app bookmarks and reading history, but external links using the old prefix need updating. Check the repository identity in the release workflow, both language shelves, a deep chapter URL with a passage fragment, both PDF downloads, the sitemap and the release SHA under the new prefix. If recovery needs older content, rebuild it with the current repository identity and prefix before dispatch.
 
 ## CI and manual release
 
@@ -69,7 +71,7 @@ Workflow concurrency uses `pages-production`, `cancel-in-progress:false` and `qu
 Use the reviewed source checkout matching the expected release SHA and its existing locked tooling. This matters because the smoke helper compares the public chapter set/hashes against that checkout's canonical reviewed manifest. Do not alter a shared dirty workspace to prepare it; the release operator can use a separate verified checkout.
 
 ```sh
-npm run release:smoke -- https://haixin-zhang.github.io/vibe-coding-then-what/ FULL_40_CHARACTER_RELEASE_SHA
+npm run release:smoke -- https://haixin-zhang.github.io/now-that-ai-is-here/ FULL_40_CHARACTER_RELEASE_SHA
 ```
 
 Replace the placeholder with the actual reviewed SHA from the run. The helper
@@ -134,14 +136,14 @@ Production release concurrency can hold up to 100 pending runs, but start order 
 After the installed runtime/browser prerequisites in the [developer guide](../site/DEVELOPMENT.md):
 
 ```sh
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run check
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run check
 npm run build:pages
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run test:e2e
-RELEASE_SHA=FULL_40_CHARACTER_RELEASE_SHA NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run release:metadata
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what node scripts/static-preview.ts
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e
+RELEASE_SHA=FULL_40_CHARACTER_RELEASE_SHA NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run release:metadata
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here node scripts/static-preview.ts
 # In a second terminal:
-npm run release:smoke -- http://127.0.0.1:4179/vibe-coding-then-what/ FULL_40_CHARACTER_RELEASE_SHA
+npm run release:smoke -- http://127.0.0.1:4179/now-that-ai-is-here/ FULL_40_CHARACTER_RELEASE_SHA
 ```
 
 For a local uncommitted implementation check, explicitly label metadata's SHA as the baseline/test identity; it does not make uncommitted files that published revision. Production identity comes from the immutable, manually dispatched checkout. Stamping requires a fresh export with no existing `release.json`, verifies the actual reviewed manuscript hashes and refuses symlinks, hardlinks, unusual files or hidden content (except an ordinary root `.nojekyll`). Do not upload repository directories, traces, env files, caches or dependencies as Pages content. No source/review file paths, private credentials or machine paths are included in metadata.
@@ -178,7 +180,7 @@ SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
 
 ## 15 December 2026 · Volume I maintenance release
 
-[Pages run 49351859956](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/actions/runs/49351859956)
+[Pages run 49351859956](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/49351859956)
 published #88 at `5dbffe3b28dcdfb7c4b18907272c8b208936fbaa`. The public
 Chinese Chapter 40 and page 236 of the 293-page [A5-R6](../site/content/volume-one-revised-a5.json)
 now say replay starts before the mistaken deletion. The English passage

@@ -1,12 +1,12 @@
 # Contributing
 
-Help improve the books by **Jar & Prince Explore the World / 缸子太子与世界** and their reading website through a correction, a suggestion or a focused pull request. Find the books and reading links on the [author’s bookshelf](README.md).
+Help improve the books by **Jar & Prince Explore the World / 缸子太子与世界** and their reading website through a correction, a suggestion or a focused pull request. Find the books and reading links on the [Now That AI Is Here bookshelf](README.md).
 
 You don’t owe the project a star or a recommendation. “I tried the example and still couldn’t work out why it failed” is useful feedback.
 
 ## Report a problem or suggest an improvement
 
-Open a [GitHub issue](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues) for a typo, incorrect explanation, broken link, accessibility concern or feature suggestion. Where possible, include the page URL and section, what you expected, what happened, and a reliable source if the report concerns a technical claim. A short report is welcome; do not include private information or credentials.
+Open a [GitHub issue](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues) for a typo, incorrect explanation, broken link, accessibility concern or feature suggestion. Where possible, include the page URL and section, what you expected, what happened, and a reliable source if the report concerns a technical claim. A short report is welcome; do not include private information or credentials.
 
 For a security vulnerability, follow [SECURITY.md](SECURITY.md) rather than posting exploit details publicly.
 
@@ -56,8 +56,8 @@ Also verify the GitHub Pages project path before proposing a website change:
 
 ```sh
 npm run build:pages
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run test:e2e
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e
 ```
 
 Browser tests use the local static export in `site/out/`, start their own server at `127.0.0.1:4179` and do not build automatically. Keep the base path identical for each build, verifier and browser run; each build replaces the previous export. The [browser verification guide](site/DEVELOPMENT.md#maintained-browser-verification) covers Linux browser prerequisites and failure traces. Generated output, local notes and browser artifacts do not belong in commits.
@@ -74,6 +74,6 @@ Project source code and original programming samples are offered under the [MIT 
 
 For example, when reusing an abridged excerpt from the book’s English prose, the credit could read as follows.
 
-> Excerpt from [“What Is This Page Connected To?”](https://haixin-zhang.github.io/vibe-coding-then-what/read/a-page-and-a-system/) in *AI Wrote It. It Runs. Then What?* by Jason Zhang and named contributors, [project source](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Abridged for length.
+> Excerpt from [“What Is This Page Connected To?”](https://haixin-zhang.github.io/now-that-ai-is-here/read/a-page-and-a-system/) in *AI Wrote It. It Runs. Then What?* by Jason Zhang and named contributors, [project source](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Abridged for length.
 
 Use the credits and notices supplied with the piece you reuse. Describe any changes you actually made.

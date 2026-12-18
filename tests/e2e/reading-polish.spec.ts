@@ -159,7 +159,7 @@ test('non-reader localized footer identifies the approved author below the title
     await feedback.press(tabKey(page, true));
     await page.keyboard.press(tabKey(page));
     await expectVisibleKeyboardFocus(feedback);
-    await expect(feedback).toHaveAttribute('href','https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues');
+    await expect(feedback).toHaveAttribute('href','https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues');
     await expect(page.locator('.reading-attribution')).toHaveCount(0);
     async function measure() {
       return footer.evaluate(element => {

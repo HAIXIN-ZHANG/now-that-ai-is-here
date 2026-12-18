@@ -36,10 +36,10 @@ test('language switching preserves the current page without doubling the deploym
     ['/read/', 'en', '', '/zh/read/'],
     ['/zh/', 'zh', '', '/'],
     ['/zh/read/', 'zh', '', '/read/'],
-    ['/vibe-coding-then-what/', 'en', '/vibe-coding-then-what', '/zh/'],
-    ['/vibe-coding-then-what/zh/', 'zh', '/vibe-coding-then-what', '/'],
-    ['/vibe-coding-then-what/read/', 'en', '/vibe-coding-then-what', '/zh/read/'],
-    ['/vibe-coding-then-what/zh/read/', 'zh', '/vibe-coding-then-what', '/read/'],
+    ['/now-that-ai-is-here/', 'en', '/now-that-ai-is-here', '/zh/'],
+    ['/now-that-ai-is-here/zh/', 'zh', '/now-that-ai-is-here', '/'],
+    ['/now-that-ai-is-here/read/', 'en', '/now-that-ai-is-here', '/zh/read/'],
+    ['/now-that-ai-is-here/zh/read/', 'zh', '/now-that-ai-is-here', '/read/'],
   ] as const;
   for (const [pathname, locale, basePath, expected] of cases) {
     assert.equal(alternateLocalePath(pathname, locale, basePath), expected);

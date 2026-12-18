@@ -76,7 +76,7 @@ jobs:
             base_path: ''
             build_script: build
           - deployment: pages
-            base_path: /vibe-coding-then-what
+            base_path: /now-that-ai-is-here
             build_script: build:pages
     # The same value applies to BOTH the build and its export verification.
     env:

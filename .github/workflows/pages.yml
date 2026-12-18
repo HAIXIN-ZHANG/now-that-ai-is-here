@@ -17,13 +17,13 @@ defaults:
 
 env:
   NEXT_TELEMETRY_DISABLED: '1'
-  NEXT_PUBLIC_BASE_PATH: /vibe-coding-then-what
+  NEXT_PUBLIC_BASE_PATH: /now-that-ai-is-here
   RELEASE_SHA: ${{ github.sha }}
 
 jobs:
   build:
     name: Validate Pages release
-    if: ${{ github.repository == 'HAIXIN-ZHANG/vibe-coding-then-what' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.repository == 'HAIXIN-ZHANG/now-that-ai-is-here' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
     permissions:
       actions: read
       contents: read
@@ -101,7 +101,7 @@ jobs:
   deploy:
     name: Deploy validated Pages artifact
     needs: [build, freshness]
-    if: ${{ github.repository == 'HAIXIN-ZHANG/vibe-coding-then-what' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.repository == 'HAIXIN-ZHANG/now-that-ai-is-here' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: read
       pages: write

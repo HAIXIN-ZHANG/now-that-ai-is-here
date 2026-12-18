@@ -398,7 +398,7 @@ function makeHtml(pageNumbers: Record<string, number>, body: string) {
 <title>用 AI 写代码：能跑，然后呢？</title><style>${style}</style><body class="print-volume" data-pagination="chapter">
 <header class="cover"><div class="cover-frame"><img src="${cover}" alt="用 AI 写代码：能跑，然后呢？\u3000缸子太子与世界"></div><p class="edition">${edition}</p></header>
 <section class="credits" aria-label="署名与许可"><h2>署名与许可</h2>
-<p>作者\u3000缸子太子与世界</p><p>署名、适用许可及第三方材料的例外见<a href="https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/blob/main/LICENSE-CONTENT.md">项目内容许可说明</a>。</p></section>
+<p>作者\u3000缸子太子与世界</p><p>署名、适用许可及第三方材料的例外见<a href="https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/main/LICENSE-CONTENT.md">项目内容许可说明</a>。</p></section>
 <nav class="contents" aria-label="目录"><h2>目录</h2>${rows}</nav>
 <main>${body}</main></body></html>`;
 }

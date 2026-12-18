@@ -2,6 +2,6 @@
 
 第一册从课程页面一路追到工程师要验证的结果。第二册从学员的一封信开始，问同一项便利究竟改变了谁的一天。两册各自编目，读者可以单独进入。
 
-第四个交付里程碑安排调研、构思、样章和分批稿件审阅。第五个里程碑安排生活卷正式发布与稳定 EPUB。制作副册《我去钓会儿鱼：一个人的多 Agent 开发指南》单列，其篇章与素材归档独立于生活卷。
+第四个交付里程碑安排调研、构思、样章和分批稿件审阅。第五个里程碑安排生活卷正式发布与稳定 EPUB。制作副册《活交给 AI，我去钓会儿鱼》单列，其篇章与素材归档独立于生活卷。
 
-当前可读内容见[中文目录](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/)，后续安排见[阶段摘要](../../docs/stage-summary.zh-CN.md)。
+当前可读内容见[第二册中文目录](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/)，后续安排见[路线图](../../docs/roadmap.md)。

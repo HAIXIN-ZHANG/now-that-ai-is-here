@@ -9,8 +9,7 @@ type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' }
 type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string };
 
 export function seriesMetadataName(locale: Locale): string {
-  const author = getMessages(locale).authorName;
-  return locale === 'zh' ? `${author}的书` : `Books by ${author}`;
+  return site.name[locale];
 }
 
 export function readingMetadata(locale: Locale, bookId: BookId | 'series', page: PageIdentity): Metadata {

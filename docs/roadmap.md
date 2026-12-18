@@ -1,10 +1,10 @@
 # Roadmap
 
-Updated 16 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 18 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
-AI now does the work and it runs, but the person who asked often cannot say what it did. These books follow that gap, each in its own register:
+[**Now That AI Is Here**](decisions/pdr-007-titles-and-positioning.md#series-identity) brings together three questions. What did AI build? How do we work with it? Where does the time go?
 
 - Volume I covers the system behind AI-built software.
 - The guide covers working with AI to make things.
@@ -15,8 +15,8 @@ All three keep the same light, story-like voice. The project is the author's per
 | Work | Role | Where it stands |
 | --- | --- | --- |
 | **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | [Live in English and Chinese](reader-roadmap.md#read-now). The Chinese A5 downloads include the corrected A5-R6 and the first edition. |
-| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/production-guide/read/) with a short preface and Chapters 1–17. Two chapters and the coda are marked “写作中”. No English edition. |
-| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/vibe-coding-then-what/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/vibe-coding-then-what/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. No PDF included. |
+| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) with a short preface and Chapters 1–17. Two chapters and the coda are marked “写作中”. No English edition. |
+| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. No PDF included. |
 
 ## Order of work · rules for every role and AI
 
@@ -35,9 +35,9 @@ All three keep the same light, story-like voice. The project is the author's per
 
 ## Now
 
-**Phase 1 is the current phase.** The three books share the V4 reader. [Release #89](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/89) brought the bilingual Volume II beta and the Chinese guide online on 15 December. The [reader roadmap](reader-roadmap.md) lists the editions and both Volume I PDFs, A5-R6 and the 209-page first edition. The author is reading the books again and will send corrections in batches.
+**Phase 1 is the current phase.** The three books share the V4 reader. [Release #89](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/89) brought the bilingual Volume II beta and the Chinese guide online on 15 December. The [reader roadmap](reader-roadmap.md) lists the editions and both Volume I PDFs, A5-R6 and the 209-page first edition. The author is reading the books again and will send corrections in batches.
 
-The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. [Release #92](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/92) added same-language desktop search across books alongside search within a book. It also shipped the revision log, tablet controls, passage links and the Chapter 24 queue figure. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
+The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. [Release #92](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/92) added same-language desktop search across books alongside search within a book. It also shipped the revision log, tablet controls, passage links and the Chapter 24 queue figure. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
 
 **Checkpoint C · work in order of readiness.** The author approved the combined release of #99, #100 and #97. The next review covers public verification, device checks and [test foundations](engineering.md). Record what was actually tested and what still needs a device. Escalate unreadable pages or data loss immediately.
 
@@ -168,6 +168,6 @@ Record what readers could explain afterwards, which example helped and where the
 - Walk the live shelf, Volume II and the guide on an iPhone. Choose which books friends will read, how many people to invite and when.
 - Supply the guide's incident chapter, fishing chapter and coda.
 - Review the glossary and route designs and the V4.1 specifications in Figma before implementation.
-- Decide on the domain name and timing, and whether the works need a shared series name.
+- Decide on a custom domain and its timing separately from the repository and Pages move.
 - Keep an offline bookshelf and reading-record import/export on hold. Any reopening needs an explicit decision.
 - Keep promotion off. Sharing with friends does not authorise outreach on LinkedIn or elsewhere.
