@@ -34,7 +34,7 @@ async function fixture(run: (directory: string) => Promise<void>) {
 }
 
 test('preview serves only the exact built root/prefix, JSON, HEAD and actual 404', async () => fixture(async directory => {
-  for (const basePath of ['', '/vibe-coding-then-what']) {
+  for (const basePath of ['', '/now-that-ai-is-here']) {
     const server = await createStaticPreview({ directory, basePath, port: 0 });
     try {
       const home = await get(server, `${basePath}/?test=1`);

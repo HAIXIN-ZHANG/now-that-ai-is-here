@@ -1,11 +1,13 @@
-import { bookCatalog, type BookId } from '../config/books.ts';
+import { chapterTopics, requestedChapter } from './search-chapters.ts';
+import { chapterRoot, ownsChapter } from '../config/reader-scope.ts';
+import type { BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 
 export type SearchEntry = {
   chapterId: string; chapterTitle: string; headingId: string; headingTitle: string;
   locale: Locale; sourceHash: string; href: string; text: string;
 };
-export type SearchIndex = { version: 1; locale: Locale; entries: SearchEntry[] };
+export type SearchIndex = { version: 1; bookId?: BookId; locale: Locale; entries: SearchEntry[] };
 export type SearchResult = { kind: 'chapter' | 'section'; href: string; entry: SearchEntry; excerpt: string; score: number };
 export type SearchFragment = { text: string; matched: boolean };
 
@@ -74,36 +76,53 @@ function searchExcerpt(value: string, query: string): string {
   return `${start ? '…' : ''}${excerpt}${end < segments.length ? '…' : ''}`;
 }
 
-export function searchEntries(index: SearchIndex, query: string, locale: Locale): SearchResult[] {
+export function searchEntries(index: SearchIndex, query: string, locale: Locale, bookId: BookId = 'work'): SearchResult[] {
   const phrase = normalizeSearch(query);
-  if (!phrase || index.locale !== locale) return [];
+  if (!phrase || index.locale !== locale || (index.bookId ?? 'work') !== bookId) return [];
   const terms = [...new Set(phrase.split(' '))];
+  const requested = bookId === 'work' ? requestedChapter(phrase) : undefined;
   const groupedChapters = new Set<string>();
-  return index.entries.filter(entry => entry.locale === locale).flatMap<SearchResult>(entry => {
+  const found: SearchResult[] = [];
+  for (const entry of index.entries) {
+    if (entry.locale !== locale) continue;
     const heading = normalizeSearch(entry.headingTitle), chapter = normalizeSearch(entry.chapterTitle), text = normalizeSearch(entry.text);
-    if (!terms.every(term => `${heading} ${chapter} ${text}`.includes(term))) return [];
-    if (chapter === phrase && !terms.every(term => `${heading} ${text}`.includes(term))) {
-      const identity = `${entry.locale}/${entry.chapterId}`;
-      if (groupedChapters.has(identity)) return [];
-      groupedChapters.add(identity);
-      // Group only inherited title hits; the indexed section and real section matches stay intact.
-      return [{ kind: 'chapter', href: entry.href.split('#')[0], entry, excerpt: '', score: 200 }];
+    const byNumber = requested?.id === entry.chapterId;
+    const byTopic = bookId === 'work' && Object.hasOwn(chapterTopics, entry.chapterId) && chapterTopics[entry.chapterId][locale].includes(phrase);
+    const ownMatch = requested ? `${heading} ${text}`.includes(phrase) : terms.every(term => `${heading} ${text}`.includes(term));
+    const inherited = !ownMatch && terms.every(term => chapter.includes(term));
+    if ((byNumber || byTopic || inherited) && !groupedChapters.has(entry.chapterId)) {
+      groupedChapters.add(entry.chapterId);
+      found.push({ kind: 'chapter', href: entry.href.split('#')[0], entry, excerpt: '', score: byNumber ? 400 : byTopic ? 300 : 200 });
     }
+    if (!ownMatch && (requested || inherited || !terms.every(term => `${heading} ${chapter} ${text}`.includes(term)))) continue;
     const score = (heading === phrase ? 100 : 0) + (heading.includes(phrase) ? 20 : 0) +
       terms.reduce((total, term) => total + (heading.includes(term) ? 8 : 0) + (chapter.includes(term) ? 3 : 0) + (text.includes(term) ? 1 : 0), 0);
-    const excerpt = searchExcerpt(entry.text, query);
-    return [{ kind: 'section', href: entry.href, entry, excerpt, score }];
-  }).sort((a, b) => Number(a.kind === 'section') - Number(b.kind === 'section') || b.score - a.score);
+    found.push({ kind: 'section', href: entry.href, entry, get excerpt() { return searchExcerpt(entry.text, query); }, score });
+  }
+  return found.sort((a, b) => Number(a.kind === 'section') - Number(b.kind === 'section') || b.score - a.score);
 }
 
-export function readSearchIndex(value: unknown, locale: Locale, bookId: BookId = 'work'): SearchIndex {
+export function groupSearchMatches(matches: readonly SearchResult[]) {
+  const groups = new Map<string, SearchResult[]>();
+  for (const match of matches) {
+    const group = groups.get(match.entry.chapterId);
+    if (group) group.push(match);
+    else groups.set(match.entry.chapterId, [match]);
+  }
+  return [...groups.values()];
+}
+
+export function readSearchIndex(value: unknown, locale: Locale, bookId: BookId = 'work', trial = false): SearchIndex {
   if (!value || typeof value !== 'object' || !('version' in value) || value.version !== 1 ||
+    ('bookId' in value ? value.bookId : 'work') !== bookId ||
     !('locale' in value) || value.locale !== locale || !('entries' in value) || !Array.isArray(value.entries)) throw new Error('Invalid search index');
-  const prefix = bookCatalog[bookId].editions[locale].home + 'read/';
+  const scope = { bookId, locale };
+  const prefix = chapterRoot(scope);
   for (const entry of value.entries) {
     if (!entry || typeof entry !== 'object' || ['chapterId', 'chapterTitle', 'headingId', 'headingTitle', 'sourceHash', 'href', 'text'].some(key => typeof entry[key] !== 'string') ||
       entry.locale !== locale || !/^[a-f0-9]{64}$/.test(entry.sourceHash) ||
-      (!entry.href.startsWith(prefix) || !/^[a-z0-9-]+\/#/.test(entry.href.slice(prefix.length))) || entry.href.split('#').length !== 2 ||
+      !ownsChapter(scope, entry.href.split('#')[0]) || entry.href.split('#').length !== 2 ||
+      (!trial && entry.href.startsWith(prefix + 'preview-')) ||
       entry.href.split('#')[1] !== encodeURIComponent(entry.headingId)) throw new Error('Invalid search entry');
   }
   return value as SearchIndex;

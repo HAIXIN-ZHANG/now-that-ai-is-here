@@ -64,7 +64,7 @@ Each batch covers one part. Before drafting, the PM reads every piece in the par
 
 A short piece is not a fault in itself. Short reads suit this book. Merge only when two pieces tell one scene, and deepen only where a reader cannot yet check the claim.
 
-**The Writer's existing drafts.** The two calibration samples were already revised on 26 November ([handoff](../../docs/handoffs/writer/m4-standard-samples.md)): an accepted calibration r1 and a later standard-sample manuscript r1 that is still in review. Pieces 4 and 5 continue from the later r1. Their review is the first task when execution resumes; they are not rewritten from scratch.
+**The Writer's existing drafts.** The two calibration samples were already revised on 26 November ([handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/ca252826e644f0d3e444ee71c789e761c2f928cb/docs/handoffs/writer/m4-standard-samples.md#L45-L65)): an accepted calibration r1 and a later standard-sample manuscript r1 that is still in review. Pieces 4 and 5 continue from the later r1. Their review is the first task when execution resumes; they are not rewritten from scratch.
 
 ## Scene-led writing · the author's direction of 27 November
 

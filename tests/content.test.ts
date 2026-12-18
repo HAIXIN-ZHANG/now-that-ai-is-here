@@ -173,7 +173,7 @@ test('dangerous and obfuscated schemes are rejected after Markdown entity decodi
 });
 
 test('untranslated chapter switches to the English index once under both deployment prefixes', () => {
-  for (const prefix of ['', '/vibe-coding-then-what']) for (const chapter of chapterManifest) {
+  for (const prefix of ['', '/now-that-ai-is-here']) for (const chapter of chapterManifest) {
     assert.equal(alternateLocalePath(prefix + chapterPath(chapter), 'zh', prefix), hasEnglishEdition(chapter.id) ? chapterPath(chapter, 'en') : '/read/');
   }
 });

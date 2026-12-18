@@ -1,10 +1,13 @@
+import { chapterManifest, chapterNumber } from '../site/content/manifest.ts';
+import { numberedChapters } from '../site/content/search-chapters.ts';
+import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
 import { loadEnglishBook } from '../site/content/load-english.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadBook } from '../site/content/load-book.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
-import { normalizeSearch, searchEntries, readSearchIndex, highlightSearch, type SearchIndex } from '../site/content/search.ts';
-import { sectionUrl, correctionUrl } from '../site/components/reading/sharing.ts';
+import { normalizeSearch, searchEntries, groupSearchMatches, readSearchIndex, highlightSearch, type SearchIndex } from '../site/content/search.ts';
+import { canOpenCorrection, sectionUrl, correctionUrl, reportLocation, reportBook } from '../site/components/reading/sharing.ts';
 
 const chapters = await loadBook();
 const chinese = buildSearchIndex(chapters, 'zh');
@@ -123,7 +126,7 @@ test('malformed, wrong-language or unsafe fetched index data is rejected for ret
 });
 
 test('section sharing uses actual origin, deployment prefix and encoded heading without query leakage', () => {
-  for (const prefix of ['', '/vibe-coding-then-what']) {
+  for (const prefix of ['', '/now-that-ai-is-here']) {
     const url = sectionUrl(`http://localhost:44771${prefix}/zh/read/a-page-and-a-system/?private=discard#old`, '状态 / API & 数据？');
     const parsed = new URL(url);
     assert.equal(parsed.origin, 'http://localhost:44771');
@@ -139,13 +142,33 @@ test('correction drafts encode only explicit public chapter, heading, revision a
   const context = { chapterId: 'G01', chapterTitle: '标题 & question?', sourceHash: chapters[1].entry.sha256 };
   const location = sectionUrl('https://preview.example/reading/zh/read/a-page-and-a-system/?discard=yes', '状态？');
   const url = new URL(correctionUrl(context, '状态？ & API', location));
-  assert.equal(url.origin + url.pathname, 'https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues/new');
+  assert.equal(url.origin + url.pathname, 'https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues/new');
   assert.equal(url.searchParams.get('title'), '纠错：标题 & question? · 状态？ & API');
   const body = url.searchParams.get('body');
   for (const expected of [context.chapterTitle, context.chapterId, context.sourceHash, '状态？ & API', location]) assert.ok(body!.includes(expected));
   assert.doesNotMatch(body!, /private=|discard=|book\/|docs\/|prompt|logs/);
-  assert.ok(body!.startsWith(`章节：${context.chapterTitle} (${context.chapterId})\n小节：状态？ & API\n链接：${location}\n原稿版本 SHA-256：${context.sourceHash}\n`));
+  assert.ok(body!.startsWith(`书：${reportBook(context)}\n章节：${context.chapterTitle} (${context.chapterId})\n小节：状态？ & API\n链接：${location}\n原稿版本 SHA-256：${context.sourceHash}\n`));
   assert.ok(body!.endsWith('建议修改：\n'));
+});
+
+test('additional editions open a draft only for the exact live page, without unrelated URL fields', () => {
+  const path = '/books/everyday-life/read/essay-01/';
+  const context = { bookId: 'life', locale: 'en', chapterId: 'essay-01', chapterTitle: 'A title',
+    sourceHash: 'a'.repeat(64), publicPath: path } as const;
+  const live = 'https://haixin-zhang.github.io/now-that-ai-is-here' + path;
+  const current = live + '?unknown=personal#title';
+  assert.ok(canOpenCorrection(context, current));
+  assert.ok(!canOpenCorrection({ ...context, localPreview: true }, current));
+  assert.ok(!canOpenCorrection(context, live.replace('essay-01', 'essay-02')));
+  assert.ok(!canOpenCorrection(context, live.replace('/now-that-ai-is-here', '')));
+  assert.ok(!canOpenCorrection(context, live.replace('https://haixin-zhang.github.io', 'http://127.0.0.1')));
+  const url = reportLocation(context, current);
+  assert.equal(url, live + '#title');
+  const draft = new URL(correctionUrl(context, 'Title', url));
+  const body = draft.searchParams.get('body')!;
+  assert.ok(body.includes('Essay: A title (essay-01)'));
+  assert.ok(body.includes('Link: ' + url));
+  assert.doesNotMatch(body, /personal|unknown|印本/);
 });
 
 test('an exact real chapter title groups only inherited hits and retains the actual H1 fragment', () => {
@@ -164,7 +187,7 @@ test('an exact real chapter title groups only inherited hits and retains the act
   assert.deepEqual(readSearchIndex(JSON.parse(original), 'zh'), chinese);
   const signup = searchEntries(chinese, '报名', 'zh');
   assert.equal(signup.length, 112);
-  assert.ok(signup.every(result => result.kind === 'section' && result.href === result.entry.href));
+  assert.ok(signup.every(result => result.href === (result.kind === 'section' ? result.entry.href : result.entry.href.split('#')[0])));
 });
 
 test('normalized exact titles group each distinct chapter while preserving every genuine heading/body hit', () => {
@@ -190,7 +213,11 @@ test('normalized exact titles group each distinct chapter while preserving every
   for (const query of ['Café', 'AI', 'Café A']) {
     const partial = searchEntries(index, query, 'zh');
     assert.equal(partial.length, index.entries.length);
-    assert.ok(partial.every(result => result.kind === 'section' && result.href === result.entry.href));
+    // "AI" is also a literal substring of "Details".
+    const bodyMatches = query === 'AI' ? [...expectedSections, second[1]] : expectedSections;
+    assert.deepEqual(partial.filter(result => result.kind === 'chapter').map(result => result.href),
+      query === 'AI' ? ['/zh/read/first/'] : ['/zh/read/first/', '/zh/read/second/']);
+    assert.deepEqual(new Set(partial.filter(result => result.kind === 'section').map(result => result.href)), new Set(bodyMatches.map(entry => entry.href)));
   }
   assert.deepEqual(searchEntries(index, 'Café AI', 'en'), []);
 });
@@ -205,7 +232,7 @@ test('chapter result priority is independent of how many exact-title terms boost
   assert.equal(results[0].href, '/zh/read/before-we-start/');
   assert.equal(results[1].kind, 'section');
   assert.ok(results[1].score > results[0].score, 'section relevance must not defeat explicit chapter priority');
-  assert.ok(searchEntries(index, 'alpha bravo', 'zh').every(result => result.kind === 'section'));
+  assert.deepEqual(searchEntries(index, 'alpha bravo', 'zh').map(result => result.kind), ['chapter', 'section']);
 });
 
 test('English search contains only reviewed English headings and links back to that edition', async () => {
@@ -217,4 +244,28 @@ test('English search contains only reviewed English headings and links back to t
     assert.ok(results.length && results.every(result => !result.href.startsWith('/zh/')));
   }
   assert.deepEqual(searchEntries(index, '周日的名单', 'en'), []);
+});
+
+test('displayed chapter numbers take precedence over mentions and never include the preface', async () => {
+  assert.deepEqual(numberedChapters, chapterManifest.filter(c => c.bookId === 'work' && chapterNumber(c))
+    .map(c => ({ number: chapterNumber(c), id: c.id, slug: c.slug })));
+  for (const [locale, book] of [['zh', await getRevisedBook()], ['en', await getReaderEnglishBook()]] as const) {
+    const index = buildSearchIndex(book, locale);
+    for (const { entry } of book) {
+      const n = chapterNumber(entry);
+      if (!n) continue;
+      for (const query of [`第${n}章`, `第 ${n} 章`, `Chapter ${n}`]) {
+        const first = searchEntries(index, query, locale)[0];
+        assert.equal(first.kind, 'chapter');
+        assert.equal(first.entry.chapterId, entry.id);
+        assert.equal(first.href, (locale === 'en' ? '/read/' : '/zh/read/') + entry.slug + '/');
+      }
+    }
+  }
+  for (const query of ['事务', '超额报名', '并发', '最后一把椅子']) {
+    const groups = groupSearchMatches(searchEntries(chinese, query, 'zh'));
+    assert.equal(groups[0][0].entry.chapterId, 'p4-roll-call');
+    assert.equal(groups[0].filter(result => result.kind === 'chapter').length, 1);
+    assert.equal(new Set(groups.map(group => group[0].entry.chapterId)).size, groups.length);
+  }
 });

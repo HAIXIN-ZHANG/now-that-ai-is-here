@@ -1,13 +1,34 @@
-import { getBook, getEnglishBook } from '../../../content/book.ts';
-import { buildSearchIndex } from '../../../content/build-search-index.ts';
+import { getRevisedBook, getReaderEnglishBook, type ReadingBook } from '../../../content/book.ts';
+import { buildPaletteIndex, buildSearchIndex } from '../../../content/build-search-index.ts';
+import { indexFilename } from '../../../components/search/search-source.ts';
+import type { ReaderScope } from '../../../config/reader-scope.ts';
+
+import { previewChapters, previewEditions } from '../../../content/preview-books.ts';
 
 export const dynamic = 'force-static';
 export const dynamicParams = false;
-export function generateStaticParams() { return [{ locale: 'en.json' }, { locale: 'zh.json' }]; }
+
+// The shelf also contains introductions. Only add a loader once its text has
+// been admitted for this book and language, never by scanning all manuscripts.
+const editions: (ReaderScope & { load: () => Promise<ReadingBook> })[] = [
+  { bookId: 'work', locale: 'en', load: getReaderEnglishBook },
+  { bookId: 'work', locale: 'zh', load: getRevisedBook },
+  ...previewEditions().map(edition => ({ bookId: edition.bookId, locale: edition.locale, load: async () => previewChapters(edition) })),
+];
+
+export function generateStaticParams() {
+  return editions.flatMap(({ bookId, locale }) => {
+    const filename = indexFilename(bookId, locale);
+    return [{ locale: filename }, { locale: 'palette-' + filename }];
+  });
+}
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string }> }) {
   const filename = (await params).locale;
-  const locale = filename === 'en.json' ? 'en' : filename === 'zh.json' ? 'zh' : null;
-  if (!locale) return new Response(null, { status: 404 });
-  return Response.json(buildSearchIndex(locale === 'en' ? await getEnglishBook() : await getBook(), locale));
+  const palette = filename.startsWith('palette-');
+  const edition = editions.find(({ bookId, locale }) =>
+    (palette ? 'palette-' : '') + indexFilename(bookId, locale) === filename);
+  if (!edition) return new Response(null, { status: 404 });
+  const build = palette ? buildPaletteIndex : buildSearchIndex;
+  return Response.json(build(await edition.load(), edition.locale, edition.bookId));
 }

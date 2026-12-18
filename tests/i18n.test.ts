@@ -4,10 +4,10 @@ import { alternateLocalePath, defaultLocale, getMessages } from '../site/config/
 import { chapterManifest } from '../site/content/manifest.ts';
 
 test('localized book identity and English catalog labels preserve the separate edition identities', () => {
-  assert.equal(getMessages('en').description, 'Understanding the Systems We Build, and Learning to Live with What We Can’t Fully Control');
-  assert.equal(getMessages('zh').description, '看懂我们构建的系统，也学着与无法完全掌控的事相处。');
-  assert.equal(getMessages('en').title, 'Vibe Coding, Then What?');
-  assert.equal(getMessages('zh').title, '用 AI 写代码：能跑，然后呢？');
+  assert.equal(getMessages('en').description, "Stories from the system behind the code you didn't write");
+  assert.equal(getMessages('zh').description, 'AI 写的代码背后，那套系统的故事');
+  assert.equal(getMessages('en').title, 'AI Wrote It. It Runs. Then What?');
+  assert.equal(getMessages('zh').title, 'AI 写完了，能跑，然后呢？');
   assert.deepEqual(Object.keys(getMessages('en').chapterLabels), ['opening', 'G01', 'F01', 'P810']);
   for (const chapter of chapterManifest) {
     assert.equal(chapter.locale, 'zh');
@@ -18,7 +18,7 @@ test('localized book identity and English catalog labels preserve the separate e
 });
 
 test('availability reflects a public count without importing the source manifest into shared messages', () => {
-  assert.match(getMessages('en').availableNotice(chapterManifest.length), /51 entries in the full Chinese edition/);
+  assert.match(getMessages('en').availableNotice(chapterManifest.length), /^51 pieces in each language[.]$/);
   assert.match(getMessages('zh').availableNotice(chapterManifest.length), /中文完整版 · 共 51 篇可阅读/);
   assert.equal(getMessages('en').chapterLabels.F01, 'How the Browser Builds a Page');
 });
@@ -36,10 +36,10 @@ test('language switching preserves the current page without doubling the deploym
     ['/read/', 'en', '', '/zh/read/'],
     ['/zh/', 'zh', '', '/'],
     ['/zh/read/', 'zh', '', '/read/'],
-    ['/vibe-coding-then-what/', 'en', '/vibe-coding-then-what', '/zh/'],
-    ['/vibe-coding-then-what/zh/', 'zh', '/vibe-coding-then-what', '/'],
-    ['/vibe-coding-then-what/read/', 'en', '/vibe-coding-then-what', '/zh/read/'],
-    ['/vibe-coding-then-what/zh/read/', 'zh', '/vibe-coding-then-what', '/read/'],
+    ['/now-that-ai-is-here/', 'en', '/now-that-ai-is-here', '/zh/'],
+    ['/now-that-ai-is-here/zh/', 'zh', '/now-that-ai-is-here', '/'],
+    ['/now-that-ai-is-here/read/', 'en', '/now-that-ai-is-here', '/zh/read/'],
+    ['/now-that-ai-is-here/zh/read/', 'zh', '/now-that-ai-is-here', '/read/'],
   ] as const;
   for (const [pathname, locale, basePath, expected] of cases) {
     assert.equal(alternateLocalePath(pathname, locale, basePath), expected);

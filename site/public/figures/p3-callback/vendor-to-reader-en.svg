@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 419" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="2" y="34" width="260" height="65" rx="9"/>
+    <rect x="2" y="120" width="260" height="78" rx="9"/>
+    <rect x="2" y="221" width="260" height="107" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+    <rect x="2" y="351" width="260" height="56" rx="9"/>
+  </g>
+  <path d="M132 100v17m-4-4 4 4 4-4M132 199v19m-4-4 4 4 4-4M132 329v19m-4-4 4 4 4-4"/>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="2" y="19" font-weight="700">From converter to course page</text>
+    <text x="15" y="58" font-weight="700">Converter · job V90</text>
+    <text x="15" y="80">Conversion finishes; notice E17 arrives.</text>
+    <text x="15" y="145" font-weight="700">School receives the notice</text>
+    <text x="15" y="166">Verify notice and job; record E17 durably.</text>
+    <text x="15" y="186">Acknowledge it; still need the preview.</text>
+    <text x="15" y="246" font-weight="700">School job J7 · School A handout H2</text>
+    <text x="15" y="267">Check six pages: right version, readable.</text>
+    <text x="15" y="288">Publication + pending P18: one commit.</text>
+    <text x="15" y="309">P18 refers back to E17.</text>
+    <text x="15" y="374" font-weight="700">Check through a student with access.</text>
+    <text x="15" y="395">All six pages open from the course page.</text>
+  </g>
+</svg>

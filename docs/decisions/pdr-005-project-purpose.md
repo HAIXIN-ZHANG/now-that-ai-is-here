@@ -4,6 +4,10 @@ Status: **Accepted.** On 27 November 2026 the author confirmed the purpose, the 
 
 Execution happens later, in one coordinated pass (see [Adoption sequence](#adoption-sequence)). This record does not itself change the roadmap, the PRD or the board.
 
+## Personal project · 11 December 2026
+
+The author writes the three works and maintains the site for enjoyment. This supersedes the earlier promotion, acquisition and campaign measurement proposals below. Publishing an edition, inviting readers to try it and listening to criticism remain part of the work. Readers can still recommend, share or reuse material under the existing licences. This decision sets no new terms for them.
+
 ## Context
 
 The vision, roadmap and PRD define the audience, the milestones and the three works. None of them says what the project is for from the author's point of view. As a result, everything ran in parallel. On 27 November nine streams were active or planned at once, all of them depending on one author's review time.

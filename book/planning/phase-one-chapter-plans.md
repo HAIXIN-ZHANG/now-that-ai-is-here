@@ -115,7 +115,7 @@ Lengths count Chinese characters only (CJK ideographs), excluding code, tables a
 
 ### F4 · 校方想少点一下 (`p2-one-less-click.md`, Writer standard-sample r1, about 6,000)
 
-**Decision.** Review r1, which is still pending, then revise only what the review finds. Do not redraft from the original. The [Writer handoff](../../docs/handoffs/writer/m4-standard-samples.md) records the concept-gate decisions.
+**Decision.** Review r1, which is still pending, then revise only what the review finds. Do not redraft from the original. The [Writer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/ca252826e644f0d3e444ee71c789e761c2f928cb/docs/handoffs/writer/m4-standard-samples.md#L45-L65) records the concept-gate decisions.
 
 **Review against:**
 

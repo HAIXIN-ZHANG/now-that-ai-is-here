@@ -1,3 +1,4 @@
+import { ownsChapter, type ReaderScope } from '../../config/reader-scope.ts';
 import { sectionUrl } from './sharing.ts';
 
 export function passageUrl(location: string, headingId: string, passageId: string, version: string) {
@@ -11,18 +12,41 @@ export function passageUrl(location: string, headingId: string, passageId: strin
 }
 
 export type Bookmark = { href: string; title: string; label: string };
+// A source revision annotates a link. Locale, edition, section and fragment still identify the destination.
+export function bookmarkKey(mark: Pick<Bookmark, 'href'>, origin: string) {
+  const url = new URL(mark.href, origin);
+  url.searchParams.delete('v');
+  return url.href;
+}
+
+export function distinctBookmarks(items: Bookmark[], origin: string) {
+  const seen = new Set<string>();
+  return items.filter(item => {
+    const key = bookmarkKey(item, origin);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function isReaderBookmark(item: unknown, origin: string, prefix: string, scope?: ReaderScope): item is Bookmark {
+  if (!item || typeof item !== 'object' ||
+    !('href' in item) || typeof item.href !== 'string' ||
+    !('title' in item) || typeof item.title !== 'string' ||
+    !('label' in item) || typeof item.label !== 'string') return false;
+  try {
+    const url = new URL(item.href, origin);
+    if (url.username || url.password || url.origin !== origin || !url.pathname.startsWith(prefix + '/')) return false;
+    const path = url.pathname.slice(prefix.length);
+    return scope ? ownsChapter(scope, path)
+      : ownsChapter({ bookId: 'work', locale: 'zh' }, path) || ownsChapter({ bookId: 'work', locale: 'en' }, path);
+  } catch { return false; }
+}
+
 export function readBookmarks(raw: string | null, origin: string, prefix: string): Bookmark[] {
   let data: unknown;
   try { data = JSON.parse(raw ?? '[]'); } catch { return []; }
-  if (!Array.isArray(data)) return [];
-  return data.filter((item): item is Bookmark => {
-    if (!item || typeof item.href !== 'string' || typeof item.title !== 'string' || typeof item.label !== 'string') return false;
-    try {
-      const url = new URL(item.href, origin);
-      return !url.username && !url.password && url.origin === origin && url.pathname.startsWith(prefix + '/') &&
-        /^\/(?:zh\/)?read\/[a-z0-9-]+\/$/.test(url.pathname.slice(prefix.length));
-    } catch { return false; }
-  });
+  return Array.isArray(data) ? data.filter(item => isReaderBookmark(item, origin, prefix)) : [];
 }
 
 export function contextText(zh: boolean, title: string, section: string, excerpt: string, url: string, version: string) {

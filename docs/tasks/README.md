@@ -4,41 +4,47 @@ The [roadmap](../roadmap.md#now) sets the order. This queue assigns work. Each n
 
 ## Progress
 
-Use four separate facts per **revision and scope**. Mark only the facts supported by the [task record](TEMPLATE.md). A blank means no claim. Keep dependencies, holds and retirement in the action column. Older labels are historical.
+Use four separate facts per **revision and scope**. Mark only the facts supported by the [task record](TEMPLATE.md). A blank means no claim. Use Depends on for prerequisites and Status for holds, retirement and evidence. Older labels are historical.
 
 | In production | First reviewed | Accepted | Released |
 | --- | --- | --- | --- |
 | Active owner and branch | Tech Lead checked this revision | Final Reviewer passed this revision | Verified public release ID |
 
-Record findings and rework in Review. Show author decisions separately. A partial review applies only to that part. A merge, a green check or a trial URL alone proves no release. Follow the [review rules](../../AGENTS.md#working-rhythm).
+## Queue · updated 15 December 2026
 
-<a id="queue--prepared-28-november-2026"></a>
+The Tech Lead coordinates one engineering task at a time alongside writing. Volume I corrections take priority. The [four-week plan](../roadmap.md#now) brings selected reader work forward. Review, publishing a branch, merging and releasing are separate decisions.
 
-## Queue
-
-| ID | Deliverable | Owner | Recorded progress | Next action or dependency |
+| ID | Task | Executes | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| T-010 | [Two-chapter trial and V4](T-010-v4-reader.md) | Developer | Accepted · R1 source edits at `98d4e84` only | Review the trial polish separately before requesting an update to [draft #78](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/78). Keep full integration private pending [platform gates](../roadmap.md#platform). |
-| T-011 | [Volume I revisions](T-011-volume-one-flagship-revision.md) | Writer | First reviewed · earlier local samples only | Write the [two Chinese O1 pilots](../roadmap.md#manuscript-depth) and submit both for review. Hold renumbering, other expansion and admission. |
-| T-013 | [Reader trial](../audience/reader-trial-plan.md) | PM and author | | Three to five readers on F1–F3 after T-011 and deployment. Beta 1 alone cannot complete this. |
-| T-006 | [Titles and public metadata](T-006-rename-and-public-pages.md) | Developer | | Review titles separately. Revise the three assigned cover concepts for author selection. Keep the current covers in place. Preserve old URLs and the 209-page PDF. |
-| T-016 | [Content foundations](T-016-content-foundations.md) | Developer | | Local non-image candidate only. T-006 before integration. Keep stale English blocked. General image admission is separate. |
-| T-007 | Preface, Part 8, closing, part openers and map | Developer | | T-006 and exact source approvals before admission. Openers and map also need the reader design. |
-| T-015 | [Document consolidation](T-015-consolidate-history.md) including [T-004](T-004-two-desk-structure.md) | Developer and PM | Accepted · P1 at `20a900f` only | The seven P1 documents are in [draft #79](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/79). Keep subsequent changes local pending review and push approval. [Consolidate after Beta 1](../roadmap.md#document-consolidation). |
-| T-002 | [Old branches and worktrees](T-002-settle-old-work.md) | Developer | | Inventory only. Preserve local work. Author decides from exact paths. |
-| T-008 | Production guide | Developer and PM | | Revise the G1 outline and samples 03 and 01 locally. Keep the three-way comparison hypothetical. |
-| T-009 | Measurement | Developer | | After the revised edition is public, only with author approval and an author-created account. |
+| T-017 | [TypeScript maintenance sources](T-017-typescript-source.md) | Developer | Author's explicit priority, 2 December | Done · TypeScript migration merged in #76. |
+| T-014 | [Legacy Figma bridge](T-014-figma-bridge.md) | — | — | Retired by the author. Use the official Figma connection. |
+| T-001 | **Integrate the 27–28 November work.** Open a PR for branch `claude/pdr-005-project-purpose`, together with T-004 so that new and old rules are never mixed on main. It contains: PDR-005–009; the new roadmap (T-003), PRD, vision, project index and Chinese stage summary, with the archived originals; team, role cards, personas and task template; the Volume I revision plan and candidates; the guide material; the Writer standard samples and scene-led input brought in from their branches; and the widened content licence. Merge the 27 November delivery-branch roadmap note into the archive history if needed. Prose is not yet admitted to the site. | Developer | Author authorises the PR | Merged to main by PR at the author's instruction on 28 November, ahead of T-004; `AGENTS.md` carries a transition notice until T-004 lands |
+| T-002 | **Settle the old branches and worktrees.** Save unfinished work on local branches that are never pushed, then give the author one list. Nothing is removed without the author's approval. | Developer | Preserve all existing work | Await explicit approval of any removal list. [brief](T-002-settle-old-work.md) |
+| T-003 | **Replace the roadmap.** Claude supplies the new roadmap text (at most two pages). Codex archives the current file unchanged to `docs/archive/`, then repoints the 81 inbound links: current-facing documents point to the new roadmap; anchored links in historical records point to the archive with no other edits. | Delivery Lead (author instruction, 28 Nov) | T-001 | Done 28 Nov. Reviewed 28 Nov: Pass, by mechanical checks; not independent ([brief and review](T-003-replace-roadmap.md)) |
+| T-004 | **Retire the old process documents.** | Developer | — | Merged into T-015 batch 1 (author, 1 December). Do not run it separately ([old brief](T-004-two-desk-structure.md)) |
+| T-015 | [Consolidate historical documents](T-015-consolidate-history.md) after each milestone | Developer reroutes links, PM consolidates content, Tech Lead checks | Recount references after each merge. Deletion requires author approval of exact paths. | #95 merged all four link changes for the first group. Group 2A covers links only. No files deleted. |
+| T-005 | **Product documents.** PRD, vision, project index and Chinese stage summary rewritten, with the old versions archived. | PM | — | Done 28 Nov |
+| T-006 | [Titles and public pages](T-006-rename-and-public-pages.md) | Developer | Keep existing URLs and the first edition intact | In review · Local bookshelf and documentation updates. |
+| T-007 | **Admit the Volume I candidates to the site.** Adopt the revised preface, the trimmed Part 8 chapter and the retitled closing: update manifest hashes, search, links and tests. Add part openers and the whole-book map, which need part-introduction support in the reader. | Developer | T-006; part-opener rendering needs the V4 design | Partly ready |
+| T-008 | Production guide | Writer | Author supplies the three remaining pieces | Chinese beta live in #89 with a preface and Chapters 1–17. No English edition. |
+| T-018 | Volume II, everyday life with AI | Writer | Author read-through | Bilingual beta live in #89. Each language has 54 pieces. No PDF. |
+| T-009 | **Reader usability measurement.** No campaign analytics. | Developer | Separate author approval and privacy review | On hold |
+| T-016 | [Content foundations](T-016-content-foundations.md) | Developer | Source and figure checks | Keep the English source check in force. Review further image support separately. |
+| T-010 | [V4 reader](T-010-v4-reader.md) | Developer | Figma for design changes | Shared reader live in #89. The author’s iPhone walk remains open. |
+| T-011 | [Volume I editorial revisions](T-011-volume-one-flagship-revision.md) | Writer | Check Chinese sources and English pairings | In review · The Chapter 40 correction and A5-R6 are live (#88). See [available editions](../reader-roadmap.md). |
+| T-012 | **Check the Part 4 PostgreSQL example.** Desk trace of every schedule against the PostgreSQL 18 documentation, instead of a container run (author, 28 Nov). | Delivery Lead | — | Done 28 Nov: [trace](../../book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-desk-trace-20261128.md). A container run is optional later |
+| T-013 | [Reader trial](../audience/reader-trial-plan.md) | Author with friends | Author chooses readers and timing | Planned. Track the Volume I retelling exercise separately from general feedback in T-022. |
+| T-019 | Tablet contents, update history (W1), search preview (W6), motion (U3), portrait dock, passage links (W2) and interactive figure (W5) | Developer and Visual Designer | V4 for existing controls. Author accepts new Figma frames before new UI. | On 15 Dec 2026 the author accepted the 50 frames in B1, B2, B3, B5 and B6 on Figma page 10. [PR #92](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/92) shipped in [Pages release 53](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/49565819143). Browser checks passed. Physical device feedback is pending. |
+| T-020 | Volume I glossary and reading routes | Tech Lead | Done, acceptance pending · #100 | B7 accepted. Both languages have 28 terms and three opt-in routes. Check exit to ordinary chapter order on device. |
+| T-021 | [V4.1](../decisions/pdr-014-v4-1-refinement.md) | Visual Designer and Developer | In review | #99 and #100 include eight bilingual notes, the search placeholder and U1/U2 headings. Measure contrast and shifts. U6 requires design acceptance. U4 is a study only. |
+| T-022 | Corrections across all three works | Writer and Tech Lead | In progress | #99 clarified 996 in both editions of Essay 50. #100 records the two updates. Group further feedback by book, piece and language. |
+| T-023 | [Reader test foundations](../engineering.md) | Developer and Tech Lead | In review | Compare engines, contrast, accessibility, first load, heading layout and saved state. Independent drafts. Device and VoiceOver results remain separate. |
 
-### Historical references
-
-- [T-014](T-014-figma-bridge.md) was retired by the author. Use the [official Figma connection](../design/v4/figma-plan.md#current-route). Preserve evidence without restarting the Bridge.
-- [T-017](T-017-typescript-source.md) merged in [#76](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/76) at `9a821b9`.
-- [T-012](T-012-postgresql-example.md) was [desk-traced](../../book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-desk-trace-20261128.md) on 28 November. No database run is claimed.
-- T-001 integrated the November work. [T-003](T-003-replace-roadmap.md) replaced the roadmap on 28 November with a non-independent check. T-005 updated the product documents. See the [original queue](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/blob/f72d9a7ff0497ef2899c73c36f49c14ff857b55a/docs/tasks/README.md) for the detailed record.
+**Maintenance.** Dependabot alert #3 concerns a [low-severity matching cache issue](https://github.com/advisories/GHSA-3924-r96c-gp9w) in minimatch 11.0.8. Only development tools in the ESLint dependency tree use it. The static reader does not ship this package. [PR #90](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/90) merged the lockfile fix for 11.0.10 on 15 Dec 2026.
 
 ## Backlog
 
-Ideas that do not belong to the current phase are listed here, not designed or built (roadmap rule 2). Phase 3 items are already listed in the [roadmap](../roadmap.md#phase-3--promotion-and-expansion).
+Ideas that do not belong to the current phase are listed here, not designed or built (roadmap rule 2). Phase 3 items are already listed in the [roadmap](../roadmap.md#phase-3--reader-support-and-further-editions).
 
 | Idea | Phase | Raised |
 | --- | --- | --- |

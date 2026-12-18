@@ -3,7 +3,7 @@ export function parseBasePath(value: string = ''): string {
   if (value === '' || value === '/') return '';
 
   if (!/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(value)) {
-    throw new Error('NEXT_PUBLIC_BASE_PATH must be empty or a path such as /vibe-coding-then-what, without a trailing slash.');
+    throw new Error('NEXT_PUBLIC_BASE_PATH must be empty or a path such as /now-that-ai-is-here, without a trailing slash.');
   }
 
   return value;

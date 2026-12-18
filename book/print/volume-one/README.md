@@ -2,7 +2,38 @@
 
 The [downloadable PDF](../../../site/public/downloads/volume-one-zh-a5.pdf) is the reviewed 209-page edition of 22 November 2026. Its [reading order](../../revisions/zh/volume-one-making-of/README.md) contains 51 Chinese chapters. The [edition record](edition.json) identifies the approved PDF bytes, ordered source digest and reference browser.
 
-## Rebuild
+## A5-R6 · revised edition
+
+The [revised Chinese PDF](../../../site/public/downloads/volume-one-zh-revised-a5.pdf) has 293 pages. Page 2 identifies the printing. On page 236, Chapter 40 starts replay from a point before the mistaken deletion. This matches the English example. The [edition record](../../../site/content/volume-one-revised-a5.json) binds these bytes to the ordered Chinese chapter hashes.
+
+R6 retains the continuation marks and hanging indents introduced in A5-R5 on pages 69, 139, 142 and 145. For that earlier printing, see [the R5 repair script](repair-r5.py) and PDF SHA-256 `5a0f07b2e2102a69336d2f00223b56b7185437bbadc5ede23872bbbc7a72bed1`. The [R4 script](repair-r4.py) remains tied to its own printing.
+
+To reproduce the R6 text layer, author metadata and link targets, use Python 3 with [pypdf](requirements.txt) and a fresh output directory. The script verifies the embedded print stream before applying the shared R5 font mapping. It also updates the content licence link on page 2 and the short reading link on page 36 for the repository rename. The printed pages remain unchanged. A manuscript edit requires a new typesetting pass.
+
+```sh
+mkdir -p .artifacts/print/a5-r6
+python3 book/print/volume-one/repair-r6.py site/public/downloads/volume-one-zh-revised-a5.pdf .artifacts/print/a5-r6/proof.pdf
+cmp .artifacts/print/a5-r6/proof.pdf site/public/downloads/volume-one-zh-revised-a5.pdf
+```
+
+Before replacing a revised PDF, compare the h1–h4 text from each of the 51 exported Chinese reader articles with that chapter in the new PDF. Check all 222 headings in order and record the PDF digest. Also check unnormalised text before the normalised prose audit. In A5-R5, pypdf 6.21.4 finds 53 occurrences of “接口” and zero of “接又”. Both pypdf and pdfplumber 0.11.9 read “接口” on pages 6 and 8, “最后一把椅子” on page 141 and “school_id、course_id” on page 155. Check the 60 contents destinations and preserve the illustration and caption checks.
+
+## Reproduce the earlier A5-R3
+
+A5-R3 uses an earlier chapter set. Its historical text-layer pass did not resolve the “口” glyph in “接口”. The following replay preserves those bytes for comparison.
+
+Use Python 3 with [pypdf](requirements.txt) in a checkout containing commit `13b4a46`. Run the following from the root with a fresh output directory.
+
+```sh
+mkdir -p .artifacts/print/a5-r3
+git show 13b4a46:site/public/downloads/volume-one-zh-revised-a5.pdf > .artifacts/print/a5-r3/base.pdf
+python3 book/print/volume-one/repair-revised.py .artifacts/print/a5-r3/base.pdf .artifacts/print/a5-r3/proof.pdf
+echo '29ef2fa9985c693da5f29b42f0c7c51dc6dcb541c525ed86f58fc3902cc7ef87  .artifacts/print/a5-r3/proof.pdf' | shasum -a 256 -c -
+```
+
+The script takes the typeset PDF as input and checks its exact digest. It appends corrections to the font ToUnicode maps and the edition line. It compares raw extracted text on every page before any normalisation, checks the 60 contents links and verifies that all other page drawing streams are unchanged. Keep the separate normalised prose audit when typesetting new manuscripts. A change to the chapter set requires a new typeset proof.
+
+## Rebuild the first edition
 
 Use the project's Node 24 environment and installed packages from the root `package-lock.json`. The reference print environment uses macOS, Swift with PDFKit, locally installed Google Chrome, and Python 3 with the [pinned pypdf dependency](requirements.txt). Page breaks depend on the Songti SC, PingFang SC and Menlo fonts. The renderer uses the pinned Playwright and Markdown libraries in the website lockfile. No publication credentials or hosted services are required.
 

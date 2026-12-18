@@ -1,6 +1,6 @@
 # T-014 · Retired Figma Bridge
 
-**Retired by the author.** The [current drawing route](../design/v4/figma-plan.md#current-route) supersedes the instructions below. Keep the Bridge stopped. Only the retained transition evidence awaits final review for full reader integration. Retirement grants no recovery, deletion, unlocking or design acceptance.
+**Retired by the author.** The [current drawing route](../design/v4/figma-plan.md#current-route) supersedes the instructions below. Keep the Bridge stopped. Retirement grants no recovery, deletion, unlocking or design acceptance.
 
 ## Brief
 
