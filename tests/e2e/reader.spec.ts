@@ -592,8 +592,8 @@ test('copy denial reveals a real manual URL and correction is deliberate preview
   await actions.getByRole('button', { name: '查看纠错信息', exact: true }).click();
   await expect(actions.locator('.correction-preview')).toContainText(revisedChapter.sha256);
   const issue = new URL((await actions.getByRole('link', { name: /前往 GitHub 提交公开反馈/ }).getAttribute('href'))!);
-  expect(issue.origin + issue.pathname).toBe('https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues/new');
-  const publicLink = new URL('/vibe-coding-then-what' + chapterPath(g01), 'https://haixin-zhang.github.io');
+  expect(issue.origin + issue.pathname).toBe('https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues/new');
+  const publicLink = new URL('/now-that-ai-is-here' + chapterPath(g01), 'https://haixin-zhang.github.io');
   publicLink.hash = expected.hash;
   expect(issue.searchParams.get('body')).toContain(publicLink.href);
   expect(issue.searchParams.get('body')).not.toContain(expected.origin);

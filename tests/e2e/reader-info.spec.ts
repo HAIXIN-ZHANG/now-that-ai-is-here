@@ -38,7 +38,7 @@ async function info(page: Page) {
   await expect(dock.locator('.book-info-label')).toHaveText('作者');
   await expect(dock.locator('.book-info-name')).toHaveText('缸子太子与世界');
   const feedback=dock.getByRole('link',{name:'提问与纠错',exact:true});
-  await expect(feedback).toHaveAttribute('href','https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues');
+  await expect(feedback).toHaveAttribute('href','https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues');
   await expectUsableCredit(dock);
   await expect(visibleNavigation(page)).not.toContainText('缸子太子与世界');
   await expect(page.locator('article')).toHaveAttribute('data-source-sha256',localEntries.find(entry => entry.id === 'F01')!.sha256);

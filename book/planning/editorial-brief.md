@@ -1,4 +1,4 @@
-# Editorial Baseline: Vibe Coding, Then What?
+# Editorial baseline · Volume I
 
 Updated: 2026-11-26 (Australia/Perth). Owner: Writer.
 
@@ -8,13 +8,16 @@ The former W01 three-part/45-chapter proposal is historical, superseded as an or
 
 ## Identity and reason to write
 
+The [series and book titles](../../docs/decisions/pdr-007-titles-and-positioning.md) supersede the working titles in earlier studies below.
+
 | Item | Confirmed name |
 | --- | --- |
-| Chinese book | 《用 AI 写代码：能跑，然后呢？》 |
-| English book/project | Vibe Coding, Then What? |
-| Subtitle | Understanding the Systems We Build, and Learning to Live with What We Can’t Fully Control |
-| Chinese subtitle | 理解我们构建的系统，学会与无法完全掌控的事物共处 |
-| Repository slug | `vibe-coding-then-what` |
+| Series | Now That AI Is Here / 既然 AI 已经来了 |
+| Chinese book | 《AI 写完了，能跑，然后呢？》 |
+| English book | AI Wrote It. It Runs. Then What? |
+| Subtitle | Stories from the system behind the code you didn't write |
+| Chinese subtitle | AI 写的代码背后，那套系统的故事 |
+| Repository slug | `now-that-ai-is-here` |
 | Maintainer and provenance | Jason Zhang; real-name legal/license/history records remain unchanged |
 | Chosen English pen name | Jar & Prince Explore the World |
 | Chosen Chinese pen name | 缸子太子与世界 |

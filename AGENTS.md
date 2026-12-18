@@ -1,4 +1,4 @@
-# AI Wrote It. It Runs. Then What? · agent entry
+# Now That AI Is Here · agent entry
 
 This repository holds three works by one author and the website where they are read:
 
@@ -6,7 +6,7 @@ This repository holds three works by one author and the website where they are r
 - **The production guide:** 《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*
 - **Volume II, a serial:** 《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*
 
-The repository slug and published URLs keep the old name, `vibe-coding-then-what`.
+Use [the series name](docs/decisions/pdr-007-titles-and-positioning.md#series-identity) for the project and the titles above for individual books. The GitHub repository and Pages base use `now-that-ai-is-here`.
 
 The [roadmap](docs/roadmap.md) sets the order of work, the [decision records](docs/decisions/README.md) explain the choices, and the [task queue](docs/tasks/README.md) holds the work.
 
