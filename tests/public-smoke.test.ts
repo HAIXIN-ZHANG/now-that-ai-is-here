@@ -126,7 +126,7 @@ test('public smoke defaults to loopback and rejects alternate origins, prefixes 
   assert.equal(validatePublicTarget().hostname, '127.0.0.1');
   assert.equal(validatePublicTarget(`https://haixin-zhang.github.io${pagesBasePath}/`).protocol, 'https:');
   for (const url of [
-    'https://example.com/vibe-coding-then-what/', 'http://haixin-zhang.github.io/vibe-coding-then-what/',
+    'https://example.com/now-that-ai-is-here/', 'http://haixin-zhang.github.io/now-that-ai-is-here/',
     'http://127.0.0.1:4179/', `http://user@127.0.0.1${pagesBasePath}/`,
     `http://127.0.0.1${pagesBasePath}/?secret=1`, `http://127.0.0.1${pagesBasePath}/#fragment`,
   ]) assert.throws(() => validatePublicTarget(url));

@@ -6,7 +6,7 @@ from pathlib import Path
 from runpy import run_path
 
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import NameObject
+from pypdf.generic import NameObject, TextStringObject
 
 BASE_SIZE = 4578530
 BASE_SHA256 = "3a3a6086f88c2d7872f714d7e9ca774d7c212b894c2850f4b92160f5a1e7cd99"
@@ -29,6 +29,17 @@ def main():
     writer.root_object[NameObject("/Version")] = NameObject("/1.5")
     repair_maps(writer)
     writer.add_metadata({"/Author": "缸子太子与世界", "/Subject": "A5-R6 · Chapter 40 correction"})
+    # Retarget only the two outbound links in the frozen printing.
+    for page_number, object_id, target in (
+        (2, 76, "https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/main/LICENSE-CONTENT.md"),
+        (36, 400, "https://haixin-zhang.github.io/now-that-ai-is-here/zh/read/before-we-start/#three-waits"),
+    ):
+        refs = writer.pages[page_number - 1]["/Annots"]
+        (link,) = (ref.get_object() for ref in refs if ref.idnum == object_id)
+        if link["/Subtype"] != "/Link" or link["/A"]["/S"] != "/URI":
+            raise ValueError(f"Unexpected link on page {page_number}")
+        link["/A"][NameObject("/URI")] = TextStringObject(target)
+
     output = io.BytesIO()
     writer.write(output)
     output.seek(0)

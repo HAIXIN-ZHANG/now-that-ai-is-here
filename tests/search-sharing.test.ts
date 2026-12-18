@@ -126,7 +126,7 @@ test('malformed, wrong-language or unsafe fetched index data is rejected for ret
 });
 
 test('section sharing uses actual origin, deployment prefix and encoded heading without query leakage', () => {
-  for (const prefix of ['', '/vibe-coding-then-what']) {
+  for (const prefix of ['', '/now-that-ai-is-here']) {
     const url = sectionUrl(`http://localhost:44771${prefix}/zh/read/a-page-and-a-system/?private=discard#old`, '状态 / API & 数据？');
     const parsed = new URL(url);
     assert.equal(parsed.origin, 'http://localhost:44771');
@@ -142,7 +142,7 @@ test('correction drafts encode only explicit public chapter, heading, revision a
   const context = { chapterId: 'G01', chapterTitle: '标题 & question?', sourceHash: chapters[1].entry.sha256 };
   const location = sectionUrl('https://preview.example/reading/zh/read/a-page-and-a-system/?discard=yes', '状态？');
   const url = new URL(correctionUrl(context, '状态？ & API', location));
-  assert.equal(url.origin + url.pathname, 'https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues/new');
+  assert.equal(url.origin + url.pathname, 'https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues/new');
   assert.equal(url.searchParams.get('title'), '纠错：标题 & question? · 状态？ & API');
   const body = url.searchParams.get('body');
   for (const expected of [context.chapterTitle, context.chapterId, context.sourceHash, '状态？ & API', location]) assert.ok(body!.includes(expected));
@@ -155,12 +155,12 @@ test('additional editions open a draft only for the exact live page, without unr
   const path = '/books/everyday-life/read/essay-01/';
   const context = { bookId: 'life', locale: 'en', chapterId: 'essay-01', chapterTitle: 'A title',
     sourceHash: 'a'.repeat(64), publicPath: path } as const;
-  const live = 'https://haixin-zhang.github.io/vibe-coding-then-what' + path;
+  const live = 'https://haixin-zhang.github.io/now-that-ai-is-here' + path;
   const current = live + '?unknown=personal#title';
   assert.ok(canOpenCorrection(context, current));
   assert.ok(!canOpenCorrection({ ...context, localPreview: true }, current));
   assert.ok(!canOpenCorrection(context, live.replace('essay-01', 'essay-02')));
-  assert.ok(!canOpenCorrection(context, live.replace('/vibe-coding-then-what', '')));
+  assert.ok(!canOpenCorrection(context, live.replace('/now-that-ai-is-here', '')));
   assert.ok(!canOpenCorrection(context, live.replace('https://haixin-zhang.github.io', 'http://127.0.0.1')));
   const url = reportLocation(context, current);
   assert.equal(url, live + '#title');

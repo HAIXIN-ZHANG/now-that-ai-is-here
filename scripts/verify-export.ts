@@ -37,7 +37,7 @@ const pages: [string, string, string, string][] = [
   ['read/index.html', 'en', 'Chapters | AI Wrote It. It Runs. Then What?', '/zh/read/'],
   ['zh/index.html', 'zh-CN', 'AI 写完了，能跑，然后呢？', '/'],
   ['zh/read/index.html', 'zh-CN', '章节目录 | AI 写完了，能跑，然后呢？', '/read/'],
-  ['404.html', 'en', 'This page seems to have wandered off | Books by Jar & Prince Explore the World', '/zh/'],
+  ['404.html', 'en', 'This page seems to have wandered off | Now That AI Is Here', '/zh/'],
 ];
 // Match the print audit's ordered [chapter ID, Chinese source SHA-256] pairs.
 const sourceChaptersSha256 = createHash('sha256')
@@ -317,7 +317,7 @@ for (const [page, language, title, alternatePath] of pages) {
   assert.ok(html.includes(`<html lang="${language}"`), `${page}: incorrect document language`);
   assert.ok(html.includes(`<title>${escapeHtml(title)}</title>`), `${page}: incorrect page title`);
   assert.match(html, /id="main"/, `${page}: missing skip-link target`);
-  assert.match(html, /vibe-coding-then-what\/issues/, `${page}: outdated issue URL`);
+  assert.match(html, /now-that-ai-is-here\/issues/, `${page}: outdated issue URL`);
   assert.ok(html.includes('class="search-dialog"') && html.includes('aria-haspopup="dialog"'), `${page}: missing search dialog or trigger`);
   const messages = getMessages(language === 'en' ? 'en' : 'zh');
   const footers = [...html.matchAll(/<footer\b([^>]*)>([\s\S]*?)<\/footer>/g)]
@@ -366,9 +366,9 @@ for (const [page, language, title, alternatePath] of pages) {
       assert.ok(Object.hasOwn(attrs, 'download'), `${page}: PDF link lost download behavior`);
     }
   }
-  assert.ok(links.some(link => link.href === 'https://github.com/HAIXIN-ZHANG/vibe-coding-then-what'),
+  assert.ok(links.some(link => link.href === 'https://github.com/HAIXIN-ZHANG/now-that-ai-is-here'),
     `${page}: incorrect repository link`);
-  assert.ok(links.some(link => link.href === 'https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/issues'),
+  assert.ok(links.some(link => link.href === 'https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues'),
     `${page}: incorrect feedback link`);
   assert.ok(!html.includes('/beyond-the-frontend') && !html.includes('Beyond the Frontend'),
     `${page}: former brand or deployment path remains in the exported page`);
@@ -547,6 +547,8 @@ for (const { route, bookId, locale, title, kind, sha256 } of additional) {
   assert.ok(head.includes('<title>' + escapeHtml(expected) + '</title>'), page + ': wrong page title');
   assert.deepEqual(refs.filter(row => row.rel === 'canonical').map(row => row.href), [canonical], page);
   assert.equal(meta('og:url'), canonical, page);
+  assert.equal(meta('og:site_name'), locale === 'zh' ? '既然 AI 已经来了' : 'Now That AI Is Here', page);
+  assert.equal(meta('vctw:series'), 'now-that-ai-is-here', page);
   assert.equal(meta('vctw:book'), bookId, page);
   assert.equal(meta('vctw:edition'), locale, page);
   assert.equal(meta('vctw:surface'), kind, page);

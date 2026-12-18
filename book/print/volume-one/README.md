@@ -8,7 +8,7 @@ The [revised Chinese PDF](../../../site/public/downloads/volume-one-zh-revised-a
 
 R6 retains the continuation marks and hanging indents introduced in A5-R5 on pages 69, 139, 142 and 145. For that earlier printing, see [the R5 repair script](repair-r5.py) and PDF SHA-256 `5a0f07b2e2102a69336d2f00223b56b7185437bbadc5ede23872bbbc7a72bed1`. The [R4 script](repair-r4.py) remains tied to its own printing.
 
-To reproduce the R6 text layer and author metadata, use Python 3 with [pypdf](requirements.txt) and a fresh output directory. The script verifies the embedded print stream before applying the shared R5 font mapping. A manuscript edit requires a new typesetting pass.
+To reproduce the R6 text layer, author metadata and link targets, use Python 3 with [pypdf](requirements.txt) and a fresh output directory. The script verifies the embedded print stream before applying the shared R5 font mapping. It also updates the content licence link on page 2 and the short reading link on page 36 for the repository rename. The printed pages remain unchanged. A manuscript edit requires a new typesetting pass.
 
 ```sh
 mkdir -p .artifacts/print/a5-r6
