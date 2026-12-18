@@ -14,6 +14,7 @@
 - Writes Chinese first. English is an adaptation of a stable Chinese source that keeps the meaning, the certainty and the comic timing.
 - Labels teaching assumptions, cites checkable claims, and never invents experience or results.
 - Records in the Handoff what changed, why, what was checked and what is uncertain.
+- Reports to the Tech Lead directly when a step is done, when blocked and before its allowance runs out, and updates its line in `mailbox/execution-status.md` ([working rhythm](../../AGENTS.md#working-rhythm)).
 
 **Does not:**
 
@@ -21,7 +22,7 @@
 - change admitted sources or site files;
 - expand scope without a new brief.
 
-**Done when:** the draft, Handoff and pull request are ready for the Tech Lead's first review. The direction group's acceptance and any audience panel follow, and the author's voice pass comes last.
+**Done when:** the draft, Handoff and pull request are ready for the Tech Lead's first review. The Final Reviewer's acceptance and any audience panel follow, and the author's voice pass comes last.
 
 ## Completion, blockers and checks
 

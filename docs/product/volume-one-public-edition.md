@@ -1,90 +1,84 @@
 # Volume I revised edition · product requirements
 
-Updated 28 November 2026. This document covers what the next public edition of *AI Wrote It. It Runs. Then What?* must do for a reader, and how we will know. The order of work is set by the [roadmap](../roadmap.md) and the reasons by the [decision records](../decisions/README.md). The previous version of this document is [archived](../archive/volume-one-public-edition-2026-11-26.md).
+The [project roadmap](../roadmap.md) sets priorities. Check the [reader roadmap](../reader-roadmap.md) against the deployed release. Exports describe builds only.
 
 ## Reader and promise
 
-**Who it is for.** People who can already build something with AI but cannot explain why it works, or why it breaks. That includes engineers strong in one layer, career changers and newer developers. From Phase 3 (promotion), a second group arrives from LinkedIn or the author's résumé.
-
-**What it promises.** Readers follow one course-enrolment story from a button that says "success", through the page, the API, the database, background work, release, recovery and AI inside the product. Afterwards they can explain why the outcome happened and what would change it. It reads like a story, not a manual.
+This book is for people who can build something with AI but cannot yet explain why it works or breaks. That includes specialists, career changers and newer developers. Enrolment says “success”. Can the student attend? Follow the browser, API, database, background jobs, release, recovery and AI features. Explain the outcome and predict what changes it.
 
 ## What this edition contains
 
-| Area | In this edition |
-| --- | --- |
-| Chinese manuscript | The 51 published pieces. The new preface opening, taken from the author's voice sample. The eight part openers and the whole-book map. The trimmed Part 8 chapter. The closing retitled 《今天就到这儿吧》. The five flagship pieces revised to the depth standard (the first chapter, browser foundations, the AI-evaluation chapter, and the Part 2 and Part 4 calibration samples) and a deepened Part 8 ([revision plan](../../book/planning/volume-one-revision-plan.md)). Other pieces carry honest status labels; the remaining batches are Phase 2 maintenance |
-| English | The existing adaptations stay: the preface and browser foundations in full, and two overviews that link to the Chinese text. New English adaptations move to Phase 3 |
-| Titles | The [PDR-007](../decisions/pdr-007-titles-and-positioning.md) titles across the site. URLs unchanged |
-| Reader | The journeys below, in the V4 design (direction A + B): three accent colours, four paper tones, serif body text and margin notes ([PDR-009](../decisions/pdr-009-reader-feature-triage.md)). Quote cards and RSS move to Phase 3 |
-| Presentation | Not in this edition. The author and works page, share cards and quote cards move to Phase 3, promotion ([roadmap](../roadmap.md#phase-3--promotion-and-expansion)) |
-| Print | The 209-page A5 edition stays as it is. A matching new PDF follows once the whole revision round is stable; it is not part of this edition |
+- **Chinese.** The author’s voice sample informs the preface, followed by 49 chapters and 《程序员下班指南：今天就到这儿吧》. The [revision plan](../../book/planning/volume-one-revision-plan.md) covers five flagship pieces and Part 8’s cuts and deeper treatment. Keep other chapters accurately labelled through Phase 2.
+- **English.** The revised edition covers all 51 pieces, the eight part openers and the map in both languages. Derive coverage from each reviewed export. Count overviews separately. Keep existing paths below the Pages prefix. Full adaptations replace overviews at the usual address. Preserve labelled comparisons under `original-` URLs where available.
+- **Editions.** Use [PDR-007](../decisions/pdr-007-titles-and-positioning.md) titles. Label the 293-page revised Chinese A5 and the 209-page first edition clearly. Offer the revision first. Before replacing a download, verify that the PDF fingerprint belongs to the same ordered manuscript digest as the web edition.
+- **Reading.** Follow [V4](../decisions/pdr-009-reader-feature-triage.md). Allow voluntary sharing without promotion ([roadmap](../roadmap.md#phase-3--reader-support-and-further-editions)).
 
-**Out of scope:** accounts and sync, hosted AI and comments (all paused); the web print-edition viewer, the store app and video (paused); the offline bookshelf and code sandbox (stopped); swipe or pull-to-next-chapter gestures; and site measurement, which starts after this edition is public.
+Accounts, sync, hosted AI, comments, web print viewer, store app and video are paused. Offline bookshelf and live sandbox are discontinued. Exclude swipe and pull navigation and site measurement.
 
 ## Content standard for revised pieces
 
-- **Open on something a reader can see happen**, not on a definition.
-- **Explain the mechanism and its conditions** precisely enough to check. Use a worked example, numbers or a figure where prose alone leaves the reader guessing.
-- **Let the reader reason about a changed condition**, so they can say what would happen if one thing were different.
-- **Keep the voice:** light, literary, a little humorous, with the author's uncertainty intact. Vary the structure rather than repeating a template.
-- **Label teaching assumptions** and keep them apart from the author's real experience.
-- **English is an adaptation, not a translation:** it keeps the meaning, the degree of certainty and the comic timing.
+Start with a scene. Explain the mechanism and limits with a checkable example, figure or numbers where needed. Change one condition for readers to reason through. Separate teaching assumptions from experience. Vary structure. Preserve meaning, uncertainty and comic timing in English. Keep both voices light, literary and gently humorous. Avoid a manual’s tone.
 
 ## Reading journeys
 
-**P0** must work for this edition to ship. **P1** should work; a known gap is acceptable if it is stated. The current-state column describes main on 28 November 2026, inferred from the reader code and its end-to-end tests. Real devices have not been checked.
+Release requires all P0 journeys. P1 journeys should work at release. Disclose any exception and record the outstanding checks in the task.
 
-| ID | Journey and expected outcome | Priority | Current state | Gap for this edition |
-| --- | --- | --- | --- | --- |
-| R01 | **First visit.** Start reading and the contents are visible; the first action opens an available chapter. No invented progress | P0 | Exists | Restyle in V4 |
-| R02 | **Return visit.** Continue names and opens the saved chapter and heading. From the beginning stays available. A stale record falls back to the chapter honestly | P0 | Exists, at heading level | Copy must not promise exact paragraph return |
-| R03 | **Shared link while another position is saved.** The link wins. A missing section falls back within its chapter, with an explanation | P0 | Exists | None |
-| R05 | **Change text size while reading.** The passage stays recognisable; body, headings, code, captions and quotes all scale; preferences persist, or are honestly session-only | P0 | Control exists | Default mobile size feels small and the control is hard to find (author feedback). Fix both in V4; check on a real phone |
-| R06 | **Open a figure or note, then close it.** The explanation has context; closing returns to the passage and a sensible focus | P0 | Only for specific figures | A general figure view with return. Flagship pieces depend on diagrams |
-| R08 | **Read EN or ZH; use contents, next and previous, search and the language switch.** Ordinary paths stay in the URL's edition; an overview offers the Chinese original without pretending to be a translation | P0 | Exists | Recheck after the rename and the new English pieces |
-| R11 | **Search, an empty result, or corrupt saved data.** Search covers only available text, with clear recovery; bad storage never blocks reading | P0 | Exists | None |
-| R12 | **Switch accent, paper tone, light or dark, reduced motion; a failed image.** Text stays legible and selected controls are identifiable without colour alone; failed images leave captions and a way back | P0 | Six accents exist | Three accents and four paper tones (24 combinations); test failed images |
-| R15 | **Report a problem.** From any chapter, a reader can open a GitHub issue with the chapter, section and selected text filled in. Nothing is sent without the reader's action | P0 | GitHub issue draft exists | Make the entry easy to find from every chapter. Email comes later, with the Volume II serial |
-| R04 | **Open contents mid-chapter, pick a section, close.** The heading is visible below the fixed controls; focus returns sensibly | P1 | Exists on desktop | Contents in a bottom sheet on mobile |
-| R07 | **Bookmark a passage, revisit it, remove it.** It is independent of automatic resume; a failed write never claims success | P1 | Exists | Restyle |
-| R09 | **Chapter → book home or book selection → Back.** Labels are distinct; language and place are kept; planned books are labelled as planned | P1 | Exists | Two-book landing becomes three works |
-| R10 | **Tablet split view; keyboard and touch.** The passage and figure stay in view; sidebars yield before the prose is squeezed | P1 | Tested in emulation | Real iPad check |
-| R13, R16 | **Arriving from LinkedIn at an author and works page; sharing a quote card.** | Phase 3 | Missing | Deferred with promotion (PDR-005 amendment, 28 November) |
-| R14 | **Part openers and the whole-book map.** Each part starts with its opener, and the map can be reached from any chapter | P1 | Missing | Reader support for part introductions |
+| ID | Expected outcome | Priority |
+| --- | --- | --- |
+| R01 | Show contents and a primary action that opens a readable chapter on the first visit. Never invent progress. | P0 |
+| R02 | Continue names and opens the saved chapter and section. It does not promise the exact paragraph. Explain stale-heading fallback to chapter start. Allow restarting. | P0 |
+| R03 | Shared links override progress. If a section is unavailable, open the start of the same chapter and explain why. | P0 |
+| R04 | Choose a section mid-chapter. Closing contents restores focus and leaves the heading visible below controls. | P1 |
+| R05 | On a phone, check that the default size is readable and readers can find the controls. Scale prose, headings, code, captions and quotes in place. Persist settings or indicate session-only use. | P0 |
+| R06 | Every approved illustration opens at a larger size. Figures and notes retain context. Closing restores position and focus. | P0 |
+| R07 | Save, revisit and remove passage bookmarks independently of resume. Report failed writes without showing a saved state. | P1 |
+| R08 | Contents, ordinary navigation, search and Continue stay in the URL language. Switch only on reader request. Label overviews visibly in navigation and search, including any links to the Chinese original. | P0 |
+| R09 | Distinguish home from the three-work shelf and explicitly label works that are not yet available. Back preserves language and place. | P1 |
+| R10 | Split view supports touch and keyboard. Keep the passage and figure in view. Collapse sidebars before they crowd the text. | P1 |
+| R11 | Search only available text. Provide a way back from empty results. Readers must still be able to open chapters directly if local storage is blocked or corrupt. | P0 |
+| R12 | All 24 combinations remain legible. Selection uses non-colour cues. Reduced motion preserves actions. Image failure preserves captions and return. | P0 |
+| R13 | Campaign landing retired by author, 11 December 2026. | Out of scope |
+| R14 | Each part has an opener. Every chapter reaches the map. | P1 |
+| R15 | Make Report a problem easy to find in every chapter. Preview feedback locally with chapter and section. Only include selected text with explicit consent. Open a GitHub draft only when the reader chooses to. Only the reader submits it. | P0 |
+| R16 | Promotional cards retired 11 December 2026. Keep direct links. | Out of scope |
 
 ## Verification
 
-- **Devices and browsers:** a real iPhone and iPad in Safari, plus desktop Safari and Chrome. Emulation alone does not count.
-- **Coverage:** both languages; four paper tones, each in light and dark; reduced motion; denied storage; a failed image.
-- **Audience panel first:** before real readers, the [audience panel](../roles/audience-panel.md) rehearses each flagship piece with the relevant [personas](../audience/personas.md). Its reports are hypotheses for revision, never acceptance.
-- **Human reading:** three to five target readers each read one flagship piece without coaching, then explain the mechanism in their own words. Record where they stalled, separately from what they said.
-- **Who records what:** the Developer records build, test and device results in the task file. The Tech Lead checks them first, and the PM runs the product desk check. The author gives the final reader verdict.
+- Check both languages, 3 accents × 4 tones × 2 modes, enlarged text, reduced motion, denied storage and image failure. Include desktop Safari and Chrome plus real iPhone and iPad Safari.
+- Rehearse flagship pieces with the [audience panel](../roles/audience-panel.md) and relevant [personas](../audience/personas.md). Simulations yield hypotheses only. Then three to five target readers each read one flagship piece unaided and explain the mechanism in their own words. Follow the [T-013 question order](../audience/reader-trial-plan.md#how). Change one condition, then ask where they slowed down or skipped.
+- The Developer records checks. The Tech Lead reviews first. The PM checks the product and the Designer checks the interface. The Final Reviewer states which evidence they independently verified. The author decides.
 
 ## Signals after release
 
-No targets are set; record what actually happens. For this edition, the signal that matters is whether readers can explain a mechanism, and where they stall. Promotion signals start in Phase 3: post replies, peer shares, and conversations that mention the work.
+Record stalls separately from feedback and explanations. Measurement requires author approval and privacy review ([T-009](../tasks/README.md)).
 
-Site measurement starts after this edition is public ([PDR-005](../decisions/pdr-005-project-purpose.md#decisions)).
+<a name="decisions-needed-before-release-scope-is-frozen"></a>
 
-## Decisions needed before release scope is frozen
+## Current decisions
 
-| ID | Decision | Status |
+| Topic | Decision in force and why | Decision-maker, date and source |
 | --- | --- | --- |
-| O01 | Public name for this edition. "Beta1" was the author's earlier candidate | Decided ([PDR-010](../decisions/pdr-010-v4-acceptance-and-edition.md)): no version name in the reader. The status labels 新修订 and 初版 say which pieces are revised, and dated release notes record each update |
-| O02 | Languages | Decided: Chinese first. The existing English adaptations stay; new adaptations come in Phase 3 |
-| O03 | PDF | Decided: the 209-page edition stays; a new PDF follows the stable revision |
-| O04 | Which devices and browser versions count as supported | Decided ([PDR-010](../decisions/pdr-010-v4-acceptance-and-edition.md)): Safari on iOS and iPadOS 17 or later; the latest two major versions of desktop Safari, Chrome and Edge; Firefox readable, without the typographic enhancements |
-| O05 | Chapter gestures | Decided: none in the main flow; an explicit next-chapter control ([PDR-006](../decisions/pdr-006-two-desk-workflow.md#design-amendments-to-pdr-003)) |
-| O06 | How much manuscript this edition revises | Decided: the five flagship pieces, a deepened Part 8, the preface, the part openers, the Part 8 trim and the closing retitle. The rest is Phase 2 maintenance |
-| O07 | Whether the Part 4 PostgreSQL example is promised as runnable | Decided 28 November (author): a desk trace against the PostgreSQL 18 documentation is enough for this edition ([trace](../../book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-desk-trace-20261128.md)). The piece says it was traced, not run; a container run is optional later |
-| O09 | Email feedback route | Decided: GitHub only for this edition; email later, with a dedicated address ([PDR-009](../decisions/pdr-009-reader-feature-triage.md)) |
-| O08 | Which flagship pieces get English | Deferred to Phase 3 (PDR-005 amendment, 28 November) |
-| O10 | What English readers see once the Chinese browser chapter is revised and its English adaptation is not | Decided ([PDR-010](../decisions/pdr-010-v4-acceptance-and-edition.md)): keep the English text as it is and show a one-line note, "Adapted from the first Chinese edition. The Chinese chapter has since been revised", linking to the revised Chinese ([V4 design](../design/v4/reader-v4-design.html), English section) |
+| Purpose and order | Volume I comes first. The author may read a beta and invite readers while later works proceed. Keep reader feedback distinct from editorial review. Promotion retired 11 December 2026. | Author, 26–28 November and 14 December 2026. [PDR-001](../decisions/pdr-001-first-volume.md#context-and-choice), [PDR-005 amendment](../decisions/pdr-005-project-purpose.md#amendment--volume-i-first-promotion-last-28-november-2026), [current roadmap](../roadmap.md#order-of-work--rules-for-every-role-and-ai) |
+| Titles and positioning | Use **Now That AI Is Here** / **既然 AI 已经来了** for the series. Preserve individual titles, subtitles, audiences, bylines, the shared voice and both PDFs. Keep book and chapter routes stable below the new Pages prefix. | Author, 27–28 November and 18 December 2026. [PDR-007](../decisions/pdr-007-titles-and-positioning.md#decisions), [series identity](../decisions/pdr-007-titles-and-positioning.md#series-identity) |
+| Languages and depth (O02, O06, O08) | Pair each adaptation with reviewed Chinese source bytes. Review before publication. The Part 2 and 4 samples set the depth standard for Chapter 1, browser foundations and AI evaluation. | Author, 26–28 November. [PDR-001 amendment](../decisions/pdr-001-first-volume.md#amendment--m4-reference-samples-and-paired-designs), [PDR-005 amendment](../decisions/pdr-005-project-purpose.md#amendment--volume-i-first-promotion-last-28-november-2026), [revision plan](../../book/planning/volume-one-revision-plan.md) |
+| Print (O03) | Freeze the source for each proof. Check contents, headings, figures and links. Preserve the first edition. | Author, 26–28 November. [PDR-001 amendment](../decisions/pdr-001-first-volume.md#amendment--m4-reference-samples-and-paired-designs), [PDR-005 amendment](../decisions/pdr-005-project-purpose.md#amendment--volume-i-first-promotion-last-28-november-2026) |
+| Edition labels (O01) | Chinese pieces use 新修订 or 初版 from `revision`. Record a dated release note in the repository for every public update. No edition-wide label or provisional Beta 1 badge. | Author, 28 November. [PDR-010](../decisions/pdr-010-v4-acceptance-and-edition.md#decisions) |
+| Resume and bookmarks | Keep progress and bookmarks on-device, separated by book and language. Preserve existing Volume I links and bookmarks. Keep R02, R03 and R07 distinct. | Author with Product clarification, 26 November. [PDR-002](../decisions/pdr-002-reading-state.md#context-and-choice) |
+| Paired languages | Pair comparable widths and settings. Use English layer names and reviewer captions outside Chinese frames. Follow R08. | Author, confirmed 26 November. The original request date is unrecorded. [PDR-003](../decisions/pdr-003-design-editions.md#context-and-choice) |
+| V4 visual direction | Keep A + B's restrained controls and serif prose without drop caps. Blue, Iris and Graphite replace earlier palettes. White, Paper, Mist and Quiet grey each support light and dark. | Author, 28 and 30 November. [PDR-009 decisions and art direction](../decisions/pdr-009-reader-feature-triage.md#art-direction--decided-28-november-2026), [PDR-012](../decisions/pdr-012-v4-motion.md#decisions) |
+| Browser support (O04) | Check each T-010 slice on iOS and iPadOS Safari 17+, and the latest two major desktop versions of Safari, Chrome and Edge. Firefox must remain readable and usable without optional typography. | Author, 28 November. [PDR-010](../decisions/pdr-010-v4-acceptance-and-edition.md#decisions) |
+| Chapter navigation and motion (O05) | Keep native navigation and a visible next control. Preserve V4 at rest. Only effects 2 (cover) and 9 (next chapter) may take over navigation after technical checks. Until those pass, use ordinary links. Check effect 7 before implementation. | Reviewer under delegation, 27 November. Author, 30 November. [PDR-006 design amendment](../decisions/pdr-006-two-desk-workflow.md#design-amendments-to-pdr-003), [PDR-012](../decisions/pdr-012-v4-motion.md#decisions), [motion checks](../design/v4/motion.md#check-before-building) |
+| Figure, note and feedback scope (O09) | R06 includes margin notes where needed. R15 uses GitHub. Email and RSS remain optional. | Author, 28 November. [PDR-009](../decisions/pdr-009-reader-feature-triage.md#decisions), [PDR-005 amendment](../decisions/pdr-005-project-purpose.md#amendment--volume-i-first-promotion-last-28-november-2026) |
+| PostgreSQL evidence (O07) | The Part 4 PostgreSQL 18 example is a documented desk trace. For lock timing, use the [corrected example](../../book/revisions/zh/volume-one-r3-depth/p4-roll-call.md#把两个时钟拨慢一些). A container run is optional and needs separate approval. | Author, 28 November. [T-012 change of plan](../tasks/T-012-postgresql-example.md#change-of-plan--28-november-2026), [desk trace](../../book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-desk-trace-20261128.md) |
+| English revision notice (O10) | Retain earlier adaptations. Only when the paired and current Chinese source hashes differ, link to the revision with “Adapted from the first Chinese edition. The Chinese chapter has since been revised”. The notice makes no promise of a new translation. Unreviewed source changes still fail validation. | Author, 28 November. [PDR-010](../decisions/pdr-010-v4-acceptance-and-edition.md#decisions) |
+| Design authority and acceptance | Build each slice from a fixed Figma snapshot. Designer supplies references, Visual Designer draws, Tech Lead and Designer check evidence. Independent review precedes author acceptance. | Author, 29–30 November, with the native drawing route approved on 2 December. [PDR-011](../decisions/pdr-011-figma-first.md#decisions), [PDR-013](../decisions/pdr-013-design-split.md#decisions). The later route and review are recorded on the local T-014 task branch. |
+| Measurement | Separate reader evidence from analytics. Any future usability measurement needs its own purpose, privacy and implementation decision. No home-built collector. | Author, 27–28 November. [PDR-005 decisions](../decisions/pdr-005-project-purpose.md#decisions), [PDR-005 amendment](../decisions/pdr-005-project-purpose.md#amendment--volume-i-first-promotion-last-28-november-2026) |
+| Workspace and collaboration | Use task worktrees. Keep the author’s checkout clean. Current roles, mailbox and stages supersede older handoffs. Separate review, acceptance, author approvals and voice pass. | Author, 26 November–2 December. [PDR-004](../decisions/pdr-004-author-main.md#context-and-choice), [PDR-006](../decisions/pdr-006-two-desk-workflow.md#decision), [PDR-008 amendments](../decisions/pdr-008-roles-and-modes.md#amendment--tech-lead-in-the-execution-group-29-november-2026), [working rhythm](../../AGENTS.md#working-rhythm), [collaboration](../collaboration.md) |
 
 ## Design reference and constraints
 
-- **Design of record:** [`docs/design/v4/reader-v4-design.html`](../design/v4/reader-v4-design.html), 39 frames, built for [T-010](../tasks/T-010-v4-reader.md). The author accepted it on 28 November 2026 ([PDR-010](../decisions/pdr-010-v4-acceptance-and-edition.md)). Tokens and component guidelines come from the [Editorial Reader design system](https://claude.ai/artifact/YWreQbgH39fzcEYqkFvPXL) (author-private), updated for V4 on 28 November; where the two differ, the design file wins.
-- **Figma:** optional. The author's seat is View, so the V4 design lives in the repository. The older Figma file, including the V3.1 candidate, is reference only.
-- **Layout:** long-form comfort comes first. Text, code, tables and captions must fit at 320 px and when text is enlarged; a narrow-layout overlap of book-card artwork with its text was seen on 26 November and needs rechecking.
-- **Motion:** no scroll hijacking, no infinite animation loops, and an alternative for every action under reduced motion.
-- **Language pairs:** Chinese and English screens are designed as matching pairs, with English layer names and reviewer captions placed outside the reader interface.
+- The [39-frame V4 HTML reference](../design/v4/reader-v4-design.html) accepted 28 November 2026 ([PDR-010](../decisions/pdr-010-v4-acceptance-and-edition.md)) backs up Figma. Keep the design system private. Use official Figma access, protect legacy resources and leave Bridge retired.
+- The author authorised local [T-010](../tasks/T-010-v4-reader.md) on 3 December and accepted V4 in Figma on 7 December. Check covers, interactions, screen readers and devices separately. Push, PR, merge, publication and deployment each need permission.
+- At 320 px and with enlarged text, keep prose, captions and book cards free of clipping or overlap. Let wide code and tables scroll inside their own regions without widening the page.
+- Standalone contents reuse V4 typography, numbering and part hierarchy. In chapters use a phone sheet or pinnable wide sidebar. Align unnumbered preface and closing titles.
+- Keep the [12 motion effects](../design/v4/motion.md) ([PDR-012](../decisions/pdr-012-v4-motion.md)) and the chapter-end dock (effect 13). Provide reduced-motion alternatives for all 13. No scroll hijacking or endless loops.

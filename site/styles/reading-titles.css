@@ -1,0 +1,128 @@
+/* PDR-014, U1/U2. Unitless leading follows both the scale and the title override. */
+:is(.chapter-opener:not([data-original]), .volume-part-start) {
+  --opening-gap: 40px;
+  --title-gap: 32px;
+  --label-size: .75rem;
+  --label-leading: calc(17 / 12);
+  --number-size: 2.875rem;
+  --number-leading: calc(54 / 46);
+  --title-size: 1.6875rem;
+  --title-leading: calc(37 / 27);
+  --title-fallback: var(--fonts-reading-chinese);
+}
+:is(.chapter-opener, .volume-part-start):lang(en) {
+  --title-size: 1.875rem;
+  --title-leading: calc(38 / 30);
+  --title-fallback: var(--fonts-reading-english);
+}
+@media (min-width: 744px) {
+  :is(.chapter-opener:not([data-original]), .volume-part-start) {
+    --opening-gap: 64px;
+    --title-gap: 40px;
+    --label-size: .8125rem;
+    --label-leading: calc(19 / 13);
+    --number-size: 3.375rem;
+    --number-leading: calc(64 / 54);
+    --title-size: 2rem;
+    --title-leading: calc(44 / 32);
+  }
+  :is(.chapter-opener, .volume-part-start):lang(en) {
+    --title-size: 2.125rem;
+    --title-leading: calc(43 / 34);
+  }
+}
+@media (min-width: 1280px) {
+  :is(.chapter-opener:not([data-original]), .volume-part-start) {
+    --opening-gap: 72px;
+    --number-size: 3.75rem;
+    --number-leading: calc(72 / 60);
+    --title-size: 2.125rem;
+    --title-leading: calc(47 / 34);
+  }
+  :is(.chapter-opener, .volume-part-start):lang(en) {
+    --title-size: 2.25rem;
+    --title-leading: calc(46 / 36);
+  }
+}
+
+:is(.chapter-opener:not([data-original]), .volume-part-start) :is(.chapter-part-label, .chapter-number, .volume-part-number, h1) {
+  font-family: "Vibe Heading Serif", var(--title-fallback);
+  font-weight: 700;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-break: strict;
+}
+:is(.chapter-prose, .volume-part-body) :is(.chapter-opener:not([data-original]), .volume-part-start) h1 {
+  font-size: var(--reader-size-title, calc(var(--title-size) * var(--reader-scale, 1)));
+  line-height: var(--title-leading);
+  text-spacing-trim: trim-start;
+}
+.chapter-opener h1 .title-word { white-space: nowrap; }
+@media (max-width: 360px) {
+  :is(.chapter-opener:not([data-original]), .volume-part-start):lang(en) h1 {
+    hyphens: auto;
+    letter-spacing: -.012em;
+  }
+}
+.chapter-opener:not([data-original]) .chapter-part-label {
+  margin-bottom: 12px;
+  font-size: calc(var(--label-size) * var(--reader-scale, 1));
+  line-height: var(--label-leading);
+  letter-spacing: .06em;
+  text-transform: none;
+}
+:is(.chapter-opener:not([data-original]), .volume-part-start) :is(.chapter-number, .volume-part-number) {
+  margin-bottom: 12px;
+  font-size: calc(var(--number-size) * var(--reader-scale, 1));
+  line-height: var(--number-leading);
+  letter-spacing: .02em;
+  font-variant-numeric: normal;
+}
+
+.chapter-opener:not([data-original]) { padding-block-start: var(--opening-gap); }
+.chapter-opener:not([data-original]) .section-heading {
+  padding-block-end: 0;
+  margin-block-end: var(--title-gap);
+}
+.chapter-opener:not([data-original]) .chapter-lead { margin-block-start: 0; }
+.chapter-opener:not([data-original]) .section-heading + :is(.chapter-lead, .chapter-opening-grid) {
+  padding-block-start: 0;
+}
+@media (width < 40rem) {
+  /* A full-width lead must clear the 44px section actions button. */
+  .chapter-opener:not([data-original]) .section-heading:has(.section-actions):has(+ :is(.chapter-lead, .chapter-opening-grid)) {
+    margin-block-end: 44px;
+  }
+}
+@media (744px <= width < 1024px) {
+  /* Only the heading uses the wider tablet measure. Leave the reading column alone. */
+  .chapter-opener:not([data-original]) :is(.chapter-part-label, .section-heading) {
+    margin-inline: calc(50% - 320px);
+  }
+}
+
+.volume-part-body .volume-part-start {
+  padding-block: calc(var(--opening-gap) - 16px) 0;
+  margin-block-end: var(--title-gap);
+}
+
+/* Keep the 2px dock trigger centred in the space before the closing rule. */
+.chapter-column:has(.chapter-opener:not([data-original])) {
+  --closing-gap: 48px;
+}
+@media (min-width: 744px) {
+  .chapter-column:has(.chapter-opener:not([data-original])) { --closing-gap: 64px; }
+}
+@media (min-width: 1280px) {
+  .chapter-column:has(.chapter-opener:not([data-original])) { --closing-gap: 72px; }
+}
+.chapter-column:has(.chapter-opener:not([data-original])) > .chapter-end-marker {
+  margin-block: calc((var(--closing-gap) - 2px) / 2);
+}
+.chapter-column:has(.chapter-opener:not([data-original])) > .chapter-pagination.chapter-end {
+  margin-block-start: var(--closing-gap);
+}
+.chapter-column:has(.chapter-opener:not([data-original])) > .chapter-end-marker + .chapter-pagination.chapter-end {
+  margin-block-start: 0;
+}

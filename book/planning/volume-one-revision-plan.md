@@ -54,15 +54,17 @@ Each batch covers one part. Before drafting, the PM reads every piece in the par
 
 ## Classic cases · added 30 November
 
+**18 December export check.** Chapters 21 and 42 already contain the examples. Chapter 26 explains how to check the original enrolment request. Its transfer scene remains a proposal.
+
 The author asked on 30 November for these classic engineering cases to be added. They go into existing pieces, so **No new chapters** still holds. Each case starts from a story, never from a question bank.
 
 A piece's chapter number, as readers see it, is one lower than its manifest order. The per-chapter plans use the manifest order.
 
 | Case | Piece | Chapter | Manifest order | When |
 | --- | --- | --- | --- | --- |
-| **Personal information (PII) and AI.** First priority among these cases | “我能报这门课吗？”要请模型来答吗？ (`p8-ask.md`) | 42 | 43 | Phase 1, in the Part 8 batch ([plan](phase-one-chapter-plans.md#43--can-the-model-say-whether-i-can-enrol)) |
-| **An atomic transfer** within one database | 最后一把椅子，两个人同时伸手 (`p4-roll-call.md`, F5) | 21 | 22 | Phase 1. The changed F5 needs a new first review ([plan](phase-one-chapter-plans.md#f5--最后一把椅子两个人同时伸手-p4-roll-callmd-writer-standard-sample-r1-about-3300-plus-sql)) |
-| **“转账失败”, but the other person received the money** | 再试一次，用的是哪一次的号码 (`p5-receipt.md`) | 26 | 27 | Phase 2, in the Part 5 batch |
+| **Personal information (PII) and AI.** First priority among these cases | “我能报这门课吗？”要请模型来答吗？ (`p8-ask.md`) | 42 | 43 | Present in the Part 8 text ([plan](phase-one-chapter-plans.md#43--can-the-model-say-whether-i-can-enrol)) |
+| **An atomic transfer** within one database | 最后一把椅子，两个人同时伸手 (`p4-roll-call.md`, F5) | 21 | 22 | Present in Table 21-4 ([plan](phase-one-chapter-plans.md#f5--最后一把椅子两个人同时伸手-p4-roll-callmd-writer-standard-sample-r1-about-3300-plus-sql)) |
+| **“转账失败”, but the other person received the money** | 再试一次，用的是哪一次的号码 (`p5-receipt.md`) | 26 | 27 | Proposed comparison only |
 
 **For the Part 5 transfer case:**
 
@@ -85,7 +87,7 @@ A table that maps classic interview questions to chapters is in the [backlog](..
 
 A short piece is not a fault in itself. Short reads suit this book. Merge only when two pieces tell one scene, and deepen only where a reader cannot yet check the claim.
 
-**The Writer's existing drafts.** The two calibration samples were already revised on 26 November ([handoff](../../docs/handoffs/writer/m4-standard-samples.md)): an accepted calibration r1 and a later standard-sample manuscript r1 that is still in review. Pieces 4 and 5 continue from the later r1. Their review is the first task when execution resumes; they are not rewritten from scratch.
+**The Writer's existing drafts.** The two calibration samples were already revised on 26 November ([handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/ca252826e644f0d3e444ee71c789e761c2f928cb/docs/handoffs/writer/m4-standard-samples.md#L45-L65)): an accepted calibration r1 and a later standard-sample manuscript r1 that is still in review. Pieces 4 and 5 continue from the later r1. Their review is the first task when execution resumes; they are not rewritten from scratch.
 
 ## Scene-led writing · the author's direction of 27 November
 

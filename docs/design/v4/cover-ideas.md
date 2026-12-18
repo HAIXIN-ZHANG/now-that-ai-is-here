@@ -1,4 +1,6 @@
-# V4 cover ideas
+# V4 cover ideas · historical study
+
+**Archive note, 18 December.** These proposals predate the three released covers. See the [current bookshelf](https://haixin-zhang.github.io/now-that-ai-is-here/books/). The dates, titles and references to “current” artwork below describe the November study only.
 
 *Designer, 30 November 2026. **Ideas saved for later: not accepted, and not started.** The author decides when this work begins. Covers and illustrations are added gradually, after the overall design (author, 30 November).*
 

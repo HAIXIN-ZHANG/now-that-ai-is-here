@@ -1,6 +1,6 @@
 # 项目阶段速览
 
-2026 年 11 月 28 日更新。这页给作者用中文快速看清项目现状。正式安排以 [roadmap](roadmap.md) 和[决策记录](decisions/README.md)为准。旧版速览已[归档](archive/stage-summary.zh-CN-2026-11-27.md)。
+以下为 2026 年 11 月 28 日的阶段记录。12 月 18 日，作者已确认[系列名](decisions/pdr-007-titles-and-positioning.md#series-identity)为 Now That AI Is Here（既然 AI 已经来了）。正式安排以 [roadmap](roadmap.md) 和[决策记录](decisions/README.md)为准。旧版速览已[归档](archive/stage-summary.zh-CN-2026-11-27.md)。
 
 ## 为什么做这件事
 
@@ -42,5 +42,5 @@ Codex 暂时没有额度，它的任务先排队等着，见[任务列表](tasks
 - 把 Figma 席位改成 Full 或 Dev；
 - 决定 5 人试读的时间；
 - 第二册的连载平台留到推广阶段再定；
-- 定公开版本名和系列名；
+- 定公开版本名；
 - 确认代表作中哪些先出英文版。

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 418" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="7" y="32" width="250" height="69" rx="9"/>
+    <rect x="7" y="115" width="250" height="69" rx="9"/>
+    <rect x="7" y="198" width="250" height="69" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+    <rect x="7" y="290" width="250" height="34" rx="9"/>
+    <rect x="7" y="342" width="250" height="69" rx="9"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M132 101v12m-3-4 3 4 3-4"/>
+    <path d="M132 184v12m-3-4 3 4 3-4"/>
+    <path d="M132 267v21" stroke-dasharray="2 3"/>
+    <path d="M129 284l3 4 3-4"/>
+    <path d="M132 324v16m-3-4 3 4 3-4"/>
+  </g>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="21" y="21" font-weight="700">One change of session</text>
+
+    <text x="21" y="51" font-weight="700">Lin · any room on Sunday?</text>
+    <text x="21" y="71">Access checked. One place found.</text>
+    <text x="21" y="91">Neither roll changes.</text>
+
+    <text x="21" y="134" font-weight="700">App · draft a move to Sunday</text>
+    <text x="21" y="154">Phone has the operation number.</text>
+    <text x="21" y="174">Lin confirms the draft.</text>
+
+    <text x="21" y="217">Recheck access, enrolment and seat.</text>
+    <text x="21" y="237" font-weight="700">Database · one transaction commits</text>
+    <text x="21" y="257">Move the seat and save the receipt.</text>
+
+    <text x="21" y="312" font-weight="700">Reply lost · phone still needs lookup</text>
+
+    <text x="21" y="361" font-weight="700">After tunnel · look up same number</text>
+    <text x="21" y="381">Recheck access. Return saved receipt.</text>
+    <text x="21" y="401">Same confirmation, no second move.</text>
+  </g>
+</svg>

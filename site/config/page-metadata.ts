@@ -4,31 +4,33 @@ import { withBasePath } from './deployment.ts';
 import { getMessages, type Locale } from './i18n.ts';
 import { site } from './site.ts';
 
-type ReadingSurface = { kind: 'home' | 'directory' | 'companion' }
+type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' }
   | { kind: 'chapter' | 'overview'; chapterId: string };
-type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string };
+type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string };
 
 export function seriesMetadataName(locale: Locale): string {
-  const author = getMessages(locale).authorName;
-  return locale === 'zh' ? `${author}的书` : `Books by ${author}`;
+  return site.name[locale];
 }
 
-export function readingMetadata(locale: Locale, bookId: BookId, page: PageIdentity): Metadata {
-  const edition = bookCatalog[bookId].editions[locale];
+export function readingMetadata(locale: Locale, bookId: BookId | 'series', page: PageIdentity): Metadata {
+  const edition = bookId === 'series' ? { title: seriesMetadataName(locale) } : bookCatalog[bookId].editions[locale];
   const title = page.title ?? edition.title;
-  const description = page.description ?? edition.description;
+  const description = page.description ?? ('description' in edition ? edition.description : edition.title);
   // A local mount and a rehearsal prefix do not claim a different public canonical URL.
   const url = (route: string) => new URL(withBasePath(route, site.publicBasePath), site.publicOrigin);
-  const cover = { url: url(edition.cover.src), alt: edition.cover.alt, width: 480, height: 640 };
+  const cover = 'readerCover' in edition ? { url: url(edition.readerCover), alt: edition.title, width: 740, height: 1050 } : null;
   return {
     title: { absolute: title }, description,
-    alternates: { canonical: url(page.route).href },
+    alternates: { canonical: url(page.route).href,
+      ...(page.alternate ? { languages: { en: url(locale === 'en' ? page.route : page.alternate).href,
+        'zh-CN': url(locale === 'zh' ? page.route : page.alternate).href } } : {}),
+    },
     openGraph: {
       type: page.kind === 'chapter' ? 'article' : 'website',
       siteName: seriesMetadataName(locale), locale: locale === 'zh' ? 'zh_CN' : 'en_AU',
-      title, description, url: url(page.route), images: [cover],
+      title, description, url: url(page.route), images: cover ? [cover] : [],
     },
-    twitter: { card: 'summary', title, description, images: [cover] },
+    twitter: { card: 'summary', title, description, images: cover ? [cover] : [] },
     other: {
       'vctw:series': site.id, 'vctw:book': bookId, 'vctw:edition': locale, 'vctw:surface': page.kind,
       ...('chapterId' in page ? { 'vctw:chapter': page.chapterId } : {}),

@@ -19,7 +19,7 @@
      Capture both sessions' full transcripts, including waits, row counts and errors.
   3. Run the retry and cancellation steps from 更新零行… and 取消一次，椅子回来几次. Check that cancelling once returns exactly one seat.
   4. Record the isolation level in use (`SHOW transaction_isolation;`).
-  5. Compare each result with the manuscript's claims and with the Writer's paper trace in the [handoff](../handoffs/writer/m4-standard-samples.md). List every mismatch.
+  5. Compare each result with the manuscript's claims and with the Writer's paper trace in the [handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/ca252826e644f0d3e444ee71c789e761c2f928cb/docs/handoffs/writer/m4-standard-samples.md#L69-L74). List every mismatch.
 - **Must not change.** The manuscript. This task only produces evidence; the Writer revises in T-011.
 - **Acceptance.**
   - Transcripts committed under `book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-<date>.md`, with the version, the commands and the outputs.

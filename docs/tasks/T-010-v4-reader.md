@@ -6,7 +6,8 @@
 
 - **Goal.** Phase 1's reader interface is live and then frozen (roadmap rule 4). A reader on a phone or a desktop gets a book-like page and a quiet interface: one serif column, a chapter opener, a next-chapter card, a bottom sheet for contents and text settings, one style for figures, code and tables, part openers, honest status labels, and a GitHub route for reporting a problem.
 - **Executor.** Developer.
-- **Design of record.** [`docs/design/v4/reader-v4-design.html`](../design/v4/reader-v4-design.html). Open it in a browser. It has 39 frames with English reviewer captions, the layout and motion tables, and an acceptance table that matches the slices below. Values come from the Editorial Reader design system (author-private artifact), which since 28 November also documents the seven V4 components and the V4 sizes ([status](../design/v4-status.md#design-system-follow-up)). Its tokens are copied into the design file. Where this brief and the design file disagree, the design file wins; report the conflict in the Handoff.
+- **First source: Figma** ([PDR-011](../decisions/pdr-011-figma-first.md)). Do not start until the author has accepted the full V4 drawing in Figma. Each slice names the snapshot it is built from.
+- **Backup.** [`docs/design/v4/reader-v4-design.html`](../design/v4/reader-v4-design.html). Use it for what Figma does not show. Open it in a browser. It has 39 frames with English reviewer captions, the layout and motion tables, and an acceptance table that matches the slices below. Values come from the Editorial Reader design system (author-private artifact), which since 28 November also documents the seven V4 components and the V4 sizes ([status](../design/v4-status.md#design-system-follow-up)). Its tokens are copied into the design file. If the sources disagree, the slice's Figma snapshot comes first, then the design file, then this brief. Report the conflict before building it. The PRD, accessibility rules and browser support still apply.
 - **Inputs.**
   - [PRD](../product/volume-one-public-edition.md): R01–R16.
   - [PDR-009](../decisions/pdr-009-reader-feature-triage.md): what is kept, deferred, paused and stopped, and the 28 November art direction.
@@ -15,20 +16,28 @@
 
 ### Slices
 
-Eight slices, one pull request each, in this order. Each slice must be accepted before the next one starts, unless the Tech Lead plans two that do not overlap and the Designer agrees. Every slice is a [checkpoint](../collaboration.md#checkpoints).
+Eight slices, one pull request each, in this order. Each slice must be accepted before the next one starts, unless the Tech Lead plans two that do not overlap and the Designer agrees. Every slice is a [checkpoint](../collaboration.md#checkpoints). Slices 1, 5 and 6 also stop after their first working screen ([stage 5.2](../roadmap.md#phase-1-milestones)).
 
 | # | Slice | Design frames | PRD | Main files, as far as can be seen today |
 | --- | --- | --- | --- | --- |
 | 1 | **Typography and skeleton.** Serif reading faces; one centred column of 640 px (34em max below 1200 px); Chinese justified with keep-all titles; English left-aligned; margin notes from 1280 px, inline below; remove the three-column layout and the "On this page" column | Chapter opener ×3, layout and type tables | R05, R10, R12 | `panda/tokens.ts`, `panda/global-styles.ts`, `site/components/reading/reader-layout.tsx`, `on-this-page.tsx`, `markdown-content.tsx` |
 | 2 | **Chrome, noise and bookmarks.** One header that is transparent at the top and glass once scrolled, hiding on scroll down; 2 px progress line; phone dock (Contents, Search, Text, Bookmark); section actions only on heading hover, focus or long-press; faint prose links; bookmark toast, bookmarks sheet and honest failure, kept separate from Continue | Opener, chapter end, bookmarks ×2 | R04, R07 | `site-header.tsx`, `reading-tools.tsx`, `reading-progress.tsx`, `section-actions.tsx`, `chapter-header-menu.tsx` |
 | 3 | **Opener, end and status.** Part label, chapter number, title, lead and reading time (300 Chinese characters or 200 English words a minute, code excluded, computed at build time); next-chapter card whose sentence is the next chapter's first line; previous, share and report actions; 新修订 and 初版 labels read from content data | Opener, chapter end, contents | R01, R02, R08 | `chapter-reader.tsx`, `chapter-navigation.tsx`, `chapter-pagination.tsx`, `site/content/` (data only) |
-| 4 | **Figures, code and tables.** Inset wells (radius 16 for figures, 12 for code); numbered captions per chapter (图 2-1, 代码 2-1, 表 2-1); code and wide tables scroll inside their well, never the page; figure view that grows from its position and returns focus and a 1.5 s highlight to the passage | Style guide ×2, figure view ×2 | R06 | `code-block.tsx`, `comparison-table.tsx`, `chapter-media.tsx`, `enrolment-figure.tsx`, `callout.tsx` |
+| 4 | **Figures, code and tables.** Inset wells (radius 16 for figures, 12 for code); numbered captions and SVG figures as set out in the [figure format](../design/v4/figure-format.md); code and wide tables scroll inside their well, never the page; figure view that grows from its position and returns focus and a 1.5 s highlight to the passage | Style guide ×2, figure view ×2 | R06 | `code-block.tsx`, `comparison-table.tsx`, `chapter-media.tsx`, `enrolment-figure.tsx`, `callout.tsx` |
 | 5 | **Sheets and settings.** One bottom-sheet component (500 ms, `cubic-bezier(0.32, 0.72, 0, 1)`, momentum close, focus trap, Escape); contents as a sheet on phones and a pinnable 300 px sidebar from 1200 px; text settings with a five-stop size slider, four page tones, appearance and three accents; per-role sizes behind a pushed level that reuses the existing role-size control and its storage | Contents ×2, settings ×2 | R05, R08, R12 | `ui/reading-size-control.tsx`, `ui/appearance-control.tsx`, `site/theme/*`, `book-navigation.tsx`, `sidebar-preference.ts` |
 | 6 | **Home and part pages.** A typographic cover component (book colour, serif title, spine, 10° turn at rest); first-visit and returning home with one primary action; a three-book shelf with honest status; part opener pages and the whole-book map (content arrives through T-007) | Home ×3, part opener, map | R01, R09, R14 | `home-page.tsx`, `home-content.ts`, `companion-book.tsx`, `book-choice-anchor.tsx`, new part-page route |
 | 7 | **Search, feedback, errors and failure states.** Edition-scoped search as a phone sheet and a desktop palette, with arrow-key navigation and landing below the header; the GitHub issue-draft sheet with prefilled book, chapter, section and selected text; 404; the moved-section fallback sentence; a failed figure shows its text description; the storage-denied banner; 320 px at 1.45× with no page scroll | Search ×2, report sheet, 404, moved link, failure ×3 | R03, R11, R12, R15 | `site/components/search/*`, `passage-tools.tsx`, `sharing.ts`, `not-found-content.tsx`, `global-not-found.tsx`, `chapter-media.tsx` |
 | 8 | **English edition and wide panels.** Paired English home, contents, search and 404; the per-chapter language sheet; the adaptation-out-of-date note (PRD O10, decided); from 600 px, settings as a popover and bookmarks, report and language as a centred dialog; the footer at chapter ends and on home | English ×6, tablet ×2, desktop footer | R08, R10 | `language-switch.tsx`, `site/config/i18n.ts`, `home-page.tsx`, `document-layout.tsx` |
 
+### Motion · added 30 November 2026
+
+Build the 12 effects on the [motion page](../design/v4/motion.md), each in the slice listed there. Where it changes an earlier rule, the motion page wins. That includes the header and dock in slice 2, the phone sheet in slice 5 and the cover in slice 6. In every slice, the screens at rest must still match their accepted Figma frames.
+
+**Before slice 3 starts, the Tech Lead checks effects 2, 7 and 9** as the motion page says. If 2 or 9 fails, use a normal page load and tell the Designer.
+
 ### Status labels: data, not hand-typed text
+
+If [T-016](T-016-content-foundations.md) is complete, use its status field, reading-time and chapter-number functions, image checks and out-of-date check. Do not build them again.
 
 Slice 3 adds one field to `ChapterEntry` in `site/content/manifest.ts`: `revision: 'revised' | 'first-edition'`. The reader shows 新修订 for `revised` and 初版 for `first-edition`. English entries do not show these labels.
 
@@ -70,7 +79,7 @@ The earlier reader was strong on behaviour, edge cases, accessibility and tests.
 
 ### Decisions already made, so do not reopen them
 
-- No drop cap. No chapter-change animation in Phase 1 (View Transitions are Phase 3). No ⌘K palette features beyond the look and arrow keys. No email feedback. No quote cards, RSS or author page.
+- No drop cap. The only chapter-change animations in Phase 1 are effects 2 and 9 on the [motion page](../design/v4/motion.md), and only if the Tech Lead's check passes. No ⌘K palette features beyond the look and arrow keys. No email feedback. No quote cards, RSS or author page.
 - Accent choices are Blue, Iris and Graphite; page tones are White, Paper, Mist and Quiet grey, each light and dark. The old six accents are removed, and a stored old value falls back to Blue.
 - **Fonts.** Spectral is self-hosted as a Latin subset (SIL Open Font License; add its notice). Chinese uses local faces only, "Songti SC", then "Noto Serif SC", then the system serif, with no CJK web font in Phase 1. A CJK web font would be a new decision.
 - **No new runtime dependency.** The sheet, slider and palette are built in the codebase. Ask before adding any package.
@@ -95,17 +104,75 @@ The earlier reader was strong on behaviour, edge cases, accessibility and tests.
 
 ### Extra layers
 
-- **Designer check** on every slice: compare against the design file at the four widths, then Pass, Pass with follow-ups, or Fix and recheck.
+- **Designer check** on every slice: compare against the slice's Figma snapshot, and against the design file for what Figma does not show, at the four widths, then Pass, Pass with follow-ups, or Fix and recheck.
 - **Audience panel** after slices 3 and 6, with personas P1, P2 and P4.
 - **PM stage check** after slice 8: walk the PRD journeys on the deployed preview. Device checks on a real iPhone and iPad before the final Pass: Songti SC on iOS, serif strokes in dark mode, the feel of the sheet, and text-spacing-trim and hanging-punctuation.
 - **Freeze.** After the final Pass, typography, colour and layout changes need a decision record approved by the author.
 
 ## Product and design notes
 
+The reader keeps the story titles. Chapter numbers, selected technical terms and the map are additional ways to find a topic. Readers can choose a verified section across a revision. The default destination for an outdated position is still the chapter start.
+
+## Approvals
+
+14 December 2026 · Local preparation of the English edition and Chinese A5-R5. The earlier merge approval applied to #86 only. Publishing this branch, merging and deploying each need a separate decision.
+
+12 December 2026 · The author requested local fixes for the reader and publication audit, with the procedure and outstanding issues retained for Claude. Keep manuscripts, the first edition and existing links intact. No publication or workflow changes are included.
+
 ## Handoff
+
+### 14 December 2026 · Volume I in both languages
+
+Based on #86 (`beca0a5`). Both editions include 51 texts, eight part openers and a map. The English continuation, chapter reports, search and figures now use the full edition. The export guard rejects private preview labels while preserving the access-control example in Chapter 33. The 293-page Chinese A5-R5 wraps long lines and identifies the printing on page 2. The original 209-page PDF and archived preview are unchanged.
+
+Local checks passed on both root and Pages exports. Each had 182 pages, 17,127 links and assets, 222 search entries per language and 105 Chromium tests. The shared check passed 106 unit tests. The 222 Chinese article headings matched the PDF in order. At 320, 390 and 1280 px, checked English 21 to 22, 48 to 49 and the closing, figure focus return, separate reading positions and the archive exit. Also checked old bookmarks and four negative preview-label cases. Hosted checks, physical devices, Safari and production release remain unverified for this candidate. The contents redesign and font decision are separate.
+
+### 13 December 2026 · Revised reader and A5-R4
+
+This local candidate supersedes the 12 December print and reader proofs. It includes the paired editorial corrections and the Chapter 22 erratum. The weekly report groups by school and course across schools. Figure 22-1 retains its SVG and location with an updated source digest. English reading still ends at Chapter 21. Four archived preview HTML files intentionally link to the published edition. The other 14 preview assets and the 209-page first edition retain their original bytes.
+
+### 12 December 2026 · Reader and print follow-up
+
+Local integration starts from the three-book shelf, bookmark identity, language labels and ordered print checks at `f8f97fd`. It also includes the saved text size fix from `293ceb3` and the public documentation corrections through `35d530c`. Production and local proofs remain separate.
+
+The local reader candidate is `6d3294aad07c1386e362b76b3e7c9dcb5c672d41`. Compare with `a68769d`. The PDF work is isolated at `4b1563d`, navigation and edition controls at `1573554` and search, position proofs and archived trial exits at `6d3294a`. The revised print code is A5-R3. It belongs to the published Chinese source set. Private revisions have no public route in this build.
+
+The section proofs cover the known 13b4a46 edition. A future edition needs its own verified baseline. A matching heading alone never authorises a jump. Chapter search uses public IDs checked against the manifest, including cached indexes. Keep the bilingual availability break after Chapter 21 until additional translations ship.
+
+### 11 December 2026 · Bookmark identity and language controls
+
+Developer, local follow-up to 1c57420. In passage-model, bookmark-store and reader-bookmarks, compare destinations without the source revision parameter, keep language, edition, section and fragment, display the newest saved copy and preserve unrelated stored history. Undo also checks the original href before removing a bookmark. No migration or write on load.
+
+Chapter-language now starts the button and native link names with the visible label. The four exact button selectors in reader and english-edition now include EN. The dialog title stays unchanged. Header-cold-start additionally checks the script-free link name. Passage-tools adds revision and anchor coverage.
+
+Passage-tools 6/6, changed-file lint, site and tools type checks passed. In-memory storage checks covered read-only deduplication, unrelated history and targeted removal. React static markup checks covered both controls in both languages. Browser suites, assistive technology, export and hosted CI were not run. Local handoff to the Tech Lead only, no publication.
+
+### 10 December 2026 · Volume I RC1 browser regression
+
+The local implementation reopens the short reading from both localized directories, preserves the Contents focus through hydration and a viewport change, keeps native fragment links below the header, and keeps the complete script-free phone contents inside the viewport. Search dismisses a reader panel before opening and tracks focus only for the selected destination. The V4 reader footer exposes the existing feedback link on both homepages and the Chinese directory. The English directory has the same 44 px target.
+
+Browser assertions now use the reviewed V4 title, Contents and focus surfaces, the real locale and edition destinations, and the current search identities. They still exercise keyboard and script-free navigation, cancellation, storage refusal and stale values, color contrast, narrow geometry, feedback, the first-edition paper prototype and the actual A5 download. The revision of Chapter 5 is checked through its revised table and figure; the archived chapter retains the interactive paper prototype. No cases or CI requirements were removed.
+
+The release verifier reads the same approved chapter and English pairing metadata as the website, checks both search indexes and their targets, and checks the original and current chapter routes. Content inputs remain the existing 51 Chinese pieces, English preface and Chapters 1–21, and a separate Chapter 48 overview. Chinese Chapter 22 retains the approved input already in the parent commit. The existing 18 Beta files, A5 PDF, dependencies and workflows are unchanged.
+
+The Tech Lead reviews the candidate independently. Only the author may approve publication. Local artifacts record the Git identity, export digests, command results and superseded failing runs. Hosted CI, Safari, Firefox and physical-device verification remain separate.
 
 ## Panel
 
 ## Review
+
+### 13 December 2026 · Local verification of the follow-up
+
+The revised preface exposed a test that treated the incoming source as the prior edition. The test now uses the released source digest, retains the changed-section and boundary cases and checks that an unknown digest cannot restore a section. Both saved passage links and ordinary refresh and Back at 320 px and 145% passed in Chromium.
+
+Local checks passed with 104 unit tests, 105 Pages browser cases and eight root smoke cases. Each export verified 144 pages and 13,241 links and assets. The independent check collected 222 headings from the 51 exported Chinese articles on each path and found all of them in order on their PDF bookmark pages, excluding the contents. See the [print notes](../../book/print/volume-one/README.md) for the raw text check. Physical devices, hosted checks and publication remain separate.
+
+### 12 December 2026 · Tech Lead local verification
+
+The first browser run exposed a retained search expansion and outdated checks for named links, directory coverage and keyboard order. The mobile jump also scrolled the sheet header. The revised build resets the result grouping on reopen, scrolls only the list and checks the chapter destination and focus. Root and Pages exports each verified 144 pages and 13,242 local references. The local check passed all 104 unit tests and the Pages Chromium run passed 104 tests. An independent loopback check made 118 requests including both print downloads.
+
+The chapter query replay returned the right first result for 147 Chinese and 63 English inputs. A separate replay against draft revisions offered a checked section for 35 of 61 old positions and kept 26 at the chapter start. The A5-R3 check preserved 60 contents destinations and 241 links. The raw text check found no remaining Kangxi radicals. Only the printing identifier page differed in the rendered comparison.
+
+Direction review remains open. Verify physical mobile devices, assistive technology, native PDF search and sharing previews separately. No hosted checks, deployment or public read-back of this candidate have taken place.
 
 ## Integration

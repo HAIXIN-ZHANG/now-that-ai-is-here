@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 373" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="2" y="34" width="260" height="65" rx="9"/>
+    <rect x="2" y="121" width="260" height="52" rx="9"/>
+    <rect x="2" y="219" width="125" height="72" rx="9"/>
+    <rect x="137" y="219" width="125" height="72" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+  </g>
+  <path d="M132 100v18m-4-4 4 4 4-4M132 174v18H64v24m-4-4 4 4 4-4M132 192h68v24m-4-4 4 4 4-4"/>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="2" y="19" font-weight="700">One handout, two storage locations</text>
+    <text x="15" y="58" font-weight="700">Student page → reads current H1</text>
+    <text x="15" y="81">Upload the revision to a separate H2.</text>
+    <text x="15" y="144" font-weight="700">Upload and check H2</text>
+    <text x="15" y="164">File saved; approval still needed.</text>
+    <text x="12" y="241" font-weight="700">Publish fails</text>
+    <text x="12" y="262">H2 is not current.</text>
+    <text x="12" y="282">H1 stays readable.</text>
+    <text x="147" y="241" font-weight="700">Approved H2</text>
+    <text x="147" y="262">Is H1 still current?</text>
+    <text x="147" y="282">Success: read H2</text>
+    <text x="2" y="317">An incomplete upload leaves H1 readable.</text>
+    <text x="2" y="338">Compare and switch in one write.</text>
+    <text x="2" y="358">If current changed, update zero rows.</text>
+  </g>
+</svg>

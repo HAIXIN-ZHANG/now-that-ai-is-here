@@ -81,3 +81,27 @@ Decided by the author on 29 November 2026, so that the author relays stages inst
 - **Two levels of review.** The Tech Lead's first review does not replace acceptance. Work is accepted at [checkpoints](../collaboration.md#checkpoints). Some kinds of work must be accepted before they are merged. Other routine work may be merged after the first review, the author's go-ahead and green CI, and is accepted with its stage.
 - **Reports** are usually two to five pages, with a first page for the author.
 - **Models.** Start with a capable main model. If the author is not happy with a stage's results, use a larger model for that role in the next one. Where practical, the Tech Lead runs on a different model from the people it reviews.
+
+## Amendment · shared mailbox (29 November 2026)
+
+The author found the relayed messages too frequent, asked for one shared place, and agreed to this approach on 29 November 2026. This replaces "The author relays" above for everyday hand-offs. Relay prompts remain the fallback.
+
+- **How it works.** The groups exchange short pointers in `mailbox/`, a git-ignored folder at the root of the author's main checkout. It started in `.local/handoff/`, and the author asked to move it out of `.local/`. Each group writes one file and reads the other's ([rules](../collaboration.md#shared-mailbox)). The queue, task files and pull requests stay the record. Both tools work on the same computer and in the same Git repository.
+- **Fewer interruptions.** Work is sent in batches, and reviewers list all findings at once. The author is contacted only at a checkpoint, when work is blocked, or for something only the author can decide or do.
+- **The author stays in the chat.** In the first trial, both mailbox files had a section for the author, and the Tech Lead put decisions and Figma steps there without raising them in the chat. The author then asked for every necessary exchange with them to be completed in the chat, and for the mailbox to hold only what the groups say to each other. Each question is asked once, by the session that will act on the answer ([rules](../collaboration.md#talking-with-the-author)).
+- **Approval does not change.** Nothing written in the mailbox is the author's approval. The author gives it directly to the session that will act.
+- **Alternatives.** Pasting every message was the cause of the problem. GitHub comments are public, and one tool has no command-line access to them. Scheduled checks would run without the author, but would use up the tools' allowance, so they are not set up.
+- **Limits.** The mailbox sends no alerts, so the author still prompts each group. It works only while both tools can reach the same folder. It is not backed up or versioned, which is why it holds only pointers.
+- **Review this** if entries are missed, if the two groups no longer share a computer, or if the author still has to pass on routine messages.
+
+## Amendment · assign tools by role (1 December 2026)
+
+The author agreed on 1 December 2026 to assign tools by role and to check the real repository when handing work over. The PM's detailed rules take effect once the author approves their merge. This replaces the fixed modes and group assignments above. It amends who gives the verdict in this record and [PDR-013](pdr-013-design-split.md).
+
+- **One, two or more tools may share the roles.** The [team table](../team.md#current-setup) records each assignment. The author can assign one task to a different tool and keeps the Final Reviewer in place unless they explicitly change that role.
+- **The [Final Reviewer](../team.md#final-reviewer) gives the AI team's verdict.** The PM still sets the goal and acceptance criteria. The Designer checks before the verdict, which precedes the author's acceptance. One session can perform both AI checks if it did not make or change the work. Older briefs keep their original requirements and checks and past verdicts keep their attribution.
+- **Separate sessions do the work, first review and final review.** If the Final Reviewer's tool took part, the verdict is marked **not independent**. In that case, high-risk work requires another tool's check, or the author's decision if no other tool is available. See [independence](../collaboration.md#independence).
+- **Takeover uses the existing records and checks the repository.** Read the roadmap, milestones, queue and task file, then check pull requests, uncommitted and unpushed work, stashes and unfinished Git operations. Preserve everything, match it to a task and confirm the earlier session has stopped. Only one session edits a task. See [taking over](../collaboration.md#taking-over).
+- **Record approvals in the task file.** Ordinary approvals carry over for the same goal, scope and version. Roles changing tools need new approval for the actions listed in the [hand-off rules](../collaboration.md#hand-off-rules). Standing permission applies only to the tool that received it.
+- **Alternatives considered.** Fixed modes and group assignments could not cover several tools sharing roles. Having the PM or Designer give every verdict would move final review with that role. A Handoff alone could miss unfinished work. A separate limit on work awaiting final review was considered and left out.
+- **Revisit** if takeovers still miss work, two sessions edit the same task, reviews hold up work or the author wants another Final Reviewer.

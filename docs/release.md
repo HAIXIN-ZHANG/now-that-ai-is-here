@@ -2,28 +2,66 @@
 
 The release operator is a maintainer explicitly assigned to the release or recovery. That operator coordinates review, Git integration, setting verification, dispatch and observed public acceptance under the owner's applicable authorization. In the project's existing workflow, Coordinator performs that responsibility. This runbook grants no additional access or publication authorization: preserve the protected public repository, required checks and main-only `github-pages` environment.
 
-Expected URL: <https://haixin-zhang.github.io/vibe-coding-then-what/>. An expected URL or successful build is not evidence that the site is live.
+Expected URL: <https://haixin-zhang.github.io/now-that-ai-is-here/>. An expected URL or successful build is not evidence that the site is live.
 
-## Automatic release and manual recovery
+The [series migration](decisions/pdr-007-titles-and-positioning.md#series-identity) changes the project prefix. GitHub [does not redirect Pages URLs on a repository rename](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository). In the same browser on the same origin, the reader retains existing in-app bookmarks and reading history, but external links using the old prefix need updating. Check the repository identity in the release workflow, both language shelves, a deep chapter URL with a passage fragment, both PDF downloads, the sitemap and the release SHA under the new prefix. If recovery needs older content, rebuild it with the current repository identity and prefix before dispatch.
 
-After a successful CI **push** run for `main`, Pages release automatically validates and deploys that run's source revision. Pull-request runs, failed CI and other branches cannot trigger a release. The release rebuilds the Pages export from that exact source, verifies its routes and assets, and runs the core browser journeys on the rebuilt files; once the rebuilt files pass, the workflow checks that the source is still current `main`. If a newer revision has replaced it, an automatic release skips deployment, shows a notice and publishes nothing, so **a green run with a skipped deploy job is not a release**. A manual release fails instead. The deploy job repeats the check immediately before deploying and fails if `main` moved in between. A stale revision is never deployed. The concurrency group queues up to 100 pending runs. If the latest release is skipped or fails, investigate the run and manually dispatch the current reviewed main. Automatic release does not itself prove public smoke or rollback acceptance.
+## CI and manual release
 
-The manual dispatch remains available for current `main` and runs the full source and browser checks before the same latest-main gate. Historical-run reruns cannot restore an older revision through this gate: restore earlier content through a reviewed revert or fix on main, then verify CI and the new release. Do not rerun an older source revision expecting it to bypass the latest-main guard.
+CI validates pull requests and pushes to main. Publishing requires a separate
+manual run that uses the selected main revision. Before building, it verifies the
+latest attempt of the most recent push CI run for that repository, branch and
+SHA. The release checks whether the revision is still current main after the
+build and again immediately before deployment. If main advances before either
+check, the release fails. Review and verify the new main before dispatching it.
 
 ### Browser checks while the design evolves
 
 Pull requests and pushes to main run lint, type checks, unit tests, both static builds and export verification. They then run the full browser suite on the Pages prefix. On root, they run the tests tagged `@smoke`, which cover entry, chapter navigation, search, resume, links without JavaScript and split-view reading. Failed tests are marked on the pull request and the run summary.
 
-A pull request skips the browser tests only when every changed file is documentation: `docs/`, `book/planning/` or one of the root guides listed in [`ci-browser-scope.mjs`](../scripts/ci-browser-scope.mjs). Any other file, or a change that cannot be read, runs them. Pushes to main never skip them and are still released, even when they change only documentation: a skipped release could leave the site change before it unpublished.
+On macOS or Linux, optionally compare WebKit after a local build with `npm run test:e2e:install:webkit` and `npm run test:e2e:webkit`. Repeat the install after `npm ci` replaces `node_modules`. Use the same `NEXT_PUBLIC_BASE_PATH` as the build. This local check does not gate releases or replace testing Safari on an iPhone.
+
+A pull request skips the browser tests only when every changed file is documentation: `docs/`, `book/planning/` or one of the root guides listed in [`ci-browser-scope.mjs`](../scripts/ci-browser-scope.mjs). Any other file, or a change that cannot be read, runs them. Pushes to main always run the browser checks, including documentation-only changes.
 
 The whole browser suite has eight minutes and each test has 30 seconds. On 28–29 November 2026, two full runs of 90 tests took 3 min 7 s and 4 min 2 s. When runs regularly pass six minutes, split the suite instead of raising the limit again. Splitting by file is uneven (79 and 11 tests), so check that the tests can run fully parallel first. To check a branch on both paths before merging a redesign, run **CI → Run workflow** on that branch. This dispatch does not publish the site.
 
-## Release gate and optional manual dispatch
+## Reader and PDF release checklist
 
-1. Review the actual implementation and resolve findings with its original owner. Merge only after the reviewed PR head passes `Quality`, `Static export (root)` and `Static export (pages)`. Verify those same three checks and their actual steps on the exact integrated `main` SHA. Record that SHA and the check-run links in Coordinator's release review.
+Compare Chinese Chapter 2 with the 16 December 2026 cold-load baseline before each release. Use the local Pages export, a fresh 390 × 844 mobile Chromium context, disabled cache, 40 ms latency, 1,250,000 B/s down and 625,000 B/s up. Take the median of nine navigation loadEventEnd readings. The combined reader update measured 1,096 ms and 1,246,801 transferred bytes, up 115,786 bytes from the prior export. Sum navigation and resource transferSize after document.fonts.ready. The difference includes both typography and other reader changes. Explain a slowdown above 10% in the release report. Keep compressed transfer, decoded size and on-device timing separate. See the [test map](engineering.md).
+
+Before review, check the inputs for every release.
+
+- Recompute the Volume I rows in [published-sections.json](../site/reading-progress/published-sections.json)
+  from the live SHA verified against `release.json`. Use full texts in both
+  languages, excluding archives and overviews. For each `locale/chapterId`,
+  compare the source SHA-256 and [sectionProofs](../site/reading-progress/section-proof.ts)
+  in document order. Record the live SHA and differences.
+- Update a row only when that chapter changes in the incoming release. Use
+  the live row, never the incoming draft. For unchanged chapters keep the
+  last distinct published version's proofs. Replacing them with the current
+  text would remove the optional return for readers of the earlier version.
+  Check that only unchanged sections offer a return and unknown versions
+  open at the chapter start.
+- Check the archived preview with `python3 scripts/generate.py --check` and
+  both export prefixes. Verify archive labels, same-language links to the
+  current chapter and onward from Chapter 2 to Chapter 3. Keep all 18 assets
+  byte-identical unless the PR explicitly lists the intended changes.
+- Whenever generating the revised Chinese A5 PDF, independently collect the
+  `h1`–`h4` headings inside each current reader `article` from the matching web
+  export, in reading order. Include the preface and closing. The current
+  baseline is 51 articles and 222 headings. Compare all of them in order with
+  the final PDF body text, excluding the contents. Ignore layout whitespace
+  only. Record the extractor, page matches and any differences. Stop for
+  review on any omission, reordering or unexplained change in totals. A check
+  against print HTML alone cannot catch headings lost in conversion.
+
+## Release gate and manual dispatch
+
+1. Review the actual implementation and resolve findings with its original owner. Merge only after the reviewed PR head passes `Quality`, `Static export (root)` and `Static export (pages)`. Wait for all three jobs to succeed in the latest attempt of the most recent **CI** run triggered by a push to the exact integrated `main` SHA in this repository. Record that SHA, the CI run and its attempt in Coordinator's release review.
 2. Confirm Pages Source is GitHub Actions, the default HTTPS domain has no unexpected custom domain, and the `github-pages` environment still allows only `main`, with no tags. These are operator preconditions; this workflow does not change settings or protections.
-3. For a manual release or recovery, in Actions → **Pages release** → **Run workflow**, select **main**. There is no commit/revision input. Verify the resulting run's event is `workflow_dispatch`, ref is `refs/heads/main` and full head SHA is the reviewed integrated SHA. If main moved to an unreviewed revision, stop before dispatch; if an incorrect run was already dispatched, do not accept it as the intended release. Repeat review/checks for the new main before release.
-4. Follow the build and deploy jobs to completion. The run checks out the immutable event SHA, installs the lockfile, rebuilds and verifies the Pages export, then runs smoke on automatic release or the full source and browser checks on manual release. It then writes `release.json`, checks the ordinary-file export boundary, uploads only `site/out` and deploys that artifact. Build has only `contents:read`; the separate environment-gated deploy job has `contents:read` for the latest-main check and `pages:write`/`id-token:write`, and no checkout/npm step. Failed browser evidence is limited to the existing public-test artifact directory with seven-day retention.
+3. In **Actions → Pages release → Run workflow**, select **main** and click **Run workflow**. There are no inputs. Verify the resulting run's event is `workflow_dispatch`, ref is `refs/heads/main` and full head SHA is the reviewed integrated SHA. If main moved to an unreviewed revision, stop before dispatch; if an incorrect run was already dispatched, do not accept it as the intended release. Repeat review/checks for the new main before release.
+4. Follow the build and deploy jobs to completion. After checking out the immutable event SHA, the build verifies push CI before installing dependencies. PR CI and manual CI do not satisfy this gate. A missing, skipped, failed or unfinished job blocks the release, as does an unavailable check result. If a partial rerun leaves jobs missing from the latest attempt, choose **Re-run all jobs** on the matching push CI run and wait for it to finish before dispatching again.
+   The release then installs the locked dependencies, checks the source, builds and verifies the Pages export, and runs the full browser suite. It writes `release.json`, checks the ordinary-file export boundary, uploads only `site/out` and deploys that artifact. Build has `actions:read` for the CI gate and `contents:read` for checkout. The separate environment-gated deploy job has `contents:read` for the latest-main check and `pages:write`/`id-token:write`, with no checkout or npm step. Failed browser evidence is limited to the existing public-test artifact directory with seven-day retention.
 5. Record run URL/attempt, exact SHA, actual successful steps, deploy URL and timestamp. A deploy-job success still requires the public acceptance below. Keep current and previous known-good run IDs and their source SHAs for recovery.
 
 Workflow concurrency uses `pages-production`, `cancel-in-progress:false` and `queue:max`; a new run does not cancel a running deployment. GitHub allows up to 100 pending runs, but ordering of starts is not guaranteed. Observe the latest release and never manually cancel an active deploy as a routine release technique.
@@ -33,15 +71,35 @@ Workflow concurrency uses `pages-production`, `cancel-in-progress:false` and `qu
 Use the reviewed source checkout matching the expected release SHA and its existing locked tooling. This matters because the smoke helper compares the public chapter set/hashes against that checkout's canonical reviewed manifest. Do not alter a shared dirty workspace to prepare it; the release operator can use a separate verified checkout.
 
 ```sh
-npm run release:smoke -- https://haixin-zhang.github.io/vibe-coding-then-what/ FULL_40_CHARACTER_RELEASE_SHA
+npm run release:smoke -- https://haixin-zhang.github.io/now-that-ai-is-here/ FULL_40_CHARACTER_RELEASE_SHA
 ```
 
-Replace the placeholder with the actual reviewed SHA from the run. The helper makes at most 80 read-only GET requests to the exact Pages origin/prefix, with cache-busting, ten-second request timeouts and a 90-second overall deadline; it refuses credentials, alternate origins, redirects and other prefixes. Its default target is IPv4 loopback, so omitting the URL never contacts production. It checks:
+Replace the placeholder with the actual reviewed SHA from the run. The helper
+uses cache-busting GET requests, a ten-second timeout per request, and a
+90-second deadline for the run. The multi-book candidate allows up to
+`70 + chapters.length + english.length + additional.size` requests (314
+with 51 + 51 Volume I texts and 142 distinct `additional` routes). The 142
+cover 126 texts (54 per language for Volume II and 18 for the Chinese guide),
+eight About or Known Issues pages, three directories, three home pages and
+two shelves. Two home pages reuse existing URLs. The helper accepts the official
+Pages origin or explicit IPv4 loopback on the exact Pages prefix and rejects
+credentials, redirects and other prefixes. Its default target is IPv4 loopback.
+It checks:
 
-- `release.json`: exact full commit, project prefix, version and complete approved Chinese chapter IDs/routes/source hashes; no additional fields or internal paths.
-- Both language homes/indexes and every approved Chinese chapter: HTTP 200, document language, an explicit notice that English chapter bodies are unavailable, approved rendered chapter hashes, same-origin/prefixed script/style/preload/icon references and real successful asset responses.
-- Actual English/Chinese search JSON: English has no invented corpus; Chinese contains every approved chapter and only matching identities/hashes/routes.
-- An unknown prefixed route: actual HTTP 404, bilingual recovery text and noindex.
+- `release.json`: exact full commit, project prefix, version, Chinese source
+  hashes and English edition identities, including the distinction between
+  full text and overviews. The PDF entries identify the current revised
+  printing and the first edition. Before stamping, the release builder checks
+  both exported files. The smoke check downloads each file and compares its
+  SHA-256 with the expected edition.
+- Both language homes and directories, the companion pages and all admitted
+  reading routes: HTTP 200, document language, edition and source identity
+  where applicable, and same-origin assets under the Pages prefix. English
+  overviews link to the corresponding Chinese chapters.
+- Five search indexes in the multi-book candidate (`zh`, `en`, `life-zh`,
+  `life-en` and `guide-zh`). Each covers its own full texts and checks
+  source hashes, routes and heading anchors against the matching edition.
+- An unknown prefixed route: HTTP 404 with bilingual recovery text and noindex.
 
 The helper does not submit issues, follow external correction links, execute JavaScript or prove browser behavior. If propagation gives a mismatch, record the actual result and retry after a short bounded interval; never change the expected SHA merely to match stale public output.
 
@@ -49,8 +107,15 @@ The helper does not submit issues, follow external correction links, execute Jav
 
 After HTTP identity checks pass, the release operator uses the actual public site in a browser. Record the observed URL/SHA, viewport, actions/results and relevant evidence separately from local and CI results. Check the chapter set and interface belonging to the expected release SHA; a feature merged on newer main is not automatically part of an older deployment or recovery target.
 
-- English default entry → Chinese directory → every admitted Chinese chapter, including opening → G01 → F01 for the recorded three-chapter edition; exercise previous/next links. Language switching preserves the honest absence of English chapter bodies; verify a missing English chapter URL returns an actual 404 too.
-- Chinese search loads the public index, returns a real reviewed heading and navigates/focuses it. English search explains the absent corpus without inventing results.
+- Open both Volume I directories from their home pages. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and follow the English links from Chapter 21 to 22 and from Chapter 48 through 49 to the closing. On an earlier release where Chapter 48 is an overview, check its link to the full Chinese chapter instead. Check these paths against the edition range of the dispatched revision.
+- For a release containing both betas, enter through each language's shelf.
+  In Volume II, switch languages on the same essay and follow 52 → closing
+  in both languages. In the Chinese guide follow 15 → 16 → 17. Check the
+  three unfinished entries have no reading routes and no English guide is offered.
+- In one browser, save distinct progress and bookmarks in each available
+  edition. Refresh, resume and search in each. Verify English search covers
+  the released full texts. Open a hit at its heading and check the book and
+  language in the issue preview without submitting it.
 - System/Light/Dark preference works and survives refresh when storage is available. Search/share/correction UI renders correctly; inspect the correction preview without submitting an external issue.
 - At 320px and a normal desktop width, keyboard focus remains visible, navigation remains usable and the page has no horizontal overflow; code blocks and tables stay within their intended containers. Verify an overflowing code block scrolls locally. Ordinary tables may fit and are not required to overflow.
 - An unknown URL renders the bilingual 404 and links back under the project prefix. Check the browser for unexpected console/page errors and failed site asset requests.
@@ -61,27 +126,27 @@ The maintained Playwright suite stays loopback-only. A local/CI pass does not re
 
 1. Identify a previously observed known-good release, its source SHA and public acceptance evidence. Diagnose the current failure and preserve the failing run and its logs.
 2. Restore the desired source with a narrowly reviewed revert or fix PR. Preserve protected main and required checks; do not force-push, weaken protections or rerun an old release expecting it to pass the latest-main guard.
-3. After the replacement reaches main and all CI jobs pass, follow its automatic Pages run. If necessary, manually dispatch the current main. Verify `release.json` against the actual new main SHA and perform the public HTTP/browser checks above.
+3. After the replacement reaches main, wait for the same three CI checks on that exact SHA. Dispatch **Pages release** from **main** using the steps above, then verify `release.json` against the new SHA and perform the public HTTP and browser checks.
 4. Record the recovery, including the prior known-good evidence, replacement revision, actual release run and public checks. A reviewed revert preserves historical commits; it does not reproduce an earlier artifact byte-for-byte.
 
-Production release concurrency can hold up to 100 pending runs, but start order is not guaranteed. The latest-main guard prevents known stale revisions from deploying; inspect the newest main CI and run a manual dispatch if needed. A successful action does not replace public smoke checks.
+Production release concurrency can hold up to 100 pending runs, but start order is not guaranteed. The latest-main checks reject queued releases once main has advanced. A successful action does not replace public smoke checks.
 
 ## Local reproduction and output boundary
 
 After the installed runtime/browser prerequisites in the [developer guide](../site/DEVELOPMENT.md):
 
 ```sh
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run check
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run check
 npm run build:pages
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run test:e2e
-RELEASE_SHA=FULL_40_CHARACTER_RELEASE_SHA NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run release:metadata
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what node scripts/static-preview.mjs
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e
+RELEASE_SHA=FULL_40_CHARACTER_RELEASE_SHA NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run release:metadata
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here node scripts/static-preview.ts
 # In a second terminal:
-npm run release:smoke -- http://127.0.0.1:4179/vibe-coding-then-what/ FULL_40_CHARACTER_RELEASE_SHA
+npm run release:smoke -- http://127.0.0.1:4179/now-that-ai-is-here/ FULL_40_CHARACTER_RELEASE_SHA
 ```
 
-For a local uncommitted implementation check, explicitly label metadata's SHA as the baseline/test identity; it does not make uncommitted files that published revision. Production identity comes from the immutable CI-validated or manually dispatched checkout. Stamping requires a fresh export with no existing `release.json`, verifies the actual reviewed manuscript hashes and refuses symlinks, hardlinks, unusual files or hidden content (except an ordinary root `.nojekyll`). Do not upload repository directories, traces, env files, caches or dependencies as Pages content. No source/review file paths, private credentials or machine paths are included in metadata.
+For a local uncommitted implementation check, explicitly label metadata's SHA as the baseline/test identity; it does not make uncommitted files that published revision. Production identity comes from the immutable, manually dispatched checkout. Stamping requires a fresh export with no existing `release.json`, verifies the actual reviewed manuscript hashes and refuses symlinks, hardlinks, unusual files or hidden content (except an ordinary root `.nojekyll`). Do not upload repository directories, traces, env files, caches or dependencies as Pages content. No source/review file paths, private credentials or machine paths are included in metadata.
 
 ## Official action pins and limits
 
@@ -93,3 +158,57 @@ Verified against the official GitHub release/tag API and commit-specific `action
 | deploy-pages | [v5.0.1](https://github.com/actions/deploy-pages/releases/tag/v5.0.1) | `368f82528645a54fb793d4d04e342629a3f51346` |
 
 The uploader is composite and pins its nested upload-artifact to `bbbca2ddaa5d8feaa63e36b76fdaad77386f024f` (v7.0.0); deploy-pages runs Node24. Existing checkout/setup-node/diagnostic uploader pins remain those documented in the developer guide. This workflow follows [GitHub's separate Pages build/deploy requirements](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages); it does not invoke configure-pages or mutate settings. Official top-level pins do not freeze hosted runner images or the runtime patch. Dependency maintenance remains a separate disposition; this pipeline does not resolve or silently accept advisory findings.
+
+## 10 December 2026 · Volume I first release and A5 correction
+
+Volume I was published on 10 December 2026 from
+`db8185888bdfa5b16c500a72c3cf7c41e7111c26`. The release includes 49 revised
+Chinese chapters, the preface, the closing, eight part introductions and the
+book map. The existing Chinese addresses open the current texts. Version
+notes link to archived first editions and preserve links to their original
+sections. English includes the preface and Chapters 1–21 in full, with Chapter
+48 available as an overview.
+
+The corrected 293-page Chinese A5 was verified locally for the existing
+`/downloads/volume-one-zh-revised-a5.pdf` address. It uses the published
+manuscripts and restores seven subheadings omitted during print conversion.
+All 222 headings were checked in order against the corresponding reader
+articles. The cover, 35 illustrations and 60 table-of-contents entries were
+verified in the corrected PDF. After deploying a revision that includes this correction,
+confirm its `release.json` and compare the downloaded PDF with the size and
+SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
+
+## 15 December 2026 · Volume I maintenance release
+
+[Pages run 49351859956](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/49351859956)
+published #88 at `5dbffe3b28dcdfb7c4b18907272c8b208936fbaa`. The public
+Chinese Chapter 40 and page 236 of the 293-page [A5-R6](../site/content/volume-one-revised-a5.json)
+now say replay starts before the mistaken deletion. The English passage
+already gave that sequence. The 209-page first edition is unchanged.
+This release did not include the Volume II or guide betas.
+
+Recomputing all 102 Volume I rows at `5dbffe3` against the stored proofs
+from `d0572b9720c855b67cdabbfeb0bc1e67958cb28d` found one difference,
+`zh/p7-restore`. Three sections matched and one changed. The multi-book
+candidate keeps the same Volume I texts as `5dbffe3`, so retain the earlier
+row. With progress saved on `d0572b9`, check that the three matching sections
+offer a return and the changed section opens at the chapter start.
+
+Dependency note, 15 December. [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) affects the development dependency `minimatch` 11.0.8 used by lint tooling. A long-lived matcher cache can consume excess memory. Check the resolved tree and update to a compatible patched version (11.0.10 or later in the 11.x line) in a separate dependency review. #88 did not change the lockfile.
+
+## 14 December 2026 · English edition and A5-R5 candidate
+
+Verify both editions have the preface, 49 chapters, eight part openers, a map
+and the closing. Check that the English reader continues past Chapter 21,
+both languages resume independently and no preview banner appears. The four
+archived HTML pages and 14 other archive assets are unchanged from #86.
+
+For the A5-R5 candidate, verify the printing code on page 2, the download
+label and `release.json` at `pdfs.revised.editionCode`. Search the downloaded
+file for “页面” and check a link from its contents. Page count alone cannot
+identify a printing. See the
+[reproduction notes](../book/print/volume-one/README.md) for the text layer
+and layout checks. Treat a local stamp as rehearsal evidence only.
+
+The 209-page first edition remains at `/downloads/volume-one-zh-a5.pdf`. Its
+existing builder and checksum still apply.

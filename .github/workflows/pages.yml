@@ -2,10 +2,6 @@ name: Pages release
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
@@ -21,14 +17,15 @@ defaults:
 
 env:
   NEXT_TELEMETRY_DISABLED: '1'
-  NEXT_PUBLIC_BASE_PATH: /vibe-coding-then-what
-  RELEASE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+  NEXT_PUBLIC_BASE_PATH: /now-that-ai-is-here
+  RELEASE_SHA: ${{ github.sha }}
 
 jobs:
   build:
     name: Validate Pages release
-    if: ${{ github.repository == 'HAIXIN-ZHANG/vibe-coding-then-what' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success')) }}
+    if: ${{ github.repository == 'HAIXIN-ZHANG/now-that-ai-is-here' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
     permissions:
+      actions: read
       contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -40,6 +37,10 @@ jobs:
           persist-credentials: false
       - name: Verify checked-out identity
         run: test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+      - name: Require successful main push CI for the release SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/check-pages-push-ci.sh
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -51,8 +52,7 @@ jobs:
           npm --version
       - name: Install locked dependencies
         run: npm ci --no-fund
-      - name: Check source for manual release
-        if: github.event_name == 'workflow_dispatch'
+      - name: Check source
         run: npm run check
       - name: Build Pages export
         run: npm run build:pages
@@ -60,12 +60,8 @@ jobs:
         run: npm run verify:export
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
-      - name: Smoke test the rebuilt production export
-        if: github.event_name == 'workflow_run'
-        run: npm run test:e2e:smoke
-      - name: Run the full reading regression suite for manual release
-        if: github.event_name == 'workflow_dispatch'
-        run: npm run test:e2e
+      - name: Run the full reading regression suite
+        run: npm run test:e2e -- --workers=2
       - name: Stamp public release identity and validate output boundary
         run: npm run release:metadata
       - name: Upload only the validated static export
@@ -87,8 +83,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # An automatic release that a newer main has already replaced is skipped, not failed.
-  # The deploy job still makes its own check immediately before deploying.
   freshness:
     name: Check for a newer main revision
     needs: build
@@ -96,29 +90,18 @@ jobs:
       contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs:
-      current: ${{ steps.compare.outputs.current }}
     steps:
-      - name: Compare this release with main
-        id: compare
+      - name: Require the latest main revision after build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           current_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
-          if test "$RELEASE_SHA" = "$current_sha"; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          elif test "$GITHUB_EVENT_NAME" = workflow_run; then
-            echo "current=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Nothing was deployed::A newer main revision exists, and its own release follows if its checks pass."
-          else
-            echo "A newer main revision exists; refusing stale deployment."
-            exit 1
-          fi
+          test "$RELEASE_SHA" = "$current_sha" || { echo "A newer main revision exists; refusing stale deployment."; exit 1; }
 
   deploy:
     name: Deploy validated Pages artifact
     needs: [build, freshness]
-    if: ${{ needs.freshness.outputs.current == 'true' && github.repository == 'HAIXIN-ZHANG/vibe-coding-then-what' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success')) }}
+    if: ${{ github.repository == 'HAIXIN-ZHANG/now-that-ai-is-here' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: read
       pages: write

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 221" fill="none" stroke="var(--fig-ink, #222326)" stroke-width="1.3">
+  <g fill="var(--fig-box, #ffffff)">
+    <rect x="9" y="35" width="246" height="64" rx="9"/>
+    <rect x="9" y="147" width="246" height="68" rx="9" stroke="var(--fig-accent, #1958cf)" stroke-width="2"/>
+  </g>
+  <path d="M31 99v47m-4-5 4 5 4-5"/>
+  <g fill="var(--fig-ink, #222326)" stroke="none" font-size="13" font-family="var(--fig-font, 'Songti SC', 'Noto Serif SC', serif)">
+    <text x="22" y="55" font-weight="700">enrolments · enrolment records</text>
+    <text x="22" y="74">(school_id, session_id)</text>
+    <text x="22" y="91">A session: 0 or more enrolments.</text>
+    <text x="45" y="120">Foreign key reference</text>
+    <text x="45" y="138">One session per enrolment.</text>
+    <text x="22" y="167" font-weight="700">sessions · referenced session</text>
+    <text x="22" y="187">(school_id, session_id) · primary key</text>
+    <text x="22" y="205">capacity / remaining</text>
+  </g>
+</svg>

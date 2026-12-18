@@ -1,6 +1,6 @@
 # Developing the reading site
 
-The website is a static Next.js export. The [Chinese contents](https://haixin-zhang.github.io/vibe-coding-then-what/zh/read/) and [English contents](https://haixin-zhang.github.io/vibe-coding-then-what/read/) show what readers can open. The [release record](https://haixin-zhang.github.io/vibe-coding-then-what/release.json) identifies the deployed commit and its chapter routes.
+The website is a static Next.js export. The [Chinese contents](https://haixin-zhang.github.io/now-that-ai-is-here/zh/read/) and [English contents](https://haixin-zhang.github.io/now-that-ai-is-here/read/) show what readers can open. The [release record](https://haixin-zhang.github.io/now-that-ai-is-here/release.json) identifies the deployed commit and its chapter routes.
 
 ## Environment and commands
 
@@ -19,8 +19,8 @@ Playwright needs its matching Chromium browser. On a new development machine the
 
 ```sh
 npm run build:pages
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/vibe-coding-then-what npm run test:e2e
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e
 ```
 
 ## Source-to-page reader
@@ -48,7 +48,7 @@ Run the smoke group with `npm run test:e2e:smoke` and the full suite with `npm r
 To exercise the collector deliberately on an existing export, pick a free loopback port. For a Pages build:
 
 ```sh
-node scripts/local-reading-preview.mjs site/out 4398 /vibe-coding-then-what
+node scripts/local-reading-preview.ts site/out 4398 /now-that-ai-is-here
 ```
 
 Open the URL printed by the preview, read a chapter or an overview and open the report URL in the same tab. The report counts observed entry sessions, chapter bodies and overviews separately, plus clicks on the print PDF. A click measures the action on the link. The collector runs only in this explicit local preview. The public static site does not send reading events.

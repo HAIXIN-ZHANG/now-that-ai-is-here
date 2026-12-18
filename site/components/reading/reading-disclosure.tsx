@@ -1,10 +1,12 @@
 'use client';
 
+import { centreSection, sectionTracker } from './reader-wide-contents.tsx';
+import { centreCurrentChapter } from './reader-sheet.tsx';
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { withBasePath } from '../../config/deployment.ts';
 
-export function ReadingDisclosure({ label, compactLabel, children }: { label: string; compactLabel?: string; children: ReactNode }) {
+export function ReadingDisclosure({ label, compactLabel, dock = false, centreCurrent, children }: { label: string; centreCurrent?: boolean; compactLabel?: string; dock?: boolean; children: ReactNode }) {
   const details = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -51,13 +53,18 @@ export function ReadingDisclosure({ label, compactLabel, children }: { label: st
       if (event.target instanceof Element && event.target.closest('a')) close();
     }} onToggle={event => {
       if (!event.currentTarget.open) return;
+      const body = event.currentTarget.querySelector<HTMLElement>('.reading-disclosure-body');
+      if (body && dock && window.matchMedia('(min-width: 820px)').matches) {
+        centreCurrentChapter(body);
+        centreSection(body, sectionTracker(body)());
+      } else if (body && centreCurrent) centreCurrentChapter(body);
       for (const popover of document.querySelectorAll<HTMLElement>('.appearance-panel:popover-open')) popover.hidePopover();
       // Keep one nearby navigation panel open without changing the reading position.
       for (const sibling of event.currentTarget.closest('.reading-tools')?.querySelectorAll<HTMLDetailsElement>('details[open]') ?? []) {
         if (sibling !== event.currentTarget) sibling.open = false;
       }
     }}>
-    <summary ref={summary} aria-label={label}>
+    <summary ref={summary} className={dock ? 'reader-dock-action' : undefined} aria-label={label}>
       <span className="reading-disclosure-icon" aria-hidden="true" style={{ maskImage: `url("${withBasePath('/icons/reader/section-list.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />
       <span className="disclosure-label">{compactLabel ?? label}</span>
     </summary>

@@ -7,27 +7,29 @@ type Passage = {
   path: string;
 };
 
+export function addressedTarget(article: HTMLElement, includePassages = false) {
+  try {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const target = document.getElementById(id);
+    if (!target || !article.contains(target)) return null;
+    return target.matches('h1,h2,h3,h4,h5,h6,.legacy-heading-target') ||
+      (includePassages && target.matches('p[data-passage-section]')) ? target : null;
+  } catch {
+    return null;
+  }
+}
+
 export function preserveReadingViewport(layout: HTMLElement): () => void {
   let width = window.innerWidth;
   let captureFrame = 0;
   let restoreFrame = 0;
   let passage: Passage | null = null;
-  const chrome = [document.querySelector('.site-header'), layout.querySelector('.reading-tools')];
+  const chrome = [layout.querySelector('.reader-header')];
   const readableTop = () => chrome.reduce((edge, element) =>
     element && getComputedStyle(element).position === 'sticky'
       ? Math.max(edge, element.getBoundingClientRect().bottom)
       : edge, 0);
   const currentPath = () => window.location.pathname + window.location.hash;
-
-  function addressedHeading(article: HTMLElement) {
-    try {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      const target = document.getElementById(id);
-      return target?.matches('h1,h2,h3,h4,h5,h6,.legacy-heading-target') && article.contains(target) ? target : null;
-    } catch {
-      return null;
-    }
-  }
 
   function retainHeading(article: HTMLElement, heading: HTMLElement) {
     passage = { article, element: heading, point: null, path: currentPath() };
@@ -40,7 +42,7 @@ export function preserveReadingViewport(layout: HTMLElement): () => void {
     passage = null;
     if (!article || window.scrollY < 1) return;
     const top = readableTop();
-    const heading = addressedHeading(article);
+    const heading = addressedTarget(article);
     if (heading) {
       const rect = heading.getBoundingClientRect();
       const landing = Math.max(top, Number.parseFloat(getComputedStyle(heading).scrollMarginTop) || 0);
@@ -53,8 +55,11 @@ export function preserveReadingViewport(layout: HTMLElement): () => void {
     }
     const height = window.innerHeight - top;
     const readingLine = top + height * .43;
-    const blocks = [...article.children].filter((node): node is HTMLElement =>
-      node instanceof HTMLElement && node.matches('h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,pre,figure,.legacy-heading-target'));
+    const blocks = article.querySelectorAll<HTMLElement>(
+      ':scope > :is(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,pre,figure,.legacy-heading-target), ' +
+        ':scope > .chapter-note-pair > p, :scope > .section-heading > :is(h1,h2,h3,h4,h5,h6), ' +
+        ':scope > .chapter-opener :is(h1[id],p[data-passage-section])',
+    );
     let nearest: { element: HTMLElement; rect: DOMRect; distance: number } | undefined;
     for (const element of blocks) {
       const target = element.querySelector('pre') ?? element;
@@ -74,7 +79,7 @@ export function preserveReadingViewport(layout: HTMLElement): () => void {
   function rememberFragmentFocus(event: FocusEvent) {
     const article = layout.querySelector<HTMLElement>('.chapter-prose');
     if (!article) return;
-    const heading = addressedHeading(article);
+    const heading = addressedTarget(article);
     // Native fragment focus can land before the next scroll or animation frame.
     if (heading && event.target === heading) retainHeading(article, heading);
   }

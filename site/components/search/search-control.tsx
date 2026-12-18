@@ -1,48 +1,131 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import type { Locale } from '../../config/i18n.ts';
 import type { SearchEntry, SearchIndex } from '../../content/search.ts';
-import { localePath } from '../../config/i18n.ts';
+import { completeEnglishEdition, englishEditionCounts, englishFullLabel } from '../../content/english-edition.ts';
+import type { BookId } from '../../config/books.ts';
+import { chapterRoot } from '../../config/reader-scope.ts';
 import { withBasePath } from '../../config/deployment.ts';
-import { readSearchIndex, searchEntries, normalizeSearch, highlightSearch } from '../../content/search.ts';
+import { readSearchIndex, searchEntries, groupSearchMatches, normalizeSearch, highlightSearch } from '../../content/search.ts';
+import { numberedChapters, requestedChapter } from '../../content/search-chapters.ts';
 import { Button } from '../ui/button.tsx';
 import { searchMessages } from './messages.ts';
+import { DesktopPalette, type PaletteIndex } from './desktop-palette.tsx';
+import { searchSource } from './search-source.ts';
+import { keepReaderSearchOpen, startReaderSearchNavigation, takeReaderSearchAt } from './reader-search-navigation.ts';
+import '../../styles/reader-recovery.css';
+import '../../styles/reader-search.css';
 
-export function SearchControl({ locale }: { locale: Locale }) {
-  const m = searchMessages(locale), id = useId();
+type SearchProps = { bookId?: BookId; locale: Locale; dock?: boolean };
+
+export function SearchControl({ bookId = 'work', locale, dock = false }: SearchProps) {
+  // A pending fetch, query and results belong to this edition only.
+  return <EditionSearch key={bookId + locale} locale={locale} bookId={bookId} dock={dock} />;
+}
+
+function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
+  const [palette, setPalette] = useState(false);
+  // Keep only a successful lookup on this keyed edition. Closing the palette
+  // still disposes its pending request, query, results and retry state.
+  const [paletteIndex, setPaletteIndex] = useState<PaletteIndex>();
+  const volumeOne = bookId === 'work';
+  const m = searchMessages(locale, bookId), id = useId();
+  const { path, trial } = searchSource(locale, bookId);
+  const scope = !volumeOne ? m.scope : trial ? '搜索范围：第一册中文修订版' : locale === 'en' ? 'Search scope: full English texts in this edition' : m.scope;
+  const browse = chapterRoot({ bookId, locale });
   const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), results = useRef<HTMLOListElement>(null);
+  const incomingSearch = useRef(false);
   const returnFocus = useRef<HTMLElement | null>(null), chapterNavigation = useRef<(() => void) | null>(null);
-  useEffect(() => () => chapterNavigation.current?.(), []);
   const [query, setQuery] = useState(''), [composing, setComposing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [index, setIndex] = useState<SearchIndex | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const loadIndex = useCallback(async () => {
     setStatus('loading');
     try {
-      const response = await fetch(withBasePath(`/search-index/${locale}.json`, process.env.NEXT_PUBLIC_BASE_PATH), { cache: 'no-store' });
+      const response = await fetch(withBasePath(path, process.env.NEXT_PUBLIC_BASE_PATH), { cache: 'no-store' });
       if (!response.ok) throw new Error('Search index unavailable');
-      setIndex(readSearchIndex(await response.json(), locale)); setStatus('ready');
+      setIndex(readSearchIndex(await response.json(), locale, bookId, trial)); setStatus('ready');
     } catch { setStatus('error'); }
-  }, [locale]);
-  const open = useCallback(() => {
+  }, [bookId, locale, path, trial]);
+  const open = useCallback((acrossBooks = false) => {
     if (!dialog.current || dialog.current.open) return;
-    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setPalette(acrossBooks);
+    // Returning to the same query does not fire an input change.
+    setExpanded(false);
+    const active = document.activeElement;
+    const trigger = dialog.current.previousElementSibling as HTMLElement | null;
+    const dockElement = dialog.current.closest('.reader-dock');
+    const sheet = dockElement?.querySelector<HTMLDialogElement>('.reader-v4-sheet[open]');
+    const disclosure = dockElement?.querySelector<HTMLDetailsElement>('.reader-contents details[open]');
+    const appearance = dockElement?.querySelector<HTMLElement>('.appearance-panel:popover-open');
+    const inDismissedPanel = [sheet, disclosure, appearance].some(panel => panel?.contains(active));
+    const previousTrigger = sheet?.previousElementSibling ?? disclosure?.querySelector('summary') ?? appearance?.previousElementSibling;
+    sheet?.close();
+    if (disclosure) disclosure.open = false;
+    appearance?.hidePopover();
+    returnFocus.current = inDismissedPanel && previousTrigger instanceof HTMLElement
+      ? previousTrigger : active instanceof HTMLElement && active !== document.body ? active : trigger;
     dialog.current.showModal(); input.current?.focus({ preventScroll: true });
-    if (status === 'idle') void loadIndex();
+    if (!acrossBooks && status === 'idle') void loadIndex();
   }, [loadIndex, status]);
+  useEffect(() => {
+    if (!dock) return;
+    const frame = window.requestAnimationFrame(() => {
+      const query = takeReaderSearchAt(window.location.href);
+      if (query !== undefined) {
+        setExpanded(false);
+        setQuery(query);
+        open();
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [dock, open]);
+  useEffect(() => {
+    if (incomingSearch.current || dock || locale !== 'zh' ||
+        window.location.pathname !== withBasePath(browse, process.env.NEXT_PUBLIC_BASE_PATH)) return;
+    const term = new URLSearchParams(window.location.search).get('search');
+    if (!term) return;
+    const frame = requestAnimationFrame(() => {
+      incomingSearch.current = true;
+      setExpanded(false);
+      setQuery(term.slice(0, 160));
+      open();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [browse, dock, locale, open]);
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
       if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return;
-      event.preventDefault(); open();
+      if (!dock && document.querySelector('.reader-header')) return;
+      if (!dock && !dialog.current?.previousElementSibling?.getClientRects().length) return;
+      event.preventDefault(); open(matchMedia('(min-width: 1024px)').matches);
     };
     document.addEventListener('keydown', shortcut);
     return () => document.removeEventListener('keydown', shortcut);
-  }, [open]);
-  const matches = index && !composing ? searchEntries(index, query, locale) : [];
+  }, [dock, open]);
+  const matches = useMemo(() => index && !composing ? searchEntries(index, query, locale, bookId) : [], [index, query, locale, bookId, composing]);
+  const groups = groupSearchMatches(matches);
+  const preview = groups.slice(0, 10).map(group => group[0]);
+  const visible = expanded ? matches : preview;
+  const canExpand = !expanded && matches.length > preview.length;
+  const requested = volumeOne ? requestedChapter(normalizeSearch(query)) : undefined;
+  const missingEnglishText = locale === 'en' && requested && !composing && status === 'ready' &&
+    !index?.entries.some(entry => entry.chapterId === requested.id) ? requested : undefined;
+  function expandResults(after?: string) {
+    const previous = new Set(preview.map(match => match.href));
+    const start = after ? matches.findIndex(match => match.href === after) + 1 : 0;
+    const next = matches.findIndex((match, i) => i >= start && !previous.has(match.href));
+    const firstNew = matches.findIndex(match => !previous.has(match.href));
+    setExpanded(true);
+    requestAnimationFrame(() => {
+      if (dialog.current?.open) results.current?.querySelectorAll('a')[next >= 0 ? next : firstNew]?.focus();
+    });
+  }
   const highlight = (value: string) => highlightSearch(value, query).map((part, index) => part.matched
     ? <mark key={index}>{part.text}</mark> : part.text);
   function closeForNavigation() {
@@ -67,6 +150,7 @@ export function SearchControl({ locale }: { locale: Locale }) {
     } else {
       // Focus belongs only to this exact navigation, not a later section URL or user action.
       const sourceURL = window.location.href, controller = new AbortController();
+      startReaderSearchNavigation(sourceURL, destination.href);
       let expiry = 0;
       const observer = new MutationObserver(() => {
         if (window.location.href !== sourceURL && window.location.href !== destination.href || focusChapter()) cleanup();
@@ -86,21 +170,43 @@ export function SearchControl({ locale }: { locale: Locale }) {
   }
   const hasQuery = !!normalizeSearch(query);
   const emptyCorpus = status === 'ready' && !index?.entries.length;
+  const noResults = status === 'ready' && hasQuery && !matches.length && !composing;
+  const englishSearchCoverage = volumeOne && locale === 'en' && noResults && !emptyCorpus && index
+    ? englishFullLabel(englishEditionCounts([...new Set(index.entries.map(entry => entry.chapterId))].map(id => ({ id }))))
+    : null;
   const headline = emptyCorpus ? m.unavailable : status === 'loading' ? m.loading : status === 'error' ? m.failed
-    : !hasQuery || composing ? m.ready : matches.length ? `${matches.length} ${m.results}` : m.empty;
+    : !hasQuery || composing ? (trial ? '搜索中文修订版' : volumeOne && locale === 'en' && completeEnglishEdition ? 'Search the English book' : m.ready)
+      : locale === 'en' && matches.length === 1 ? (volumeOne ? '1 match · English chapters' : '1 match · English essays')
+      : matches.length ? `${matches.length} ${trial ? '条匹配 · 修订版' : m.results}`
+      : trial ? `没有找到“${query.trim()}”`
+      : locale === 'en' && status === 'ready' ? `No results for “${query.trim()}” in English` : m.empty;
   return <>
-    <Button visual="search" className="search-trigger" aria-label={m.title} aria-haspopup="dialog" aria-controls={id} onClick={open}>
-      <span className="search-trigger-icon" aria-hidden="true" style={{ maskImage: `url("${withBasePath('/icons/reader/search.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} /><span className="search-trigger-label">{m.title}</span><kbd aria-hidden="true">⌘ / Ctrl K</kbd>
+    <Button visual="search" className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.title} aria-haspopup="dialog" aria-controls={id}
+      onClick={event => {
+        // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
+        event.currentTarget.focus({ preventScroll: true });
+        keepReaderSearchOpen(window.location.href, query);
+        open();
+      }}>
+      <span className="search-trigger-icon" aria-hidden="true" style={{ maskImage: `url("${withBasePath('/icons/reader/search.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />
+      <span className="search-trigger-label">{dock ? (locale === 'zh' ? '搜索' : 'Search') : m.title}</span>
+      {!dock && <kbd aria-hidden="true">⌘ / Ctrl K</kbd>}
     </Button>
-    <dialog ref={dialog} id={id} className="search-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-scope`}
+    <dialog ref={dialog} id={id} className="search-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-scope`} data-reader-search
       onCancel={event => { if (composing) event.preventDefault(); }}
-      onClose={() => { if (returnFocus.current?.isConnected && returnFocus.current.getClientRects().length) returnFocus.current.focus({ preventScroll: true }); }}
+      onClose={() => {
+        if (!dialog.current?.open) setPalette(false);
+        // A delayed close event must not undo the next keyboard action.
+        if (document.activeElement === document.body && returnFocus.current?.isConnected &&
+            returnFocus.current.getClientRects().length) returnFocus.current.focus({ preventScroll: true });
+      }}
       onClick={event => {
         if (event.target !== event.currentTarget) return;
         const rect = event.currentTarget.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.current?.close();
       }}
       onKeyDown={event => {
+        if (palette) return;
         if (composing || event.nativeEvent.isComposing || event.keyCode === 229) {
           if (event.key === 'Escape') event.preventDefault();
           return;
@@ -110,28 +216,58 @@ export function SearchControl({ locale }: { locale: Locale }) {
         const links = [...(results.current?.querySelectorAll<HTMLAnchorElement>('a') || [])];
         const active = links.indexOf(document.activeElement as HTMLAnchorElement);
         if (event.key === 'ArrowDown' && links.length && (event.target === input.current || active >= 0)) {
-          event.preventDefault(); links[Math.min(active + 1, links.length - 1)].focus();
+          event.preventDefault();
+          if (canExpand && active === links.length - 1) expandResults(visible[active].href);
+          else links[Math.min(active + 1, links.length - 1)].focus();
         } else if (event.key === 'ArrowUp' && active >= 0) {
           event.preventDefault(); if (active === 0) input.current?.focus(); else links[active - 1].focus();
         } else if (event.key === 'Enter' && event.target === input.current && links.length) {
           event.preventDefault(); links[0].click();
         }
       }}>
-      <div className="search-dialog-heading"><h2 id={`${id}-title`}>{m.title}</h2><Button visual="quiet" onClick={() => dialog.current?.close()}>{m.close}</Button></div>
-      <label className="search-label" htmlFor={`${id}-input`}>{m.title}</label>
-      <div className="search-field">
-        <input ref={input} id={`${id}-input`} type="search" value={query} maxLength={160} autoComplete="off" placeholder={m.placeholder}
-          onChange={event => setQuery(event.target.value)} onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} />
-        {query ? <Button visual="quiet" onClick={() => { setQuery(''); input.current?.focus(); }}>{m.clear}</Button> : null}
+      <h2 id={`${id}-title`} className="visually-hidden">{m.title}</h2>
+      {palette ? <DesktopPalette index={paletteIndex} onReady={setPaletteIndex} locale={locale} id={id} initial={query} close={() => dialog.current?.close()} visit={closeForNavigation}
+        collapse={value => {
+          setQuery(value);
+          setPalette(false);
+          if (status === 'idle') void loadIndex();
+          requestAnimationFrame(() => input.current?.focus());
+        }} /> : <>
+      <div className="search-toolbar">
+        <label className="visually-hidden" htmlFor={`${id}-input`}>{m.title}</label>
+        <div className="search-field">
+          <span className="search-trigger-icon" aria-hidden="true" style={{ maskImage: `url("${withBasePath('/icons/reader/search.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />
+          <input ref={input} id={`${id}-input`} type="search" value={query} maxLength={160} autoComplete="off" placeholder={m.placeholder}
+            onChange={event => { setExpanded(false); setQuery(event.target.value); }} onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} />
+          {query && <Button visual="quiet" className="search-clear" aria-label={m.clear} onClick={() => {
+            setExpanded(false); setQuery(''); input.current?.focus();
+          }}>×</Button>}
+        </div>
+        <Button visual="quiet" className="search-close" onClick={() => dialog.current?.close()}>{m.close}</Button>
       </div>
-      <p className="search-scope" id={`${id}-scope`}>{m.scope}</p>
-      <section className="search-feedback" aria-busy={status === 'loading'}>
+      <section className="search-feedback" aria-busy={status === 'loading'} data-empty={emptyCorpus || noResults || undefined}>
         <p className="search-status" role="status">{headline}</p>
-        {emptyCorpus || (status === 'ready' && hasQuery && !matches.length) ? <Link href={localePath(locale, 'read/')} onClick={closeForNavigation}>{m.browse} →</Link>
-          : status === 'error' ? <><p>{m.retryHint}</p><Button visual="quiet" onClick={() => void loadIndex()}>{m.retry}</Button></>
-            : status !== 'loading' && (!hasQuery || composing || !matches.length) ? <p>{hasQuery && !composing ? m.fewer : m.hint}</p> : null}
-        {status === 'ready' && !!matches.length ? <ol ref={results} className="search-results">{matches.map(({ entry, kind, href, excerpt }) => {
-          const label = <><span>{kind === 'chapter' ? m.chapterResult : <>{m.sectionResult}{normalizeSearch(entry.headingTitle) !== normalizeSearch(entry.chapterTitle) ? <> · {highlight(entry.chapterTitle)}</> : null}</>}</span>
+        {missingEnglishText && <p>Chapter {missingEnglishText.number} is not available in full in English.</p>}
+        {status === 'error' ? <><p>{m.retryHint}</p><Button visual="quiet" onClick={() => void loadIndex()}>{m.retry}</Button>{' '}
+          <Link href={browse} onClick={closeForNavigation}>{m.browse}</Link></>
+          : emptyCorpus || noResults ? <>
+            {englishSearchCoverage && <p>English search covers {englishSearchCoverage}.</p>}
+            {noResults && !emptyCorpus && !missingEnglishText && <p>{m.fewer}</p>}
+            <Link href={browse} onClick={closeForNavigation}>{locale === 'en' ? 'Open contents' : m.browse}</Link>
+          </> : status !== 'loading' && (!hasQuery || composing) ? <p>{m.hint}</p> : null}
+        {status === 'ready' && !!matches.length ? <ol ref={results} className="search-results">{visible.map(({ entry, kind, href, excerpt }, i) => {
+          const number = volumeOne ? numberedChapters.find(chapter => chapter.id === entry.chapterId)?.number : undefined;
+          const localNumber = !volumeOne && entry.chapterId.match(/^(?:essay|chapter)-(\d+)$/);
+          const chapterLabel = localNumber ? (locale === 'zh' ? '第 ' + Number(localNumber[1]) + (bookId === 'life' ? ' 篇' : ' 章') : 'Essay ' + Number(localNumber[1]))
+            : !volumeOne && entry.chapterId === 'opening' ? (locale === 'zh' ? '序' : 'Preface')
+            : !volumeOne && entry.chapterId === 'closing' ? (locale === 'zh' ? '尾声' : 'Afterword')
+            : number ? (locale === 'zh' ? `第 ${number} 章` : `Chapter ${number}`) : m.chapterResult;
+          const count = expanded ? 0 : groups[i].filter(hit => hit.kind === 'section').length;
+          const opening = normalizeSearch(entry.headingTitle) === normalizeSearch(entry.chapterTitle);
+          const section = opening ? (locale === 'zh' ? bookId === 'life' ? '篇首' : '章首' : 'Opening') : m.sectionResult;
+          const label = <><span>{trial && href.startsWith('/zh/read/preview-') && '修订版 · '}{chapterLabel}
+            {kind === 'section' && <> · {section}{!opening && <> · {highlight(entry.chapterTitle)}</>}</>}
+            {count > 1 && (locale === 'zh' ? ` · ${count} 处匹配` : ` · ${count} matches`)}</span>
             <strong>{highlight(kind === 'chapter' ? entry.chapterTitle : entry.headingTitle)}</strong></>;
           return <li key={href} data-search-kind={kind}>
             {kind === 'chapter' ? <Link href={href} onClick={event => navigateChapter(event, entry)}>{label}</Link>
@@ -139,8 +275,18 @@ export function SearchControl({ locale }: { locale: Locale }) {
             {excerpt ? <p>{highlight(excerpt)}</p> : null}
           </li>;
         })}</ol> : null}
+        {canExpand && <Button visual="quiet" className="search-show-more" onClick={() => expandResults()}>
+          {locale === 'zh' ? `展开全部 ${matches.length} 条匹配` : `Show all ${matches.length} matches`}
+        </Button>}
       </section>
-      {locale === 'zh' ? <Link className="search-browse" href={localePath(locale, 'read/')} onClick={closeForNavigation}>{m.browse} →</Link> : null}
+      <footer className="search-palette-footer">
+        <span aria-hidden="true">{locale === 'zh' ? '↑↓ 选择 · 回车打开 · Esc 关闭' : '↑↓ Select · Enter to open · Esc to close'}</span>
+        <Button visual="quiet" className="search-across" onClick={() => setPalette(true)}>
+          {locale === 'zh' ? '跨书搜索' : 'Search all books'} · ⌘ / Ctrl K
+        </Button>
+        <span className="search-scope"  id={`${id}-scope`}>{scope}</span>
+      </footer>
+      </>}
     </dialog>
   </>;
 }
