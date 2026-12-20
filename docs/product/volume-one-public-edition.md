@@ -9,13 +9,15 @@ Enrolment says “success”. Can the student attend? Help AI builders, career c
 ## What this edition contains
 
 - **Chinese.** Preface in the author’s voice, 49 chapters and 《程序员下班指南：今天就到这儿吧》. Follow the [revision plan](../../book/planning/volume-one-revision-plan.md) for the five flagships and Part 8. Keep other labels accurate through Phase 2.
-- **English.** Verify 51 pieces, eight part openers and the map in each language against each reviewed export. Count overviews separately. Replace them in place. Retain labelled `original-` comparisons.
+- **English.** Verify all 51 full texts, eight part openers and the map in each language against each reviewed export. Keep labelled `original-` comparisons separate. The [current English edition](../../site/content/local-english-status.ts) has no overview-only chapters.
 - **Print.** Offer the 293-page revised Chinese A5 before the 209-page first edition. Match each replacement to its ordered source digest and the corresponding web text.
 - **Archive.** Label the [two-chapter preview](../../scripts/verify-export.ts) as historical. Retain four pages, fourteen assets and same-language links to the current edition, including Chapter 3. Indexing hints do not restrict access.
 
 **Beta 2 (author, 20 December 2026).** Verify the public header, footer and shelf. Fix blockers from the author’s iPhone walk and three to five readers. Merge all four documentation groups and present the exact retirement list. Match live screens to author-accepted Figma frames before freezing V4 and V4.1. Report flagship verdicts and label every other piece accurately. The author decides when to close Phase 1.
 
-Follow the [release scope and holds](../roadmap.md#current-holds). Mark the guide’s last three pieces “初稿 · 作者修订中”. Label both Volume II A5 downloads as proofs and keep them separate from Volume I’s two print editions. Accounts, sync, hosted AI, comments, a web print viewer, a native app and video remain paused. Exclude the live sandbox, swipe and pull navigation, analytics and new features. Ordinary passage links remain available.
+Follow the [release scope and holds](../roadmap.md#current-holds). In the Chinese guide, mark Chapters 18–19 and the coda “初稿 · 作者修订中”. Keep the [Volume II A5 downloads](../../site/content/downloads.ts) separate from Volume I’s print editions. Label the Chinese download “校样版” (258 pages) and the English download “Proof” (351 pages).
+
+Accounts, sync, hosted AI, comments, a web print viewer, a native app and video remain paused. Exclude the live sandbox, swipe and pull navigation, analytics and new features. Ordinary passage links remain available.
 
 ## Content standard for revised pieces
 
@@ -47,7 +49,7 @@ Release requires every P0 journey. Expect P1 journeys to work. Disclose gaps and
 ## Verification
 
 - R12 covers 24 chapter combinations (4 paper tones × 3 accents × light or dark). Check ten text and control pairs per combination. Separately, test Paper under both system appearances with the site set to light, dark or system.
-- The series appearance menu currently offers six accents. This gives 96 site scenarios across 4 tones, 6 accents, light and dark modes, and widths of 390 and 1440 px. Chapters map green, orange and rose to Blue. The three reader accents in PDR-009 remain the target.
+- Check 96 site scenarios across 4 tones, 6 series accents, light and dark modes, and widths of 390 and 1440 px. The [chapter settings](../../site/components/reading/reader-text-settings.tsx) offer Blue, Iris and Graphite. The [reader](../../site/components/reading/reader-layout.tsx) shows the series choice Purple as Iris (`purple`), keeps Blue and Graphite, and displays Green, Orange and Rose as Blue without changing the saved preference.
 - Check both languages, enlarged text, reduced motion, storage denial and image failure. Include desktop Safari and Chrome, real iPhone and iPad Safari, keyboard and screen reader checks. At 320 CSS px and separately at 200% zoom, confine horizontal scrolling to oversized content. Name colour choices, keep focus clear of fixed bars and return it to the opener after Escape.
 - Rehearse with [simulated readers](../roles/audience-panel.md) and [personas](../audience/personas.md) for hypotheses only. The [review process](../../AGENTS.md#working-rhythm) requires independent evidence. The PM checks the product and the Designer checks the interface.
 

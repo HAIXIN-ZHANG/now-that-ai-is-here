@@ -115,11 +115,21 @@ The reader keeps the story titles. Chapter numbers, selected technical terms and
 
 ## Approvals
 
+21 December 2026 · Told to the Tech Lead (Codex, execution session) for local work on `codex/reader-delivery-polish-20261221` from `76da5b11df138b8ca9bf4ba074fdcba9164a30fa`. The author asked for local delivery corrections and verification without waiting for the next Direction review. Preserve existing designs, manuscripts and published artifacts. No push, merge or new release is included.
+
 14 December 2026 · Local preparation of the English edition and Chinese A5-R5. The earlier merge approval applied to #86 only. Publishing this branch, merging and deploying each need a separate decision.
 
 12 December 2026 · The author requested local fixes for the reader and publication audit, with the procedure and outstanding issues retained for Claude. Keep manuscripts, the first edition and existing links intact. No publication or workflow changes are included.
 
 ## Handoff
+
+### 21 December 2026 · Delivery corrections after #118
+
+Developer (Codex) stopped at `8473d6bf3889056929b1f9294d7891c0018c3c31`. The Tech Lead checked fresh local archives of that revision. #118 remains public. No remote branch or release was created for this correction.
+
+- On the shelf, the book home and other book cards, keep the original opening link when the restored position points to that exact URL. Preserve distinct section fragments, keyboard focus and the stale-position notice.
+- Keep the reviewed chapter corrections separate from publication notes. Use the completed Pages runs [50656292541](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50656292541) and [50658705019](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50658705019) for the two timestamps. A release alone cannot trigger a chapter change notice.
+- Check the guide and Volume II status, proof links, end labels, report action and named footer navigation. Preserve the five language editions, existing paths and four PDFs.
 
 ### 14 December 2026 · Volume I in both languages
 
@@ -160,6 +170,16 @@ The Tech Lead reviews the candidate independently. Only the author may approve p
 ## Panel
 
 ## Review
+
+### 21 December 2026 · Tech Lead · Ready for acceptance
+
+Reproduced the duplicate preface links on the earlier export at 390, 1024 and 1440 px. The local revision shows one at each width. Followed the last essay into the afterword in both languages and the last guide chapter into the coda. The chapter and reader checks leave existing reading data intact.
+
+- `npm run check` passed including 153 unit tests. `python3 scripts/generate.py --check` passed. Both builds passed `npm run verify:export` with 330 pages and 30,191 links and assets each.
+- Per prefix, 22 Chromium and 13 WebKit targeted tests passed without retries. These cover resume and keyboard focus, editions, navigation, update notices, feedback and footer semantics. Chromium also included eight axe scenarios. The first run flagged a nested contentinfo landmark on three surfaces. After correcting it, the final scans reported no violations on those samples.
+- A local Pages rehearsal of the exact code revision passed 308 requests. Compared with #118, chapter and PDF identities match. Only the five update logs changed in the additional route manifest. A reverse patch applicability check passed. No production rollback was performed.
+
+Hosted CI, physical iPhone and iPad checks, VoiceOver, reader feedback and independent acceptance are still open.
 
 ### 13 December 2026 · Local verification of the follow-up
 

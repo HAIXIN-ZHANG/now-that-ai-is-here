@@ -117,7 +117,7 @@ swift book/print/volume-two/samples.swift "$proof"
 
 ## Before release
 
-1. Compare the full candidate to its target, including generated output. Verify [published section proofs and both Volume I PDFs](release.md#reader-and-pdf-release-checklist). Test both prefixes above. Record gaps, including real-device checks.
+1. Compare the full candidate to its target, including generated output. Verify [published section proofs](release.md#reader-and-pdf-release-checklist) and all four [PDF downloads](../site/content/downloads.ts). Test both prefixes above. Record gaps, including real-device checks.
 2. To rehearse locally, start with a **fresh, unstamped** Pages build of the clean candidate. Run the first block after the browser suite exits. In a second terminal at the same revision, run the second block. The [metadata writer](../scripts/release-metadata.ts) refuses an existing `release.json`.
 
    ```sh
@@ -129,5 +129,7 @@ swift book/print/volume-two/samples.swift "$proof"
    npm run release:smoke -- http://127.0.0.1:4179/now-that-ai-is-here/ "$(git rev-parse HEAD)"
    ```
 
-3. Check the reviewed PR head and then the integrated main SHA separately. The latest push CI attempt on that main must pass Quality and both Static export jobs. Confirm repository protections and the deployment environment. Keep author approvals for merge and release separate.
-4. Follow [manual dispatch](release.md#release-gate-and-manual-dispatch) only for the approved SHA. Verify [live identity and HTTP responses](release.md#exact-public-identity-and-http-checks) and [browser journeys](release.md#public-browser-acceptance) after deployment. Stop on any mismatch. Preserve evidence and follow the [recovery process](release.md#recovery-and-return-to-the-intended-release).
+3. The [smoke check](../scripts/public-smoke.ts) downloads each file in `release.json` under `pdfs` and verifies its SHA-256. Expect `revised` and `first` for Volume I, plus `lifeZh` and `lifeEn` for Volume II. It also checks the proof link and label on each Volume II About page and in its footer.
+4. Check the reviewed PR head and then the integrated main SHA separately. The latest push CI attempt on that main must pass Quality and both Static export jobs. Confirm repository protections and the deployment environment. Keep author approvals for merge and release separate.
+5. Record the last known-good release run, SHA and public checks before [manual dispatch](release.md#release-gate-and-manual-dispatch). Dispatch only for the approved SHA. Verify [live identity and HTTP responses](release.md#exact-public-identity-and-http-checks) and [browser journeys](release.md#public-browser-acceptance) after deployment. Stop on any mismatch.
+6. Preserve the failed run and follow the [recovery process](release.md#recovery-and-return-to-the-intended-release). The [Pages workflow](../.github/workflows/pages.yml) rejects stale revisions. Review the fix or revert and repeat steps 4–5 for the replacement SHA.
