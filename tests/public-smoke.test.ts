@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { createReleaseMetadata, pagesBasePath } from '../scripts/release-metadata.ts';
 import { smokePublicRelease, validatePublicTarget } from '../scripts/public-smoke.ts';
 import { listeningPort } from '../scripts/static-preview.ts';
+import { volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { getMessages, localePath } from '../site/config/i18n.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
@@ -109,7 +110,11 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       set(`/search-index/${bookId}-${locale}.json`, JSON.stringify({ version: 1, bookId, locale, entries }), 'application/json');
     }
     for (const page of additional.filter(row => row.locale === locale && row.kind === 'companion')) {
-      set(page.route, `<html lang="${messages.lang}"><article data-source-sha256="${page.sha256}">Note</article></html>`);
+      const proof = page.route === life + 'about/'
+        ? `<a data-volume-two-proof="${locale}" download href="${pagesBasePath}${volumeTwoProofs[locale].path}">${volumeTwoProofLabel(locale)}</a>`
+        : '';
+      set(page.route, `<html lang="${messages.lang}"><article data-source-sha256="${page.sha256}">Note${proof}</article>
+        <footer class="series-footer">${proof}</footer></html>`);
     }
   }
   set('/style.css', 'body{color:black}', 'text/css');
@@ -149,8 +154,8 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
     const routes = 4 + chapters.length + english.length + 150;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
-    // Metadata + both PDFs + reading routes + two assets + five indexes + actual 404.
-    assert.equal(result.requests, routes + 11);
+    // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.
+    assert.equal(result.requests, routes + 13);
     await assert.rejects(smokePublicRelease({ url, commit: 'a'.repeat(40) }), /identity/);
   });
 });
@@ -305,6 +310,10 @@ test('public smoke rejects misleading Volume II responses and broken book select
       const doc = docs.get(zhRoute + 'read/essay-38/')!;
       doc.body = doc.body.replace(enRoute + 'read/essay-38/', enRoute + 'read/essay-37/');
     }, /missing paired essay/],
+    ['English proof URL points to Chinese proof', docs => {
+      const doc = docs.get(pagesBasePath + '/' + companionPath + 'about/')!;
+      doc.body = doc.body.replace(volumeTwoProofs.en.path, volumeTwoProofs.zh.path);
+    }, /wrong Volume II proof link/],
     ['guide skips chapter 16', docs => {
       const doc = docs.get(guide + 'read/chapter-15/')!;
       doc.body = doc.body.replace('chapter-16', 'chapter-17');

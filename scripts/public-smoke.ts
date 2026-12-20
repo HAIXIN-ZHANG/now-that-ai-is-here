@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata, verifyPdfBytes } from './release-metadata.ts';
 import { readSearchIndex } from '../site/content/search.ts';
+import { volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog, readingRoot } from '../site/config/books.ts';
@@ -205,6 +206,17 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     const root = document.match(/<html\b[^>]*>/)?.[0] ?? '';
     assert.equal(attributes(root).lang, getMessages(locale).lang, `${route}: wrong document language`);
     const links = linksIn(document);
+    if (page?.bookId === 'life' && route.endsWith('/about/')) {
+      const proof = volumeTwoProofs[locale];
+      for (const region of [document.match(/<article\b[^>]*>[\s\S]*?<\/article>/)?.[0],
+        document.match(/<footer class="series-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0]]) {
+        const downloads = linksIn(region ?? '').filter(({ attrs }) => attrs['data-volume-two-proof']);
+        assert.equal(downloads.length, 1, route + ': expected one proof link in the article and one in the footer');
+        const { attrs, text } = downloads[0];
+        assert.ok(isAvailable(attrs) && Object.hasOwn(attrs, 'download') && attrs['data-volume-two-proof'] === locale &&
+          attrs.href === pagesBasePath + proof.path && text === volumeTwoProofLabel(locale), route + ': wrong Volume II proof link');
+      }
+    }
     if (route === '/' || route === '/zh/') {
       const opening = locale === 'en' ? expected.english[0] : expected.chapters[0];
       const starts = links.filter(({ attrs }) => attrs.class?.split(/\s+/).includes('v4-home-primary') && isAvailable(attrs));

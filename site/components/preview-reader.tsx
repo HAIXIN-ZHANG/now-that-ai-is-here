@@ -1,9 +1,9 @@
 import { UpdateLog } from './reading/update-log.tsx';
 import { publishedLog } from '../content/published-log.ts';
-import { SeriesFooter } from './series-footer.tsx';
+import { SeriesFooter, VolumeTwoDownload } from './series-footer.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { cache } from 'react';
+import { cache, Fragment } from 'react';
 import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { readingMetadata } from '../config/page-metadata.ts';
@@ -151,7 +151,10 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
       <div className="chapter-column">
         <p>{bookCatalog[bookId].editions[locale].title}</p>
         <article className="chapter-prose" data-source-sha256={note.sha256}>
-          <MarkdownContent node={note.tree} sharing={sharing} />
+          {note.tree.children.map((node, index) => <Fragment key={index}>
+            <MarkdownContent node={node} sharing={sharing} />
+            {index === 0 && bookId === 'life' && row?.slug === 'about' && <VolumeTwoDownload locale={locale} />}
+          </Fragment>)}
         </article>
         <SectionLinkActions chapterEnd={{}} headingId={note.headingIds[0]} headingTitle={note.title} context={sharing} />
       </div>{footer}

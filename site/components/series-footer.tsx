@@ -1,14 +1,14 @@
 'use client';
 
 import { useReaderTone } from '../theme/use-reader-tone.ts';
-import { useSyncExternalStore } from 'react';
+import { Fragment, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
 import { alternateLocalePath, getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { AppearanceControl } from './ui/appearance-control.tsx';
-import { volumeOneDownloadLinks } from '../content/downloads.ts';
+import { volumeOneDownloadLinks, volumeTwoProofs, volumeTwoProofLabel } from '../content/downloads.ts';
 import { withBasePath } from '../config/deployment.ts';
 import { usePathname } from 'next/navigation';
 import '../styles/series-footer.css';
@@ -18,6 +18,13 @@ function subscribe(change: () => void) {
   const media = wide();
   media.addEventListener('change', change);
   return () => media.removeEventListener('change', change);
+}
+
+export function VolumeTwoDownload({ locale }: { locale: Locale }) {
+  return <a data-volume-two-proof={locale} download
+    href={withBasePath(volumeTwoProofs[locale].path, process.env.NEXT_PUBLIC_BASE_PATH)}>
+    {volumeTwoProofLabel(locale)}
+  </a>;
 }
 
 export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { locale: Locale; bookId?: BookId; recovery?: boolean }) {
@@ -34,9 +41,10 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
     ...(zh ? [bookCatalog.guide.editions.zh] : [])];
   const groups = [
     { title: zh ? '三本书' : 'Books in English', links: <>
-      {editions.map(({ title, home }) => <Link key={home} prefetch={false} href={home}>
-        {title}
-      </Link>)}
+      {editions.map(({ title, home }) => <Fragment key={home}>
+        <Link prefetch={false} href={home}>{title}</Link>
+        {home === bookCatalog.life.editions[locale].home && <VolumeTwoDownload locale={locale} />}
+      </Fragment>)}
       <Link prefetch={false} href={books}>{zh ? '选书' : 'Bookshelf'}</Link>
     </> },
     { title: zh ? '阅读 · 第一册' : 'Read Volume I', links: <>
