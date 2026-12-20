@@ -70,6 +70,31 @@ Each batch records the number of files and words before and after, and what is l
 
 ## Handoff
 
+### Beta 2 document groups · 21 December 2026
+
+The four delivery groups use the [original batches](#batches) as a source index. Group 1 updated the entry and roadmap in #117. The author scheduled group 3 (engineering and print tools) before group 2 (the PRD), then group 4 (this inventory). Reader requirements appear in both main documents. The 30 files in the original batch 5 still need individual review. Writing sources stay with the books. Remaining reader evidence and batch 6 retain their existing checks, including T-002.
+
+### Retirement candidates · local inventory only
+
+**Keep all ten files.** This first set covers the superseded workflow and its two drafts. It does not close the other batches. The files below are preserved at `5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc`. The [earlier brief](T-004-two-desk-structure.md) records the original proposal. The [current rules](#steps-for-each-batch) replace its archive plan.
+
+| Candidate path | Markdown links in | From outside the ten | Before reconsidering |
+| --- | ---: | ---: | --- |
+| `docs/tasks/T-004-drafts/PULL_REQUEST_TEMPLATE.md` | 1 | 1 | Keep the [active GitHub form](../../.github/PULL_REQUEST_TEMPLATE.md). Reconcile its old Coordinator and merge wording with current approval rules. |
+| `docs/tasks/T-004-drafts/chapter-workflow.md` | 1 | 1 | Compare the [chapter workflow](../../book/planning/chapter-workflow.md) and Writer card. The planned archive never landed. Preserve the existing review gates. |
+| `docs/coordinator-role.md` | 1 | 1 | Use the Tech Lead for first review and the separate Final Reviewer for acceptance. Keep the old assignment record. |
+| `docs/product-design-role.md` | 4 | 2 | Check the PM, Designer and Visual Designer split. Keep evidence from the original design reviews. |
+| `docs/reviews/TEMPLATE.md` | 5 | 3 | Use the [task Review](TEMPLATE.md#review) for new findings. Keep earlier verdicts at their reviewed versions. |
+| `docs/agent-notes-policy.md` | 5 | 5 | Move the live collaboration link to [document handling](../../AGENTS.md#where-documents-live). Retain the warning about shared access. |
+| `docs/developer-sync-prompt.md` | 7 | 7 | Use the [Developer card](../roles/developer.md). Preserve the historical implementation plan. |
+| `docs/writer-sync-prompt.md` | 5 | 5 | Check the live writing plan and workflow with the Writer. Use the [Writer card](../roles/writer.md) for current duties. |
+| `docs/handoffs/TEMPLATE.md` | 11 | 7 | Check both writing entry points against the [task Handoff](TEMPLATE.md#handoff). Preserve historic briefs. |
+| `docs/coordination.md` | 106 | 99 | Move live assignments to the [queue](README.md). Keep evidence links on their original sections. Resolve the two mixed references in the content contract last. |
+
+The 146 links include 15 within the set. Of the 131 others, 114 preserve history, 12 come from writing guidance, three from coordination guidance and two mix historical context with current instructions. A single file can contain several links. For historical records change only the link, retaining the original fragment. Review each current entry with its owner. Do not redirect a historical assignment to today’s queue.
+
+After the migrations merge, repeat the inventory on the new main. Check plain-text uses, directory references, active work, site and test code, tooling and GitHub settings. Present the exact surviving paths and evidence revisions together. No path here is approved for deletion.
+
 ## Review
 
 ## Integration

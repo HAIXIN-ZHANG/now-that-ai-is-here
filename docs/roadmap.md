@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 20 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 21 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -14,9 +14,9 @@ All three keep the same light, story-like voice. The project is the author's per
 
 | Work | Role | Where it stands |
 | --- | --- | --- |
-| **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | [Live in English and Chinese](reader-roadmap.md#read-now). The Chinese A5 downloads include the corrected A5-R6 and the first edition. |
-| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) launched with a short preface and Chapters 1–17. See the [draft release decision](#current-holds) for the two remaining chapters and the coda. No English edition. |
-| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. No PDF included. |
+| **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | [Live in English and Chinese](reader-roadmap.md#read-now). Chinese A5 downloads include the revised edition (R6, 293 pages) and the first edition (209 pages). |
+| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) with a preface, 19 chapters and a coda. The [draft label](#current-holds) applies to Chapters 18 and 19 and the coda. No English edition. |
+| **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. A5 downloads are labelled “校样版” in Chinese (258 pages) and “Proof” in English (351 pages). |
 
 ## Order of work · rules for every role and AI
 
@@ -37,13 +37,15 @@ All three keep the same light, story-like voice. The project is the author's per
 
 **Phase 1 remains open.** [#89](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/89) brought the guide and Volume II betas to the V4 reader. Each edition has its own reading position and bookmarks. [#92](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/92) added cross-book search within a language, the revision log, tablet controls, passage links and the Chapter 24 figure. The later #97, #99 and #100 changes are on main, as is the #101 document retirement. [#115](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/115) moved the repository and Pages to `now-that-ai-is-here`. Preserve earlier reader storage keys and the old prefix lookup.
 
-**20 December 2026 · author priorities.** Work in this order. Do not add features before real reader feedback.
+**21 December 2026 · author priorities.** Work in this order. Do not add features before real reader feedback.
 
-1. Prepare one small release from clean main. Keep the focused opening link stable (#113). Rank resume links only by reading activity, never visits or revision acknowledgements. Check #114's failure summary with a deliberate failure. Combine the header, footer and shelf from Figma pages 12 and 16. The author allows local implementation and tests pending design review. No push or merge of that design before author acceptance. Follow the [separate approval and release gates](../AGENTS.md#hard-rules).
+1. Check both releases on the public site. The first covers stable start links (#113), CI summaries (#114) and the header, footer, shelf and resume order (#116). The second covers the three Chinese guide drafts, both Volume II proofs, localised 404 titles and search results. Keep [review and release evidence](../AGENTS.md#hard-rules) separate.
 2. Prepare the author's iPhone walk for that revision and refresh it after release. The author invites three to five readers. Separate [T-013](audience/reader-trial-plan.md) Volume I retellings from T-022 feedback by book, piece and language. The bilingual [#78 excerpt](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/78) cannot establish full-reader acceptance. Record device, language and untested journeys. Keep [WebKit checks](engineering.md) local, new checks at zero retries and report data loss or unreadable pages immediately.
 3. Complete [document consolidation](#document-consolidation) in reviewed batches. Confirm all five Phase 1 conditions with the author before freezing V4 and V4.1.
 
-**T-022 backlog · author decision.** [#71](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/71) proposes a fictional transfer comparison within Chapter 26. Keep enrolment central. A timeout limits the wait. The outcome may still be unknown. Check the original operation before retrying. Distinguish confirmed failure from uncertainty and a retry from a second intended transfer. No manuscript change is approved.
+<a name="t-022-transfer"></a>
+
+**T-022 backlog · author decision.** The closed draft [#71](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/71) proposed a fictional transfer comparison within Chapter 26. Keep enrolment central. A timeout limits the wait. The outcome may still be unknown. Check the original operation before retrying. Distinguish confirmed failure from uncertainty and a retry from a second intended transfer. No manuscript change is approved.
 
 ### Current holds
 
@@ -66,7 +68,7 @@ Keep the studio, extra routes, behind-the-scenes pages, experiments, edition com
 
 ### Document consolidation
 
-[T-015](tasks/T-015-consolidate-history.md) absorbs T-004. The author’s 20 December order supersedes the earlier milestone schedule. Start with working rules in [AGENTS](../AGENTS.md) and priorities here. Then consolidate the PRD, with engineering last. Preserve writing sources, active design references, task records and historical verdicts. T-002 workspace decisions never authorise document deletion.
+[T-015](tasks/T-015-consolidate-history.md) absorbs T-004. The author’s 21 December order supersedes the earlier milestone schedule. After [working rules](../AGENTS.md) and priorities (#117), consolidate engineering and the reprint tools, then the PRD. Finish with a retirement inventory for review. Preserve writing sources, active design references, task records and historical verdicts. T-002 workspace decisions never authorise document deletion.
 
 For each topic, inventory at most 25 old files per PR. Allow only one open PR per main document. Record each source section and revision, what still applies, where it moved and what was superseded. The Tech Lead checks every transfer and Direction reviews each stage. After the approved migration merges, recount references and users on the new main. Present the exact paths and preserved revisions together. Wait for separate author approval before removing anything.
 

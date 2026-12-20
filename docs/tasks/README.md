@@ -13,7 +13,9 @@ This page is the queue: the only place where task status lives. Each task has on
 
 **The [Phase 1 milestones](../roadmap.md#phase-1-milestones) list the review stages and their checkpoints**.
 
-## Queue · updated 15 December 2026
+<a name="queue--updated-15-december-2026"></a>
+
+## Queue · updated 21 December 2026
 
 The Tech Lead coordinates one engineering task at a time alongside writing. Volume I corrections take priority. The [four-week plan](../roadmap.md#now) brings selected reader work forward. Review, publishing a branch, merging and releasing are separate decisions.
 
@@ -25,12 +27,12 @@ The Tech Lead coordinates one engineering task at a time alongside writing. Volu
 | T-002 | **Settle the old branches and worktrees.** Save unfinished work on local branches that are never pushed, then give the author one list. Nothing is removed without the author's approval. | Developer | Preserve all existing work | Await explicit approval of any removal list. [brief](T-002-settle-old-work.md) |
 | T-003 | **Replace the roadmap.** Claude supplies the new roadmap text (at most two pages). Codex archives the current file unchanged to `docs/archive/`, then repoints the 81 inbound links: current-facing documents point to the new roadmap; anchored links in historical records point to the archive with no other edits. | Delivery Lead (author instruction, 28 Nov) | T-001 | Done 28 Nov. Reviewed 28 Nov: Pass, by mechanical checks; not independent ([brief and review](T-003-replace-roadmap.md)) |
 | T-004 | **Retire the old process documents.** | Developer | — | Merged into T-015 batch 1 (author, 1 December). Do not run it separately ([old brief](T-004-two-desk-structure.md)) |
-| T-015 | [Consolidate historical documents](T-015-consolidate-history.md) after each milestone | Developer reroutes links, PM consolidates content, Tech Lead checks | Recount references after each merge. Deletion requires author approval of exact paths. | #95 merged all four link changes for the first group. Group 2A covers links only. No files deleted. |
+| T-015 | [Consolidate historical documents](T-015-consolidate-history.md) | Developer, PM and Tech Lead | Recount references after each merge. Deletion requires author approval of exact paths. | #95 corrected the first four links. #117 consolidated working rules and priorities. Follow the [current order](../roadmap.md#document-consolidation). The ten candidates remain in place. |
 | T-005 | **Product documents.** PRD, vision, project index and Chinese stage summary rewritten, with the old versions archived. | PM | — | Done 28 Nov |
 | T-006 | [Titles and public pages](T-006-rename-and-public-pages.md) | Developer | Keep existing URLs and the first edition intact | In review · Local bookshelf and documentation updates. |
 | T-007 | **Admit the Volume I candidates to the site.** Adopt the revised preface, the trimmed Part 8 chapter and the retitled closing: update manifest hashes, search, links and tests. Add part openers and the whole-book map, which need part-introduction support in the reader. | Developer | T-006; part-opener rendering needs the V4 design | Partly ready |
-| T-008 | Production guide | Writer | Author supplies the three remaining pieces | Chinese beta live in #89 with a preface and Chapters 1–17. No English edition. |
-| T-018 | Volume II, everyday life with AI | Writer | Author read-through | Bilingual beta live in #89. Each language has 54 pieces. No PDF. |
+| T-008 | Production guide | Writer | Author revision | #89 introduced the Chinese preface and Chapters 1–17. [Two further chapters and the coda](../roadmap.md#current-holds) are drafts. No English edition. |
+| T-018 | Volume II, everyday life with AI | Writer | Author read-through | #89 introduced 54 pieces per language. Keep the Chinese and English A5 proofs distinct from the Volume I downloads. |
 | T-009 | **Reader usability measurement.** No campaign analytics. | Developer | Separate author approval and privacy review | On hold |
 | T-016 | [Content foundations](T-016-content-foundations.md) | Developer | Source and figure checks | Keep the English source check in force. Review further image support separately. |
 | T-010 | [V4 reader](T-010-v4-reader.md) | Developer | Figma for design changes | Shared reader live in #89. The author’s iPhone walk remains open. |
@@ -38,9 +40,9 @@ The Tech Lead coordinates one engineering task at a time alongside writing. Volu
 | T-012 | **Check the Part 4 PostgreSQL example.** Desk trace of every schedule against the PostgreSQL 18 documentation, instead of a container run (author, 28 Nov). | Delivery Lead | — | Done 28 Nov: [trace](../../book/revisions/zh/volume-one-standard-samples-20261126/evidence/p4-roll-call-desk-trace-20261128.md). A container run is optional later |
 | T-013 | [Reader trial](../audience/reader-trial-plan.md) | Author with friends | Author chooses readers and timing | Planned. Track the Volume I retelling exercise separately from general feedback in T-022. |
 | T-019 | Tablet contents, update history (W1), search preview (W6), motion (U3), portrait dock, passage links (W2) and interactive figure (W5) | Developer and Visual Designer | V4 for existing controls. Author accepts new Figma frames before new UI. | On 15 Dec 2026 the author accepted the 50 frames in B1, B2, B3, B5 and B6 on Figma page 10. [PR #92](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/92) shipped in [Pages release 53](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/49565819143). Browser checks passed. Physical device feedback is pending. |
-| T-020 | Volume I glossary and reading routes | Tech Lead | Done, acceptance pending · #100 | B7 accepted. Both languages have 28 terms and three opt-in routes. Check exit to ordinary chapter order on device. |
-| T-021 | [V4.1](../decisions/pdr-014-v4-1-refinement.md) | Visual Designer and Developer | In review | #99 and #100 include eight bilingual notes, the search placeholder and U1/U2 headings. Measure contrast and shifts. U6 requires design acceptance. U4 is a study only. |
-| T-022 | Corrections across all three works | Writer and Tech Lead | In progress | #99 clarified 996 in both editions of Essay 50. #100 records the two updates. Group further feedback by book, piece and language. |
+| T-020 | Volume I glossary and reading routes | Tech Lead | Done, acceptance pending · #100 | B7 accepted. #94 validated data and #100 added the interface. Each language has 28 terms and three optional eight-chapter routes. Check the return to ordinary chapter order on device. |
+| T-021 | [V4.1](../decisions/pdr-014-v4-1-refinement.md) | Visual Designer and Developer | In review | #99 and #100 added eight bilingual notes, the search placeholder and U1/U2 headings. #104 checks contrast and #105 checks heading swaps. Keep device checks separate. U4 remains a study. U6 awaits design acceptance. |
+| T-022 | Corrections across all three works | Writer and Tech Lead | Weekly review by book, piece and language | #99 clarified 996 in both editions of Essay 50. #100 records the two updates. Keep the [Chapter 26 transfer comparison](../roadmap.md#t-022-transfer) in the backlog pending separate manuscript approval. |
 | T-023 | [Reader test foundations](../engineering.md) | Developer and Tech Lead | In review | Compare engines, contrast, accessibility, first load, heading layout and saved state. Independent drafts. Device and VoiceOver results remain separate. |
 
 **Maintenance.** Dependabot alert #3 concerns a [low-severity matching cache issue](https://github.com/advisories/GHSA-3924-r96c-gp9w) in minimatch 11.0.8. Only development tools in the ESLint dependency tree use it. The static reader does not ship this package. [PR #90](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/90) merged the lockfile fix for 11.0.10 on 15 Dec 2026.
