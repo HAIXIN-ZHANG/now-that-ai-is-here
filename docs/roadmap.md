@@ -1,14 +1,14 @@
 # Roadmap
 
-Updated 18 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 20 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
 [**Now That AI Is Here**](decisions/pdr-007-titles-and-positioning.md#series-identity) brings together three questions. What did AI build? How do we work with it? Where does the time go?
 
-- Volume I covers the system behind AI-built software.
-- The guide covers working with AI to make things.
-- Volume II covers everyday life with AI.
+- Volume I starts with a story and explains a mechanism, failure or trade-off for engineers working with AI across specialities. Explain unfamiliar layers so product managers and designers can follow the decisions.
+- The guide compares vibe coding, a hybrid approach and agentic coding through this project. Distinguish reconstructions from observed decisions, mistakes and repairs.
+- Volume II explores life, work and pastimes. A scene can end without a lesson.
 
 All three keep the same light, story-like voice. The project is the author's personal writing project, maintained over the long term ([PDR-005](decisions/pdr-005-project-purpose.md), [PDR-007](decisions/pdr-007-titles-and-positioning.md)).
 
@@ -31,43 +31,44 @@ All three keep the same light, story-like voice. The project is the author's per
 4. **The design freezes when Phase 1 ends.** After that, a major change to typography, colour or layout needs a decision record that the author approves.
 5. **If it is unclear which phase something belongs to, ask the author.**
 
-**Exception approved on 15 December 2026.** The author asked to start six reader improvements before Phase 1 closes. These are the update log, passage links and sharing, Volume I glossary cards and reading routes, cross-book search with ⌘K, the interactive figure pilot and the remaining accepted motion effects. Rules 2–5 still apply. Changes to V4 typography, colours or layout require an approved decision record. The [frozen items](#frozen-and-what-would-thaw-it) keep their existing conditions.
+**15 December exception.** The author brought forward the update log, passage sharing, Volume I glossary and routes, cross-book search, the figure pilot and accepted motion work. The narrower [current scope](#now) takes precedence over earlier schedules. The [freeze conditions](#frozen-and-what-would-thaw-it) still apply.
 
 ## Now
 
-**Phase 1 is the current phase.** The three books share the V4 reader. [Release #89](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/89) brought the bilingual Volume II beta and the Chinese guide online on 15 December. The [reader roadmap](reader-roadmap.md) lists the editions and both Volume I PDFs, A5-R6 and the 209-page first edition. The author is reading the books again and will send corrections in batches.
+**Phase 1 remains open.** [#89](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/89) brought the guide and Volume II betas to the V4 reader. Each edition has its own reading position and bookmarks. [#92](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/92) added cross-book search within a language, the revision log, tablet controls, passage links and the Chapter 24 figure. The later #97, #99 and #100 changes are on main, as is the #101 document retirement. [#115](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/115) moved the repository and Pages to `now-that-ai-is-here`. Preserve earlier reader storage keys and the old prefix lookup.
 
-The reader has separate reading positions and bookmarks for each book and language, a skip-to-end link and a problem report preview. [Release #92](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/92) added same-language desktop search across books alongside search within a book. It also shipped the revision log, tablet controls, passage links and the Chapter 24 queue figure. Build visual changes from [accepted Figma screens](decisions/pdr-011-figma-first.md) using the official connection. The retired bridge stays off.
+**20 December 2026 · author priorities.** Work in this order. Do not add features before real reader feedback.
 
-**Checkpoint C · work in order of readiness.** The author approved the combined release of #99, #100 and #97. The next review covers public verification, device checks and [test foundations](engineering.md). Record what was actually tested and what still needs a device. Escalate unreadable pages or data loss immediately.
+1. Prepare one small release from clean main. Keep the focused opening link stable (#113). Rank resume links only by reading activity, never visits or revision acknowledgements. Check #114's failure summary with a deliberate failure. Combine the header, footer and shelf from Figma pages 12 and 16. The author allows local implementation and tests pending design review. No push or merge of that design before author acceptance. Follow the [separate approval and release gates](../AGENTS.md#hard-rules).
+2. Prepare the author's iPhone walk for that revision and refresh it after release. The author invites three to five readers. Separate [T-013](audience/reader-trial-plan.md) Volume I retellings from T-022 feedback by book, piece and language. The bilingual [#78 excerpt](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/78) cannot establish full-reader acceptance. Record device, language and untested journeys. Keep [WebKit checks](engineering.md) local, new checks at zero retries and report data loss or unreadable pages immediately.
+3. Complete [document consolidation](#document-consolidation) in reviewed batches. Confirm all five Phase 1 conditions with the author before freezing V4 and V4.1.
 
-Pushes, merges, installations and releases each need the author's own approval in the execution chat.
+**T-022 backlog · author decision.** [#71](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/71) proposes a fictional transfer comparison within Chapter 26. Keep enrolment central. A timeout limits the wait. The outcome may still be unknown. Check the original operation before retrying. Distinguish confirmed failure from uncertainty and a retry from a second intended transfer. No manuscript change is approved.
 
-1. Verify reading routes, definitions, margin notes, headings and edition history on the released revision. Keep the one-file historical retirement in its own draft.
-2. Reproduce theme failures, compare browser engines and measure accessibility, heading shifts and load costs. Keep optional WebKit local. New checks retain zero retries.
-3. Collect reader feedback by book, piece and language. Review U6 feedback with the author before implementation. Keep U4 at design study stage pending trial feedback. Covers stay unchanged.
-4. Review the five Phase 1 completion conditions below with the author before freezing V4 and V4.1 or choosing new work.
+### Current holds
 
-General feedback on the three works goes to T-022. Only the agreed Volume I retelling exercise counts towards T-013. The [reader trial](audience/reader-trial-plan.md), [document consolidation](tasks/T-015-consolidate-history.md) and the author's decision to close Phase 1 and freeze V4 remain open.
+These decisions override earlier plans and local experiments. Retain the paused prototypes locally without maintenance or distribution.
+
+- Offline bookshelves, EPUB and standalone HTML editions, reading-record backup, import and export remain paused until the author explicitly reopens them. Existing PDF downloads stay available.
+- The author personally writes the guide’s incident chapter, fishing chapter and coda. AI drafts are reference material only. No extra chapter is approved.
+- No prices, sales interfaces or promotional campaigns. A commercial proposal needs a separate author decision.
+
+Keep the studio, extra routes, behind-the-scenes pages, experiments, edition comparison and bundled downloads out of this release. U4 remains a design study and U6 awaits the author's feedback review. Covers stay unchanged.
 
 ## Phase 1 · Volume I v1: the book settles and the design stops changing
 
-**Work.**
+**Original scope.** Use the [queue](tasks/README.md) for current assignments. Earlier milestones describe review gates, not permission to resume a task.
 
-- **Tidy the documents as the work goes on:** [T-015](tasks/T-015-consolidate-history.md) tidies one group of old documents after each milestone and includes the remaining T-004 work. T-002 settles the old branches and worktrees.
-- **Rename** to the new titles (T-006).
-- **Admit** the revised preface, the trimmed Part 8 chapter, the retitled closing, the part openers and the whole-book map (T-007).
-- **Flagship revisions** ([T-011](tasks/T-011-volume-one-flagship-revision.md#review)). The accepted Part 2 and Part 4 calibration drafts set the standard for the series. The later manuscript drafts had separate reviews on 28 November. F4 r1 received Fix and recheck and F5 r1 received Pass with follow-ups. The plans record the status before those reviews. The [PostgreSQL example](tasks/T-012-postgresql-example.md) was traced on paper. Running it requires separate approval.
-- **Deepen Part 8**, the thinnest part and the one closest to the title.
-- **Build the V4 reader** (T-010):
-  - typography, the single-column skeleton, and chapter openers and ends;
-  - the phone bottom sheet, and text settings (size, paper tone, accent);
-  - one style guide for figures, tables and code blocks;
-  - part openers and the whole-book map;
-  - version status labels;
-  - reporting a problem through GitHub;
-  - the 12 [motion effects](design/v4/motion.md). V4's look does not change ([PDR-012](decisions/pdr-012-v4-motion.md)). Two of them, between the cover and the book and into the next chapter, depend on the Tech Lead's check.
-- **A reading with three to five target readers,** to check whether the writing works. This is not promotion.
+- T-006 covers titles and public pages. T-007 covers the revised preface, trimmed Part 8 chapter, retitled closing, part openers and book map.
+- [T-011](tasks/T-011-volume-one-flagship-revision.md#review) uses the accepted Part 2 and Part 4 calibration pieces. On 28 November, F4 r1 received Fix and recheck and F5 r1 received Pass with follow-ups. The plans predate these verdicts. Running the [paper-traced PostgreSQL example](tasks/T-012-postgresql-example.md) requires separate approval. Deepen Part 8, where the book most directly addresses its title.
+- T-010 covers single-column typography, chapter openings and endings, mobile controls, text settings, figures, tables, code, part openings, the map, version labels and GitHub issue reporting. The original 12 [motion studies](design/v4/motion.md) preserve [V4's look](decisions/pdr-012-v4-motion.md). Cover and next-chapter transitions depend on technical review.
+- Invite three to five target readers to assess the writing once the author starts the trial.
+
+### Document consolidation
+
+[T-015](tasks/T-015-consolidate-history.md) absorbs T-004. The author’s 20 December order supersedes the earlier milestone schedule. Start with working rules in [AGENTS](../AGENTS.md) and priorities here. Then consolidate the PRD, with engineering last. Preserve writing sources, active design references, task records and historical verdicts. T-002 workspace decisions never authorise document deletion.
+
+For each topic, inventory at most 25 old files per PR. Allow only one open PR per main document. Record each source section and revision, what still applies, where it moved and what was superseded. The Tech Lead checks every transfer and Direction reviews each stage. After the approved migration merges, recount references and users on the new main. Present the exact paths and preserved revisions together. Wait for separate author approval before removing anything.
 
 ### Phase 1 milestones
 
@@ -75,7 +76,7 @@ The author asked for these on 1 December, and changed how they are checked on 2 
 
 **M1 · Retired Bridge route (historical only)**
 
-The original Bridge checkpoints are closed. No remaining stage requires the plugin.
+Use the [official Figma connection](design/v4/figma-plan.md#current-route). The original Bridge stays off. Retirement grants no permission to recover, unlock or delete. Retain the M2 design gates.
 
 - **1.1** Historical prototype and sample inputs retained as evidence only.
 
@@ -110,7 +111,7 @@ The original Bridge checkpoints are closed. No remaining stage requires the plug
 - **7.1** The live version and its main reader journeys. **Stop: the author decides whether to start the reader trial.**
 - **7.2** Evidence for every condition below. **Stop: the author decides whether to close the phase.**
 
-**After M1 to M5, tidy the related old documents** with one T-015 batch, and finish with the M6 batch. T-015 gives the dates, limits and steps.
+Use the [current migration order](#document-consolidation) for T-015. The milestone numbers remain review references.
 
 **Done when:**
 
@@ -122,7 +123,7 @@ The original Bridge checkpoints are closed. No remaining stage requires the plug
 
 ## Phase 2 · The guide and Volume II
 
-- **The guide,** in three stages (T-008 moves its material first). Stage 3 waits until the roles-and-modes workflow has run on real tasks.
+- **The guide.** Base the three working methods on actual project records. Keep hypothetical comparisons explicit and respect [reserved authorship](#current-holds).
 - **The Volume II serial and the guide** use the Volume I reader. Each search result belongs to one book and language. Preserve that identity when grouping results across books.
 - **The remaining Volume I revision batches** as ongoing maintenance: Parts 6 and 7, then Part 3's permission chapter, then Parts 2, 4 and 5 ([revision plan](../book/planning/volume-one-revision-plan.md#revision-order-after-the-flagship-pieces)).
 - **Print maintenance.** Retain the first edition. Review each revised PDF alongside its source chapters and publish only after separate approval.
@@ -131,33 +132,33 @@ The original Bridge checkpoints are closed. No remaining stage requires the plug
 
 Choose later work by what readers need. Examples include English adaptations of the guide, a catalogue of the works and RSS for readers who want updates.
 
-- **Reader features.** The [four-week plan](#now) brings selected features forward. Other chapter transitions remain deferred under [PDR-012](decisions/pdr-012-v4-motion.md). A 3D shelf needs separate approval.
+- **Reader features.** Follow the [current priorities](#now) first. Other chapter transitions remain deferred under [PDR-012](decisions/pdr-012-v4-motion.md). A 3D shelf needs separate approval.
 - **Later features and formats** ([PDR-009](decisions/pdr-009-reader-feature-triage.md)):
   - Email subscription and email feedback.
   - An update feed beyond the on-site revision log, if readers ask for it.
   - Further English adaptations.
   - Collecting Volume II into a book.
-  - EPUB editions.
+  - EPUB editions, subject to [current holds](#current-holds).
 
 ## Frozen, and what would thaw it
 
 | Item | Thaw condition |
 | --- | --- |
 | Web print-edition viewer (facing pages, page turns) | Readers repeatedly ask to read the typeset layout on the web; the PDF link remains |
-| Store app | Returning readers repeatedly ask for something the web and PDF cannot do |
+| Reader app | Repeated requests reveal a need the web and PDF cannot meet. Preserve safe areas, touch targets, keyboard access and replaceable local storage. |
 | Listening chapter (script exists) | A voice cleared for distribution and an end-to-end listening review |
 | Explanatory video and three-card short reads | Posts or readers show a passage that needs motion |
 | Topic filters | Enough reviewed chapters and readers asking to browse by question |
 | End-of-chapter pull and swipe gestures | Real-device reading shows a need the visible next-chapter control does not meet |
-| More AI question cards, side-by-side bilingual reading, a concept map, record import and export, quizzes | Observed reader requests |
+| More AI question cards, side-by-side bilingual reading, a concept map, quizzes | Observed reader requests |
 | Accounts and sync, hosted AI chat, comments | Paused by the author on 28 November; reconsider only with a clear reader need and a privacy plan |
 
 **Stopped:**
 
-- the offline bookshelf (the PDF covers offline reading) and the live code sandbox;
+- the live code sandbox;
 - the project's own measurement collector (any future usability measurement needs separate author approval);
 - six accent colours, replaced by three accents and four paper tones ([PDR-009](decisions/pdr-009-reader-feature-triage.md));
-- standing role chats, replaced by roles as hats bound to tools by mode ([PDR-008](decisions/pdr-008-roles-and-modes.md)).
+- fixed tool modes, replaced by assignments by role ([PDR-008](decisions/pdr-008-roles-and-modes.md)).
 
 ## Signals to observe
 
@@ -165,9 +166,6 @@ Record what readers could explain afterwards, which example helped and where the
 
 ## Waiting on the author
 
-- Walk the live shelf, Volume II and the guide on an iPhone. Choose which books friends will read, how many people to invite and when.
-- Supply the guide's incident chapter, fishing chapter and coda.
-- Review the glossary and route designs and the V4.1 specifications in Figma before implementation.
-- Decide on a custom domain and its timing separately from the repository and Pages move.
-- Keep an offline bookshelf and reading-record import/export on hold. Any reopening needs an explicit decision.
-- Keep promotion off. Sharing with friends does not authorise outreach on LinkedIn or elsewhere.
+- Review the combined Figma design and confirm release actions separately. The author writes the homepage line.
+- Choose trial readers and timing, and decide whether to reopen any [held work](#current-holds).
+- Decide on a custom domain and timing separately from the repository and Pages move.
