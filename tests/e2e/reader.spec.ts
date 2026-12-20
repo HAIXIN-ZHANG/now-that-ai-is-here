@@ -360,17 +360,26 @@ test('entry, truthful availability, approved chapters, previous/next and static 
   await expect(page).toHaveURL(new RegExp(`${at(chapterPath(opening))}$`));
   await page.getByRole('button', { name: 'EN · 阅读语言', exact: true }).click();
   await page.getByRole('dialog', { name: '阅读语言', exact: true }).getByRole('link', { name: /英文全文/ }).click();
-  await expect(page).toHaveURL(new RegExp(`${at(chapterPath(opening, 'en'))}$`));
+  await expectChapterDestination(page, opening, 'en');
   const missing = await request.get(at('/not-a-reviewed-chapter/'));
   expect(missing.status()).toBe(404);
   const body = await missing.text();
   expect(body).toContain('This page seems to have wandered off'); expect(body).toContain('这一页好像走丢了');
+});
+
+test('missing routes localize the page and browser tab', { tag: '@smoke' }, async ({ page, baseURL, health }) => {
   for (const [path, title] of [
     ['/zh/books/missing/', '这一页好像走丢了 | 既然 AI 已经来了'],
     ['/read/missing/', 'This page seems to have wandered off | Now That AI Is Here'],
   ]) {
-    expect((await page.goto(at(path)))?.status()).toBe(404);
+    const url = new URL(at(path), baseURL).href;
+    const response = await page.goto(url, fixtureLoad(page));
+    expect(response?.url()).toBe(url);
+    expect(response?.request().resourceType()).toBe('document');
+    expect(response?.status()).toBe(404);
+    health.allowHttpFailure(url, 404);
     await expect(page.locator('.reader-missing[data-auxiliary]')).toHaveCount(0);
+    await expect(page.locator('.reader-missing h1')).toHaveText(title.split(' | ')[0]);
     await expect(page).toHaveTitle(title);
   }
 });
