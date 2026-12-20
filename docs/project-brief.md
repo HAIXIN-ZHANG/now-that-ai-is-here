@@ -9,7 +9,7 @@ Updated 28 November 2026. Each topic has one page that owns it; this index only 
 | Order of work | [Roadmap](roadmap.md) |
 | Next edition's requirements | [PRD](product/volume-one-public-edition.md) |
 | Decisions and their reasons | [Decision records](decisions/README.md) |
-| Work in progress | [Task queue](tasks/README.md) and [board](coordination.md) |
+| Work in progress | [Task queue](tasks/README.md) |
 | Roles, and which AI holds each | [Team](team.md) and [role cards](roles/) |
 | How work is done and reviewed | [Collaboration](collaboration.md) |
 | Volume I content and revision order | [Outline](../book/planning/outline.md) and [revision plan](../book/planning/volume-one-revision-plan.md) |

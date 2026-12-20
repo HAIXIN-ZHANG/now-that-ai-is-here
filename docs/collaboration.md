@@ -164,4 +164,4 @@ At a phase close, or when a change affects edition switching, saved position or 
 
 - Status lives only in the [queue](tasks/README.md). Decisions live in [decision records](decisions/README.md).
 - Dated history goes to `docs/archive/`. Current pages say what is true now.
-- Keep credentials, private transcripts and private paths out of the public repository ([notes policy](agent-notes-policy.md)).
+- Keep credentials, private transcripts and private paths out of the public repository. Ignored files remain readable to anyone with shared access. Follow the [document rules](../AGENTS.md#where-documents-live).
