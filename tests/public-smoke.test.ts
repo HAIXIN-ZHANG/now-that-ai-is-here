@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { createReleaseMetadata, pagesBasePath } from '../scripts/release-metadata.ts';
 import { smokePublicRelease, validatePublicTarget } from '../scripts/public-smoke.ts';
 import { listeningPort } from '../scripts/static-preview.ts';
-import { bookSelectionPath, getMessages, localePath } from '../site/config/i18n.ts';
+import { getMessages, localePath } from '../site/config/i18n.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
@@ -56,29 +56,38 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
   const additional = metadata.additional!;
   for (const locale of ['en', 'zh'] as const) {
     const messages = getMessages(locale);
-    const byline = messages.authorName.replaceAll('&', '&amp;');
+    const series = locale === 'en' ? 'Now That AI Is Here' : '既然 AI 已经来了';
     const home = localePath(locale);
     const shelf = localePath(locale, 'books/');
     const life = localePath(locale, companionPath);
     const first = (locale === 'en' ? metadata.english : metadata.chapters)[0].route;
     const link = (path: string, attrs = '') => `<a${attrs} href="${pagesBasePath}${path}">Read</a>`;
     const books = [home, life, ...(locale === 'zh' ? [guidePath] : [])];
+    const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.books}" class="v4-home-brand" href="${pagesBasePath}${shelf}"><span class="v4-home-mark" aria-hidden="true"></span>${series}</a></header>`;
     function cards(current?: string) {
-      return books.map(book => link(book, book === current ? ' aria-current="page"' : '') +
-        (book === current && book !== home ? '' : link(book === home ? first : book + 'read/opening/'))).join('');
+      return books.map(book => {
+        const card = link(book, book === current ? ' aria-current="page"' : '') +
+          (book === current && book !== home ? '' : link(book === home ? first : book + 'read/opening/'));
+        if (current) return card;
+        const directory = book + 'read/';
+        const outline = book === home ? Array.from({ length: 8 }, (_, i) => directory + 'parts/' + (i + 1) + '/')
+          : book === life ? [1, 6, 11, 16, 21, 26, 31, 36, 41, 48].map(i => directory + 'essay-' + String(i).padStart(2, '0') + '/')
+          : additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory)).map(row => row.route);
+        return card + '<noscript>' + link(directory) + '</noscript>' + outline.map(route => link(route)).join('');
+      }).join('');
     }
     const landing = documents.get(pagesBasePath + home)!;
     landing.body = landing.body.replace('</html>', `
-      <header><a class="books-link" aria-label="${messages.books}" href="${pagesBasePath}${bookSelectionPath(locale)}">${messages.books}</a></header>
-      <nav id="books" class="v4-home-shelf">${link(shelf)}${cards(home)}</nav></html>`);
-    set(shelf, `<html lang="${messages.lang}"><nav id="books" class="entry-list">${cards()}</nav></html>`);
+      <header class="site-header"><a class="books-link" href="${pagesBasePath}${home}#books">${messages.books}</a></header>
+      ${header}<nav id="books" class="v4-home-shelf">${link(shelf)}${cards(home)}</nav></html>`);
+    set(shelf, `<html lang="${messages.lang}">${header}<nav id="books" class="entry-list">${cards()}</nav></html>`);
     for (const route of books.slice(1)) {
       const isLife = route === life;
       const title = isLife ? companionTitles[locale] : '活交给 AI，我去钓会儿鱼';
       const directory = route + 'read/';
       const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
       set(route, `<html lang="${messages.lang}"><head><title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title></head><body>
-        <header><a aria-label="${byline} · ${messages.books}" class="v4-home-brand" href="${pagesBasePath}${shelf}"><span class="v4-home-mark" aria-hidden="true"></span>${byline}</a></header>
+        ${header}
         <main><h1>${title}</h1>${link(directory + 'opening/', ' class="entry-primary"')}${link(directory)}
           <nav id="books" class="entry-strip">${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
         </body></html>`);
@@ -239,21 +248,21 @@ test('public smoke rejects misleading Volume II responses and broken book select
       const doc = docs.get(zhRoute)!;
       doc.body = doc.body.replace(zhChoice, enChoice);
     }, /missing usable same-edition Books link/],
-    ['Books link drops the fragment', docs => {
+    ['Volume I header still points to the old fragment', docs => {
       const doc = docs.get(enHome)!;
-      doc.body = doc.body.replace(enHome + '#books', enHome);
+      doc.body = doc.body.replace(enChoice, enHome + '#books');
     }, /missing usable same-edition Books link/],
     ['companion Books link still uses the old name', docs => {
       const doc = docs.get(zhRoute)!;
-      doc.body = doc.body.replace('aria-label="缸子太子与世界 · 选书"', 'aria-label="选书"');
+      doc.body = doc.body.replace('aria-label="既然 AI 已经来了 · 选书"', 'aria-label="缸子太子与世界 · 选书"');
     }, /missing usable same-edition Books link/],
-    ['companion Books link hides its visible byline', docs => {
+    ['companion Books link hides its visible series name', docs => {
       const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('</span>Jar &amp; Prince Explore the World</a>', '</span><span hidden>Jar &amp; Prince Explore the World</span></a>');
+      doc.body = doc.body.replace('</span>Now That AI Is Here</a>', '</span><span hidden>Now That AI Is Here</span></a>');
     }, /missing usable same-edition Books link/],
     ['companion Books link double escapes the accessible name', docs => {
       const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('aria-label="Jar &amp;', 'aria-label="Jar &amp;amp;');
+      doc.body = doc.body.replace('Here · Books', 'Here &amp;middot; Books');
     }, /missing usable same-edition Books link/],
     ['Books link is hidden', docs => {
       const doc = docs.get(enRoute)!;
@@ -270,6 +279,14 @@ test('public smoke rejects misleading Volume II responses and broken book select
     ['standalone shelf starts in a different language', docs => {
       const doc = docs.get(zhChoice)!;
       doc.body = doc.body.replace(zhRoute + 'read/opening/', enRoute + 'read/opening/');
+    }, /incorrect book selection destinations/],
+    ['shelf loses the no-script directory fallback', docs => {
+      const doc = docs.get(enChoice)!;
+      doc.body = doc.body.replace('<noscript>', '').replace('</noscript>', '');
+    }, /incorrect no-script directories/],
+    ['shelf links to the wrong opening essay of a part', docs => {
+      const doc = docs.get(enChoice)!;
+      doc.body = doc.body.replace('essay-48/', 'essay-47/');
     }, /incorrect book selection destinations/],
     ['unavailable English guide links to another language', docs => {
       docs.get(enChoice)!.body += `<a href="${guide}">Guide</a>`;

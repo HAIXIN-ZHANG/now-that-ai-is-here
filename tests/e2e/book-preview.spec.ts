@@ -98,7 +98,11 @@ for (const edition of editions) {
     await expect(page.locator('.chapter-end-meta .reader-report-trigger')).toBeFocused();
     await expect(page.locator('.reader-report')).toHaveCount(0);
     for (const slug of ['about', 'known-issues']) {
-      await page.locator('.v4-reader-footer a[href$="/' + slug + '/"]').press('Enter');
+      const footer = page.locator(slug === 'about' ? '.v4-reader-footer' : '.series-footer');
+      const destination = footer.locator('a[href$="/' + slug + '/"]');
+      const group = footer.locator('nav > details').filter({ has: page.locator('a[href$="/' + slug + '/"]') });
+      if (await group.count()) await group.locator('summary').press('Enter');
+      await destination.press('Enter');
       await expect(page.locator('article h1')).toContainText(edition.about.find(row => row.slug === slug)!.title);
       await page.locator('.chapter-end-meta .reader-report-trigger').press('Enter');
       await expect(dialog).toContainText(title);
@@ -148,6 +152,13 @@ for (const edition of editions.filter(book => book.bookId === 'life')) {
     await expect(go).toContainText(locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off');
     await expect(go).toHaveAttribute('href', route + '#' + position.headingId);
     await go.press('Enter');
+    await expect(target).toBeInViewport();
+    // Continue restores the line within a long paragraph on the same viewport.
+    await expect.poll(() => target.evaluate((p, top) => Math.abs(p.getBoundingClientRect().top - top), initial)).toBeLessThan(2);
+    expect(await target.evaluate(p => p.nextElementSibling!.getBoundingClientRect().top)).toBeGreaterThan(80);
+    // A direct shared fragment must still reveal the paragraph from its start.
+    await page.goto(directory);
+    await page.goto(route + '#' + position.headingId);
     await expect(target).toBeInViewport();
     await expect.poll(() => target.evaluate(p => p.getBoundingClientRect().top)).toBeGreaterThan(50);
     await expect.poll(() => target.evaluate(p => p.getBoundingClientRect().top)).toBeLessThan(220);
@@ -217,6 +228,25 @@ async function focusBeforeRestore(page: Page, url: string, opening: string, firs
   }
 }
 
+// Exercise a mixed shelf using the position just saved by an actual scroll.
+async function checkSavedShelfRows(page: Page, card: Locator) {
+  for (const width of [320, 768, 1024, 1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const box = await card.locator('.shelf-actions').evaluate(group => {
+      const [resume, restart] = [...group.querySelectorAll('.entry-actions a')].map(link => link.getBoundingClientRect());
+      const contents = group.querySelector('button[aria-controls]')!.getBoundingClientRect();
+      const note = group.querySelector('small')!.getBoundingClientRect();
+      const unread = document.querySelector('#books [data-edition="work"] .entry-actions a')!.getBoundingClientRect();
+      return { resume: resume.y, bottom: resume.bottom, restart: restart.y, contents: contents.y, note: note.bottom, unread: unread.y };
+    });
+    expect(box.note, width + 'px progress above controls').toBeLessThanOrEqual(box.resume);
+    expect(Math.abs(box.restart - box.contents), width + 'px secondary actions').toBeLessThan(2);
+    if (width < 480) expect(box.restart).toBeGreaterThanOrEqual(box.bottom);
+    else expect(Math.abs(box.resume - box.restart), width + 'px saved actions').toBeLessThan(2);
+    if (width >= 1024) expect(Math.abs(box.resume - box.unread), width + 'px mixed shelf').toBeLessThan(2);
+  }
+}
+
 if (editions.length) {
   const guideEnabled = editions.some(book => book.bookId === 'guide');
   for (const locale of ['zh', 'en'] as const) {
@@ -226,6 +256,16 @@ if (editions.length) {
       await page.goto(shelf);
       const rows = page.locator('#books li');
       await expect(rows).toHaveCount(3);
+      const outlines = page.locator('.shelf-outline:visible');
+      const toggles = rows.locator('button[aria-controls]');
+      await toggles.first().press('Enter');
+      await expect(outlines.locator('a')).toHaveCount(8);
+      await toggles.nth(1).press('Enter');
+      await expect(outlines).toHaveCount(1);
+      await expect(outlines.locator('a')).toHaveCount(10);
+      await outlines.locator('a').last().press('Escape');
+      await expect(toggles.nth(1)).toBeFocused();
+      await expect(outlines).toHaveCount(0);
       if (!guideEnabled || locale === 'en') {
         await expect(rows.nth(2).locator('a')).toHaveCount(0);
         await expect(rows.nth(2)).toContainText(locale === 'zh' ? '写作中' : 'No English edition');
@@ -260,6 +300,7 @@ if (editions.length) {
         await expect(actions.last()).toHaveAccessibleName(restartName);
         expect((await actions.first().getAttribute('href'))?.split('#')[0]).toBe(root + target.slug + '/');
         await expect(actions.last()).toHaveAttribute('href', root + 'opening/');
+        if (bookId === 'life') await checkSavedShelfRows(page, card);
         await card.locator('h2 a').press('Enter');
         await expect(page.locator('.entry-last')).toContainText(target.title);
         if (bookId === 'life') await expect(page.locator('.entry-last')).toContainText(locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off');

@@ -78,7 +78,9 @@ test('edition logs contain only admitted, language-specific section links, also 
     ['/books/everyday-life/', 'Updates', 1], ['/zh/books/production-guide/', '更新记录', 0],
   ] as const) {
     await page.goto(at(home));
-    await page.getByRole('link', { name: label, exact: true }).click();
+    const project = page.locator('.series-footer nav > details').filter({ has: page.locator('a[href$="/updates/"]') });
+    await project.locator(':scope > summary').click();
+    await project.getByRole('link', { name: label, exact: true }).click();
     await expect(page.locator('.update-log h3 a')).toHaveCount(count);
     if (count === 17) {
       const first = page.locator('.update-log h3 a').first();

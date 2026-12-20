@@ -1,3 +1,4 @@
+import { site } from '../../site/config/site.ts';
 import { englishEditions, englishStatus, hasEnglishEdition, originalEnglishPath, revisedEnglish } from '../../site/content/english-edition.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
@@ -173,7 +174,7 @@ for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
       await expect(page).toHaveURL(new URL(companion, page.url()).href);
       await expect(page.getByRole('link', { name: messages.switchLabel, exact: true })).toHaveAttribute('href',
         at(localePath(locale === 'en' ? 'zh' : 'en', 'books/everyday-life/')));
-      const backToBooks = page.getByRole('link', { name: `${messages.authorName} · ${messages.books}`, exact: true });
+      const backToBooks = page.getByRole('link', { name: `${site.name[locale]} · ${messages.books}`, exact: true });
       await expect(backToBooks).toBeInViewport();
       const mini = page.locator('.entry-strip');
       await expect(mini.locator('li')).toHaveCount(3);

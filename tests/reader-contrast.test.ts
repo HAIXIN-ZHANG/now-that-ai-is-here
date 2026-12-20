@@ -15,11 +15,12 @@ type Role = { value: { base: string; _dark: string } };
 const { fg, bg }: { fg: Record<'default' | 'muted', Role>; bg: Record<'canvas' | 'surface' | 'subtle', Role> } =
   panda.semanticTokens.colors;
 
-// Paper and accent overrides live in the reader stylesheet, outside Panda.
+// Shared paper tones and reader accent overrides live outside Panda.
 function overrides(attribute: 'tone' | 'accent', name: string, dark: boolean) {
   const vars = new Map<string, string>();
-  sheets.walkRules(rule => {
-    if (rule.parent?.type !== 'root' || !rule.selector.endsWith('[data-reader-' + attribute + '="' + name + '"]')) return;
+  const source = attribute === 'tone' ? globalStyles : sheets;
+  source.walkRules(rule => {
+    if (rule.parent?.type !== 'root' || !rule.selectors.some(selector => selector.endsWith('[data-reader-' + attribute + '="' + name + '"]'))) return;
     if (rule.selector.startsWith('[data-theme="dark"]') !== dark) return;
     rule.walkDecls(/^--colors-/, d => { vars.set(d.prop.slice('--colors-'.length), d.value); });
   });

@@ -1,7 +1,8 @@
 'use client';
 
 import { englishStatus } from '../../content/english-edition.ts';
-import { useSyncExternalStore } from 'react';
+import { prepareContinue } from './resume-point.ts';
+import { useSyncExternalStore, type MouseEvent } from 'react';
 import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { alternateLocalePath, getMessages } from '../../config/i18n.ts';
@@ -21,7 +22,11 @@ export function useLastPosition(
   const position = locale === 'zh' && trial.length ? parseReadingPosition(raw) : null;
   const exactTrial = position && trial.find(chapter => chapter.chapterId === position.chapterId && chapter.sourceHash === position.sourceHash);
   const edition = locale === 'en' ? english : exactTrial ? [exactTrial] : chapters;
-  return resolveReadingPosition(raw, edition, { bookId, locale });
+  const result = resolveReadingPosition(raw, edition, { bookId, locale });
+  if (!result) return null;
+  const onContinue = !result.stale && raw && parseReadingPosition(raw)?.point
+    ? (event: MouseEvent<HTMLAnchorElement>) => prepareContinue(event, raw) : undefined;
+  return { ...result, onContinue };
 }
 
 export function RecoveredSectionLink({ locale, result }: {
@@ -41,7 +46,7 @@ export function HomeReadingAction({ locale, chapters, english, firstLabel }: Omi
   const firstChapter = locale === 'zh' ? chapters[0].href : alternateLocalePath(chapters[0].href, 'zh');
   return <div className="home-reading-action">
     <a className={action({ visual: 'primary' })} hrefLang={locale} aria-describedby={result?.stale ? 'last-section changed-section' : result ? 'last-section' : undefined}
-      href={withBasePath(result?.href ?? firstChapter, process.env.NEXT_PUBLIC_BASE_PATH)}>
+      onClick={result?.onContinue} href={withBasePath(result?.href ?? firstChapter, process.env.NEXT_PUBLIC_BASE_PATH)}>
       {label} <span aria-hidden="true">→</span>
     </a>
     {result ? <small id="last-section">{result.heading?.title ?? result.chapter.title}{locale === 'en' ? ` · ${englishStatus(result.chapter.chapterId)}` : ''}</small> : null}
@@ -58,7 +63,7 @@ export function ContinueReading({ locale, chapters, english, bookId, compact = f
   if (compact) return <section className="reader-bookmarks-continue" aria-label={locale === 'zh' ? '上次读到' : 'Last read'}>
     <h3>{locale === 'zh' ? '上次读到' : 'Last read'}</h3>
     <p>{result.heading?.title ?? result.chapter.title}</p>
-    <a href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
+    <a onClick={result.onContinue} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
       {result.nearby ? nearby : result.stale ? m.restart : m.return}
     </a>
     <RecoveredSectionLink locale={locale} result={result} />
@@ -66,7 +71,7 @@ export function ContinueReading({ locale, chapters, english, bookId, compact = f
   </section>;
   return <section className="continue-reading" aria-labelledby="continue-reading-title">
     <h2 id="continue-reading-title" className="visually-hidden">{m.title}</h2>
-    <a className={action({ visual: 'quiet' })} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
+    <a className={action({ visual: 'quiet' })} onClick={result.onContinue} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
       {result.nearby ? nearby : result.stale ? m.restart : m.resume} · <span className="continue-chapter" lang={messages.lang}>{result.chapter.title}</span>
       {result.heading && result.heading.title !== result.chapter.title && <> · {result.heading.title}</>}
     </a>

@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import { bookCatalog } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages } from '../../config/i18n.ts';
@@ -17,6 +16,8 @@ export function EnglishHomeHero({ chinese, english, availability, routes, action
   const published = bookCatalog.work.editions;
   const saved = useLastPosition('en', chinese, english);
   const copy = getMessages('en');
+  const action = saved ? saved.stale ? copy.continueReading.restart : 'Continue reading' : copy.startReading;
+  const labels = saved ? `v4-last-chapter${saved.heading || saved.stale ? ' v4-last-section' : ''}` : undefined;
   const first = english[0]?.href ?? published.en.entry;
   return <section className="v4-home-hero" data-returning={Boolean(saved)} aria-labelledby="book-title">
     <HomeCover locale="en" compact={Boolean(saved)} />
@@ -34,12 +35,13 @@ export function EnglishHomeHero({ chinese, english, availability, routes, action
         {saved.stale ? <span id="v4-last-section">{saved.recovered ? 'This chapter has been revised.' : copy.continueReading.fallback}</span>
           : saved.heading && <span id="v4-last-section">{saved.heading.title}</span>}
       </div>}
-      <a className="v4-home-primary" href={withBasePath(saved?.href ?? first, process.env.NEXT_PUBLIC_BASE_PATH)}
-        hrefLang="en" aria-describedby={saved ? `v4-last-chapter${saved.heading || saved.stale ? ' v4-last-section' : ''}` : undefined}>
-        {saved ? saved.stale ? copy.continueReading.restart : 'Continue reading' : copy.startReading}
+      {saved && saved.href !== first && <a key="resume" className="v4-home-primary" onClick={saved.onContinue}
+        href={withBasePath(saved.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="en" aria-describedby={labels}>{action}</a>}
+      <a key="opening" className={saved && saved.href !== first ? 'v4-home-restart' : 'v4-home-primary'}
+        href={withBasePath(first, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="en" aria-describedby={saved?.href === first ? labels : undefined}>
+        {saved && saved.href !== first ? 'Start from the beginning' : action}
       </a>
       <RecoveredSectionLink result={saved} locale="en" />
-      {saved && saved.href !== first && <Link prefetch={false} className="v4-home-restart" href={first} hrefLang="en">Start from the beginning</Link>}
     </div>
     {routes}
     {actions}

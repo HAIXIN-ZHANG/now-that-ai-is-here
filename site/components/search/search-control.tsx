@@ -19,14 +19,14 @@ import { keepReaderSearchOpen, startReaderSearchNavigation, takeReaderSearchAt }
 import '../../styles/reader-recovery.css';
 import '../../styles/reader-search.css';
 
-type SearchProps = { bookId?: BookId; locale: Locale; dock?: boolean };
+type SearchProps = { bookId?: BookId; locale: Locale; dock?: boolean; series?: boolean };
 
-export function SearchControl({ bookId = 'work', locale, dock = false }: SearchProps) {
+export function SearchControl({ bookId = 'work', locale, dock = false, series = false }: SearchProps) {
   // A pending fetch, query and results belong to this edition only.
-  return <EditionSearch key={bookId + locale} locale={locale} bookId={bookId} dock={dock} />;
+  return <EditionSearch key={bookId + locale} locale={locale} bookId={bookId} dock={dock} series={series} />;
 }
 
-function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
+function EditionSearch({ locale, bookId, dock, series }: Required<SearchProps>) {
   const [palette, setPalette] = useState(false);
   // Keep only a successful lookup on this keyed edition. Closing the palette
   // still disposes its pending request, query, results and retry state.
@@ -103,11 +103,11 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
       if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return;
       if (!dock && document.querySelector('.reader-header')) return;
       if (!dock && !dialog.current?.previousElementSibling?.getClientRects().length) return;
-      event.preventDefault(); open(matchMedia('(min-width: 1024px)').matches);
+      event.preventDefault(); open(series || matchMedia('(min-width: 1024px)').matches);
     };
     document.addEventListener('keydown', shortcut);
     return () => document.removeEventListener('keydown', shortcut);
-  }, [dock, open]);
+  }, [dock, open, series]);
   const matches = useMemo(() => index && !composing ? searchEntries(index, query, locale, bookId) : [], [index, query, locale, bookId, composing]);
   const groups = groupSearchMatches(matches);
   const preview = groups.slice(0, 10).map(group => group[0]);
@@ -186,7 +186,7 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
         // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
         event.currentTarget.focus({ preventScroll: true });
         keepReaderSearchOpen(window.location.href, query);
-        open();
+        open(series);
       }}>
       <span className="search-trigger-icon" aria-hidden="true" style={{ maskImage: `url("${withBasePath('/icons/reader/search.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />
       <span className="search-trigger-label">{dock ? (locale === 'zh' ? '搜索' : 'Search') : m.title}</span>

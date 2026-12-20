@@ -202,9 +202,7 @@ test('localized chrome and matching page roles remain coherent across languages 
       const search = page.getByRole('button', { name: locale === 'en' ? 'Search chapters' : '搜索章节', exact: true });
       await expect(search).toBeVisible();
       const switchLink = header.locator('a[hreflang]').filter({ visible: true }).first();
-      if (locale === 'en' && directory && width < 900) {
-        await header.locator('.chapter-header-menu summary').press('Enter');
-      }
+      await expect(header.locator('a[hreflang]')).toHaveCount(1);
       await expect(switchLink).toHaveAttribute('href', at(`${locale === 'en' ? '/zh' : ''}/${directory ? 'read/' : ''}`));
       await expect(switchLink).toBeVisible();
       const geometry = await search.evaluate(element => {
@@ -499,7 +497,7 @@ async function chooseAppearance(page: Page, label: string) {
   if (!await panel.isVisible()) {
     if (page.viewportSize()!.width < 600 && await page.locator('.reader-header').isVisible()) {
       await page.locator('.reader-dock').getByRole('button', { name: '阅读设置', exact: true }).click();
-    } else await page.locator('.appearance-trigger:visible').click();
+    } else await page.locator(':is(.reader-header,.v4-home-bar) .appearance-trigger:visible').click();
   }
   const choice = panel.getByRole('radio', { name: label, exact: true });
   await choice.check();
@@ -696,7 +694,7 @@ test('bounded long inline-code fixture scrolls within the actual rendered table'
 test('V2 twelve appearance/accent combinations render readable controls without recoloring neutral or warning roles', async ({ page }, testInfo) => {
   await page.goto(at('/read/'));
   // Confirm the real React preference handler before inserting QA nodes into its managed tree.
-  await page.locator('.appearance-trigger').click();
+  await page.locator('.v4-home-bar .appearance-trigger').click();
   const initialDark = page.getByRole('radio', { name: getMessages('en').nightTheme, exact: true });
   await initialDark.check();
   await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'dark');
@@ -711,7 +709,7 @@ test('V2 twelve appearance/accent combinations render readable controls without 
   }, { buttonClass: 'action action--visual_primary', noticeClass: 'reading-callout__root reading-callout__root--tone_caution' });
   const colors = accentOptions;
   const measurements = [], neutral = new Map(), warning = new Map(), accentRoles = new Map();
-  const trigger = page.locator('.appearance-trigger'), panel = page.locator('.appearance-panel');
+  const trigger = page.locator('.v4-home-bar .appearance-trigger'), panel = page.locator('.v4-home-bar .appearance-panel');
   function contrast(first: string, second: string) {
     const luminance = (value: string) => value.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(v => v / 255)
       .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
@@ -721,7 +719,7 @@ test('V2 twelve appearance/accent combinations render readable controls without 
   for (const [label, mode] of [[getMessages('en').dayTheme, 'light'], [getMessages('en').nightTheme, 'dark']]) for (const accent of colors) {
     await trigger.click();
     await page.getByRole('radio', { name: label, exact: true }).check();
-    await page.locator(`[data-accent-option="${accent}"]`).click();
+    await panel.locator(`[data-accent-option="${accent}"]`).click();
     await expect(panel).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-accent', accent);
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
@@ -765,7 +763,7 @@ test('V2 native groups remain open, wrap readable names and preserve focus acros
   for (const { locale, width } of [{locale:'en',width:1440},{locale:'zh',width:390},{locale:'en',width:320},{locale:'zh',width:320}] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(at(locale === 'en' ? '/read/' : '/zh/read/'));
-    const m = getMessages(locale), trigger = page.locator('.appearance-trigger:visible'), panel = page.locator('.appearance-panel:popover-open');
+    const m = getMessages(locale), trigger = page.locator('.v4-home-bar .appearance-trigger:visible'), panel = page.locator('.appearance-panel:popover-open');
     await trigger.click();
     const group = page.getByRole('group', { name: m.accentColor, exact: true });
     await expect(group.getByRole('radio')).toHaveCount(6);
@@ -808,7 +806,7 @@ test('V2 native groups remain open, wrap readable names and preserve focus acros
     await expect(panel).not.toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
-  await page.goto(at('/read/')); await page.locator('.appearance-trigger:visible').click();
+  await page.goto(at('/read/')); await page.locator('.v4-home-bar .appearance-trigger:visible').click();
   await page.locator('.appearance-panel:popover-open').evaluate((panel: HTMLElement) => {
     const samples = [panel, ...panel.querySelectorAll<HTMLElement>('*')].map(element => {
       const style = window.getComputedStyle(element);
@@ -819,7 +817,7 @@ test('V2 native groups remain open, wrap readable names and preserve focus acros
       if (Number.isFinite(line)) element.style.lineHeight = `${line * 2}px`;
     }
   });
-  for (const label of await page.locator('.accent-option').all()) {
+  for (const label of await page.locator('.appearance-panel:popover-open .accent-option').all()) {
     const input = label.locator('input'); await input.focus(); await input.press('Space');
     await expect(input).toBeChecked();
     expect(await label.locator(':scope > span').last().evaluate(element => {
@@ -829,7 +827,7 @@ test('V2 native groups remain open, wrap readable names and preserve focus acros
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.screenshot({ path: testInfo.outputPath('appearance-320-enlarged.png') });
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-  const selected = page.locator('.accent-option:has(input:checked)');
+  const selected = page.locator('.appearance-panel:popover-open .accent-option:has(input:checked)');
   await selected.locator('input').focus();
   await expect(selected.locator('.accent-check')).toBeVisible();
   expect(await selected.locator('.accent-swatch').evaluate(e => window.getComputedStyle(e).outlineStyle)).toBe('solid');
@@ -1596,10 +1594,10 @@ test('V4 directory shows real localized reading rows across viewports and appear
       await expect(openers).toHaveCount(8);
       expect(await openers.evaluateAll(links => links.map(link => link.getAttribute('href'))))
         .toEqual(Array.from({ length: 8 }, (_, i) => at('/read/parts/' + (i + 1) + '/')));
-      await expect(page.locator('.site-header .wordmark')).toHaveAttribute('href', at('/'));
+      await expect(page.locator('.v4-home-bar .v4-home-brand')).toHaveAttribute('href', at('/books/'));
     } else {
-      await expect(page.getByRole('link', { name: '全书地图', exact: true })).toHaveAttribute('href', at('/zh/read/map/'));
-      await expect(page.locator('.v4-home-bar .v4-home-brand')).toHaveAttribute('href', at('/zh/'));
+      await expect(page.locator('.reading-index').getByRole('link', { name: '全书地图', exact: true })).toHaveAttribute('href', at('/zh/read/map/'));
+      await expect(page.locator('.v4-home-bar .v4-home-brand')).toHaveAttribute('href', at('/zh/books/'));
     }
     const geometry = await page.locator('.reading-index').evaluate(element => {
       const rect = element.getBoundingClientRect(), style = window.getComputedStyle(element);
@@ -1661,12 +1659,11 @@ test('V4 directory keyboard links, locale changes, search, appearance and enlarg
     expect(await results.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual(expected);
     await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
     await expect(page.getByRole('button', { name: locale === 'en' ? 'Search chapters' : '搜索章节', exact: true })).toBeFocused();
-    await page.getByRole('button', { name: new RegExp(m.appearance) }).click();
+    await page.locator('.v4-home-bar').getByRole('button', { name: new RegExp(m.appearance) }).click();
     await page.getByRole('radio', { name: m.nightTheme, exact: true }).check();
     await page.keyboard.press('Escape');
     await page.reload(fixtureLoad(page)); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.setViewportSize({ width: 320, height: 844 });
-    if (locale === 'en') await page.locator('.chapter-header-menu > summary').press('Enter');
     const switchLink = locale === 'en' ? page.getByRole('link', { name: m.switchLabel, exact: true })
       : page.locator('.v4-home-bar').getByRole('link', { name: 'English contents', exact: true });
     await switchLink.focus();
@@ -1719,7 +1716,10 @@ test('V4 directory retains real chapter routes and bilingual 404 without JavaScr
       }
       await page.setViewportSize({ width: 1440, height: 950 });
       await page.goto(at(locale === 'en' ? '/read/' : '/zh/read/'));
-      const home = locale === 'en' ? page.locator('.site-header .wordmark') : page.locator('.v4-home-bar .v4-home-brand');
+      const shelf = page.locator('.v4-home-bar .v4-home-brand');
+      await expect(shelf).toHaveAttribute('href', at(locale === 'en' ? '/books/' : '/zh/books/'));
+      await shelf.click();
+      const home = page.locator('[data-edition="work"] h2 a');
       await expect(home).toHaveAttribute('href', at(locale === 'en' ? '/' : '/zh/'));
       await home.click();
       await expect(page.locator('#book-title')).toBeVisible();
@@ -1889,21 +1889,20 @@ test('the paper prototype opens its authored states and returns, and the approve
 
   await page.goto(at('/zh/read/'));
   const entries = volumeOneDownloadLinks('zh');
-  const groups = page.locator('main .volume-one-downloads');
-  await expect(groups).toHaveCount(1);
-  for (const group of await groups.all()) {
-    const links = group.getByRole('link');
-    await expect(links).toHaveCount(1);
-    await group.locator('summary').click();
-    await expect(links).toHaveText(entries.map(entry => entry.label));
-    for (const [index, entry] of entries.entries()) {
-      await expect(links.nth(index)).toHaveAttribute('href', at(entry.path));
-      await expect(links.nth(index)).toHaveAttribute('download', '');
-    }
+  const group = page.locator('.series-footer nav > details').filter({ has: page.locator('[data-pdf-edition]') });
+  await expect(group).toHaveCount(1);
+  const links = group.locator('a[data-pdf-edition]');
+  await expect(links.first()).not.toBeVisible();
+  await group.locator('summary').click();
+  await expect(links).toHaveText(entries.map(entry => entry.label));
+  for (const [index, entry] of entries.entries()) {
+    await expect(links.nth(index)).toBeVisible();
+    await expect(links.nth(index)).toHaveAttribute('href', at(entry.path));
+    await expect(links.nth(index)).toHaveAttribute('download', '');
   }
   for (const entry of entries) {
     const download = page.waitForEvent('download');
-    await groups.first().getByRole('link', { name: entry.label, exact: true }).click();
+    await group.getByRole('link', { name: entry.label, exact: true }).click();
     const pdf = await download;
     expect(pdf.suggestedFilename()).toBe(entry.path.split('/').at(-1));
     expect(await pdf.failure()).toBeNull();

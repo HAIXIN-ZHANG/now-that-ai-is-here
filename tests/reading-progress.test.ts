@@ -137,3 +137,65 @@ test('nearby locations require an essay with matching source, scope and a strict
     assert.equal(changed.href, essay.href);
   }
 });
+
+test('a relative point preserves the section link and cannot bypass the edition or heading check', () => {
+  const point = { passageId: 'passage-' + 'f'.repeat(24), fraction: 0.625 };
+  const precise = { ...position, point };
+  const raw = JSON.stringify(precise);
+  assert.deepEqual(parseReadingPosition(raw), precise);
+  const data = new Map<string, string>();
+  let full = false;
+  const store = createReadingStore(() => ({
+    getItem: key => data.get(key) ?? null,
+    setItem(key, value) {
+      if (full && key.endsWith('.point')) throw Error('quota');
+      data.set(key, value);
+    },
+    removeItem: key => data.delete(key),
+  }));
+  assert.ok(store.write(precise));
+  assert.equal(data.get(readingStorageKey), JSON.stringify(position));
+  assert.equal(store.getSnapshot(), raw);
+  full = true;
+  assert.equal(store.write({ ...position, point: { ...point, fraction: 0.81 } }), false);
+  assert.equal(store.getSnapshot(), JSON.stringify(position));
+  full = false;
+  assert.ok(store.write(precise));
+  const other = JSON.stringify({ ...position, headingId: null });
+  data.set(readingStorageKey, other);
+  assert.equal(store.getSnapshot(), other);
+  assert.ok(store.write(position));
+  assert.equal(store.getSnapshot(), JSON.stringify(position));
+  data.set(readingStorageKey, raw);
+  assert.equal(store.getSnapshot(), raw);
+  assert.deepEqual(resolveReadingPosition(raw, chapters), resolveReadingPosition(JSON.stringify(position), chapters));
+  for (const invalid of [null, [], {}, { ...point, fraction: -1 }, { ...point, fraction: 1.1 },
+    { ...point, fraction: '0.5' }, { ...point, passageId: '#top' }, { ...point, href: '/other/' }]) {
+    assert.equal(parseReadingPosition(JSON.stringify({ ...position, point: invalid })), null);
+  }
+  for (const replacement of [{ sourceHash: 'a'.repeat(64) }, { headingId: 'removed' }]) {
+    const result = resolveReadingPosition(JSON.stringify({ ...precise, ...replacement }), chapters);
+    assert.equal(result?.stale, true);
+    assert.equal(result?.href, chapter.href);
+  }
+});
+
+test('older tabs cannot replace a newer read and stale clocks never rank an unrelated position', () => {
+  const data = new Map<string, string>();
+  const access = () => ({
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => data.set(key, value),
+  });
+  const tab = createReadingStore(access), delayed = createReadingStore(access);
+  assert.ok(tab.write(position));
+  assert.equal(tab.getReadAt(), 0);
+  assert.ok(tab.write(position, 1000));
+  assert.ok(tab.write(position, 2000));
+  assert.ok(delayed.write({ ...position, headingId: null }, 1500));
+  assert.equal(tab.getReadAt(), 2000);
+  assert.equal(tab.getSnapshot(), JSON.stringify(position));
+  data.set(readingStorageKey, JSON.stringify({ ...position, sourceHash: 'a'.repeat(64) }));
+  assert.equal(tab.getReadAt(), 0);
+  data.set(readingStorageKey + '.activity', '{');
+  assert.equal(tab.getReadAt(), 0);
+});

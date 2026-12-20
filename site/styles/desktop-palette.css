@@ -26,3 +26,10 @@ dialog[data-reader-search]:has(.desktop-palette) { top: min(14vh, 126px); }
 .palette-empty { min-height: 176px; padding: 50px 40px; text-align: center; }
 .desktop-palette footer { display: flex; justify-content: space-between; align-items: center; min-height: 54px; padding: 4px 24px; border-top: 1px solid var(--colors-border-default); }
 .desktop-palette button { color: inherit; font: inherit; border: 0; background: transparent; min-height: 44px; cursor: pointer; }
+
+@media (max-width: 1023px) {
+  dialog[data-reader-search]:has(.desktop-palette) { top: 0; }
+  .desktop-palette .palette-body { grid-template-columns: minmax(0,1fr); height: max(180px, 72dvh - 114px); }
+  .desktop-palette .palette-preview { display: none; }
+  .desktop-palette .palette-list { border-right: none; }
+}

@@ -10,7 +10,7 @@ import { ReaderTextSettings } from '../reading/reader-text-settings.tsx';
 import { ReadingSizeControl } from './reading-size-control.tsx';
 import { IconButton } from './icon-button.tsx';
 
-export function AppearanceControl({ locale, dock = false }: { locale: Locale; dock?: boolean }) {
+export function AppearanceControl({ locale, dock = false, footer = false }: { locale: Locale; dock?: boolean; footer?: boolean }) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -54,7 +54,7 @@ export function AppearanceControl({ locale, dock = false }: { locale: Locale; do
 
   return (
     <div className="appearance-control">
-      <IconButton ref={trigger} visual="toolbar" label={dock ? settingsLabel : `${m.appearance}: ${preferenceLabel}; ${m.currentAppearance}: ${effectiveLabel}; ${m.accentColor}: ${m.accentNames[accent]}`}
+      <IconButton ref={trigger} visual="toolbar" label={footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? settingsLabel : `${m.appearance}: ${preferenceLabel}; ${m.currentAppearance}: ${effectiveLabel}; ${m.accentColor}: ${m.accentNames[accent]}`}
         title={dock ? settingsLabel : m.appearance} popoverTarget={id} className={dock ? 'appearance-trigger reader-dock-action' : 'appearance-trigger'}
         onClick={() => {
           const rect = trigger.current?.getBoundingClientRect();
@@ -64,7 +64,7 @@ export function AppearanceControl({ locale, dock = false }: { locale: Locale; do
             const gutter = Number.parseFloat(getComputedStyle(panel.current).getPropertyValue('--spacing-layout-gutter-narrow')) || 16;
             const panelWidth = Number.parseFloat(getComputedStyle(panel.current).width);
             const left = Math.max(gutter, Math.min(rect.right - panelWidth, window.innerWidth - gutter - panelWidth));
-            const above = dock && rect.top > window.innerHeight / 2;
+            const above = (dock || footer) && rect.top > window.innerHeight / 2;
             panel.current.style.top = above ? 'auto' : `${rect.bottom + 8}px`;
             panel.current.style.bottom = above ? `${window.innerHeight - rect.top + 8}px` : 'auto';
             panel.current.style.left = `${left}px`;
@@ -74,12 +74,12 @@ export function AppearanceControl({ locale, dock = false }: { locale: Locale; do
             panel.current.style.maxHeight = `${Math.max(44, (above ? rect.top : window.innerHeight - rect.bottom) - 8 - gutter)}px`;
           }
         }}>
-        {dock ? <><span className="reader-aa" aria-hidden="true">Aa</span><span>{locale === 'zh' ? '阅读设置' : 'Settings'}</span></> : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        {footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? <><span className="reader-aa" aria-hidden="true">Aa</span><span>{locale === 'zh' ? '阅读设置' : 'Settings'}</span></> : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
           <g data-appearance-icon="dark"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z" /></g>
           <g data-appearance-icon="light"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></g>
         </svg>}
       </IconButton>
-      <div id={id} ref={panel} popover="auto" aria-label={dock ? settingsLabel : m.appearance} className={dock ? "appearance-panel reader-text-popover" : "appearance-panel"}
+      <div id={id} ref={panel} popover="auto" aria-label={footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? settingsLabel : m.appearance} className={dock ? "appearance-panel reader-text-popover" : "appearance-panel"}
         onClickCapture={event => {
           // WebKit can blur a clicked radio to <main>, so Escape misses this popover.
           if (event.target instanceof Element) {

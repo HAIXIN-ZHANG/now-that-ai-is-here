@@ -5,14 +5,24 @@ export type ReadingLocator = {
   previous?: { sourceHash: string; verified: readonly string[] };
   headings: readonly { id: string; title: string }[];
 };
-export type ReadingPosition = { version: 1; chapterId: string; headingId: string | null; sourceHash: string };
+export type ReadingPoint = { passageId: string | null; fraction: number };
+export type ReadingPosition = { version: 1; chapterId: string; headingId: string | null; sourceHash: string; point?: ReadingPoint };
+const passagePattern = /^passage-[a-f0-9]{24}(?:-[1-9]\d{0,5})?$/;
+
+function validPoint(point: unknown): point is ReadingPoint {
+  return !!point && typeof point === 'object' && Object.keys(point).length === 2 &&
+    'passageId' in point && (point.passageId === null || typeof point.passageId === 'string' && passagePattern.test(point.passageId)) &&
+    'fraction' in point && typeof point.fraction === 'number' && point.fraction >= 0 && point.fraction <= 1;
+}
+
 export const readingStorageKey = 'vctw.reading.v1.last';
 
 export function parseReadingPosition(raw: string | null): ReadingPosition | null {
   if (!raw || raw.length > 2048) return null;
   try {
     const value: unknown = JSON.parse(raw);
-    if (!value || typeof value !== 'object' || Object.keys(value).sort().join(',') !== 'chapterId,headingId,sourceHash,version' ||
+    if (!value || typeof value !== 'object' || Object.keys(value).length !== ('point' in value ? 5 : 4) ||
+      ('point' in value && (!validPoint(value.point) || !('headingId' in value) || !value.headingId)) ||
       !('version' in value) || value.version !== 1 || !('chapterId' in value) || typeof value.chapterId !== 'string' ||
       !/^[a-zA-Z0-9-]{1,80}$/.test(value.chapterId) || !('sourceHash' in value) || typeof value.sourceHash !== 'string' ||
       !/^[a-f0-9]{64}$/.test(value.sourceHash) || !('headingId' in value) ||
@@ -31,7 +41,7 @@ export function resolveReadingPosition(raw: string | null, chapters: readonly Re
   // the existing local record, never free text, coordinates or a stored URL.
   const nearby = scope?.bookId === 'life' && chapter.headings.length === 1 &&
     chapter.sourceHash === position.sourceHash && position.headingId !== null &&
-    /^passage-[a-f0-9]{24}(?:-[1-9]\d{0,5})?$/.test(position.headingId);
+    passagePattern.test(position.headingId);
   const stale = chapter.sourceHash !== position.sourceHash || position.headingId !== null && !heading && !nearby;
   const old = stale && position.headingId && chapter.previous?.sourceHash === position.sourceHash &&
     chapter.previous.verified.includes(position.headingId) ? chapter.headings.find(item => item.id === position.headingId) : undefined;

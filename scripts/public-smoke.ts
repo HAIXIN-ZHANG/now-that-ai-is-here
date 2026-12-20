@@ -3,7 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata, verifyPdfBytes } from './release-metadata.ts';
 import { readSearchIndex } from '../site/content/search.ts';
-import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
+import { previewEditions } from '../site/content/preview-books.ts';
+import { getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog, readingRoot } from '../site/config/books.ts';
 import { bookMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
 import { site } from '../site/config/site.ts';
@@ -18,6 +19,7 @@ const editions = [
 
 // An accidentally empty release projection must not turn the new checks off.
 function checkedEditions(pages: ExtraPage[]) {
+  const inventory = previewEditions();
   const books = editions.map(({ bookId, locale, count }) => {
     const directory = readingRoot(bookId, locale);
     const home = directory.slice(0, -'read/'.length);
@@ -25,7 +27,18 @@ function checkedEditions(pages: ExtraPage[]) {
       .map(row => ({ ...row, id: row.route.split('/').at(-2)! }));
     assert.equal(chapters.length, count, directory + ': incomplete edition');
     assert.ok(chapters.every(row => row.sha256 && row.route === directory + row.id + '/'), directory + ': invalid chapter');
-    return { bookId, locale, home, directory, chapters };
+    let outline = chapters.map(row => row.route);
+    if (bookId === 'life') {
+      const edition = inventory.find(book => book.bookId === bookId && book.locale === locale);
+      assert.ok(edition);
+      const starts = new Map<number, string>();
+      for (const row of edition.entries) {
+        if (row.source && row.part !== null && !starts.has(row.part)) starts.set(row.part, directory + row.slug + '/');
+      }
+      assert.equal(starts.size, 10, directory + ': incomplete part list');
+      outline = [...starts.values()];
+    }
+    return { bookId, locale, home, directory, chapters, outline };
   });
   const routes = books.flatMap(book => [book.home, book.directory, book.home + 'about/', book.home + 'known-issues/', book.home + 'updates/',
     ...book.chapters.map(row => row.route)]);
@@ -52,8 +65,9 @@ function linksIn(fragment: string) {
     .map(([, tag, text]) => ({ attrs: attributes(tag), text: text.trim() }));
 }
 
-function navigationWithClass(html: string, className: string) {
-  return [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)]
+function regionWithClass(html: string, tagName: 'nav' | 'header', className: string) {
+  const pattern = tagName === 'nav' ? /<nav\b([^>]*)>([\s\S]*?)<\/nav>/g : /<header\b([^>]*)>([\s\S]*?)<\/header>/g;
+  return [...html.matchAll(pattern)]
     .map(([, tag, body]) => ({ attrs: attributes(tag), body }))
     .find(({ attrs }) => attrs.class?.split(/\s+/).includes(className));
 }
@@ -68,31 +82,38 @@ function verifyShelf(html: string, route: string, locale: Locale, first: string,
     assert.ok(html.includes(`<title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title>`) && heading === title,
       route + ': wrong companion title or content');
   }
-  const choices = navigationWithClass(html, route === work ? 'v4-home-shelf' : home ? 'entry-strip' : 'entry-list');
+  const choices = regionWithClass(html, 'nav', route === work ? 'v4-home-shelf' : home ? 'entry-strip' : 'entry-list');
   assert.ok(choices?.attrs.id === 'books' && isAvailable(choices.attrs), route + ': missing usable book selection anchor');
   const links = linksIn(choices.body).filter(({ attrs }) => isAvailable(attrs));
   assert.deepEqual(links.filter(({ attrs }) => attrs['aria-current'] === 'page').map(({ attrs }) => attrs.href),
     route === shelf ? [] : [pagesBasePath + route], route + ': incorrect current volume');
   const destinations = route === work ? [shelf] : [];
   destinations.push(work, first);
-  for (const book of books.filter(book => book.locale === locale)) {
+  const inLanguage = books.filter(book => book.locale === locale);
+  if (route === shelf) {
+    const fallbacks = [...choices.body.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
+      .flatMap(([, body]) => linksIn(body).filter(({ attrs }) => isAvailable(attrs)).map(({ attrs }) => attrs.href));
+    assert.deepEqual(fallbacks, [readingRoot('work', locale), ...inLanguage.map(book => book.directory)]
+      .map(path => pagesBasePath + path), route + ': incorrect no-script directories');
+    destinations.push(readingRoot('work', locale), ...volumeParts.map(part => volumePartPath(part, locale)));
+  }
+  for (const book of inLanguage) {
     destinations.push(book.home);
     if (book !== home) destinations.push(book.chapters[0].route);
+    if (route === shelf) destinations.push(book.directory, ...book.outline);
   }
   assert.deepEqual(links.map(({ attrs }) => attrs.href), destinations.map(path => pagesBasePath + path),
     route + ': incorrect book selection destinations');
-  if (route === shelf) return;
 
-  const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
-  const selection = pagesBasePath + (home ? shelf : bookSelectionPath(locale));
-  const { authorName, books: booksLabel } = getMessages(locale);
-  const accessibleName = home ? `${authorName} · ${booksLabel}` : booksLabel;
-  // Companion headers prepend an empty decorative mark. Only direct text
-  // counts as the visible label. React escapes the English byline's ampersand.
-  const visibleLabel = (text: string) => (home ? text.replace(/^<span\b[^>]*><\/span>/, '').trim() : text).replaceAll('&amp;', '&');
-  assert.ok(linksIn(header).some(({ attrs, text }) => attrs.href === selection && isAvailable(attrs) &&
-    attrs.class?.split(/\s+/).includes(home ? 'v4-home-brand' : 'books-link') &&
-    attrs['aria-label']?.replaceAll('&amp;', '&') === accessibleName && visibleLabel(text) === (home ? authorName : booksLabel)),
+  // Volume I also emits a hidden legacy header. Only the visible series bar qualifies.
+  const header = regionWithClass(html, 'header', 'v4-home-bar');
+  const name = site.name[locale];
+  const label = name + ' · ' + getMessages(locale).books;
+  const brands = linksIn(header?.body ?? '').filter(({ attrs }) => attrs.class?.split(/\s+/).includes('v4-home-brand'));
+  const brand = brands[0];
+  assert.ok(header && isAvailable(header.attrs) && brands.length === 1 && isAvailable(brand.attrs) &&
+    brand.attrs.href === pagesBasePath + shelf && brand.attrs['aria-label'] === label &&
+    brand.text.replace(/^<span\b[^>]*><\/span>/, '').trim() === name,
   route + ': missing usable same-edition Books link');
   if (!home) return;
 
