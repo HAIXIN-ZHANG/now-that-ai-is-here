@@ -43,7 +43,8 @@ export function missingMetadata(): Metadata {
   const seriesName = seriesMetadataName('en');
   const title = `${english.missing} | ${seriesName}`;
   return {
-    title: { absolute: title }, description: english.missingDescription,
+    // The global 404 renders its own title once the URL edition is known.
+    description: english.missingDescription,
     openGraph: { type: 'website', siteName: seriesName, locale: 'en_AU', title, description: english.missingDescription },
     other: { 'vctw:series': site.id, 'vctw:edition': 'en', 'vctw:surface': 'not-found' },
   };

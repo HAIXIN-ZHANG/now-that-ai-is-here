@@ -139,6 +139,10 @@ test('desktop palette previews one language, returns focus and lands on the sele
     } else {
       expect(indexes).toHaveLength(3);
       expect(indexes.every(url => url.endsWith('zh.json'))).toBeTruthy();
+      await box.fill('幂等');
+      await expect(palette.getByRole('group', { name: '第一册' }).getByRole('option').first()).toBeVisible();
+      await expect(palette.locator('[role="group"]:not(:has([role="option"]))')).toHaveCount(0);
+      await box.fill(word);
     }
     const initialIndexes = [...indexes];
     await box.press('ArrowDown');

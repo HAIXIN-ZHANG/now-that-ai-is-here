@@ -6,6 +6,7 @@ import { SeriesFooter } from './series-footer.tsx';
 import Link from 'next/link';
 import { withBasePath } from '../config/deployment.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
+import { site } from '../config/site.ts';
 import '../styles/reader-recovery.css';
 
 const subscribe = () => () => {};
@@ -35,6 +36,7 @@ export function NotFoundContent({ locale }: { locale?: Locale }) {
     if (!locale && actual) document.documentElement.lang = actual === 'zh' ? 'zh-CN' : 'en';
   }, [actual, locale]);
   return <>
+    {!locale && <title>{`${getMessages(resolved).missing} | ${site.name[resolved]}`}</title>}
     <ReaderLandingHeader locale={resolved} shelf />
     <MissingEdition locale={resolved} />
     {!locale && actual === null && <MissingEdition locale="zh" auxiliary />}

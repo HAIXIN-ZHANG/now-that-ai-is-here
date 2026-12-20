@@ -365,6 +365,14 @@ test('entry, truthful availability, approved chapters, previous/next and static 
   expect(missing.status()).toBe(404);
   const body = await missing.text();
   expect(body).toContain('This page seems to have wandered off'); expect(body).toContain('这一页好像走丢了');
+  for (const [path, title] of [
+    ['/zh/books/missing/', '这一页好像走丢了 | 既然 AI 已经来了'],
+    ['/read/missing/', 'This page seems to have wandered off | Now That AI Is Here'],
+  ]) {
+    expect((await page.goto(at(path)))?.status()).toBe(404);
+    await expect(page.locator('.reader-missing[data-auxiliary]')).toHaveCount(0);
+    await expect(page).toHaveTitle(title);
+  }
 });
 
 test('Chinese search uses the real prefixed resource, native heading focus and Escape return', { tag: '@smoke' }, async ({ page, baseURL }) => {
