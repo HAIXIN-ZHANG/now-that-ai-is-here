@@ -14,7 +14,7 @@ type ExtraPage = NonNullable<Release['additional']>[number];
 const editions = [
   { bookId: 'life', locale: 'en', count: 54 },
   { bookId: 'life', locale: 'zh', count: 54 },
-  { bookId: 'guide', locale: 'zh', count: 18 },
+  { bookId: 'guide', locale: 'zh', count: 21 },
 ] as const;
 
 // An accidentally empty release projection must not turn the new checks off.
@@ -242,6 +242,9 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
       const articles = [...document.matchAll(/<article\b([^>]*)>/g)].map(([, tag]) => attributes(tag));
       assert.deepEqual(articles.filter(tag => Object.hasOwn(tag, 'data-source-sha256')).map(tag => [tag['data-chapter-id'], tag['data-source-sha256']]),
         [[id, hash]], `${route}: wrong reviewed source identity or hash`);
+      if (page?.bookId === 'guide' && id && ['incident', 'fishing', 'closing'].includes(id)) {
+        assert.match(document, /<aside class="reader-adaptation-note">初稿 · 作者修订中<\/aside>/, route + ': missing draft notice');
+      }
       if (page?.kind !== 'companion') {
         const issues = body ? localePath(locale, 'books/volume-one/known-issues/') : route.split('/read/')[0] + '/known-issues/';
         assert.ok(links.some(({ attrs }) => isAvailable(attrs) && attrs.href === pagesBasePath + issues),

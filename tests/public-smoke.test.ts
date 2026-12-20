@@ -98,8 +98,10 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
         const next = chapters[i + 1] ? link(chapters[i + 1].route, ' rel="next"') : '';
         const pair = locale === 'en' ? 'zh' : 'en';
         const sibling = isLife ? link(localePath(pair, companionPath + 'read/' + slug + '/'), ' hrefLang="' + pair + '"') : '';
+        const note = !isLife && ['incident', 'fishing', 'closing'].includes(slug)
+          ? '<aside class="reader-adaptation-note">初稿 · 作者修订中</aside>' : '';
         set(chapter.route, `<html lang="${messages.lang}"><article data-chapter-id="${slug}" data-source-sha256="${chapter.sha256}">
-          <h1 id="heading">Title</h1></article>${previous}${next}${sibling}${issues(route)}</html>`);
+          <h1 id="heading">Title</h1>${note}</article>${previous}${next}${sibling}${issues(route)}</html>`);
         return { chapterId: slug, chapterTitle: 'Title', headingId: 'heading', headingTitle: 'Title',
           locale, sourceHash: chapter.sha256, href: chapter.route + '#heading', text: 'Text' };
       });
@@ -145,7 +147,7 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
-    const routes = 4 + chapters.length + english.length + 147;
+    const routes = 4 + chapters.length + english.length + 150;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + both PDFs + reading routes + two assets + five indexes + actual 404.
     assert.equal(result.requests, routes + 11);
@@ -307,8 +309,12 @@ test('public smoke rejects misleading Volume II responses and broken book select
       const doc = docs.get(guide + 'read/chapter-15/')!;
       doc.body = doc.body.replace('chapter-16', 'chapter-17');
     }, /wrong next chapter/],
-    ['unwritten guide chapter becomes clickable', docs => {
-      docs.get(guide + 'read/')!.body += `<a href="${guide}read/incident/">Draft</a>`;
+    ['missing guide draft disclosure', docs => {
+      const doc = docs.get(guide + 'read/incident/')!;
+      doc.body = doc.body.replace('初稿 · 作者修订中', '');
+    }, /missing draft notice/],
+    ['unknown guide chapter becomes clickable', docs => {
+      docs.get(guide + 'read/')!.body += `<a href="${guide}read/unknown/">Draft</a>`;
     }, /chapter directory identities/],
     ['wrong known issues link on a Chinese chapter', docs => {
       const doc = docs.get(zhRoute + 'read/essay-20/')!;

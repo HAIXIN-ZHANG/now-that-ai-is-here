@@ -48,7 +48,8 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
     cards.push({ id, home: book ? previewRoot(id, locale) : null, chapters: texts.map(readingLocator),
       outline: current || !book ? [] : book.entries.flatMap((entry, index) => {
         if (!entry.source || (id === 'life' && (!entry.partTitle || entry.part === book.entries[index - 1]?.part))) return [];
-        return [{ label: id === 'life' ? String(entry.part).padStart(2, '0') : entry.order ? String(entry.order).padStart(2, '0') : '序',
+        return [{ label: id === 'life' ? String(entry.part).padStart(2, '0')
+          : entry.number === null ? entry.label : String(entry.number).padStart(2, '0'),
           title: id === 'life' ? entry.partTitle!.split(' · ')[1] : entry.title, href: readingRoot(id, locale) + entry.slug + '/' }];
       }) });
     if (id === current) {

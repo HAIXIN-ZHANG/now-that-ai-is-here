@@ -198,6 +198,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
       <PassageSelectionReport context={sharing} />
       <ReadingProgress bookId={bookId} locale={locale} chapter={readingLocator(chapter)} />
       <ChapterOpener chapter={chapter} opening={opening} sharing={sharing} partTitle={row.partTitle ?? row.label} />
+      {row.draft && <aside className="reader-adaptation-note">初稿 · 作者修订中</aside>}
       {row.kind === 'opening' && edition.notice && <aside className="reader-adaptation-note">{edition.notice}</aside>}
       {chapter.tree.children.map((block, i) => block !== opening.title && <MarkdownContent key={i} node={block} sharing={sharing} />)}
     </article>

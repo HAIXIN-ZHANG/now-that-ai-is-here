@@ -10,7 +10,7 @@ type PreviewBook = 'life' | 'guide';
 type Edition = { bookId: PreviewBook; locale: Locale; author: string; title: string; notice: string };
 export type PreviewEntry = Pick<Edition, 'bookId' | 'locale'> & {
   order: number; number: number | null; part: number | null; partTitle: string | null;
-  kind: string; label: string; title: string; slug: string; source: string | null; sha256: string | null;
+  draft?: true; kind: string; label: string; title: string; slug: string; source: string | null; sha256: string | null;
 };
 type Index = { books: Edition[]; entries: PreviewEntry[]; about: PreviewEntry[] };
 export type PreviewEdition = Edition & Pick<Index, 'entries' | 'about'>;
@@ -48,14 +48,17 @@ export function previewEditions(): PreviewEdition[] {
       if (!row.sha256 || row.source !== 'about/' + note + '.md') throw new Error('Invalid note at ' + key);
     }
     for (const [order, row] of entries.entries()) {
-      const reserved = !life && [18, 19, 20].includes(order);
+      const draft = !life && order >= 18;
       const n = String(order).padStart(2, '0');
       const expected = order === 0 ? 'opening' : order === entries.length - 1 ? 'closing'
         : life ? 'essay-' + n : order === 18 ? 'incident' : order === 19 ? 'fishing' : 'chapter-' + n;
-      if (reserved && (row.number !== null || row.label !== (order === 20 ? '尾声' : ''))) throw new Error('Invalid reserved slot');
-      if (!row.title || row.order !== order || row.slug !== expected || (reserved
-        ? row.source !== null || row.sha256 !== null
-        : row.source !== key + '/' + n + '.md' || !row.sha256)) throw new Error('Invalid chapter at ' + key + '/' + n);
+      if (row.draft !== (draft ? true : undefined) || (draft && (order === 20
+        ? row.kind !== 'closing' || row.number !== null || row.label !== '尾声' || row.part !== null
+        : row.kind !== 'chapter' || row.number !== order || row.label !== '第' + n + '章' || row.part !== 3))) {
+        throw new Error('Invalid draft status or numbering at ' + key + '/' + n);
+      }
+      if (!row.title || row.order !== order || row.slug !== expected ||
+        row.source !== key + '/' + n + '.md' || !row.sha256) throw new Error('Invalid chapter at ' + key + '/' + n);
     }
     return { ...book, entries, about };
   });

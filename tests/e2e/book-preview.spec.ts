@@ -23,9 +23,9 @@ function widthMismatch(page: Page, expected: number) {
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
-test('unpublished guide slots and the English guide have no routes or search index', async ({ request }) => {
+test('the English guide has no routes or search index, including its last three slots', async ({ request }) => {
   for (const path of ['/books/production-guide/', '/books/production-guide/read/', '/search-index/guide-en.json',
-    ...['incident', 'fishing', 'closing'].map(slug => '/zh/books/production-guide/read/' + slug + '/')]) {
+    ...['incident', 'fishing', 'closing'].map(slug => '/books/production-guide/read/' + slug + '/')]) {
     expect((await request.get(at(path))).status(), path).toBe(404);
   }
 });
@@ -112,14 +112,18 @@ for (const edition of editions) {
       await expect(page.locator('.reader-report')).toHaveCount(0);
     }
     if (bookId === 'guide') {
-      await expect(page.locator('article')).toContainText('第 1 至 17 章');
-      expect(entries.filter(row => !row.source).map(row => row.slug)).toEqual(['incident', 'fishing', 'closing']);
+      await expect(page.locator('article')).toContainText('短序、19 章和尾声，目前都只有中文。');
+      expect(active.slice(-3).map(row => row.slug)).toEqual(['incident', 'fishing', 'closing']);
       await page.goto(root + 'chapter-15/');
-      for (const n of [16, 17]) {
+      for (const row of active.slice(16)) {
         await page.locator('a[rel=next]').press('Enter');
-        await expect(page.locator('article')).toHaveAttribute('data-chapter-id', 'chapter-' + n);
-        await expect(page.locator('a[rel=prev]')).toHaveAttribute('href', root + 'chapter-' + (n - 1) + '/');
+        await expect(page.locator('article')).toHaveAttribute('data-chapter-id', row.slug);
+        await expect(page.locator('a[rel=prev]')).toHaveAttribute('href', root + active[row.order - 1].slug + '/');
+        const note = page.locator('article .reader-adaptation-note');
+        if (row.order >= 18) await expect(note).toHaveText('初稿 · 作者修订中');
+        else await expect(note).toHaveCount(0);
       }
+      await expect(page.locator('a[rel=next]')).toHaveCount(0);
     }
     await page.goto(root + (bookId === 'guide' ? 'chapter-14/' : 'essay-35/'));
     for (const width of [320, 390, 768, 1280]) {

@@ -19,6 +19,8 @@ type Props = {
 
 function numberOf(book: BookId, id: string) {
   if (book === 'work') return numberedChapters.find(chapter => chapter.id === id)?.number;
+  if (book === 'guide' && id === 'incident') return 18;
+  if (book === 'guide' && id === 'fishing') return 19;
   const local = id.match(/^(?:essay|chapter)-(\d+)$/);
   return local ? Number(local[1]) : undefined;
 }
