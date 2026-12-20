@@ -169,6 +169,11 @@ main:has(> .entry09) { width: 100%; max-width: none; padding: 0; margin: 0; }
   .entry-list blockquote:lang(en) { font-size: 1.125rem; max-inline-size: 18em; }
   .entry-list .shelf-actions { justify-self: stretch; align-self: end; justify-content: center; gap: 8px 28px; }
   .entry-list .shelf-actions:has(.entry-actions a + a) { column-gap: 16px; }
+  /* Wider English labels can use the gap, then wrap Start again at the space. */
+  .entry-list .shelf-actions:lang(en):has(.entry-actions a + a) { column-gap: clamp(8px, 100% - 320px, 16px); }
+  .entry-list .entry-actions a + a:lang(en) {
+    flex: 1 1 44px; min-width: min-content; max-width: max-content; overflow-wrap: break-word;
+  }
   .shelf-outline { width: 100%; text-align: start; margin-top: 10px; }
   .shelf-outline > div:last-child { max-height: 22rem; }
 }
