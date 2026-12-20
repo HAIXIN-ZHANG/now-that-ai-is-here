@@ -6,18 +6,30 @@ Start with the failure a reader would notice. The [release guide](release.md) ow
 
 ### Reproduce a failure
 
-Use the Node version in `.nvmrc` and the locked dependencies. Run these commands at the repository root in an isolated checkout. Check that Chromium is available and port 4179 is free. A build replaces the previous export. If changing prefixes triggers a Turbopack cache conflict, use separate clean worktrees. Finish checking one prefix before building the other.
+Run from a clean task worktree with Node 24, npm 11 and the [locked dependencies](../package-lock.json). Confirm the branch, revision and dirty files first. A fresh worktree may pick up an incomplete parent `node_modules`. If setup is needed, obtain approval before `npm ci` or browser installation. Use `npm run test:e2e:install` for Chromium and `npm run test:e2e:install:webkit` for local WebKit on macOS or Linux. Recheck WebKit after replacing dependencies.
+
+Each build writes `site/out/`. Keep root and Pages exports separate. Run one browser command at a time. [Playwright](../playwright.config.ts) starts its own loopback server on 4179. Preserve failure traces before the next run.
 
 ```sh
+git status --short --branch
+git rev-parse HEAD
+unset NEXT_PUBLIC_BASE_PATH E2E_BROWSER
 npm run check
+python3 scripts/generate.py --check
+
+# Root export and Chromium smoke
 npm run build
 npm run verify:export
 npm run test:e2e:smoke
 
+# Pages export and full Chromium, then optional local WebKit
 npm run build:pages
 NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e -- --workers=2
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e -- --workers=2 --retries=0
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:webkit -- --workers=2 --retries=0
 ```
+
+For full root coverage run either full browser command without the prefix **before** building Pages. If switching prefixes causes a cache conflict, use separate clean worktrees. Test discovery with `--list` checks imports only. Keep the [archived bilingual preview](../scripts/verify-export.ts) separate from current chapters. Its four pages and fourteen assets include onward links to the current edition.
 
 | Symptom | First check | Evidence to keep |
 | --- | --- | --- |
@@ -35,7 +47,87 @@ To narrow a browser failure append `--grep 'part of the test title'` after the n
 - Default CI runs quality and both exports. Root runs Chromium smoke tests and Pages runs the full suite. Documentation-only PRs can skip browser steps. Check each job in the same attempt.
 - T-023 covers colour pairs, rendered paper contrast, heading measurements, initial response sizes, cross-book state and targeted axe checks. A size increase over 10% is a warning. Decoded bytes include prefetch and differ from compressed network transfer. Investigate serious and critical axe findings. Record moderate findings separately.
 - When next rebuilding the heading subset, align its internal “Reading Proof” names with “Vibe Heading Serif” and preserve the OFL text verbatim.
-- Playwright WebKit runs locally on macOS or Linux, outside CI. After building, run `npm run test:e2e:install:webkit` once with approval, then `npm run test:e2e:webkit`. Set the Pages prefix as above when needed.
+- Playwright WebKit runs locally, outside CI.
   - [Reading position](../tests/e2e/passage-preferences.spec.ts) covers immediate reload at 145% text size and a scroll before hydration. On the local WebKit build, the reader corrected a stale position only for the same history entry and URL, with no query or fragment and unchanged viewport and page height. Reader input takes priority. Without the Navigation API or access to `sessionStorage`, the browser restores the position itself and can lose a recent scroll.
   - [Edition switching](../tests/e2e/english-edition.spec.ts) checks full document navigation from home, contents and Volume II. In a separate local WebKit check with prefetch delayed by 160 ms, three forced reloads at a chapter end cancelled two prefetch requests in total. No page errors or HTTP failures occurred, and the next-chapter clicks succeeded.
 - These local results do not verify Safari on a real device. The iPhone walkthrough and VoiceOver checks still need separate evidence. With VoiceOver check home, contents, a chapter, reading settings and search. Record announced titles, controls, focus movement and where focus returns on close. Keep these observations separate from automated scans.
+
+## Local comparison ports
+
+These loopback ports identify the 20 December review. Check who owns an occupied port before starting anything. Use a separate terminal for each server. The private handoff records the matching directories and commands.
+
+| Port | Open on 127.0.0.1 | Expected content |
+| --- | --- | --- |
+| 4561 | `/now-that-ai-is-here/zh/books/` | Earlier shelf, `44b41b5` |
+| 4562 | `/now-that-ai-is-here/zh/books/` | Corrected shelf, `ba46ac9` runtime. The next commit `3e62d0e` changed a browser test only. |
+| 4563 | `/` | Read-only comparison gallery with no Pages prefix |
+
+For a site preview, start from the matching build root with the [static server](../scripts/static-preview.ts) and a verified Pages export. Substitute 4561 for the earlier build.
+
+```sh
+node --input-type=module -e "import {createStaticPreview} from './scripts/static-preview.ts'; await createStaticPreview({basePath:'/now-that-ai-is-here',port:4562})"
+```
+
+A local preview does not establish which version is live. Compare the shelf with and without reading history. Check keyboard focus during progress loading, then check that opening a book without reading does not reorder Continue.
+
+## Print proofs
+
+Use the [Volume I print guide](../book/print/volume-one/README.md). Choose a fresh output name for each proof and keep it outside public assets. The original 209-page Chinese edition uses macOS, Swift/PDFKit, local Chrome, the specified fonts and Python with [pinned pypdf](../book/print/volume-one/requirements.txt). The first command checks the 51 inputs without printing. The second typesets that edition.
+
+```sh
+node book/print/volume-one/make-volume.ts --check-inputs
+node book/print/volume-one/make-volume.ts --stage proof-1
+```
+
+Read `.artifacts/print/proof-1/volume-one-zh-a5.pdf` and its `source-map.json`. Check the 54 contents entries and the facing choices on pages 42–43 before the results on 44–45. Chrome timestamps can change regenerated bytes.
+
+For the revised 293-page Chinese A5-R6, replay the frozen print stream with Python 3 and pypdf 6.21.4. This restores the text layer, metadata and link corrections. A changed manuscript needs fresh typesetting.
+
+```sh
+mkdir -p .artifacts/print
+proof=$(mktemp -d .artifacts/print/r6.XXXXXX)
+pdf=site/public/downloads/volume-one-zh-revised-a5.pdf
+python3 book/print/volume-one/repair-r6.py "$pdf" "$proof/proof.pdf"
+cmp "$proof/proof.pdf" "$pdf"
+shasum -a 256 "$proof/proof.pdf"
+```
+
+For a new revision verify the [edition digest](../site/content/volume-one-revised-a5.json), all 60 contents destinations and the ordered headings of all 51 matching reader articles against the PDF body. A5-R6 has 222 headings. Check unnormalised text, figures and captions. Keep the original download unchanged. Use the Volume II tools below for its R3 proofs. Never substitute either Volume I script.
+
+## Reprint Volume II on A5
+
+Use the repository root, Node 24 with this checkout's locked packages (Playwright 1.65.1), local Chrome, and Python 3 with the [shared print pin](../book/print/volume-one/requirements.txt) (pypdf 6.21.4). The reference render used macOS, Chrome 159.0.8154.108, Songti SC, PingFang SC, Georgia and Arial. A missing font or a different browser can change the layout. No running website, previous proof, private handoff directory or agent runtime is an input.
+
+Check the Python environment first. If the pin is missing, get installation approval before preparing a separate environment with `python3 -m venv .artifacts/print-env` and `.artifacts/print-env/bin/python -m pip install -r book/print/volume-one/requirements.txt`. Set `VCTW_PRINT_PYTHON=.artifacts/print-env/bin/python` for that shell. The print commands themselves work offline.
+
+```sh
+proof=proof-1  # choose an unused lowercase name
+python="${VCTW_PRINT_PYTHON:-python3}"
+"$python" -c 'import pypdf; print(pypdf.__version__)'
+node book/print/volume-two/render.ts "$proof"
+"$python" book/print/volume-two/finish.py "$proof"
+# Optional macOS samples, using the system Swift toolchain and PDFKit
+swift book/print/volume-two/samples.swift "$proof"
+```
+
+- [Render](../book/print/volume-two/render.ts) reads the two R3 editions from the tracked catalogue and checks the source hashes, chapter order and covers. This is a replay of the texts at `d493b46`. A new edition needs a new review. Never use the raw Chrome files for distribution.
+- [Finish](../book/print/volume-two/finish.py) repairs the Unicode copy map without changing the visible drawing streams. It checks the title, A5 size, running heads, page numbers, embedded fonts, 54 chapters per language, their full text ignoring whitespace, contents links both ways and the sets of source URLs. Find the PDFs and audit JSON in `.artifacts/print/volume-two/$proof/final/`. Expect 258 pages in Chinese and 351 in English.
+- `sameLayoutBytes` compares the complete binary against the checked R3 proof after masking only the two UTC timestamps. This covers the original layout and full-width Chinese quotes without requiring a second PDF parser. A mismatch stops the command and leaves the output for inspection. Check browser and font versions, page edges, quote widths and pagination before considering a new reference. Do not update a reference just to pass the check.
+- The [optional sampler](../book/print/volume-two/samples.swift) renders 12 pages per edition to `final/samples/`, including Chinese page 130 and English page 200. Without PDFKit, inspect those pages, the cover, contents, preface and final page in a local PDF viewer. Preserve the audit and SHA-256 values. A local print proof has no publication effect.
+
+## Before release
+
+1. Compare the full candidate to its target, including generated output. Verify [published section proofs and both Volume I PDFs](release.md#reader-and-pdf-release-checklist). Test both prefixes above. Record gaps, including real-device checks.
+2. To rehearse locally, start with a **fresh, unstamped** Pages build of the clean candidate. Run the first block after the browser suite exits. In a second terminal at the same revision, run the second block. The [metadata writer](../scripts/release-metadata.ts) refuses an existing `release.json`.
+
+   ```sh
+   RELEASE_SHA=$(git rev-parse HEAD) NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run release:metadata
+   NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here node scripts/static-preview.ts
+   ```
+
+   ```sh
+   npm run release:smoke -- http://127.0.0.1:4179/now-that-ai-is-here/ "$(git rev-parse HEAD)"
+   ```
+
+3. Check the reviewed PR head and then the integrated main SHA separately. The latest push CI attempt on that main must pass Quality and both Static export jobs. Confirm repository protections and the deployment environment. Keep author approvals for merge and release separate.
+4. Follow [manual dispatch](release.md#release-gate-and-manual-dispatch) only for the approved SHA. Verify [live identity and HTTP responses](release.md#exact-public-identity-and-http-checks) and [browser journeys](release.md#public-browser-acceptance) after deployment. Stop on any mismatch. Preserve evidence and follow the [recovery process](release.md#recovery-and-return-to-the-intended-release).

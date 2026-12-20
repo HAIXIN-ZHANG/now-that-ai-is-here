@@ -4,7 +4,7 @@ The release operator is a maintainer explicitly assigned to the release or recov
 
 Expected URL: <https://haixin-zhang.github.io/now-that-ai-is-here/>. An expected URL or successful build is not evidence that the site is live.
 
-The [series migration](decisions/pdr-007-titles-and-positioning.md#series-identity) changes the project prefix. GitHub [does not redirect Pages URLs on a repository rename](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository). In the same browser on the same origin, the reader retains existing in-app bookmarks and reading history, but external links using the old prefix need updating. Check the repository identity in the release workflow, both language shelves, a deep chapter URL with a passage fragment, both PDF downloads, the sitemap and the release SHA under the new prefix. If recovery needs older content, rebuild it with the current repository identity and prefix before dispatch.
+The [series migration](decisions/pdr-007-titles-and-positioning.md#series-identity) changes the project prefix. GitHub [does not redirect Pages URLs on a repository rename](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository). In the same browser on the same origin, the reader retains existing in-app bookmarks and reading history, but external links using the old prefix need updating. Check the repository identity in the release workflow, both language shelves, a deep chapter URL with a passage fragment, all four PDF downloads, the sitemap and the release SHA under the new prefix. If recovery needs older content, rebuild it with the current repository identity and prefix before dispatch.
 
 ## CI and manual release
 
@@ -77,21 +77,23 @@ npm run release:smoke -- https://haixin-zhang.github.io/now-that-ai-is-here/ FUL
 Replace the placeholder with the actual reviewed SHA from the run. The helper
 uses cache-busting GET requests, a ten-second timeout per request, and a
 90-second deadline for the run. The multi-book candidate allows up to
-`70 + chapters.length + english.length + additional.size` requests (314
-with 51 + 51 Volume I texts and 142 distinct `additional` routes). The 142
-cover 126 texts (54 per language for Volume II and 18 for the Chinese guide),
-eight About or Known Issues pages, three directories, three home pages and
-two shelves. Two home pages reuse existing URLs. The helper accepts the official
+`70 + chapters.length + english.length + additional.size` requests. With 51
+texts per language in Volume I and 150 distinct additional routes, the
+limit is 322 requests. The 150 cover 129 texts (54 per language for
+Volume II and 21 for the Chinese guide), eight About or Known Issues
+pages, five update logs, three directories, three home pages and two
+shelves. The helper accepts the official
 Pages origin or explicit IPv4 loopback on the exact Pages prefix and rejects
 credentials, redirects and other prefixes. Its default target is IPv4 loopback.
 It checks:
 
 - `release.json`: exact full commit, project prefix, version, Chinese source
   hashes and English edition identities, including the distinction between
-  full text and overviews. The PDF entries identify the current revised
-  printing and the first edition. Before stamping, the release builder checks
-  both exported files. The smoke check downloads each file and compares its
-  SHA-256 with the expected edition.
+  full text and overviews. The four PDF entries identify the revised
+  and first Chinese editions of Volume I and the Chinese and English A5
+  proofs of Volume II. Before stamping, the release builder verifies all
+  four files and both Volume II chapter inventories. The smoke check
+  downloads each file and compares its SHA-256 with the expected edition.
 - Both language homes and directories, the companion pages and all admitted
   reading routes: HTTP 200, document language, edition and source identity
   where applicable, and same-origin assets under the Pages prefix. English
@@ -110,8 +112,12 @@ After HTTP identity checks pass, the release operator uses the actual public sit
 - Open both Volume I directories from their home pages. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and follow the English links from Chapter 21 to 22 and from Chapter 48 through 49 to the closing. On an earlier release where Chapter 48 is an overview, check its link to the full Chinese chapter instead. Check these paths against the edition range of the dispatched revision.
 - For a release containing both betas, enter through each language's shelf.
   In Volume II, switch languages on the same essay and follow 52 → closing
-  in both languages. In the Chinese guide follow 15 → 16 → 17. Check the
-  three unfinished entries have no reading routes and no English guide is offered.
+  in both languages. Open each Volume II proof from About and the series
+  footer. Check the language, proof label and page count (258 Chinese,
+  351 English). Verify both Chinese Volume I downloads separately.
+  In the Chinese guide follow 15 → 16 → 17 → 18 → 19 → coda. Open the
+  last three pieces directly from the contents and confirm each shows
+  “初稿 · 作者修订中” once below the title. Check that no English guide is offered.
 - In one browser, save distinct progress and bookmarks in each available
   edition. Refresh, resume and search in each. Verify English search covers
   the released full texts. Open a hit at its heading and check the book and

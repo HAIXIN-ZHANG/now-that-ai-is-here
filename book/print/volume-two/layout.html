@@ -1,0 +1,27 @@
+<!doctype html><html lang="{{lang}}"><meta charset=utf-8><title>{{title}}</title><style>
+@page{size:A5;margin:18mm 17mm 19mm;
+ @bottom-center{content:counter(page);font:9pt Georgia;color:#527775}
+ @top-center{content:"{{title}}     /     {{series}}";font:8pt Georgia,"Songti SC";letter-spacing:.18pt;color:#42646a}
+}
+@page cover{margin:0;@top-center{content:none}@bottom-center{content:none}}
+body{margin:0;color:#172d2b;print-color-adjust:exact}
+body:lang(zh){font:11.2pt/1.77 "Songti SC",serif}
+body:lang(en){font:11.5pt/1.49 Georgia,serif}
+figure{margin:0;page:cover;display:grid;place-items:center;height:209.9mm;background:#dde6ec}
+img{height:100%;width:100%;max-height:209.9mm;object-fit:contain}
+section,nav{break-before:page}
+h1{font-size:20pt;line-height:1.25;margin:5mm 0 8mm;text-wrap:balance}
+h1,header{break-after:avoid}
+a{color:#265e65;text-decoration:none;overflow-wrap:anywhere}
+header,nav{font:9pt/1.5 Arial,"PingFang SC"}
+header{padding-top:8mm;color:#42646a}
+p{orphans:2;widows:2;margin:0 0 .68em;overflow-wrap:anywhere}
+p:lang(zh){text-align:justify}
+.together{break-inside:avoid}
+.cnquote{font-family:"PingFang SC";font-feature-settings:"fwid" 1;text-spacing-trim:space-all}
+aside{font:9pt/1.6 Arial,"PingFang SC";margin:4mm 0;color:#49656b}
+nav>a{display:flex;align-items:center;min-height:9.6mm;border-bottom:.25pt solid #b8cbc8;font-size:10pt}
+b{width:10mm;flex:none;color:#987453;font:italic 11pt Georgia}
+small,footer{font:8.5pt/1.6 Arial,"PingFang SC";color:#53646b}
+footer{margin-top:8mm}nav h2{font:19pt Georgia,"Songti SC";margin:2mm 0 4mm}
+</style><body><figure><img src="data:image/webp;base64,{{cover}}"></figure>{{contents}}{{articles}}</body></html>
