@@ -15,7 +15,7 @@ All three keep the same light, story-like voice. The project is the author's per
 | Work | Role | Where it stands |
 | --- | --- | --- |
 | **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | [Live in English and Chinese](reader-roadmap.md#read-now). The Chinese A5 downloads include the corrected A5-R6 and the first edition. |
-| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) with a short preface and Chapters 1–17. Two chapters and the coda are marked “写作中”. No English edition. |
+| **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) launched with a short preface and Chapters 1–17. See the [draft release decision](#current-holds) for the two remaining chapters and the coda. No English edition. |
 | **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. No PDF included. |
 
 ## Order of work · rules for every role and AI
@@ -50,7 +50,7 @@ All three keep the same light, story-like voice. The project is the author's per
 These decisions override earlier plans and local experiments. Retain the paused prototypes locally without maintenance or distribution.
 
 - Offline bookshelves, EPUB and standalone HTML editions, reading-record backup, import and export remain paused until the author explicitly reopens them. Existing PDF downloads stay available.
-- The author personally writes the guide’s incident chapter, fishing chapter and coda. AI drafts are reference material only. No extra chapter is approved.
+- On 21 December 2026 the author lifted the hold on the guide’s incident chapter, fishing chapter and coda. “指南三篇用现有试写稿今晚上线，标‘初稿 · 作者修订中’，我以后再改。” Publish these drafts in their existing positions with the label “初稿 · 作者修订中”. No extra chapter is approved.
 - No prices, sales interfaces or promotional campaigns. A commercial proposal needs a separate author decision.
 
 Keep the studio, extra routes, behind-the-scenes pages, experiments, edition comparison and bundled downloads out of this release. U4 remains a design study and U6 awaits the author's feedback review. Covers stay unchanged.
@@ -123,7 +123,7 @@ Use the [current migration order](#document-consolidation) for T-015. The milest
 
 ## Phase 2 · The guide and Volume II
 
-- **The guide.** Base the three working methods on actual project records. Keep hypothetical comparisons explicit and respect [reserved authorship](#current-holds).
+- **The guide.** Base the three working methods on actual project records. Keep hypothetical comparisons explicit and follow the [draft release decision](#current-holds).
 - **The Volume II serial and the guide** use the Volume I reader. Each search result belongs to one book and language. Preserve that identity when grouping results across books.
 - **The remaining Volume I revision batches** as ongoing maintenance: Parts 6 and 7, then Part 3's permission chapter, then Parts 2, 4 and 5 ([revision plan](../book/planning/volume-one-revision-plan.md#revision-order-after-the-flagship-pieces)).
 - **Print maintenance.** Retain the first edition. Review each revised PDF alongside its source chapters and publish only after separate approval.
