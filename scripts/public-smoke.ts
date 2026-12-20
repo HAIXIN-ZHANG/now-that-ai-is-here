@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata, verifyPdfBytes } from './release-metadata.ts';
 import { readSearchIndex } from '../site/content/search.ts';
+import { volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog, readingRoot } from '../site/config/books.ts';
@@ -14,7 +15,7 @@ type ExtraPage = NonNullable<Release['additional']>[number];
 const editions = [
   { bookId: 'life', locale: 'en', count: 54 },
   { bookId: 'life', locale: 'zh', count: 54 },
-  { bookId: 'guide', locale: 'zh', count: 18 },
+  { bookId: 'guide', locale: 'zh', count: 21 },
 ] as const;
 
 // An accidentally empty release projection must not turn the new checks off.
@@ -205,6 +206,17 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     const root = document.match(/<html\b[^>]*>/)?.[0] ?? '';
     assert.equal(attributes(root).lang, getMessages(locale).lang, `${route}: wrong document language`);
     const links = linksIn(document);
+    if (page?.bookId === 'life' && route.endsWith('/about/')) {
+      const proof = volumeTwoProofs[locale];
+      for (const region of [document.match(/<article\b[^>]*>[\s\S]*?<\/article>/)?.[0],
+        document.match(/<footer class="series-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0]]) {
+        const downloads = linksIn(region ?? '').filter(({ attrs }) => attrs['data-volume-two-proof']);
+        assert.equal(downloads.length, 1, route + ': expected one proof link in the article and one in the footer');
+        const { attrs, text } = downloads[0];
+        assert.ok(isAvailable(attrs) && Object.hasOwn(attrs, 'download') && attrs['data-volume-two-proof'] === locale &&
+          attrs.href === pagesBasePath + proof.path && text === volumeTwoProofLabel(locale), route + ': wrong Volume II proof link');
+      }
+    }
     if (route === '/' || route === '/zh/') {
       const opening = locale === 'en' ? expected.english[0] : expected.chapters[0];
       const starts = links.filter(({ attrs }) => attrs.class?.split(/\s+/).includes('v4-home-primary') && isAvailable(attrs));
@@ -242,6 +254,9 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
       const articles = [...document.matchAll(/<article\b([^>]*)>/g)].map(([, tag]) => attributes(tag));
       assert.deepEqual(articles.filter(tag => Object.hasOwn(tag, 'data-source-sha256')).map(tag => [tag['data-chapter-id'], tag['data-source-sha256']]),
         [[id, hash]], `${route}: wrong reviewed source identity or hash`);
+      if (page?.bookId === 'guide' && id && ['incident', 'fishing', 'closing'].includes(id)) {
+        assert.match(document, /<aside class="reader-adaptation-note">初稿 · 作者修订中<\/aside>/, route + ': missing draft notice');
+      }
       if (page?.kind !== 'companion') {
         const issues = body ? localePath(locale, 'books/volume-one/known-issues/') : route.split('/read/')[0] + '/known-issues/';
         assert.ok(links.some(({ attrs }) => isAvailable(attrs) && attrs.href === pagesBasePath + issues),

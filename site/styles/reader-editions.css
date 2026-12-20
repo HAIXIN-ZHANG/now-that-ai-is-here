@@ -315,3 +315,10 @@ body:has(.english-chapter-overview) > .site-header { display: none; }
 @media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) {
   .chapter-pdfs { scroll-margin-bottom: calc(110px + env(safe-area-inset-bottom)); }
 }
+
+.chapter-prose > a[data-volume-two-proof] {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--colors-accent-default); font: 500 .875rem/1.45 system-ui, sans-serif;
+  text-decoration: none;
+}
+.chapter-prose > a[data-volume-two-proof]:hover { text-decoration: underline; }

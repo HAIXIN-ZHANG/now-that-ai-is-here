@@ -18,7 +18,7 @@ function shelfScope(id: BookId, locale: Locale, available: boolean) {
   const zh = locale === 'zh';
   if (id === 'life') return zh ? '序、52 篇与尾声' : 'Preface, 52 essays and afterword';
   if (id === 'work') return zh ? '中英文全本' : 'Chinese and English';
-  return available ? '中文 beta · 序、第 1–17 章' : zh ? '写作中' : 'In progress · No English edition';
+  return available ? bookCatalog.guide.editions.zh.status : zh ? '写作中' : 'In progress · No English edition';
 }
 
 function usePlace({ item, locale }: Props) {
@@ -34,7 +34,7 @@ function usePlace({ item, locale }: Props) {
 function placeLabel(item: ShelfItem, locale: Locale, chapter?: ReadingLocator) {
   const zh = locale === 'zh';
   const number = chapter && item.chapters.indexOf(chapter);
-  return number && !(item.id !== 'guide' && number === item.chapters.length - 1)
+  return number && number !== item.chapters.length - 1
     ? zh ? '第 ' + number + (item.id === 'life' ? ' 篇' : ' 章')
       : (item.id === 'life' ? 'Essay ' : 'Chapter ') + number
     : number ? (zh ? '尾声' : item.id === 'work' ? 'Closing' : 'Afterword') : (zh ? '序' : 'Preface');
@@ -131,7 +131,7 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
     life: 'Why did it take me so long to notice that little bump on the cat?',
     guide: 'When the agents hand you three homepages, who gets to choose?',
   };
-  const scope = zh ? { work: '全本 49 章', life: '试读版 52 篇', guide: '试读至第 17 章' }
+  const scope = zh ? { work: '全本 49 章', life: '试读版 52 篇', guide: '19 章与尾声' }
     : { work: '49 chapters', life: '52 essays · Beta', guide: 'No English edition yet' };
   const books = zh ? { work: '第一册', life: '第二册', guide: '制作指南' }
     : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
@@ -169,7 +169,7 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
         </div>
         {!!outline?.length && <div className="shelf-outline" id={panelId} hidden={!open}>
           <div>
-            <small>{books[item.id]} · {item.id === 'guide' ? '序言与 17 章' : outline.length + (zh ? item.id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
+            <small>{books[item.id]} · {item.id === 'guide' ? '序、19 章与尾声' : outline.length + (zh ? item.id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
             <button type="button" onClick={close}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></button>
           </div>
           <div>{outline.map(row => <Link prefetch={false} href={row.href} key={row.href}>

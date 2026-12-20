@@ -16,16 +16,17 @@ test('release metadata exposes only exact public identities, canonical routes an
   keys.push('additional');
   const pages = metadata.additional;
   assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
-  assert.equal(pages.length, 147);
+  assert.equal(pages.length, 150);
   assert.deepEqual(pages.filter(page => page.route.endsWith('/updates/')).map(page => page.route).sort(), [
     '/books/everyday-life/updates/', '/books/volume-one/updates/', '/zh/books/everyday-life/updates/',
     '/zh/books/production-guide/updates/', '/zh/books/volume-one/updates/',
   ]);
-  assert.equal(pages.filter(page => page.kind === 'chapter').length, 126);
+  assert.equal(pages.filter(page => page.kind === 'chapter').length, 129);
   assert.equal(pages.filter(page => page.kind === 'home').length, 3);
   assert.deepEqual(pages.filter(page => page.kind === 'shelf').map(page => page.route), ['/zh/books/', '/books/']);
-  assert.ok(!pages.some(page => page.bookId === 'guide' &&
-    (page.locale !== 'zh' || /incident|fishing|closing/.test(page.route))));
+  assert.ok(!pages.some(page => page.bookId === 'guide' && page.locale !== 'zh'));
+  assert.deepEqual(pages.filter(page => page.bookId === 'guide' && page.kind === 'chapter').slice(-3).map(page => page.route),
+    ['incident', 'fishing', 'closing'].map(slug => '/zh/books/production-guide/read/' + slug + '/'));
   assert.ok(pages.some(page => page.bookId === 'guide' && page.route === '/zh/books/production-guide/read/chapter-16/'));
   assert.ok(!pages.some(page => 'source' in page || 'title' in page));
   assert.throws(() => verifyReleaseMetadata({ ...metadata, additional: pages.slice(1) }, commit));
@@ -33,6 +34,7 @@ test('release metadata exposes only exact public identities, canonical routes an
   assert.equal(metadata.pdfs.revised.editionCode, 'A5-R6');
   assert.equal(metadata.pdfs.revised.pages, 293);
   assert.equal(metadata.pdfs.first.pages, 209);
+  assert.deepEqual([metadata.pdfs.lifeZh.pages, metadata.pdfs.lifeEn.pages], [258, 351]);
   assert.equal(metadata.chapters.length, 51);
   assert.deepEqual(metadata.chapters, localEntries.map(chapter => ({
     id: chapter.id, locale: 'zh', route: chapterPath(chapter), sha256: chapter.sha256,

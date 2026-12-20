@@ -17,7 +17,7 @@ test('the active reader includes five editions and both sets of part openers', a
   assert.deepEqual(Object.fromEntries(counts), {
     'read/': 51, 'zh/read/': 51, 'read/parts/': 8, 'zh/read/parts/': 8,
     'books/everyday-life/read/': 54, 'zh/books/everyday-life/read/': 54,
-    'zh/books/production-guide/read/': 18,
+    'zh/books/production-guide/read/': 21,
   });
 });
 

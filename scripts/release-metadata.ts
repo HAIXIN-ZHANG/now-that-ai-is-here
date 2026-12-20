@@ -10,11 +10,22 @@ import { localEntries } from '../site/content/local-edition.ts';
 import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
 import { parseBasePath } from '../site/config/deployment.ts';
 import firstPrint from '../book/print/volume-one/edition.json' with { type: 'json' };
-import { revisedVolumeOnePdf, volumeOnePdf } from '../site/content/downloads.ts';
+import { previewEditions } from '../site/content/preview-books.ts';
+import { revisedVolumeOnePdf, volumeOnePdf, volumeTwoProofs } from '../site/content/downloads.ts';
 import { previewRoutes } from '../site/content/preview-routes.ts';
 import { site } from '../site/config/site.ts';
 
 export const pagesBasePath = site.publicBasePath;
+
+// Match the ordered inventory used by the Volume II A5 print process, including the preface and afterword.
+export function checkedVolumeTwoProofs() {
+  for (const edition of previewEditions().filter(row => row.bookId === 'life')) {
+    const sha256 = createHash('sha256').update(JSON.stringify(edition.entries)).digest('hex');
+    assert.equal(sha256, volumeTwoProofs[edition.locale].sourceChaptersSha256,
+      `Volume II ${edition.locale} PDF differs from the release chapters`);
+  }
+  return { lifeZh: volumeTwoProofs.zh, lifeEn: volumeTwoProofs.en };
+}
 
 export function createReleaseMetadata(commit: unknown, basePath: string | undefined, entries: readonly ChapterEntry[] = localEntries) {
   assert.ok(typeof commit === 'string' && commit.length === 40, 'A full lowercase commit SHA is required');
@@ -39,6 +50,7 @@ export function createReleaseMetadata(commit: unknown, basePath: string | undefi
         path: volumeOnePdf.path, pages: volumeOnePdf.pages,
         sha256: firstPrint.approvedPdfSha256, orderedSourceSha256: firstPrint.orderedSourceSha256,
       },
+      ...checkedVolumeTwoProofs(),
     },
     english: entries.filter(entry => hasEnglishEdition(entry.id)).map(entry => {
       const identity = { id: entry.id, locale: 'en', route: chapterPath(entry, 'en'), chineseSha256: entry.sha256 };

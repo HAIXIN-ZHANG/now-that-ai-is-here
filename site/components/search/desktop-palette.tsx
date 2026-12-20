@@ -19,6 +19,8 @@ type Props = {
 
 function numberOf(book: BookId, id: string) {
   if (book === 'work') return numberedChapters.find(chapter => chapter.id === id)?.number;
+  if (book === 'guide' && id === 'incident') return 18;
+  if (book === 'guide' && id === 'fishing') return 19;
   const local = id.match(/^(?:essay|chapter)-(\d+)$/);
   return local ? Number(local[1]) : undefined;
 }
@@ -66,7 +68,7 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
   }, [attempt, index, locale, onReady]);
 
   const groups = useMemo(() => index && !composing && query.trim()
-    ? index.lookup(query) : [], [index, composing, query]);
+    ? index.lookup(query).filter(group => group.unavailable || group.results.length > 0) : [], [index, composing, query]);
   const matches = groups.flatMap(group => group.results);
   const selected = matches[Math.max(active, 0)];
   // A new query selects its first result. Keep that item and its preview visible.

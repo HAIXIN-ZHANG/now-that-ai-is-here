@@ -55,7 +55,7 @@ export const bookCatalog = {
       zh: {
         title: '活交给 AI，我去钓会儿鱼',
         home: '/zh/books/production-guide/', entry: '/zh/books/production-guide/read/',
-        status: '中文 beta · 序、第 1–17 章',
+        status: '中文 beta · 序、19 章与尾声',
         readerCover: '/covers/production-guide-zh.webp',
       },
     },

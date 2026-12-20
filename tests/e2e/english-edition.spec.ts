@@ -148,7 +148,7 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
   await expect(life.locator('small')).toHaveText(locale === 'en' ? 'Preface, 52 essays and afterword' : '序、52 篇与尾声');
   await expect(guide.locator('strong')).toHaveText(locale === 'en'
     ? 'Leave It to the Agents. I’m Going Fishing.' : '活交给 AI，我去钓会儿鱼');
-  await expect(guide.locator('small')).toHaveText(beta ? '中文 beta · 序、第 1–17 章' : 'In progress · No English edition');
+  await expect(guide.locator('small')).toHaveText(beta ? '中文 beta · 序、19 章与尾声' : 'In progress · No English edition');
   await expect(guide.getByRole('link')).toHaveCount(beta ? 2 : 0);
   for (const card of [work, life, guide]) {
     await expect(card).toBeInViewport({ ratio: 1 });

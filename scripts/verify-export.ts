@@ -20,7 +20,8 @@ import firstEditionFragments from '../site/content/first-edition-fragments.json'
 import { loadReadingFigures, type ReadingFigure } from '../site/content/reading-figures.ts';
 import { hasEnglishClosingNavigation } from '../site/components/reading/english-closing-navigation.ts';
 import printEdition from '../book/print/volume-one/edition.json' with { type: 'json' };
-import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks } from '../site/content/downloads.ts';
+import { checkedVolumeTwoProofs } from './release-metadata.ts';
+import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { readingParts } from '../site/content/reading-parts.ts';
 import { walkMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
@@ -92,6 +93,7 @@ for (const chapter of english) {
 for (const edition of [
   { ...volumeOnePdf, sha256: printEdition.approvedPdfSha256, bytes: undefined },
   revisedVolumeOnePdf,
+  ...Object.values(checkedVolumeTwoProofs()),
 ]) {
   const pdf = await readFile(path.join(output, edition.path.slice(1)));
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', `${edition.path}: download must be a real PDF`);
@@ -569,6 +571,19 @@ for (const { route, bookId, locale, title, kind, sha256 } of additional) {
     assert.ok(sha256 && html.includes('data-source-sha256="' + sha256 + '"'), page + ': wrong source digest');
   }
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  if (kind !== 'chapter') {
+    const about = bookId === 'life' && route.endsWith('/about/');
+    const downloads = [...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)]
+      .map(([, tag, label]) => ({ attrs: attributes(tag), label }))
+      .filter(({ attrs }) => Object.hasOwn(attrs, 'data-volume-two-proof'));
+    assert.equal(downloads.length, about ? 2 : 1, page + ': missing or duplicate Volume II proof');
+    for (const { attrs, label } of downloads) {
+      assert.equal(attrs['data-volume-two-proof'], locale, page);
+      assert.equal(attrs.href, basePath + volumeTwoProofs[locale].path, page);
+      assert.equal(label, volumeTwoProofLabel(locale), page);
+      assert.ok(Object.hasOwn(attrs, 'download'), page + ': missing proof download behavior');
+    }
+  }
   if (kind === 'home' || kind === 'shelf') {
     assert.ok(html.includes('id="main"') && html.includes('btf-theme-bootstrap'), page + ': missing reader shell');
     const hrefs = new Set(links.map(link => link.href));
