@@ -348,3 +348,36 @@ test('Chinese homepage offers the deliberate saved position and restarts a stale
   await expect(link).toHaveAttribute('href', at(chapter.href.replace('/zh/', '/')));
   expect(await snapshot(page)).toBe(raw({ ...saved(chapter, heading.id), sourceHash: 'a'.repeat(64) }));
 });
+
+test('a real read outranks chapter opens while a revision is pending, including after Back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const visit = ['vctw.chapter-visit.v1', process.env.NEXT_PUBLIC_BASE_PATH ?? '', 'life', 'zh', 'essay-50'].join(':');
+  const essay = at('/zh/books/everyday-life/read/essay-50/');
+  const old = '1735689600000';
+  await page.goto(at('/zh/'), fixtureLoad(page));
+  await seed(page, raw(saved(opening)));
+  await seed(page, old, visit);
+  await page.goto(essay, fixtureLoad(page));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await expect(page.locator('.update-notice')).toBeAttached();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const clock = () => page.evaluate(() => localStorage.getItem('vctw.reading.v1.life.zh.last.activity'));
+  await page.mouse.move(8, 200);
+  await page.mouse.wheel(0, 480);
+  await expect.poll(clock).not.toBeNull();
+  const before = await clock();
+  await page.goto(at(opening.href), fixtureLoad(page));
+  await page.goBack();
+  await expect(page.locator('.update-notice')).toBeAttached();
+  expect(await clock()).toBe(before);
+  for (const path of ['/zh/', '/zh/books/']) {
+    await page.goto(at(path), fixtureLoad(page));
+    const resume = page.locator('.shelf-resume');
+    await expect(resume).toHaveAttribute('href', new RegExp(essay + '#passage-'));
+    await resume.click();
+    await expect(page.locator('.update-notice')).toBeAttached();
+    await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY - 480))).toBeLessThan(3);
+    expect(await page.evaluate(key => localStorage.getItem(key), visit)).toBe(old);
+    expect(await clock()).toBe(before);
+  }
+});

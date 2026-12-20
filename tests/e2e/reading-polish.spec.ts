@@ -133,11 +133,11 @@ test('reading actions retain forced-color focus and usable visible icons', async
   await expect(page.getByText('Reading size',{exact:true})).toHaveCount(0);
 });
 
-test('non-reader localized footer identifies the approved author below the title', async ({ page }, testInfo) => {
+test('localized series footer keeps book titles and feedback above the signed credits', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const routes = [
     { path:'/', locale:'en', title:'AI Wrote It. It Runs. Then What?', byline:'Jar & Prince Explore the World', feedback:'Questions & corrections' },
-    { path:'/read/', locale:'en', title:'AI Wrote It. It Runs. Then What?', byline:'Author: Jar & Prince Explore the World', feedback:'Questions & corrections' },
+    { path:'/read/', locale:'en', title:'AI Wrote It. It Runs. Then What?', byline:'Jar & Prince Explore the World', feedback:'Questions & corrections' },
     ...['/zh/','/zh/read/'].map(path => ({ path, locale:'zh', title:'AI 写完了，能跑，然后呢？', byline:'缸子太子与世界', feedback:'提问与纠错' })),
   ];
   const observations = [];
@@ -145,13 +145,20 @@ test('non-reader localized footer identifies the approved author below the title
     await page.setViewportSize({ width, height:900 }); await page.emulateMedia({ colorScheme:theme });
     await page.goto(at(route.path)); await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
     expect(new URL(page.url()).pathname).toBe(at(route.path));
-    const legacy = route.path === '/read/';
-    const footer = page.locator(legacy ? '.site-footer' : '.v4-reader-footer');
-    const title = footer.locator(legacy ? '.footer-identity > p:first-child' : '.v4-reader-footer-credits p:first-child > a');
-    const byline = footer.locator(legacy ? '.footer-byline' : '.v4-reader-footer-credits p:first-child > span');
+    const footer = page.locator('.series-footer');
+    if (width < 768) {
+      const summaries = footer.locator('nav > details > summary');
+      await expect(summaries).toHaveCount(4);
+      await summaries.first().press('Enter');
+      await summaries.last().press('Enter');
+    } else {
+      await expect(footer.locator('nav > section')).toHaveCount(4);
+    }
+    const title = footer.locator('nav a').first();
+    const byline = footer.locator('.series-credits > span');
     await expect(footer).toBeVisible();
     await expect(title).toHaveText(route.title);
-    await expect(byline).toHaveText(route.byline); await expect(byline.locator('a')).toHaveCount(0);
+    await expect(byline).toHaveText('© ' + route.byline); await expect(byline.locator('a')).toHaveCount(0);
     const feedback = footer.getByRole('link', { name: route.feedback });
     await expect(feedback).toBeVisible();
     expect((await feedback.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -163,8 +170,8 @@ test('non-reader localized footer identifies the approved author below the title
     await expect(page.locator('.reading-attribution')).toHaveCount(0);
     async function measure() {
       return footer.evaluate(element => {
-        const title = element.querySelector('.footer-identity > p:first-child, .v4-reader-footer-credits p:first-child > a');
-        const byline = element.querySelector('.footer-byline, .v4-reader-footer-credits p:first-child > span')!;
+        const title = element.querySelector('nav a');
+        const byline = element.querySelector('.series-credits > span')!;
         const feedback = element.querySelector('a[href$="/issues"]');
         const rect = (e: Element | null) => { const r=e!.getBoundingClientRect(); return { left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height }; };
         return { title:rect(title),byline:rect(byline),feedback:rect(feedback),font:window.getComputedStyle(byline).fontSize,
@@ -175,18 +182,18 @@ test('non-reader localized footer identifies the approved author below the title
     expect(geometry.byline!.top).toBeGreaterThanOrEqual(geometry.title!.bottom);
     expect(geometry.overflow).toBe(false); expect(geometry.bylineOverflow).toBe(false);
     expect(geometry.byline!.left).toBeGreaterThanOrEqual(0); expect(geometry.byline!.right).toBeLessThanOrEqual(width);
-    if (width<768) expect(geometry.feedback!.top).toBeGreaterThanOrEqual(geometry.byline!.bottom);
+    if (width<768) expect(geometry.byline!.top).toBeGreaterThanOrEqual(geometry.feedback!.bottom);
     observations.push({ width,theme,path:route.path,...geometry });
     await footer.screenshot({ path:testInfo.outputPath(`footer-${index}-${route.locale}-${theme}-${width}.png`) });
     if (width===320) {
       // Double actual text metrics; this tests text amplification, not native browser zoom.
       await footer.evaluate(element => {
-        const metrics=[...element.querySelectorAll<HTMLElement>('p,a,.v4-reader-footer-credits span')].map(e=>({ e,size:parseFloat(window.getComputedStyle(e).fontSize),line:parseFloat(window.getComputedStyle(e).lineHeight) }));
+        const metrics=[...element.querySelectorAll<HTMLElement>('h2,summary,a,.series-credits span')].map(e=>({ e,size:parseFloat(window.getComputedStyle(e).fontSize),line:parseFloat(window.getComputedStyle(e).lineHeight) }));
         for (const { e,size,line } of metrics) { e.style.fontSize=`${size*2}px`; e.style.lineHeight=`${line*2}px`; }
       });
       const enlarged=await measure(); expect(parseFloat(enlarged.font)).toBeGreaterThan(parseFloat(geometry.font));
       expect(enlarged.byline!.top).toBeGreaterThanOrEqual(enlarged.title!.bottom);
-      expect(enlarged.feedback!.top).toBeGreaterThanOrEqual(enlarged.byline!.bottom);
+      expect(enlarged.byline!.top).toBeGreaterThanOrEqual(enlarged.feedback!.bottom);
       expect(enlarged.overflow).toBe(false); expect(enlarged.bylineOverflow).toBe(false);
       await footer.screenshot({ path:testInfo.outputPath(`footer-${index}-${route.locale}-${theme}-320-amplified.png`) });
     }

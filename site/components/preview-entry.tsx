@@ -1,5 +1,9 @@
+import { SeriesFooter } from './series-footer.tsx';
 import Link from 'next/link';
-import { bookCatalog, type BookId } from '../config/books.ts';
+import { volumeParts, volumePartPath } from '../config/volume-map-paths.ts';
+import { readingPartTitle } from '../content/reading-parts.ts';
+import { publishedLog } from '../content/published-log.ts';
+import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { readingMetadata, seriesMetadataName } from '../config/page-metadata.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
@@ -33,12 +37,20 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
   const other = zh ? 'en' : 'zh';
   const editions = previewEditions().filter(book => book.locale === locale);
   const work = await (zh ? getRevisedBook() : getReaderEnglishBook());
-  const cards: ShelfItem[] = [{ id: 'work', home: localePath(locale), chapters: work.map(readingLocator) }];
+  const cards: ShelfItem[] = [{ id: 'work', home: localePath(locale), chapters: work.map(readingLocator),
+    outline: current ? [] : volumeParts.map(part => ({
+      label: String(part).padStart(2, '0'), title: readingPartTitle(part, locale).split(' · ')[1], href: volumePartPath(part, locale),
+    })) }];
   let quote = '';
   for (const id of ['life', 'guide'] as const) {
     const book = editions.find(edition => edition.bookId === id);
     const texts = book ? previewChapters(book) : [];
-    cards.push({ id, home: book ? previewRoot(id, locale) : null, chapters: texts.map(readingLocator) });
+    cards.push({ id, home: book ? previewRoot(id, locale) : null, chapters: texts.map(readingLocator),
+      outline: current || !book ? [] : book.entries.flatMap((entry, index) => {
+        if (!entry.source || (id === 'life' && (!entry.partTitle || entry.part === book.entries[index - 1]?.part))) return [];
+        return [{ label: id === 'life' ? String(entry.part).padStart(2, '0') : entry.order ? String(entry.order).padStart(2, '0') : '序',
+          title: id === 'life' ? entry.partTitle!.split(' · ')[1] : entry.title, href: readingRoot(id, locale) + entry.slug + '/' }];
+      }) });
     if (id === current) {
       quote = texts[0].tree.children.filter(node => node.type === 'paragraph')
         .slice(0, id === 'guide' ? 2 : 1).map(nodeText).join('');
@@ -49,7 +61,7 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
   const shelfLabel = zh ? '三本书' : 'Three books';
   return <div className="entry09">
     <ReaderLandingHeader locale={locale} bookId={current} shelf={!current}
-      brandHref={current ? shelf(locale) : undefined} language={{ href: alternate, label: getMessages(locale).switchLabel }} />
+      language={{ href: alternate, label: getMessages(locale).switchLabel }} />
     {active && current ? <>
       <BookEntry item={active} locale={locale} quote={quote} />
       <ShelfCards locale={locale} items={cards} current={current} />
@@ -60,10 +72,32 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
         <Link prefetch={false} href={active.home + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
       </nav>
     </> : <section className="entry-shelf">
-      <h1>{shelfLabel}</h1>
+      <h1>{zh ? '三本书，聊软件、工作和下班后的日子。' : 'On software, work, and everyday life.'}</h1>
       <ShelfCards locale={locale} items={cards} />
-      <p>{cards.some(book => book.id === 'guide' && book.home) ? '制作指南为中文 beta，标注“写作中”的章节暂不可读。'
-        : zh ? '本书架中的阅读进度按书、按语言分别保存。' : 'Your reading place is saved separately for each book and language.'}</p>
+      <LatestUpdate locale={locale} />
     </section>}
+    <SeriesFooter locale={locale} bookId={current} />
   </div>;
+}
+
+function LatestUpdate({ locale }: { locale: Locale }) {
+  const zh = locale === 'zh';
+  const books = zh ? { work: '第一册', life: '第二册', guide: '制作指南' }
+    : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
+  const latest = (['work', 'life', 'guide'] as const).flatMap(bookId => {
+    if (!zh && bookId === 'guide') return [];
+    const { route, days } = publishedLog({ bookId, locale });
+    return days.length ? [{ route, date: days[0].date, update: days[0].updates[0] }] : [];
+  }).sort((a, b) => Date.parse(b.update.changedAt) - Date.parse(a.update.changedAt))[0];
+  if (!latest) return null;
+  const { route, date, update } = latest;
+  const unit = update.bookId === 'life' ? (zh ? '篇' : 'Essay') : (zh ? '章' : 'Chapter');
+  return <section className="shelf-latest">
+    <h2>{zh ? '最近更新' : 'Latest update'}</h2>
+    <Link prefetch={false} href={route}>{books[update.bookId]}{zh ? '更新' : ' updates'} →</Link>
+    <small><time dateTime={date}>{zh ? date.replaceAll('-', '.') :
+        new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(date))}</time> · {books[update.bookId]}
+      {update.number && (zh ? ' · 第 ' + update.number + ' ' + unit : ' · ' + unit + ' ' + update.number)}</small>
+    <Link prefetch={false} href={update.href}>{update.title}</Link>
+  </section>;
 }

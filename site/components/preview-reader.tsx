@@ -1,5 +1,6 @@
 import { UpdateLog } from './reading/update-log.tsx';
 import { publishedLog } from '../content/published-log.ts';
+import { SeriesFooter } from './series-footer.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -136,9 +137,8 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const bookHome = bookId === 'work' ? localePath(locale) : previewRoot(bookId, locale);
   const log = page.route.endsWith('/updates/');
   const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}
-    brandHref={log ? bookHome : undefined} bookTitle={log ? bookCatalog[bookId].editions[locale].title : undefined}
     language={other ? { href: other, label: zh ? 'English' : '中文' } : undefined} />;
-  const footer = <Footer page={page} />;
+  const footer = row && edition?.entries.includes(row) ? <Footer page={page} /> : <SeriesFooter locale={locale} bookId={bookId} />;
   if (log) return <div className="v4-zh-directory">
     {header}<UpdateLog bookId={bookId} locale={locale} />{footer}
   </div>;

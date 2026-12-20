@@ -1,3 +1,5 @@
+import { ReaderLandingHeader } from '../reader-landing-header.tsx';
+import { SeriesFooter } from '../series-footer.tsx';
 import Link from 'next/link';
 import { bookCatalog } from '../../config/books.ts';
 import { localePath, type Locale } from '../../config/i18n.ts';
@@ -16,7 +18,8 @@ export function VolumePartOpener({ source, chapters, locale = 'zh' }: {
   const map = en ? 'A map of the book' : '全书地图';
   const contents = en ? 'Back to contents' : '返回目录';
   const edition = bookCatalog.work.editions[locale];
-  return <VolumePartSurface>
+  return <><ReaderLandingHeader locale={locale} language={{ href: volumePartPath(source.part, locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
+  <VolumePartSurface>
     <header className="volume-map-header">
       <Link className="volume-pane-close" href={localePath(locale, 'read/')} aria-label={contents} title={contents}><span aria-hidden="true">‹</span></Link>
       <Link className="volume-part-book" href={edition.home}>{edition.title}</Link>
@@ -44,5 +47,5 @@ export function VolumePartOpener({ source, chapters, locale = 'zh' }: {
       <p><Link className="text-link" href={volumePartPath(source.part, en ? 'zh' : 'en')}
         hrefLang={en ? 'zh' : 'en'}>{en ? '中文' : 'English'}</Link></p>
     </article>
-  </VolumePartSurface>;
+  </VolumePartSurface><SeriesFooter locale={locale} /></>;
 }

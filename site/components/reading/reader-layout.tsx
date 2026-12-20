@@ -20,6 +20,7 @@ import '../../styles/reader-recovery.css';
 import { ReaderFooter } from '../reader-footer.tsx';
 import '../../styles/reader-editions.css';
 import { rememberReloadPosition, takeReloadPosition } from './reload-position.ts';
+import { takeContinue } from './resume-point.ts';
 import { preserveReadingViewport } from './reading-viewport.ts';
 
 const subscribeReady = () => () => {};
@@ -86,6 +87,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     const reload = takeReloadPosition();
     let chapterReturn = returnPlace?.focus === 'chapter';
     let pendingHash = returnPlace === undefined ? window.location.hash : '';
+    let resume: ReturnType<typeof takeContinue>;
     let frame = 0;
     let returnFrame = 0;
     let reloadFrame = 0;
@@ -114,6 +116,11 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
         return;
       }
       if (!layout.contains(target)) return;
+      resume ??= takeContinue(layout, { bookId: chapter.bookId, locale }, target);
+      if (resume) {
+        resume((header?.getBoundingClientRect().bottom ?? 0) + 32);
+        return;
+      }
       if (target.matches('.first-edition-fragment:target') && document.activeElement !== target) {
         target.focus({ preventScroll: true });
       }
@@ -125,6 +132,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     };
     const schedule = () => { if (!frame && pendingHash) frame = window.requestAnimationFrame(correctFragment); };
     const navigate = () => {
+      resume = undefined;
       if (!returnFrame) { setMovedSection(false); pendingHash = window.location.hash; schedule(); }
     };
     const repeatFragment = (event: MouseEvent) => {
@@ -147,6 +155,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     // A fragment owns its landing only until the reader deliberately scrolls or interacts again.
     const relinquish = () => {
       cancelReload();
+      resume = undefined;
       pendingHash = '';
       if (chapterReturn) { clearBookReturn(); chapterReturn = false; }
       window.cancelAnimationFrame(returnFrame);
@@ -187,7 +196,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
       window.removeEventListener('click', repeatFragment);
       for (const type of intents) window.removeEventListener(type, relinquish, true);
     };
-  }, [ready]);
+  }, [ready, chapter.bookId, locale]);
 
 
   useLayoutEffect(() => {

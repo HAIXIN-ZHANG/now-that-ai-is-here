@@ -10,6 +10,41 @@
   :root:not([data-theme]) { --colors-on-accent: var(--colors-palette-dark); }
 }
 
+/* Reader and series pages share a single paper palette, including cross-tab changes. */
+:is(.chapter-layout,.volume-map-shell,.volume-part-shell)[data-reader-tone],
+main:has(.series-footer[data-reader-tone]) { background: var(--colors-bg-canvas); }
+main:has(.series-footer[data-reader-tone]) { color: var(--colors-fg-default); }
+:is(.chapter-layout,.volume-map-shell,.volume-part-shell)[data-reader-tone="paper"],
+main:has(.series-footer[data-reader-tone="paper"]) {
+  --colors-bg-canvas: #f8f4eb; --colors-bg-surface: #fcfaf5; --colors-bg-subtle: #efe8da;
+  --colors-fg-default: #2a251d; --colors-fg-muted: #605647; --colors-border-default: #e2dacb;
+}
+:is(.chapter-layout,.volume-map-shell,.volume-part-shell)[data-reader-tone="mist"],
+main:has(.series-footer[data-reader-tone="mist"]) {
+  --colors-bg-canvas: #f3f6fb; --colors-bg-surface: #fafcfe; --colors-bg-subtle: #e6ecf4;
+  --colors-fg-default: #1d2433; --colors-fg-muted: #536075; --colors-border-default: #d9e0ea;
+}
+:is(.chapter-layout,.volume-map-shell,.volume-part-shell)[data-reader-tone="grey"],
+main:has(.series-footer[data-reader-tone="grey"]) {
+  --colors-bg-canvas: #ededee; --colors-bg-surface: #f7f7f7; --colors-bg-subtle: #e3e4e6;
+  --colors-fg-default: #222326; --colors-fg-muted: #555760; --colors-border-default: #d3d4d8;
+}
+[data-theme="dark"] :is(.chapter-layout,.volume-map-shell,.volume-part-shell)[data-reader-tone="paper"],
+[data-theme="dark"] main:has(.series-footer[data-reader-tone="paper"]) {
+  --colors-bg-canvas: #1b1814; --colors-bg-surface: #26221c; --colors-bg-subtle: #221e19;
+  --colors-fg-default: #ece4d6; --colors-fg-muted: #b0a690; --colors-border-default: #40382e;
+}
+[data-theme="dark"] :is(.chapter-layout,.volume-map-shell,.volume-part-shell)[data-reader-tone="mist"],
+[data-theme="dark"] main:has(.series-footer[data-reader-tone="mist"]) {
+  --colors-bg-canvas: #171b24; --colors-bg-surface: #202630; --colors-bg-subtle: #1d222b;
+  --colors-fg-default: #e3e8ef; --colors-fg-muted: #a6b2c3; --colors-border-default: #39424f;
+}
+[data-theme="dark"] :is(.chapter-layout,.volume-map-shell,.volume-part-shell)[data-reader-tone="grey"],
+[data-theme="dark"] main:has(.series-footer[data-reader-tone="grey"]) {
+  --colors-bg-canvas: #191a1d; --colors-bg-surface: #24262a; --colors-bg-subtle: #202126;
+  --colors-fg-default: #e8e9ed; --colors-fg-muted: #aaadb6; --colors-border-default: #3c3e47;
+}
+
 .reader-size-settings label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; }
 .reader-size-settings select, .passage-tools select, .chapter-audio select { max-width: 100%; min-height: 44px; color: inherit; background: var(--colors-bg-surface); }
 .reader-size-settings summary, .reader-size-settings button { cursor: pointer; min-height: 44px; align-content: center; }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { bookCatalog, type BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { englishFullLabel, englishOverviewLabel, type englishEditionCounts } from '../content/english-edition.ts';
-import { EditionActions } from './reading/shelf-cards.tsx';
+import { EditionActions, LatestReading } from './reading/shelf-cards.tsx';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import { previewChapters, previewEditions } from '../content/preview-books.ts';
@@ -22,15 +22,21 @@ export async function BookShelf({ locale, chineseCount, english, current = 'work
     ? `中文 ${chineseCount} 篇 · 英文全文 ${english.preface + english.full + english.closing} 篇`
     : `${chineseCount} pieces in Chinese · ${englishFullLabel(english)} in full in English${english.overview ? ' · ' + englishOverviewLabel(english.overview) : ''}`;
 
+  const items = Object.values(bookCatalog).map(book => {
+    const edition = editions.find(item => item.bookId === book.id);
+    const chapters = edition ? previewChapters(edition).map(readingLocator) : book.id === 'work' ? work : [];
+    const editionInfo = book.editions[locale];
+    return { id: book.id, home: 'home' in editionInfo ? editionInfo.home : null, chapters };
+  });
   return <nav className={current === 'life' ? 'v4-home-shelf volume-switch' : 'v4-home-shelf'} id="books" aria-labelledby="v4-books-title">
     <BookChoiceAnchor />
     <h2 id="v4-books-title"><Link prefetch={false} href={locale === 'zh' ? '/zh/books/' : '/books/'}>{locale === 'zh' ? '三本书' : 'Three books'} ›</Link></h2>
+    <LatestReading items={items} locale={locale} />
     <ul>
-      {Object.values(bookCatalog).map(book => {
+      {items.map(({ id, chapters: targets }) => {
+        const book = bookCatalog[id];
         const { title } = book.editions[locale];
-        const edition = editions.find(item => item.bookId === book.id);
         const status = book.id === 'work' ? [action, availability].filter(Boolean).join(' · ') : book.editions[locale].status;
-        const targets = edition ? previewChapters(edition).map(readingLocator) : book.id === 'work' ? work : [];
         const home = book.id === 'guide' ? book.editions.zh.home : book.editions[locale].home;
         const content = <>
           <ReaderBookCover book={book.id} locale={locale} className="v4-shelf-cover" />

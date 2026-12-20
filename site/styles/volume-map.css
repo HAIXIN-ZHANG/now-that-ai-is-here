@@ -11,7 +11,7 @@ body:has(.volume-map-shell, .volume-part-shell) > main { width: 100%; max-width:
 }
 .volume-part-shell { max-width: 688px; }
 .volume-map-header {
-  position: sticky;
+  position: relative;
   z-index: 2;
   top: 0;
   display: grid;
