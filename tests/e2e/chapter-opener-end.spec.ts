@@ -82,7 +82,7 @@ test('chapter-end share falls back to the actual last section and reporting stay
   const link = new URL(await manual.inputValue());
   expect(link.pathname).toBe(at(zhChapter));
   expect(decodeURIComponent(link.hash.slice(1))).toBe(last);
-  await end.getByRole('button', { name: '反馈问题', exact: true }).press('Enter');
+  await end.getByRole('button', { name: '报告问题', exact: true }).press('Enter');
   const draft = new URL((await end.getByRole('link', { name: '前往 GitHub 提交公开反馈 ↗' }).getAttribute('href'))!);
   expect(draft.pathname.endsWith('/issues/new')).toBe(true);
   const publicLink = new URL('/now-that-ai-is-here' + zhChapter, 'https://haixin-zhang.github.io');

@@ -38,7 +38,7 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
   const messages = getMessages(locale);
   const zh = locale === 'zh';
   const log = publishedLog({ bookId: chapter.bookId, locale });
-  const latest = log.days.flatMap(day => day.updates).find(row => row.chapterId === chapter.id);
+  const latest = log.days.flatMap(day => day.updates).find(row => 'chapterId' in row && row.chapterId === chapter.id);
   const labels = messages.pagination;
   const { previous, next: following } = chapterNeighbors(chapters, chapter);
   const next = chapterEndNext(locale, chapter, chapters, bodies);
@@ -48,7 +48,9 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
   const readingVolumeOne = chapter.bookId === 'work' && !!source;
   const essay = chapter.bookId === 'life';
   const position = essay ? (zh ? '下一篇' : 'Next essay') : zh ? labels.next : next?.overview ? 'English overview' : 'Next in English';
-  const nextLabel = next?.number === undefined ? position : `${position} · ${zh || essay ? next.number : `Chapter ${next.number}`}`;
+  const afterword = chapter.bookId !== 'work' && next?.id === 'closing';
+  const nextLabel = afterword ? zh ? '尾声' : 'Afterword'
+    : next?.number === undefined ? position : `${position} · ${zh || essay ? next.number : `Chapter ${next.number}`}`;
   const heading = source?.tree.children.findLast(block => block.type === 'heading');
   const headingId = heading?.data?.id;
 
@@ -56,7 +58,8 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
     <span aria-hidden="true">‹</span>{zh ? essay ? '上一篇' : labels.previous : backAcrossGap ? `Back to Chapter ${previousNumber}` : 'Previous'}
     <span className="visually-hidden"> · {chapter.bookId !== 'work' ? previous.title : (zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title}</span>
   </Link>}</RoutePrevious>;
-  const nextAction = readingVolumeOne && zh
+  const nextAction = afterword ? zh ? '读尾声' : 'Read the afterword'
+    : readingVolumeOne && zh
     ? next?.id === 'closing' ? '继续阅读尾声' : '继续阅读下一章'
     : essay ? position : zh ? labels.next : next?.overview ? 'Read overview'
       : next?.id === 'closing' ? 'Read the closing' : gap ? 'Next in English' : 'Next chapter';
@@ -78,7 +81,7 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
           {next.excerpt && <span className="chapter-next-excerpt">{next.excerpt}</span>}
           {next.overview && <span className="chapter-next-availability">{englishStatus(next.id)}</span>}
         </Link> : <Link href={readingRoot(chapter.bookId, locale)} className="pagination-index chapter-next">
-          <span className="chapter-next-label">{labels.last}</span>
+          <span className="chapter-next-label">{chapter.bookId !== 'work' && chapter.id === 'closing' ? zh ? '全书完' : 'End of book' : labels.last}</span>
           <strong className="chapter-next-title">{labels.directory}</strong>
         </Link>}
         {readingVolumeOne && nextLink}
