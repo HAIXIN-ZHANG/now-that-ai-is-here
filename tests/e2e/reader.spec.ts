@@ -1722,7 +1722,7 @@ test('V4 directory keyboard links, locale changes, search, appearance and enlarg
     await page.reload(fixtureLoad(page)); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.setViewportSize({ width: 320, height: 844 });
     const switchLink = locale === 'en' ? page.getByRole('link', { name: m.switchLabel, exact: true })
-      : page.locator('.v4-home-bar').getByRole('link', { name: 'English contents', exact: true });
+      : page.locator('.v4-home-bar').getByRole('link', { name: 'EN · English contents', exact: true });
     await switchLink.focus();
     await switchLink.press('Enter');
     const targetLocale = locale === 'en' ? 'zh' : 'en', target = getMessages(targetLocale);
@@ -1884,7 +1884,12 @@ test('Closing sections, chapter cross-links, the supplemental figure and old sha
   await closingLinks.last().click();
   await expect(page.getByRole('heading', { name: '我去钓会儿鱼' })).toBeInViewport();
   await expect(page.locator('.chapter-pagination [rel="next"]')).toHaveCount(0);
-  await expect(page.locator('.chapter-pagination')).toContainText('已到当前最后一章');
+  await expect(page.locator('.pagination-index .chapter-next-label')).toHaveText('全书完');
+  await expect(page.locator('.pagination-index')).toHaveAttribute('href', at('/zh/read/'));
+  await page.goto(at('/read/closing/'));
+  await expect(page.locator('.chapter-pagination [rel="next"]')).toHaveCount(0);
+  await expect(page.locator('.pagination-index .chapter-next-label')).toHaveText('End of book');
+  await expect(page.locator('.pagination-index')).toHaveAttribute('href', at('/read/'));
   for (const { chapterId, legacyId, headingId } of legacyHeadingAliases) {
     const chapter = chapterManifest.find(entry => entry.id === chapterId);
     await page.goto(at(chapterPath(chapter!) + '#' + encodeURIComponent(legacyId)));

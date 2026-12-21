@@ -1,4 +1,4 @@
-import { SeriesFooter } from './series-footer.tsx';
+import { SeriesPage } from './series-page.tsx';
 import Link from 'next/link';
 import { volumeParts, volumePartPath } from '../config/volume-map-paths.ts';
 import { readingPartTitle } from '../content/reading-parts.ts';
@@ -60,7 +60,7 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
   const active = cards.find(book => book.id === current);
   const alternate = current ? previewRoot(current, other) : shelf(other);
   const shelfLabel = zh ? '三本书' : 'Three books';
-  return <div className="entry09">
+  return <SeriesPage className="entry09" locale={locale} bookId={current}>
     <ReaderLandingHeader locale={locale} bookId={current} shelf={!current}
       language={{ href: alternate, label: getMessages(locale).switchLabel }} />
     {active && current ? <>
@@ -79,8 +79,7 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
       <ShelfCards locale={locale} items={cards} />
       <LatestUpdate locale={locale} />
     </section>}
-    <SeriesFooter locale={locale} bookId={current} />
-  </div>;
+  </SeriesPage>;
 }
 
 function LatestUpdate({ locale }: { locale: Locale }) {

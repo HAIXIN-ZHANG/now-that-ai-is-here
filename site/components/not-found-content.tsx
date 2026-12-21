@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
-import { SeriesFooter } from './series-footer.tsx';
+import { SeriesPage } from './series-page.tsx';
 import Link from 'next/link';
 import { withBasePath } from '../config/deployment.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
@@ -35,11 +35,10 @@ export function NotFoundContent({ locale }: { locale?: Locale }) {
   useEffect(() => {
     if (!locale && actual) document.documentElement.lang = actual === 'zh' ? 'zh-CN' : 'en';
   }, [actual, locale]);
-  return <>
+  return <SeriesPage locale={resolved} recovery>
     {!locale && <title>{`${getMessages(resolved).missing} | ${site.name[resolved]}`}</title>}
     <ReaderLandingHeader locale={resolved} shelf />
     <MissingEdition locale={resolved} />
     {!locale && actual === null && <MissingEdition locale="zh" auxiliary />}
-    <SeriesFooter locale={resolved} recovery />
-  </>;
+  </SeriesPage>;
 }

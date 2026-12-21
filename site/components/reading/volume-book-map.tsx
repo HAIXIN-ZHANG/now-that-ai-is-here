@@ -2,7 +2,7 @@
 
 import { bookMapPath } from '../../config/volume-map-paths.ts';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
-import { SeriesFooter } from '../series-footer.tsx';
+import { SeriesPage } from '../series-page.tsx';
 import Link from 'next/link';
 import { useEffect, useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react';
 import { withBasePath } from '../../config/deployment.ts';
@@ -123,7 +123,7 @@ export function VolumeBookMap({ source, chapters, locale = 'zh', navigation }: {
   }
   function labelFor(part: VolumePart) { return source.sections[part - 1].label; }
 
-  return <><ReaderLandingHeader locale={locale} language={{ href: bookMapPath(locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
+  return <SeriesPage locale={locale}><ReaderLandingHeader locale={locale} language={{ href: bookMapPath(locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
   <div className="volume-map-shell" data-map-locale={locale} data-reader-tone={tone}>
     <header className="volume-map-header">
       <a className="volume-pane-close" href={back} aria-label={label} title={label}
@@ -175,5 +175,5 @@ export function VolumeBookMap({ source, chapters, locale = 'zh', navigation }: {
         <Link className="volume-map-link" href="/zh/read/map/" hrefLang="zh">中文地图</Link>
       </nav>}
     </section>
-  </div><SeriesFooter locale={locale} /></>;
+  </div></SeriesPage>;
 }

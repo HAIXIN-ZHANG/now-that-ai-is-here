@@ -1,5 +1,5 @@
 import { ReaderLandingHeader } from '../../../components/reader-landing-header.tsx';
-import { SeriesFooter } from '../../../components/series-footer.tsx';
+import { SeriesPage } from '../../../components/series-page.tsx';
 import { bookMapPath } from '../../../config/volume-map-paths.ts';
 import { VolumeMapLink } from '../../../components/reading/volume-map-link.tsx';
 import { ReadingIndex } from '../../../components/reading-index.tsx';
@@ -15,5 +15,8 @@ export const metadata = {
 };
 
 export default function Chapters() {
-  return <><ReaderLandingHeader locale="en" directory /><ReadingIndex locale="en" mapLink={<VolumeMapLink path={bookMapPath('en')}>A map of the book</VolumeMapLink>} /><SeriesFooter locale="en" /></>;
+  return <SeriesPage locale="en">
+    <ReaderLandingHeader locale="en" directory />
+    <ReadingIndex locale="en" mapLink={<VolumeMapLink path={bookMapPath('en')}>A map of the book</VolumeMapLink>} />
+  </SeriesPage>;
 }

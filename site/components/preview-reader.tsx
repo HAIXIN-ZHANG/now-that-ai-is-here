@@ -1,6 +1,7 @@
 import { UpdateLog } from './reading/update-log.tsx';
 import { publishedLog } from '../content/published-log.ts';
-import { SeriesFooter, VolumeTwoDownload } from './series-footer.tsx';
+import { SeriesPage } from './series-page.tsx';
+import { VolumeTwoDownload } from './series-footer.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, Fragment } from 'react';
@@ -138,16 +139,15 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const log = page.route.endsWith('/updates/');
   const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}
     language={other ? { href: other, label: zh ? 'English' : '中文' } : undefined} />;
-  const footer = row && edition?.entries.includes(row) ? <Footer page={page} /> : <SeriesFooter locale={locale} bookId={bookId} />;
-  if (log) return <div className="v4-zh-directory">
-    {header}<UpdateLog bookId={bookId} locale={locale} />{footer}
-  </div>;
+  if (log) return <SeriesPage className="v4-zh-directory" locale={locale} bookId={bookId}>
+    {header}<UpdateLog bookId={bookId} locale={locale} />
+  </SeriesPage>;
   const contents = zh ? '目录' : 'Contents';
   if (!edition || (row && edition.about.includes(row))) {
     const note = about(page);
     const sharing = { chapterId: row?.slug ?? 'known-issues', bookId, locale, chapterTitle: note.title,
       sourceHash: note.sha256, publicPath: page.route };
-    return <div className="v4-zh-directory">{header}
+    return <SeriesPage className="v4-zh-directory" locale={locale} bookId={bookId}>{header}
       <div className="chapter-column">
         <p>{bookCatalog[bookId].editions[locale].title}</p>
         <article className="chapter-prose" data-source-sha256={note.sha256}>
@@ -157,15 +157,15 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
           </Fragment>)}
         </article>
         <SectionLinkActions chapterEnd={{}} headingId={note.headingIds[0]} headingTitle={note.title} context={sharing} />
-      </div>{footer}
-    </div>;
+      </div>
+    </SeriesPage>;
   }
   const book = previewChapters(edition);
   const locators = book.map(readingLocator);
   const continuation = <ContinueReading locale={locale} bookId={bookId}
     chapters={zh ? locators : []} english={zh ? [] : locators} compact={!!row} />;
   const navigation = groups(edition, row?.slug);
-  if (!row) return <div className="v4-zh-directory">
+  if (!row) return <SeriesPage className="v4-zh-directory" locale={locale} bookId={bookId}>
     {header}
     <div className="directory-layout" data-edition={locale}>
       <section className="reading-index" aria-labelledby="contents-title">
@@ -185,18 +185,18 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
           </li>)}</ol>
         </section>)}</div>
       </section>
-    </div>{footer}
-  </div>;
+    </div>
+  </SeriesPage>;
   const chapter = book.find(item => item.entry.slug === row.slug);
   if (!chapter) notFound();
   const chapters = book.map(item => item.entry);
   const opening = chapterOpening(chapter);
   const sharing = { chapterId: row.slug, bookId, locale, chapterNumber: chapterNumber(chapter.entry), chapterTitle: row.title,
     sourceHash: chapter.entry.sha256, publicPath: page.route };
-  return <ReaderLayout locale={locale} chapter={{ bookId, title: row.title, sourceHash: chapter.entry.sha256,
+  return <main className="shell main" id="main" tabIndex={-1}><ReaderLayout locale={locale} chapter={{ bookId, title: row.title, sourceHash: chapter.entry.sha256,
     language: other ? { href: other, english: 'full' } : undefined,
     next: chapterEndNext(locale, chapter.entry, chapters, book) }}
-    continuation={continuation} footer={footer}
+    continuation={continuation} footer={<Footer page={page} />}
     navigation={<ChapterNavigation groups={navigation} label={contents} />}
     outline={null} bookInfo={<Link className="book-overview" href={readingRoot(bookId, locale)}>{contents}</Link>}>
     <article className="chapter-prose" data-chapter-id={row.slug} data-source-sha256={chapter.entry.sha256}>
@@ -209,5 +209,5 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
       {chapter.tree.children.map((block, i) => block !== opening.title && <MarkdownContent key={i} node={block} sharing={sharing} />)}
     </article>
     <ChapterPagination locale={locale} chapter={chapter.entry} chapters={chapters} bodies={book} source={chapter} />
-  </ReaderLayout>;
+  </ReaderLayout></main>;
 }

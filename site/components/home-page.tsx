@@ -9,7 +9,7 @@ import { readingLocator } from '../content/reading-locator.ts';
 import { BookShelf } from './book-shelf.tsx';
 import { EnglishHomeHero } from './reading/english-home-hero.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
-import { ReaderFooter } from './reader-footer.tsx';
+import { SeriesPage } from './series-page.tsx';
 import '../styles/chinese-reader-home.css';
 import '../styles/reader-editions.css';
 
@@ -17,7 +17,7 @@ export async function HomePage() {
   const [chinese, english] = await Promise.all([getRevisedBook(), getReaderEnglishBook()]);
   const work = bookCatalog.work.editions.en;
   const availability = englishEditionCounts(chinese.map(chapter => chapter.entry));
-  return <div className="v4-en-home">
+  return <SeriesPage locale="en" className="v4-en-home">
     <ReaderLandingHeader locale="en" />
     <div className="v4-home-body">
       <EnglishHomeHero chinese={chinese.map(readingLocator)} english={english.map(readingLocator)} availability={availability}
@@ -28,6 +28,5 @@ export async function HomePage() {
         </div>} />
       <BookShelf locale="en" chineseCount={chinese.length} english={availability} />
     </div>
-    <ReaderFooter prefetch={false} locale="en" roomyCredits showFeedback />
-  </div>;
+  </SeriesPage>;
 }

@@ -133,6 +133,49 @@ test('reading actions retain forced-color focus and usable visible icons', async
   await expect(page.getByText('Reading size',{exact:true})).toHaveCount(0);
 });
 
+test('series landmarks keep the skip target before the named footer on each route family', async ({ page }) => {
+  for (const path of ['/', '/zh/read/', '/read/map/', '/zh/read/parts/1/', '/books/', '/zh/books/everyday-life/',
+    '/books/everyday-life/about/', '/zh/books/volume-one/updates/', '/zh/books/production-guide/read/']) {
+    await page.goto(at(path));
+    const main = page.getByRole('main');
+    await expect(main).toHaveCount(1);
+    await expect(page.locator('.site-header.shell')).toHaveCount(0);
+    await expect(page.locator('main#main + footer.series-footer')).toHaveCount(1);
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toHaveCount(1);
+    const name = path.startsWith('/zh/') ? '页尾链接' : 'Footer links';
+    await expect(footer.getByRole('navigation', { name, exact: true })).toBeVisible();
+    if (path === '/zh/read/parts/1/') {
+      const language = page.locator('.v4-home-language');
+      await expect(language).toHaveText('EN');
+      await expect(language).toHaveAccessibleName('EN · English');
+    }
+    await page.locator('.skip-link').press('Enter');
+    await expect(main).toBeFocused();
+  }
+});
+
+test('Back restores each directory after skipping to main and opening a chapter', async ({ page }) => {
+  for (const path of ['/read/', '/zh/read/', '/books/everyday-life/read/', '/zh/books/everyday-life/read/',
+    '/zh/books/production-guide/read/']) {
+    await page.goto(at(path));
+    const directory = page.locator('.directory-layout');
+    const chapter = directory.locator('.available-chapters a').nth(1);
+    const destination = await chapter.getAttribute('href');
+    await page.locator('.skip-link').press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(page).toHaveURL(new URL(at(path) + '#main', page.url()).href);
+    await chapter.press('Enter');
+    await expect(page).toHaveURL(new URL(destination!, page.url()).href);
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.goBack();
+    await expect(page).toHaveURL(new URL(at(path) + '#main', page.url()).href);
+    await expect(directory).toBeVisible();
+    await expect(chapter).toHaveAttribute('href', destination!);
+    await expect(page.locator('.chapter-layout')).toHaveCount(0);
+  }
+});
+
 test('localized series footer keeps book titles and feedback above the signed credits', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const routes = [

@@ -1,3 +1,4 @@
+import { VolumeOneChapter } from '../../../../components/document-layout.tsx';
 import { glossaryForChapter, volumeOneStudy } from '../../../../content/volume-one-study.ts';
 import { chapterStops } from '../../../../components/reading/study-routes.tsx';
 import { ReadingRoute, RouteStatus } from '../../../../components/reading/reading-route.tsx';
@@ -66,7 +67,11 @@ export async function generateMetadata({ params }: OverviewProps): Promise<Metad
   };
 }
 
-export default async function ChapterOverview({ params }: OverviewProps) {
+export default function ChapterPage(props: OverviewProps) {
+  return <VolumeOneChapter locale="en"><ChapterOverview {...props} /></VolumeOneChapter>;
+}
+
+async function ChapterOverview({ params }: OverviewProps) {
   const { chapter, comparison, route } = await getChapter(params);
   const [english, originalEnglish, proofs, chinese] =
     await Promise.all([getReaderEnglishBook(), getEnglishBook(), getReaderEnglishProofs(), getRevisedBook()]);
