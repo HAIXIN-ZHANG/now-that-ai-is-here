@@ -81,7 +81,7 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
           {next.excerpt && <span className="chapter-next-excerpt">{next.excerpt}</span>}
           {next.overview && <span className="chapter-next-availability">{englishStatus(next.id)}</span>}
         </Link> : <Link href={readingRoot(chapter.bookId, locale)} className="pagination-index chapter-next">
-          <span className="chapter-next-label">{chapter.id === 'closing' ? zh ? '全书完' : 'End of book' : labels.last}</span>
+          <span className="chapter-next-label">{chapter.id === 'closing' ? labels.last : labels.lastAvailable}</span>
           <strong className="chapter-next-title">{labels.directory}</strong>
         </Link>}
         {readingVolumeOne && nextLink}

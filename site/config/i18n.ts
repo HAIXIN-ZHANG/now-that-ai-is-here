@@ -47,7 +47,7 @@ type Messages = {
   englishUnavailable: string;
   chapterAvailability: string;
   readOriginal: string;
-  pagination: { label: string; previous: string; next: string; last: string; directory: string };
+  pagination: { label: string; previous: string; next: string; last: string; lastAvailable: string; directory: string };
   chapterLabels: Readonly<Record<string, string>>;
   startReading: string;
   chapterBenefits: Readonly<Record<string, string>>;
@@ -95,7 +95,7 @@ const messages = {
     englishUnavailable: 'Full entries contain the complete English text. Overviews link to the full chapters in Chinese.',
     chapterAvailability: englishOverviewStatus,
     readOriginal: 'Read the Chinese original',
-    pagination: { label: 'Chapter navigation', previous: 'Previous chapter', next: 'Next chapter', last: 'Last available chapter', directory: 'Browse chapters' },
+    pagination: { label: 'Chapter navigation', previous: 'Previous chapter', next: 'Next chapter', last: 'End of book', lastAvailable: 'Last available chapter', directory: 'Browse chapters' },
     chapterLabels: {
       opening: 'Before We Start: It Runs. Then What?',
       G01: 'A Page and the System Behind It',
@@ -157,7 +157,7 @@ const messages = {
     englishUnavailable: '部分章节另有英文版。',
     chapterAvailability: '中文 · 已审阅草稿',
     readOriginal: '阅读中文原稿',
-    pagination: { label: '前后章节', previous: '上一章', next: '下一章', last: '已到当前最后一章', directory: '返回可阅读章节' },
+    pagination: { label: '前后章节', previous: '上一章', next: '下一章', last: '全书完', lastAvailable: '已到当前最后一章', directory: '返回可阅读章节' },
     chapterLabels: {},
     startReading: '从这里开始读',
     directory: { title: '浏览章节', available: '可阅读的中文章节', planned: '后续主题', rowAction: '中文' },
