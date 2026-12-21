@@ -1,6 +1,6 @@
 # M4 standard samples and paired design — batch brief
 
-26 November 2026 · Delivery coordinates the original Writer/Developer and Product's existing design side. [Board](../coordination.md) owns live assignments; [review](../reviews/m4-standard-samples.md) records judgments. Baseline: main 9742626edc8f4089c396a5c5e6b1e508886f98c2. Exact local workspaces are assigned privately by Delivery, never inferred from a chat cwd.
+26 November 2026 · Delivery coordinates the original Writer/Developer and Product's existing design side. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns live assignments; [review](../reviews/m4-standard-samples.md) records judgments. Baseline: main 9742626edc8f4089c396a5c5e6b1e508886f98c2. Exact local workspaces are assigned privately by Delivery, never inferred from a chat cwd.
 
 ## Inputs and already accepted work
 

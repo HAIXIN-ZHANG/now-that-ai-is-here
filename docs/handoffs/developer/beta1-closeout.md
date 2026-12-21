@@ -1,6 +1,6 @@
 # Beta 1 technical documentation closeout — Developer handoff
 
-Owner: Developer. Revision: r1. Date: 2026-11-16 (Australia/Perth). Status: Frozen for Coordinator review; no self-acceptance or integration claimed. The [board](../../coordination.md) owns assignments and the [overall review](../../reviews/beta1-closeout.md) owns acceptance.
+Owner: Developer. Revision: r1. Date: 2026-11-16 (Australia/Perth). Status: Frozen for Coordinator review; no self-acceptance or integration claimed. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns assignments and the [overall review](../../reviews/beta1-closeout.md) owns acceptance.
 
 ## Task brief
 

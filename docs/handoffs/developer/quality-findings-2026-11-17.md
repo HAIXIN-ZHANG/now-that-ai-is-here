@@ -1,6 +1,6 @@
 # Independent quality findings — correction handoff
 
-Owner: executing Developer/design agent, explicitly assigned by the author. Date: 2026-11-17 (Australia/Perth). Revision: **r1, ready for independent second review**. [Board](../../coordination.md) owns the assignment. The original quality reviewer retains the acceptance decision; this record is executor evidence, not independent approval.
+Owner: executing Developer/design agent, explicitly assigned by the author. Date: 2026-11-17 (Australia/Perth). Revision: **r1, ready for independent second review**. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns the assignment. The original quality reviewer retains the acceptance decision; this record is executor evidence, not independent approval.
 
 ## Authority, workspace and freeze
 

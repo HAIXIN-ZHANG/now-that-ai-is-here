@@ -1,6 +1,6 @@
 # Beta 1 reading components — Developer handoff
 
-Owner: Developer. Revision: r4. Date: 2026-11-16 (Australia/Perth). Status: Frozen for final Coordinator comparison/review. Coordinator owns review and Git integration; this report owns scoped execution evidence. See the [board](../../coordination.md) and [actual review](../../reviews/beta1-reading-components.md).
+Owner: Developer. Revision: r4. Date: 2026-11-16 (Australia/Perth). Status: Frozen for final Coordinator comparison/review. Coordinator owns review and Git integration; this report owns scoped execution evidence. See the [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) and [actual review](../../reviews/beta1-reading-components.md).
 
 ## Task brief
 

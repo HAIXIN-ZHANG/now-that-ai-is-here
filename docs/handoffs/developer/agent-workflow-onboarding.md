@@ -1,6 +1,6 @@
 # Agent Workflow and Cold-start Onboarding — Developer handoff
 
-Revision: r3 (closure after accepted r2; earlier evidence retained below). Date: 2026-11-15 (Australia/Perth). Owner: Developer. Submitted revision: frozen for affected closure recheck. Coordinator accepted Developer r2 and Writer r1 after actual inspection and an independent cold-start exercise; no executor task remains open. The [board](../../coordination.md) owns current assignments and holds; this report owns task/execution evidence. [Coordinator review](../../reviews/agent-workflow-onboarding.md) owns the exact judgment and integration record.
+Revision: r3 (closure after accepted r2; earlier evidence retained below). Date: 2026-11-15 (Australia/Perth). Owner: Developer. Submitted revision: frozen for affected closure recheck. Coordinator accepted Developer r2 and Writer r1 after actual inspection and an independent cold-start exercise; no executor task remains open. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns current assignments and holds; this report owns task/execution evidence. [Coordinator review](../../reviews/agent-workflow-onboarding.md) owns the exact judgment and integration record.
 
 ## Task brief
 
