@@ -35,6 +35,10 @@ Four sections, each written by the role named. A rework round adds to the same s
 - what is half-finished, what is waiting and for whom, and the next step;
 - open questions.
 
+Name the files and sections that changed. Show where lasting conclusions and their sources are recorded. For each correction, identify the finding, revision and location, then report what the recheck showed and its limits. For reader-visible changes, include a preview of the exact revision, one main path, one edge case and any untested environments.
+
+*Evidence guidance adapted from the notes policy, Developer and Writer guides and handoff template [at 5c53164](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/tree/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs).*
+
 ## Review
 
 **First review** (Tech Lead): Sent back or Ready for acceptance.
