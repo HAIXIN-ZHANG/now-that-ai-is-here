@@ -1,6 +1,6 @@
 # Vibe Coding, Then What? — Writer Rebranding Handoff
 
-Revision: r3 supplement. Date: 2026-11-15 (Australia/Perth). Owner: Writer. Reader-facing README supplement frozen for review; accepted r2 content outside this supplement stays frozen. Task brief recorded before branding edits; original evidence and revision scopes follow. Current assignments/holds belong to the [board](../../coordination.md).
+Revision: r3 supplement. Date: 2026-11-15 (Australia/Perth). Owner: Writer. Reader-facing README supplement frozen for review; accepted r2 content outside this supplement stays frozen. Task brief recorded before branding edits; original evidence and revision scopes follow. Current assignments/holds belong to the [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md).
 
 ## Task brief
 

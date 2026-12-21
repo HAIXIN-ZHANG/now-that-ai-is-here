@@ -1,6 +1,6 @@
 # Pages public closeout — Writer handoff
 
-Owner: Writer. Revision: r1. Date: 2026-11-17 (Australia/Perth). Brief recorded before edits. The [board](../../coordination.md) owns current scope; the [Pages release review](../../reviews/pages-release-pipeline.md) owns actual release/acceptance observations.
+Owner: Writer. Revision: r1. Date: 2026-11-17 (Australia/Perth). Brief recorded before edits. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns current scope; the [Pages release review](../../reviews/pages-release-pipeline.md) owns actual release/acceptance observations.
 
 ## Task brief
 

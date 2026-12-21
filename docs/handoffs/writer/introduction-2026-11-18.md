@@ -1,6 +1,6 @@
 # Revised author introduction — scope, criterion and manuscript batch
 
-Owner: Writer. Date: 2026-11-18 (Australia/Perth). Actual concept/criterion accepted and reserved separate introduction explicitly released; complete manuscript r1 submitted for actual INTROM review. [Board](../../coordination.md#current-assignment--revised-author-introduction) owns scope; [INTROA](../../reviews/INTROA.md) records the decision and recovery recheck; `docs/reviews/INTROM.md` is the actual manuscript gate. No self-acceptance or canonical intake.
+Owner: Writer. Date: 2026-11-18 (Australia/Perth). Actual concept/criterion accepted and reserved separate introduction explicitly released; complete manuscript r1 submitted for actual INTROM review. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md#current-assignment--revised-author-introduction) owns scope; [INTROA](../../reviews/INTROA.md) records the decision and recovery recheck; `docs/reviews/INTROM.md` is the actual manuscript gate. No self-acceptance or canonical intake.
 
 ## Brief and startup
 

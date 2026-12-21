@@ -1,6 +1,6 @@
 # Subtitle and uncertainty positioning — Writer analysis handoff
 
-Owner: Writer. Date: 2026-11-18 (Australia/Perth). Revision: r1, frozen for analysis review after clarification/baseline reconciliation. [Board](../../coordination.md) owns live scope; Coordinator's decision belongs at `docs/reviews/positioning-uncertainty.md`.
+Owner: Writer. Date: 2026-11-18 (Australia/Perth). Revision: r1, frozen for analysis review after clarification/baseline reconciliation. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns live scope; Coordinator's decision belongs at `docs/reviews/positioning-uncertainty.md`.
 
 ## Task brief recorded before analysis
 

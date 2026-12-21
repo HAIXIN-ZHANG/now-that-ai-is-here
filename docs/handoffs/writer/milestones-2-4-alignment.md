@@ -1,6 +1,6 @@
 # Milestones 2–4 — approved-direction documentation alignment
 
-Owner: Writer. Date: 2026-11-18 (Australia/Perth). Revision r1 submitted for actual review, not self-accepted. [Board](../../coordination.md#current-assignment--approved-milestones-24-documentation-alignment) owns live assignment; Coordinator owns actual review in `docs/reviews/milestones-2-4-alignment.md`.
+Owner: Writer. Date: 2026-11-18 (Australia/Perth). Revision r1 submitted for actual review, not self-accepted. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md#current-assignment--approved-milestones-24-documentation-alignment) owns live assignment; Coordinator owns actual review in `docs/reviews/milestones-2-4-alignment.md`.
 
 ## Brief and verified startup
 

@@ -1,6 +1,6 @@
 # Reviewed original-source count — factual closeout
 
-Owner: Writer. Revision: r1. Date: 2026-11-18 (Australia/Perth). Status: In review. The [board](../../coordination.md) owns the current assignment; Coordinator owns affected review and integration.
+Owner: Writer. Revision: r1. Date: 2026-11-18 (Australia/Perth). Status: In review. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns the current assignment; Coordinator owns affected review and integration.
 
 ## Task brief
 
