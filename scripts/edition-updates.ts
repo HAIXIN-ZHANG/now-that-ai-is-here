@@ -89,7 +89,7 @@ function describe({ added, removed }: Change, heading: string, current: string, 
   return (verb === 'removed' && what === 'text' ? 'Some ' : 'The ') + what + ' in “' + heading + '” ' + (kinds.size > 1 ? 'were ' : 'was ') + verb + '.';
 }
 
-export function sectionUpdates(chapter: LoadedChapter, change: Change, changedAt: string) {
+export function sectionUpdates(chapter: LoadedChapter, change: Change, changedAt: string, revision: string) {
   const { entry, title } = chapter;
   const { bookId, locale, id: chapterId } = entry;
   const current = new Map<string, { id: string; text: string }>();
@@ -108,11 +108,17 @@ export function sectionUpdates(chapter: LoadedChapter, change: Change, changedAt
       groups.get(name)![side].push(row);
     }
   }
-  return Array.from(groups, ([name, delta]): EditionUpdate => ({
-    bookId, locale, chapterId, title, number: chapterNumber(entry) ?? null, changedAt,
-    href: chapterPath(entry) + '#' + encodeURIComponent(current.get(name)?.id ?? chapter.headingIds[0]),
-    sentence: describe(delta, name, current.get(name)?.text ?? '', locale === 'zh'),
-  }));
+  return Array.from(groups, ([name, delta]): EditionUpdate => {
+    // Identify the original change, independent of the current title, link, copy or row order.
+    const headings = [...new Set([...delta.added, ...delta.removed].map(piece => piece.heading))].sort();
+    const identity = JSON.stringify([revision, bookId, locale, chapterId, headings]);
+    return {
+      eventId: createHash('sha256').update(identity).digest('hex'),
+      bookId, locale, chapterId, title, number: chapterNumber(entry) ?? null, changedAt,
+      href: chapterPath(entry) + '#' + encodeURIComponent(current.get(name)?.id ?? chapter.headingIds[0]),
+      sentence: describe(delta, name, current.get(name)?.text ?? '', locale === 'zh'),
+    };
+  });
 }
 
 export async function editionUpdates() {
@@ -134,7 +140,7 @@ export async function editionUpdates() {
           createHash('sha256').update(after).digest('hex') !== next.get(path)) throw new Error('Edition source mismatch');
       const change = changes(before, after, entry.locale);
       evidence.push({ revision, path, ...change });
-      updates.push(...sectionUpdates(chapter, change, new Date(date).toISOString()));
+      updates.push(...sectionUpdates(chapter, change, new Date(date).toISOString(), revision));
     }
   }
   // A reviewed summary replaces only its exact publicly generated sentence.

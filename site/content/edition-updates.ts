@@ -2,6 +2,7 @@ import type { BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 
 export type EditionUpdate = {
+  eventId: string;
   bookId: BookId;
   locale: Locale;
   chapterId: string;

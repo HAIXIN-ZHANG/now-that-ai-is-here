@@ -1,15 +1,56 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { changes, sectionUpdates } from '../scripts/edition-updates.ts';
+import { updatesFeed } from '../site/content/updates-feed.ts';
+import { seriesUpdates } from '../site/content/published-log.ts';
+import { readingMetadata } from '../site/config/page-metadata.ts';
 import { changedSinceVisit, updateDays } from '../site/content/edition-updates.ts';
 import { getRevisedBook, getReaderEnglishBook } from '../site/content/book.ts';
 import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
 
 function changedSentences(chapter: Parameters<typeof sectionUpdates>[0], before: string, after: string, at: string) {
-  return sectionUpdates(chapter, changes(before, after, chapter.entry.locale), at);
+  return sectionUpdates(chapter, changes(before, after, chapter.entry.locale), at, 'test-revision');
 }
 
 const when = '2026-12-14T17:38:53.000Z';
+test('RSS identity survives corrected links and copy, even for edits with the same timestamp', async () => {
+  const chapter = (await getRevisedBook())[0];
+  const event = (revision: string, text: string, anchor: string) => {
+    const tree = structuredClone(chapter.tree);
+    const heading = tree.children.find(node => node.type === 'heading')!;
+    heading.data = { ...heading.data, id: anchor };
+    const before = '# ' + chapter.title;
+    return sectionUpdates({ ...chapter, tree }, changes(before, before + '\n\n' + text, 'zh'), when, revision)[0];
+  };
+  const first = event('first', '改了一句。', 'old');
+  const correction = event('first', '换个说法。', 'new');
+  assert.notEqual(first.href, correction.href);
+  assert.equal(first.eventId, correction.eventId);
+  assert.notEqual(first.eventId, event('second', '改了一句。', 'old').eventId);
+});
+
+test('RSS includes the dated releases and only the public log for that language', () => {
+  const base = 'https://haixin-zhang.github.io/now-that-ai-is-here';
+  for (const locale of ['zh', 'en'] as const) {
+    const prefix = base + (locale === 'zh' ? '/zh' : '');
+    const metadata = readingMetadata(locale, 'series', { kind: 'shelf', route: '/books/' });
+    assert.equal(metadata.alternates?.types?.['application/rss+xml'], prefix + '/updates/feed.xml');
+    const feed = updatesFeed(locale);
+    assert.equal(feed, updatesFeed(locale));
+    const rows = seriesUpdates(locale);
+    const ids = [...feed.matchAll(/<guid isPermaLink="false">([^<]+)<\/guid>/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, rows.length);
+    assert.deepEqual(ids, rows.map(row => 'now-that-ai-is-here-' + locale + '-' + row.eventId));
+    const dates = [...feed.matchAll(/<pubDate>([^<]+)<\/pubDate>/g)].map(match => Date.parse(match[1]));
+    assert.deepEqual(dates, rows.map(row => Date.parse(row.changedAt)).sort((a, b) => b - a));
+    const links = [...feed.matchAll(/<link>([^<]+)<\/link>/g)].map(match => match[1]);
+    assert.deepEqual(links, [prefix + '/books/', ...rows.map(row => base + row.href)]);
+    assert.ok(links.includes(prefix + '/books/everyday-life/about/'));
+    if (locale === 'zh') assert.match(feed, /第 18、19 章和尾声.*这三篇都是初稿/);
+    else assert.doesNotMatch(feed, /production-guide|初稿/);
+  }
+});
+
 test('edition entries point to a real heading, isolate the sentence, and never publish paths', async () => {
   const chapter = (await getRevisedBook()).find(row => row.entry.id === 'p7-restore')!;
   const heading = chapter.headings[2];

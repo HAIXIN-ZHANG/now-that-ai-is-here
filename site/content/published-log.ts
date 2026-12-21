@@ -8,7 +8,7 @@ import { updateDays, type EditionUpdate } from './edition-updates.ts';
 // Only the reviewed public projection is admitted. A release checkout can be shallow.
 const digest = (input: string) => createHash('sha256').update(input).digest('hex');
 const json = readFileSync('site/content/published-updates.json', 'utf8');
-if (digest(json) !== '1e93d065807cab6f61ab4f1467482ecea72ffe1eb20f785e7e04d4cb56678f79') {
+if (digest(json) !== '002509d9c7037b2b61fb8b88ef069d5b4035afa4954691e12cec3fc4d370596f') {
   throw new Error('Unexpected edition log. Review the public projection before updating the digest.');
 }
 const chapters: EditionUpdate[] = JSON.parse(json);
@@ -17,14 +17,26 @@ const chapters: EditionUpdate[] = JSON.parse(json);
 type ReleaseNote = Omit<EditionUpdate, 'chapterId' | 'number'> & { chapterId?: never; number: null };
 const booksRelease = '2026-12-20T17:53:36Z';
 const releases: readonly ReleaseNote[] = [
-  { bookId: 'life', locale: 'zh', number: null, changedAt: booksRelease, href: '/zh/books/everyday-life/about/',
+  { eventId: 'volume-two-zh-proof', bookId: 'life', locale: 'zh', number: null, changedAt: booksRelease, href: '/zh/books/everyday-life/about/',
     title: '第二册中文 PDF 校样', sentence: `“关于这一版”新增了“${volumeTwoProofLabel('zh')}”链接。` },
-  { bookId: 'life', locale: 'en', number: null, changedAt: booksRelease, href: '/books/everyday-life/about/',
+  { eventId: 'volume-two-en-proof', bookId: 'life', locale: 'en', number: null, changedAt: booksRelease, href: '/books/everyday-life/about/',
     title: 'Volume II in English · PDF proof', sentence: `Added “${volumeTwoProofLabel('en')}” to “About this edition”.` },
-  { bookId: 'guide', locale: 'zh', number: null, changedAt: booksRelease, href: '/zh/books/production-guide/read/incident/',
+  { eventId: 'guide-final-three-drafts', bookId: 'guide', locale: 'zh', number: null, changedAt: booksRelease, href: '/zh/books/production-guide/read/incident/',
     title: '第 18、19 章和尾声开放试读', sentence: '这三篇都是初稿，作者正在修订。' },
 ];
 const updates = [...chapters, ...releases];
+
+const ids = new Set<string>();
+for (const { eventId, chapterId } of updates) {
+  const pattern = chapterId ? /^[0-9a-f]{64}$/ : /^[a-z0-9-]+$/;
+  if (!eventId || !pattern.test(eventId) || ids.has(eventId)) throw new Error('Invalid or duplicate update ID');
+  ids.add(eventId);
+}
+
+export function seriesUpdates(locale: ReaderScope['locale']) {
+  return updates.filter(row => row.locale === locale)
+    .sort((a, b) => Date.parse(b.changedAt) - Date.parse(a.changedAt));
+}
 
 export function publishedLog({ bookId, locale }: ReaderScope) {
   const days = updateDays(updates, bookId, locale);

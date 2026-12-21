@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { bookCatalog, type BookId } from './books.ts';
 import { withBasePath } from './deployment.ts';
-import { getMessages, type Locale } from './i18n.ts';
+import { getMessages, localePath, type Locale } from './i18n.ts';
 import { site } from './site.ts';
 
 type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' }
@@ -22,6 +22,7 @@ export function readingMetadata(locale: Locale, bookId: BookId | 'series', page:
   return {
     title: { absolute: title }, description,
     alternates: { canonical: url(page.route).href,
+      types: { 'application/rss+xml': url(localePath(locale, 'updates/feed.xml')).href },
       ...(page.alternate ? { languages: { en: url(locale === 'en' ? page.route : page.alternate).href,
         'zh-CN': url(locale === 'zh' ? page.route : page.alternate).href } } : {}),
     },

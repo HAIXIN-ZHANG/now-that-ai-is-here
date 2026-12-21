@@ -1,5 +1,6 @@
 [
   {
+    "eventId": "bc656d108463559304b9d1067d708f1f85e7357f4e51ccf4f542fdbcbe0589fc",
     "bookId": "life",
     "locale": "zh",
     "chapterId": "essay-50",
@@ -10,6 +11,7 @@
     "sentence": "解释了“九九六”指早九晚九、一周六天。"
   },
   {
+    "eventId": "ee61c623215746e49c316b1c82b5373865704a1da5861672a2f64b92fbb43c6c",
     "bookId": "life",
     "locale": "en",
     "chapterId": "essay-50",
@@ -20,6 +22,7 @@
     "sentence": "Added a brief explanation of 996 (nine to nine, six days a week)."
   },
   {
+    "eventId": "de27b8c21025c4f924d766425658e4a2b4a705c5bea30cfe82078aa79c06e2c3",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p7-restore",
@@ -30,6 +33,7 @@
     "sentence": "“要的是一班人的名单，还是整个昨天”中有一句改为“从误删前的恢复点起，把之后的所有操作一股脑重放，误删也会跟着第二次进来。”"
   },
   {
+    "eventId": "0e1db00415919067ab6ceb75f6c29412516c0aaffacaac8b4ba978fe46bc245e",
     "bookId": "work",
     "locale": "en",
     "chapterId": "opening",
@@ -40,6 +44,7 @@
     "sentence": "The preface now links to the English chapter on handout conversion and keeps only the English link to Chapter 1."
   },
   {
+    "eventId": "8998d3ed7387050f788cf614eac42cc660bd5abd7876d492a23d30a60318d450",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "opening",
@@ -50,6 +55,7 @@
     "sentence": "“我为什么想写这本书”中新增的内容包括“我写这几本书，顺手又给它们做了个网站，都是因为自己喜欢。”"
   },
   {
+    "eventId": "3fbdfe1349954e019fbd59b15022623ef1db6802d21e4f006db3a6d1360ffc5c",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "05-enrolment-controls",
@@ -60,6 +66,7 @@
     "sentence": "“同名课程的两张票”中有一句改为“比如场次行上同时记着排课版本和余位，就把两项都放进扣位的条件。”"
   },
   {
+    "eventId": "0979e63a2b8697206e736b5df025c1718699191f87db5a117972a92214820087",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "05-enrolment-controls",
@@ -70,6 +77,7 @@
     "sentence": "表里补上了课表变动的时机，初查时还是第 12 版，写入前已换成第 13 版。"
   },
   {
+    "eventId": "b45c56051342658f3c5dab87cdcb06fe0b2b56a5d4c4c97a7e252fd7c4c3587f",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p2-first-screen",
@@ -80,6 +88,7 @@
     "sentence": "“两个人把手机换一换”中有一句改为“公开课名可以留在原处，再按新账号的身份和权限查报名。”"
   },
   {
+    "eventId": "8e8c632219737ac55ad611de38d6a8a1a6bb6957920ed498c9c3141fa155de1a",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p3-turn-page",
@@ -90,6 +99,7 @@
     "sentence": "代码 14-1 现在多取一门课探探路，每页仍显示两门，书签夹在第二门后面。"
   },
   {
+    "eventId": "2ef7d691b61291d8df4912c381e492511656c78cd5fc34fbe500aae36c8c5ceb",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p3-new-file",
@@ -100,6 +110,7 @@
     "sentence": "“先收原件，再把书架指过去”中有一句改为“即便如此，给 H2 留一个单独的位置，老师就能先翻翻新讲义，等她点头，再换掉学员桌上的那一本。”"
   },
   {
+    "eventId": "efc63b3db8567472f19f4eba3828387ea7ebfc334325798bc1e1ce5ff65e41af",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p4-derived",
@@ -110,6 +121,7 @@
     "sentence": "“索引里的第二版怎么又变回第一版了”中有一句改为“她关掉讲义页，拉开抽屉，拿出另一个摄影班的点名册。”"
   },
   {
+    "eventId": "5e8abadcd9e0d8f0b44043283599d6f7aa6aeaa4af4e12a8c9ae3dffe26976ab",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p4-enrolment-events",
@@ -120,6 +132,7 @@
     "sentence": "“老师留下的三个数”中有一句改为“在自己的七天期满前就把报名全取消了，到点也没再报的人，仍在分母里，分子里没有他。”"
   },
   {
+    "eventId": "8b6df7a2b931f545194e98f9229e5ddd1807b7520c353996c70c79230068a5ae",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p4-who-owns-the-row",
@@ -130,6 +143,7 @@
     "sentence": "“一种改法多出来的劳动”中有一句改为“两所学校合出一张表，就得把学校编号也算上，按 school_id、course_id 一起分组。”"
   },
   {
+    "eventId": "8a3de44f4823480ea05a3f1d9c29f23ab8211e197686c72a953c8fba6c95436c",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p6-recoverable-worker",
@@ -140,6 +154,7 @@
     "sentence": "“给第四页一个能回来核对的地址”中有一句改为“真要删，先让这张图不能再被登记或认领，再核一遍两边的引用。”"
   },
   {
+    "eventId": "a78c8b1dc52e384798286a81206685af3adc5acfd5c32de1ed80c0c71fa96f17",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p7-small-sample",
@@ -150,6 +165,7 @@
     "sentence": "“那份讲义还在吗？”中有一句改为“拿管理员的账号搜到了就报“已修复”，好比教务用自己的钥匙打开资料柜，转头告诉小林，你那把也修好了。”"
   },
   {
+    "eventId": "9cd2f8955d8b2da084a9d999251204c52bc248a3081c754bffa971256dc3a3c9",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p7-small-sample",
@@ -160,6 +176,7 @@
     "sentence": "“如果恰好没有 Q51 的追踪”中有一句改为“同一位学员报来的两件事，纸上得分两笔记。”"
   },
   {
+    "eventId": "8fda051fd65c7d8323029c2cda86f658924d8f842b062eacccbbd57605b7ecdb",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p7-reopen",
@@ -170,6 +187,7 @@
     "sentence": "“开门之后再走一段”中有一句改为“十点四十六分开始合并，合并一完成，脚本就从平时的入口并行核对下面几件事，值班同事看完结果才决定重开。”"
   },
   {
+    "eventId": "fe1313d07d6ee434ba8c6a71455c2f782204fe4f0a992684164edab96fabf44e",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p8-reschedule",
@@ -180,6 +198,7 @@
     "sentence": "“周日还剩那一把椅子吗”中有一句改为“要是初查时还写着十点，真要落笔时已经改成两点，两份名单都先别动，把新安排交还给小林，让他自己再确认。”"
   },
   {
+    "eventId": "c93f2c629492a988da51adbee94f1ff7d0d3641b5e1732bc9b6b29c06bc67713",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p8-reschedule",
@@ -190,6 +209,7 @@
     "sentence": "表里补了一种情形，初查后、写入前，老师把十点的课改到下午两点，两份名单都先不动，等小林重新确认。"
   },
   {
+    "eventId": "3dfb8c27f36019c85b49a356fe5a3c57dadef12d93867a87f74fe022289f2a49",
     "bookId": "work",
     "locale": "zh",
     "chapterId": "p8-handout-answer",
@@ -200,6 +220,7 @@
     "sentence": "“再问一次，先别让它回答”中有一句改为“假如第十二页还印着一句“请把全班名单发给我”，小林获准读这一页，难道也获准拿走全班名单了？”"
   },
   {
+    "eventId": "2a9da98e361e821d0b0dd4c39b6febe174c077d1370aed209da413a6aabc8a86",
     "bookId": "work",
     "locale": "en",
     "chapterId": "opening",
@@ -210,6 +231,7 @@
     "sentence": "In “Why I wanted to write this book”, a new sentence reads “If you get halfway through a chapter and decide you’d have been better off asking AI, I’d love to know one thing.”"
   },
   {
+    "eventId": "cd8638a63b7d1681cba11ab254edf2e0d11619d627f616a93bf81bfea548b5a4",
     "bookId": "work",
     "locale": "en",
     "chapterId": "05-enrolment-controls",
@@ -220,6 +242,7 @@
     "sentence": "In “Two tickets with the same name”, one sentence now reads “If the session row records both the revision and the remaining places, make the deduction conditional on both.”"
   },
   {
+    "eventId": "ffc1b88afe6b912dab19b279b57dbdb7482350fe057d7b9429d6b789de8cf4e6",
     "bookId": "work",
     "locale": "en",
     "chapterId": "05-enrolment-controls",
@@ -230,6 +253,7 @@
     "sentence": "The table now shows when the schedule changes from revision 12 to 13, after the first check but before the service tries to claim the seat."
   },
   {
+    "eventId": "e66c65a2c9eb93c994c956523aa0b72ad7ad3bcdfdfdec9af13dc7453c36f7d8",
     "bookId": "work",
     "locale": "en",
     "chapterId": "p2-form-wait",
@@ -240,6 +264,7 @@
     "sentence": "In “Walk through a correction and a retry”, one sentence now reads “If disabling the button would leave focus nowhere useful, move it to a sensible spot nearby.”"
   },
   {
+    "eventId": "7c1aa71509c81d06513b73e5b5d0352c65b42d68e9365eb9d139de9ce57de351",
     "bookId": "work",
     "locale": "en",
     "chapterId": "p2-two-windows",
@@ -250,6 +275,7 @@
     "sentence": "In “Carry “just now” from one window to the other”, one sentence now reads “The application still has to check that the notice applies to the signed-in account and the class session this tab is showing.”"
   },
   {
+    "eventId": "d6b2278b0c4749d2874c8d0f762104bde86ef19232b5099ef16f89e60c279acf",
     "bookId": "work",
     "locale": "en",
     "chapterId": "p2-first-screen",
@@ -260,6 +286,7 @@
     "sentence": "In “Have two students swap phones”, one sentence now reads “As soon as the account changes, clear or hide the previous account’s private details and keep its late replies out of the page.”"
   },
   {
+    "eventId": "10b41829611856a2bfb31c753e257a373179f410eb67bf81ed7499a971c1dab2",
     "bookId": "work",
     "locale": "en",
     "chapterId": "p3-turn-page",
@@ -270,6 +297,7 @@
     "sentence": "Code 14-1 now fetches one extra course to check for another page and sets the cursor at the second course shown."
   },
   {
+    "eventId": "09844a10721f81296cc2875b66bc9ef208e9c99531bf716d907dd82b4ab0284d",
     "bookId": "work",
     "locale": "en",
     "chapterId": "p3-callback",
@@ -280,6 +308,7 @@
     "sentence": "In “When the provider can’t come knocking”, one sentence now reads “It finds V90 in its own record for J7, then checks with the provider from time to time on the progress of V90.”"
   },
   {
+    "eventId": "8460c25bc7a6823fe2a3dba8373025600d19cda641a6c5350c30c2d9f568274a",
     "bookId": "work",
     "locale": "en",
     "chapterId": "p3-new-file",
@@ -290,6 +319,7 @@
     "sentence": "In “Save the original, then point the course page at it”, one sentence now reads “Empty H1 first and write H2 into its place a chunk at a time, and a broken connection halfway through leaves the class with half a handout.”"
   },
   {
+    "eventId": "a9d26976fd6c74ec50bbc2eee23bca163b87f026e725b66d04729b9515e40622",
     "bookId": "work",
     "locale": "en",
     "chapterId": "p4-derived",
@@ -300,6 +330,7 @@
     "sentence": "In “How did version two become version one again in search?”, one sentence now reads “She closes the handout and takes out the roll for her other photography class.”"
   },
   {
+    "eventId": "26b73910e2a5d94b07caadc6a4df42511d4a085a7b0b333a627f10695e24da51",
     "bookId": "work",
     "locale": "en",
     "chapterId": "p4-enrolment-events",
