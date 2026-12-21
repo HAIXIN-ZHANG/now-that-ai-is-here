@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { shareCover } from '../../../../../config/page-metadata.ts';
 import { notFound } from 'next/navigation';
 import { VolumePartOpener } from '../../../../../components/reading/volume-part-opener.tsx';
 import { volumePart, volumeParts } from '../../../../../config/volume-map-paths.ts';
@@ -20,7 +21,10 @@ async function resolvePart(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { section } = await resolvePart(params);
-  return { title: { absolute: section.title } };
+  return {
+    title: { absolute: section.title },
+    openGraph: { images: [shareCover('en')] },
+  };
 }
 
 export default async function EnglishPartPage({ params }: Props) {

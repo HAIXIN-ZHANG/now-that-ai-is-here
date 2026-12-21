@@ -32,8 +32,11 @@ body:has(.reader-header) > .site-header { display: none; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: color-mix(in srgb, var(--colors-bg-canvas) calc(82% * var(--reader-lift)), transparent);
+  background: color-mix(in srgb, var(--colors-bg-canvas) calc(96% * var(--reader-lift)), transparent);
   backdrop-filter: blur(calc(12px * var(--reader-lift)));
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .reader-header::before { background: var(--colors-bg-canvas); backdrop-filter: none; }
 }
 .reader-header-books { display: grid; min-width: 44px; }
 .reader-header-books svg { display: none; }

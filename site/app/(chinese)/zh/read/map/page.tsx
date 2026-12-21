@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+import { shareCover } from '../../../../../config/page-metadata.ts';
 import { getRevisedBook } from '../../../../../content/book.ts';
 import { chapterNumber, chapterPath } from '../../../../../content/manifest.ts';
 import { loadPartOpeners } from '../../../../../content/part-openers.ts';
 import { VolumeBookMap } from '../../../../../components/reading/volume-book-map.tsx';
 
 export const metadata: Metadata = {
+  openGraph: { images: [shareCover('zh')] },
   title: { absolute: '全书地图 | AI 写完了，能跑，然后呢？' },
-
 };
 
 export default async function LocalMapPage() {
