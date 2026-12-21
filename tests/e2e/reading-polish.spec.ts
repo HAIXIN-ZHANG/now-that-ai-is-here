@@ -155,6 +155,27 @@ test('series landmarks keep the skip target before the named footer on each rout
   }
 });
 
+test('Back restores each directory after skipping to main and opening a chapter', async ({ page }) => {
+  for (const path of ['/read/', '/zh/read/', '/books/everyday-life/read/', '/zh/books/everyday-life/read/',
+    '/zh/books/production-guide/read/']) {
+    await page.goto(at(path));
+    const directory = page.locator('.directory-layout');
+    const chapter = directory.locator('.available-chapters a').nth(1);
+    const destination = await chapter.getAttribute('href');
+    await page.locator('.skip-link').press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(page).toHaveURL(new URL(at(path) + '#main', page.url()).href);
+    await chapter.press('Enter');
+    await expect(page).toHaveURL(new URL(destination!, page.url()).href);
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.goBack();
+    await expect(page).toHaveURL(new URL(at(path) + '#main', page.url()).href);
+    await expect(directory).toBeVisible();
+    await expect(chapter).toHaveAttribute('href', destination!);
+    await expect(page.locator('.chapter-layout')).toHaveCount(0);
+  }
+});
+
 test('localized series footer keeps book titles and feedback above the signed credits', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const routes = [
