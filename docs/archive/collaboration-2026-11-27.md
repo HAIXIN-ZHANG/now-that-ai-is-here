@@ -82,7 +82,7 @@ At startup, read AGENTS → explicitly assigned role guide → board → task br
 
 1. Execute only the assigned scope with proportionate checks. Preserve others' work; report missing evidence/limits rather than expanding scope.
 2. Append actual paths, results, checks, open questions and recovery to the same handoff. Freeze reviewable files; send Coordinator the path, revision, short scope and open items directly.
-3. Coordinator reads actual files/evidence, verifies as needed and records exact revision, findings and **Accepted**, **Changes requested** or **Insufficient evidence** using the [review format](../reviews/TEMPLATE.md). Insufficient evidence leaves In review, or returns a specific evidence request to its owner; it is not acceptance.
+3. Coordinator reads actual files/evidence, verifies as needed and records exact revision, findings and **Accepted**, **Changes requested** or **Insufficient evidence** using the [review format](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/reviews/TEMPLATE.md). Insufficient evidence leaves In review, or returns a specific evidence request to its owner; it is not acceptance.
 4. Return findings with location, impact, owner and criterion. The original owner revises, updates the same handoff and resubmits. Coordinator rechecks affected work, records closure and preserves history. Changed work does not inherit old acceptance.
 5. After acceptance, Coordinator closes executor tasks or releases only an already authorized next step. Remaining PR/check/merge work is integration, not an instruction to keep editing accepted files. Holds on other scopes remain effective.
 

@@ -60,7 +60,7 @@ No task passes through every layer by default.
 ## Consequences
 
 - **New documents:** [team file](../team.md), six [role cards](../roles/), the [audience personas](../audience/personas.md) and the [task template](../tasks/TEMPLATE.md). The four 26 November role guides are archived by T-004.
-- **Rewritten:** `AGENTS.md`, `CLAUDE.md`, the collaboration page, the chapter workflow and the PR template. Drafts are in [T-004-drafts](../tasks/T-004-drafts/). Older references to the "Claude desk" and "Codex desk" now mean the roles that each tool holds in dual mode.
+- **Rewritten:** `AGENTS.md`, `CLAUDE.md`, the collaboration page, the chapter workflow and the PR template. Drafts are in [T-004-drafts](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/tree/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/tasks/T-004-drafts). Older references to the "Claude desk" and "Codex desk" now mean the roles that each tool holds in dual mode.
 - **Shared skills:** six instead of four, adding `audience-panel` and `product-review`.
 - **Evidence status:** simulated readers stay labelled as simulated. A panel report can trigger a revision but can never accept one.
 
