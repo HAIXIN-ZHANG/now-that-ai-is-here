@@ -68,7 +68,7 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
         hrefLang={zh ? 'en' : 'zh'} lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '中文'}</a>}
     </> },
   ];
-  return <footer className="series-footer" data-reader-tone={tone} role="contentinfo">
+  return <footer className="series-footer" data-reader-tone={tone}>
     <nav aria-label={zh ? '页尾链接' : 'Footer links'}>
       {groups.map(({ title, links }) => columns ? <section key={title}><h2>{title}</h2><div>{links}</div></section> : <details key={title}>
         <summary>{title}</summary>

@@ -68,7 +68,9 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
       <ShelfCards locale={locale} items={cards} current={current} />
       <nav className="entry-more" aria-label={zh ? '关于本书' : 'About this book'}>
         <Link prefetch={false} href={shelf(locale)}>{shelfLabel}</Link>
-        <Link prefetch={false} href={active.home + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>
+        <Link prefetch={false} href={active.home + 'about/'}>
+          {current === 'life' ? zh ? '关于这一版与 PDF' : 'Edition & PDF' : zh ? '关于这一版' : 'About this edition'}
+        </Link>
         <Link prefetch={false} href={active.home + 'updates/'}>{zh ? '更新记录' : 'Updates'}</Link>
         <Link prefetch={false} href={active.home + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
       </nav>

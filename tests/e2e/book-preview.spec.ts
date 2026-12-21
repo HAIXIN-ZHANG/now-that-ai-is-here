@@ -357,6 +357,36 @@ if (editions.length) {
       await expect(page.locator('.entry-actions a')).toHaveCount(locale === 'en' && guideEnabled ? 3 : 2);
     });
 
+    test(locale + ' shelf and book home keep one focused action for a stale opening', async ({ page }) => {
+      const zh = locale === 'zh';
+      const shelf = at(zh ? '/zh/books/' : '/books/');
+      const home = at(previewRoot('life', locale));
+      const start = home + 'read/opening/';
+      const restart = zh ? '从本章开头读起' : 'Open chapter start';
+      const stale = JSON.stringify({ version: 1, chapterId: 'opening', headingId: null, sourceHash: '0'.repeat(64) });
+      const keys = [readingKey('work', locale), readingKey('life', locale)];
+      await page.goto(shelf);
+      await page.evaluate(({ keys, stale }) => keys.forEach(key => localStorage.setItem(key, stale)), { keys, stale });
+
+      const work = page.locator('[data-edition="work"] .entry-actions a');
+      const life = page.locator('[data-edition="life"] .entry-actions a');
+      await focusBeforeRestore(page, shelf, start, life.first());
+      await expect(life).toHaveText([restart]);
+      await expect(life).toBeFocused();
+      await expect(work).toHaveText([restart]);
+      await expect(work).toHaveAttribute('href', at(readingRoot('work', locale) + 'before-we-start/'));
+      const primary = page.locator('.entry-primary');
+      await focusBeforeRestore(page, home, start, primary);
+      await expect(primary).toHaveText(restart);
+      await expect(primary).toBeFocused();
+      await expect(primary).toHaveAccessibleDescription(zh ? /从章节开头/ : /top of the chapter/);
+      await expect(page.locator('.entry-buttons a')).toHaveCount(2);
+      await expect(page.locator('.entry-next')).toContainText(zh ? '试读版' : 'Beta');
+      await expect(page.locator('.entry-more a[href="' + home + 'about/"]')).toContainText('PDF');
+      await expect(work).toHaveText([restart]);
+      expect(await page.evaluate(keys => keys.map(key => localStorage.getItem(key)), keys)).toEqual([stale, stale]);
+    });
+
     test(locale + ' long contents opens around the current essay without moving the reader', async ({ page }) => {
       const route = at(readingRoot('life', locale) + 'essay-46/');
       for (const width of [390, 768, 1280]) {

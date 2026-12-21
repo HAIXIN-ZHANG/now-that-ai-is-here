@@ -151,7 +151,18 @@ for(const javaScriptEnabled of [true,false]) test(`mobile chapter disclosure kee
 
 test('English directory retains its footer and opens the actual Chinese reader dock',async({page})=>{
   await page.setViewportSize({width:320,height:844});await page.goto(at('/read/'));
-  await expect(page.getByRole('contentinfo').locator('.series-credits span')).toHaveText('© Jar & Prince Explore the World');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('contentinfo')).toHaveCount(0);
+  const footer = main.locator('footer.series-footer');
+  await expect(footer).toHaveCount(1);
+  await expect(footer.getByRole('navigation', { name: 'Footer links', exact: true })).toBeVisible();
+  const credit = footer.locator('.series-credits span');
+  await expect(credit).toBeVisible();
+  await expect(credit).toHaveText('© Jar & Prince Explore the World');
+  const license = footer.getByRole('link', { name: 'CC BY-SA 4.0', exact: true });
+  await expect(license).toBeVisible();
+  await expect(license).toHaveAttribute('rel', 'license');
+  await expect(license).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0/');
   await page.locator(`.available-chapters a[href="${at(chapter.replace('/zh/', '/'))}"]`).click();
   await page.locator('.chapter-language-trigger').click();
   await page.getByRole('dialog').getByRole('link', { name: /Read the paired Chinese chapter/ }).click();

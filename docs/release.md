@@ -1,6 +1,6 @@
 # Pages release and recovery
 
-The release operator is a maintainer explicitly assigned to the release or recovery. That operator coordinates review, Git integration, setting verification, dispatch and observed public acceptance under the owner's applicable authorization. In the project's existing workflow, Coordinator performs that responsibility. This runbook grants no additional access or publication authorization: preserve the protected public repository, required checks and main-only `github-pages` environment.
+The release operator is a maintainer explicitly assigned to the release or recovery. That operator coordinates review, Git integration, setting verification, dispatch and observed public acceptance under the owner's applicable authorization. This runbook grants no additional access or publication authorization: preserve the protected public repository, required checks and main-only `github-pages` environment.
 
 Expected URL: <https://haixin-zhang.github.io/now-that-ai-is-here/>. An expected URL or successful build is not evidence that the site is live.
 
@@ -57,7 +57,7 @@ Before review, check the inputs for every release.
 
 ## Release gate and manual dispatch
 
-1. Review the actual implementation and resolve findings with its original owner. Merge only after the reviewed PR head passes `Quality`, `Static export (root)` and `Static export (pages)`. Wait for all three jobs to succeed in the latest attempt of the most recent **CI** run triggered by a push to the exact integrated `main` SHA in this repository. Record that SHA, the CI run and its attempt in Coordinator's release review.
+1. Review the actual implementation and resolve findings with its original owner. Merge only after the reviewed PR head passes `Quality`, `Static export (root)` and `Static export (pages)`. Wait for all three jobs to succeed in the latest attempt of the most recent **CI** run triggered by a push to the exact integrated `main` SHA in this repository. Record that SHA, the CI run and its attempt in the release review.
 2. Confirm Pages Source is GitHub Actions, the default HTTPS domain has no unexpected custom domain, and the `github-pages` environment still allows only `main`, with no tags. These are operator preconditions; this workflow does not change settings or protections.
 3. In **Actions → Pages release → Run workflow**, select **main** and click **Run workflow**. There are no inputs. Verify the resulting run's event is `workflow_dispatch`, ref is `refs/heads/main` and full head SHA is the reviewed integrated SHA. If main moved to an unreviewed revision, stop before dispatch; if an incorrect run was already dispatched, do not accept it as the intended release. Repeat review/checks for the new main before release.
 4. Follow the build and deploy jobs to completion. After checking out the immutable event SHA, the build verifies push CI before installing dependencies. PR CI and manual CI do not satisfy this gate. A missing, skipped, failed or unfinished job blocks the release, as does an unavailable check result. If a partial rerun leaves jobs missing from the latest attempt, choose **Re-run all jobs** on the matching push CI run and wait for it to finish before dispatching again.
