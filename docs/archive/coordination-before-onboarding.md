@@ -1,4 +1,4 @@
-> **Historical snapshot — not active instructions.** Archived from documentation main `aafc467860a80a4ad0918d08055336079ebf0e98` before the onboarding refactor. The narrative below retains its original time-specific wording and outdated tasks/workspaces; relative links were relocated mechanically. For active assignments and holds, use the [current board](../coordination.md). This archive is not required startup reading.
+> **Historical snapshot — not active instructions.** Archived from documentation main `aafc467860a80a4ad0918d08055336079ebf0e98` before the onboarding refactor. The narrative below retains its original time-specific wording and outdated tasks/workspaces; relative links were relocated mechanically. For active assignments and holds, use the [task queue](../tasks/README.md). This archive is not required startup reading.
 
 # Beyond the Frontend — coordination board
 

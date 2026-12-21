@@ -6,7 +6,7 @@ Original process: 2026-11-14. English editorial update: 2026-11-18. Owner: Write
 
 ## Roles
 
-Writer owns research, analysis, outline, prose, necessary verification and revisions. Coordinator reviews actual evidence, accuracy, continuity and reader fit, then returns actionable feedback. The user sets goals/scope and is the final authority. Developer coordinates presentation needs when necessary rather than replacing content review.
+Writer owns research, analysis, outline, prose, necessary verification and revisions. The Tech Lead checks evidence, accuracy, continuity and reader fit in the first review and returns actionable feedback. The Final Reviewer records the verdict. The user sets goals/scope and is the final authority. Developer coordinates presentation needs when necessary rather than replacing content review.
 
 “Analyzer” means the **chapter-analysis deliverable**, not another standing agent. Do not create a new analyzer agent or restore the removed Fact checker role.
 
@@ -25,7 +25,7 @@ The [eight-part outline](outline.md) remains the authoritative detailed content 
 - **Product Goal 3:** edit across the whole book for structure, continuity, missing or repeated ideas, accuracy and sources, natural tone, pacing, examples and diagrams; incorporate reader feedback and prepare English adaptation in separately reviewed batches from sufficiently stable Chinese text. Continue filling material gaps as needed. Goal 3 refinement complements chapter-level reviews rather than postponing basic correctness until the end.
 - **Product Goal 4:** consider new books or audiences only in light of outcomes from this book. No content framework or delivery objective automatically assigns a chapter, changes an approved source or authorizes deployment.
 
-Content and website work can proceed in independent, coordinated slices; a reading path or interactive example requires actual reviewed material. Preserve the distinction among outline, analysis, draft, reviewed manuscript, integration and public availability. Consult the [roadmap](../../docs/roadmap.md) for the broader product plan and the [board](../../docs/coordination.md) for live scope.
+Content and website work can proceed in independent, coordinated slices; a reading path or interactive example requires actual reviewed material. Preserve the distinction among outline, analysis, draft, reviewed manuscript, integration and public availability. Consult the [roadmap](../../docs/roadmap.md) for the broader product plan and the [task queue](../../docs/tasks/README.md) for live scope.
 
 ## Two distinct gates per chapter
 

@@ -1,6 +1,6 @@
 # Writing Stages and Review Gates
 
-Updated: 2026-11-18. Owner: Writer. [Current assignments/holds](../../docs/coordination.md) belong only to the board. This document describes writing dependencies and evidence, not an independently executable queue.
+Updated: 2026-11-18. Owner: Writer. Check the [task queue](../../docs/tasks/README.md) for current assignments and holds. This document describes writing dependencies and evidence, not an independently executable queue.
 
 ## Approved delivery direction — 2026-11-18
 
@@ -59,7 +59,7 @@ The author confirmed a story-led, humane and literarily attentive direction on 2
 3. Review the concept for reader interest, plausibility, sound mechanisms and useful product/AI judgment. After acceptance and explicit writing scope, draft the sample and separately review actual language, pacing and accuracy.
 4. Use author feedback and the reviewed sample to calibrate the canonical editorial baseline; then continue small assigned batches with varied chapter structures. Author/editor review alone is not reader validation.
 
-This supports Goal 2 drafting and Goal 3 whole-book refinement. It does not restart completed reviews or claim existing sources already meet the new voice. Current assignments and next authorized steps remain solely on the [board](../../docs/coordination.md).
+This supports Goal 2 drafting and Goal 3 whole-book refinement. It does not restart completed reviews or claim existing sources already meet the new voice. Current assignments and next authorized steps remain solely on the [task queue](../../docs/tasks/README.md).
 
 ## Each future reading page: two gates, separately assigned
 
