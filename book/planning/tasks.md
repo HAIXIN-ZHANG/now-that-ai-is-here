@@ -12,7 +12,7 @@ M2's essential reader scope includes the actually reviewed/author-confirmed V2 c
 
 **Historical content status:** five reviewed Chinese originals (opening/G01/F01/P8.10/P3.2), three local manifest entries (opening/G01/F01), three verified public entries (opening/G01/F01), zero English manuscript bodies. The [verified public V2 reader](../../docs/reviews/v2-fragment-release-fix.md#verified-public-release) uses the revised canonical opening based on accepted r3 and the accepted G01/F01 voice revisions. No new chapter, closing unit or whole-book translation is assigned by this plan.
 
-**Existing manuscript follow-ups:** in [P8.10](../drafts/zh/03-after-ai-finishes.md), give the reader a small illustrative artifact they can inspect to check the AI's conclusion about when the registration is saved. In [P3.2](../drafts/zh/04-api-contract.md), show an unsupported `level`, the response the example contract promises, and the corresponding page action. Preserve the existing teaching scope and accepted historical versions. The board owns assignment and affected manuscript review. Both drafts remain outside the reader until separately reviewed for intake.
+**Existing manuscript follow-ups:** in [P8.10](../drafts/zh/03-after-ai-finishes.md), give the reader a small illustrative artifact they can inspect to check the AI's conclusion about when the registration is saved. In [P3.2](../drafts/zh/04-api-contract.md), show an unsupported `level`, the response the example contract promises, and the corresponding page action. Preserve the existing teaching scope and accepted historical versions. For current assignments, check the task queue. See the task Review for decisions on manuscript changes. Both drafts remain outside the reader until separately reviewed for intake.
 
 ## Content-framework task: planning only
 
@@ -30,7 +30,7 @@ The author confirmed **Junior–Senior Full-stack + AI Product Engineer** positi
 - [ ] Official planning-source checks specify actual sections/date/limits, not complete chapter research or provider selection.
 - [ ] Actual links/structure/language/source hashes and exact file scope are checked in the handoff; review conclusions come from Coordinator, not Writer's own checklist.
 
-These retained checkboxes are the historical planning acceptance criteria, not a live unfinished-task list or Writer-issued acceptance. The linked review records actual closure; the handoff retains execution evidence. Current chapter work follows the [chapter workflow](chapter-workflow.md) and board rather than restarting this completed task.
+These retained checkboxes are the historical planning acceptance criteria, not a live unfinished-task list or Writer-issued acceptance. The linked review records actual closure; the handoff retains execution evidence. Current chapter work follows the [chapter workflow](chapter-workflow.md) and task queue. Do not restart this completed task.
 
 ## Historical reviewed material
 
@@ -63,12 +63,12 @@ This supports Goal 2 drafting and Goal 3 whole-book refinement. It does not rest
 
 ## Each future reading page: two gates, separately assigned
 
-1. **Scope:** Coordinator/user chooses the specific page/problem, dependencies, allowed paths, review IDs, checks and next boundary. The complete v1 outline is not an Assigned batch.
+1. **Scope.** The PM’s brief and the Tech Lead’s approach identify the question, scope, dependencies, allowed paths, review IDs, checks and next checkpoint. The Tech Lead assigns the work. The outline alone does not assign a batch.
 2. **Analysis:** Writer researches primary/official claims, sets source/date/conditions, detailed sections, original examples/diagrams and validation plans. Identify reuse versus expansion of any accepted source.
-3. **Analysis review:** freeze and hand off; Coordinator reads actual material, returns findings and explicitly accepts the analysis plus writing scope. Owner revises/re-submits. No full prose before this gate.
+3. **Analysis review.** Freeze the analysis and send it to the Tech Lead for first review. The Writer resolves findings and resubmits. Wait for explicit acceptance of the analysis and writing scope before drafting the full text.
 4. **Manuscript:** write only the accepted scope with connected explanation, necessary examples, boundaries and source links. Label assumptions and real checks; substantive mechanism/scope changes return to analysis.
 5. **Manuscript review:** submit a distinct revision/review gate, with actual document/code/diagram checks, open issues and differences from analysis. Owner handles feedback; analysis approval is not prose approval.
-6. **Integration/publication:** Coordinator handles Git/exact-head CI/merge under authorization. Publication and content-allowlist changes need their own accepted source/scope; merge is not deployment.
+6. **Integration and publication.** Follow the [review and merge rules](../../docs/collaboration.md#the-loop). Merge requires the author’s approval and green CI on the reviewed head. Source admission and publication each need their own approval. Record deployment separately.
 
 Use the [Writer role card](../../docs/roles/writer.md) and [task queue](../../docs/tasks/README.md) to find the assigned brief. Record execution and recovery evidence in the task’s [Handoff](../../docs/tasks/TEMPLATE.md#handoff). No new per-page planning files until a page is assigned. Keep drafts, review decisions, merged revisions and deployed content separate.
 
@@ -88,8 +88,8 @@ Use the [Writer role card](../../docs/roles/writer.md) and [task queue](../../do
 
 An English sample (historical candidate W03) is still unstarted and requires an explicit scope after its Chinese source stabilizes. It should preserve facts, uncertainty and code meaning while adapting prose/humor naturally. Process-document translation is not that sample. Later English batches follow corresponding stable Chinese work; do not automatically translate all planning pages.
 
-Milestone 3's approved direction includes whole-book Chinese first-edition editing, English semantic alignment in separately reviewed batches from stable sources, real reading acceptance and final facts/license/status review. No complete bilingual edition may be claimed until that coverage actually exists. Final order/depth/repetition/transitions can be changed after author reading; do not impose a print-page target or require an integrated assignment. Optional glossary, diagram-reading and Git/curl/SQL references follow real manuscript needs. Licenses, contributions and release conditions remain author/Coordinator decisions, not implied by this plan.
+Milestone 3's approved direction includes whole-book Chinese first-edition editing, English semantic alignment in separately reviewed batches from stable sources, real reading acceptance and final facts/license/status review. No complete bilingual edition may be claimed until that coverage actually exists. Final order/depth/repetition/transitions can be changed after author reading; do not impose a print-page target or require an integrated assignment. Optional glossary, diagram-reading and Git/curl/SQL references follow real manuscript needs. This plan grants no authority to change licences, contribution terms or release conditions.
 
 ## Feedback and recovery
 
-Send the actual handoff path/revision/files/evidence directly to Coordinator; no user relay/background watcher/receipt loop. Findings return to the original owner and are tracked in the same handoff with locations/checks. If a frozen deliverable must change, notify the reviewer and resubmit. Board owns current state/holds, handoff owns execution/recovery evidence, review owns acceptance. Preserve changed/uncommitted files, last checks, reviewed revision and the precise next dependency for replacement agents; never infer permission from a historical task.
+Send the task Handoff, revision, files and evidence directly to the Tech Lead. The original owner records fixes and checks in the Handoff and resubmits changed work. If a frozen deliverable must change, notify the reviewer and resubmit. Keep assignments and holds in the task queue and review decisions in the task’s Review. Preserve unfinished work, the last checks, the reviewed revision and the next dependency for [takeover](../../docs/collaboration.md#taking-over). A historical task grants no current approval.
