@@ -1,6 +1,6 @@
 # Formal documents and agent notes
 
-Use the caller's assigned checkout, verified against the [board](coordination.md); never select a historical directory from old prompts. This policy defines storage, not an active task or workspace.
+Check the assignment in the [task queue](tasks/README.md) and verify the checkout against the task Handoff. Never select a historical directory from old prompts. This policy defines storage, not an active task or workspace.
 
 ## Formal project sources
 
