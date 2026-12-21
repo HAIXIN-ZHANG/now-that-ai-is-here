@@ -8,7 +8,7 @@
 
 资料同步已完成，当前推进工作区盘点、已审增量集成与两篇独立中文样章。[第一册八部修订](../../book/planning/outline.md#revision-2026-11-26)补技术机制、案例、图表与贯穿关系；[生活卷](../../book/planning/volume-two-outline.md)逐辑讲清生活变化的原因；副册六章贯穿作者从逐句盯到分工、互审、返工和阶段验收的过程。字体、最终插画、排版与 PDF 清晰度在 M4 验证。
 
-设计已明确首次与回访首页、Bookmark 与自动续读、有限动效。中英对应画面和同内容纸样、真机与大字体验仍待补齐。具体状态见同步复查，开工安排以[看板](../coordination.md)为准。
+设计已明确首次与回访首页、Bookmark 与自动续读、有限动效。中英对应画面和同内容纸样、真机与大字体验仍待补齐。具体状态见同步复查，开工安排以[看板](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md)为准。
 
 ## 历史优先顺序 · 11 月 22 日
 
@@ -32,14 +32,14 @@
 
 基础统计的隐私、事件／会话去重、费用和数据局限继续按路线图处理；浏览、点击不能证明读完、理解或学习提升。桌面／窄屏、Safari 和真实手机等阅读检查需要实际执行并如实记录，不能从这份计划推断已通过。历史 Figma 数量也不代表本轮重新检查或验收。
 
-**[协作看板](../coordination.md)仍是任务、负责人、工作区和暂停条件的唯一依据。** 这轮只是文档对齐，不授权批量写章、安装统计、改网站、做门户、Git 或发布。
+**[协作看板](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md)仍是任务、负责人、工作区和暂停条件的唯一依据。** 这轮只是文档对齐，不授权批量写章、安装统计、改网站、做门户、Git 或发布。
 
 ## 历史检查点 — 2026-11-16
 
 下文完整保留 Nov16 的状态、旧副标题和当时的后续建议，供追溯使用；其中“当前”“未完成”等均指当时，不覆盖上方 Nov18 速览，也不是可继续执行的任务。
 
 
-更新：2026-11-16（Australia/Perth），基线为 PR #16 已合并的 main `9684c3c1e56323f879500c0f462ef44505b47cd7`。这是唯一的中文项目过程速览。**当前任务、负责人、工作区、状态与暂停条件，以[协作看板](../coordination.md)为唯一依据**；本页不另建任务队列。完整的最初计划、实际交付、返工与剩余发布关口集中在[Milestone 1 统一记录](../delivery/milestone-1.md)。
+更新：2026-11-16（Australia/Perth），基线为 PR #16 已合并的 main `9684c3c1e56323f879500c0f462ef44505b47cd7`。这是唯一的中文项目过程速览。**当前任务、负责人、工作区、状态与暂停条件，以[协作看板](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md)为唯一依据**；本页不另建任务队列。完整的最初计划、实际交付、返工与剩余发布关口集中在[Milestone 1 统一记录](../delivery/milestone-1.md)。
 
 **Goal 1 的基础已验收合并：** PR #12–14 完成主题、组件和真实中文阅读器；PR #15 合并当前语言搜索、标题链接复制/手动恢复和用户确认的纠错草稿；PR #16 完成公开文档、许可和规划对齐。获准正文仍只有中文引言和 G01，英文正文为零；八篇/48 个可调整单元不是已经写好的全书。实际行为见[运行说明](../../site/DEVELOPMENT.md)，复审与合并证据集中引用统一记录。
 
@@ -88,7 +88,7 @@ DevOps/Data 只讲交付、维护产品所必需的知识。CQRS/Event Sourcing/
 
 ## 已完成的关口与后续边界
 
-**Full-stack and AI Product Engineering — v1 Content Framework** 是上一轮已完成的定位与规划任务，已审并经 [PR #9](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/9) 合并，历史文件与检查见[交接](../handoffs/writer/full-stack-ai-book-scope.md)。方向已确认，不代表每页研究、正文或发布通过；之后仍逐页“分析调研/细纲 review → 明确范围写正文 → 正文独立 review”。当前任务、负责人和状态只看[协作看板](../coordination.md)，不从本页历史记录继续开工。
+**Full-stack and AI Product Engineering — v1 Content Framework** 是上一轮已完成的定位与规划任务，已审并经 [PR #9](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/9) 合并，历史文件与检查见[交接](../handoffs/writer/full-stack-ai-book-scope.md)。方向已确认，不代表每页研究、正文或发布通过；之后仍逐页“分析调研/细纲 review → 明确范围写正文 → 正文独立 review”。当前任务、负责人和状态只看[协作看板](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md)，不从本页历史记录继续开工。
 
 - W02 与书名替换保留各自历史来源；后来的引言 r2 已完成入口/读者/八篇导读的独立验收。获审字节与渲染要求以[内容契约](../content-contract.md)为准，不把后续验收倒写成最初 W02 就已通过。
 - G01 原字节保留，放在第一篇承接边界/状态，不把新增成功标准算作已审；仅引言/G01 进入当前阅读器，八篇规划不生成未完成章节或英文正文。
