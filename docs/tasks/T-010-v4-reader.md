@@ -123,12 +123,20 @@ The reader keeps the story titles. Chapter numbers, selected technical terms and
 
 ## Handoff
 
-### 21 December 2026 · Delivery corrections after #118
+### 21 December 2026 · Follow-up to #122
 
-Developer (Codex) stopped at `8473d6bf3889056929b1f9294d7891c0018c3c31`. The Tech Lead checked fresh local archives of that revision. #118 remains public. No remote branch or release was created for this correction.
+Developer (Codex) rebased the delivery corrections onto `dcf4b389` (#122). The reader changes are in `314876d`. The three publication notes from #122 remain unchanged, one for the Chinese guide and one for each Volume II proof. The shelf still lists Volume II first when release times match. Keep the #122 guide scope, draft markers, Chinese 404 layout and PR template.
+
+Validation at `5d002a3` used the existing dependencies. The first `npm run check` could not bind a local test server. With loopback available it passed lint, types and 153 tests. In separate archives, `npm run build` and `npm run build:pages` each passed `npm run verify:export` with 330 pages, 30,189 local links and assets, 222 indexed sections per language and four historical preview pages. The five edition logs contain 31 chapter corrections and three publication notes.
+
+Per prefix, targeted Playwright checks passed in Chromium (26) and WebKit (17), without retries. The bilingual shelf at 390, 1024 and 1440 px showed one action for the stale preface. Each screenshot matched its counterpart under the other prefix. Followed Essay 52 in both languages and guide Chapter 19 into the closing, then checked the end labels and directory links. This local check excludes hosted CI, physical devices and reader acceptance.
+
+### 21 December 2026 · Earlier local candidate after #118
+
+The Tech Lead checked local archives of `8473d6bf3889056929b1f9294d7891c0018c3c31` while #118 was live. This earlier candidate had five publication notes and was never published.
 
 - On the shelf, the book home and other book cards, keep the original opening link when the restored position points to that exact URL. Preserve distinct section fragments, keyboard focus and the stale-position notice.
-- Keep the reviewed chapter corrections separate from publication notes. Use the completed Pages runs [50656292541](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50656292541) and [50658705019](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50658705019) for the two timestamps. A release alone cannot trigger a chapter change notice.
+- That candidate separated the reviewed chapter corrections from publication notes. It used the completed Pages runs [50656292541](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50656292541) and [50658705019](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50658705019) for the two timestamps. A release alone cannot trigger a chapter change notice.
 - Check the guide and Volume II status, proof links, end labels, report action and named footer navigation. Preserve the five language editions, existing paths and four PDFs.
 
 ### 14 December 2026 · Volume I in both languages
@@ -171,7 +179,7 @@ The Tech Lead reviews the candidate independently. Only the author may approve p
 
 ## Review
 
-### 21 December 2026 · Tech Lead · Ready for acceptance
+### 21 December 2026 · Tech Lead · Ready for acceptance (earlier five-note candidate at `8473d6b`)
 
 Reproduced the duplicate preface links on the earlier export at 390, 1024 and 1440 px. The local revision shows one at each width. Followed the last essay into the afterword in both languages and the last guide chapter into the coda. The chapter and reader checks leave existing reading data intact.
 
