@@ -4,7 +4,7 @@ Owner: Developer. Date: 2026-11-18 (Australia/Perth). Revision: r2, submitted fo
 
 ## Brief
 
-Authority: the [accepted gap review and first-slice release](../../reviews/v2-design-gap.md), [board](../../coordination.md), AGENTS and Developer guide. Workspace: `/private/tmp/vctw-m2-v2-reader`, branch `codex/m2-v2-reader`, baseline `5141823f9c4a0b5403cf7a24d4269b0d09e2e92d`. Existing Coordinator mirror/review and accepted gap report remain untouched; Writer refreshes are separate and not admitted.
+Authority: the [accepted gap review and first-slice release](../../reviews/v2-design-gap.md), [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md), AGENTS and Developer guide. Workspace: `/private/tmp/vctw-m2-v2-reader`, branch `codex/m2-v2-reader`, baseline `5141823f9c4a0b5403cf7a24d4269b0d09e2e92d`. Existing Coordinator mirror/review and accepted gap report remain untouched; Writer refreshes are separate and not admitted.
 
 Allowed areas: existing Panda config/tokens/recipes/global styles, theme runtime/hook/head only as needed, AppearanceControl, i18n, affected theme/i18n/E2E tests, factual developer-guide section and this one handoff. Preserve source/manifest/parser, locale-specific Chinese identity, actual reviewed-draft labels, real routes/search/heading links/complete Unicode-safe results and existing layout. No dependency/Figma/manuscript/sidebar/home-structure/new-feature/Git/release change.
 

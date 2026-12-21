@@ -4,7 +4,7 @@ Owner: Developer. Revision: r1. Date: 2026-11-16 (Australia/Perth). Status: Froz
 
 ## Task brief
 
-- **Authority:** Coordinator's bounded product-delivery alignment assignment, recorded in the [board](../../coordination.md) and [review](../../reviews/product-delivery-alignment.md).
+- **Authority:** Coordinator's bounded product-delivery alignment assignment, recorded in the [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) and [review](../../reviews/product-delivery-alignment.md).
 - **Verified baseline:** repository `/Users/haixin/Desktop/code/vibe-coding-then-what`, branch `main`, HEAD/local main `039c9ee8d09f6b6d3422655825611a1b1b7e70e8`. PR15 integration/CI results are Coordinator evidence, not a new cloud check in this analysis.
 - **Deliverable:** this file only. Read current six product documents and necessary source/design references; distinguish existing behavior from absent capabilities and proposed contracts. Recommend bounded delivery slices, ownership, prerequisites, accessibility, maintenance and acceptance criteria. Goals2/3 are near-term directions; Goal4 is conditional. Preserve historical Beta1–4 aliases without inventing a one-to-one Goals mapping.
 - **Preservation:** all existing modified/untracked files belong to other owners. Initial changes: README, coordination board, project vision, roadmap, Chinese stage summary, CONTRIBUTING, licensing-and-readiness and this review. Preserve existing code/design/guides/manuscripts/schema/dependencies/CI and prior handoffs. The parser currently rejects raw HTML/details; this analysis does not change it.
