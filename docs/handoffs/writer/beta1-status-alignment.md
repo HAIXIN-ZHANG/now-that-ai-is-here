@@ -1,6 +1,6 @@
 # Beta 1 baseline status alignment — task brief and handoff
 
-Owner: Writer. Revision: r2. Date: 2026-11-16 (Australia/Perth). Frozen for STATUS-01 affected review; original r1 brief/evidence retained below as history. The [board](../../coordination.md) owns current assignments and holds; this report owns execution evidence, not acceptance.
+Owner: Writer. Revision: r2. Date: 2026-11-16 (Australia/Perth). Frozen for STATUS-01 affected review; original r1 brief/evidence retained below as history. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns current assignments and holds; this report owns execution evidence, not acceptance.
 
 ## Task brief
 

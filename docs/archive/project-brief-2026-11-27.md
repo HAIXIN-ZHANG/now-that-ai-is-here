@@ -14,7 +14,7 @@ This compatibility entry points to authoritative documents; do not maintain a se
 | [Roadmap](roadmap-2026-11-27.md) | Proposed feature scope, priorities and gates; not execution authorization |
 | [Development History](../development-history.md) | Historical outcomes, decisions and immutable delivery evidence |
 | [AGENTS](AGENTS-2026-11-27.md) | Agent startup entry and explicitly assigned role guides |
-| [Coordination board](../coordination.md) | Sole current assignments, holds, workspaces and next action |
+| [Coordination board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) | Sole current assignments, holds, workspaces and next action |
 | [Collaboration](collaboration-2026-11-27.md) | Detailed four-role ownership, review, recovery and integration workflow |
 
 ## Identity and reading contracts
@@ -25,4 +25,4 @@ The website is English-default and the book bilingual, with Chinese manuscript r
 
 The first edition starts from engineers who have built with AI and want to understand the systems behind their products, targeting **Junior–Senior Full-stack + AI Product Engineers**. The [project vision](../project-vision.md) owns audience and editorial depth; the [detailed outline](../../book/planning/outline.md) owns the confirmed eight-part direction's content planning. AI product architecture is core; AI-assisted coding/delivery is a distinct thread. This is book scope, not evidence of implemented runtime AI chat on the reading website or acceptance of new manuscripts. Specialist DevOps/data expansion remains outside the first-edition main line.
 
-Start from AGENTS → assigned role guide → board → linked task brief and necessary inputs. The handoff records assignment/execution evidence; the review records exact-revision judgment. Current branches, tasks and holds belong only on the board, with recoverable task evidence in its handoff. See the [document/notes policy](../agent-notes-policy.md) for storage. No source here authorizes additional implementation, installation, Git operations or release.
+Start from AGENTS → assigned role guide → board → linked task brief and necessary inputs. The handoff records assignment/execution evidence; the review records exact-revision judgment. Current branches, tasks and holds belong only on the board, with recoverable task evidence in its handoff. See the [document/notes policy](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/agent-notes-policy.md) for storage. No source here authorizes additional implementation, installation, Git operations or release.

@@ -4,7 +4,7 @@ Owner: Developer. Revision: r1. Date: 2026-11-16 (Australia/Perth). Status: Froz
 
 ## Task brief
 
-- **Authority:** [current board](../../coordination.md) and [Coordinator review](../../reviews/milestone-1-record-alignment.md). Align active technical records with Product Goals / Delivery Milestones, preserving historical aliases and evidence.
+- **Authority:** [current board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) and [Coordinator review](../../reviews/milestone-1-record-alignment.md). Align active technical records with Product Goals / Delivery Milestones, preserving historical aliases and evidence.
 - **Verified baseline:** `/Users/haixin/Desktop/code/vibe-coding-then-what`, branch `main`, HEAD/local main `9684c3c1e56323f879500c0f462ef44505b47cd7`. PR15/16 merge/CI facts belong to existing Coordinator records; this assignment performs no fresh cloud query.
 - **Allowed:** this handoff; necessary current/status prose in `site/DEVELOPMENT.md`, `docs/content-contract.md`; opening wrappers only in `site/IMPLEMENTATION.md` before its original numbered body and `docs/design/reading-experience-v1.md` before historical sources. Link Writer's canonical `docs/delivery/milestone-1.md` when created.
 - **Audit:** D02/CI01/TS01/DS01, design/alignment, theme/components/reader/search and closeout handoffs/reviews, relevant current code/CI and historical feedback. Inventory implemented/accepted behavior, limitations and remaining Release Readiness.

@@ -1,6 +1,6 @@
 # Existing manuscripts — canonical refresh and quiet acknowledgment
 
-Owner: Writer. Revision: r1. Date: 2026-11-18 (Australia/Perth). Status: In review. The [board](../../coordination.md) owns assignment/status; Coordinator owns full affected manuscript review and later integration.
+Owner: Writer. Revision: r1. Date: 2026-11-18 (Australia/Perth). Status: In review. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns assignment/status; Coordinator owns full affected manuscript review and later integration.
 
 ## Task brief
 

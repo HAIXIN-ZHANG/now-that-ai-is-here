@@ -1,6 +1,6 @@
 # Delivery Milestone 1 record alignment — Writer handoff
 
-Owner: Writer. Revision: r1. Date: 2026-11-16 (Australia/Perth). Frozen documentation for actual Coordinator review in the [record-alignment review](../../reviews/milestone-1-record-alignment.md). Brief and added scope were recorded before edits; the [board](../../coordination.md) owns live assignments.
+Owner: Writer. Revision: r1. Date: 2026-11-16 (Australia/Perth). Frozen documentation for actual Coordinator review in the [record-alignment review](../../reviews/milestone-1-record-alignment.md). Brief and added scope were recorded before edits; the [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns live assignments.
 
 ## Task brief
 

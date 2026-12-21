@@ -1,6 +1,6 @@
 # Full-stack + AI Book Scope — Developer task brief and handoff
 
-Owner: Developer. Revision: r2 (closure after accepted r1 content; earlier evidence retained). Date: 2026-11-15 (Australia/Perth). Status: frozen for affected closure check; executor drafting closed. Coordinator accepted Developer r1 content and Writer r2 in the [actual review](../../reviews/full-stack-ai-book-scope.md). The [board](../../coordination.md) owns live state; this report owns task/execution evidence. Coordinator owns judgment and all Git integration.
+Owner: Developer. Revision: r2 (closure after accepted r1 content; earlier evidence retained). Date: 2026-11-15 (Australia/Perth). Status: frozen for affected closure check; executor drafting closed. Coordinator accepted Developer r1 content and Writer r2 in the [actual review](../../reviews/full-stack-ai-book-scope.md). The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns live state; this report owns task/execution evidence. Coordinator owns judgment and all Git integration.
 
 ## Task brief
 

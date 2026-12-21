@@ -1,6 +1,6 @@
 # Milestone 1 public copy and locale audit — Writer handoff
 
-Owner: Writer. Date: 2026-11-17 (Australia/Perth). Revision: r1, submitted for review. [Board](../../coordination.md) owns the assignment; [Coordinator review](../../reviews/milestone-1-product-polish.md) owns acceptance.
+Owner: Writer. Date: 2026-11-17 (Australia/Perth). Revision: r1, submitted for review. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns the assignment; [Coordinator review](../../reviews/milestone-1-product-polish.md) owns acceptance.
 
 ## Task brief
 

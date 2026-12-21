@@ -4,7 +4,7 @@ Owner: Developer. Date: 2026-11-17 (Australia/Perth). Revision: r2, M2-PREP-01 c
 
 ## Brief and boundaries
 
-The author approved the content-first sequence in [Milestone 2](../../delivery/milestone-2.md). Prepare two bounded proposals: minimal intake of a third **actually approved** Chinese manuscript, and local continuation/bookmarks using existing reading components/design inputs. The [board](../../coordination.md) owns assignments; Coordinator must review this proposal before assigning runtime changes.
+The author approved the content-first sequence in [Milestone 2](../../delivery/milestone-2.md). Prepare two bounded proposals: minimal intake of a third **actually approved** Chinese manuscript, and local continuation/bookmarks using existing reading components/design inputs. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns assignments; Coordinator must review this proposal before assigning runtime changes.
 
 Verified checkout: `/Users/haixin/Desktop/code/vibe-coding-then-what`, branch `main`, HEAD `95a6bec69e26cbe13fe9f5d9433ee91e07632091`. Existing accepted quality corrections are still uncommitted; the working tree, rather than HEAD alone, is the inspected implementation baseline. Preserve their source/tests/reports and all other owners' files. Only this new handoff may be edited. No manuscript/runtime/schema/manifest/contract/test/config change, directory-wide draft scan, build/codegen/install/Git operation, paid service, Figma edit or publication.
 

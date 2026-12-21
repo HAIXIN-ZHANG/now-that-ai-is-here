@@ -1,6 +1,6 @@
 # Product Goals and Delivery Milestones — Writer audit
 
-Owner: Writer. Revision: r2. Date: 2026-11-16 (Australia/Perth). Frozen for W-PD-01–04 affected review; original r1 audit/amendment evidence is retained below as history. The [alignment review](../../reviews/product-delivery-alignment.md) owns actual acceptance; the [board](../../coordination.md) owns assignments and holds.
+Owner: Writer. Revision: r2. Date: 2026-11-16 (Australia/Perth). Frozen for W-PD-01–04 affected review; original r1 audit/amendment evidence is retained below as history. The [alignment review](../../reviews/product-delivery-alignment.md) owns actual acceptance; the [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns assignments and holds.
 
 ## Task brief
 

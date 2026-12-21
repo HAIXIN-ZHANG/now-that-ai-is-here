@@ -1,7 +1,7 @@
 # Beta 1 static search and section sharing — review
 
 - **Owner:** Coordinator/Reviewer; 2026-11-16, Australia/Perth.
-- **Gate:** Latest-design alignment and subsequent actual implementation review. [Developer task/handoff](../handoffs/developer/beta1-search-sharing.md); [board](../coordination.md).
+- **Gate:** Latest-design alignment and subsequent actual implementation review. [Developer task/handoff](../handoffs/developer/beta1-search-sharing.md); [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md).
 - **Starting baseline:** local HEAD/main/live remote main `612950a68d0d0b9bfc149b9e2236c7143020d1bf`; clean main verified before creating `codex/beta1-search-sharing`. Preserve disjoint Writer status-document work and Coordinator records.
 - **Current outcome:** **Accepted r4; executor task closed.** Actual source/artifact/browser re-review closes SEARCH-01/02. PR/exact-head cloud checks/merge are subsequent Coordinator integration gates; no deployment is authorized or claimed.
 

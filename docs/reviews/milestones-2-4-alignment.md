@@ -1,6 +1,6 @@
 # Approved Milestones 2–4 documentation alignment — review
 
-Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Status: accepted after actual source/diff review and affected corrections; documentation batch closed.** [Board](../coordination.md#current-assignment--approved-milestones-24-documentation-alignment) owns assigned files/holds. Writer and Developer own their separate handoffs and implementation of this documentation delta. This acceptance does not implement or release any roadmap capability.
+Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Status: accepted after actual source/diff review and affected corrections; documentation batch closed.** [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md#current-assignment--approved-milestones-24-documentation-alignment) owns assigned files/holds. Writer and Developer own their separate handoffs and implementation of this documentation delta. This acceptance does not implement or release any roadmap capability.
 
 ## Scope and review criteria
 

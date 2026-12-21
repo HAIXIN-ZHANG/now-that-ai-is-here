@@ -1,6 +1,6 @@
 # Public-edition requirements — handoff
 
-26 November 2026 · Product owns requirements and product decisions; Delivery owns review, assignments and Git integration. The [board](../coordination.md) owns current status. The [independent review](../reviews/public-edition-requirements.md) records findings and acceptance.
+26 November 2026 · Product owns requirements and product decisions; Delivery owns review, assignments and Git integration. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns current status. The [independent review](../reviews/public-edition-requirements.md) records findings and acceptance.
 
 ## Assignment and boundaries
 

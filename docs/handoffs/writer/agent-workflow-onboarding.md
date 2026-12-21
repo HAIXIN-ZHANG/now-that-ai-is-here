@@ -1,6 +1,6 @@
 # Agent Workflow and Cold-start Onboarding — Writer Handoff
 
-Revision: r1. Date: 2026-11-15 (Australia/Perth). Owner: Writer. Submitted revision: frozen for review. The [board](../../coordination.md) is the sole current-state record; this handoff owns this assignment and its execution/recovery evidence.
+Revision: r1. Date: 2026-11-15 (Australia/Perth). Owner: Writer. Submitted revision: frozen for review. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) is the sole current-state record; this handoff owns this assignment and its execution/recovery evidence.
 
 ## Task brief
 

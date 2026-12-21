@@ -1,6 +1,6 @@
 # Beta 1 Design Readiness — Editorial Alignment Audit
 
-Revision: r2 alignment. Date: 2026-11-15 (Australia/Perth). Owner: Writer. Original r1 audit accepted; necessary post-design documentation alignment frozen for review. Task briefs precede their execution evidence. Current tasks/holds belong to the [board](../../coordination.md).
+Revision: r2 alignment. Date: 2026-11-15 (Australia/Perth). Owner: Writer. Original r1 audit accepted; necessary post-design documentation alignment frozen for review. Task briefs precede their execution evidence. Current tasks/holds belong to the [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md).
 
 ## Task brief
 

@@ -1,6 +1,6 @@
 # Full-stack and AI Product Engineering — v1 Content Framework
 
-Revision: r2. Date: 2026-11-15 (Australia/Perth). Owner: Writer. Submitted revision: frozen for re-review. Task brief was created before execution; r1 evidence and the r2 feedback response follow. The [board](../../coordination.md) remains the sole current-state record.
+Revision: r2. Date: 2026-11-15 (Australia/Perth). Owner: Writer. Submitted revision: frozen for re-review. Task brief was created before execution; r1 evidence and the r2 feedback response follow. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) remains the sole current-state record.
 
 ## Task brief
 

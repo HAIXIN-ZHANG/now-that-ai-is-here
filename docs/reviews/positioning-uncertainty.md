@@ -17,7 +17,7 @@ The JPEG is now a current retained colourway, not solely an external reference. 
 
 ## Scope and exact baseline
 
-The author approved **Understanding the Systems We Build, and Learning to Live with What We Can’t Fully Control**, retaining **Vibe Coding, Then What?**, the Junior–Senior Full-stack + AI Product Engineer audience and the eight-part framework. Direct author instructions requested existing-material analysis, necessary synchronization, cover preservation and established analysis/manuscript gates, without unscoped rewriting. [The board](../coordination.md) owns current assignments and exclusive file scopes.
+The author approved **Understanding the Systems We Build, and Learning to Live with What We Can’t Fully Control**, retaining **Vibe Coding, Then What?**, the Junior–Senior Full-stack + AI Product Engineer audience and the eight-part framework. Direct author instructions requested existing-material analysis, necessary synchronization, cover preservation and established analysis/manuscript gates, without unscoped rewriting. [The board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns current assignments and exclusive file scopes.
 
 PR26 is independently verified merged at remote main `5a0c2d8930962a4e80b9973669fee6d4df56aaad`; shared checkout remains dirty `main@95a6bec69e26cbe13fe9f5d9433ee91e07632091`. Its prior38 changes were retained; the board is intentionally updated for this new task. No pull/reset/switch/stage/commit/push/merge is assigned here. Source/public availability and design/website implementation remain separate.
 
