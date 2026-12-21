@@ -1,6 +1,6 @@
 # Beta 1 Opening — Editorial Orientation Alignment
 
-Revision: r4. Date: 2026-11-16 (Australia/Perth). Owner: Writer. Opening r2 and outline-status r3 accepted in the [actual review](../../reviews/beta1-opening-alignment.md); integration-time dependency alignment frozen for affected review. Its brief was recorded below before execution. Earlier revision evidence is retained as history. Coordinator reads local files directly; no message retry or author relay is needed. The [board](../../coordination.md) alone owns current assignments/holds.
+Revision: r4. Date: 2026-11-16 (Australia/Perth). Owner: Writer. Opening r2 and outline-status r3 accepted in the [actual review](../../reviews/beta1-opening-alignment.md); integration-time dependency alignment frozen for affected review. Its brief was recorded below before execution. Earlier revision evidence is retained as history. Coordinator reads local files directly; no message retry or author relay is needed. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) alone owns current assignments/holds.
 
 ## Task brief
 

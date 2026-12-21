@@ -1,6 +1,6 @@
 # Two examples for existing drafts
 
-Writer assignment on the [coordination board](../../coordination.md), 2026-11-18 (Australia/Perth). Workspace `/private/tmp/vctw-m2-existing-manuscripts`, branch `codex/m2-existing-manuscripts` at `5141823f9c4a0b5403cf7a24d4269b0d09e2e92d`. Existing modifications in this checkout were present at startup.
+Writer assignment on the [coordination board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md), 2026-11-18 (Australia/Perth). Workspace `/private/tmp/vctw-m2-existing-manuscripts`, branch `codex/m2-existing-manuscripts` at `5141823f9c4a0b5403cf7a24d4269b0d09e2e92d`. Existing modifications in this checkout were present at startup.
 
 The affected passages are the fictional signup call path in [P810M](../../reviews/P810M.md) and input validation in [P32M](../../reviews/P32M.md). Add a short reading example to each without expanding the accepted mechanisms. Coordinator owns affected manuscript review. The two drafts and this handoff are the assigned outputs.
 

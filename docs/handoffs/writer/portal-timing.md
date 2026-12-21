@@ -1,6 +1,6 @@
 # Author/bookshelf portal — Milestone 4 planning alignment
 
-Owner: Writer. Date: 2026-11-18 (Australia/Perth). Revision r1 submitted for review, not self-accepted. [Board](../../coordination.md#active-positioning-analysis-and-candidate-cover--2026-11-18) owns the actual assignment; Coordinator owns the subsequent scoped review.
+Owner: Writer. Date: 2026-11-18 (Australia/Perth). Revision r1 submitted for review, not self-accepted. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md#active-positioning-analysis-and-candidate-cover--2026-11-18) owns the actual assignment; Coordinator owns the subsequent scoped review.
 
 ## Task brief and actual startup
 

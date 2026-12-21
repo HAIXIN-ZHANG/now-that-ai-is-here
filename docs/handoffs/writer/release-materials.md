@@ -1,6 +1,6 @@
 # Milestone 1 release materials — Writer inventory
 
-Owner: Writer. Revision: r1. Date: 2026-11-17 (Australia/Perth). Frozen for Coordinator review. Brief recorded before inspection/delivery. The [board](../../coordination.md) owns live assignments and release holds; the [release-verification review](../../reviews/release-verification.md) owns actual acceptance.
+Owner: Writer. Revision: r1. Date: 2026-11-17 (Australia/Perth). Frozen for Coordinator review. Brief recorded before inspection/delivery. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns live assignments and release holds; the [release-verification review](../../reviews/release-verification.md) owns actual acceptance.
 
 ## Task brief
 
