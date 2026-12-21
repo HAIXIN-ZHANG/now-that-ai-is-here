@@ -4,7 +4,7 @@ Date/reviewer: 2026-11-17, Australia/Perth; Coordinator. **Outcome: isolated pac
 
 ## Authority, revision and scope
 
-The author authorized packaging the reviewed current changes, appropriate checks, commit, push and creation of a PR for review. Merge, deployment, Figma changes, access changes, dependency installation and unconfirmed V2 code are outside this assignment. The [board](../coordination.md) owns live task state; the [closeout review](uncommitted-closeout-2026-11-17.md) preserves the preceding no-Git review and safe integration proposal as dated evidence.
+The author authorized packaging the reviewed current changes, appropriate checks, commit, push and creation of a PR for review. Merge, deployment, Figma changes, access changes, dependency installation and unconfirmed V2 code are outside this assignment. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns live task state; the [closeout review](uncommitted-closeout-2026-11-17.md) preserves the preceding no-Git review and safe integration proposal as dated evidence.
 
 - Shared checkout: `/Users/haixin/Desktop/code/vibe-coding-then-what`, dirty `main@95a6bec69e26cbe13fe9f5d9433ee91e07632091`; preserve its38 source/document changes and ignored recovery archives.
 - Isolated worktree: `/private/tmp/vctw-reviewed-reading-baseline`; branch `codex/reviewed-reading-baseline`.

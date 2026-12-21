@@ -13,7 +13,7 @@ Verify the actual online URL, source identity, approved chapter hashes, assets/s
 
 ## Findings and execution
 
-Pending actual submission. The [board](../coordination.md) owns current assignments; owner handoff owns implementation evidence. PR20's verification acceptance does not accept this new pipeline.
+Pending actual submission. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns current assignments; owner handoff owns implementation evidence. PR20's verification acceptance does not accept this new pipeline.
 
 Prerequisite integration independently verified: PR20 reviewed head `3546952ab8b6e889d08fb808c0d9de1e16ce0613`, successful PR run44004294695, squash `d390f53420f88deda0627328d140be058a91feac`, successful main run44004768738. All three jobs and actual build/verifier/Chromium/E2E steps passed on each run; failure-only uploads skipped normally. Local main/origin-main were fetched, tree-compared with reviewed head and verified equal/clean before creating the new branch. No protection bypass or deployment occurred.
 

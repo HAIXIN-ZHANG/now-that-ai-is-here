@@ -1,6 +1,6 @@
 # Revised author introduction — concept and review-criterion decision
 
-Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Outcome: accepted; bounded manuscript explicitly released.** [Board](../coordination.md#current-assignment--revised-author-introduction); [same Writer handoff](../handoffs/writer/introduction-2026-11-18.md). This accepts the actual saved inputs below, not an expected future version or the unwritten prose.
+Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Outcome: accepted; bounded manuscript explicitly released.** [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md#current-assignment--revised-author-introduction); [same Writer handoff](../handoffs/writer/introduction-2026-11-18.md). This accepts the actual saved inputs below, not an expected future version or the unwritten prose.
 
 ## Actual inspected revision
 
