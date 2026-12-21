@@ -7,7 +7,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <ThemeHead />
     <body>
       <a className="skip-link" href="#main">Skip to content</a>
-      <main className="shell main" id="main" tabIndex={-1}>{children}</main>
+      {children}
     </body>
   </html>;
 }

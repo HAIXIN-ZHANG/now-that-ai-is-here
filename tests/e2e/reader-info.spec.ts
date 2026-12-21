@@ -153,7 +153,8 @@ test('English directory retains its footer and opens the actual Chinese reader d
   await page.setViewportSize({width:320,height:844});await page.goto(at('/read/'));
   const main = page.getByRole('main');
   await expect(main.getByRole('contentinfo')).toHaveCount(0);
-  const footer = main.locator('footer.series-footer');
+  const footer = page.getByRole('contentinfo');
+  await expect(page.locator('main + footer.series-footer')).toHaveCount(1);
   await expect(footer).toHaveCount(1);
   await expect(footer.getByRole('navigation', { name: 'Footer links', exact: true })).toBeVisible();
   const credit = footer.locator('.series-credits span');

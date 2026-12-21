@@ -133,6 +133,23 @@ test('reading actions retain forced-color focus and usable visible icons', async
   await expect(page.getByText('Reading size',{exact:true})).toHaveCount(0);
 });
 
+test('series landmarks keep the skip target before the named footer on each route family', async ({ page }) => {
+  for (const path of ['/', '/zh/read/', '/read/map/', '/zh/read/parts/1/', '/books/', '/zh/books/everyday-life/',
+    '/books/everyday-life/about/', '/zh/books/volume-one/updates/', '/zh/books/production-guide/read/']) {
+    await page.goto(at(path));
+    const main = page.getByRole('main');
+    await expect(main).toHaveCount(1);
+    await expect(page.locator('.site-header.shell')).toHaveCount(0);
+    await expect(page.locator('main#main + footer.series-footer')).toHaveCount(1);
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toHaveCount(1);
+    const name = path.startsWith('/zh/') ? '页尾链接' : 'Footer links';
+    await expect(footer.getByRole('navigation', { name, exact: true })).toBeVisible();
+    await page.locator('.skip-link').press('Enter');
+    await expect(main).toBeFocused();
+  }
+});
+
 test('localized series footer keeps book titles and feedback above the signed credits', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const routes = [

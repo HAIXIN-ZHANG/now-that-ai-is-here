@@ -1884,7 +1884,12 @@ test('Closing sections, chapter cross-links, the supplemental figure and old sha
   await closingLinks.last().click();
   await expect(page.getByRole('heading', { name: '我去钓会儿鱼' })).toBeInViewport();
   await expect(page.locator('.chapter-pagination [rel="next"]')).toHaveCount(0);
-  await expect(page.locator('.chapter-pagination')).toContainText('已到当前最后一章');
+  await expect(page.locator('.pagination-index .chapter-next-label')).toHaveText('全书完');
+  await expect(page.locator('.pagination-index')).toHaveAttribute('href', at('/zh/read/'));
+  await page.goto(at('/read/closing/'));
+  await expect(page.locator('.chapter-pagination [rel="next"]')).toHaveCount(0);
+  await expect(page.locator('.pagination-index .chapter-next-label')).toHaveText('End of book');
+  await expect(page.locator('.pagination-index')).toHaveAttribute('href', at('/read/'));
   for (const { chapterId, legacyId, headingId } of legacyHeadingAliases) {
     const chapter = chapterManifest.find(entry => entry.id === chapterId);
     await page.goto(at(chapterPath(chapter!) + '#' + encodeURIComponent(legacyId)));

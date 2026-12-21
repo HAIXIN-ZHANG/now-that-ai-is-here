@@ -1,3 +1,4 @@
+import { VolumeOneChapter } from '../../../../../components/document-layout.tsx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getOriginalBook, getRevisedBook } from '../../../../../content/book.ts';
@@ -40,5 +41,7 @@ export async function generateMetadata({ params }: ChapterPageProps): Promise<Me
 
 export default async function ChapterPage({ params }: ChapterPageProps) {
   const { chapter, chapters, revised } = await requestedChapter(params);
-  return <ChapterReader chapter={chapter} book={chapters} navigationBook={revised} />;
+  return <VolumeOneChapter locale="zh">
+    <ChapterReader chapter={chapter} book={chapters} navigationBook={revised} />
+  </VolumeOneChapter>;
 }

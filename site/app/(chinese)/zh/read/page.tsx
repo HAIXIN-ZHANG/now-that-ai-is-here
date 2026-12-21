@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getRevisedBook } from '../../../../content/book.ts';
 import { ReaderLandingHeader } from '../../../../components/reader-landing-header.tsx';
-import { ReaderFooter } from '../../../../components/reader-footer.tsx';
+import { SeriesPage } from '../../../../components/series-page.tsx';
 import { ReadingIndex } from '../../../../components/reading-index.tsx';
 import { bookCatalog } from '../../../../config/books.ts';
 import { getMessages } from '../../../../config/i18n.ts';
@@ -15,9 +15,8 @@ export const metadata = {
 };
 
 export default async function Chapters() {
-  return <div className="v4-zh-directory">
+  return <SeriesPage locale="zh" className="v4-zh-directory">
     <ReaderLandingHeader locale="zh" directory />
     <ReadingIndex locale="zh" localChapters={await getRevisedBook()} mapLink={<Link prefetch={false} href="/zh/read/map/">全书地图</Link>} />
-    <ReaderFooter prefetch={false} locale="zh" roomyCredits />
-  </div>;
+  </SeriesPage>;
 }
