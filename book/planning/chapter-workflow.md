@@ -12,9 +12,9 @@ Writer owns research, analysis, outline, prose, necessary verification and revis
 
 ## Startup and task brief
 
-Follow the stable [Writer role guide](../../docs/writer-sync-prompt.md): AGENTS → role guide → [current board](../../docs/coordination.md) → assigned task brief and necessary inputs → verify actual checkout/branch/status/revision → one short startup report. With clear scope, execute without waiting for another receipt. The caller assigns the role and supplies the repository/conversation context; Markdown does not locate or control chats. No assignment or an applicable hold means ask Coordinator or wait, not select a chapter from the outline.
+Follow the [Writer role card](../../docs/roles/writer.md) and [startup rules](../../AGENTS.md#starting-work). Check the [task queue](../../docs/tasks/README.md), the assigned brief and necessary inputs. Verify the checkout, branch, status and revision. Give one short startup report and proceed when scope is clear. The caller supplies the role and context. Markdown does not locate or control chats. If no task is assigned or a hold applies, wait or ask the Tech Lead. Do not pick a chapter from the outline.
 
-Use the opening of the existing stage [handoff](../../docs/handoffs/TEMPLATE.md) for objective, authorization, inputs, exact file ownership, acceptance criteria and next-step boundary. Do not create a separate parallel task register. The board owns current state and holds; the handoff owns execution/recovery evidence; the review owns the exact-revision decision. Shared state and recovery mechanics follow [collaboration](../../docs/collaboration.md).
+Read the Brief and Approvals for the objective, authorisation, inputs, file ownership, acceptance criteria and next checkpoint. Record execution and recovery evidence in the assigned task’s [Handoff](../../docs/tasks/TEMPLATE.md#handoff). Keep status and holds only in the task queue. The Review records decisions on the exact revision. Follow the [collaboration rules](../../docs/collaboration.md).
 
 ## Book delivery objectives
 

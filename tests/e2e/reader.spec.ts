@@ -7,7 +7,7 @@ import { getRevisedBook } from '../../site/content/book.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { volumeOneDownloadLinks, revisedVolumeOnePdf } from '../../site/content/downloads.ts';
+import { volumeOneDownloadLinks, revisedVolumeOnePdf, volumeTwoProofs } from '../../site/content/downloads.ts';
 import { localEnglishPairs } from '../../site/content/local-english-pairs.ts';
 import { localEntries } from '../../site/content/local-edition.ts';
 import { chapterManifest, chapterNumber, chapterPath, legacyHeadingAliases, type ChapterEntry } from '../../site/content/manifest.ts';
@@ -381,6 +381,46 @@ test('missing routes localize the page and browser tab', { tag: '@smoke' }, asyn
     await expect(page.locator('.reader-missing[data-auxiliary]')).toHaveCount(0);
     await expect(page.locator('.reader-missing h1')).toHaveText(title.split(' | ')[0]);
     await expect(page).toHaveTitle(title);
+  }
+});
+
+test('404 footer lists the books, PDF and bookshelf for the requested language', async ({ page, baseURL, health }) => {
+  for (const locale of ['zh', 'en'] as const) {
+    const zh = locale === 'zh';
+    const url = new URL(at(zh ? '/zh/read/missing-review-page/' : '/read/missing-review-page/'), baseURL).href;
+    health.allowHttpFailure(url, 404);
+    const expected = [
+      bookCatalog.work.editions[locale].home, bookCatalog.life.editions[locale].home, volumeTwoProofs[locale].path,
+      ...(zh ? [bookCatalog.guide.editions.zh.home] : []), zh ? '/zh/books/' : '/books/',
+    ].map(at);
+    for (const width of [390, 1440]) {
+      await setFixtureViewport(page, { width, height: width === 390 ? 844 : 900 });
+      expect((await page.goto(url, fixtureLoad(page)))?.status()).toBe(404);
+      await expect(page.locator('.reader-missing[data-auxiliary]')).toHaveCount(0);
+      const group = page.locator(width === 390 ? '.series-footer nav > details' : '.series-footer nav > section').first();
+      const heading = group.locator(width === 390 ? 'summary' : 'h2');
+      await expect(heading).toHaveText(zh ? '三本书' : 'Books in English');
+      const links = group.getByRole('link');
+      if (width === 390) {
+        await expect(links).toHaveCount(0);
+        const top = await heading.evaluate(el => el.getBoundingClientRect().top);
+        await heading.click();
+        if (zh) expect(await heading.evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(top, 0);
+      }
+      await expect(links).toHaveCount(expected.length);
+      if (zh) {
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+        for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 1 });
+      }
+      for (const [index, href] of expected.entries()) {
+        await expect(links.nth(index)).toHaveAttribute('href', href);
+        await links.nth(index).scrollIntoViewIfNeeded();
+        await expect(links.nth(index)).toBeVisible();
+        await expect(links.nth(index)).toBeInViewport();
+      }
+      if (zh) await expect(links.nth(3)).toHaveText(bookCatalog.guide.editions.zh.title);
+      await expect(links.last()).toHaveText(zh ? '选书' : 'Bookshelf');
+    }
   }
 });
 

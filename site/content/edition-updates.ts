@@ -12,8 +12,10 @@ export type EditionUpdate = {
   href: string;
 };
 
-export function updateDays(entries: readonly EditionUpdate[], bookId: BookId, locale: Locale) {
-  const days = new Map<string, EditionUpdate[]>();
+export function updateDays<T extends Pick<EditionUpdate, 'bookId' | 'locale' | 'changedAt'>>(
+  entries: readonly T[], bookId: BookId, locale: Locale,
+) {
+  const days = new Map<string, T[]>();
   const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Perth' });
   for (const row of entries.filter(entry => entry.bookId === bookId && entry.locale === locale)
     .sort((a, b) => Date.parse(b.changedAt) - Date.parse(a.changedAt))) {

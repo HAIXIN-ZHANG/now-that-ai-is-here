@@ -70,7 +70,7 @@ This supports Goal 2 drafting and Goal 3 whole-book refinement. It does not rest
 5. **Manuscript review:** submit a distinct revision/review gate, with actual document/code/diagram checks, open issues and differences from analysis. Owner handles feedback; analysis approval is not prose approval.
 6. **Integration/publication:** Coordinator handles Git/exact-head CI/merge under authorization. Publication and content-allowlist changes need their own accepted source/scope; merge is not deployment.
 
-Use the [stable Writer guide](../../docs/writer-sync-prompt.md) for startup/recovery and the [existing handoff template](../../docs/handoffs/TEMPLATE.md) for the task brief/evidence. No new per-page planning files until a page is assigned. Keep drafts, review decisions, merged revisions and deployed content separate.
+Use the [Writer role card](../../docs/roles/writer.md) and [task queue](../../docs/tasks/README.md) to find the assigned brief. Record execution and recovery evidence in the task’s [Handoff](../../docs/tasks/TEMPLATE.md#handoff). No new per-page planning files until a page is assigned. Keep drafts, review decisions, merged revisions and deployed content separate.
 
 ## Manuscript acceptance criteria
 

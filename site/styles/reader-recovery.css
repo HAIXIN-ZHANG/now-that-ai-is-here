@@ -96,6 +96,10 @@ body:has(.reader-missing) > :is(.site-header, .site-footer) { display: none; }
   padding: 24px 0;
   text-align: center;
 }
+/* Reserve room for the header and the five links in the Chinese books group.
+   Keep spare height below the links so expanding the group does not move its summary. */
+.reader-missing:lang(zh):not([data-auxiliary]) { min-height: min(72dvh, 650px, max(0px, 100svh - 360px)); }
+.reader-missing:lang(zh):not([data-auxiliary]) + .series-footer { flex-grow: 1; }
 .reader-missing[data-auxiliary] { min-height: auto; padding-block: 0 32px; }
 .reader-missing .reader-missing-code { margin: 0; color: var(--colors-fg-link); font: 450 3.5rem/1 var(--fonts-reading-english); }
 .reader-missing h1, .reader-missing h2 { margin: 12px 0 0; font: 700 1.55rem/1.4 var(--fonts-reading-english); }
