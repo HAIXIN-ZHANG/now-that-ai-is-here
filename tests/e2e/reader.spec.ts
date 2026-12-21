@@ -1722,7 +1722,7 @@ test('V4 directory keyboard links, locale changes, search, appearance and enlarg
     await page.reload(fixtureLoad(page)); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.setViewportSize({ width: 320, height: 844 });
     const switchLink = locale === 'en' ? page.getByRole('link', { name: m.switchLabel, exact: true })
-      : page.locator('.v4-home-bar').getByRole('link', { name: 'English contents', exact: true });
+      : page.locator('.v4-home-bar').getByRole('link', { name: 'EN · English contents', exact: true });
     await switchLink.focus();
     await switchLink.press('Enter');
     const targetLocale = locale === 'en' ? 'zh' : 'en', target = getMessages(targetLocale);

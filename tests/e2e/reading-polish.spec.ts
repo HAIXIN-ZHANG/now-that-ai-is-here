@@ -145,6 +145,11 @@ test('series landmarks keep the skip target before the named footer on each rout
     await expect(footer).toHaveCount(1);
     const name = path.startsWith('/zh/') ? '页尾链接' : 'Footer links';
     await expect(footer.getByRole('navigation', { name, exact: true })).toBeVisible();
+    if (path === '/zh/read/parts/1/') {
+      const language = page.locator('.v4-home-language');
+      await expect(language).toHaveText('EN');
+      await expect(language).toHaveAccessibleName('EN · English');
+    }
     await page.locator('.skip-link').press('Enter');
     await expect(main).toBeFocused();
   }

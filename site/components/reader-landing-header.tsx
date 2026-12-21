@@ -15,6 +15,7 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
   // Avoid speculative HEAD and RSC requests on these navigation-heavy pages.
   // Switching editions crosses root layouts and needs a document navigation anyway.
   const alternatePath = language?.href ?? localePath(alternate, directory ? 'read/' : '');
+  const languageLabel = language?.label ?? (directory && locale === 'zh' ? 'English contents' : messages.switchLabel);
   return <header className="v4-home-bar">
     <Link prefetch={false} href={localePath(locale, 'books/')} aria-label={site.name[locale] + ' · ' + messages.books} className="v4-home-brand">
       <span className="v4-home-mark" aria-hidden="true" />{site.name[locale]}
@@ -23,7 +24,7 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
       <SearchControl locale={locale} bookId={bookId} series={shelf} />
       {bookId !== 'guide' && <a className="v4-home-language" href={withBasePath(alternatePath, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang={alternate} lang={locale === 'zh' ? 'en' : 'zh-CN'}
-        aria-label={language?.label ?? (directory && locale === 'zh' ? 'English contents' : messages.switchLabel)}>
+        aria-label={locale === 'zh' && !languageLabel.startsWith('EN ') ? 'EN · ' + languageLabel : languageLabel}>
         {locale === 'zh' ? 'EN' : '中文'}
       </a>}
       <AppearanceControl locale={locale} />
