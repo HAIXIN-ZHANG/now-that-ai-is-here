@@ -6,7 +6,7 @@ The [series decision](../docs/decisions/pdr-007-titles-and-positioning.md#series
 
 This preserves the initial plan in English; it is not the current execution graph. Current-facing records use **Product Goals** for reader needs/outcomes and **Delivery Milestones** for design, implementation and verification; their numbers are not a one-to-one completion rule. Delivery Milestone 1 (historical Beta 1) has an accepted, merged bilingual foundation, strict TypeScript, CI, Panda/System-Day-Night, reusable components, two-source Chinese reader, static search and section sharing/correction. The original DS01 checkpoint remains unaccepted: later independently reviewed theme reuse through PR12 did not accept that whole tree. PR15 integrated reading/search closeout; PR16 integrated public-document/license alignment. [Development History](../docs/development-history.md) and actual reviews/PR records retain the review/revision and exact-head CI evidence.
 
-**Release Readiness remains part of Delivery Milestone 1:** dependency-alert reassessment, permanent E2E in CI, gated Pages CD, actual public-URL smoke and verified recovery/rollback remain to be delivered under separate assignments and release authorization. Temporary browser checks and successful static-export CI do not complete those gates or establish deployment. The [board](../docs/coordination.md) owns current holds, including the no-deployment hold. Future reader improvements belong to Delivery Milestones 2/3; neither this historical plan nor its terminology wrapper authorizes them. The complete original numbered body is preserved below.
+**Release Readiness remains part of Delivery Milestone 1:** dependency-alert reassessment, permanent E2E in CI, gated Pages CD, actual public-URL smoke and verified recovery/rollback remain to be delivered under separate assignments and release authorization. Temporary browser checks and successful static-export CI do not complete those gates or establish deployment. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns current holds, including the no-deployment hold. Future reader improvements belong to Delivery Milestones 2/3; neither this historical plan nor its terminology wrapper authorizes them. The complete original numbered body is preserved below.
 
 ## 1. Purpose and decision boundaries
 
@@ -19,7 +19,7 @@ The author asked for a Markdown implementation proposal that the roles could ins
 - The repository/site direction is public reading with issues and proposed PRs; authorized maintainers retain write, merge and publishing control.
 - D01 delivered only a proposal/handoff. The author then directly authorized D02 and English-default bilingual UI; this does not invent a D01 review acceptance or give every later stage Git/release authority.
 
-Inputs: [brief](../docs/project-brief.md), [collaboration](../docs/collaboration.md), [Developer synchronization](../docs/developer-sync-prompt.md). Product naming/content decisions remain with the author/Coordinator and Writer's assigned explanations.
+Inputs: [brief](../docs/project-brief.md), [collaboration](../docs/collaboration.md), [Developer synchronization](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/developer-sync-prompt.md). Product naming/content decisions remain with the author/Coordinator and Writer's assigned explanations.
 
 ## 2. Original technical proposal
 
@@ -159,7 +159,7 @@ At the original proposal checkpoint, public visibility/Issues and disabled auto-
 
 ## 8. Handoff and review
 
-One report per reviewable stage uses the [template](../docs/handoffs/TEMPLATE.md) under Developer handoffs. Include scope, paths, actual commands/results, real page/screenshot evidence, missing checks, limits and cross-role dependencies. Coordinator records judgment in the corresponding review; Developer revises the same report and resubmits. Freeze during review and do not advance a dependent stage without actual release. Return content/diagram-meaning changes to Writer rather than editing its prose.
+One report per reviewable stage uses the [template](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/handoffs/TEMPLATE.md) under Developer handoffs. Include scope, paths, actual commands/results, real page/screenshot evidence, missing checks, limits and cross-role dependencies. Coordinator records judgment in the corresponding review; Developer revises the same report and resubmits. Freeze during review and do not advance a dependent stage without actual release. Return content/diagram-meaning changes to Writer rather than editing its prose.
 
 The original proposal expected user-relayed feedback; later explicit authorization enables direct messages among the existing roles. Neither the historical proposal nor the updated process is background file monitoring.
 

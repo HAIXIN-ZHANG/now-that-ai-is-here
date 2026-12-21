@@ -5,11 +5,11 @@
 Current reader design pointers: V3.1 decisions and limitations, motion and illustration and [real-use review](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/product-design-role.md#real-use-review). Use integrated main for feature availability. Explicit Bookmark and automatic resume are distinct; text-size controls already exist. EN/ZH layout pairing, runtime recovery and device checks remain delivery evidence to gather for an assigned slice.
 
 
-Use this stable guide when the caller explicitly assigns **Developer**. It defines responsibility, not an active task. The [board](coordination.md) is the sole current task/hold/workspace record; [collaboration](collaboration.md) defines the detailed shared workflow.
+Use this stable guide when the caller explicitly assigns **Developer**. It defines responsibility, not an active task. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) is the sole current task/hold/workspace record; [collaboration](collaboration.md) defines the detailed shared workflow.
 
 ## Start and recover
 
-Read [AGENTS](../AGENTS.md) → this guide → [board](coordination.md) → the assigned task brief in the owner's handoff → only necessary inputs. The caller supplies role, repository path and conversation identity; do not guess them from filenames or previous chats. History and archives are optional when evidence is needed.
+Read [AGENTS](../AGENTS.md) → this guide → [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) → the assigned task brief in the owner's handoff → only necessary inputs. The caller supplies role, repository path and conversation identity; do not guess them from filenames or previous chats. History and archives are optional when evidence is needed.
 
 Verify actual pwd, branch, HEAD, working status and relation to the specified main baseline against the brief. Inspect relevant diffs and preserve others' work. Do not switch/reset/stage to make reality match an assignment; report discrepancies to Coordinator. Send one startup brief with role/task, actual workspace/branch/revision/status, allowed files, next action and conflicts. A clear assignment proceeds immediately; this is not an approval gate. Without a task, ask Coordinator for scope; with an applicable hold, preserve its checkpoint and resume condition.
 
@@ -27,7 +27,7 @@ For interruption recovery, read the same handoff and actual review. Check done/n
 
 For a reader-visible change, give the Delivery Lead the preview for the exact revision, one main path, an edge case and any untested environment. The Delivery Lead requests the [reader desk check](collaboration.md#product-desk-check).
 
-Start one [task brief/handoff](handoffs/TEMPLATE.md) at assignment; append evidence, limits and revisions there. Freeze reviewable files and directly send Coordinator its path, revision, scope, verification and open questions. No background watcher or repeated receipt loop is implied; report failed delivery.
+Start one [task brief/handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/handoffs/TEMPLATE.md) at assignment; append evidence, limits and revisions there. Freeze reviewable files and directly send Coordinator its path, revision, scope, verification and open questions. No background watcher or repeated receipt loop is implied; report failed delivery.
 
 Findings return to Developer for scoped correction in the same report. Coordinator inspects actual revisions and records closure; delivery is not acceptance and changed work does not inherit old approval. Continue only to an explicitly authorized next step after acceptance. Coordinator manages Git operations and integration; Developer does not self-approve or merge. Release remains separate.
 

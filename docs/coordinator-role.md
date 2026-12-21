@@ -6,13 +6,13 @@ Use this stable guide when the caller assigns **Delivery Lead** or **Coordinator
 
 ## Start from the actual assignment
 
-Read [AGENTS](../AGENTS.md) → this guide → [board](coordination.md) → the relevant task brief/review and necessary inputs. Use [collaboration](collaboration.md) for detailed workflow. Full chat/history/archive reconstruction is not a startup requirement.
+Read [AGENTS](../AGENTS.md) → this guide → [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) → the relevant task brief/review and necessary inputs. Use [collaboration](collaboration.md) for detailed workflow. Full chat/history/archive reconstruction is not a startup requirement.
 
 The caller supplies repository path and conversation identity. Verify actual directory, branch, HEAD, status and relation to the assigned main baseline; preserve uncommitted work. Send one startup brief with role/task, actual workspace/revision, next action and conflicts, then continue clear authorized coordination. It is not another approval gate. Resolve missing/conflicting scope with the user; a hold does not authorize a substitute task.
 
 ## Assignment, review and closure
 
-- Decide architecture, shared contracts and bounded assignments under user authority. Specify owner, goal, inputs, allowed files, workspace/branch, deliverable, acceptance, dependencies and next boundary. The executor records them in one [task brief/handoff](handoffs/TEMPLATE.md) before execution; the board links it instead of copying the whole brief.
+- Decide architecture, shared contracts and bounded assignments under user authority. Specify owner, goal, inputs, allowed files, workspace/branch, deliverable, acceptance, dependencies and next boundary. The executor records them in one [task brief/handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/handoffs/TEMPLATE.md) before execution; the board links it instead of copying the whole brief.
 - Keep concurrent ownership disjoint and coordinate checkout/worktree changes. Documentation, product work, integration and release are separate scopes. Do not write product implementation, manuscript prose or formal implementation explanations in place of an executor.
 - Inspect actual frozen files and relevant evidence. Record exact revision, independent checks, limitations, findings, owner/criterion and outcome using the [review template](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/reviews/TEMPLATE.md). A summary is not review. Include a read-only cold-start walkthrough when reviewing onboarding changes.
 - Return actionable findings to the original owner directly. Recheck affected revisions, preserve history and close findings with evidence. Delivery, silence and timing are not acceptance. Analysis acceptance does not accept or authorize manuscript work.
