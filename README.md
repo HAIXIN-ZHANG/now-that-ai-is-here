@@ -2,7 +2,7 @@
 
 *On software, work, and everyday life.*
 
-[Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/books/) · [中文书架](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/) · [第一册中文 PDF](docs/reader-roadmap.md#downloads)
+[Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/books/) · [中文书架](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/) · [PDF downloads / 下载](docs/reader-roadmap.md#downloads)
 
 I wanted to know what happened after AI wrote the code. Then I wanted to know what happened to all the time it was supposed to save me. Some of it, it turns out, went into building this website.
 
