@@ -1,6 +1,6 @@
 # [Readable task/outcome name] — task brief and handoff
 
-Owner: [Writer/Developer]. Legacy reference: [if applicable]. Revision: [r1/r2]. Begin this file at assignment, before execution, and maintain one report per meaningful stage. Delete unused placeholders; do not invent evidence. The [board](../coordination.md) owns live state; this report owns assignment/execution evidence; the [review](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/reviews/TEMPLATE.md) owns judgment.
+Owner: [Writer/Developer]. Legacy reference: [if applicable]. Revision: [r1/r2]. Begin this file at assignment, before execution, and maintain one report per meaningful stage. Delete unused placeholders; do not invent evidence. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns live state; this report owns assignment/execution evidence; the [review](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/reviews/TEMPLATE.md) owns judgment.
 
 When instantiating this template, relocate relative links for the destination directory. For `docs/handoffs/developer/<task>.md` or `docs/handoffs/writer/<task>.md`, the board link is `../../coordination.md` and the review-template link is `../../reviews/TEMPLATE.md`; replace the latter with the actual stage review when it exists. Verify the instantiated links rather than copying the template's directory-relative destinations unchanged.
 

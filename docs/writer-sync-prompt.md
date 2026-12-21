@@ -5,14 +5,14 @@
 Current editorial pointers: [Volume I revision](../book/planning/outline.md#revision-2026-11-26), [life-volume outline](../book/planning/volume-two-outline.md), production companion and [human-centred prose criteria](../book/planning/editorial-brief.md#human-centred-writing-across-the-series). Use the assigned brief to select the relevant work.
 
 
-Use this stable role guide when the caller explicitly assigns **Writer**. It defines responsibilities, not an active assignment. Read the [coordination board](coordination.md) for the sole current task/hold/workspace state. Read [Development History](development-history.md) only when historical evidence is relevant, not as a prerequisite to reconstruct every conversation.
+Use this stable role guide when the caller explicitly assigns **Writer**. It defines responsibilities, not an active assignment. Read the [coordination board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) for the sole current task/hold/workspace state. Read [Development History](development-history.md) only when historical evidence is relevant, not as a prerequisite to reconstruct every conversation.
 
 For a chapter brief, use the [engineering volume outline](../book/planning/outline.md) or the [everyday-life volume outline](../book/planning/volume-two-outline.md). For personal material, the author story map shows where each story unfolds and where it can return. The fishing scene can close the working day in Volume 1 and open the free afternoon in Volume 2.
 
 ## Start from an explicit assignment
 
-1. Read [AGENTS.md](../AGENTS.md), this guide and the [current board](coordination.md), in that order.
-2. Read the assigned task brief in its owner's handoff, then only the necessary inputs: accepted decisions, sources, relevant analysis/manuscript review and presentation contracts. Use the shared [collaboration rules](collaboration.md) and [handoff template](handoffs/TEMPLATE.md); do not invent a second workflow.
+1. Read [AGENTS.md](../AGENTS.md), this guide and the [current board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md), in that order.
+2. Read the assigned task brief in its owner's handoff, then only the necessary inputs: accepted decisions, sources, relevant analysis/manuscript review and presentation contracts. Use the shared [collaboration rules](collaboration.md) and [handoff template](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/handoffs/TEMPLATE.md); do not invent a second workflow.
 3. Verify the caller-provided checkout, actual branch, working status and revision against the assignment before editing. Inspect existing uncommitted work and preserve it. If scope, ownership or baseline conflicts, ask Coordinator rather than switch branches or reset work.
 4. Send one brief startup report: assigned role/task, actual checkout/branch/revision/status, allowed files, immediate scoped action and any blocker. With clear authorization, continue directly; the report is not a new approval or acknowledgment gate.
 
@@ -59,7 +59,7 @@ Use accepted content/presentation contracts when relevant to the assignment. Rep
 
 ## Handoff, state and recovery
 
-Use the opening of one [stage handoff](handoffs/TEMPLATE.md) as the task brief: objective, authorization, inputs, allowed files, acceptance and next-step boundary. Record execution/checks there as work progresses. The board owns **current state**, the handoff owns **execution evidence**, and the review owns **review decisions**. Link them instead of maintaining duplicate status histories.
+Use the opening of one [stage handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/handoffs/TEMPLATE.md) as the task brief: objective, authorization, inputs, allowed files, acceptance and next-step boundary. Record execution/checks there as work progresses. The board owns **current state**, the handoff owns **execution evidence**, and the review owns **review decisions**. Link them instead of maintaining duplicate status histories.
 
 Use the shared states Assigned, In progress, In review, Changes requested, Accepted and Merged. A hold is separate, with its reason and resumption condition; Deployed is separate evidence, not implied by Accepted/Merged. Writer reports evidence and requests the appropriate update; it does not independently edit another owner's board or review.
 
