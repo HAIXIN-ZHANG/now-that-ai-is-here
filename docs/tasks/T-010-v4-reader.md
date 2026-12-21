@@ -123,6 +123,15 @@ The reader keeps the story titles. Chapter numbers, selected technical terms and
 
 ## Handoff
 
+### 21 December 2026 · Series footer and keyboard return after #123
+
+[Pages run 50720896816](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50720896816) deployed #123 at `2b448c2`. Developer (Codex) prepared the following local changes on `codex/t010-r69-footer`, tested at `b862be0`.
+
+- **Landmarks and copy.** `SeriesPage` places the native series footer after the focusable main, retaining its named navigation, paper palette, licence and credit. The 46 series HTML files per export include three copies of the error page. All 286 chapter pages retain their distinct chapter footers. Volume I now ends with “全书完” or “End of book”. Incomplete editions keep a separate label. The visible EN switch keeps its destination description in the accessible name.
+- **Keyboard return.** On #123, following the native skip link created an empty history entry. After opening a chapter, Back restored the directory URL but left the chapter on screen in both engines on all five directories. `SkipToMain` now uses the browser history API on ordinary clicks, focuses the same main and keeps the original link without JavaScript. Across both prefixes, all 60 local journeys passed in the two engines and five directories, including direct and script-free controls. For the enhanced return to `#main`, Chromium landed at the top and WebKit restored the departure position.
+- **English directory.** The 10.2% report used the older `initial-bytes.json` baseline. At #123 the reader header and footer added 12,385 of 14,488 extra root HTML bytes. Omitting the duplicate hidden header on 22 pages kept the original edition and author checks. The root and Pages directory sizes fell from 155,731 and 158,511 to 147,459 and 150,079 bytes, 4.4% and 4.3% above that baseline. One local Chromium cold load per variant also reduced decoded totals from 848,647 to 841,107 and from 851,234 to 843,523 bytes.
+- **Checks.** `npm run check` passed with loopback available (153 tests). Both default builds passed `verify:export` with 330 pages, 30,099 local links and assets, 222 indexed sections per language and four static preview pages. Targeted Playwright passed in Chromium (33) and WebKit (24) per prefix. In Chromium the 43 distinct series routes and two localized error paths returned no axe violations at 390 and 1440 px. All 57 before/after screenshot pairs matched byte for byte across 390, 1024 and 1440 px. These are local checks. Hosted CI, physical devices, acceptance and publication remain separate.
+
 ### 21 December 2026 · Follow-up to #122
 
 Developer (Codex) rebased the delivery corrections onto `dcf4b389` (#122). The reader changes are in `314876d`. The three publication notes from #122 remain unchanged, one for the Chinese guide and one for each Volume II proof. The shelf still lists Volume II first when release times match. Keep the #122 guide scope, draft markers, Chinese 404 layout and PR template.
