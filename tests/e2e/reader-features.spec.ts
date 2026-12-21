@@ -71,29 +71,53 @@ for (const input of ['mouse', 'touch'] as const) {
   });
 }
 
-test('edition logs contain only admitted, language-specific section links, also without JS', async ({ browser }) => {
+test('edition logs and shelf show the latest release and retain language-specific section links without JS', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   for (const [home, label, count] of [
-    ['/zh/', '更新记录', 17], ['/', 'Updates', 12], ['/zh/books/everyday-life/', '更新记录', 1],
-    ['/books/everyday-life/', 'Updates', 1], ['/zh/books/production-guide/', '更新记录', 0],
+    ['/zh/', '更新记录', 17], ['/', 'Updates', 12], ['/zh/books/everyday-life/', '更新记录', 2],
+    ['/books/everyday-life/', 'Updates', 2], ['/zh/books/production-guide/', '更新记录', 1],
   ] as const) {
     await page.goto(at(home));
     const project = page.locator('.series-footer nav > details').filter({ has: page.locator('a[href$="/updates/"]') });
     await project.locator(':scope > summary').click();
     await project.getByRole('link', { name: label, exact: true }).click();
-    await expect(page.locator('.update-log h3 a')).toHaveCount(count);
+    const links = page.locator('.update-log h3 a');
+    const dates = page.locator('.update-log time');
+    await expect(links).toHaveCount(count);
+    await expect(page.locator('.update-empty')).toHaveCount(0);
     if (count === 17) {
-      const first = page.locator('.update-log h3 a').first();
+      const first = links.first();
       await expect(first).toContainText('第 40 章');
       await first.click();
       await expect(page.locator(':target')).toBeInViewport();
-    } else if (count === 1) {
-      const essay = page.locator('.update-log h3 a');
-      await expect(essay).toContainText(home.startsWith('/zh/') ? '第 50 篇' : 'Essay 50');
-      await expect(essay).toHaveAttribute('href', new RegExp(at(home + 'read/essay-50/') + '#.+$'));
+    } else if (home.endsWith('/everyday-life/')) {
+      const zh = home.startsWith('/zh/');
+      const proof = zh ? '下载第二册 PDF（A5 · 校样版 · 258 页）' : 'Volume II PDF (A5 · Proof · 351 pages)';
+      await expect(dates.first()).toHaveAttribute('datetime', '2026-12-21');
+      await expect(links.first()).toHaveAttribute('href', at(home + 'about/'));
+      await expect(page.locator('.update-log section').first()).toContainText(proof);
+      await expect(dates.nth(1)).toHaveAttribute('datetime', '2026-12-16');
+      const essay = links.nth(1);
+      await expect(essay).toContainText(zh ? '第 50 篇' : 'Essay 50');
+      const anchor = zh ? '那个下午先留给自己' : 'keep-that-afternoon-for-yourself';
+      await expect(essay).toHaveAttribute('href', at(home + 'read/essay-50/#' + encodeURIComponent(anchor)));
       await essay.click();
       await expect(page.locator('article h1:target')).toBeInViewport();
-    } else if (!count) await expect(page.locator('.update-empty')).toBeVisible();
+    } else if (home.endsWith('/production-guide/')) {
+      await expect(dates.first()).toHaveAttribute('datetime', '2026-12-21');
+      await expect(links.first()).toContainText('第 18、19 章和尾声');
+      await expect(links.first()).toHaveAttribute('href', at(home + 'read/incident/'));
+      await expect(page.locator('.update-log section')).toContainText('初稿，作者正在修订');
+      await links.first().click();
+      await expect(page.locator('.reader-adaptation-note')).toContainText('初稿 · 作者修订中');
+    }
+  }
+  for (const shelf of ['/zh/books/', '/books/']) {
+    await page.goto(at(shelf));
+    const latest = page.locator('.shelf-latest');
+    await expect(latest.locator('time')).toHaveAttribute('datetime', '2026-12-21');
+    await expect(latest.locator('a').first()).toHaveAttribute('href', at(shelf + 'everyday-life/updates/'));
+    await expect(latest.locator('a').last()).toHaveAttribute('href', at(shelf + 'everyday-life/about/'));
   }
   await page.close();
 });

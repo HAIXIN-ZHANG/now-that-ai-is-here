@@ -24,7 +24,7 @@ export function entryMetadata(locale: Locale, id: Current | 'series') {
     ? { kind: 'shelf', route: shelf(locale), alternate: shelf(other),
       title: subtitle + ' | ' + seriesMetadataName(locale),
       description: locale === 'zh'
-        ? `${getMessages(locale).authorName}的三本中文作品，聊软件、工作和日常生活。制作指南开放部分章节试读。`
+        ? `${getMessages(locale).authorName}的三本中文作品，聊软件、工作和日常生活。制作指南收录序、19 章与尾声，末三篇为初稿。`
         : `On software, work, and everyday life. Read two books by ${getMessages(locale).authorName} in English. The production guide is available in Chinese only.` }
     : { kind: 'home', route: previewRoot(id, locale), alternate: id === 'life' ? previewRoot(id, other) : undefined,
       title: (locale === 'zh' ? '首页' : 'Home') + ' | ' + bookCatalog[id].editions[locale].title });
@@ -50,7 +50,7 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
         if (!entry.source || (id === 'life' && (!entry.partTitle || entry.part === book.entries[index - 1]?.part))) return [];
         return [{ label: id === 'life' ? String(entry.part).padStart(2, '0')
           : entry.number === null ? entry.label : String(entry.number).padStart(2, '0'),
-          title: id === 'life' ? entry.partTitle!.split(' · ')[1] : entry.title, href: readingRoot(id, locale) + entry.slug + '/' }];
+          draft: entry.draft, title: id === 'life' ? entry.partTitle!.split(' · ')[1] : entry.title, href: readingRoot(id, locale) + entry.slug + '/' }];
       }) });
     if (id === current) {
       quote = texts[0].tree.children.filter(node => node.type === 'paragraph')

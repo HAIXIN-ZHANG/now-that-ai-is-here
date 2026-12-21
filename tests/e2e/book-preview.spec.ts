@@ -30,6 +30,32 @@ test('the English guide has no routes or search index, including its last three 
   }
 });
 
+test('guide shelf and directory label only the last three drafts', async ({ page }) => {
+  const directory = at(readingRoot('guide', 'zh'));
+  const drafts = ['incident', 'fishing', 'closing'].map(slug => directory + slug + '/');
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(at('/zh/books/'));
+    const guide = page.locator('#books [data-edition="guide"]');
+    await expect(guide.locator('small').first()).toHaveText('制作指南 · 序、19 章与尾声');
+    await guide.locator('button[aria-controls]').click();
+    const outline = guide.locator('.shelf-outline');
+    await expect(outline).toBeVisible();
+    await expect(outline.locator('small').first()).toHaveText('制作指南 · 序、19 章与尾声');
+    for (const view of ['shelf', 'directory']) {
+      if (view === 'directory') await page.goto(directory);
+      const links = view === 'shelf' ? outline.locator('a') : page.locator('.available-chapters a');
+      await expect(links).toHaveCount(21);
+      const marked = links.filter({ has: page.getByText('初稿', { exact: true }) });
+      expect(await marked.evaluateAll(rows => rows.map(row => row.getAttribute('href')))).toEqual(drafts);
+      for (const label of await marked.getByText('初稿', { exact: true }).all()) {
+        await label.scrollIntoViewIfNeeded();
+        await expect(label).toBeInViewport();
+      }
+    }
+  }
+});
+
 test.describe('edition isolation', () => {
   test('available reader editions keep real search, reading progress and bookmarks separate', async ({ page }) => {
     const scopes = [

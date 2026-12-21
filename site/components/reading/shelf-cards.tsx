@@ -10,7 +10,7 @@ import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 
-export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: { label: string; title: string; href: string }[] };
+export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: { label: string; title: string; href: string; draft?: true }[] };
 type Props = { item: ShelfItem; locale: Locale };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
 
@@ -131,7 +131,7 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
     life: 'Why did it take me so long to notice that little bump on the cat?',
     guide: 'When the agents hand you three homepages, who gets to choose?',
   };
-  const scope = zh ? { work: '全本 49 章', life: '试读版 52 篇', guide: '19 章与尾声' }
+  const scope = zh ? { work: '全本 49 章', life: '试读版 52 篇', guide: '序、19 章与尾声' }
     : { work: '49 chapters', life: '52 essays · Beta', guide: 'No English edition yet' };
   const books = zh ? { work: '第一册', life: '第二册', guide: '制作指南' }
     : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
@@ -169,11 +169,13 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
         </div>
         {!!outline?.length && <div className="shelf-outline" id={panelId} hidden={!open}>
           <div>
-            <small>{books[item.id]} · {item.id === 'guide' ? '序、19 章与尾声' : outline.length + (zh ? item.id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
+            <small>{books[item.id]} · {item.id === 'guide' ? scope.guide : outline.length + (zh ? item.id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
             <button type="button" onClick={close}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></button>
           </div>
           <div>{outline.map(row => <Link prefetch={false} href={row.href} key={row.href}>
-            <small>{row.label}</small>{row.title}<span aria-hidden="true">→</span>
+            <small>{row.label}</small>{row.title}
+            {row.draft && <small className="chapter-edition">初稿</small>}
+            <span aria-hidden="true">→</span>
           </Link>)}</div>
         </div>}
       </li>;

@@ -120,7 +120,7 @@ function groups(edition: PreviewEdition, current?: string): ChapterNavigationGro
       result.push(group);
     }
     const title = (row.number === null ? (!row.source && row.label ? row.label + ' · ' : '') : row.label + ' · ') + row.title;
-    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : '', status: 'available' as const,
+    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : row.draft ? '初稿' : '', status: 'available' as const,
       href: readingRoot(bookId, locale) + row.slug + '/', current: current === row.slug }
       : { id: row.slug, title, availability: '写作中', status: 'planned' as const };
     group.chapters = [...group.chapters, entry];
@@ -177,7 +177,10 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
           <h2>{group.title}</h2>
           <ol className="available-chapters">{group.chapters.map(item => <li key={item.id}>
             <span aria-hidden="true" />
-            {item.href ? <Link href={item.href} prefetch={false}><span className="directory-chapter-title">{item.title}</span></Link>
+            {item.href ? <Link href={item.href} prefetch={false}>
+              <span className="directory-chapter-title">{item.title}</span>
+              {item.availability && <span className="chapter-edition">{item.availability}</span>}
+            </Link>
               : <p aria-disabled="true">{item.title} · {item.availability}</p>}
           </li>)}</ol>
         </section>)}</div>
