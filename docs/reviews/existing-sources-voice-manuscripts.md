@@ -1,6 +1,6 @@
 # Existing sources — actual revised manuscript review
 
-Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Outcome: all three separate r1 revision copies accepted after actual full-text and affected technical/continuity review. Canonical intake and publication remain unassigned.** [Accepted scope](existing-sources-voice-scope.md); [one batch handoff](../handoffs/writer/P810.md); [current priority](../coordination.md#active-p810-writing-batch--2026-11-18).
+Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Outcome: all three separate r1 revision copies accepted after actual full-text and affected technical/continuity review. Canonical intake and publication remain unassigned.** [Accepted scope](existing-sources-voice-scope.md); [one batch handoff](../handoffs/writer/P810.md); [current priority](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md#active-p810-writing-batch--2026-11-18).
 
 ## Actual-review requirements
 

@@ -1,6 +1,6 @@
 # Author/bookshelf portal timing — review
 
-Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Outcome: accepted, planning only.** [Writer handoff](../handoffs/writer/portal-timing.md); [board](../coordination.md#active-positioning-analysis-and-candidate-cover--2026-11-18).
+Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Outcome: accepted, planning only.** [Writer handoff](../handoffs/writer/portal-timing.md); [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md#active-positioning-analysis-and-candidate-cover--2026-11-18).
 
 ## Reviewed revisions and actual inspection
 

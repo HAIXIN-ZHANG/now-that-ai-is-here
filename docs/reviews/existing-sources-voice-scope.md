@@ -1,6 +1,6 @@
 # Existing sources — voice and continuity scope review
 
-Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Outcome: audit r1 accepted; bounded separate revision copies explicitly released below. No revised manuscript is accepted by this scope decision.** [Current batch and author steering](../coordination.md#active-p810-writing-batch--2026-11-18); [same Writer handoff](../handoffs/writer/P810.md).
+Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Outcome: audit r1 accepted; bounded separate revision copies explicitly released below. No revised manuscript is accepted by this scope decision.** [Current batch and author steering](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md#active-p810-writing-batch--2026-11-18); [same Writer handoff](../handoffs/writer/P810.md).
 
 The author explicitly prioritized reviewing existing opening/G01/F01 from the beginning against the selected voice reference and latest editorial baseline, before the new P8.10 article's manuscript. Preserve the started new-article concept. The authorized batch may proceed through a concrete style/continuity audit, actual scope review, bounded separate revision drafts and per-source manuscript review without repeated permission for routine steps. Major mechanism/assumption/scope changes still need the relevant analysis decision.
 

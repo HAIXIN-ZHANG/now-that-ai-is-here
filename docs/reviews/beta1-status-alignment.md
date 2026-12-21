@@ -1,7 +1,7 @@
 # Baseline status-document alignment — review
 
 - **Owner:** Coordinator/Reviewer; 2026-11-16, Australia/Perth.
-- **Assignment:** [Writer handoff](../handoffs/writer/beta1-status-alignment.md); [board](../coordination.md).
+- **Assignment:** [Writer handoff](../handoffs/writer/beta1-status-alignment.md); [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md).
 - **Starting baseline:** `612950a68d0d0b9bfc149b9e2236c7143020d1bf`, shared `codex/beta1-search-sharing` checkout. Developer source/tooling/runtime/design documents and Coordinator board/reviews have disjoint ownership.
 - **Current outcome:** **Accepted r2 after affected re-review.** STATUS-01 is closed; Writer task closed. Git integration remains separate from this document acceptance; Developer's feature review continues independently.
 

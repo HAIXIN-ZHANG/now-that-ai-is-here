@@ -1,7 +1,7 @@
 # Reading palettes — design review
 
 - **Date/reviewer:** 2026-11-16, Australia/Perth; Coordinator/Reviewer.
-- **Assignment/gate:** Author-approved Figma and document update for three directly clickable palette blocks. [Spec and handoff](../design/reading-palettes-spec.md); implementation hold remains on the [board](../coordination.md).
+- **Assignment/gate:** Author-approved Figma and document update for three directly clickable palette blocks. [Spec and handoff](../design/reading-palettes-spec.md); implementation hold remains on the [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md).
 - **Reviewed revision:** Figma file `3GYIfJz8xSPGx3AE3RRkKi`, palette additions and affected corrections observed on this date. Stable reviewed roots: Tokens `216:24`, Components `217:468`, Page Designs `220:354`; source sets `217:418` / `217:467`, close icon `222:400`. No immutable Figma version identifier was exposed; these IDs identify inspected nodes, not an immutable future state.
 - **Workspace baseline:** `/Users/haixin/Desktop/code/vibe-coding-then-what`, `codex/beta1-chapter-reader`; HEAD/local main/local origin-main all `a96fd2134c09989667a16d728a9f1b00f21c6580`. Existing uncommitted reader work preserved. This task did not fetch/reverify remote settings or perform Git writes.
 - **Outcome:** **Accepted for design/technical handoff after affected re-review.** Author visual preference and all production behavior remain separate acceptance items.
