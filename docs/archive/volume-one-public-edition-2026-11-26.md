@@ -2,7 +2,7 @@
 
 > Archived copy. Relative links were adjusted on 28 November 2026 so they still resolve from `docs/archive/`; nothing else changed.
 
-Status: draft for scope and feasibility review. Prepared 26 November 2026 by Product & Design Lead · Reader Experience. Originally prepared against integrated main `c50854f`; the M4 scope amendment below uses main `9742626` and author direction confirmed on 26 November 2026. This document specifies the next reader-facing edition; it does not certify the current release or authorise every implementation slice. The [board](../coordination.md) owns assignments and the [release ledger](../delivery/milestone-3.md) owns delivered evidence.
+Status: draft for scope and feasibility review. Prepared 26 November 2026 by Product & Design Lead · Reader Experience. Originally prepared against integrated main `c50854f`; the M4 scope amendment below uses main `9742626` and author direction confirmed on 26 November 2026. This document specifies the next reader-facing edition; it does not certify the current release or authorise every implementation slice. The [board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns assignments and the [release ledger](../delivery/milestone-3.md) owns delivered evidence.
 
 ## Reader and purpose
 

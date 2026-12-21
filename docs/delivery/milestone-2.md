@@ -4,7 +4,7 @@
 
 The author approved M2–4 planning. **Milestone 2 now aims to complete coherent reviewed Chinese core-draft coverage of all eight parts, with essential reading support and basic measurement.** It is not 48 mandatory chapter files or a claim that the book is already complete. This current plan supersedes older prospective feature/pilot and V2-first priorities below; their dated outcomes/technical limits remain historical evidence.
 
-The [roadmap's M2 routes](../archive/roadmap-2026-11-27.md#beta-2--practical-improvements-with-bounded-experiments) own the detailed plan and [acceptance gate](../archive/roadmap-2026-11-27.md#beta-2-gate-improve-a-demonstrated-reading-need). This delivery record keeps a concise current slice/acceptance summary and the original records, not a competing feature backlog. [The board](../coordination.md) alone assigns actual work; plan approval does not release chapters, V2 implementation, analytics or deployment.
+The [roadmap's M2 routes](../archive/roadmap-2026-11-27.md#beta-2--practical-improvements-with-bounded-experiments) own the detailed plan and [acceptance gate](../archive/roadmap-2026-11-27.md#beta-2-gate-improve-a-demonstrated-reading-need). This delivery record keeps a concise current slice/acceptance summary and the original records, not a competing feature backlog. [The board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) alone assigns actual work; plan approval does not release chapters, V2 implementation, analytics or deployment.
 
 | Route / support | Planned output and boundary |
 | --- | --- |
@@ -31,7 +31,7 @@ Writing does not wait for optional audio/interactive/offline/export/card pilots 
 The following record is preserved at its original checkpoints. Its then-current source counts, preparation-only holds and next-step recommendations are not today's assignment or whole-M2 completion criteria.
 
 
-Date: 2026-11-17 (Australia/Perth). Owner: Coordinator/Reviewer. The author approved the five-item sequence and resumed work. [The board](../coordination.md) is the only live assignment/status authority; [the roadmap](../archive/roadmap-2026-11-27.md#beta-2--practical-improvements-with-bounded-experiments) owns the complete candidate backlog. This record defines the current slice, not a promise to deliver every candidate or the whole first edition at once.
+Date: 2026-11-17 (Australia/Perth). Owner: Coordinator/Reviewer. The author approved the five-item sequence and resumed work. [The board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) is the only live assignment/status authority; [the roadmap](../archive/roadmap-2026-11-27.md#beta-2--practical-improvements-with-bounded-experiments) owns the complete candidate backlog. This record defines the current slice, not a promise to deliver every candidate or the whole first edition at once.
 
 ## Design direction and next delivery priority — 2026-11-17
 
