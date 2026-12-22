@@ -74,9 +74,11 @@ Each batch records the number of files and words before and after, and what is l
 
 The four delivery groups use the [original batches](#batches) as a source index. Group 1 updated the entry and roadmap in #117. The author scheduled group 3 (engineering and print tools) before group 2 (the PRD), then group 4 (this inventory). Reader requirements appear in both main documents. The 30 files in the original batch 5 still need individual review. Writing sources stay with the books. Remaining reader evidence and batch 6 retain their existing checks, including T-002.
 
-### Retirement candidates · local inventory only
+<a id="retirement-candidates--local-inventory-only"></a>
 
-**Keep all ten files.** This first set covers the superseded workflow and its two drafts. It does not close the other batches. The files below are preserved at `5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc`. The [earlier brief](T-004-two-desk-structure.md) records the original proposal. The [current rules](#steps-for-each-batch) replace its archive plan.
+### Ten retired workflow documents
+
+After #134 migrated the links, [#135](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/135) removed the ten files below with the author’s approval. Recover the [originals at 5c53164](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/tree/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs) and [last versions at 3b724f5](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/tree/3b724f5ced0cc20841273a48305c8137558bfaff/docs). Five files changed between these revisions. The table records the original #121 inventory. The other batches remain open. The [earlier brief](T-004-two-desk-structure.md) records the original proposal. The [current rules](#steps-for-each-batch) replace its archive plan.
 
 | Candidate path | Markdown links in | From outside the ten | Before reconsidering |
 | --- | ---: | ---: | --- |
@@ -91,9 +93,9 @@ The four delivery groups use the [original batches](#batches) as a source index.
 | `docs/handoffs/TEMPLATE.md` | 11 | 7 | Check both writing entry points against the [task Handoff](TEMPLATE.md#handoff). Preserve historic briefs. |
 | `docs/coordination.md` | 106 | 99 | Move live assignments to the [queue](README.md). Keep evidence links on their original sections. Resolve the two mixed references in the content contract last. |
 
-The 146 links include 15 within the set. Of the 131 others, 114 preserve history, 12 come from writing guidance, three from coordination guidance and two mix historical context with current instructions. A single file can contain several links. For historical records change only the link, retaining the original fragment. Review each current entry with its owner. Do not redirect a historical assignment to today’s queue.
+The 146 links in #121 included 15 within the set. Of the 131 others, 114 preserved history, 12 came from writing guidance, three from coordination guidance and two mixed historical context with current instructions. A single file can contain several links. For historical records change only the link, retaining the original fragment. Review each current entry with its owner. Do not redirect a historical assignment to today’s queue.
 
-After the migrations merge, repeat the inventory on the new main. Check plain-text uses, directory references, active work, site and test code, tooling and GitHub settings. Present the exact surviving paths and evidence revisions together. No path here is approved for deletion.
+For subsequent batches, repeat the inventory on the new main after each migration merges. Check plain-text uses, directory references, active work, site and test code, tooling and GitHub settings. Present the exact surviving paths and evidence revisions together. Each new deletion list needs separate author approval.
 
 ## Review
 
