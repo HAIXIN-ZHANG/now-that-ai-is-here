@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
 import { useTheme } from '../../theme/use-theme.ts';
@@ -202,8 +203,15 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
   useLayoutEffect(() => {
     if (!movedSection) return;
     const dismiss = () => { if (window.scrollY > 72) setMovedSection(false); };
+    // Remove the in-flow notice before the browser restores the previous entry's
+    // scroll position. Waiting for hashchange lets scroll anchoring shift it again.
+    const dismissBeforeRestore = () => flushSync(() => setMovedSection(false));
+    window.addEventListener('popstate', dismissBeforeRestore);
     window.addEventListener('scroll', dismiss, { passive: true });
-    return () => window.removeEventListener('scroll', dismiss);
+    return () => {
+      window.removeEventListener('popstate', dismissBeforeRestore);
+      window.removeEventListener('scroll', dismiss);
+    };
   }, [movedSection]);
 
   return <div ref={root} onClickCapture={event => {
