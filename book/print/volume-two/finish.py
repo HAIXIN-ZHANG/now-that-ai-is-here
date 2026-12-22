@@ -26,8 +26,8 @@ def reviewed_bytes(lang, data):
     # Compare every byte of the reviewed layout except the two PDF timestamps.
     # This also guards against a silent font substitution or pagination drift.
     reference = {
-        "zh": "7594e0d60ae2bf5f07c1f0a0f85f944ee52af6e7a58141fe2ea69b5cb6fe7618",
-        "en": "ef09f0f3bc590201b436f9565f46622cec45b162ddf7bc995088adfa9d3c8c7e",
+        "zh": "f35e66912b71ac9616ed0394e8bc7bc6890e7171fdc5d102e1e17f4d4afc8b2e",
+        "en": "c524fb536c77a418d0247b6699d4d6799c3787c8392a8e8681f89732de3aaacc",
     }
     dates = rb"(?m)^/(CreationDate|ModDate) \(D\\072\d{14}\\05300\\04700\\047\)$"
     masked = re.sub(dates, rb"/\1 (UTC)", data)

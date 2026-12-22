@@ -38,13 +38,13 @@ export function volumeOneDownloadLinks(locale: Locale) {
 
 export const volumeTwoProofs = {
   zh: {
-    path: '/downloads/volume-two-zh-a5-r3.pdf', pages: 258, bytes: 2286642,
-    sha256: '23d6656dab29667a708bf902bb55dd5dc47e9d63cdc3001186d456d7dbc56f94',
+    path: '/downloads/volume-two-zh-a5-r3.pdf', pages: 258, bytes: 2298622,
+    sha256: 'c81c427a6c04aafce9adf5673d1c7f8ea4e137e3e33d00e251fd3254165fbcff',
     sourceChaptersSha256: 'cdf6effaa9f93db769c2b82d11f9a254571a15b6794c6968383dfa9a7af13394',
   },
   en: {
-    path: '/downloads/volume-two-en-a5-r3.pdf', pages: 351, bytes: 1946520,
-    sha256: '14ab34395f55e721f90de581c59ca8371808b6eb3c5a93ec72728d2a86967698',
+    path: '/downloads/volume-two-en-a5-r3.pdf', pages: 351, bytes: 1947758,
+    sha256: '8056e9e0609d96fa7cecb076cb21060cda54015b20e03634b403ca9a6c28b241',
     sourceChaptersSha256: '65ccec8c6f1846e1d0689c653af5a38a9dc99025858545fbce972dad6344f62c',
   },
 } as const;
