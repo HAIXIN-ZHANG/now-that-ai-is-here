@@ -191,6 +191,14 @@ function escapeHtml(value: string) {
 const archiveFragments: Readonly<Record<string, readonly string[]>> = firstEditionFragments;
 const canonicalUrl = (route: string) => new URL(withBasePath(route, site.publicBasePath), site.publicOrigin).href;
 
+function verifyFeedLink(head: string, page: string, zh: boolean) {
+  const links = [...head.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  const feed = links.filter(link => link.type === 'application/rss+xml');
+  assert.deepEqual(feed.map(link => [link.rel, link.href, link.hreflang]), [
+    ['alternate', canonicalUrl(zh ? '/zh/updates/feed.xml' : '/updates/feed.xml'), undefined],
+  ], page + ': incorrect RSS discovery');
+}
+
 function verifyChapterPage(html: string, head: string, page: string, record: ChapterPage, language: string,
   links: readonly Record<string, string>[]) {
   const { chapter, route, body, archived, alternate } = record;
@@ -345,6 +353,7 @@ for (const [page, language, title, alternatePath] of pages) {
 
   // Verify the actual production-serialized head script, not only its source function.
   const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] || '';
+  if (page !== '404.html') verifyFeedLink(head, page, language === 'zh-CN');
   const bootstrap = head.match(/<script\b[^>]*id="btf-theme-bootstrap"[^>]*>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(bootstrap, `${page}: missing pre-body theme bootstrap`);
   for (const [stored, dark, expected, preference] of [
@@ -573,7 +582,10 @@ for (const { route, bookId, locale, title, kind, sha256 } of additional) {
     if (bookId !== 'series') assert.equal(meta(platform + ':image'), canonicalUrl(bookCatalog[bookId].editions[locale].readerCover), page);
   }
   const expectedAlternates = bookId === 'guide' ? [] : [route, locale === 'en' ? '/zh' + route : route.slice(3)];
-  assert.deepEqual(refs.filter(row => row.rel === 'alternate').map(row => row.href).sort(),
+  verifyFeedLink(head, page, locale === 'zh');
+  const languages = refs.filter(row => row.rel === 'alternate' && row.type !== 'application/rss+xml');
+  assert.ok(languages.every(row => row.hreflang), page + ': missing alternate language');
+  assert.deepEqual(languages.map(row => row.href).sort(),
     expectedAlternates.map(canonicalUrl).sort(), page + ': incorrect edition alternates');
   if (kind === 'chapter') {
     assert.equal(meta('vctw:chapter'), route.split('/').at(-2), page);
