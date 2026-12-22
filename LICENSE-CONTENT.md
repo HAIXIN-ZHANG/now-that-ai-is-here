@@ -4,7 +4,7 @@ The project's original book prose and original teaching diagrams in this reposit
 
 - License summary: https://creativecommons.org/licenses/by-sa/4.0/
 - Full legal terms: https://creativecommons.org/licenses/by-sa/4.0/legalcode
-- Attribution: **Haixin Zhang and named contributors**, *Now That AI Is Here* (series). Volume I is *AI Wrote It. It Runs. Then What?* (formerly *Vibe Coding, Then What?*). Repository: https://github.com/HAIXIN-ZHANG/now-that-ai-is-here. Retain applicable attribution, license and change notices.
+- Attribution: **Jar & Prince Explore the World / 缸子太子与世界 and named contributors**, *Now That AI Is Here* (series). Volume I is *AI Wrote It. It Runs. Then What?* (formerly *Vibe Coding, Then What?*). Repository: https://github.com/HAIXIN-ZHANG/now-that-ai-is-here. Retain applicable attribution, license and change notices.
 
 Original programming code samples in the book are instead offered under the [MIT License](LICENSE), unless a more specific notice states otherwise. Text-based diagrams or explanatory prose are book content, not programming code merely because they appear inside a fenced block.
 
