@@ -123,6 +123,59 @@ test('an instant mobile jump past the end marker still shows the correct dock', 
   await expect(dock).toHaveAttribute('data-next-mode', 'false');
 });
 
+test('the next-chapter button stays through an iPhone bounce until the reader returns to the text', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 700 });
+  await page.goto(at(zhChapter));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  const dock = page.locator('.reader-dock');
+  const go = page.locator('.reader-end-go');
+  const scroll = (offset: number) => page.evaluate(async offset => {
+    const root = document.documentElement;
+    window.scrollTo({ top: root.scrollHeight - window.innerHeight - offset, behavior: 'instant' });
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }, offset);
+  await page.evaluate(() => document.fonts.ready);
+  await scroll(0);
+  await expect(dock).toHaveAttribute('data-next-mode', 'true');
+
+  // Desktop engines clamp scrollY, so report the positions iOS sends while the page springs back.
+  const modes = await page.evaluate(async () => {
+    const end = window.scrollY;
+    const native = Object.getOwnPropertyDescriptor(window, 'scrollY')!;
+    let y = end;
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => y });
+    const seen = [];
+    for (const past of [40, 80, 48, 20, 0]) {
+      y = end + past;
+      window.dispatchEvent(new Event('scroll'));
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      seen.push(document.querySelector<HTMLElement>('.reader-dock')!.dataset.nextMode);
+    }
+    Object.defineProperty(window, 'scrollY', native);
+    return seen;
+  });
+  expect(modes).toEqual(['true', 'true', 'true', 'true', 'true']);
+
+  // Looking back at the next-chapter card is still part of the chapter end.
+  await scroll(60);
+  await expect(dock).toHaveAttribute('data-next-mode', 'true');
+  await expect(go).toBeInViewport({ ratio: 1 });
+
+  await page.getByRole('button', { name: '显示阅读工具' }).click();
+  await expect(dock).toHaveAttribute('data-next-mode', 'false');
+
+  const marker = page.locator('[data-reader-end-marker]');
+  await marker.evaluate(element => window.scrollBy({ top: element.getBoundingClientRect().top - window.innerHeight - 40, behavior: 'instant' }));
+  await expect(dock).toHaveAttribute('data-next-mode', 'false');
+  await scroll(0);
+  await expect(dock).toHaveAttribute('data-next-mode', 'true');
+  await marker.evaluate(element => window.scrollBy({ top: element.getBoundingClientRect().top - window.innerHeight - 40, behavior: 'instant' }));
+  await expect(dock).toHaveAttribute('data-next-mode', 'false');
+  await scroll(0);
+  await go.click();
+  await expect(page).toHaveURL(new RegExp(at('/zh/read/p1-course-boundaries/') + '$'));
+});
+
 for (const locale of ['zh', 'en'] as const) {
   test(`${locale} reading routes need a choice and leave ordinary chapter order intact`, async ({ page }) => {
     const home = at(locale === 'zh' ? '/zh/' : '/');

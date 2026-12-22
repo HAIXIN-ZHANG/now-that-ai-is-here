@@ -16,7 +16,6 @@ export function useChapterEndDock(
     if (!enabled || !reader || !marker || !shell || !('IntersectionObserver' in window)) return;
     let triggerScrollY = Infinity;
     let showing = false;
-    let furthestDown = window.scrollY;
     let returnPoint: number | undefined;
     let frame = 0;
     let observer: IntersectionObserver | undefined;
@@ -31,26 +30,20 @@ export function useChapterEndDock(
       const focused = document.activeElement;
       if (focused?.matches(':focus-visible') && shell?.contains(focused)) return;
       const y = window.scrollY;
-      if (y < triggerScrollY) {
+      // Stay for the whole chapter end. iPhone scrolling overshoots the page and
+      // springs back, so upward movement alone does not mean the reader left.
+      if (y < triggerScrollY - (showing ? turnDistance : 0)) {
         returnPoint = undefined;
         change(false);
         return;
       }
-      if (showing) {
-        furthestDown = Math.max(furthestDown, y);
-        if (furthestDown - y >= turnDistance) {
-          returnPoint = y;
-          change(false);
-        }
-      } else {
-        if (returnPoint !== undefined) {
-          returnPoint = Math.min(returnPoint, y);
-          if (y - returnPoint < turnDistance) return;
-        }
-        returnPoint = undefined;
-        furthestDown = y;
-        change(true);
+      if (showing) return;
+      if (returnPoint !== undefined) {
+        returnPoint = Math.min(returnPoint, y);
+        if (y - returnPoint < turnDistance) return;
       }
+      returnPoint = undefined;
+      change(true);
     }
 
     function schedule() {
