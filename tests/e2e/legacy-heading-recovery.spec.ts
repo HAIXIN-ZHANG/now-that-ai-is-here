@@ -57,6 +57,46 @@ async function watchReturn(page: Page) {
   }, alias!);
 }
 
+async function clickExpiredHeading(page: Page, invalid: string) {
+  await page.evaluate(fragment => {
+    const link = document.createElement('a');
+    link.href = '#' + fragment;
+    link.textContent = 'Expired heading test';
+    link.style.cssText = 'position:fixed;top:24px;left:10px;z-index:99;background:white;color:black';
+    document.body.append(link);
+  }, invalid);
+  await page.getByRole('link', { name: 'Expired heading test' }).click();
+}
+
+test('Back restores a chapter opened without a fragment after a broken heading link', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(at(chapterPath(opening!)));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  const original = page.url();
+  expect(new URL(original).hash).toBe('');
+  await page.evaluate(() => document.fonts.ready);
+  const timeline = await watchReturn(page);
+  await page.mouse.move(160, 450);
+  await page.mouse.wheel(0, 1400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(800);
+  const beforeY = await timeline.evaluate(trace => trace.settledY());
+
+  await clickExpiredHeading(page, invalidFragments[0]);
+  const notice = page.locator('.reader-recovery-notice');
+  await expect(notice).toBeVisible();
+  await expect(page.locator('article h1')).toBeFocused();
+  await expect(page).toHaveURL(original);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+  // Both entries have the same URL. Wait for the notice to leave the layout
+  // before measuring, so the first frame of native restoration cannot pass.
+  await page.goBack();
+  await expect(notice).toBeHidden();
+  await expect(page).toHaveURL(original);
+  const afterY = await timeline.evaluate(trace => trace.settledY());
+  expect(Math.abs(afterY - beforeY), `Back: ${beforeY} -> ${afterY}`).toBeLessThanOrEqual(1);
+});
+
 test('same-page missing and malformed headings recover at the chapter start and preserve both edition records', async ({ page, context }, testInfo) => {
   const chinese = JSON.stringify({ version: 1, chapterId: savedChapter!.id, headingId: null, sourceHash: savedChapter!.sha256 });
   const english = JSON.stringify({ version: 1, chapterId: 'F01', headingId: null, sourceHash: englishEditions.F01.sha256 });
@@ -85,14 +125,7 @@ test('same-page missing and malformed headings recover at the chapter start and 
       const before = await records(page);
       Object.assign(details, { beforeY, records: before });
       expect(before.english).toBe(english);
-      await page.evaluate(fragment => {
-        const link = document.createElement('a');
-        link.href = '#' + fragment;
-        link.textContent = 'Expired heading test';
-        link.style.cssText = 'position:fixed;top:24px;left:10px;z-index:99;background:white;color:black';
-        document.body.append(link);
-      }, invalid);
-      await page.getByRole('link', { name: 'Expired heading test' }).click();
+      await clickExpiredHeading(page, invalid);
       await expect(page).toHaveURL(new URL(path, page.url()).href);
       await expect(page.locator('article h1')).toBeFocused();
       await expect(page.locator('article h1')).toBeInViewport({ ratio: 1 });
