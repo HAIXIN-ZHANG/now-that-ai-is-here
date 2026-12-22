@@ -6,7 +6,7 @@ const chapter = withBasePath('/zh/read/browser-foundations/', process.env.NEXT_P
 
 for (const os of ['dark', 'light'] as const) {
   for (const mode of ['light', 'dark', 'system'] as const) {
-    test('paper contrast with ' + os + ' OS and ' + mode + ' website', async ({ page }) => {
+    test('paper contrast with ' + os + ' OS and ' + mode + ' website', { tag: mode === os || (mode === 'system' && os === 'light') ? '@local' : [] }, async ({ page }) => {
       await page.emulateMedia({ colorScheme: os, reducedMotion: 'reduce' });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.addInitScript(value => {

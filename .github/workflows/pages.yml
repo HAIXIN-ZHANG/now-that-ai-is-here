@@ -16,13 +16,15 @@ defaults:
     shell: bash
 
 env:
-  NEXT_TELEMETRY_DISABLED: '1'
   NEXT_PUBLIC_BASE_PATH: /now-that-ai-is-here
   RELEASE_SHA: ${{ github.sha }}
 
 jobs:
   build:
-    name: Validate Pages release
+    name: Verify and stage the main CI artifact
+    # Retrying a downstream job reuses the stage from its original attempt.
+    outputs:
+      archive: ${{ steps.stage.outputs.archive }}
     if: ${{ github.repository == 'HAIXIN-ZHANG/now-that-ai-is-here' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
     permissions:
       actions: read
@@ -37,50 +39,20 @@ jobs:
           persist-credentials: false
       - name: Verify checked-out identity
         run: test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
-      - name: Require successful main push CI for the release SHA
+      - name: Fetch the validated Pages archive from the exact main push
+        id: stage
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/check-pages-push-ci.sh
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - name: Report runtime versions
         run: |
-          node --version
-          npm --version
-      - name: Install locked dependencies
-        run: npm ci --no-fund
-      - name: Check source
-        run: npm run check
-      - name: Build Pages export
-        run: npm run build:pages
-      - name: Verify exported pages and assets
-        run: npm run verify:export
-      - name: Install Chromium
-        run: npx --no-install playwright install --with-deps chromium
-      - name: Run the full reading regression suite
-        run: npm run test:e2e -- --workers=2
-      - name: Stamp public release identity and validate output boundary
-        run: npm run release:metadata
-      - name: Upload only the validated static export
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          name: github-pages-${{ github.run_attempt }}
-          path: site/out
-          retention-days: 7
-      - name: Retain failed public browser-check evidence
-        if: ${{ failure() }}
+          bash scripts/check-pages-push-ci.sh --fetch-pages
+          echo "archive=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      # deploy-pages reads an artifact from this run. Keep CI's tar intact.
+      - name: Stage the verified archive for deployment
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pages-browser-failure-${{ github.run_attempt }}
-          # The runner can remove its hidden staging ZIP while evidence uploads.
-          path: |
-            .artifacts/playwright/
-            !.artifacts/playwright/.playwright-artifacts-*/**
-          include-hidden-files: true
-          if-no-files-found: ignore
+          name: ${{ steps.stage.outputs.archive }}
+          path: ${{ runner.temp }}/artifact.tar
+          if-no-files-found: error
           retention-days: 7
 
   freshness:
@@ -91,7 +63,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require the latest main revision after build
+      - name: Require the latest main revision after staging
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -122,4 +94,33 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: ${{ needs.build.outputs.archive }}
+
+  public-check:
+    name: Verify the deployed site
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Prepare the read-only release verifier
+        run: npm ci --no-fund --ignore-scripts
+      - name: Wait for public identity and check the live site
+        run: |
+          url="https://haixin-zhang.github.io${NEXT_PUBLIC_BASE_PATH}/"
+          for i in {1..12}; do
+            if curl -fsS --max-time 5 -H 'Cache-Control: no-cache' "${url}release.json?probe=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i" |
+              jq -e --arg sha "$RELEASE_SHA" '.commit == $sha' >/dev/null; then
+              break
+            fi
+            sleep 5
+          done
+          # Failures here are post-deploy findings. Re-run only this job.
+          npm run release:smoke -- "$url" "$RELEASE_SHA"

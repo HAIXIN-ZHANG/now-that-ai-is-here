@@ -121,14 +121,32 @@ jobs:
         id: browser
         if: ${{ env.DOCS_ONLY != 'true' }}
         run: ./node_modules/.bin/playwright install chromium
-      - name: Test core reading journeys
+      - name: Test essential reading journeys
         id: smoke
         if: ${{ env.DOCS_ONLY != 'true' && github.event_name != 'workflow_dispatch' && matrix.deployment == 'root' }}
         run: npm run test:e2e:smoke
-      - name: Run the full reading regression suite
+      - name: Run core reading regressions
         id: regression
-        if: ${{ env.DOCS_ONLY != 'true' && (github.event_name == 'workflow_dispatch' || matrix.deployment == 'pages') }}
-        run: npm run test:e2e -- --workers=${{ matrix.deployment == 'pages' && 2 || 1 }}
+        if: ${{ env.DOCS_ONLY != 'true' && github.event_name != 'workflow_dispatch' && matrix.deployment == 'pages' }}
+        run: npm run test:e2e:core -- --workers=2
+      - name: Run every browser check, including local diagnostics
+        id: full
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: npm run test:e2e -- --workers=2
+      - name: Stamp the verified main export and validate its release boundary
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.deployment == 'pages'
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          npm run release:metadata
+      - name: Retain the tested Pages candidate
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.deployment == 'pages'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          name: reader-pages-${{ github.sha }}-${{ github.run_attempt }}
+          path: site/out
+          retention-days: 7
       - name: Retain failed public browser-check evidence
         id: evidence
         if: ${{ failure() }}
@@ -149,6 +167,6 @@ jobs:
           ### ${{ matrix.deployment }} · ${{ github.sha }} · attempt ${{ github.run_attempt }}
           - npm ci **${{ steps.packages.outcome }}** · build **${{ steps.build.outcome }}** · verify **${{ steps.verify.outcome }}**
           - System dependencies **${{ steps.system.outcome }}** · Chromium **${{ steps.browser.outcome }}**
-          - Smoke **${{ steps.smoke.outcome }}** · regression **${{ steps.regression.outcome }}**
+          - Smoke **${{ steps.smoke.outcome }}** · regression **${{ steps.regression.outcome }}** · full **${{ steps.full.outcome }}**
           - Evidence step **${{ steps.evidence.outcome }}** · if captured, see `browser-failure-${{ matrix.deployment }}-${{ github.run_attempt }}` in Artifacts.
           REPORT

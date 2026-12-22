@@ -8,7 +8,7 @@ const key = 'vctw.reader-bookmarks.v1' + prefix;
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
-test('mobile reader reopens the progress dock and saves, lists and undoes its own bookmark', async ({ page }) => {
+test('mobile reader reopens the progress dock and saves, lists and undoes its own bookmark', { tag: '@smoke' }, async ({ page }) => {
   await page.goto(chapter);
   const toolbar = page.getByRole('navigation', { name: '阅读工具' });
   const bookmark = page.getByRole('button', { name: '保存当前书签' });

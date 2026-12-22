@@ -159,7 +159,7 @@ async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
 }
 
 for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
-  test(`first Books click exposes all three titles and statuses at ${width}px in ${locale}, with and without progress`, async ({ page }, testInfo) => {
+  test(`first Books click exposes all three titles and statuses at ${width}px in ${locale}, with and without progress`, { tag: width === 390 ? '@local' : [] }, async ({ page }, testInfo) => {
     const messages = getMessages(locale);
     const companion = at(localePath(locale, 'books/everyday-life/'));
     const chapter = at(locale === 'en' ? chapterPath(browserChapter, 'en') : aiSection);
@@ -265,7 +265,7 @@ for (const [width, shared] of [[320, true], [1280, true], [320, false]] as const
   });
 }
 
-test('landing pages switch editions by direct document navigation without racing route prefetch', async ({ page }) => {
+test('landing pages switch editions by direct document navigation without racing route prefetch', { tag: '@smoke' }, async ({ page }) => {
   const documents: string[] = [], speculative: string[] = [], errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {

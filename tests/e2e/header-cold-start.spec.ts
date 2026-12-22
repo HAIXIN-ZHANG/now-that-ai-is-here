@@ -56,7 +56,7 @@ async function delayScripts(page: Page) {
 }
 
 for (const width of [320, 390]) {
-  test(`cold header, title and prose keep their initial geometry at ${width}px`, async ({ browser, baseURL }, testInfo) => {
+  test(`cold header, title and prose keep their initial geometry at ${width}px`, { tag: '@local' }, async ({ browser, baseURL }, testInfo) => {
     for (const route of ['/', '/zh/', chapterPath(browserChapter!), '/zh/read/a-page-and-a-system/', '/read/browser-foundations/']) {
       const context = await browser.newContext({ baseURL, viewport: { width, height: 760 } });
       try {

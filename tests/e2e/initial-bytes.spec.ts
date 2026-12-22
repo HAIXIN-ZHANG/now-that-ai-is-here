@@ -7,7 +7,7 @@ import baseline from './initial-bytes.json' with { type: 'json' };
 const prefix = parseBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 const deployment = prefix ? 'pages' : 'root';
 
-test('@smoke report initial bytes against the reviewed static export', async ({ browser, baseURL }) => {
+test('report initial bytes against the reviewed static export', { tag: '@local' }, async ({ browser, baseURL }) => {
   for (const [path, previous] of Object.entries(baseline[deployment])) {
     const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 } });
     try {

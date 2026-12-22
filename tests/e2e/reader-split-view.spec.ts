@@ -42,7 +42,7 @@ async function expectReadable(diagram: Locator, label: string) {
 }
 
 for (const [from, to] of [[1194, 375], [375, 1194]]) {
-  test(`split view ${from}→${to} keeps the diagram in view and reading controls usable`, { tag: '@smoke' }, async ({ page }) => {
+  test(`split view ${from}→${to} keeps the diagram in view and reading controls usable`, { tag: from > to ? '@smoke' : [] }, async ({ page }) => {
     await page.setViewportSize({ width: from, height });
     await page.goto(at('/zh/'));
     await page.locator('.v4-home-secondary').getByRole('link', { name: '目录 · 51 篇' }).click();
@@ -114,7 +114,7 @@ for (const [from, to] of [[1194, 375], [375, 1194]]) {
   });
 }
 
-test('an outline fragment stays below sticky tools across a breakpoint at different text metrics', { tag: '@smoke' }, async ({ page }) => {
+test('an outline fragment stays below sticky tools across a breakpoint at different text metrics', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(at('/zh/read/a-page-and-a-system/'));
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');

@@ -172,7 +172,7 @@ test('English directory retains its footer and opens the actual Chinese reader d
   await contentsTrigger(page).click();await info(page);
 });
 
-test('credit and feedback remain readable and focusable in the desktop disclosure',async({page},testInfo)=>{
+test('credit and feedback remain readable and focusable in the desktop disclosure', { tag: '@local' }, async({page},testInfo)=>{
   for(const theme of ['light','dark'] as const){
     await page.setViewportSize({width:1261,height:900});await page.emulateMedia({colorScheme:theme});await reader(page);
     await contentsTrigger(page).press('Enter');

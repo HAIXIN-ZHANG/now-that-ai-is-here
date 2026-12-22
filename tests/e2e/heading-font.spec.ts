@@ -5,7 +5,7 @@ const prefix = process.env.NEXT_PUBLIC_BASE_PATH;
 const family = 'Vibe Heading Serif';
 
 for (const language of ['zh', 'en']) {
-  test(`@smoke ${language} chapter headings swap without a disruptive layout shift`, async ({ page }) => {
+  test(`${language} chapter headings swap without a disruptive layout shift`, { tag: '@local' }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     // Capture the maximum CLS session window before any user interaction.
     await page.addInitScript(() => {

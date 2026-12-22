@@ -11,7 +11,7 @@ const test=base.extend<{ health: void }>({health:[async({page},use)=>{
   await use(undefined);expect(errors).toEqual([]);
 },{auto:true}]});
 
-test('centered reading column survives reload, adjacent links and responsive navigation', async ({ page }, testInfo) => {
+test('centered reading column survives reload, adjacent links and responsive navigation', { tag: '@local' }, async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const records = [];
   for (const { width, theme, mobileWidth } of [
