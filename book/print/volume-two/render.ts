@@ -61,7 +61,7 @@ function prepare(edition: PreviewEdition) {
       body: html.join('') };
   });
   assert.equal(chapters.length, 54);
-  const colophon = `<footer>Now That AI Is Here · Jason Zhang and named contributors<br>${zh ? '第二册 · A5 排印版 R3 · 版式调整，原文未改' : 'Volume II · A5 R3 · Layout adapted, text unchanged'} · d493b46<br>${zh ? '原创正文' : 'Original prose'} · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · ${zh ? '第三方权利保留' : 'Third-party rights reserved'}<br><a href="${site.repository}">${site.repository.replace('https://', '')}</a></footer>`;
+  const colophon = `<footer>Now That AI Is Here · ${zh ? '缸子太子与世界及署名贡献者' : 'Jar &amp; Prince Explore the World and named contributors'}<br>${zh ? '第二册 · A5 排印版 R3 · 版式调整，原文未改' : 'Volume II · A5 R3 · Layout adapted, text unchanged'} · d493b46<br>${zh ? '原创正文' : 'Original prose'} · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · ${zh ? '第三方权利保留' : 'Third-party rights reserved'}<br><a href="${site.repository}">${site.repository.replace('https://', '')}</a></footer>`;
   const contents = Array.from({ length: 5 }, (_, n) => {
     const rows = chapters.slice(n * 11, n * 11 + 11).map(c =>
       `<a href="#${c.id}"><b>${c.number}</b>${escape(c.title)}</a>`).join('');
