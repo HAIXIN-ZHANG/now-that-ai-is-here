@@ -22,7 +22,7 @@ export function readingMetadata(locale: Locale, bookId: BookId | 'series', page:
   return {
     title: { absolute: title }, description,
     alternates: { canonical: url(page.route).href,
-      types: { 'application/rss+xml': url(localePath(locale, 'updates/feed.xml')).href },
+      ...feedAlternates(locale),
       ...(page.alternate ? { languages: { en: url(locale === 'en' ? page.route : page.alternate).href,
         'zh-CN': url(locale === 'zh' ? page.route : page.alternate).href } } : {}),
     },
@@ -49,4 +49,10 @@ export function missingMetadata(): Metadata {
     openGraph: { type: 'website', siteName: seriesName, locale: 'en_AU', title, description: english.missingDescription },
     other: { 'vctw:series': site.id, 'vctw:edition': 'en', 'vctw:surface': 'not-found' },
   };
+}
+
+export function feedAlternates(locale: Locale) {
+  const route = localePath(locale, 'updates/feed.xml');
+  const href = new URL(withBasePath(route, site.publicBasePath), site.publicOrigin).href;
+  return { types: { 'application/rss+xml': href } };
 }
