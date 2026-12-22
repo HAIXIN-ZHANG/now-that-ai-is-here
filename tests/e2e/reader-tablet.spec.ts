@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
 
 for (const width of [820, 1024, 1180, 1440]) {
-  test(`contents at ${width} keeps the selected section and paragraph in view`, async ({ page }, info) => {
+  test(`contents at ${width} keeps the selected section and paragraph in view`, { tag: width === 820 ? [] : '@local' }, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 820 });
     await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
     await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');

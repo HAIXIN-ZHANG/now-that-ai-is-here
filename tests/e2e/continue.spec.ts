@@ -251,7 +251,7 @@ test('Continue responds to real local-storage changes while ignoring unrelated s
   await other.close();
 });
 
-test('Continue remains readable and keyboard reachable across locales, themes and screen sizes', async ({ page }, testInfo) => {
+test('Continue remains readable and keyboard reachable across locales, themes and screen sizes', { tag: '@local' }, async ({ page }, testInfo) => {
   test.setTimeout(45_000);
   await page.goto(at('/read/')); await seed(page, raw(saved()));
   await seed(page, englishPosition, englishReadingKey);

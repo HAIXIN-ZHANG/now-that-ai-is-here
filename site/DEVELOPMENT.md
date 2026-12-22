@@ -12,7 +12,7 @@ npm run dev
 npm run check
 npm run build
 npm run verify:export
-npm run test:e2e
+npm run test:e2e:smoke
 ```
 
 Playwright needs its matching Chromium browser. On a new development machine the dedicated setup command is `npm run test:e2e:install`. The project also supports a subpath deployment. Rebuild before checking it so every generated asset and navigation link has the same prefix.
@@ -20,7 +20,7 @@ Playwright needs its matching Chromium browser. On a new development machine the
 ```sh
 npm run build:pages
 NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:core -- --workers=2
 ```
 
 ## Source-to-page reader
@@ -37,11 +37,11 @@ Reading settings live on the device. Appearance and text size have independent r
 
 ## Maintained browser verification
 
-Run the smoke group with `npm run test:e2e:smoke` and the full suite with `npm run test:e2e`. Use the freshly built deployment prefix for both. The [release guide](../docs/release.md#browser-checks-while-the-design-evolves) says which tests CI runs and when. The suite exercises navigation, actual search results, stored reading positions, passage tools and movement between books. Resize from each starting width. Inspect the diagram, the paragraph beside it and the keyboard target after closing an overlay. Device emulation can check responsive behaviour. Record physical-device or assistive-technology observations separately.
+Use `npm run test:e2e:smoke` for essential journeys, `npm run test:e2e:core` for blocking regressions, `npm run test:e2e:local` for diagnostics or `npm run test:e2e` for all cases. Match the freshly built deployment prefix. The [release guide](../docs/release.md#browser-checks-while-the-design-evolves) says which tests CI runs and when. The suite exercises navigation, actual search results, stored reading positions, passage tools and movement between books. Resize from each starting width. Inspect the diagram, the paragraph beside it and the keyboard target after closing an overlay. Device emulation can check responsive behaviour. Record physical-device or assistive-technology observations separately.
 
 ### Design stability and release verification gates
 
-[CI](../.github/workflows/ci.yml) runs the quality and static-export gates. The [Pages workflow](../.github/workflows/pages.yml) checks the revision before deploying the rebuilt artifact. Verify the public release metadata at the merge SHA, then walk the ordinary reader route and a saved or shared position. The [release and recovery runbook](../docs/release.md) describes promotion and recovery. [Dated implementation notes](../docs/development-history.md) retain the earlier verification history.
+[CI](../.github/workflows/ci.yml) runs the quality and static-export gates. The [Pages workflow](../.github/workflows/pages.yml) verifies and deploys the tested main CI archive on manual dispatch, then checks the public site. Verify the public release metadata at the merge SHA, then walk the ordinary reader route and a saved or shared position. The [release and recovery runbook](../docs/release.md) describes promotion and recovery. [Dated implementation notes](../docs/development-history.md) retain the earlier verification history.
 
 ## Optional local measurement
 

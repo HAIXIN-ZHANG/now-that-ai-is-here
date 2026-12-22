@@ -47,3 +47,29 @@ if ! gh api "$api/runs/$run_id" |
   exit 1
 fi
 echo "Verified all three required jobs in push CI run $run_id attempt $attempt."
+
+# The default invocation is still a read-only gate for release operators.
+if [[ ${1:-} == --fetch-pages ]]; then
+  name="reader-pages-$sha-$attempt"
+  if ! artifact=$(gh api "$api/runs/$run_id/artifacts?per_page=100" |
+    jq -er --arg name "$name" '
+      select(.total_count == (.artifacts | length))
+      | [.artifacts[] | select(.name == $name)]
+      | select(length == 1) | .[0]
+      | select(.expired == false and (.id | type) == "number" and .id > 0
+          and (.digest | test("^sha256:[a-f0-9]{64}$")))
+      | [.id, .digest] | @tsv'); then
+    echo "Missing or invalid $name. Re-run all jobs of push CI $run_id and check the results." >&2
+    exit 1
+  fi
+  IFS=$'\t' read -r id digest <<< "$artifact"
+  cd "${RUNNER_TEMP:?Missing runner temporary directory}"
+  gh api "$api/artifacts/$id/zip" > candidate.zip
+  printf '%s  candidate.zip\n' "${digest#sha256:}" | sha256sum --check -
+  test "$(unzip -Z1 candidate.zip)" = artifact.tar
+  unzip -p candidate.zip artifact.tar > artifact.tar
+  tar -xOf artifact.tar ./release.json |
+    jq -es --arg sha "$sha" --arg prefix "${NEXT_PUBLIC_BASE_PATH:?Missing Pages prefix}" '
+      length == 1 and .[0].commit == $sha and .[0].basePath == $prefix' >/dev/null
+  echo "Verified artifact $id ($digest) from push CI $run_id attempt $attempt."
+fi

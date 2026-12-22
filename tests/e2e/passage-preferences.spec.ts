@@ -5,7 +5,7 @@ import { storageKey } from '../../site/theme/reading-size.ts';
 const chapter = withBasePath('/zh/read/p8-good-answer/', process.env.NEXT_PUBLIC_BASE_PATH);
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('reading-size changes keep the panel usable and survive reload independently of accent', async ({ page }) => {
+test('reading-size changes keep the panel usable and survive reload independently of accent', { tag: '@smoke' }, async ({ page }) => {
   await page.goto(chapter);
   const opener = page.locator('.reader-dock').getByRole('button', { name: '阅读设置', exact: true });
   await opener.click();
@@ -202,7 +202,7 @@ test('Back to a chapter with a fragment retains the departure and allows another
   }
 });
 
-test('changing size keeps a new fragment clear of the header without reviving one left behind', async ({ browser }) => {
+test('changing size keeps a new fragment clear of the header without reviving one left behind', { tag: '@local' }, async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 820, height: 1180 }, hasTouch: true, reducedMotion: 'reduce' });
   await page.goto(withBasePath('/zh/read/browser-foundations/', process.env.NEXT_PUBLIC_BASE_PATH));
   const dock = page.locator('.reader-dock-action:visible');

@@ -8,22 +8,26 @@ The [series migration](decisions/pdr-007-titles-and-positioning.md#series-identi
 
 ## CI and manual release
 
-CI validates pull requests and pushes to main. Publishing requires a separate
-manual run that uses the selected main revision. Before building, it verifies the
-latest attempt of the most recent push CI run for that repository, branch and
-SHA. The release checks whether the revision is still current main after the
-build and again immediately before deployment. If main advances before either
-check, the release fails. Review and verify the new main before dispatching it.
+Only a push to main produces a release candidate. CI stamps the tested Pages export with the exact commit, checks the export boundary and retains the archive for seven days. Publishing requires a separate manual **Pages release** dispatch. The release stages that archive without rebuilding. It checks that main still matches the approved revision after staging and immediately before deployment.
 
 ### Browser checks while the design evolves
 
-Pull requests and pushes to main run lint, type checks, unit tests, both static builds and export verification. They then run the full browser suite on the Pages prefix. On root, they run the tests tagged `@smoke`, which cover entry, chapter navigation, search, resume, links without JavaScript and split-view reading. Failed tests are marked on the pull request and the run summary.
+CI runs lint, type checks, unit tests, both static builds and both export verifiers. Browser coverage depends on the event.
+
+| Event | Root | Pages prefix | Release candidate |
+| --- | --- | --- | --- |
+| Pull request with code or uncertain scope | Smoke | Smoke | No |
+| Documentation-only pull request | Skip browser | Skip browser | No |
+| Push to main | Smoke | Core | Yes |
+| Manual **CI** run | Smoke | Core | No |
+
+The [engineering guide](engineering.md#reproduce-a-failure) lists the commands and test counts. Run local diagnostics when changing the corresponding design or behavior. Use **CI → Run workflow** for broader checks on a branch. A manual CI run never publishes or qualifies a commit for release.
 
 On macOS or Linux, optionally compare WebKit after a local build with `npm run test:e2e:install:webkit` and `npm run test:e2e:webkit`. Repeat the install after `npm ci` replaces `node_modules`. Use the same `NEXT_PUBLIC_BASE_PATH` as the build. This local check does not gate releases or replace testing Safari on an iPhone.
 
 A pull request skips the browser tests only when every changed file is documentation: `docs/`, `book/planning/` or one of the root guides listed in [`ci-browser-scope.mjs`](../scripts/ci-browser-scope.mjs). Any other file, or a change that cannot be read, runs them. Pushes to main always run the browser checks, including documentation-only changes.
 
-The whole browser suite has eight minutes and each test has 30 seconds. On 28–29 November 2026, two full runs of 90 tests took 3 min 7 s and 4 min 2 s. When runs regularly pass six minutes, split the suite instead of raising the limit again. Splitting by file is uneven (79 and 11 tests), so check that the tests can run fully parallel first. To check a branch on both paths before merging a redesign, run **CI → Run workflow** on that branch. This dispatch does not publish the site.
+Playwright defaults to eight minutes per suite and 30 seconds per test. Keep the first failure and trace. Diagnose regressions before adjusting time limits.
 
 ## Reader and PDF release checklist
 
@@ -60,15 +64,16 @@ Before review, check the inputs for every release.
 1. Review the actual implementation and resolve findings with its original owner. Merge only after the reviewed PR head passes `Quality`, `Static export (root)` and `Static export (pages)`. Wait for all three jobs to succeed in the latest attempt of the most recent **CI** run triggered by a push to the exact integrated `main` SHA in this repository. Record that SHA, the CI run and its attempt in the release review.
 2. Confirm Pages Source is GitHub Actions, the default HTTPS domain has no unexpected custom domain, and the `github-pages` environment still allows only `main`, with no tags. These are operator preconditions; this workflow does not change settings or protections.
 3. In **Actions → Pages release → Run workflow**, select **main** and click **Run workflow**. There are no inputs. Verify the resulting run's event is `workflow_dispatch`, ref is `refs/heads/main` and full head SHA is the reviewed integrated SHA. If main moved to an unreviewed revision, stop before dispatch; if an incorrect run was already dispatched, do not accept it as the intended release. Repeat review/checks for the new main before release.
-4. Follow the build and deploy jobs to completion. After checking out the immutable event SHA, the build verifies push CI before installing dependencies. PR CI and manual CI do not satisfy this gate. A missing, skipped, failed or unfinished job blocks the release, as does an unavailable check result. If a partial rerun leaves jobs missing from the latest attempt, choose **Re-run all jobs** on the matching push CI run and wait for it to finish before dispatching again.
-   The release then installs the locked dependencies, checks the source, builds and verifies the Pages export, and runs the full browser suite. It writes `release.json`, checks the ordinary-file export boundary, uploads only `site/out` and deploys that artifact. Build has `actions:read` for the CI gate and `contents:read` for checkout. The separate environment-gated deploy job has `contents:read` for the latest-main check and `pages:write`/`id-token:write`, with no checkout or npm step. Failed browser evidence is limited to the existing public-test artifact directory with seven-day retention.
+4. Follow staging, freshness, deployment and public verification. The [gate](../scripts/check-pages-push-ci.sh) requires all three successful jobs from the same latest main push attempt. It checks the archive digest, the single tar payload and the commit and base path in `release.json`. The release stages that tar unchanged. Only the environment-gated deployment job has Pages write and OIDC permissions.
+   - Missing or expired candidate, or incomplete push attempt? If the approved SHA is still main, choose **Re-run all jobs** on its original push CI run, wait for all three checks and the new archive, then dispatch Pages again. A PR run or manual CI run cannot replace this step. Stop and investigate any integrity mismatch.
+   - If **Verify the deployed site** (`public-check`) fails after deployment, the site may already be live. Preserve the evidence and check the public revision. For a transient issue on the same release, re-run only that job. Do not repeat deployment. For a real regression follow [recovery](#recovery-and-return-to-the-intended-release).
 5. Record run URL/attempt, exact SHA, actual successful steps, deploy URL and timestamp. A deploy-job success still requires the public acceptance below. Keep current and previous known-good run IDs and their source SHAs for recovery.
 
 Workflow concurrency uses `pages-production`, `cancel-in-progress:false` and `queue:max`; a new run does not cancel a running deployment. GitHub allows up to 100 pending runs, but ordering of starts is not guaranteed. Observe the latest release and never manually cancel an active deploy as a routine release technique.
 
 ## Exact public identity and HTTP checks
 
-Use the reviewed source checkout matching the expected release SHA and its existing locked tooling. This matters because the smoke helper compares the public chapter set/hashes against that checkout's canonical reviewed manifest. Do not alter a shared dirty workspace to prepare it; the release operator can use a separate verified checkout.
+The public-check job waits for the expected public commit and runs the HTTP smoke helper. To repeat the check independently, use the reviewed source checkout matching the expected release SHA and its existing locked tooling. This matters because the smoke helper compares the public chapter set/hashes against that checkout's canonical reviewed manifest. Do not alter a shared dirty workspace to prepare it; the release operator can use a separate verified checkout.
 
 ```sh
 npm run release:smoke -- https://haixin-zhang.github.io/now-that-ai-is-here/ FULL_40_CHARACTER_RELEASE_SHA
@@ -152,7 +157,7 @@ NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here node scripts/static-preview.ts
 npm run release:smoke -- http://127.0.0.1:4179/now-that-ai-is-here/ FULL_40_CHARACTER_RELEASE_SHA
 ```
 
-For a local uncommitted implementation check, explicitly label metadata's SHA as the baseline/test identity; it does not make uncommitted files that published revision. Production identity comes from the immutable, manually dispatched checkout. Stamping requires a fresh export with no existing `release.json`, verifies the actual reviewed manuscript hashes and refuses symlinks, hardlinks, unusual files or hidden content (except an ordinary root `.nojekyll`). Do not upload repository directories, traces, env files, caches or dependencies as Pages content. No source/review file paths, private credentials or machine paths are included in metadata.
+For a local uncommitted implementation check, explicitly label metadata's SHA as the baseline/test identity; it does not make uncommitted files that published revision. Production identity comes from the stamped main push archive verified against the manual dispatch SHA. Stamping requires a fresh export with no existing `release.json`, verifies the actual reviewed manuscript hashes and refuses symlinks, hardlinks, unusual files or hidden content (except an ordinary root `.nojekyll`). Do not upload repository directories, traces, env files, caches or dependencies as Pages content. No source/review file paths, private credentials or machine paths are included in metadata.
 
 ## Official action pins and limits
 

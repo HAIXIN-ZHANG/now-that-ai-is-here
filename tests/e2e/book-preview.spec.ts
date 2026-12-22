@@ -57,7 +57,7 @@ test('guide shelf and directory label only the last three drafts', async ({ page
 });
 
 test.describe('edition isolation', () => {
-  test('available reader editions keep real search, reading progress and bookmarks separate', async ({ page }) => {
+  test('available reader editions keep real search, reading progress and bookmarks separate', { tag: '@smoke' }, async ({ page }) => {
     const scopes = [
       { bookId: 'work', locale: 'zh', slug: 'a-page-and-a-system' },
       { bookId: 'work', locale: 'en', slug: 'a-page-and-a-system' },
@@ -280,6 +280,21 @@ async function checkSavedShelfRows(page: Page, card: Locator) {
 if (editions.length) {
   const guideEnabled = editions.some(book => book.bookId === 'guide');
   for (const locale of ['zh', 'en'] as const) {
+    test(locale + ' mixed shelf aligns saved and unread actions', { tag: '@local' }, async ({ page }) => {
+      const book = editions.find(item => item.bookId === 'life' && item.locale === locale)!;
+      const target = book.entries[46];
+      await page.goto(at(previewRoot(book.bookId, locale) + 'read/' + target.slug + '/'));
+      await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+      await page.mouse.move(180, 400);
+      await page.mouse.wheel(0, 1000);
+      const key = readingKey(book.bookId, locale);
+      await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, key)).toBe(target.slug);
+      await page.locator('.reader-header-books a').press('Enter');
+      const card = page.locator('li[data-edition="life"]');
+      await expect(card.locator('.entry-actions a')).toHaveCount(2);
+      await checkSavedShelfRows(page, card);
+    });
+
     test(locale + ' shelf separates home, opening, saved location and language', async ({ page, request }) => {
       const shelf = at(locale === 'zh' ? '/zh/books/' : '/books/');
       const books = editions.filter(item => item.locale === locale);
@@ -330,7 +345,6 @@ if (editions.length) {
         await expect(actions.last()).toHaveAccessibleName(restartName);
         expect((await actions.first().getAttribute('href'))?.split('#')[0]).toBe(root + target.slug + '/');
         await expect(actions.last()).toHaveAttribute('href', root + 'opening/');
-        if (bookId === 'life') await checkSavedShelfRows(page, card);
         await card.locator('h2 a').press('Enter');
         await expect(page.locator('.entry-last')).toContainText(target.title);
         if (bookId === 'life') await expect(page.locator('.entry-last')).toContainText(locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off');

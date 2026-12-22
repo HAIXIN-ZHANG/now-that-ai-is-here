@@ -201,7 +201,7 @@ test('desktop palette previews one language, returns focus and lands on the sele
   }
 });
 
-test('tablet dock follows touch portrait, safe width, rotation and split view', async ({ browser }) => {
+test('tablet dock follows touch portrait, safe width, rotation and split view', { tag: '@local' }, async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 820, height: 1180 }, reducedMotion: 'reduce' });
   await page.goto(at('/zh/read/browser-foundations/'));
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
@@ -387,7 +387,7 @@ test('Chapter 24 uses its steady-flow example and keeps the independent latency 
   await plain.close();
 });
 
-test('system dark keeps explicit paper tones and solid accents legible, including without JS', async ({ browser, page }) => {
+test('system dark keeps explicit paper tones and solid accents legible, including without JS', { tag: '@local' }, async ({ browser, page }) => {
   const path = at('/zh/read/p5-opening-time/');
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 320, height: 844 });

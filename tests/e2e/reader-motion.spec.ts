@@ -9,7 +9,7 @@ const settle = (node: Locator) => node.evaluate(async element => {
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   const reduced = reducedMotion === 'reduce';
-  test(`cover, chapter tools and map still respond with motion ${reducedMotion}`, async ({ page }, info) => {
+  test(`cover, chapter tools and map still respond with motion ${reducedMotion}`, { tag: reduced ? [] : '@local' }, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion });
     await page.goto(at('/zh/'));
     const cover = page.locator('.v4-home-cover');
@@ -66,7 +66,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await expect(page).toHaveURL(/\/parts\/5\//);
   });
 
-  test(`phone sheet, title, dock and ribbon with motion ${reducedMotion}`, async ({ page }, info) => {
+  test(`phone sheet, title, dock and ribbon with motion ${reducedMotion}`, { tag: '@local' }, async ({ page }, info) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion });
     await page.goto(reader);
@@ -125,7 +125,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   });
 }
 
-test('English map keeps the two browser choices and full-width descriptions beside the moving tint', async ({ page }, info) => {
+test('English map keeps the two browser choices and full-width descriptions beside the moving tint', { tag: '@local' }, async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });

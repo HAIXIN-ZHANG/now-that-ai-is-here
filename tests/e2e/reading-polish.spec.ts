@@ -60,7 +60,7 @@ test('keyboard disclosure retains the same reading passage and visible return fo
   }
 });
 
-test('reader disclosure icon and full-sized keyboard targets remain recognizable', async ({ page }) => {
+test('reader disclosure icon and full-sized keyboard targets remain recognizable', { tag: '@local' }, async ({ page }) => {
   await page.setViewportSize({ width: 1261, height: 900 });
   await chapter(page);
   // A breakpoint replaces the previous trigger. Measure the one for the new layout.
@@ -176,7 +176,7 @@ test('Back restores each directory after skipping to main and opening a chapter'
   }
 });
 
-test('localized series footer keeps book titles and feedback above the signed credits', async ({ page }, testInfo) => {
+test('localized series footer keeps book titles and feedback above the signed credits', { tag: '@local' }, async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const routes = [
     { path:'/', locale:'en', title:'AI Wrote It. It Runs. Then What?', byline:'Jar & Prince Explore the World', feedback:'Questions & corrections' },

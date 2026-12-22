@@ -101,7 +101,20 @@ async function timedMouseSwipe(page: Page, modal: Locator, x: number, y: number,
   }
 }
 
-test('figure 2-1 springs between its real placements and remains reversible and scrollable', async ({ page }, info) => {
+test('readers can zoom the figure and return to the same passage', { tag: '@smoke' }, async ({ page }) => {
+  const { trigger, modal, image } = await figureAtReadingPosition(page);
+  await trigger.click();
+  await expect(image).toBeVisible();
+  await expect(modal).not.toHaveAttribute('data-figure-motion', /./);
+  await modal.getByRole('button', { name: '放大至 150%', exact: true }).click();
+  await expect(modal.getByRole('button', { name: '全图' })).toBeVisible();
+  await modal.getByRole('button', { name: '关闭大图' }).click();
+  await expect(modal).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toBeInViewport();
+});
+
+test('figure 2-1 springs between its real placements and remains reversible and scrollable', { tag: '@local' }, async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const { figure, trigger, scroll, origin, modal, image, passage } = await figureAtReadingPosition(page);
   const readingWidth = await page.evaluate(() => document.documentElement.offsetWidth);

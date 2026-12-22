@@ -183,7 +183,7 @@ test('both home editions preserve the reviewed reading order and mark the comple
   }
 });
 
-test('localized chrome and matching page roles remain coherent across languages and viewport sizes', async ({ page }, testInfo) => {
+test('localized chrome and matching page roles remain coherent across languages and viewport sizes', { tag: '@local' }, async ({ page }, testInfo) => {
   const observations = [];
   for (const width of [1440, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -563,7 +563,7 @@ async function chooseAppearance(page: Page, label: string) {
   await expect(panel).toHaveCount(0);
 }
 
-test('appearance separates System/Light/Dark and persists explicit choices across refresh', async ({ page }) => {
+test('appearance separates System/Light/Dark and persists explicit choices across refresh', { tag: '@smoke' }, async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(at(chapterPath(g01)));
   const appearance = page.locator('.reader-header .appearance-trigger');
@@ -675,7 +675,7 @@ async function attachGeometry(testInfo: TestInfo, name: string, geometry: unknow
   await testInfo.attach(name, { path: file, contentType: 'application/json' });
 }
 
-test('narrow keyboard navigation bounds real tables and preserves local code overflow', async ({ page }, testInfo) => {
+test('narrow keyboard navigation bounds real tables and preserves local code overflow', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(at(chapterPath(g01)));
@@ -715,7 +715,7 @@ test('narrow keyboard navigation bounds real tables and preserves local code ove
   await page.screenshot({ path: testInfo.outputPath('narrow-reader.png') });
 });
 
-test('bounded long inline-code fixture scrolls within the actual rendered table', async ({ page }, testInfo) => {
+test('bounded long inline-code fixture scrolls within the actual rendered table', { tag: '@local' }, async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(at(chapterPath(g01)));
@@ -748,7 +748,7 @@ test('bounded long inline-code fixture scrolls within the actual rendered table'
 });
 
 // These bounded fixtures exercise production recipes without publishing a fixture route.
-test('V2 twelve appearance/accent combinations render readable controls without recoloring neutral or warning roles', async ({ page }, testInfo) => {
+test('V2 twelve appearance/accent combinations render readable controls without recoloring neutral or warning roles', { tag: '@local' }, async ({ page }, testInfo) => {
   await page.goto(at('/read/'));
   // Confirm the real React preference handler before inserting QA nodes into its managed tree.
   await page.locator('.v4-home-bar .appearance-trigger').click();
@@ -816,7 +816,7 @@ test('V2 twelve appearance/accent combinations render readable controls without 
   await attachGeometry(testInfo, 'appearance-computed-colors', measurements);
 });
 
-test('V2 native groups remain open, wrap readable names and preserve focus across actual viewport changes', async ({ page, browserName }, testInfo) => {
+test('V2 native groups remain open, wrap readable names and preserve focus across actual viewport changes', { tag: '@local' }, async ({ page, browserName }, testInfo) => {
   for (const { locale, width } of [{locale:'en',width:1440},{locale:'zh',width:390},{locale:'en',width:320},{locale:'zh',width:320}] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(at(locale === 'en' ? '/read/' : '/zh/read/'));
@@ -1059,7 +1059,7 @@ for (const javaScriptEnabled of [true, false]) test(`reviewed source identity an
   } finally { await context.close(); }
 });
 
-test('desktop disclosures preserve a centered reading column and direct section navigation', async ({ page }, testInfo) => {
+test('desktop disclosures preserve a centered reading column and direct section navigation', { tag: '@local' }, async ({ page }, testInfo) => {
   await page.goto(at(chapterPath(g01)));
   const navigation = page.locator('.reader-wide-contents');
   const summary = page.locator('[data-wide-contents-trigger]');
@@ -1116,7 +1116,7 @@ test('chapter navigation remains usable with invalid legacy or denied storage', 
   await expect(page.locator('article h1')).toHaveText(browserChapter.title);
 });
 
-test('nearby chapters centers Chapter 21 inside the list without scrolling the sheet heading', async ({ page }) => {
+test('nearby chapters centers Chapter 21 inside the list without scrolling the sheet heading', { tag: '@local' }, async ({ page }) => {
   const entry = localEntries.find(item => chapterNumber(item) === 21)!;
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[320, 568], [390, 844]]) {
@@ -1190,7 +1190,7 @@ test('V4 nearby navigation closes without scrolling, coordinates overlays and re
   }
 });
 
-test('V4 real chapter remains readable across appearances, accents, widths and enlarged text', async ({ page }, testInfo) => {
+test('V4 real chapter remains readable across appearances, accents, widths and enlarged text', { tag: '@local' }, async ({ page }, testInfo) => {
   const g01 = localEntries.find(entry => entry.id === 'G01')!;
   const measurements = [];
   for (const [width, mode] of [[1440,'light'],[900,'dark'],[768,'light'],[390,'dark'],[320,'light']] as const) {
@@ -1287,7 +1287,7 @@ test('reader breakpoint focus does not override a deliberate click away from nav
 });
 
 
-test('V4 home uses the local cover and real localized reading links across viewports and appearance', async ({ page }, testInfo) => {
+test('V4 home uses the local cover and real localized reading links across viewports and appearance', { tag: '@local' }, async ({ page }, testInfo) => {
   const observations = [];
   for (const locale of ['en', 'zh'] as const) for (const [width, mode] of [[1440,'light'],[390,'dark'],[320,'light']] as const) {
     const m = getMessages(locale);
@@ -1600,7 +1600,7 @@ test('a pending chapter result never takes focus back from a later search intera
   } finally { release(); }
 });
 
-test('V4 directory shows real localized reading rows across viewports and appearances', async ({ page }, testInfo) => {
+test('V4 directory shows real localized reading rows across viewports and appearances', { tag: '@local' }, async ({ page }, testInfo) => {
   const { revisedEnglish, englishAvailability } = await import('../../site/content/english-edition.ts');
   const observations = [];
   for (const locale of ['en', 'zh'] as const) for (const [width, mode] of [[1440,'light'],[390,'dark'],[320,'light']] as const) {

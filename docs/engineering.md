@@ -22,14 +22,17 @@ npm run build
 npm run verify:export
 npm run test:e2e:smoke
 
-# Pages export and full Chromium, then optional local WebKit
+# Pages export and core Chromium, then optional local diagnostics
 npm run build:pages
 NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e -- --workers=2 --retries=0
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:core -- --workers=2 --retries=0
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:local
 NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:webkit -- --workers=2 --retries=0
 ```
 
-For full root coverage run either full browser command without the prefix **before** building Pages. If switching prefixes causes a cache conflict, use separate clean worktrees. Test discovery with `--list` checks imports only. Keep the [archived bilingual preview](../scripts/verify-export.ts) separate from current chapters. Its four pages and fourteen assets include onward links to the current edition.
+The 179 cases include 14 smoke journeys (`@smoke`), 127 more core scenarios and 38 local diagnostics (`@local`). Core runs all 141 non-local cases, including smoke. The count rose from 176 when two shelf alignment checks and a figure interaction were separated from detailed measurements. Run `npm run test:e2e` for all cases. For root coverage run the chosen command without the prefix before building Pages. Use separate clean worktrees if changing prefixes causes a cache conflict. Discovery with `--list` checks imports and selection only. Keep the [archived bilingual preview](../scripts/verify-export.ts) separate from current chapters.
+
+Keep blocking reader failures in core, including lost progress, obscured targets and broken keyboard navigation. Reserve precise alignment, motion traces, font swap measurements and extended visual matrices for local runs. When a case mixes these risks, retain the user journey in CI and separate the measurements.
 
 | Symptom | First check | Evidence to keep |
 | --- | --- | --- |
@@ -44,7 +47,7 @@ To narrow a browser failure append `--grep 'part of the test title'` after the n
 
 ### Coverage and limits
 
-- Default CI runs quality and both exports. Root runs Chromium smoke tests and Pages runs the full suite. Documentation-only PRs can skip browser steps. Check each job in the same attempt.
+- Follow the [browser matrix](release.md#browser-checks-while-the-design-evolves). Check all three jobs in the same attempt.
 - T-023 covers colour pairs, rendered paper contrast, heading measurements, initial response sizes, cross-book state and targeted axe checks. A size increase over 10% is a warning. Decoded bytes include prefetch and differ from compressed network transfer. Investigate serious and critical axe findings. Record moderate findings separately.
 - When next rebuilding the heading subset, align its internal “Reading Proof” names with “Vibe Heading Serif” and preserve the OFL text verbatim.
 - Playwright WebKit runs locally, outside CI.

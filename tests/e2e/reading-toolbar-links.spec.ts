@@ -28,7 +28,7 @@ async function clearance(target: Locator, panelSelector?: string) {
   }, panelSelector)).toBe(true);
 }
 
-test('nearby tools preserve native disclosure focus and stay reachable across widths',async({page},testInfo)=>{
+test('nearby tools preserve native disclosure focus and stay reachable across widths', { tag: '@local' }, async({page},testInfo)=>{
   for(const {width,theme} of [{width:1188,theme:'light'},{width:390,theme:'dark'},{width:320,theme:'light'}] as const){
     await reader(page,width,theme);const status=page.locator('.chapter-context'),tools=page.locator('.reading-tools'),summary=page.locator('.reader-contents .reader-dock-action');
     await expect(status).toHaveText('中文 · 完整版');expect(await status.evaluate(e=>e.closest('.reading-tools'))).toBeNull();
