@@ -8,6 +8,46 @@ const key = 'vctw.reader-bookmarks.v1' + prefix;
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
+test('phone Contents retains progress on scroll back and fits 100% after revealing tools', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const zh of [true, false]) {
+    await page.goto(zh ? chapter : at('/read/browser-foundations/'));
+    const dock = page.locator('.reader-dock');
+    const contents = dock.locator('.reader-contents button[aria-haspopup="dialog"]');
+    const label = zh ? '目录' : 'Contents';
+    const name = (value: string) => zh ? `目录，已读 ${value}` : `Contents, ${value} read`;
+    const percent = dock.locator('.reader-dock-percent');
+    await expect(contents).toHaveAccessibleName(label);
+    await expect(contents.locator('.reading-disclosure-icon')).toBeVisible();
+    await expect(percent).toHaveCount(0);
+
+    await page.mouse.wheel(0, 1800);
+    await expect(dock.locator('.reader-progress-pill')).toBeVisible();
+    await expect(percent).toBeVisible();
+    await page.mouse.wheel(0, -420);
+    await expect(contents).toBeVisible();
+    await expect(percent).toHaveText(/^[1-9]\d?%$/);
+    await expect(contents).toHaveAccessibleName(name(await percent.innerText()));
+    await expect(percent).toHaveCSS('transition-duration', '0s');
+    await contents.click();
+    await expect(page.getByRole('dialog', { name: label, exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(contents).toBeFocused();
+
+    await contents.blur();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await dock.locator('.reader-end-tools').click();
+    await expect(contents).toHaveAccessibleName(name('100%'));
+    await expect(percent).toHaveText('100%');
+    const slot = await contents.boundingBox();
+    const number = await percent.boundingBox();
+    const caption = await contents.locator('span').last().boundingBox();
+    expect(number!.x).toBeGreaterThanOrEqual(slot!.x);
+    expect(number!.x + number!.width).toBeLessThanOrEqual(slot!.x + slot!.width);
+    expect(number!.y + number!.height).toBeLessThanOrEqual(caption!.y);
+  }
+});
+
 test('mobile reader reopens the progress dock and saves, lists and undoes its own bookmark', { tag: '@smoke' }, async ({ page }) => {
   await page.goto(chapter);
   const toolbar = page.getByRole('navigation', { name: '阅读工具' });

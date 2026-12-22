@@ -65,8 +65,8 @@ export function centreCurrentChapter(body: HTMLElement) {
   if (panel.height) body.scrollTop += ((row.top + row.height / 2 - panel.top) / panel.height - .5) * body.offsetHeight;
 }
 
-export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, onOpen, centreCurrent, children }: {
-  kind: Panel; centreCurrent?: boolean; triggerLabel: string; title: string; done: string; icon: ReactNode; actions?: ReactNode; onOpen?: () => void; children: ReactNode;
+export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon, actions, onOpen, centreCurrent, children }: {
+  kind: Panel; centreCurrent?: boolean; triggerLabel: string; triggerName?: string; title: string; done: string; icon: ReactNode; actions?: ReactNode; onOpen?: () => void; children: ReactNode;
 }) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -158,7 +158,7 @@ export function ReaderSheet({ kind, triggerLabel, title, done, icon, actions, on
   }
 
   return <div className="reader-v4-sheet-control">
-    <button ref={trigger} type="button" className="reader-dock-action" aria-controls={id} aria-haspopup="dialog"
+    <button ref={trigger} type="button" className="reader-dock-action" aria-label={triggerName} aria-controls={id} aria-haspopup="dialog"
       onClick={() => move(true)}>{icon}<span>{triggerLabel}</span></button>
     <dialog ref={sheet} id={id} className="reader-v4-sheet" data-sheet={kind} aria-labelledby={id + '-title'}
       onCancel={event => { event.preventDefault(); move(false); }}

@@ -59,7 +59,7 @@ This text is new unless it matches existing V4 text. Use it exactly as written, 
 | Settings | 强调色 | Accent |
 | Settings | 分别调整标题、代码和注释 | Adjust headings, code and notes separately |
 | Settings | 只保存在这台设备上 / 恢复默认 | Saved only on this device / Reset sizes |
-| Dock | 目录 / 搜索 / 字号 / 书签 | Contents / Search / Text / Bookmarks |
+| Dock | 目录 / 搜索 / 阅读设置 / 书签 | Contents / Search / Settings / Bookmarks |
 | Bookmarks | 书签 / 编辑 | Bookmarks / Edit |
 | Bookmarks | 第 2 章 · 自动记录，和书签分开 | Chapter 2 · Saved automatically, separate from bookmarks |
 | Bookmarks | 继续 | Continue |
