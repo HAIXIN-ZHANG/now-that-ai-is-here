@@ -19,7 +19,7 @@ The author asked for a Markdown implementation proposal that the roles could ins
 - The repository/site direction is public reading with issues and proposed PRs; authorized maintainers retain write, merge and publishing control.
 - D01 delivered only a proposal/handoff. The author then directly authorized D02 and English-default bilingual UI; this does not invent a D01 review acceptance or give every later stage Git/release authority.
 
-Inputs: [brief](../docs/project-brief.md), [collaboration](../docs/collaboration.md), [Developer synchronization](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/developer-sync-prompt.md). Product naming/content decisions remain with the author/Coordinator and Writer's assigned explanations.
+Inputs: [brief](../docs/project-brief.md), [collaboration](../docs/collaboration.md), [Developer role](../docs/roles/developer.md). The author decides product names and content. The Writer handles assigned explanations.
 
 ## 2. Original technical proposal
 
@@ -159,7 +159,7 @@ At the original proposal checkpoint, public visibility/Issues and disabled auto-
 
 ## 8. Handoff and review
 
-One report per reviewable stage uses the [template](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/handoffs/TEMPLATE.md) under Developer handoffs. Include scope, paths, actual commands/results, real page/screenshot evidence, missing checks, limits and cross-role dependencies. Coordinator records judgment in the corresponding review; Developer revises the same report and resubmits. Freeze during review and do not advance a dependent stage without actual release. Return content/diagram-meaning changes to Writer rather than editing its prose.
+Record each reviewable stage in the [task Handoff](../docs/tasks/TEMPLATE.md#handoff). Include scope, paths, actual commands/results, real page/screenshot evidence, missing checks, limits and cross-role dependencies. The Tech Lead reviews the work first. The Developer records revisions in the same Handoff. Follow the [checkpoints](../docs/collaboration.md#checkpoints) for dependent work. Return content or diagram meaning changes to the Writer.
 
 The original proposal expected user-relayed feedback; later explicit authorization enables direct messages among the existing roles. Neither the historical proposal nor the updated process is background file monitoring.
 
