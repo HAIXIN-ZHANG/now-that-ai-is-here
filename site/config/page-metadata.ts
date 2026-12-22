@@ -12,13 +12,19 @@ export function seriesMetadataName(locale: Locale): string {
   return site.name[locale];
 }
 
+// A local mount and a rehearsal prefix do not claim a different public canonical URL.
+const url = (route: string) => new URL(withBasePath(route, site.publicBasePath), site.publicOrigin);
+
+export function shareCover(locale: Locale, bookId: BookId = 'work') {
+  const edition = bookCatalog[bookId].editions[locale];
+  return { url: url(edition.readerCover), alt: edition.title, width: 740, height: 1050 };
+}
+
 export function readingMetadata(locale: Locale, bookId: BookId | 'series', page: PageIdentity): Metadata {
   const edition = bookId === 'series' ? { title: seriesMetadataName(locale) } : bookCatalog[bookId].editions[locale];
   const title = page.title ?? edition.title;
   const description = page.description ?? ('description' in edition ? edition.description : edition.title);
-  // A local mount and a rehearsal prefix do not claim a different public canonical URL.
-  const url = (route: string) => new URL(withBasePath(route, site.publicBasePath), site.publicOrigin);
-  const cover = 'readerCover' in edition ? { url: url(edition.readerCover), alt: edition.title, width: 740, height: 1050 } : null;
+  const cover = shareCover(locale, bookId === 'series' ? 'work' : bookId);
   return {
     title: { absolute: title }, description,
     alternates: { canonical: url(page.route).href,
@@ -29,9 +35,9 @@ export function readingMetadata(locale: Locale, bookId: BookId | 'series', page:
     openGraph: {
       type: page.kind === 'chapter' ? 'article' : 'website',
       siteName: seriesMetadataName(locale), locale: locale === 'zh' ? 'zh_CN' : 'en_AU',
-      title, description, url: url(page.route), images: cover ? [cover] : [],
+      title, description, url: url(page.route), images: [cover],
     },
-    twitter: { card: 'summary', title, description, images: cover ? [cover] : [] },
+    twitter: { card: 'summary', title, description, images: [cover] },
     other: {
       'vctw:series': site.id, 'vctw:book': bookId, 'vctw:edition': locale, 'vctw:surface': page.kind,
       ...('chapterId' in page ? { 'vctw:chapter': page.chapterId } : {}),

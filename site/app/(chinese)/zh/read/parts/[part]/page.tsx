@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { shareCover } from '../../../../../../config/page-metadata.ts';
 import { notFound } from 'next/navigation';
 import { getRevisedBook } from '../../../../../../content/book.ts';
 import { volumePart, volumeParts } from '../../../../../../config/volume-map-paths.ts';
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const source = await loadPartOpeners();
   return {
     title: { absolute: source.sections[part - 1].title },
-
+    openGraph: { images: [shareCover('zh')] },
   };
 }
 
