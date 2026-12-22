@@ -149,6 +149,17 @@ assert.deepEqual(actualPages.sort(), [...pages.map(([page]) => page), ...additio
 // document previews. Only private release markers are invalid on public pages.
 for (const file of actualPages) {
   const html = await readFile(path.join(output, file), 'utf8');
+  if (file !== '404.html' && !frameworkPages.includes(file) && !file.startsWith('beta/')) {
+    const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
+    const image = [...head.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag))
+      .find(meta => meta.property === 'og:image')?.content;
+    assert.ok(image, file + ': missing og:image');
+    const url = new URL(image);
+    const prefix = site.publicBasePath + '/';
+    assert.ok(url.origin === site.publicOrigin && url.pathname.startsWith(prefix), file + ': unexpected og:image URL');
+    const asset = url.pathname.slice(prefix.length);
+    assert.ok((await stat(path.join(output, asset))).isFile(), file + ': missing share image file');
+  }
   // Chapter 33 uses this exact sentence in its access-control example and hydration data.
   const markup = file === 'read/p6-cost/index.html'
     ? html.replaceAll('A private preview for School A still has to go to the right people.', '')

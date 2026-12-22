@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { shareCover } from '../../../../config/page-metadata.ts';
 import { VolumeBookMap } from '../../../../components/reading/volume-book-map.tsx';
 import { getReaderEnglishBook } from '../../../../content/book.ts';
 import { chapterNumber, chapterPath } from '../../../../content/manifest.ts';
 import { loadEnglishPartOpeners } from '../../../../content/part-openers.ts';
 
 export const metadata: Metadata = {
+  openGraph: { images: [shareCover('en')] },
   title: { absolute: 'A map of the book | AI Wrote It. It Runs. Then What?' },
 };
 
