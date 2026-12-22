@@ -52,7 +52,7 @@ I write these books and look after this site for the pleasure of it. I don’t m
 
 我写这几本书、折腾这个网站，纯粹是因为喜欢。不做营销，也不做推广。哪一章刚好帮上了忙，我很高兴。要是你合上书，心想“这写的什么玩意儿”，那也成。书是我写的，好不好看，你说了算。
 
-The books are written under the pen name **Jar & Prince Explore the World / 缸子太子与世界**. **Jason Zhang** maintains the project and is open to engineering opportunities and collaboration. AI helped organise sources, draft and revise the writing. The author makes the editorial decisions, checks the sources and marks the limits of the examples. [Read the acknowledgement in the preface](https://haixin-zhang.github.io/now-that-ai-is-here/read/before-we-start/) · [Find Jason on GitHub](https://github.com/HAIXIN-ZHANG)
+The books are written under the pen name **Jar & Prince Explore the World / 缸子太子与世界**. **Jason (Haixin) Zhang** maintains the project and is open to engineering opportunities and collaboration. AI helped organise sources, draft and revise the writing. The author makes the editorial decisions, checks the sources and marks the limits of the examples. [Read the acknowledgement in the preface](https://haixin-zhang.github.io/now-that-ai-is-here/read/before-we-start/) · [Find Jason on GitHub](https://github.com/HAIXIN-ZHANG)
 
 Corrections, questions and relevant sources are welcome. [Report an issue](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues) · [Contributing and attribution](CONTRIBUTING.md)
 

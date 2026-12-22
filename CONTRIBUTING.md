@@ -74,6 +74,6 @@ Project source code and original programming samples are offered under the [MIT 
 
 For example, when reusing an abridged excerpt from the book’s English prose, the credit could read as follows.
 
-> Excerpt from [“What Is This Page Connected To?”](https://haixin-zhang.github.io/now-that-ai-is-here/read/a-page-and-a-system/) in *AI Wrote It. It Runs. Then What?* by Jason Zhang and named contributors, [project source](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Abridged for length.
+> Excerpt from [“What Is This Page Connected To?”](https://haixin-zhang.github.io/now-that-ai-is-here/read/a-page-and-a-system/) in *AI Wrote It. It Runs. Then What?* by Haixin Zhang and named contributors, [project source](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Abridged for length.
 
 Use the credits and notices supplied with the piece you reuse. Describe any changes you actually made.

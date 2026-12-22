@@ -18,7 +18,7 @@ The [series and book titles](../../docs/decisions/pdr-007-titles-and-positioning
 | Subtitle | Stories from the system behind the code you didn't write |
 | Chinese subtitle | AI 写的代码背后，那套系统的故事 |
 | Repository slug | `now-that-ai-is-here` |
-| Maintainer and provenance | Jason Zhang; real-name legal/license/history records remain unchanged |
+| Maintainer and provenance | Jason (Haixin) Zhang in project introductions; Haixin Zhang in license and attribution notices. Existing history records remain unchanged |
 | Chosen English pen name | Jar & Prince Explore the World |
 | Chosen Chinese pen name | 缸子太子与世界 |
 | Book byline and writing acknowledgment | Use the Chinese pen name in Chinese book prose and the English pen name for later English/public metadata. Keep one concise AI-writing acknowledgment in the introduction, with human selection/source-checking responsibility; do not repeat prominent creation-method labels across chapters. |
