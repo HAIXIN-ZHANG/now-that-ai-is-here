@@ -243,7 +243,7 @@
           "number": 5,
           "path": "/zh/read/p2-one-less-click/",
           "title": "校方想少点一下",
-          "sourceSha256": "62e245a259a5f301c0c58be76ef4d8e7d6603788139d5cc10a2074581b6eee48",
+          "sourceSha256": "c66280d9445936610244dd72558639c4c8fb78e37fe49f76c3e6bbc3b67cd9cf",
           "marks": [
             {
               "termId": "paper-prototype",
@@ -1028,7 +1028,7 @@
           "number": 44,
           "path": "/zh/read/p8-stream/",
           "title": "读到半句话，我还能换个问题吗？",
-          "sourceSha256": "85f4ce7bd3de665ce922806f30ae358b73ddfed230804b1bb20d4e49d23e4389",
+          "sourceSha256": "0384f00d781dcac779dc3d4db9e149ecadc24dfdd871baf968900c0af32fb76c",
           "marks": [],
           "routes": {}
         },
@@ -1036,7 +1036,7 @@
           "number": 45,
           "path": "/zh/read/p8-handout-answer/",
           "title": "助手翻到的是谁的第十二页？",
-          "sourceSha256": "0e2d6448e5bcecb65531fdf5d41bba18216fc86e1d239671edfdfe8ce2d87816",
+          "sourceSha256": "e5b1321b37c76cfb507f833331e9ebc7661627da0e9b37b6c54d5c64a662be1a",
           "marks": [
             {
               "termId": "rag",
@@ -1059,7 +1059,7 @@
           "number": 46,
           "path": "/zh/read/p8-good-answer/",
           "title": "两版各答对三题，哪一版还能给学员用？",
-          "sourceSha256": "0a2e897e754a8c702674b424876c4656d7c25c74d36163ca1c7055d589a05c37",
+          "sourceSha256": "7501dbc752944c427f8a2dce73c864de9d71a54686a0e74038d537350bb80723",
           "marks": [
             {
               "termId": "evaluation-set",
@@ -1089,7 +1089,7 @@
           "number": 48,
           "path": "/zh/read/after-ai-finishes/",
           "title": "AI 写完以后，我们还需要做什么？",
-          "sourceSha256": "090b132b3140ef2ee3d3b3ff803ede0cf1d0413cd9f678d2d855a7d28ae144bc",
+          "sourceSha256": "f2e6b280a3a45fd7e4b0a9da809b0a0ff9498611029be5b7f5ea61c6b52aa6db",
           "marks": [],
           "routes": {}
         },
@@ -1410,7 +1410,7 @@
           "number": 5,
           "path": "/read/p2-one-less-click/",
           "title": "The School Wants One Fewer Click",
-          "sourceSha256": "ca78a825f7482bcd9c15f4da2cb26ed010b788f75ccee0dfcb3665b523a49873",
+          "sourceSha256": "5de522615aedacf249cf23ffc7697daa9092a141925c3ce9e5d659e6f37e1e37",
           "marks": [
             {
               "termId": "paper-prototype",
@@ -2202,7 +2202,7 @@
           "number": 44,
           "path": "/read/p8-stream/",
           "title": "Can I Ask Something Else Halfway Through a Sentence?",
-          "sourceSha256": "1d86eeb6a18b3727efd6f58fc9c4117ca072c9401d3cdab91c52df3ff8b0134c",
+          "sourceSha256": "a13eb10e49e8d24214bebc1d04dd6c4caeb825e3af1a77ee29e1cd49f6c588d9",
           "marks": [],
           "routes": {}
         },
@@ -2210,7 +2210,7 @@
           "number": 45,
           "path": "/read/p8-handout-answer/",
           "title": "Whose Page Twelve Did the Assistant Open?",
-          "sourceSha256": "fd1473ab2b7cec86ab9cea3e56182755f215473e1fb257b8f78f6c0b7dded7e8",
+          "sourceSha256": "61d7a8c54d9fd7f39861ab9bb0f3ad5ef172264adf15256e36da4cea996c4bb7",
           "marks": [
             {
               "termId": "rag",
@@ -2226,7 +2226,7 @@
           "number": 46,
           "path": "/read/p8-good-answer/",
           "title": "Both Versions Got Three Right. Which One Can We Give to Students?",
-          "sourceSha256": "c7c93c049190720897ecc8d9be5f5899eac45a29bae8c4f6d4dae6264d468e5a",
+          "sourceSha256": "d35172b65e65ca6ddb974a06acc5a8a68f94a03feacd4cae4855ee438b36be18",
           "marks": [
             {
               "termId": "evaluation-set",
@@ -2256,7 +2256,7 @@
           "number": 48,
           "path": "/read/after-ai-finishes/",
           "title": "Once AI Has Written the Code, What’s Left for Us?",
-          "sourceSha256": "29df6c45a245070923b23b07f22b7234aef614c45a5cab1d71d5bcb6555e4aa6",
+          "sourceSha256": "29f7a70f9c95c54e4ea5b2fbc8b7ecd58b10aafca0b71d7bcf7cdfbb219793d2",
           "marks": [],
           "routes": {}
         },

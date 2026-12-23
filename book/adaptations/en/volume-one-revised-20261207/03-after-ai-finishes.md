@@ -1,6 +1,6 @@
 # Once AI Has Written the Code, What’s Left for Us?
 
-This time make it a weekend talk. A friend wants to print the list before the doors open. The form already takes a name. You need to show him where to find the people who signed up.
+A friend wants to print the list before the doors open for his talk. Show him the sign-up page, type in a name and press the button. “Registered”, in a cheerful green. If he pressed Print right now, how many names would come out?
 
 Suppose the site began with one form and a temporary endpoint that replied with success when a name reached it. AI has now added code to save registrations and look up the list. Your friend is in no rush to see the code. He wants to sign in to his event, open the list today and find the new names still there tomorrow. Someone registering also wants to know something. When I get to the door, will my name really be there?
 

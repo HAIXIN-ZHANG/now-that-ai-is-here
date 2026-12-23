@@ -39,7 +39,7 @@ function locate(node: Nodes, mark: Mark, start = 0): { node: Text; offset: numbe
 
 export function volumeOneStudy(book: readonly LoadedChapter[], locale: Locale) {
   const bytes = readFileSync('site/content/volume-one-study.json');
-  if (createHash('sha256').update(bytes).digest('hex') !== 'e4094b0b1cd4085af26289c3af28b448d8e0095f19312a2c5a266c9838d045b8') {
+  if (createHash('sha256').update(bytes).digest('hex') !== '3aa8fb99bb201ce75f141374bb00207eee5060bbbb4b18c224d3a39219a01148') {
     throw new Error('Review the Volume I glossary and routes before changing the data.');
   }
   const edition: Edition = JSON.parse(bytes.toString('utf8')).editions[locale];

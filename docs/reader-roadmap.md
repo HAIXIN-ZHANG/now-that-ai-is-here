@@ -26,7 +26,7 @@ The reader supports search, passage links, adjustable text and bookmarks saved o
 | Volume II | [Chinese proof / 中文校样版](https://haixin-zhang.github.io/now-that-ai-is-here/downloads/volume-two-zh-a5-r3.pdf) | 258 |
 | Volume II | [English proof / 英文校样版](https://haixin-zhang.github.io/now-that-ai-is-here/downloads/volume-two-en-a5-r3.pdf) | 351 |
 
-Page 2 of the revised Volume I PDF gives the printing code. A5-R6 corrects the recovery example in Chapter 40 on page 236. It keeps the continuation marks introduced in A5-R5. The first edition retains the earlier text.
+Page 2 of the revised Volume I PDF gives the printing code. A5-R6 corrects the recovery example in Chapter 40 on page 236. It keeps the continuation marks introduced in A5-R5. It does not include the December web revisions to Chapters 5, 44–46 and 48. The first edition retains the earlier text.
 
 ## Live betas
 
