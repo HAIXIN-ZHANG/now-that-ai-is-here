@@ -262,7 +262,8 @@ test('phone search opens a suggested route by touch and keeps results working wi
   const search = page.locator('.desktop-palette');
   const route = search.getByRole('option').filter({ hasText: '后端路线' });
   await expect(route).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  // Space reserved for a classic scrollbar can make the content narrower, never wider.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   for (const box of await search.getByRole('option').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height))) {
     expect(box).toBeGreaterThanOrEqual(52);
   }
