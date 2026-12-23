@@ -3,9 +3,12 @@ import { tokens, semanticTokens, textStyles } from './panda/tokens.ts';
 import { globalCss } from './panda/global-styles.ts';
 import { action, readingNavigation, callout, codeBlock, comparison, searchSuggestions } from './panda/recipes.ts';
 import {
-  chapterEdition, chineseDestinations, editionReference, entryPage, footerTrigger,
+  chapterEdition, chineseDestinations, editionReference, footerTrigger,
   glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
 } from './panda/reader-recipes.ts';
+import {
+  bookShelf, entryPage, homePage, landingHeader, readingRestart, shelfResume, volumeMapLink, volumePage,
+} from './panda/entrance-recipes.ts';
 
 export default defineConfig({
   preflight: false,
@@ -29,9 +32,17 @@ export default defineConfig({
       tokens,
       semanticTokens,
       textStyles,
+      keyframes: {
+        'volume-map-settle': {
+          '0%': { transform: 'translateY(calc((4 - var(--layer, 1)) * 41px + 44px)) scale(.84) rotate(12deg)' },
+          '48%, 62%': { transform: 'translateY(10px) scale(.9) rotate(9deg)' },
+          '100%': { transform: 'none' },
+        },
+      },
       recipes: {
-        action, chapterEdition, chineseDestinations, editionReference, entryPage, footerTrigger,
+        action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
+        bookShelf, entryPage, homePage, landingHeader, readingRestart, shelfResume, volumeMapLink, volumePage,
       },
       slotRecipes: { readingNavigation, callout, codeBlock, comparison, searchSuggestions },
       breakpoints: { tablet: '768px', compact: '900px', wide: '1200px' },

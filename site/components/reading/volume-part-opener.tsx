@@ -6,6 +6,7 @@ import { localePath, type Locale } from '../../config/i18n.ts';
 import { mapFromPart, volumePartPath } from '../../config/volume-map-paths.ts';
 import { chapterNumber, chapterPath, type ChapterEntry } from '../../content/manifest.ts';
 import type { PartOpeners } from '../../content/part-openers.ts';
+import { volumePage } from '../../styled-system/recipes/volume-page.js';
 import { VolumePartSurface } from './volume-book-map.tsx';
 
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -18,7 +19,7 @@ export function VolumePartOpener({ source, chapters, locale = 'zh' }: {
   const map = en ? 'A map of the book' : '全书地图';
   const contents = en ? 'Back to contents' : '返回目录';
   const edition = bookCatalog.work.editions[locale];
-  return <SeriesPage locale={locale}><ReaderLandingHeader locale={locale} language={{ href: volumePartPath(source.part, locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
+  return <SeriesPage locale={locale} className={volumePage()}><ReaderLandingHeader locale={locale} language={{ href: volumePartPath(source.part, locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
   <VolumePartSurface>
     <header className="volume-map-header">
       <Link className="volume-pane-close" href={localePath(locale, 'read/')} aria-label={contents} title={contents}><span aria-hidden="true">‹</span></Link>

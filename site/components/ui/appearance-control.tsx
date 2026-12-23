@@ -11,7 +11,9 @@ import { ReadingSizeControl } from './reading-size-control.tsx';
 import { IconButton } from './icon-button.tsx';
 import { footerTrigger } from '../../styled-system/recipes/footer-trigger.js';
 
-export function AppearanceControl({ locale, dock = false, footer = false }: { locale: Locale; dock?: boolean; footer?: boolean }) {
+export function AppearanceControl({ locale, dock = false, footer = false, landing = false }: {
+  locale: Locale; dock?: boolean; footer?: boolean; landing?: boolean;
+}) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -55,7 +57,7 @@ export function AppearanceControl({ locale, dock = false, footer = false }: { lo
 
   return (
     <div className="appearance-control">
-      <IconButton ref={trigger} visual={footer ? null : 'toolbar'} label={footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? settingsLabel : `${m.appearance}: ${preferenceLabel}; ${m.currentAppearance}: ${effectiveLabel}; ${m.accentColor}: ${m.accentNames[accent]}`}
+      <IconButton ref={trigger} visual={footer || landing ? null : 'toolbar'} label={footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? settingsLabel : `${m.appearance}: ${preferenceLabel}; ${m.currentAppearance}: ${effectiveLabel}; ${m.accentColor}: ${m.accentNames[accent]}`}
         title={dock ? settingsLabel : m.appearance} popoverTarget={id} className={footer ? 'appearance-trigger ' + footerTrigger() : dock ? 'appearance-trigger reader-dock-action' : 'appearance-trigger'}
         onClick={() => {
           const rect = trigger.current?.getBoundingClientRect();

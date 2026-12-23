@@ -10,7 +10,7 @@ import { BookShelf } from './book-shelf.tsx';
 import { ChineseHomeHero } from './reading/chinese-home-hero.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { SeriesPage } from './series-page.tsx';
-import '../styles/chinese-reader-home.css';
+import { homePage } from '../styled-system/recipes/home-page.js';
 import '../styles/reader-editions.css';
 
 export async function ChineseReaderHome({ revisedChapters }: {
@@ -20,7 +20,7 @@ export async function ChineseReaderHome({ revisedChapters }: {
   const chapters = await getBook();
   const availability = englishEditionCounts(chapters.map(chapter => chapter.entry));
   const reading = revisedChapters?.length ? revisedChapters : chapters.map(readingLocator);
-  return <SeriesPage locale="zh" className="v4-zh-home">
+  return <SeriesPage locale="zh" className={homePage() + ' v4-zh-home'}>
     <ReaderLandingHeader locale="zh" />
     <div className="v4-home-body">
       <ChineseHomeHero title={work.title} description={work.description} chapters={reading}

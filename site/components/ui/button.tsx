@@ -1,8 +1,10 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import { action } from '../../styled-system/recipes/action.js';
 
-export type ButtonProps = ComponentPropsWithoutRef<'button'> & { visual?: 'primary' | 'quiet' | 'toolbar' | 'search' };
+export type ButtonProps = ComponentPropsWithoutRef<'button'> & { visual?: 'primary' | 'quiet' | 'toolbar' | 'search' | null };
+
+// A null visual leaves the whole appearance to the caller's own recipe.
 
 export function Button({ visual = 'primary', className, type = 'button', ...props }: ButtonProps) {
-  return <button type={type} className={[action({ visual }), className].filter(Boolean).join(' ')} {...props} />;
+  return <button type={type} className={[visual && action({ visual }), className].filter(Boolean).join(' ')} {...props} />;
 }

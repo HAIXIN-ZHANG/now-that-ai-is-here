@@ -6,6 +6,7 @@ import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { HomeCover } from './home-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
+import { readingRestart } from '../../styled-system/recipes/reading-restart.js';
 
 export function ChineseHomeHero({ title, description, chapters, routes, actions }: {
   title: string;
@@ -35,7 +36,7 @@ export function ChineseHomeHero({ title, description, chapters, routes, actions 
       </div>}
       {saved && saved.href !== first && <a key="resume" className="v4-home-primary" onClick={saved.onContinue}
         href={withBasePath(saved.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="zh" aria-describedby={labels}>{action}</a>}
-      <a key="opening" className={saved && saved.href !== first ? 'v4-home-restart' : 'v4-home-primary'}
+      <a key="opening" className={saved && saved.href !== first ? readingRestart() : 'v4-home-primary'}
         href={withBasePath(first, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="zh" aria-describedby={saved?.href === first ? labels : undefined}>
         {saved && saved.href !== first ? '从头开始' : action}
       </a>
