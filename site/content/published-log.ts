@@ -8,7 +8,7 @@ import { updateDays, type EditionUpdate } from './edition-updates.ts';
 // Only the reviewed public projection is admitted. A release checkout can be shallow.
 const digest = (input: string) => createHash('sha256').update(input).digest('hex');
 const json = readFileSync('site/content/published-updates.json', 'utf8');
-if (digest(json) !== '002509d9c7037b2b61fb8b88ef069d5b4035afa4954691e12cec3fc4d370596f') {
+if (digest(json) !== 'e1f2ac453af3ca851c488838a15fcf495c0340a27e64db908d9025ad72a532b6') {
   throw new Error('Unexpected edition log. Review the public projection before updating the digest.');
 }
 const chapters: EditionUpdate[] = JSON.parse(json);

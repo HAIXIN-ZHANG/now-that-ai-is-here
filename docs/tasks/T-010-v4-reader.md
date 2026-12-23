@@ -212,4 +212,12 @@ The chapter query replay returned the right first result for 147 Chinese and 63 
 
 Direction review remains open. Verify physical mobile devices, assistive technology, native PDF search and sharing previews separately. No hosted checks, deployment or public read-back of this candidate have taken place.
 
+### 23 December 2026 · Touch focus and reading settings
+
+The author found a keyboard ring on the Done button during the iPhone walk. WebKit leaves a tapped button unfocused, so focus moved into a panel counted as keyboard focus. The page now records the last input method and hides rings after a pointer. Focus still moves, and the next key shows the ring again.
+
+The author also asked for a second look at the paper and accent choices and approved the result from a before-and-after picture. The colours in the reading palette did not change. Selected rings stay inside the panel as V4 drew them, accent names sit beside their dots, and dark appearance shows dark papers and the lighter accents. The four dark paper samples are slightly stronger than the page itself so that they can be told apart.
+
+The code went ahead of Figma here. The author then approved the drawing, and page 04 of the V4 file now holds the light and dark settings sheets (`1127:999` and `1127:1099`). Page 16 holds the search suggestions (`1127:630` and `1127:703`). The author accepted them on 23 December, and their code follows in a separate change. Moving the remaining fixed colours and sizes to semantic tokens is separate work.
+
 ## Integration

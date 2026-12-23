@@ -22,6 +22,9 @@ export const globalCss = defineGlobalStyles({
     outlineColor: 'token(colors.focus.ring)', outlineStyle: 'solid', outlineWidth: 'token(borderWidths.stroke.focus)',
     outlineOffset: 'token(spacing.focus.inset)',
   },
+  // After a tap or click, moved focus keeps its place without a keyboard ring.
+  // Text fields keep theirs because it shows where typing will go.
+  ':root[data-pointer] :focus-visible:not(input, textarea, select)': { outlineStyle: 'none !important' },
   '.shell': {
     width: 'calc(100% - token(spacing.layout.gutterMobile) * 2)',
     maxWidth: 'token(sizes.size.pageMax)', marginInline: 'auto',

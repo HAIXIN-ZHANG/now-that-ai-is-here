@@ -74,7 +74,7 @@ for (const input of ['mouse', 'touch'] as const) {
 test('edition logs and shelf show the latest release and retain language-specific section links without JS', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   for (const [home, label, count] of [
-    ['/zh/', '更新记录', 17], ['/', 'Updates', 12], ['/zh/books/everyday-life/', '更新记录', 2],
+    ['/zh/', '更新记录', 23], ['/', 'Updates', 18], ['/zh/books/everyday-life/', '更新记录', 2],
     ['/books/everyday-life/', 'Updates', 2], ['/zh/books/production-guide/', '更新记录', 1],
   ] as const) {
     await page.goto(at(home));
@@ -85,9 +85,12 @@ test('edition logs and shelf show the latest release and retain language-specifi
     const dates = page.locator('.update-log time');
     await expect(links).toHaveCount(count);
     await expect(page.locator('.update-empty')).toHaveCount(0);
-    if (count === 17) {
+    if (home === '/zh/' || home === '/') {
+      const zh = home === '/zh/';
       const first = links.first();
-      await expect(first).toContainText('第 40 章');
+      await expect(dates.first()).toHaveAttribute('datetime', '2026-12-23');
+      await expect(first).toContainText(zh ? '第 5 章' : 'Chapter 5');
+      await expect(first).toHaveAttribute('href', new RegExp('^' + at(home + 'read/p2-one-less-click/#')));
       await first.click();
       await expect(page.locator(':target')).toBeInViewport();
     } else if (home.endsWith('/everyday-life/')) {
@@ -115,9 +118,10 @@ test('edition logs and shelf show the latest release and retain language-specifi
   for (const shelf of ['/zh/books/', '/books/']) {
     await page.goto(at(shelf));
     const latest = page.locator('.shelf-latest');
-    await expect(latest.locator('time')).toHaveAttribute('datetime', '2026-12-21');
-    await expect(latest.locator('a').first()).toHaveAttribute('href', at(shelf + 'everyday-life/updates/'));
-    await expect(latest.locator('a').last()).toHaveAttribute('href', at(shelf + 'everyday-life/about/'));
+    const chapter = shelf.replace('books/', 'read/p2-one-less-click/#');
+    await expect(latest.locator('time')).toHaveAttribute('datetime', '2026-12-23');
+    await expect(latest.locator('a').first()).toHaveAttribute('href', at(shelf + 'volume-one/updates/'));
+    await expect(latest.locator('a').last()).toHaveAttribute('href', new RegExp('^' + at(chapter)));
   }
   await page.close();
 });

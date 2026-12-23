@@ -97,7 +97,7 @@ body:has(.reader-header) > .site-header { display: none; }
   text-align: center;
 }
 .reader-dock .reader-dock-action:hover,
-.reader-dock .reader-dock-action:focus-visible,
+:root:not([data-pointer]) .reader-dock .reader-dock-action:focus-visible,
 .reader-save-bookmark:hover { background: var(--colors-bg-hover); }
 .reader-dock .reader-dock-action svg,
 .reader-dock .reader-dock-action .reading-disclosure-icon,
