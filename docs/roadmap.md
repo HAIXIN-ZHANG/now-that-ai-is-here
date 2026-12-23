@@ -43,8 +43,6 @@ All three keep the same light, story-like voice. The project is the author's per
 2. Run the prepared iPhone walk against the [live revision](https://haixin-zhang.github.io/now-that-ai-is-here/release.json). The author invites three to five readers. Separate [T-013](audience/reader-trial-plan.md) Volume I retellings from T-022 feedback by book, piece and language. The bilingual [#78 excerpt](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/78) cannot establish full-reader acceptance. Record device, language and untested journeys. Keep [WebKit checks](engineering.md) local, new checks at zero retries and report data loss or unreadable pages immediately.
 3. Complete [document consolidation](#document-consolidation) in reviewed batches. Confirm all five Phase 1 conditions with the author before freezing V4 and V4.1.
 
-**23 December · practice section.** The author accepted a local Chinese mock-up of [动手做](#practice-section). It is a proposal. The order above still applies, and nothing has been added to the site.
-
 **22 December · shipped through [#143](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/143).** [#122](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/122) and [#123](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/123) clarified draft labels, navigation and chapter endings. [#132](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/132) restored footer landmarks and directory returns. [#137](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/137) and [#141](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/141) improved header contrast, aligned share cards and fixed Back after a broken heading link. [#138](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/138) added English and Chinese RSS feeds. [#139](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/139) separated book and project credits and [#140](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/140) updated the Volume II PDF credits. [#143](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/143) kept the next-chapter control visible through scroll bounce.
 
 **On main after that release.** [#144](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/144) added a regression test for Back from a chapter URL without a fragment ([push CI](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51080096341)). [#142](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/142) split browser checks into tiers and changed manual releases to reuse the tested Pages archive ([push CI](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51081839893)). Both runs passed. The new release path has yet to be used for a public deployment. The physical iPhone walk, reader trial and phase sign-off remain open.
@@ -152,23 +150,28 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 ### Practice section · 动手做 (proposal)
 
-**Status, 23 December 2026.** The author accepted the look and flow of a local Chinese mock-up. There is no Figma design, English edition or site code. The drafts and mock-up are local and are not in this repository. Figma or site work before Phase 3 needs an [exception from the author](#order-of-work--rules-for-every-role-and-ai).
+**Status, 23 December 2026.** The author accepted the look and flow of a local Chinese mock-up. There is no Figma design, English edition or site code. The drafts and mock-up are local and are not in this repository.
+
+**Exception for Phase 1.** On 23 December the author allowed local drafting and trials with friends to continue during Phase 1. Figma, site code and release are not included. Each still needs the author's [separate approval](#order-of-work--rules-for-every-role-and-ai).
 
 **Who it is for.** The author reports that the first readers are mostly new graduates, job seekers and junior engineers, mainly in Australia. They want the basics. The section lets them do for themselves what the books describe.
 
-**Decided by the author**
+**Decided by the author** (in chat, 23 December 2026)
 
 - Provide checklists and prompts, not courses. The reader copies one prompt into their own AI, which does the explaining. The site has no accounts, uploads, grading or hosted chat.
-- Organise by direction, then technology, then small topics. Each topic covers one thing and should take under an hour. Full stack is a checklist drawn from the directions. Every technology and checklist opens with a big-picture prompt and a short route map.
-- Start with the basics: TypeScript and React, Node.js, Python with FastAPI, Postgres and AWS. .NET, Azure, job search and the levels above basics come later.
+- Organise by direction, then technology, then small topics. Each topic covers one thing and aims to take under an hour (untested). Full stack is a checklist drawn from the directions. Every technology and checklist opens with a big-picture prompt and a short route map.
+- Start with the basics. The main line is TypeScript and React, Node.js, Python with FastAPI, Postgres and AWS. The checklist also covers AI applications, Docker, CI/CD, MongoDB and Redis. EKS is explained as a concept only. .NET, Azure, job search and the levels above basics come later.
 - Ask for a paid Claude or ChatGPT plan, a thinking model at medium effort and web search. Name no model versions.
 - Before any AWS or AI API practice, say that readers open their own account, may be charged, must clean up afterwards and pay for anything they leave running.
 - Let the reader's AI explain in its own words. Do not copy or quote teaching material. Official documentation is there for checking.
-- Write in Chinese first, then adapt the whole section into English.
-- Keep the V4 look. Readers enter from one panel on the home page, one row at the end of matching chapters and one footer link. Leave the top navigation alone.
+- Write in Chinese first. The English edition is entirely in English and adapted, not translated word for word.
+- Keep the V4 look. Readers enter from the top navigation, one panel on the home page, one row at the end of matching chapters and one footer link. The accepted mock-up does not show the top navigation entry. Draw the phone and desktop headers in Figma first.
 - A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
+- This section is separate from the AI question cards and quizzes in the [frozen list](#frozen-and-what-would-thaw-it). Those stay frozen.
 
-**Drafted so far.** The checklist has 280 topics in 34 groups, plus six goal checklists. Twelve topic prompts are written: ten for Git, one for AWS and one for an AI API. Of the 40 big-picture prompts, 18 are written. Simulated learners helped find faults in the topic prompts. They are not reader evidence. ChatGPT, real AWS and AI API accounts and real learners are untested.
+**Drafted so far.** The checklist has 280 topics in 34 groups, plus six goal checklists. Twelve topic prompts are written: ten for Git, one for AWS and one for an AI API. Of the 40 big-picture prompts (34 groups and six goal checklists), 18 are written.
+
+**Tested so far.** Simulated learners tried the 12 topic prompts and found faults. They are not reader evidence, and most runs stopped partway. The 18 big-picture prompts have no test record. Also untested: real learners, ChatGPT, a set effort level, Windows, a real GitHub push and pull request, and real AWS and AI API accounts.
 
 **Proposed, not decided**
 
@@ -179,12 +182,18 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 **Next, in order**
 
-1. Test the two new lines for readers who are stuck or returning after a few days. Then a few friends of the author try the ten Git topics. This uses the local drafts and needs no site work.
-2. **Stop:** the author decides from their feedback whether to approve an exception or wait for Phase 3.
-3. Draw the Chinese and English screens in Figma for phone and desktop, light and dark. **Stop:** the author accepts them.
-4. Build, review and release under the usual separate approvals. Finish and test one group of topics before starting the next.
+1. Prepare a trial copy. Test the two new lines, “太难了” (too hard) and “隔了几天” (back after a few days), and remove the dark reviewer bar from the mock-up. Then a few friends of the author try the Git topics. All ten add up to about 7 hours 20 minutes by estimate, so suggest two or three each. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
+2. **Stop:** the author decides from that feedback whether to start before Phase 3, and settles the four proposals above.
+3. Draw the Chinese and English screens in Figma for phone and desktop, light and dark. Start from the header, home page and footer as they are once [#159](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/159) is live. **Stop:** the author accepts them.
+4. Finish and test one group of Chinese topics, then adapt that group into English. Do this before any site code, and repeat it for each later group.
+5. Build, review and release under the usual separate approvals.
 
-**Open before building.** Split the drafted Chapter 26 exercise on timeouts and retries, which is too long for one topic. Choose which chapters link to which topics. Decide how readers report a prompt that goes wrong.
+**Open before building**
+
+- Split the drafted Chapter 26 exercise on timeouts and retries, which is too long for one topic.
+- Choose which chapters link to which topics.
+- Decide how readers report a prompt that goes wrong.
+- The local catalogue stars the subjects the author has worked with. Before release, check the others more closely against official documentation or ask someone with that experience to read them.
 
 ## Frozen, and what would thaw it
 
@@ -214,5 +223,5 @@ Record what readers could explain afterwards, which example helped and where the
 
 - Review the combined Figma design and confirm release actions separately. The author writes the homepage line.
 - Choose trial readers and timing, and decide whether to reopen any [held work](#current-holds).
-- Decide the [practice section](#practice-section) proposals and, after friends have tried the Git topics, whether to start it before Phase 3.
+- After friends have tried the Git topics, decide whether to start the [practice section](#practice-section) before Phase 3, and settle its four proposals.
 - Decide on a custom domain and timing separately from the repository and Pages move.
