@@ -380,11 +380,6 @@ export const globalCss = defineGlobalStyles({
     '& .book-intro': { minWidth: 0, width: '100%', maxWidth: 'none', padding: 'token(spacing.prose.sectionGap)', paddingInline: 'clamp(24px, 4vw, 52px)' },
     '@media (max-width: 899px)': { display: 'block', '& .book-intro': { padding: 'token(spacing.card.padding)' } },
   },
-  '.home-sidebar': {
-    position: 'sticky', top: 0, minWidth: 0, height: '100svh', overflowY: 'auto', backgroundColor: 'token(colors.bg.subtle)',
-    borderInlineEnd: 'token(borderWidths.stroke.subtle) solid token(colors.border.default)', padding: 'token(spacing.control.paddingInline)',
-    '@media (max-width: 899px)': { display: 'none' },
-  },
   '.home-navigation > summary': { display: 'flex', alignItems: 'center', gap: 'token(spacing.control.gap)', minHeight: 'token(sizes.size.actionMin)', paddingInline: 'token(spacing.control.gap)', textStyle: 'small', color: 'token(colors.fg.muted)', cursor: 'pointer', listStyle: 'none', '&::-webkit-details-marker': { display: 'none' } },
   '.home-navigation:not([open]) .home-navigation-label': { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' },
   '.home-overview': { display: 'flex', alignItems: 'center', minHeight: 'token(sizes.size.actionMin)', padding: 'token(spacing.control.gap)', borderRadius: 'token(radii.shape.control)', backgroundColor: 'token(colors.bg.selected)', color: 'token(colors.fg.link)', textStyle: 'ui', textDecoration: 'none', fontWeight: 600 },
@@ -435,12 +430,6 @@ export const globalCss = defineGlobalStyles({
       '& .reading-index': { padding: 'token(spacing.card.padding)' },
       '& h1': { textStyle: 'h1-compact' },
     },
-  },
-  '.directory-sidebar': {
-    height: 'auto', minHeight: 'calc(100svh - 68px)', alignSelf: 'start',
-    '& section': { marginBlock: 'token(spacing.control.paddingInline)' },
-    '& section > p': { paddingInline: 'token(spacing.control.paddingInline)', textStyle: 'caption', textTransform: 'uppercase', marginBottom: 'token(spacing.control.paddingInline)' },
-    '& a': { display: 'flex', alignItems: 'center' },
   },
   '.directory-layout .directory-chapters': {
     marginTop: 'token(spacing.prose.sectionGap)', paddingTop: 0, borderTop: 0,

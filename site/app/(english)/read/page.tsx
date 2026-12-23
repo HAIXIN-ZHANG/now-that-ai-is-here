@@ -5,6 +5,7 @@ import { VolumeMapLink } from '../../../components/reading/volume-map-link.tsx';
 import { ReadingIndex } from '../../../components/reading-index.tsx';
 import { bookCatalog } from '../../../config/books.ts';
 import { getMessages } from '../../../config/i18n.ts';
+import { directoryPage } from '../../../styled-system/recipes/directory-page.js';
 import { readingMetadata } from '../../../config/page-metadata.ts';
 
 const messages = getMessages('en');
@@ -15,7 +16,7 @@ export const metadata = {
 };
 
 export default function Chapters() {
-  return <SeriesPage locale="en">
+  return <SeriesPage locale="en" className={directoryPage()}>
     <ReaderLandingHeader locale="en" directory />
     <ReadingIndex locale="en" mapLink={<VolumeMapLink path={bookMapPath('en')}>A map of the book</VolumeMapLink>} />
   </SeriesPage>;

@@ -47,6 +47,12 @@ export function englishEditionCounts(entries: readonly { id: string }[]) {
   return counts;
 }
 
+// A complete English edition needs no note about its range. Show the note only while a chapter
+// is still an overview or has no English text.
+export function englishIsComplete(counts: Pick<ReturnType<typeof englishEditionCounts>, 'overview' | 'unavailable'>): boolean {
+  return counts.overview === 0 && counts.unavailable === 0;
+}
+
 export function englishFullLabel(counts: Pick<ReturnType<typeof englishEditionCounts>, 'preface' | 'full' | 'closing'>): string {
   const chapters = `${counts.full} ${counts.full === 1 ? 'chapter' : 'chapters'}`;
   if (counts.closing) return counts.preface ? `the preface, ${chapters}, and the closing` : `${chapters} and the closing`;
