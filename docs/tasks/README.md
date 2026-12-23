@@ -58,3 +58,4 @@ Ideas that do not belong to the current phase are listed here, not designed or b
 | Idea | Phase | Raised |
 | --- | --- | --- |
 | Link-preview (Open Graph) images | 3 | Designer, 28 Nov |
+| [Practice section · 动手做](../roadmap.md#practice-section). The author accepted a local Chinese mock-up. Not in Figma or on the site. | 3, unless the author approves an exception | Author, 23 Dec |

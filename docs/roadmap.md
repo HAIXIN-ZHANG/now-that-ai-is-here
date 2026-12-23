@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 22 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 23 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -42,6 +42,8 @@ All three keep the same light, story-like voice. The project is the author's per
 1. The first two releases passed public checks. The [first](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50656292541) included #113, #114 and #116. The [second](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50658705019) added the guide drafts, both Volume II proofs and search and 404 fixes (#118). The [22 December Pages release](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51070971912) served `418caea` (#143). Verify the live revision separately from the [T-010 follow-up](tasks/T-010-v4-reader.md#handoff).
 2. Run the prepared iPhone walk against the [live revision](https://haixin-zhang.github.io/now-that-ai-is-here/release.json). The author invites three to five readers. Separate [T-013](audience/reader-trial-plan.md) Volume I retellings from T-022 feedback by book, piece and language. The bilingual [#78 excerpt](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/78) cannot establish full-reader acceptance. Record device, language and untested journeys. Keep [WebKit checks](engineering.md) local, new checks at zero retries and report data loss or unreadable pages immediately.
 3. Complete [document consolidation](#document-consolidation) in reviewed batches. Confirm all five Phase 1 conditions with the author before freezing V4 and V4.1.
+
+**23 December · practice section.** The author accepted a local Chinese mock-up of [动手做](#practice-section). It is a proposal. The order above still applies, and nothing has been added to the site.
 
 **22 December · shipped through [#143](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/143).** [#122](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/122) and [#123](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/123) clarified draft labels, navigation and chapter endings. [#132](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/132) restored footer landmarks and directory returns. [#137](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/137) and [#141](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/141) improved header contrast, aligned share cards and fixed Back after a broken heading link. [#138](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/138) added English and Chinese RSS feeds. [#139](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/139) separated book and project credits and [#140](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/140) updated the Volume II PDF credits. [#143](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/143) kept the next-chapter control visible through scroll bounce.
 
@@ -146,6 +148,44 @@ Choose later work by what readers need. Examples include English adaptations of 
   - Collecting Volume II into a book.
   - EPUB editions, subject to [current holds](#current-holds).
 
+<a name="practice-section"></a>
+
+### Practice section · 动手做 (proposal)
+
+**Status, 23 December 2026.** The author accepted the look and flow of a local Chinese mock-up. There is no Figma design, English edition or site code. The drafts and mock-up are local and are not in this repository. Building it before Phase 1 closes needs an [exception from the author](#order-of-work--rules-for-every-role-and-ai).
+
+**Who it is for.** The author reports that the first readers are mostly new graduates, job seekers and junior engineers, mainly in Australia. They want the basics. The section lets them do for themselves what the books describe.
+
+**Decided by the author**
+
+- Provide checklists and prompts, not courses. The reader copies one prompt into their own AI, which does the explaining. The site has no accounts, uploads, grading or hosted chat.
+- Organise by direction, then technology, then small topics. Each topic covers one thing and should take under an hour. Full stack is a checklist drawn from the directions. Every technology and checklist opens with a big-picture prompt and a short route map.
+- Start with the basics: TypeScript and React, Node.js, Python with FastAPI, Postgres and AWS. .NET, Azure, job search and the levels above basics come later.
+- Ask for a paid Claude or ChatGPT plan, a thinking model at medium effort and web search. Name no model versions.
+- Before any AWS or AI API practice, say that readers open their own account, may be charged, must clean up afterwards and pay for anything they leave running.
+- Let the reader's AI explain in its own words. Do not copy or quote teaching material. Official documentation is there for checking.
+- Write in Chinese first, then adapt the whole section into English.
+- Keep the V4 look. Enter from one panel on the home page, one row at the end of matching chapters and one footer link. Leave the top navigation alone.
+- A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. The list appears beside it on wide screens and folds on phones. Progress stays on the device.
+
+**Drafted so far.** The checklist has 280 topics in 34 groups, plus six goal checklists. Twelve topic prompts are written: ten for Git, one for AWS and one for an AI API. Of the 40 big-picture prompts, 18 are written. Simulated learners helped find faults in the topic prompts. They are not reader evidence. ChatGPT, real AWS and AI API accounts and real learners are untested.
+
+**Proposed, not decided**
+
+- End each stage with a prompt that combines its topics into one piece of the course sign-up project.
+- Alternate frontend and backend in the full-stack checklist, starting with one thin path from page to database.
+- Add four topics: checking a RAG's answers, extracting text from a PDF, uploading files and a week in a Scrum team.
+- Offer a starting point for readers who have not chosen a direction.
+
+**Next, in order**
+
+1. Test the two new rescue lines. Then a few friends of the author try the ten Git topics. This can happen before any site work.
+2. Draw the Chinese and English screens in Figma for phone and desktop, light and dark. **Stop: the author accepts them.**
+3. The author decides from that feedback whether to approve an exception or wait for Phase 3.
+4. Build, review and release under the usual separate approvals. Finish and test one group of topics before starting the next.
+
+**Open before building.** Split the Chapter 26 exercise, which is too long for one topic. Choose which chapters link to which topics. Decide how readers report a prompt that goes wrong.
+
 ## Frozen, and what would thaw it
 
 | Item | Thaw condition |
@@ -174,4 +214,5 @@ Record what readers could explain afterwards, which example helped and where the
 
 - Review the combined Figma design and confirm release actions separately. The author writes the homepage line.
 - Choose trial readers and timing, and decide whether to reopen any [held work](#current-holds).
+- Decide the [practice section](#practice-section) proposals and, after friends have tried the Git topics, whether to build it before Phase 3.
 - Decide on a custom domain and timing separately from the repository and Pages move.
