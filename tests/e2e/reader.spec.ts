@@ -1886,10 +1886,11 @@ test('Closing sections, chapter cross-links, the supplemental figure and old sha
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 760 });
     const title = (await closingTitle.boundingBox())!;
+    const list = (await page.locator('.closing-sections').boundingBox())!;
     for (const link of await closingLinks.all()) {
       const box = (await link.boundingBox())!;
       expect(Math.abs(box.x - title.x)).toBeLessThanOrEqual(1);
-      expect(box.width).toBeGreaterThan(200);
+      expect(box.width).toBeGreaterThan(list.width / 2);
       expect(box.height).toBeLessThanOrEqual(56);
     }
   }
