@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { chapterFigureMotion } from './chapter-figure-motion.ts';
+import { chapterFigure } from '../../styled-system/recipes/chapter-figure.js';
 
 type FigureProps = {
   url: string;
@@ -45,7 +46,7 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
     else dialog.current?.close();
   }
 
-  return <figure className="chapter-figure" id={`chapter-figure-${number}`}
+  return <figure className={chapterFigure()} id={`chapter-figure-${number}`}
       data-chapter-figure={number} data-figure-place={place} data-figure-returned={returned || undefined} data-figure-failed={!ready || undefined}>
     <div className="chapter-figure-content">
       {!ready && <div className="chapter-figure-fallback">

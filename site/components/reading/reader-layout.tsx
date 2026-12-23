@@ -16,7 +16,7 @@ import '../../styles/reader-chrome.css';
 import '../../styles/reader-sheets.css';
 import '../../styles/reader-wide-contents.css';
 import '../../styles/chapter-opener-end.css';
-import '../../styles/reader-recovery.css';
+import { recoveryNotice } from '../../styled-system/recipes/recovery-notice.js';
 import { ReaderFooter } from '../reader-footer.tsx';
 import '../../styles/reader-editions.css';
 import { rememberReloadPosition, takeReloadPosition } from './reload-position.ts';
@@ -252,7 +252,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     <div className="reader-body">
       <div className="chapter-column">
         {zh && chapter.bookId === 'work' && <p className="chapter-context visually-hidden">{getMessages(locale).chineseEdition}</p>}
-        {movedSection && <p className="reader-recovery-notice" role="status">{zh
+        {movedSection && <p className={recoveryNotice()} role="status">{zh
           ? '你分享的那一节已经换了位置，先帮你打开这一章的开头。'
           : 'That section has moved. You’re at the start of this chapter.'}</p>}
         {children}

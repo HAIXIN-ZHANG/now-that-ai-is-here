@@ -1,15 +1,18 @@
 import { defineRecipe, defineSlotRecipe } from '@pandacss/dev';
 
+// Recipes that draw their own button start from the same size, spacing and focus ring.
+export const actionBase = {
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'token(spacing.control.gap)',
+  minHeight: 'token(sizes.size.actionMin)', paddingInline: 'token(spacing.control.paddingInline)', paddingBlock: 'token(spacing.control.gap)',
+  borderRadius: 'token(radii.shape.control)', borderWidth: 'token(borderWidths.stroke.subtle)', borderStyle: 'solid',
+  font: 'inherit', textStyle: 'ui', textDecoration: 'none', cursor: 'pointer',
+  '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: 'token(spacing.focus.inset)' },
+} as const;
+
 export const action = defineRecipe({
   className: 'action',
   description: 'Shared native button and icon-button states.',
-  base: {
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'token(spacing.control.gap)',
-    minHeight: 'token(sizes.size.actionMin)', paddingInline: 'token(spacing.control.paddingInline)', paddingBlock: 'token(spacing.control.gap)',
-    borderRadius: 'token(radii.shape.control)', borderWidth: 'token(borderWidths.stroke.subtle)', borderStyle: 'solid',
-    font: 'inherit', textStyle: 'ui', textDecoration: 'none', cursor: 'pointer',
-    '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: 'token(spacing.focus.inset)' },
-  },
+  base: actionBase,
   variants: {
     visual: {
       primary: {

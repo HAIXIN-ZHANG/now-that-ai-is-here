@@ -1,7 +1,7 @@
 import type { Locale } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { routeHref, type volumeOneStudy } from '../../content/volume-one-study.ts';
-import './study-routes.css';
+import { studyRoutes } from '../../styled-system/recipes/study-routes.js';
 
 type Study = ReturnType<typeof volumeOneStudy>;
 
@@ -29,7 +29,7 @@ export function chapterStops(study: Study, chapterId: string, locale: Locale) {
 export function StudyRoutes({ study, locale }: { study: Study; locale: Locale }) {
   const zh = locale === 'zh';
   const start = zh ? '开始这条路线' : 'Start this route';
-  return <nav id="reading-routes" className="study-routes" aria-labelledby="reading-routes-heading">
+  return <nav id="reading-routes" className={studyRoutes()} aria-labelledby="reading-routes-heading">
     <h2 id="reading-routes-heading">{zh ? '阅读路线' : 'Reading routes'}</h2>
     <div className="study-route-cards">
       {Object.entries(study.routes).map(([key, { name, promise, chapterIds }]) => {

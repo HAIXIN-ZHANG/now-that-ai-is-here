@@ -29,6 +29,7 @@ import { chapterLanguageOptions } from '../../../../components/reading/chapter-l
 import { ReaderFooter } from '../../../../components/reader-footer.tsx';
 import { ChapterPagination, chapterEndNext } from '../../../../components/reading/chapter-pagination.tsx';
 import { ChapterFigure } from '../../../../components/reading/chapter-figure.tsx';
+import { figureOriginal } from '../../../../styled-system/recipes/figure-original.js';
 import { authoredCaption } from '../../../../components/reading/authored-caption.ts';
 import { getMessages, localePath } from '../../../../config/i18n.ts';
 import { chapterManifest, chapterNumber, chapterPath, chaptersForBook } from '../../../../content/manifest.ts';
@@ -119,7 +120,7 @@ async function ChapterOverview({ params }: OverviewProps) {
           const figure = proof?.figures.get(index);
           if (figure) return <ChapterFigure figure={figure} locale="en" key={index} />;
           const textFigure = proof?.disclosedFigureText.get(index);
-          if (textFigure) return <details className="chapter-figure-original" key={index}>
+          if (textFigure) return <details className={figureOriginal()} key={index}>
             <summary>Read the text version of Figure {textFigure}</summary>
             <MarkdownContent glossary={glossary} node={node} sharing={sharing} />
           </details>;

@@ -7,6 +7,12 @@ import {
   glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
 } from './panda/reader-recipes.ts';
 import {
+  chapterFigure, dialogPrimary, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
+  readerReport, recoveryNotice, reportTrigger,
+} from './panda/passage-recipes.ts';
+import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
+import { desktopPalette, searchDialog } from './panda/search-recipes.ts';
+import {
   bookShelf, entryPage, homePage, landingHeader, readingRestart, shelfResume, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
 
@@ -43,6 +49,9 @@ export default defineConfig({
         action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
         bookShelf, entryPage, homePage, landingHeader, readingRestart, shelfResume, volumeMapLink, volumePage,
+        chapterFigure, dialogPrimary, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
+        readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
+        desktopPalette, searchDialog,
       },
       slotRecipes: { readingNavigation, callout, codeBlock, comparison, searchSuggestions },
       breakpoints: { tablet: '768px', compact: '900px', wide: '1200px' },

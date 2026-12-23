@@ -5,6 +5,7 @@ import type { ChapterRecording } from '../../content/chapter-recordings.ts';
 import { formatDuration } from '../../content/chapter-recordings.ts';
 import { returningToChapter } from './book-return.ts';
 import { withBasePath } from '../../config/deployment.ts';
+import { passageStatus } from '../../styled-system/recipes/passage-status.js';
 
 export function PassageLanding() {
   const notice = useRef<HTMLDivElement>(null);
@@ -60,7 +61,7 @@ export function PassageLanding() {
     window.addEventListener('hashchange', recover);
     return () => { clear?.(); window.removeEventListener('hashchange', recover); };
   }, []);
-  return <div className="passage-recovery" ref={notice} role="status" />;
+  return <div className={passageStatus() + ' passage-recovery'} ref={notice} role="status" />;
 }
 
 export function ChapterAudio({ recording }: { recording: ChapterRecording }) {

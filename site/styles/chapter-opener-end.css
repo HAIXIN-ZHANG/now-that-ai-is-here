@@ -223,6 +223,15 @@
     overflow: hidden;
   }
 }
+.chapter-pagination .chapter-next:is(.study-route-next, :has(.study-rejoined-label)) {
+  border-radius: 16px;
+  padding: 16px;
+  min-height: 119px;
+  gap: 14px;
+  background: var(--colors-bg-subtle);
+}
+.chapter-pagination :is(.study-route-next .chapter-next-label, .study-rejoined-label) { color: var(--colors-fg-link); font-size: .8125rem; }
+.chapter-pagination .study-route-next:focus-visible { outline: 2px solid var(--colors-fg-link); outline-offset: 2px; }
 @media (scripting: none) {
   .chapter-work-actions > .chapter-end-share,
   .chapter-work-actions .chapter-end-meta { display: none; }

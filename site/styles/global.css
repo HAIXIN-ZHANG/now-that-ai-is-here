@@ -80,3 +80,18 @@
   .chapter-prose [data-passage-arrival] { animation: passage-arrival 2s both; }
   @keyframes passage-arrival { 75% { background: var(--colors-bg-selected); } to { background: transparent; } }
 }
+
+.chapter-prose p[data-passage-arrival] { border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .chapter-prose p[data-passage-arrival] { box-shadow: -3px 0 var(--colors-fg-link); }
+}
+@media (min-width: 800px) and (hover: hover), (min-width: 1024px) {
+  .chapter-prose p[data-passage-section]:not(:has(.chapter-margin-note)) { position: relative; }
+}
+@media (max-width: 340px) {
+  html[data-reader-scale="1.45"] .chapter-layout[data-reader-locale="zh"] .reader-body { padding-inline: 16px; }
+  html[data-reader-scale="1.45"] [data-reader-locale="zh"] .chapter-prose > p,
+  html[data-reader-scale="1.45"] [data-reader-locale="zh"] .chapter-prose :is(.chapter-note-pair > p, li > p) {
+    text-align: start;
+  }
+}

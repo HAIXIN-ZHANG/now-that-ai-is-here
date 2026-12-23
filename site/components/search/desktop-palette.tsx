@@ -9,7 +9,7 @@ import { paletteCommand, paletteSearch } from './palette.ts';
 import { searchMessages } from './messages.ts';
 import { indexFilename } from './search-source.ts';
 import { SuggestionList, useSearchSuggestions } from './search-suggestions.tsx';
-import '../../styles/desktop-palette.css';
+import { desktopPalette } from '../../styled-system/recipes/desktop-palette.js';
 
 const path = (value: string) => withBasePath(value, process.env.NEXT_PUBLIC_BASE_PATH);
 export type PaletteIndex = { lookup: ReturnType<typeof paletteSearch> };
@@ -85,7 +85,7 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
   const current = selected ?? suggested[Math.max(active, 0)];
   const indexes = new Map(matches.map((hit, i) => [hit, i]));
   const option = (i: number) => id + '-result-' + i;
-  return <div className="desktop-palette" onKeyDown={event => {
+  return <div className={desktopPalette()} onKeyDown={event => {
     if (composing || event.nativeEvent.isComposing || event.keyCode === 229) {
       if (event.key === 'Escape') event.preventDefault();
       return;

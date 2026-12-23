@@ -16,6 +16,7 @@ import { BrowserShortReadingLink } from './browser-short-reading.tsx';
 import { findRecording } from '../../content/chapter-recordings.ts';
 import { loadReadingFigures } from '../../content/reading-figures.ts';
 import { ChapterFigure } from './chapter-figure.tsx';
+import { figureOriginal } from '../../styled-system/recipes/figure-original.js';
 import { EnrolmentFigure } from './enrolment-figure.tsx';
 import type { LoadedChapter } from '../../content/load-book.ts';
 import { BookNavigation } from './book-navigation.tsx';
@@ -87,7 +88,7 @@ export async function ChapterReader({ chapter, book, navigationBook = book }: {
           return <Fragment key={index}>
             {node === diagram ? <EnrolmentFigure /> : null}
             {figure?.place === 'before' && <ChapterFigure figure={figure} />}
-            {figure?.place === 'before' ? <details className="chapter-figure-original">
+            {figure?.place === 'before' ? <details className={figureOriginal()}>
               <summary>{figure.originalLabel ?? '查看原文文字图'}</summary>
               <MarkdownContent glossary={glossary} node={node} sharing={sharing} caption={caption} />
             </details> : <MarkdownContent glossary={glossary} node={node} sharing={sharing} caption={caption} />}

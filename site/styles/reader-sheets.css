@@ -324,11 +324,8 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
 }
 
 @media (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait) {
-  .reader-dock .reader-v4-sheet button,
-  .reader-dock dialog[data-reader-search] button { min-inline-size: 44px; }
-  .reader-dock dialog[data-reader-search] .search-field input { min-block-size: 44px; }
-  .reader-v4-sheet,
-  .reader-dock dialog.search-dialog[data-reader-search] {
+  .reader-dock .reader-v4-sheet button { min-inline-size: 44px; }
+  .reader-v4-sheet {
     inset: auto 0 0;
     width: min(560px, 100%);
     margin: 0 auto;

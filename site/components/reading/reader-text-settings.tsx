@@ -7,6 +7,7 @@ import { useReadingSizes } from '../../theme/use-reading-sizes.ts';
 import { readerTones, useReaderTone } from '../../theme/use-reader-tone.ts';
 import { useTheme } from '../../theme/use-theme.ts';
 import { ReadingRoleSizes } from '../ui/reading-size-control.tsx';
+import { recoveryNotice } from '../../styled-system/recipes/recovery-notice.js';
 
 export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; onSizeChange?: () => void }) {
   const zh = locale === 'zh';
@@ -38,7 +39,7 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
   const scaleIndex = values.scale !== undefined ? readingScales.indexOf(values.scale) : initial;
   const temporary = sessionOnly || toneTemporary;
   return <div ref={panel} className="reader-text-settings">
-    {temporary && <p role="status" className="reader-recovery-notice reader-storage-notice">
+    {temporary && <p role="status" className={recoveryNotice() + ' reader-storage-notice'}>
       <strong>{zh ? '这台设备不允许保存设置。' : 'This device won’t save these settings.'}</strong>{' '}
       {zh ? '改动在本次浏览有效。' : 'Your changes apply for this visit.'}
     </p>}
