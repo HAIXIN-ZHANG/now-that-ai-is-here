@@ -3,100 +3,87 @@ import { defineRecipe } from '@pandacss/dev';
 // Pages a reader passes through before a chapter: home, bookshelf, part openers and the book map.
 const touch = 'token(sizes.size.actionMin)';
 const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
+const coverShadow = '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)';
 
 export const entryPage = defineRecipe({
   className: 'entry09',
   base: {
     // Accepted shelf and book entrances. Keep tap targets and allow titles to grow.
     'main:has(> &)': { width: '100%', maxWidth: 'none', padding: 0, margin: 0 },
-    '--v4-cover-blue': '#0d65f4', '--face': 'token(fonts.readingChinese)',
+    '--face': 'token(fonts.readingChinese)',
     '--hair': '1px solid token(colors.border.default)', color: 'token(colors.fg.default)', lineBreak: 'strict',
     overflowWrap: 'anywhere',
     '&:lang(en)': { '--face': 'token(fonts.readingEnglish)' },
-    '& :is(h1, h2, blockquote, ul, p)': { margin: 0, padding: 0 },
-    '& :is(h1, h2)': { font: '700 1.875rem/1.3 var(--face)', textWrap: 'balance' },
-    '& h1:lang(en)': { fontWeight: 600, fontSize: '1.75rem' },
-    // The resume link sets its own small size elsewhere; on the shelf it follows the cards.
-    '& .shelf-resume small': { fontSize: 'token(fontSizes.ui.caption)' },
+    '& :is(h1, blockquote, p), & .entry-list :is(h2, ul)': { margin: 0, padding: 0 },
+    '& h1': { font: '700 1.75rem/1.36 var(--face)', textWrap: 'balance' },
+    '& h1:lang(en)': { fontWeight: 600 },
     '& small': {
-      display: 'block', font: '500 token(fontSizes.ui.caption)/1.45 token(fonts.ui)', color: 'token(colors.fg.muted)',
+      display: 'block', font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)', color: 'token(colors.fg.muted)',
     },
-    '& :is(.entry-hero, .entry-strip, .entry-more)': {
+    '& :is(.entry-hero, .v4-home-shelf, .entry-more)': {
       width: 'min(100% - 44px, 1008px)', marginInline: 'auto',
     },
     '& img[data-book]': {
-      display: 'block', height: 'auto', borderRadius: '3px 8px 8px 3px', boxShadow: '0 6px 12px rgb(16 39 85 / .18)',
+      display: 'block', height: 'auto', borderRadius: '3px 5px 5px 3px', boxShadow: coverShadow,
     },
     '& .entry-hero': {
-      display: 'grid', alignItems: 'center', paddingTop: '22px', rowGap: '20px',
+      display: 'grid', alignItems: 'center', paddingTop: '18px', rowGap: '24px',
       gridTemplateColumns: 'minmax(0, 1fr)',
     },
     '& .entry-cover': { width: 'min(220px, 100%)', justifySelf: 'center' },
     '& .entry-cover img': { width: '100%' },
-    '& .entry-hero[data-resume=false] .entry-cover img[data-book]': { boxShadow: '0 16px 28px rgb(16 53 123 / .25)' },
-    '& .entry-intro h1': { marginTop: '7px' },
-    '& .entry-next': { marginTop: '-8px' },
+    '& .entry-intro small, & .entry-last small:first-child': { fontWeight: 500 },
+    '& .entry-intro h1': { marginTop: '8px' },
+    '& .entry-next': { marginTop: '-10px' },
     '& .entry-next blockquote': {
       borderInlineStart: 'token(borderWidths.stroke.focus) solid token(colors.accent.default)',
-      paddingInlineStart: '14px', font: '400 1rem/1.75 var(--face)',
+      paddingInlineStart: '14px', font: '400 1.0625rem/1.65 var(--face)',
     },
-    '& .entry-hero[data-resume=true]': { gridTemplateColumns: '86px minmax(0,1fr)', gap: '12px', paddingTop: '12px' },
+    '& .entry-hero[data-resume=true]': { gridTemplateColumns: 'min(96px, 30%) minmax(0,1fr)', gap: '14px 16px' },
     '& .entry-hero[data-resume=true] h1': { fontSize: '1.375rem' },
     '& .entry-hero[data-resume=true] .entry-next': { gridColumn: '1 / -1', margin: 0 },
-    '& .entry-last': { padding: '13px 16px', border: 'var(--hair)', borderRadius: '14px' },
-    '& .entry-last strong': { display: 'block', marginTop: '4px', font: '600 1.25rem/1.3 var(--face)' },
-    '& .entry-buttons, & .entry-actions, & .entry-more': {
+    '& .entry-last': { padding: '12px 16px', border: 'var(--hair)', borderRadius: '14px' },
+    '& .entry-last strong': { display: 'block', marginBlock: '4px', font: '700 1.125rem/1.45 var(--face)' },
+    '& .entry-buttons, & .shelf-actions .entry-actions, & .entry-more': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px',
     },
     '& .entry-buttons': { margin: '22px 0 12px', justifyContent: 'center' },
     '& .entry-last + .entry-buttons': { marginTop: '14px' },
-    '& :is(.entry-actions, .entry-buttons, .entry-more) a': {
+    '& :is(.shelf-actions, .entry-buttons, .entry-more) a': {
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       minHeight: touch, maxWidth: '100%', color: 'token(colors.fg.link)',
-      textDecoration: 'none', font: '500 token(fontSizes.ui.label)/1.35 token(fonts.ui)',
+      textDecoration: 'none', font: '500 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)',
     },
     '& .entry-buttons a': {
-      minWidth: 'min(105px, 100%)', paddingInline: '14px', border: 'var(--hair)',
-      borderRadius: 'token(radii.shape.card)',
+      minHeight: '48px', paddingInline: '22px', border: 'var(--hair)',
+      borderRadius: 'token(radii.shape.control)',
     },
     '& .entry-buttons .entry-primary': {
       color: 'token(colors.onAccent)', background: 'token(colors.accent.default)', border: 'none',
-      width: '100%', fontSize: '1rem', fontWeight: 600, borderRadius: '14px', minHeight: '50px',
+      width: '100%', fontSize: '1rem', fontWeight: 600,
     },
-    '& .entry-strip ul': { display: 'grid', listStyle: 'none', gap: '6px' },
-    '& .entry-strip li': { display: 'flex', alignItems: 'flex-start', gap: '12px', minHeight: '78px' },
-    '& h2 a': { color: 'inherit', textDecoration: 'none' },
-    '& .entry-actions': { marginTop: '9px', gap: '8px' },
-    '& .entry-strip': { marginTop: '18px' },
-    '& .entry-strip li h2': { fontSize: 'token(fontSizes.ui.subhead)' },
-    '& .entry-strip .entry-actions': { marginTop: 0, columnGap: '16px' },
-    '& .entry-strip li img': { width: '52px', flex: 'none' },
-    '& .entry-more': { marginBlock: '32px 52px', gap: '18px', borderTop: 'var(--hair)' },
-    '& :is(h2, .entry-more, .entry-buttons, .entry-actions) a:hover': { textDecoration: 'underline' },
+    '& .entry-list h2 a': { color: 'inherit', textDecoration: 'none' },
+    '& .entry-more': { marginBlock: '0 48px', gap: '0 18px', borderTop: 'var(--hair)', paddingTop: '12px' },
+    '& :is(.entry-list h2, .entry-more, .entry-buttons, .shelf-actions) a:hover': { textDecoration: 'underline' },
     '@media (max-width:899px)': {
       '& .entry-hero[data-resume=false] .entry-intro h1:lang(zh) span:not(:only-child)': { display: 'block' },
-      '& .entry-hero[data-resume=false] + .entry-strip:not(:target)': { display: 'none' },
     },
     '@media (min-width:900px)': {
-      '& :is(.entry-hero, .entry-strip, .entry-more)': { width: 'min(1008px, 88vw)' },
-      '& small, & .shelf-resume small': { fontSize: 'token(fontSizes.ui.footnote)', letterSpacing: '.04em' },
-      '& .entry-strip ul': { gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '28px' },
+      '& :is(.entry-hero, .v4-home-shelf, .entry-more)': { width: 'min(1008px, 88vw)' },
       '& h1': { fontSize: '2.875rem' },
       '& h1:lang(en)': { fontSize: '2.75rem' },
-      '& .entry-hero': { gridTemplateColumns: '300px minmax(0,1fr)', gap: '0 8%', marginTop: '68px', padding: 0 },
+      '& .entry-hero': { gridTemplateColumns: '300px minmax(0,1fr)', gap: '0 8%', marginTop: '56px', padding: 0 },
       '& .entry-cover': { width: '100%', gridRow: '1 / 3' },
       '& .entry-intro': { alignSelf: 'end' },
-      '& .entry-next': { marginTop: '18px', alignSelf: 'start' },
+      '& .entry-intro h1': { marginTop: '14px' },
+      '& .entry-next': { marginTop: '14px', alignSelf: 'start' },
       '& .entry-next blockquote': { textWrap: 'balance', fontSize: '1.1875rem' },
-      '& .entry-hero[data-resume=true]': { gridTemplateColumns: '132px minmax(0,1fr)', gap: '0 28px', padding: 0 },
-      '& .entry-hero[data-resume=true] .entry-cover': { alignSelf: 'start' },
+      '& .entry-hero[data-resume=true]': { gridTemplateColumns: '176px minmax(0,1fr)', gap: '0 28px', padding: 0 },
       '& .entry-hero[data-resume=true] h1': { fontSize: '2.25rem' },
-      '& .entry-hero[data-resume=true] .entry-next': { gridColumn: 2, marginTop: '22px' },
+      '& .entry-hero[data-resume=true] .entry-next': { gridColumn: 2, marginTop: '12px' },
       '& .entry-last': { maxWidth: '480px' },
-      '& .entry-buttons, & .entry-last + .entry-buttons': { justifyContent: 'start', gap: '12px', marginTop: '22px' },
-      '& .entry-buttons .entry-primary': { width: 'auto', paddingInline: '26px' },
-      '& .entry-strip': { marginTop: '68px', borderTop: 'var(--hair)', paddingTop: '22px' },
-      '& .entry-strip li img': { width: '56px' },
+      '& .entry-buttons, & .entry-last + .entry-buttons': { justifyContent: 'start', gap: '12px', marginTop: '20px' },
+      '& .entry-buttons .entry-primary': { width: 'auto', paddingInline: '30px' },
     },
     '& .entry-shelf': { width: 'min(100% - 44px, 1112px)', marginInline: 'auto' },
     '& .entry-shelf h1:lang(zh), & .entry-shelf h1:lang(en)': {
@@ -211,7 +198,7 @@ export const landingHeader = defineRecipe({
   className: 'v4-home-bar',
   base: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
-    font: '550 token(fontSizes.ui.label)/1.3 token(fonts.ui)', '--v4-cover-blue': 'token(colors.accent.default)',
+    font: '500 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)',
     position: 'sticky', top: 0, zIndex: 8, minHeight: '54px',
     paddingInline: 'max(min(22px, 5.65vw), (100% - 1112px) / 2)', background: 'token(colors.bg.canvas)',
     borderBottom: hairline,
@@ -219,14 +206,11 @@ export const landingHeader = defineRecipe({
       display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'inherit',
       textDecoration: 'none',
     },
-    '& .v4-home-brand': { gap: '6px', minWidth: 0, overflowWrap: 'anywhere' },
+    '& .v4-home-brand': { gap: '8px', minWidth: 0, overflowWrap: 'anywhere' },
     '& .v4-home-mark': {
-      display: 'grid', placeItems: 'center', width: '22px', height: '22px', borderRadius: '5px',
-      background: 'var(--v4-cover-blue)', flex: 'none',
-    },
-    '& .v4-home-mark::after': {
-      content: '""', width: '11px', height: '12px', border: '1.5px solid white', borderInlineStartWidth: '3px',
-      borderRadius: '1px',
+      width: '24px', height: '24px', flex: 'none', fill: 'token(colors.onAccent)',
+      '& rect': { fill: 'token(colors.accent.default)' },
+      '& path + path': { opacity: .62 },
     },
     '& .v4-home-tools': { display: 'flex', alignItems: 'center' },
     '& .v4-home-language': { justifyContent: 'center', minWidth: touch },
@@ -243,18 +227,19 @@ export const landingHeader = defineRecipe({
     '& .search-trigger': { display: 'grid', placeItems: 'center' },
     '& .appearance-trigger': { minWidth: touch, flexShrink: 0 },
     '& :is(.search-trigger-label, kbd)': { display: 'none' },
-    '@media (min-width: 900px)': {
-      '& .v4-home-mark': { width: '26px', height: '26px', borderRadius: '6px' },
-    },
     '@media (scripting: none)': {
       '& .search-trigger, & .appearance-control': { display: 'none' },
     },
     'body:has(&) > .site-header': { display: 'none' },
     'html:has(&)': { scrollPaddingTop: '70px' },
     '& .appearance-trigger svg': { display: 'none' },
-    '& .appearance-trigger::after': { content: '"Aa"', font: '650 1.125rem/1 token(fonts.ui)' },
+    '& .appearance-trigger::after': { content: '"Aa"', font: '600 1.1875rem/1 token(fonts.ui)' },
     '@media (min-width: 600px) and (max-width: 1023px)': { paddingInline: '32px' },
-    '@media (min-width: 768px)': { minHeight: '60px' },
+    '@media (min-width: 768px)': {
+      minHeight: '60px', fontSize: '1rem',
+      '& .v4-home-brand': { gap: '9px' },
+      '& .v4-home-mark': { width: '28px', height: '28px' },
+    },
     '@supports (backdrop-filter: blur(20px))': {
       background: 'color-mix(in srgb, token(colors.bg.canvas) 92%, transparent)', backdropFilter: 'blur(20px)',
     },
@@ -275,7 +260,7 @@ export const landingHeader = defineRecipe({
 export const homePage = defineRecipe({
   className: 'home-page',
   base: {
-    '--v4-cover-blue': '#0d65f4', '--v4-home-paper': 'token(colors.bg.canvas)',
+    '--v4-home-paper': 'token(colors.bg.canvas)',
     '--v4-home-reading-face': 'token(fonts.readingChinese)', color: 'token(colors.fg.default)',
     background: 'var(--v4-home-paper)',
     // Fill the shared width, so changing language does not move the page.
@@ -317,7 +302,7 @@ export const homePage = defineRecipe({
     },
     '& .v4-home-secondary a': {
       display: 'inline-grid', alignItems: 'center', minHeight: touch,
-      color: 'token(colors.fg.muted)', font: '550 token(fontSizes.ui.footnote)/1.3 token(fonts.ui)',
+      color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.4 token(fonts.ui)',
       textDecoration: 'none',
     },
     '& .v4-home-secondary a:hover': { textDecoration: 'underline' },
@@ -325,7 +310,7 @@ export const homePage = defineRecipe({
     '&:is(.v4-zh-home, .v4-en-home) .v4-home-secondary a': {
       minHeight: touch,
       border: hairline,
-      borderRadius: 'token(radii.shape.control)', paddingInline: '12px', justifyContent: 'center',
+      borderRadius: 'token(radii.shape.control)', paddingInline: '14px', justifyContent: 'center',
     },
     '&:is(.v4-zh-home, .v4-en-home) .v4-home-secondary > a:first-child, & .v4-home-secondary a[data-pdf-edition="revised"]': {
       color: 'token(colors.fg.link)',
@@ -345,11 +330,11 @@ export const homePage = defineRecipe({
       boxShadow: '0 3px 8px rgb(0 0 0 / .05)', lineHeight: '1.5',
     },
     '& .v4-home-resume p': {
-      margin: 0, color: 'token(colors.fg.muted)', font: '550 token(fontSizes.ui.caption)/1.5 token(fonts.ui)',
+      margin: 0, color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.45 token(fonts.ui)',
     },
-    '& .v4-home-resume strong': { font: '700 1.0625rem/1.45 var(--v4-home-reading-face)' },
+    '& .v4-home-resume strong': { font: '700 1.125rem/1.45 var(--v4-home-reading-face)' },
     '& .v4-home-resume span': {
-      font: '400 token(fontSizes.ui.label)/1.4 var(--v4-home-reading-face)', color: 'token(colors.fg.muted)',
+      font: '400 token(fontSizes.ui.subhead)/1.45 var(--v4-home-reading-face)', color: 'token(colors.fg.muted)',
     },
     '& .v4-home-resume span:empty': { display: 'none' },
     // The English home uses its own reading face and a quieter opening.
@@ -413,45 +398,54 @@ export const homePage = defineRecipe({
   },
 });
 
+// Phones and the two-book rows put the cover beside its text. The home page stacks them from 900px.
 export const bookShelf = defineRecipe({
   className: 'v4-home-shelf',
   base: {
-    margin: '26px 0 18px', scrollMarginTop: '16px',
-    '& h2': {
-      margin: '0 0 14px', color: 'token(colors.fg.muted)',
-      font: '550 token(fontSizes.ui.footnote)/1.35 token(fonts.ui)',
+    '--shelf-face': 'token(fonts.readingChinese)', '&:lang(en)': { '--shelf-face': 'token(fonts.readingEnglish)' },
+    margin: '48px 0', scrollMarginTop: '72px', overflowWrap: 'anywhere',
+    '& :is(h2, h3)': { margin: 0, color: 'token(colors.fg.default)', font: '700 1.125rem/1.45 var(--shelf-face)' },
+    '& h2 a': { display: 'inline-flex', alignItems: 'center', gap: '.25em', minHeight: touch, marginBlock: '-9px' },
+    '& :is(h2, h3) a': { color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+    '& ul': { display: 'grid', gap: '28px', margin: '28px 0 0', padding: 0, listStyle: 'none' },
+    '& li': {
+      position: 'relative', display: 'grid', gridTemplateColumns: 'min(96px, 30%) minmax(0, 1fr)', alignItems: 'center',
+      columnGap: '18px', minWidth: 0,
     },
-    '& ul': { display: 'grid', gap: '12px', margin: 0, padding: 0, listStyle: 'none' },
-    '& li': { minWidth: 0 },
-    '& .home-book-controls': { paddingInlineStart: '64px' },
-    '& .home-book-controls .entry-actions': { display: 'flex', gap: '0 16px', flexWrap: 'wrap' },
-    '& .home-book-controls a': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch,
-      font: '500 token(fontSizes.ui.label)/1.4 token(fonts.ui)',
-    },
-    '& li > :is(a, .v4-shelf-unavailable)': {
-      display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', alignItems: 'center', gap: '12px',
-      color: 'inherit', textDecoration: 'none',
-    },
-    '& li > a:hover strong': { textDecoration: 'underline' },
     '& .v4-shelf-cover': {
-      display: 'block', width: '52px', height: 'auto', borderRadius: '3px 5px 5px 3px',
-      boxShadow: '2px 4px 8px rgb(0 0 0 / .1)',
+      display: 'block', width: '100%', height: 'auto', borderRadius: '3px 5px 5px 3px', boxShadow: coverShadow,
     },
-    '& strong': {
-      display: 'block', font: '650 token(fontSizes.ui.subhead)/1.4 var(--v4-home-reading-face)',
-      overflowWrap: 'anywhere',
+    // One link per book: the title, with its target stretched over the cover.
+    '& h3 a::after': {
+      content: '""', position: 'absolute', insetInlineStart: 0, top: '50%', transform: 'translateY(-50%)',
+      width: 'min(96px, 30%)', aspectRatio: '740 / 1050',
     },
     '& small': {
-      display: 'block', marginBlockStart: '2px', color: 'token(colors.fg.muted)',
-      font: 'token(fontSizes.ui.caption)/1.35 token(fonts.ui)',
+      display: 'block', marginTop: '2px', color: 'token(colors.fg.muted)', font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
+    },
+    '& .entry-place + small': { marginTop: 0 },
+    '& .entry-actions': { display: 'flex', flexWrap: 'wrap', gap: '0 20px' },
+    '& .entry-actions a': {
+      display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none',
+      font: '600 token(fontSizes.ui.subhead)/1.45 token(fonts.ui)', '&:hover': { textDecoration: 'underline' },
     },
     '@media (min-width: 900px)': {
-      marginBlockStart: '46px',
-      '& ul': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '24px' },
+      marginBlock: '64px',
+      '&[data-layout="rows"] ul': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+      '&[data-layout="columns"]': {
+        '& ul': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '16px' },
+        '& li': { display: 'flex', flexDirection: 'column', textAlign: 'center' },
+        '& .v4-shelf-cover': { width: '168px' },
+        '& li > div': { display: 'flex', flexDirection: 'column', flex: 1, width: '100%', marginTop: '22px' },
+        '& h3': { textWrap: 'balance' },
+        '& h3 a::after': { insetInlineStart: 'calc(50% - 84px)', top: 0, transform: 'none', width: '168px' },
+        '& small': { marginTop: '6px' },
+        '& .entry-place': { marginTop: '12px' },
+        '& .entry-place + small': { marginTop: 0 },
+        // Keep the actions of all three books on one line, whatever the title length.
+        '& .entry-actions': { justifyContent: 'center', marginTop: 'auto', paddingTop: '1px' },
+      },
     },
-    '& li > a[href]': { gridTemplateColumns: '52px minmax(0, 1fr) auto' },
-    '& li > a > [aria-hidden="true"]:last-child': { color: 'token(colors.fg.muted)', fontSize: '1.25rem' },
   },
 });
 
@@ -462,7 +456,7 @@ export const shelfResume = defineRecipe({
     minHeight: '50px', paddingBlock: '10px', color: 'token(colors.fg.link)', textDecoration: 'none',
     font: '600 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
     borderBlock: hairline,
-    '& small': { fontSize: 'token(fontSizes.ui.footnote)', color: 'token(colors.fg.muted)' },
+    '& small': { fontSize: 'token(fontSizes.ui.label)', color: 'token(colors.fg.muted)' },
     '& strong': { color: 'token(colors.fg.default)', fontFamily: 'token(fonts.readingChinese)' },
     '&:lang(en) strong': { fontFamily: 'token(fonts.readingEnglish)' },
     '&:hover strong': { textDecoration: 'underline' },
@@ -479,7 +473,7 @@ export const readingRestart = defineRecipe({
   base: {
     display: 'grid', placeItems: 'center', width: 'max-content', minHeight: touch,
     paddingInline: '8px', marginInline: 'auto', color: 'token(colors.fg.link)',
-    font: '550 token(fontSizes.ui.subhead)/1.3 token(fonts.ui)', textDecoration: 'none',
+    font: '600 1rem/1.3 token(fonts.ui)', textDecoration: 'none',
     '.v4-home-reading &': { maxWidth: '100%', overflowWrap: 'anywhere' },
     '@media (min-width: 900px)': { marginInline: 0 },
   },
@@ -488,40 +482,22 @@ export const readingRestart = defineRecipe({
 export const volumePage = defineRecipe({
   className: 'volume-page',
   base: {
-    '& .volume-map-shell, & .volume-part-shell': {
-      maxWidth: '560px', minHeight: 'min(100svh, 56rem)', margin: '0 auto', background: 'token(colors.bg.canvas)',
-      color: 'token(colors.fg.default)',
-    },
-    '& .volume-part-shell': { maxWidth: '688px' },
-    '& .volume-map-header': {
-      position: 'relative', zIndex: 2, top: 0, display: 'grid', gridTemplateColumns: '46px minmax(0, 1fr) 46px',
-      alignItems: 'center', justifyItems: 'center', gap: '.25rem', minHeight: '52px', padding: '0 12px',
-      background: 'token(colors.bg.canvas)', font: '550 token(fontSizes.ui.label)/1.3 token(fonts.ui)',
-    },
-    '& .volume-map-header h1': { margin: 0, font: 'inherit' },
-    '& .volume-map-header a': { color: 'inherit', textDecoration: 'none' },
-    '& .volume-pane-close, & .volume-part-map-icon': {
-      display: 'grid', placeItems: 'center', width: touch, height: touch, font: '400 1.5rem/1 token(fonts.ui)',
-    },
-    '& .volume-part-map-icon': { fontSize: '1rem' },
-    '& .volume-part-book': { minWidth: 0, padding: '8px 0', textAlign: 'center', overflowWrap: 'anywhere' },
-    '& .volume-map-body, & .volume-part-body': {
-      padding: '16px clamp(16px, 5.64vw, 22px) max(32px, env(safe-area-inset-bottom))',
+    '& :is(.volume-map-shell, .volume-part-shell)': {
+      '--map-face': 'token(fonts.readingChinese)', background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)',
+      '&:lang(en)': { '--map-face': 'token(fonts.readingEnglish)' },
     },
     '& .volume-map-intro': {
-      margin: '4px 0 12px', font: '400 token(fontSizes.ui.subhead)/1.8 token(fonts.readingChinese)',
-      color: 'token(colors.fg.muted)',
+      margin: '10px 0 24px', font: '400 token(fontSizes.reading.chinese)/1.65 var(--map-face)', color: 'token(colors.fg.muted)',
     },
-    '& .volume-map-layers, & .volume-part-chapters': { listStyle: 'none', margin: 0, padding: 0 },
-    '& .volume-map-layers': { display: 'grid', gap: '5px' },
+    '& .volume-map-layers': { display: 'grid', gap: '10px', listStyle: 'none', margin: 0, padding: 0 },
     '& .volume-map-layer': {
-      isolation: 'isolate', position: 'relative', display: 'flex', minWidth: 0, alignItems: 'center',
-      justifyContent: 'space-between', gap: '.5rem', padding: '0 11px', borderRadius: 'token(radii.shape.card)',
-      background: 'token(colors.bg.subtle)', paddingBlock: '6px',
+      isolation: 'isolate', position: 'relative', minWidth: 0, padding: '18px 16px 8px', borderRadius: '14px',
+      background: 'token(colors.bg.subtle)',
     },
-    '& .volume-map-layer[data-layer="5"]': { marginTop: '15px', position: 'relative' },
+    // The first four regions answer a request. The rest keep the whole site running.
+    '& .volume-map-layer[data-layer="5"]': { marginTop: '25px' },
     '& .volume-map-layer[data-layer="5"]::before': {
-      content: '""', position: 'absolute', inset: '-9px 0 auto',
+      content: '""', position: 'absolute', inset: '-18px 0 auto',
       borderTop: '1px dashed token(colors.border.default)',
     },
     '& .volume-layer-tint': {
@@ -535,62 +511,56 @@ export const volumePage = defineRecipe({
     '& .volume-map-layer[data-chosen] .volume-layer-label, & .volume-map-layers:not(:has([data-chosen])) .volume-map-layer:is([data-current], :has(:target)) .volume-layer-label': {
       color: 'token(colors.fg.link)',
     },
+    '& .volume-layer-label': { margin: 0, overflowWrap: 'anywhere', font: '700 1.125rem/1.45 var(--map-face)' },
+    '& :is(.volume-layer-description, small)': {
+      margin: '2px 0 0', color: 'token(colors.fg.muted)', font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
+    },
     '& .volume-map-layer a': {
-      minHeight: touch, scrollMarginBlockStart: '60px', color: 'inherit',
+      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'baseline', columnGap: '12px',
+      minHeight: touch, paddingBlock: '12px', scrollMarginBlockStart: '80px', borderTop: hairline, color: 'inherit',
       textDecoration: 'none', touchAction: 'manipulation',
     },
-    '& .volume-map-layer > a': {
-      display: 'flex', width: '100%', gap: '.5rem', alignItems: 'center', justifyContent: 'space-between',
-    },
-    '& .volume-map-layer a:is(:hover, :focus-visible, :target, [aria-current])': {
+    '& .volume-layer-description + a': { marginTop: '14px' },
+    '& .volume-map-layer a:is(:hover, :focus-visible, :target, [aria-current]) .volume-map-question': {
       color: 'token(colors.fg.link)', textDecoration: 'underline',
     },
-    '& .volume-layer-label': {
-      overflowWrap: 'anywhere', font: '400 token(fontSizes.ui.label)/1.5 token(fonts.readingChinese)',
-    },
-    '& .volume-layer-part, & .volume-layer-options a': { font: '550 .6875rem/1.35 token(fonts.ui)' },
-    '& .volume-map-layer[data-layer="1"]': { display: 'block' },
-    '& .volume-layer-options a': { display: 'flex', gap: '8px', justifyContent: 'space-between', alignItems: 'center' },
-    '& .volume-layer-part': { flex: 'none' },
     '& .volume-map-question': {
-      display: 'block', font: 'token(fontSizes.ui.footnote)/1.5 token(fonts.readingChinese)',
-      overflowWrap: 'anywhere',
+      gridColumn: '1 / -1', overflowWrap: 'anywhere', font: '400 token(fontSizes.reading.chinese)/1.55 var(--map-face)',
     },
-    '& .volume-map-question small': {
-      display: 'block', color: 'token(colors.fg.muted)', font: 'token(fontSizes.ui.caption)/1.5 token(fonts.ui)',
+    '& .volume-layer-part': {
+      whiteSpace: 'nowrap', color: 'token(colors.fg.link)', font: '500 token(fontSizes.ui.subhead)/1.45 token(fonts.ui)',
     },
     '& .volume-map-location': {
-      margin: '11px 0 0', color: 'token(colors.fg.muted)',
-      font: '550 token(fontSizes.ui.caption)/1.35 token(fonts.ui)',
+      margin: '14px 0 0', color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.45 token(fonts.ui)',
     },
     '& .volume-sr-only': {
       position: 'absolute', width: '1px', height: '1px', margin: '-1px', clipPath: 'inset(50%)', overflow: 'hidden',
       whiteSpace: 'nowrap',
     },
-    '& .volume-part-start': { textAlign: 'center', padding: '24px 0 2px' },
-    '& .volume-part-number': {
-      margin: '0 0 12px', color: 'token(colors.fg.link)', font: '400 4rem/1 token(fonts.readingEnglish)',
+    '@media (min-width: 768px)': {
+      '& .volume-map-intro': { marginBottom: '26px' },
+      '& .volume-map-layer': { paddingInline: '22px' },
+      '& .volume-map-question': { gridColumn: 1, fontSize: '1.125rem' },
+      '& .volume-layer-part': { gridArea: '1 / 2 / 3', alignSelf: 'center' },
     },
-    '& .volume-part-start h1': {
-      margin: 0, font: '700 clamp(1.5rem, 6vw, 2.25rem)/1.35 token(fonts.readingChinese)', lineBreak: 'strict',
+    '& .volume-part-start': { textAlign: 'center' },
+    // Part titles keep the reader's own scale and heading face, at the sizes of this page.
+    '& .volume-part-body .volume-part-start:not([data-original])': {
+      '--number-size': '3.25rem', '--number-leading': '1.2', '--title-size': '1.75rem', '--title-leading': '1.42',
+      paddingBlock: '20px 0', marginBlockEnd: '24px',
+      '@media (min-width: 768px)': {
+        '--number-size': '4rem', '--title-size': '2.125rem', paddingTop: '36px', marginBlockEnd: '36px',
+      },
     },
+    '& .volume-part-body .volume-part-number': { margin: '0 0 6px', color: 'token(colors.fg.link)' },
+    '& .volume-part-start h1': { margin: 0 },
     '& .volume-part-intro': {
-      margin: '24px 0', font: '400 1.03125rem/1.95 token(fonts.readingChinese)', textAlign: 'justify',
-      lineBreak: 'strict',
-    },
-    '& .volume-part-chapters li': { borderTop: hairline },
-    '& .volume-part-chapters a': {
-      display: 'grid', gridTemplateColumns: 'minmax(1.6em, max-content) minmax(0, 1fr)', alignItems: 'center',
-      gap: '9px', minHeight: touch, padding: '6px 0', textDecoration: 'none',
-      color: 'inherit', font: '400 token(fontSizes.ui.subhead)/1.45 token(fonts.readingChinese)',
-    },
-    '& .volume-part-chapters a:is(:hover, :focus-visible)': { color: 'token(colors.fg.link)', textDecoration: 'underline' },
-    '& .volume-part-chapter-number': {
-      whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'token(colors.fg.muted)',
+      margin: '0 0 28px', font: '400 token(fontSizes.reading.chinese)/1.9 var(--map-face)', textAlign: 'justify', lineBreak: 'strict',
+      '&:lang(en)': { fontSize: 'token(fontSizes.reading.english)', lineHeight: 1.67, textAlign: 'start' },
     },
     '& .volume-part-map-link': {
-      display: 'inline-flex', alignItems: 'center', gap: '.35em', minHeight: touch,
-      marginBlockStart: '8px', font: '550 token(fontSizes.ui.footnote)/1.35 token(fonts.ui)',
+      display: 'inline-flex', alignItems: 'center', gap: '.35em', minHeight: touch, marginTop: '10px', color: 'token(colors.fg.link)',
+      textDecoration: 'none', font: '500 token(fontSizes.ui.subhead)/1.45 token(fonts.ui)', '&:hover': { textDecoration: 'underline' },
     },
     '@media (prefers-reduced-motion: no-preference) and (scripting: enabled)': {
       '& .volume-map-layer': {
@@ -606,27 +576,6 @@ export const volumePage = defineRecipe({
       '& .volume-map-layers:not([data-pressing]):has(a:focus-visible) .volume-map-layer': { animation: 'none' },
       '& .volume-map-layers[data-pressing] .volume-map-layer': { animationPlayState: 'paused' },
     },
-    '& [data-map-locale="en"] :is(.volume-map-intro, .volume-layer-label, .volume-part-start h1, .volume-part-intro, .volume-part-chapters a)': {
-      fontFamily: 'token(fonts.readingEnglish)',
-    },
-    '& [data-map-locale="en"] .volume-part-intro': { textAlign: 'start' },
-    '& [data-map-locale="en"] .volume-map-layer': { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto' },
-    '& [data-map-locale="en"] .volume-map-layer > a': {
-      display: 'grid', gridColumn: '1 / -1', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '3px .5rem',
-      padding: '5px 0',
-    },
-    '& .volume-layer-description': {
-      gridColumn: '1 / -1', color: 'token(colors.fg.muted)',
-      font: '400 token(fontSizes.ui.footnote)/1.35 token(fonts.ui)',
-    },
-    '& [data-map-locale="en"] .volume-map-layer > .volume-layer-description': { margin: '-5px 0 6px' },
-    '& .volume-map-destinations ul': { listStyle: 'none', padding: 0 },
-    '& .volume-map-destinations a': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch,
-    },
-    '& [data-map-locale="en"] .volume-map-layer[data-layer="1"]': { gridTemplateColumns: 'minmax(0, 1fr)', gap: '6px' },
-    '& [data-map-locale="en"] .volume-layer-options a': { minHeight: touch, paddingBlock: '6px' },
-    '& [data-map-locale="en"] .volume-map-question': { fontFamily: 'token(fonts.readingEnglish)' },
   },
 });
 

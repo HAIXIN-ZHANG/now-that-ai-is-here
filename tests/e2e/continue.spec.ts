@@ -370,9 +370,9 @@ test('a real read outranks chapter opens while a revision is pending, including 
   await page.goBack();
   await expect(page.locator('.update-notice')).toBeAttached();
   expect(await clock()).toBe(before);
-  for (const path of ['/zh/', '/zh/books/']) {
+  for (const [path, link] of [['/zh/', '[data-edition="life"] .entry-actions a'], ['/zh/books/', '.shelf-resume']]) {
     await page.goto(at(path), fixtureLoad(page));
-    const resume = page.locator('.shelf-resume');
+    const resume = page.locator(link).first();
     await expect(resume).toHaveAttribute('href', new RegExp(essay + '#passage-'));
     await resume.click();
     await expect(page.locator('.update-notice')).toBeAttached();

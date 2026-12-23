@@ -2,67 +2,54 @@ import { defineRecipe } from '@pandacss/dev';
 
 // Contents pages and the English lists that point to Chinese chapters.
 const touch = 'token(sizes.size.actionMin)';
+const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
+const ui = (size: 'label' | 'subhead', lineHeight: number, weight = 400) =>
+  `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 
 export const directoryPage = defineRecipe({
   className: 'v4-zh-directory',
   base: {
     'body:has(&) > .site-header': { display: 'none' },
-    '--v4-cover-blue': '#0d65f4',
     '& .v4-home-language': { minWidth: touch, paddingInline: '6px' },
-    '& .directory-layout': { display: 'block', maxWidth: '760px', marginInline: 'auto', minHeight: 0 },
-    // Both Volume I editions keep one 532px text column, whatever their longest title.
-    '& .directory-layout.volume-one-directory': { width: '100%', maxWidth: '580px' },
-    // When the heading and the map link do not fit side by side, the link moves below as a whole.
-    '& .volume-one-directory .v4-contents-heading': { flexWrap: 'wrap', columnGap: '12px', rowGap: 0 },
-    '& .volume-one-directory .v4-contents-heading h1': { maxWidth: '100%', overflowWrap: 'break-word' },
-    '& .volume-one-directory .v4-contents-heading a': { whiteSpace: 'normal' },
-    // Keep a wrapped title clear of the rules above and below it.
-    '@media (min-width: 600px)': {
-      '& .volume-one-directory .directory-chapters .available-chapters li a': { paddingBlock: '8px' },
+  },
+});
+
+// Contents, book map, part pages and edition notes share one column, back link and title.
+export const pageColumn = defineRecipe({
+  className: 'page-column',
+  base: {
+    width: 'min(100% - 44px, 760px)', marginInline: 'auto', paddingBlock: '8px 48px', overflowWrap: 'anywhere',
+    '& .page-back': {
+      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none',
+      font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
     },
-    '@media (min-width: 900px)': {
-      '& .directory-layout.volume-one-directory': { maxWidth: 'calc(532px + 2 * clamp(24px, 4vw, 52px))' },
+    '& h1': { margin: 0, font: '700 2rem/1.375 token(fonts.ui)', letterSpacing: 0, textWrap: 'balance' },
+    '@media (min-width: 768px)': { paddingBlock: '28px 64px', '& h1': { fontSize: '2.25rem' } },
+  },
+});
+
+// One soft card per group. The number has its own column; an unnumbered piece starts at the edge.
+export const chapterRows = defineRecipe({
+  className: 'chapter-rows',
+  base: {
+    listStyle: 'none', margin: 0, padding: 0, borderRadius: '14px', background: 'token(colors.bg.subtle)',
+    '& > li': { position: 'relative', margin: 0, paddingInline: '18px', borderTop: hairline, '&:first-child': { borderTop: 0 } },
+    '& :is(a, p[aria-disabled])': {
+      display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '50px', margin: 0, paddingBlock: '13px',
+      color: 'token(colors.fg.default)', textDecoration: 'none', font: '500 1rem/1.5 token(fonts.ui)',
+      '&:lang(en)': { fontWeight: 600 },
     },
-    '& .v4-contents-heading': { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' },
-    '& .v4-contents-heading h1': { margin: 0 },
-    '& .v4-contents-heading a': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch, whiteSpace: 'nowrap',
+    '& p[aria-disabled]': { color: 'token(colors.fg.muted)' },
+    '& li:has(.directory-chapter-number) a': { paddingInlineStart: '2.375rem' },
+    '& .directory-chapter-number': {
+      whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'token(colors.fg.muted)', font: ui('subhead', 1.6, 500),
     },
-    '& .directory-chapters > section': { marginBlock: '0 20px' },
-    '& .directory-chapters > section h3': {
-      marginBlock: '0 8px', color: 'token(colors.fg.muted)',
-      font: '550 token(fontSizes.ui.label)/1.4 token(fonts.ui)',
-    },
-    '& .directory-layout .directory-chapters .available-chapters': {
-      borderRadius: '14px', backgroundColor: 'token(colors.bg.subtle)',
-    },
-    '& .directory-layout .directory-chapters .available-chapters li': {
-      gridTemplateColumns: 'minmax(1.6em, max-content) minmax(0, 1fr)', alignItems: 'center', columnGap: '6px',
-      padding: '0 12px',
-    },
-    '& .directory-layout .directory-chapters .available-chapters li:first-child': { borderTop: 0 },
-    '& .directory-chapter-number': { paddingBlockStart: 0 },
-    '& .directory-chapters .available-chapters li a': {
-      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', columnGap: '8px',
-      minBlockSize: touch,
-    },
-    // The closing sections have no number, so align them with the chapter titles above.
-    '& .directory-layout .directory-chapters .closing-sections': { margin: 0, padding: 0, listStyle: 'none' },
-    '& .directory-layout .directory-chapters .closing-sections li': {
-      gridTemplateColumns: '1.6em minmax(0, 1fr)', columnGap: '6px', padding: '0 12px',
-    },
-    '& .directory-layout .directory-chapters .closing-sections li:first-child': { borderTop: 0 },
-    '& .directory-chapters .closing-sections a': {
-      gridColumn: 2, alignItems: 'center', flexDirection: 'row', justifyContent: 'start',
-      minBlockSize: touch,
-    },
-    '& .directory-chapters .available-chapters .chapter-edition': {
-      margin: 0, padding: '2px 8px', borderRadius: 'token(radii.shape.pill)', whiteSpace: 'nowrap',
-    },
-    '& .directory-chapters .chapter-edition[data-revision="revised"]': { backgroundColor: 'token(colors.bg.selected)' },
-    // Give the PDF link in the directory introduction the same target as its footer link.
-    '& .reading-index > p > a[download]': {
-      display: 'inline-flex', alignItems: 'center', minBlockSize: touch,
+    // Beside the first line of its title, inside the same link area.
+    '& li > .directory-chapter-number': { position: 'absolute', insetBlockStart: '13px', pointerEvents: 'none' },
+    '& .directory-chapter-title': { flex: 1, minWidth: 0, overflowWrap: 'anywhere' },
+    '& a:hover .directory-chapter-title': { textDecoration: 'underline' },
+    '& :is(.directory-chapter-state, .directory-chapter-language)': {
+      flex: 'none', color: 'token(colors.fg.muted)', font: ui('label', 1.5),
     },
   },
 });
@@ -70,35 +57,55 @@ export const directoryPage = defineRecipe({
 export const directoryLayout = defineRecipe({
   className: 'directory-layout',
   base: {
-    '&[data-edition="en"]': { display: 'block', maxWidth: '720px', marginInline: 'auto' },
-    '&[data-edition="en"] .directory-chapters h3': {
-      color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.4 token(fonts.ui)',
+    '& .reading-index': { maxWidth: 'none' },
+    // When the title and the map link do not fit side by side, the link moves below as a whole.
+    '& .v4-contents-heading': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: '12px' },
+    '& .v4-contents-heading h1': { maxWidth: '100%', overflowWrap: 'break-word' },
+    '& .v4-contents-heading a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginBlock: '3px', textDecoration: 'none', font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' } },
+    '& .reading-index > p': { margin: '8px 0 0', color: 'token(colors.fg.muted)', font: ui('subhead', 1.6) },
+    '& .directory-jumps': { display: 'flex', flexWrap: 'wrap', gap: '0 18px', marginTop: '10px' },
+    '& :is(.directory-jumps a, .text-link)': {
+      display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none',
+      font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
     },
-    '&[data-edition="en"] .directory-chapter-language': {
-      alignSelf: 'start', minBlockSize: 0, borderRadius: 'token(radii.shape.pill)', padding: '2px 7px',
-      color: 'token(colors.fg.muted)', background: 'token(colors.bg.subtle)',
-      font: '650 .6875rem/1.35 token(fonts.ui)', whiteSpace: 'nowrap',
+    '& .directory-chapters': { margin: '32px 0 24px', padding: 0, border: 0 },
+    '& .directory-chapters > section + section': { marginTop: '32px' },
+    '& .directory-chapters > section > :is(h2, h3)': {
+      margin: '0 0 12px', scrollMarginBlockStart: '5rem', color: 'token(colors.fg.default)', font: '700 1.0625rem/1.53 token(fonts.ui)',
+      '& a': { color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
     },
-    '&[data-edition="en"] .directory-chapters li a': {
-      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'start',
-      minBlockSize: touch,
-    },
-    '&[data-edition="en"] .directory-chapter-title': { minInlineSize: 0, textWrap: 'balance' },
-    '& .reading-index h1': { textWrap: 'balance' },
-    '&[data-edition="zh"] .reading-index h1': { wordBreak: 'keep-all' },
-    '& .directory-chapter-number': { whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
-    '& .directory-jumps': { display: 'flex', flexWrap: 'wrap', gap: '0 12px', marginBlock: '8px 14px' },
-    '& .directory-jumps a': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch,
-      fontSize: 'token(fontSizes.ui.label)', color: 'token(colors.fg.link)',
-    },
-    '& .directory-chapters h3': { scrollMarginBlockStart: '5rem' },
-    '& .reading-index .continue-reading': { marginBlock: '8px', padding: 0, border: 0 },
+    '& .chapter-rows + .chapter-rows': { marginTop: '8px' },
+    '& .reading-index .continue-reading': { margin: '8px 0 0', padding: 0, border: 0, background: 'none', maxWidth: 'none' },
     '& .reading-index .continue-reading a': {
-      display: 'block', margin: 0, padding: '10px 0', minHeight: touch, lineHeight: '1.5',
+      display: 'block', margin: 0, padding: '10px 0', minHeight: touch, border: 0, background: 'none',
+      color: 'token(colors.fg.link)', textDecoration: 'none', font: ui('subhead', 1.6, 500), '&:hover': { textDecoration: 'underline' },
       whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'start',
     },
     '& .reading-index .continue-reading .continue-chapter': { display: 'inline', margin: 0, font: 'inherit' },
+  },
+});
+
+// Known issues and About. The share and report controls sit side by side under the text.
+export const notePage = defineRecipe({
+  className: 'note-page',
+  base: {
+    '& article': {
+      font: '400 token(fontSizes.reading.chinese)/1.88 token(fonts.readingChinese)',
+      '&:lang(en)': { font: '400 token(fontSizes.reading.english)/1.67 token(fonts.readingEnglish)' },
+      '& h1': { textAlign: 'start' },
+      '& > p': { margin: '20px 0 0' },
+      '& > :first-child + p': { marginTop: '18px' },
+      '& > a[download]': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginTop: '8px', font: ui('subhead', 1.45, 500) },
+    },
+    '& .note-actions': {
+      display: 'flex', flexWrap: 'wrap', gap: '0 28px', marginTop: '28px', paddingTop: '14px', borderTop: hairline,
+      '@media (scripting: none)': { display: 'none' },
+    },
+    '& .note-actions button': {
+      minHeight: touch, padding: 0, border: 0, background: 'none', color: 'token(colors.fg.link)', cursor: 'pointer',
+      textAlign: 'start', textDecoration: 'none', font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
+    },
+    '& .section-copy-status': { margin: 0, color: 'token(colors.fg.muted)', font: ui('label', 1.5) },
   },
 });
 
@@ -106,7 +113,6 @@ export const chapterOverview = defineRecipe({
   className: 'english-chapter-overview',
   base: {
     'body:has(&) > .site-header': { display: 'none' },
-    '& > .v4-home-bar': { '--v4-cover-blue': '#0d65f4' },
   },
 });
 

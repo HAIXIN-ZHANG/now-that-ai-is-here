@@ -11,6 +11,7 @@ import { nodeText } from '../content/markdown.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
+import { BookShelf } from './book-shelf.tsx';
 import { BookEntry, ShelfCards, type ShelfItem } from './reading/shelf-cards.tsx';
 import { entryPage } from '../styled-system/recipes/entry-page.js';
 
@@ -59,15 +60,14 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
   }
   const active = cards.find(book => book.id === current);
   const alternate = current ? previewRoot(current, other) : shelf(other);
-  const shelfLabel = zh ? '三本书' : 'Three books';
   return <SeriesPage className={entryPage()} locale={locale} bookId={current}>
     <ReaderLandingHeader locale={locale} bookId={current} shelf={!current}
       language={{ href: alternate, label: getMessages(locale).switchLabel }} />
     {active && current ? <>
-      <BookEntry item={active} locale={locale} quote={quote} />
-      <ShelfCards locale={locale} items={cards} current={current} />
+      <BookEntry item={active} locale={locale} quote={quote}
+        scope={current === 'life' ? bookCatalog.life.editions[locale].status + (zh ? ' · 试读版' : ' · Beta') : bookCatalog.guide.editions.zh.status} />
+      <BookShelf locale={locale} current={current} />
       <nav className="entry-more" aria-label={zh ? '关于本书' : 'About this book'}>
-        <Link prefetch={false} href={shelf(locale)}>{shelfLabel}</Link>
         <Link prefetch={false} href={active.home + 'about/'}>
           {current === 'life' ? zh ? '关于这一版与 PDF' : 'Edition & PDF' : zh ? '关于这一版' : 'About this edition'}
         </Link>

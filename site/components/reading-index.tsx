@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Locale } from '../config/i18n.ts';
 import Link from 'next/link';
 import { volumePart, volumePartPath } from '../config/volume-map-paths.ts';
+import { bookCatalog } from '../config/books.ts';
 import { site } from '../config/site.ts';
 import { getMessages } from '../config/i18n.ts';
 import { getBook, getRevisedBook, getReaderEnglishBook, type ReadingBook } from '../content/book.ts';
@@ -13,6 +14,8 @@ import { chineseDestinations } from '../styled-system/recipes/chinese-destinatio
 import { readingLocator } from '../content/reading-locator.ts';
 import { ContinueReading } from './reading/continue-reading.tsx';
 import { BrowserShortReadingLink } from './reading/browser-short-reading.tsx';
+import { pageColumn } from '../styled-system/recipes/page-column.js';
+import { chapterRows } from '../styled-system/recipes/chapter-rows.js';
 import { directoryLayout } from '../styled-system/recipes/directory-layout.js';
 import { chineseOriginals } from '../styled-system/recipes/chinese-originals.js';
 
@@ -26,8 +29,9 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
   const availability = englishEditionCounts(chapters.map(chapter => chapter.entry));
   const closing = chapters.find(chapter => chapter.entry.part === 9);
   return (
-    <div className={directoryLayout() + ' volume-one-directory'} data-edition={locale}>
+    <div className={directoryLayout() + ' ' + pageColumn()} data-edition={locale}>
       <section className="reading-index" aria-labelledby="contents-title">
+        <Link prefetch={false} className="page-back" href={bookCatalog.work.editions[locale].home}><span aria-hidden="true">‹</span> {bookCatalog.work.editions[locale].title}</Link>
         <div className="v4-contents-heading">
           <h1 id="contents-title">{locale === 'en' ? messages.directory.title : '目录'}</h1>
           {mapLink}
@@ -40,7 +44,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
           {groups.filter(part => /^part-[1-8]$/.test(part.id)).map(part =>
             <a key={part.id} href={'#' + part.id} aria-label={part.title}>{part.title.split(' · ')[0]}</a>)}
         </nav>
-        <section className="directory-chapters home-chapters" aria-labelledby="directory-available">
+        <section className="directory-chapters" aria-labelledby="directory-available">
           <h2 id="directory-available" className="visually-hidden">{locale === 'en' ? 'Chapters available in English' : messages.directory.available}</h2>
           <p id="directory-availability" className="visually-hidden">{locale === 'en' ? 'English editions' : messages.chineseEdition}</p>
           {groups.map(part => {
@@ -48,8 +52,8 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
             const opener = number && (locale === 'en' || localChapters) ? volumePartPath(number, locale) : undefined;
             return <section key={part.id} aria-labelledby={part.id}>
             <h3 id={part.id}>{opener ? <Link prefetch={false} href={opener}>{part.title}</Link> : part.title}</h3>
-            <ol className="available-chapters" start={part.entries[0].order}>{part.entries.map(chapter => <li key={chapter.id}>
-              <span className="directory-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>
+            <ol className={'available-chapters ' + chapterRows()} start={part.entries[0].order}>{part.entries.map(chapter => <li key={chapter.id}>
+              {chapterNumber(chapter) !== undefined && <span className="directory-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>}
               <div>
                 <Link prefetch={false} href={chapterPath(chapter, locale)} hrefLang={locale} aria-describedby="directory-availability"
                   data-english-availability={locale === 'en' ? englishAvailability(chapter.id) : undefined}>
@@ -65,7 +69,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
                 {!chapter.localPreview && messages.chapterBenefits[chapter.id] ? <p>{messages.chapterBenefits[chapter.id]}</p> : null}
               </div>
             </li>)}</ol>
-            {locale === 'zh' && part.id === 'part-9' && closing ? <ul className="closing-sections">
+            {locale === 'zh' && part.id === 'part-9' && closing ? <ul className={"closing-sections " + chapterRows()}>
               {closing.headings.filter(heading => heading.level === 2).map(heading => <li key={heading.id}>
                 <Link prefetch={false} href={chapterPath(closing.entry) + '#' + encodeURIComponent(heading.id)}>{heading.title}</Link>
               </li>)}

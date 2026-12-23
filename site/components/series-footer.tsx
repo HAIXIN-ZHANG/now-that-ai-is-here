@@ -1,14 +1,14 @@
 'use client';
 
 import { useReaderTone } from '../theme/use-reader-tone.ts';
-import { Fragment, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
 import { alternateLocalePath, getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { AppearanceControl } from './ui/appearance-control.tsx';
-import { volumeOneDownloadLinks, volumeTwoProofs, volumeTwoProofLabel } from '../content/downloads.ts';
+import { volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofs, volumeTwoProofLabel } from '../content/downloads.ts';
 import { withBasePath } from '../config/deployment.ts';
 import { usePathname } from 'next/navigation';
 import { seriesFooter } from '../styled-system/recipes/series-footer.js';
@@ -31,9 +31,11 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
   const { tone } = useReaderTone();
   const columns = useSyncExternalStore(subscribe, () => wide().matches, () => false);
   const zh = locale === 'zh';
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH;
+  const proof = volumeTwoProofDownload(locale);
   const messages = getMessages(locale);
   const pathname = usePathname();
-  const alternate = recovery ? localePath(zh ? 'en' : 'zh') : alternateLocalePath(pathname ?? localePath(locale), locale, process.env.NEXT_PUBLIC_BASE_PATH);
+  const alternate = recovery ? localePath(zh ? 'en' : 'zh') : alternateLocalePath(pathname ?? localePath(locale), locale, basePath);
   const home = localePath(locale);
   const books = localePath(locale, 'books/');
   const root = books + { work: 'volume-one', life: 'everyday-life', guide: 'production-guide' }[bookId] + '/';
@@ -41,30 +43,27 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
     ...(zh ? [bookCatalog.guide.editions.zh] : [])];
   const groups = [
     { title: zh ? '三本书' : 'Books in English', links: <>
-      {editions.map(({ title, home }) => <Fragment key={home}>
-        <Link prefetch={false} href={home}>{title}</Link>
-        {home === bookCatalog.life.editions[locale].home && <VolumeTwoDownload locale={locale} />}
-      </Fragment>)}
+      {editions.map(({ title, home }) => <Link key={home} prefetch={false} href={home}>{title}</Link>)}
       <Link prefetch={false} href={books}>{zh ? '选书' : 'Bookshelf'}</Link>
     </> },
     { title: zh ? '阅读 · 第一册' : 'Read Volume I', links: <>
       <Link prefetch={false} href={readingRoot('work', locale)}>{messages.contents}</Link>
       <Link prefetch={false} href={home + '#reading-routes'}>{zh ? '阅读路线' : 'Reading routes'}</Link>
       <Link prefetch={false} href={bookMapPath(locale)}>{zh ? '全书地图' : 'A map of the book'}</Link>
-      {volumeOneDownloadLinks(locale).map(({ edition, path, label }) =>
-        <a key={edition} data-pdf-edition={edition} download href={withBasePath(path, process.env.NEXT_PUBLIC_BASE_PATH)}>{label}</a>)}
-
     </> },
-    { title: zh ? '这个项目' : 'Project', links: <>
+    { title: zh ? '下载 PDF' : 'PDF downloads', links: <>
+      {volumeOneDownloadLinks(locale).map(({ edition, path, name, detail }) =>
+        <a key={edition} className="series-download" data-pdf-edition={edition} download href={withBasePath(path, basePath)}>{name}<small>{detail}</small></a>)}
+      <a className="series-download" data-volume-two-proof={locale} download href={withBasePath(proof.path, basePath)}>{proof.name}<small>{proof.detail}</small></a>
+    </> },
+    { title: zh ? '项目与帮助' : 'Project and help', links: <>
       {bookId !== 'work' && <Link prefetch={false} href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
       <Link prefetch={false} href={root + 'updates/'}>{zh ? '更新记录' : 'Updates'}</Link>
       <Link prefetch={false} href={root + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
-      <a href={site.repository}>GitHub ↗</a>
-    </> },
-    { title: zh ? '帮助' : 'Help', links: <>
       <a href={site.issues}>{messages.feedback} <span aria-hidden="true">↗</span></a>
       <AppearanceControl locale={locale} footer />
-      {bookId !== 'guide' && <a href={withBasePath(alternate, process.env.NEXT_PUBLIC_BASE_PATH)}
+      <a href={site.repository}>GitHub <span aria-hidden="true">↗</span></a>
+      {bookId !== 'guide' && <a href={withBasePath(alternate, basePath)}
         hrefLang={zh ? 'en' : 'zh'} lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '中文'}</a>}
     </> },
   ];

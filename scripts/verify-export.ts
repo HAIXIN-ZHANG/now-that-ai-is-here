@@ -21,7 +21,7 @@ import { loadReadingFigures, type ReadingFigure } from '../site/content/reading-
 import { hasEnglishClosingNavigation } from '../site/components/reading/english-closing-navigation.ts';
 import printEdition from '../book/print/volume-one/edition.json' with { type: 'json' };
 import { checkVolumeOnePrintSources, checkedVolumeTwoProofs } from './release-metadata.ts';
-import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
+import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { readingParts } from '../site/content/reading-parts.ts';
 import { walkMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
@@ -66,6 +66,11 @@ type ChapterPage = {
   archived: boolean;
 };
 const chapterPages = new Map<string, ChapterPage>();
+// A footer download shows its name, then the size and scope on a second line.
+function footerDownload({ name, detail }: { name: string; detail: string }) {
+  return `${escapeHtml(name)}<small>${escapeHtml(detail)}</small>`;
+}
+
 function addChapter(page: ChapterPage, language: 'en' | 'zh-CN', title: string, counterpart: string) {
   const file = page.route.slice(1) + 'index.html';
   chapterPages.set(file, page);
@@ -370,7 +375,7 @@ for (const [page, language, title, alternatePath] of pages) {
   const alternateLanguage = language === 'en' ? 'zh' : 'en';
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
   if (['index.html', 'zh/index.html', 'read/index.html', 'zh/read/index.html'].includes(page)) {
-    const mainDownloads = [...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)]
+    const mainDownloads = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
       .map(([, tag, text]) => ({ attrs: attributes(tag), label: text }))
       .filter(({ attrs }) => attrs['data-pdf-edition']);
     const expected = volumeOneDownloadLinks(language === 'en' ? 'en' : 'zh');
@@ -380,7 +385,7 @@ for (const [page, language, title, alternatePath] of pages) {
       const edition = expected[index % expected.length];
       assert.equal(attrs['data-pdf-edition'], edition.edition, `${page}: the revised PDF must come first`);
       assert.equal(attrs.href, basePath + edition.path, `${page}: incorrect edition path`);
-      assert.equal(label, escapeHtml(edition.label), `${page}: incorrect localized edition label`);
+      assert.ok([escapeHtml(edition.label), footerDownload(edition)].includes(label), `${page}: incorrect localized edition label`);
       assert.ok(Object.hasOwn(attrs, 'download'), `${page}: PDF link lost download behavior`);
     }
   }
@@ -428,9 +433,6 @@ for (const [page, language, title, alternatePath] of pages) {
       assert.ok(html.includes(`id="part-${part}"`) && links.some(link => link.href === basePath + volumePartPath(part, mapLocale)),
         `Map: part ${part} is not reachable`);
     }
-    if (mapLocale === 'en') for (const link of englishParts.navigation) {
-      assert.ok(links.some(item => item.href === basePath + link.href), `English map: reviewed starting link missing: ${link.href}`);
-    }
   }
   if (page === 'read/index.html' || page === 'zh/read/index.html') {
     const locale = language === 'en' ? 'en' : 'zh';
@@ -439,7 +441,7 @@ for (const [page, language, title, alternatePath] of pages) {
       const heading = html.match(new RegExp(`<h3 id="${part.id}">([\\s\\S]*?)</h3>`))?.[1];
       assert.ok(heading?.includes(escapeHtml(part.title)), `${page}: reading part absent`);
     }
-    const chapterLists = [...html.matchAll(/<ol class="available-chapters"[^>]*>([\s\S]*?)<\/ol>/g)];
+    const chapterLists = [...html.matchAll(/<ol class="available-chapters[^"]*"[^>]*>([\s\S]*?)<\/ol>/g)];
     const destinations = chapterLists.flatMap(([, list]) =>
       [...list.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag).href));
     assert.deepEqual(destinations, expected.map(item => basePath + chapterPath(item.entry, locale)),
@@ -596,14 +598,15 @@ for (const { route, bookId, locale, title, kind, sha256 } of additional) {
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
   if (kind !== 'chapter') {
     const about = bookId === 'life' && route.endsWith('/about/');
-    const downloads = [...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)]
+    const downloads = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
       .map(([, tag, label]) => ({ attrs: attributes(tag), label }))
       .filter(({ attrs }) => Object.hasOwn(attrs, 'data-volume-two-proof'));
     assert.equal(downloads.length, about ? 2 : 1, page + ': missing or duplicate Volume II proof');
-    for (const { attrs, label } of downloads) {
+    for (const [index, { attrs, label }] of downloads.entries()) {
       assert.equal(attrs['data-volume-two-proof'], locale, page);
       assert.equal(attrs.href, basePath + volumeTwoProofs[locale].path, page);
-      assert.equal(label, volumeTwoProofLabel(locale), page);
+      // The About article names the file in one line. The footer, always last, adds a detail line.
+      assert.equal(label, index === downloads.length - 1 ? footerDownload(volumeTwoProofDownload(locale)) : volumeTwoProofLabel(locale), page);
       assert.ok(Object.hasOwn(attrs, 'download'), page + ': missing proof download behavior');
     }
   }

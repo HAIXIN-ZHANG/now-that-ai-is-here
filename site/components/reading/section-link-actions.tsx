@@ -11,20 +11,21 @@ type Props = {
   context: SharingContext;
   headingId: string;
   headingTitle: string;
-  chapterEnd?: { previous?: ReactNode; next?: ReactNode; edition?: ReactNode };
+  /** `note` is a standalone page, such as Known issues: share and report sit side by side. */
+  chapterEnd?: { note?: boolean; previous?: ReactNode; next?: ReactNode; edition?: ReactNode };
 };
 
 export function SectionLinkActions({ context, headingId, headingTitle, chapterEnd }: Props) {
   const zh = context.locale !== 'en';
   const [copy, setCopy] = useState<{ url: string; result: 'copied' | 'manual' } | null>(null);
 
-  const inlineReport = chapterEnd && context.bookId === 'work';
+  const inlineReport = chapterEnd && (chapterEnd.note || context.bookId === 'work');
   const report = <ReportAction context={context} create={() => ({ heading: headingTitle, url: sectionUrl(window.location.href, headingId) })}>
     {chapterEnd ? (zh ? '报告问题' : 'Report a problem') : (zh ? '查看纠错信息' : 'Preview correction')}
   </ReportAction>;
 
   return <>
-    <div className={inlineReport ? 'chapter-work-actions' : chapterEnd ? 'chapter-end-actions' : 'section-action-controls'}>
+    <div className={chapterEnd?.note ? 'note-actions' : inlineReport ? 'chapter-work-actions' : chapterEnd ? 'chapter-end-actions' : 'section-action-controls'}>
       {chapterEnd?.previous}
       <Button visual={chapterEnd ? null : 'quiet'} className={chapterEnd ? 'chapter-end-share' : undefined} onClick={async () => {
         const url = sectionUrl(window.location.href, headingId);

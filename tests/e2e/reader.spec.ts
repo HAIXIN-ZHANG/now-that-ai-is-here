@@ -7,7 +7,7 @@ import { getRevisedBook } from '../../site/content/book.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { volumeOneDownloadLinks, revisedVolumeOnePdf, volumeTwoProofs } from '../../site/content/downloads.ts';
+import { volumeOneDownloadLinks, revisedVolumeOnePdf } from '../../site/content/downloads.ts';
 import { localEnglishPairs } from '../../site/content/local-english-pairs.ts';
 import { localEntries } from '../../site/content/local-edition.ts';
 import { chapterManifest, chapterNumber, chapterPath, legacyHeadingAliases, type ChapterEntry } from '../../site/content/manifest.ts';
@@ -384,13 +384,13 @@ test('missing routes localize the page and browser tab', { tag: '@smoke' }, asyn
   }
 });
 
-test('404 footer lists the books, PDF and bookshelf for the requested language', async ({ page, baseURL, health }) => {
+test('404 footer lists the books and bookshelf for the requested language', async ({ page, baseURL, health }) => {
   for (const locale of ['zh', 'en'] as const) {
     const zh = locale === 'zh';
     const url = new URL(at(zh ? '/zh/read/missing-review-page/' : '/read/missing-review-page/'), baseURL).href;
     health.allowHttpFailure(url, 404);
     const expected = [
-      bookCatalog.work.editions[locale].home, bookCatalog.life.editions[locale].home, volumeTwoProofs[locale].path,
+      bookCatalog.work.editions[locale].home, bookCatalog.life.editions[locale].home,
       ...(zh ? [bookCatalog.guide.editions.zh.home] : []), zh ? '/zh/books/' : '/books/',
     ].map(at);
     for (const width of [390, 1440]) {
@@ -418,7 +418,7 @@ test('404 footer lists the books, PDF and bookshelf for the requested language',
         await expect(links.nth(index)).toBeVisible();
         await expect(links.nth(index)).toBeInViewport();
       }
-      if (zh) await expect(links.nth(3)).toHaveText(bookCatalog.guide.editions.zh.title);
+      if (zh) await expect(links.nth(2)).toHaveText(bookCatalog.guide.editions.zh.title);
       await expect(links.last()).toHaveText(zh ? '选书' : 'Bookshelf');
     }
   }
@@ -1312,11 +1312,11 @@ test('V4 home uses the local cover and real localized reading links across viewp
     await expect(shelf.getByRole('link')).toHaveCount(locale === 'zh' ? 7 : 5);
     await expect(shelf.locator('[aria-current="page"]')).toHaveAttribute('href', at(locale === 'en' ? '/' : '/zh/'));
     const second = bookCatalog.life.editions[locale];
-    await expect(shelf.getByRole('link', { name: second.title + ' ' + second.status, exact: true }))
+    await expect(shelf.getByRole('link', { name: second.title, exact: true }))
       .toHaveAttribute('href', at(locale === 'en' ? '/books/everyday-life/' : '/zh/books/everyday-life/'));
     await expect(shelf.getByRole('link', { name: (locale === 'zh' ? '开始阅读 · ' : 'Start reading · ') + second.title, exact: true }))
       .toHaveAttribute('href', at(second.entry + 'opening/'));
-    await expect(shelf.locator('.v4-shelf-unavailable a')).toHaveCount(0);
+    if (locale === 'en') await expect(shelf.locator('[data-edition="guide"] a')).toHaveCount(0);
     await expect(hero.locator('.v4-english-availability')).toHaveCount(0);
 
     const cover = hero.locator('.v4-cover');
@@ -1352,10 +1352,11 @@ test('V4 home uses the local cover and real localized reading links across viewp
         await element.decode();
         const bounds = element.getBoundingClientRect();
         const title = element.nextElementSibling!.getBoundingClientRect();
-        return { width: bounds.width, height: bounds.height, right: bounds.right, titleLeft: title.left };
+        return { width: bounds.width, height: bounds.height, right: bounds.right, bottom: bounds.bottom, titleLeft: title.left, titleTop: title.top };
       });
       expect(image.width / image.height).toBeCloseTo(740 / 1050, 2);
-      expect(image.right).toBeLessThan(image.titleLeft);
+      if (width < 900) expect(image.right).toBeLessThan(image.titleLeft);
+      else expect(image.bottom).toBeLessThan(image.titleTop);
     }
     observations.push({ locale, mode, viewport: width, ...geometry });
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -1440,7 +1441,7 @@ test('V4 home keyboard navigation, real search, language switch and enlarged tex
   await page.goto(at('/zh/'), fixtureLoad(page));
   await page.evaluate(() => {
     const elements = [...window.document.querySelectorAll<HTMLElement>(
-      '.v4-home-bar a, .v4-home-bar button, .v4-home-introduction h1, .v4-home-introduction p, .v4-home-reading a, .v4-home-shelf strong, .v4-home-shelf small')];
+      '.v4-home-bar a, .v4-home-bar button, .v4-home-introduction h1, .v4-home-introduction p, .v4-home-reading a, .v4-home-shelf h3 a, .v4-home-shelf small')];
     const sizes = elements.map(element => ({ element, size: parseFloat(window.getComputedStyle(element).fontSize), line: parseFloat(window.getComputedStyle(element).lineHeight) }));
     for (const { element, size, line } of sizes) { element.style.fontSize = size * 2 + 'px'; if (Number.isFinite(line)) element.style.lineHeight = line * 2 + 'px'; }
   });
@@ -2002,15 +2003,15 @@ test('the paper prototype opens its authored states and returns, and the approve
   const links = group.locator('a[data-pdf-edition]');
   await expect(links.first()).not.toBeVisible();
   await group.locator('summary').click();
-  await expect(links).toHaveText(entries.map(entry => entry.label));
+  await expect(links).toHaveText(entries.map(entry => entry.name + entry.detail));
   for (const [index, entry] of entries.entries()) {
     await expect(links.nth(index)).toBeVisible();
     await expect(links.nth(index)).toHaveAttribute('href', at(entry.path));
     await expect(links.nth(index)).toHaveAttribute('download', '');
   }
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
     const download = page.waitForEvent('download');
-    await group.getByRole('link', { name: entry.label, exact: true }).click();
+    await links.nth(index).click();
     const pdf = await download;
     expect(pdf.suggestedFilename()).toBe(entry.path.split('/').at(-1));
     expect(await pdf.failure()).toBeNull();

@@ -25,7 +25,7 @@ export async function HomePage() {
           <Link prefetch={false} href={work.entry}>Contents · {english.length}</Link>
           <Link prefetch={false} href={bookMapPath('en')}>A map of the book</Link>
         </div>} />
-      <BookShelf locale="en" chineseCount={chinese.length} english={availability} />
+      <BookShelf locale="en" />
     </div>
   </SeriesPage>;
 }
