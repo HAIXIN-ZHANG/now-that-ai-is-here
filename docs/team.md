@@ -8,13 +8,10 @@ Every session reads this page at startup. Its rules name no particular AI: Codex
 | --- | --- | --- |
 | PM, Designer | Claude | One session |
 | Final Reviewer | Claude | May share the PM and Designer session, but not for work that session made or changed |
-| Tech Lead | Codex | 核舟 · Tech Lead |
-| Developer | Codex | Developer · Reading Platform |
-| Visual Designer | Codex | Visual Designer · V4 |
-| Writer | Codex | Writer · Work and Life |
+| Tech Lead, Developer, Visual Designer, Writer | Claude | Codex assists when its allowance permits |
 
 - **Final review:** the author expects Claude to stay the Final Reviewer when other roles change (1 December). Only the author can change this.
-- **Settings:** the author approved `gpt-6.2-sol` with High effort for the Developer, Visual Designer and Writer. Runtime settings have not been verified.
+- **Execution moved to Claude on 23 December 2026.** The author’s Codex subscription ended, so the author asked Claude to continue directly. When Claude checks its own work, record the verdict as non-independent. Before a high-risk change, follow [independence](collaboration.md#independence).
 - **Coordination:** the Tech Lead works directly with the execution sessions on assignments, progress, first review and rework. Assignments and task status live only in the [queue](tasks/README.md).
 - **Author:** each session talks with the author in its own chat ([rules](collaboration.md#talking-with-the-author)).
 - **Between the groups:** the [shared mailbox](collaboration.md#shared-mailbox). The groups handle routine handoffs directly. A [relay prompt](collaboration.md#relay-prompts) is the fallback if the mailbox cannot be used.

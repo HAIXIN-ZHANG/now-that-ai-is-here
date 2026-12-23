@@ -34,7 +34,7 @@ Both r1 handoffs were inspected, followed by a limited r2 recheck of status poin
 
 ### Writer r1 — accepted documentation scope
 
-Read all 17 files in the [Writer manifest](../handoffs/writer/project-docs-english.md), including the full translated outline, research inventory, original analysis, three historical handoffs and the unique Chinese summary. The frozen handoff SHA-256 is `b4ee099eadc8617743071d2c234f847b09370999e65161031914e1b7893257a1`.
+Read all 17 files in the [Writer manifest](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/writer/project-docs-english.md), including the full translated outline, research inventory, original analysis, three historical handoffs and the unique Chinese summary. The frozen handoff SHA-256 is `b4ee099eadc8617743071d2c234f847b09370999e65161031914e1b7893257a1`.
 
 R1 and the Writer portion of R4 are closed after actual reinspection. The minimal content contract is accurately distinguished from broader TBU decisions; current tasks/roadmap/sync/summary require the design discussion before resumption. F01 source/experiment boundaries and original-r1 hash remain historical rather than approval of translated bytes. Research observations retain their dated scope and original URLs. All 45 proposal IDs remain present; Chinese opening/G01 hashes are unchanged.
 

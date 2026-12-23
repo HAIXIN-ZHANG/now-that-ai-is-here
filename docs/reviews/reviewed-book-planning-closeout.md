@@ -10,7 +10,7 @@ The package retains accepted P8.10/P3.2 Chinese originals, separate voice/introd
 
 [Positioning review](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/blob/ca252826e644f0d3e444ee71c789e761c2f928cb/docs/reviews/positioning-uncertainty.md), [voice review](existing-sources-voice-manuscripts.md), [introduction review](INTROM.md), [P8.10 review](P810M.md), [P3.2 review](P32M.md) and [Milestones alignment review](milestones-2-4-alignment.md) preserve actual inspections and original-owner feedback. This packaging pass verifies continuity with those reviewed bytes, not a new claim of independent reader research or a fresh review of every technical source.
 
-The Writer's narrowly assigned current-count update is in [its handoff](../handoffs/writer/reviewed-source-count.md). Five reviewed Chinese originals, three manifest entries, last-verified two public entries and zero English manuscript bodies are distinct counts. Separate revisions do not replace canonical sources or add originals. The next byline/AI-disclosure and V2 tasks are deliberately outside this integration delta.
+The Writer's narrowly assigned current-count update is in [its handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/writer/reviewed-source-count.md). Five reviewed Chinese originals, three manifest entries, last-verified two public entries and zero English manuscript bodies are distinct counts. Separate revisions do not replace canonical sources or add originals. The next byline/AI-disclosure and V2 tasks are deliberately outside this integration delta.
 
 ## Inspection and findings
 

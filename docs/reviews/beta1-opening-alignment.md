@@ -1,7 +1,7 @@
 # Beta 1 opening orientation — review
 
 - **Date/reviewer:** 2026-11-16, Australia/Perth; Coordinator/Reviewer.
-- **Handoff/gate:** [Writer handoff](../handoffs/writer/beta1-opening-alignment.md), ordinary editorial revision of the existing Chinese opening.
+- **Handoff/gate:** [Writer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/writer/beta1-opening-alignment.md), ordinary editorial revision of the existing Chinese opening.
 - **Reviewed revision:** r1 opening SHA-256 `2195b468a436170071c05d701fad29110e1c6b4625d31d0295798eb08f0dcdef`, compared with main `eb822357b6bf1cafe090508254b1aa6c3e71ce8f` and the current eight-part outline. G01 and F01 are excluded and unchanged.
 - **Outcome:** r2 Accepted after affected re-review. Current accepted opening SHA-256: `244c4f7a9ddeb781d8530691d07ba17b9daccf611b9631ea60faa412b87a6d90`.
 - **Next boundary:** Writer task closed. Developer must receive a separate scoped contract-metadata update before renderer integration. No new prose scope or translation.
