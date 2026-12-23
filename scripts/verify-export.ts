@@ -20,7 +20,7 @@ import firstEditionFragments from '../site/content/first-edition-fragments.json'
 import { loadReadingFigures, type ReadingFigure } from '../site/content/reading-figures.ts';
 import { hasEnglishClosingNavigation } from '../site/components/reading/english-closing-navigation.ts';
 import printEdition from '../book/print/volume-one/edition.json' with { type: 'json' };
-import { checkedVolumeTwoProofs } from './release-metadata.ts';
+import { checkVolumeOnePrintSources, checkedVolumeTwoProofs } from './release-metadata.ts';
 import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { readingParts } from '../site/content/reading-parts.ts';
 import { walkMarkdown } from '../site/content/markdown.ts';
@@ -40,11 +40,7 @@ const pages: [string, string, string, string][] = [
   ['zh/read/index.html', 'zh-CN', '章节目录 | AI 写完了，能跑，然后呢？', '/read/'],
   ['404.html', 'en', 'This page seems to have wandered off | Now That AI Is Here', '/zh/'],
 ];
-// Match the print audit's ordered [chapter ID, Chinese source SHA-256] pairs.
-const sourceChaptersSha256 = createHash('sha256')
-  .update(JSON.stringify(localEntries.map(({ id, sha256 }) => [id, sha256]))).digest('hex');
-assert.equal(sourceChaptersSha256, revisedVolumeOnePdf.sourceChaptersSha256,
-  'The revised A5 PDF and Chinese web chapters differ. Rebuild the PDF or explicitly review and label the edition difference before release.');
+checkVolumeOnePrintSources(localEntries);
 
 const [chapters, originals, translations, originalEnglish, proofs, partOpeners] = await Promise.all([
   getRevisedBook(), getOriginalBook(), getReaderEnglishBook(), getEnglishBook(), getReaderEnglishProofs(), loadPartOpeners(),
