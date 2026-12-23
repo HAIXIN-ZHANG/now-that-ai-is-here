@@ -11,7 +11,6 @@ import { EnglishHomeHero } from './reading/english-home-hero.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { SeriesPage } from './series-page.tsx';
 import { homePage } from '../styled-system/recipes/home-page.js';
-import '../styles/reader-editions.css';
 
 export async function HomePage() {
   const [chinese, english] = await Promise.all([getRevisedBook(), getReaderEnglishBook()]);

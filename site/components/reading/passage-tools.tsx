@@ -6,6 +6,7 @@ import type { Bookmark } from './passage-model.ts';
 import { changeBookmark, loadBookmarks, sameBookmark } from './bookmark-store.ts';
 import { ReportAction } from './report-preview.tsx';
 import type { SharingContext } from './sharing.ts';
+import { passageTools } from '../../styled-system/recipes/passage-tools.js';
 
 type Passage = { id: string; text: string };
 type Props = { context: SharingContext; headingId: string; headingTitle: string };
@@ -51,7 +52,7 @@ export function PassageTools({ context, headingId, headingTitle }: Props) {
       setStatus(add ? (zh ? '书签已保存在本浏览器' : 'Bookmark saved in this browser') : (zh ? '已移除书签' : 'Bookmark removed'));
     } else setStatus(zh ? '此浏览器无法保存书签。可以复制链接留存。' : 'Bookmarks cannot be saved here. Copy the link to keep it.');
   }
-  return <details className="passage-tools" onToggle={e => {
+  return <details className={passageTools()} onToggle={e => {
     if (e.target !== e.currentTarget) return;
     if (e.currentTarget.open) show();
     else { setOpen(false); clearResults(); }

@@ -1,7 +1,6 @@
 import { withBasePath } from '../../config/deployment.ts';
 import type { ReadingFigure } from '../../content/reading-figures.ts';
 import { ChapterFigureView } from './chapter-figure-view.tsx';
-import '../../styles/chapter-figures.css';
 
 export function ChapterFigure({ figure, locale = 'zh' }: { figure: ReadingFigure; locale?: 'en' | 'zh' }) {
   // loadReadingFigures verifies the exact reviewed bytes before any SVG reaches this component.

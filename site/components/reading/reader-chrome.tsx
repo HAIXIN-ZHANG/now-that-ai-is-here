@@ -20,6 +20,9 @@ import { ReaderTextSettings } from './reader-text-settings.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
 import { useChapterEndDock } from './use-chapter-end-dock.ts';
 import { ReaderBookmarkList, toastText, useChapterBookmarks } from './reader-bookmarks.tsx';
+import { routeProgress } from '../../styled-system/recipes/route-progress.js';
+import { readerHeader } from '../../styled-system/recipes/reader-header.js';
+import { readerDock } from '../../styled-system/recipes/reader-dock.js';
 
 const readMobile = () => window.matchMedia(mobileQuery).matches;
 // Portrait tablets share the sheet but retain the list icon.
@@ -250,17 +253,17 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const done = zh ? '完成' : 'Done';
   const contentsIcon = <span className="reading-disclosure-icon" aria-hidden="true"
     style={{ maskImage: `url("${withBasePath('/icons/reader/section-list.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />;
-  return <header ref={header} className="site-header reader-header">
+  return <header ref={header} className={'site-header ' + readerHeader()}>
     <div className="reader-header-books"><BooksLink prefetch={work ? false : undefined} locale={locale} href={work ? undefined : localePath(locale, 'books/')}>
       <ReaderIcon name="back" /><span>{messages.books}</span>
     </BooksLink></div>
     <Link prefetch={work ? false : undefined} className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.home : messages.contents}`}>
-      {routeTitle ? <span className="study-route-progress" data-left={route?.left}>{routeTitle}</span> : <>
+      {routeTitle ? <span className={routeProgress()} data-left={route?.left}>{routeTitle}</span> : <>
         <span className="reader-book-title">{title}</span>
         <span className="reader-current-title" aria-hidden="true">{chapter.title}</span>
       </>}
     </Link>
-    <div ref={dockShell} className="reader-dock" data-collapsed={collapsed && !showNext} data-next-mode={showNext}>
+    <div ref={dockShell} className={readerDock()} data-collapsed={collapsed && !showNext} data-next-mode={showNext}>
       <div ref={dock} className="reading-tools reader-dock-controls" role="navigation" aria-label={zh ? '阅读工具' : 'Reading tools'} inert={collapsed || showNext}>
         <div ref={contentsControl} className="reader-contents"
           onFocusCapture={() => { hadContentsFocus.current = true; }}

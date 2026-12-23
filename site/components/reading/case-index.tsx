@@ -1,5 +1,6 @@
 import { withBasePath } from '../../config/deployment.ts';
 import { BrowserShortReading, browserShortReadingAnchor } from './browser-short-reading.tsx';
+import { caseIndex } from '../../styled-system/recipes/case-index.js';
 
 const cases = [
   { slug: 'p3-callback', section: '四个编号别写在同一个格里', text: '转换商已经回信，老师为什么还找不到讲义？' },
@@ -15,7 +16,7 @@ const trialSections: Readonly<Record<string, string>> = {
 
 export function CaseIndex({ trial = false }: { trial?: boolean }) {
   return <>
-    <details className="case-index">
+    <details className={caseIndex()}>
       <summary id="case-index">按问题找案例</summary>
       <ul>{cases.map(item =>
         <li key={item.slug}><a href={withBasePath(

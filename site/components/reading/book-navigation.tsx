@@ -7,10 +7,12 @@ import { chapterManifest, chapterNumber, chapterPath } from '../../content/manif
 import { readingParts } from '../../content/reading-parts.ts';
 import { englishAvailability, englishEditionCounts, revisedEnglish } from '../../content/english-edition.ts';
 import { ChapterNavigation } from './chapter-navigation.tsx';
+import { chineseOriginals } from '../../styled-system/recipes/chinese-originals.js';
+import { englishNavigation } from '../../styled-system/recipes/english-navigation.js';
 
 export function EnglishOriginals({ count }: { count: number }) {
   if (!count) return null;
-  return <section className="english-originals" aria-label="In Chinese only">
+  return <section className={chineseOriginals()} aria-label="In Chinese only">
     <p>In Chinese only</p>
     <Link href={localePath('zh', 'read/')} hrefLang="zh">
       <span className="english-originals-copy">
@@ -28,7 +30,7 @@ export function BookNavigation({ chapters, currentId, locale, outline }: {
   const messages = getMessages(locale);
   if (locale === 'en') {
     const { unavailable } = englishEditionCounts(chapterManifest.filter(chapter => chapter.bookId === 'work'));
-    return <div className="english-chapter-navigation">
+    return <div className={englishNavigation()}>
       <ChapterNavigation label="Book navigation" currentOutline={outline} groups={[{
         id: 'english', title: 'In English', chapters: chapters.map(chapter => ({
           id: chapter.id, number: chapterNumber(chapter),

@@ -10,7 +10,6 @@ import { volumePart, volumePartPath, type VolumePart } from '../../config/volume
 import { useReaderTone } from '../../theme/use-reader-tone.ts';
 import { localePath, type Locale } from '../../config/i18n.ts';
 import type { EnglishPartOpeners, PartOpeners } from '../../content/part-openers.ts';
-import '../../styles/reader-sheets.css';
 import { volumeMapLink } from '../../styled-system/recipes/volume-map-link.js';
 import { volumePage } from '../../styled-system/recipes/volume-page.js';
 

@@ -7,8 +7,26 @@ import {
   glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
 } from './panda/reader-recipes.ts';
 import {
+  chapterFigure, dialogPrimary, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
+  readerReport, recoveryNotice, reportTrigger,
+} from './panda/passage-recipes.ts';
+import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
+import { desktopPalette, searchDialog } from './panda/search-recipes.ts';
+import {
   bookShelf, entryPage, homePage, landingHeader, readingRestart, shelfResume, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
+
+import {
+  adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
+  openingTitles, passageTools, shortReading,
+} from './panda/chapter-recipes.ts';
+import {
+  chapterOverview, chineseOriginals, directoryLayout, directoryPage, englishNavigation,
+} from './panda/directory-recipes.ts';
+import {
+  bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
+  readingSizes, textPopover, textSettings,
+} from './panda/reader-tool-recipes.ts';
 
 export default defineConfig({
   preflight: false,
@@ -38,13 +56,41 @@ export default defineConfig({
           '48%, 62%': { transform: 'translateY(10px) scale(.9) rotate(9deg)' },
           '100%': { transform: 'none' },
         },
+        'passage-arrival': {
+          '75%': { background: 'token(colors.bg.selected)' },
+          to: { background: 'transparent' },
+        },
+        'reader-mark-fill': { '0%, 100%': { scale: '1' }, '38%': { scale: '1.18' }, '68%': { scale: '.96' } },
+        'reader-ribbon': {
+          '0%': {
+            transform: 'scaleY(0)', opacity: '1', transformOrigin: 'top',
+            animationTimingFunction: 'cubic-bezier(.2,1.55,.44,1)',
+          },
+          '38%, 69.23%': {
+            transform: 'scaleY(1)', opacity: '1', transformOrigin: 'top', animationTimingFunction: 'ease-in-out',
+          },
+          '100%': { transform: 'scaleY(0)', opacity: '0', transformOrigin: 'top' },
+        },
+        'reader-toast': {
+          from: { opacity: '0', transform: 'translateY(12px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'reader-note-inline': { '0%, 32%': { opacity: '0' }, '100%': { opacity: '1' } },
       },
       recipes: {
         action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
         bookShelf, entryPage, homePage, landingHeader, readingRestart, shelfResume, volumeMapLink, volumePage,
+        chapterFigure, dialogPrimary, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
+        readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
+        desktopPalette, searchDialog, readingNavigation,
+        adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
+        openingTitles, passageTools, shortReading,
+        chapterOverview, chineseOriginals, directoryLayout, directoryPage, englishNavigation,
+        bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
+        readingSizes, textPopover, textSettings,
       },
-      slotRecipes: { readingNavigation, callout, codeBlock, comparison, searchSuggestions },
+      slotRecipes: { callout, codeBlock, comparison, searchSuggestions },
       breakpoints: { tablet: '768px', compact: '900px', wide: '1200px' },
     },
   },

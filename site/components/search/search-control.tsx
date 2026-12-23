@@ -16,8 +16,7 @@ import { searchMessages } from './messages.ts';
 import { DesktopPalette, type PaletteIndex } from './desktop-palette.tsx';
 import { searchSource } from './search-source.ts';
 import { keepReaderSearchOpen, startReaderSearchNavigation, takeReaderSearchAt } from './reader-search-navigation.ts';
-import '../../styles/reader-recovery.css';
-import '../../styles/reader-search.css';
+import { searchDialog } from '../../styled-system/recipes/search-dialog.js';
 
 type SearchProps = { bookId?: BookId; locale: Locale; dock?: boolean; landing?: boolean; series?: boolean };
 
@@ -181,7 +180,7 @@ function EditionSearch({ locale, bookId, dock, landing, series }: Required<Searc
       : trial ? `没有找到“${query.trim()}”`
       : locale === 'en' && status === 'ready' ? `No results for “${query.trim()}” in English` : m.empty;
   return <>
-    <Button visual={landing ? null : 'search'} className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.title} aria-haspopup="dialog" aria-controls={id}
+    <Button visual={dock || landing ? null : 'search'} className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.title} aria-haspopup="dialog" aria-controls={id}
       onClick={event => {
         // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
         event.currentTarget.focus({ preventScroll: true });
@@ -192,7 +191,7 @@ function EditionSearch({ locale, bookId, dock, landing, series }: Required<Searc
       <span className="search-trigger-label">{dock ? (locale === 'zh' ? '搜索' : 'Search') : m.title}</span>
       {!dock && <kbd aria-hidden="true">⌘ / Ctrl K</kbd>}
     </Button>
-    <dialog ref={dialog} id={id} className="search-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-scope`} data-reader-search
+    <dialog ref={dialog} id={id} className={searchDialog()} aria-labelledby={`${id}-title`} aria-describedby={`${id}-scope`} data-reader-search
       onCancel={event => { if (composing) event.preventDefault(); }}
       onClose={() => {
         if (!dialog.current?.open) setPalette(false);
@@ -239,11 +238,11 @@ function EditionSearch({ locale, bookId, dock, landing, series }: Required<Searc
           <span className="search-trigger-icon" aria-hidden="true" style={{ maskImage: `url("${withBasePath('/icons/reader/search.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />
           <input ref={input} id={`${id}-input`} type="search" value={query} maxLength={160} autoComplete="off" placeholder={m.placeholder}
             onChange={event => { setExpanded(false); setQuery(event.target.value); }} onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} />
-          {query && <Button visual="quiet" className="search-clear" aria-label={m.clear} onClick={() => {
+          {query && <Button visual={null} className="search-clear" aria-label={m.clear} onClick={() => {
             setExpanded(false); setQuery(''); input.current?.focus();
           }}>×</Button>}
         </div>
-        <Button visual="quiet" className="search-close" onClick={() => dialog.current?.close()}>{m.close}</Button>
+        <Button visual={null} className="search-close" onClick={() => dialog.current?.close()}>{m.close}</Button>
       </div>
       <section className="search-feedback" aria-busy={status === 'loading'} data-empty={emptyCorpus || noResults || undefined}>
         <p className="search-status" role="status">{headline}</p>

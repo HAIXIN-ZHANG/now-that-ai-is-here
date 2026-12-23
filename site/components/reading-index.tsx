@@ -10,12 +10,13 @@ import { englishAvailability, englishEditionCounts, englishReadingRange, english
 import { chapterNumber, chapterPath } from '../content/manifest.ts';
 import { readingParts } from '../content/reading-parts.ts';
 import { chineseDestinations } from '../styled-system/recipes/chinese-destinations.js';
-import '../styles/reader-editions.css';
 import { ChapterNavigation } from './reading/chapter-navigation.tsx';
 import { homeContent } from './home-content.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ContinueReading } from './reading/continue-reading.tsx';
 import { BrowserShortReadingLink } from './reading/browser-short-reading.tsx';
+import { directoryLayout } from '../styled-system/recipes/directory-layout.js';
+import { chineseOriginals } from '../styled-system/recipes/chinese-originals.js';
 
 export async function ReadingIndex({ locale, mapLink, localChapters }: {
   locale: Locale; mapLink?: ReactNode; localChapters?: ReadingBook;
@@ -28,7 +29,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
   const availability = englishEditionCounts(chapters.map(chapter => chapter.entry));
   const closing = chapters.find(chapter => chapter.entry.part === 9);
   return (
-    <div className="directory-layout" data-edition={locale}>
+    <div className={directoryLayout()} data-edition={locale}>
       {locale === 'en' && <aside className="directory-sidebar home-sidebar">
         <ChapterNavigation label={copy.navigation} showAvailability={false} groups={[{
           id: 'book', title: copy.book, chapters: [
@@ -88,7 +89,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
             </ul> : null}
           </section>; })}
         </section>
-        {locale === 'en' && availability.unavailable > 0 && <details className="english-originals">
+        {locale === 'en' && availability.unavailable > 0 && <details className={chineseOriginals()}>
           <summary>More chapters in Chinese ({availability.unavailable})</summary>
           <ul className={chineseDestinations()}>
             {chapters.filter(({ entry }) => !hasEnglishEdition(entry.id)).map(({ entry, title }) =>

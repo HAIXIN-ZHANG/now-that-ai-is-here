@@ -6,6 +6,8 @@ import { readingPartTitle } from '../../content/reading-parts.ts';
 import { readingTimeMinutes } from '../../content/reading-time.ts';
 import { MarkdownContent } from './markdown-content.tsx';
 import type { SharingContext } from './sharing.ts';
+import { chapterOpener } from '../../styled-system/recipes/chapter-opener.js';
+import { openingTitles } from '../../styled-system/recipes/opening-titles.js';
 
 export function ChapterOpener({ chapter, opening, sharing, partTitle }: {
   partTitle?: string | null;
@@ -23,7 +25,7 @@ export function ChapterOpener({ chapter, opening, sharing, partTitle }: {
   const existingLead = work && getMessages(locale).chapterBenefits[chapter.entry.id];
   // The heading font inventory excludes the original Volume I comparisons.
   const original = work && !chapter.entry.localPreview;
-  return <header className="chapter-opener" data-original={original || undefined}>
+  return <header className={chapterOpener() + ' ' + openingTitles()} data-original={original || undefined}>
     {partLabel && <p className="chapter-part-label">{partLabel}</p>}
     {number !== undefined && <p className="chapter-number" aria-label={chapter.entry.bookId === 'life'
       ? locale === 'zh' ? `第 ${number} 篇` : `Essay ${number}` : locale === 'zh' ? `第 ${number} 章` : `Chapter ${number}`}>{number}</p>}
