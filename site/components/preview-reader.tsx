@@ -1,7 +1,8 @@
 import { UpdateLog } from './reading/update-log.tsx';
 import { publishedLog } from '../content/published-log.ts';
 import { SeriesPage } from './series-page.tsx';
-import { chapterEdition } from '../styled-system/recipes/chapter-edition.js';
+import { pageColumn } from '../styled-system/recipes/page-column.js';
+import { chapterRows } from '../styled-system/recipes/chapter-rows.js';
 import { VolumeTwoDownload } from './series-footer.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -28,7 +29,7 @@ import { SectionLinkActions } from './reading/section-link-actions.tsx';
 import { directoryLayout } from '../styled-system/recipes/directory-layout.js';
 import { directoryPage } from '../styled-system/recipes/directory-page.js';
 import { readerFooter } from '../styled-system/recipes/reader-footer.js';
-import { chapterEndTools } from '../styled-system/recipes/chapter-end-tools.js';
+import { notePage } from '../styled-system/recipes/note-page.js';
 import { chapterProse } from '../styled-system/recipes/chapter-prose.js';
 import { adaptationNote } from '../styled-system/recipes/adaptation-note.js';
 
@@ -154,15 +155,15 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
     const sharing = { chapterId: row?.slug ?? 'known-issues', bookId, locale, chapterTitle: note.title,
       sourceHash: note.sha256, publicPath: page.route };
     return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>{header}
-      <div className={chapterEndTools() + ' chapter-column'}>
-        <p>{bookCatalog[bookId].editions[locale].title}</p>
+      <div className={pageColumn() + ' ' + notePage()}>
+        <Link prefetch={false} className="page-back" href={bookHome}><span aria-hidden="true">‹</span> {bookCatalog[bookId].editions[locale].title}</Link>
         <article className={chapterProse()} data-source-sha256={note.sha256}>
           {note.tree.children.map((node, index) => <Fragment key={index}>
             <MarkdownContent node={node} sharing={sharing} />
             {index === 0 && bookId === 'life' && row?.slug === 'about' && <VolumeTwoDownload locale={locale} />}
           </Fragment>)}
         </article>
-        <SectionLinkActions chapterEnd={{}} headingId={note.headingIds[0]} headingTitle={note.title} context={sharing} />
+        <SectionLinkActions chapterEnd={{ note: true }} headingId={note.headingIds[0]} headingTitle={note.title} context={sharing} />
       </div>
     </SeriesPage>;
   }
@@ -173,22 +174,26 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const navigation = groups(edition, row?.slug);
   if (!row) return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>
     {header}
-    <div className={directoryLayout()} data-edition={locale}>
+    <div className={directoryLayout() + ' ' + pageColumn()} data-edition={locale}>
       <section className="reading-index" aria-labelledby="contents-title">
-        <p className="eyebrow"><Link href={bookHome}>{edition.title}</Link></p>
+        <Link prefetch={false} className="page-back" href={bookHome}><span aria-hidden="true">‹</span> {edition.title}</Link>
         <h1 id="contents-title">{contents}</h1>
         {edition.notice && <p>{edition.notice}</p>}
         {continuation}
-        <div className="directory-chapters home-chapters">{navigation.map(group => <section key={group.id}>
+        <div className="directory-chapters">{navigation.map(group => <section key={group.id}>
           <h2>{group.title}</h2>
-          <ol className="available-chapters">{group.chapters.map(item => <li key={item.id}>
-            <span aria-hidden="true" />
-            {item.href ? <Link href={item.href} prefetch={false}>
-              <span className="directory-chapter-title">{item.title}</span>
-              {item.availability && <span className={chapterEdition()}>{item.availability}</span>}
-            </Link>
-              : <p aria-disabled="true">{item.title} · {item.availability}</p>}
-          </li>)}</ol>
+          <ol className={'available-chapters ' + chapterRows()}>{group.chapters.map(item => {
+            const { number, label, title } = edition.entries.find(entry => entry.slug === item.id)!;
+            return <li key={item.id}>
+              {item.href && number !== null && <span className="directory-chapter-number" aria-hidden="true">{number}</span>}
+              {item.href ? <Link href={item.href} prefetch={false}>
+                {number !== null && <span className="visually-hidden">{label} · </span>}
+                <span className="directory-chapter-title">{title}</span>
+                {item.availability && <span className="directory-chapter-state">{item.availability}</span>}
+              </Link>
+                : <p aria-disabled="true">{item.title} · {item.availability}</p>}
+            </li>;
+          })}</ol>
         </section>)}</div>
       </section>
     </div>

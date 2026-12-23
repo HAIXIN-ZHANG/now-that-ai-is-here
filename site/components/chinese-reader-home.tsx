@@ -3,7 +3,6 @@ import { StudyRoutes } from './reading/study-routes.tsx';
 import Link from 'next/link';
 import { bookCatalog } from '../config/books.ts';
 import { getBook, getRevisedBook } from '../content/book.ts';
-import { englishEditionCounts } from '../content/english-edition.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import type { ReadingLocator } from '../reading-progress/model.ts';
 import { BookShelf } from './book-shelf.tsx';
@@ -17,7 +16,6 @@ export async function ChineseReaderHome({ revisedChapters }: {
 }) {
   const work = bookCatalog.work.editions.zh;
   const chapters = await getBook();
-  const availability = englishEditionCounts(chapters.map(chapter => chapter.entry));
   const reading = revisedChapters?.length ? revisedChapters : chapters.map(readingLocator);
   return <SeriesPage locale="zh" className={homePage() + ' v4-zh-home'}>
     <ReaderLandingHeader locale="zh" />
@@ -28,7 +26,7 @@ export async function ChineseReaderHome({ revisedChapters }: {
           <Link prefetch={false} href={work.entry}>目录 · {reading.length} 篇</Link>
           <Link prefetch={false} href="/zh/read/map/">全书地图</Link>
         </div>} />
-      <BookShelf locale="zh" chineseCount={reading.length} english={availability} />
+      <BookShelf locale="zh" />
     </div>
   </SeriesPage>;
 }

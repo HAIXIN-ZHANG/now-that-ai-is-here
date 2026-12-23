@@ -66,6 +66,13 @@ export type ShelfBookId = keyof typeof bookCatalog;
 
 export type BookId = ShelfBookId;
 
+// The short line under a title on every shelf.
+export function bookScope(id: BookId, locale: 'zh' | 'en') {
+  return (locale === 'zh'
+    ? { work: '第一册 · 全本 49 章', life: '第二册 · 试读版 52 篇', guide: '制作指南 · 序、19 章与尾声' }
+    : { work: 'Volume I · 49 chapters', life: 'Volume II · 52 essays · Beta', guide: 'Guide · No English edition yet' })[id];
+}
+
 export function readingRoot(bookId: BookId, locale: 'zh' | 'en') {
   if (bookId === 'guide') {
     if (locale !== 'zh') throw new Error('The guide has no English edition');

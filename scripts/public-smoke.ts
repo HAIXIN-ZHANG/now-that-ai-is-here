@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata, verifyPdfBytes } from './release-metadata.ts';
 import { readSearchIndex } from '../site/content/search.ts';
-import { volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
+import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog, readingRoot } from '../site/config/books.ts';
@@ -83,12 +83,12 @@ function verifyShelf(html: string, route: string, locale: Locale, first: string,
     assert.ok(html.includes(`<title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title>`) && heading === title,
       route + ': wrong companion title or content');
   }
-  const choices = regionWithClass(html, 'nav', route === work ? 'v4-home-shelf' : home ? 'entry-strip' : 'entry-list');
+  const choices = regionWithClass(html, 'nav', route === shelf ? 'entry-list' : 'v4-home-shelf');
   assert.ok(choices?.attrs.id === 'books' && isAvailable(choices.attrs), route + ': missing usable book selection anchor');
   const links = linksIn(choices.body).filter(({ attrs }) => isAvailable(attrs));
   assert.deepEqual(links.filter(({ attrs }) => attrs['aria-current'] === 'page').map(({ attrs }) => attrs.href),
-    route === shelf ? [] : [pagesBasePath + route], route + ': incorrect current volume');
-  const destinations = route === work ? [shelf] : [];
+    route === work ? [pagesBasePath + route] : [], route + ': incorrect current volume');
+  const destinations = route === shelf ? [] : [shelf];
   destinations.push(work, first);
   const inLanguage = books.filter(book => book.locale === locale);
   if (route === shelf) {
@@ -98,9 +98,9 @@ function verifyShelf(html: string, route: string, locale: Locale, first: string,
       .map(path => pagesBasePath + path), route + ': incorrect no-script directories');
     destinations.push(readingRoot('work', locale), ...volumeParts.map(part => volumePartPath(part, locale)));
   }
-  for (const book of inLanguage) {
-    destinations.push(book.home);
-    if (book !== home) destinations.push(book.chapters[0].route);
+  // A companion entrance offers the other books, never itself.
+  for (const book of inLanguage.filter(book => book !== home)) {
+    destinations.push(book.home, book.chapters[0].route);
     if (route === shelf) destinations.push(book.directory, ...book.outline);
   }
   assert.deepEqual(links.map(({ attrs }) => attrs.href), destinations.map(path => pagesBasePath + path),
@@ -114,7 +114,7 @@ function verifyShelf(html: string, route: string, locale: Locale, first: string,
   const brand = brands[0];
   assert.ok(header && isAvailable(header.attrs) && brands.length === 1 && isAvailable(brand.attrs) &&
     brand.attrs.href === pagesBasePath + shelf && brand.attrs['aria-label'] === label &&
-    brand.text.replace(/^<span\b[^>]*><\/span>/, '').trim() === name,
+    brand.text.replace(/^<svg\b[^>]*>[\s\S]*?<\/svg>/, '').trim() === name,
   route + ': missing usable same-edition Books link');
   if (!home) return;
 
@@ -208,13 +208,16 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     const links = linksIn(document);
     if (page?.bookId === 'life' && route.endsWith('/about/')) {
       const proof = volumeTwoProofs[locale];
-      for (const region of [document.match(/<article\b[^>]*>[\s\S]*?<\/article>/)?.[0],
-        document.match(/<footer class="series-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0]]) {
+      const { name, detail } = volumeTwoProofDownload(locale);
+      for (const [region, label] of [
+        [document.match(/<article\b[^>]*>[\s\S]*?<\/article>/)?.[0], volumeTwoProofLabel(locale)],
+        [document.match(/<footer class="series-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0], `${name}<small>${detail}</small>`],
+      ]) {
         const downloads = linksIn(region ?? '').filter(({ attrs }) => attrs['data-volume-two-proof']);
         assert.equal(downloads.length, 1, route + ': expected one proof link in the article and one in the footer');
         const { attrs, text } = downloads[0];
         assert.ok(isAvailable(attrs) && Object.hasOwn(attrs, 'download') && attrs['data-volume-two-proof'] === locale &&
-          attrs.href === pagesBasePath + proof.path && text === volumeTwoProofLabel(locale), route + ': wrong Volume II proof link');
+          attrs.href === pagesBasePath + proof.path && text === label, route + ': wrong Volume II proof link');
       }
     }
     if (route === '/' || route === '/zh/') {

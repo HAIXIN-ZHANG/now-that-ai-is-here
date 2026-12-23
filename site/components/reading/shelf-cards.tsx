@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { bookCatalog, readingRoot, type BookId } from '../../config/books.ts';
+import { bookCatalog, bookScope, readingRoot, type BookId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
@@ -14,13 +14,6 @@ import { shelfResume } from '../../styled-system/recipes/shelf-resume.js';
 export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: { label: string; title: string; href: string; draft?: true }[] };
 type Props = { item: ShelfItem; locale: Locale };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
-
-function shelfScope(id: BookId, locale: Locale, available: boolean) {
-  const zh = locale === 'zh';
-  if (id === 'life') return bookCatalog.life.editions[locale].status + (zh ? ' · 试读版' : ' · Beta');
-  if (id === 'work') return zh ? '中英文全本' : 'Chinese and English';
-  return available ? bookCatalog.guide.editions.zh.status : zh ? '写作中' : 'In progress · No English edition';
-}
 
 function usePlace({ item, locale }: Props) {
   const zh = locale === 'zh';
@@ -36,7 +29,7 @@ function usePlace({ item, locale }: Props) {
   return { saved, last, fallback: saved?.stale ? copy.fallback : null, action, start, resume, startLabel };
 }
 
-export function BookEntry({ item, locale, quote }: Props & { quote: string }) {
+export function BookEntry({ item, locale, quote, scope }: Props & { quote: string; scope: string }) {
   const { saved, last, fallback, action, start, resume, startLabel } = usePlace({ item, locale });
   const zh = locale === 'zh';
   const title = bookCatalog[item.id].editions[locale].title;
@@ -62,16 +55,16 @@ export function BookEntry({ item, locale, quote }: Props & { quote: string }) {
         <Link key="contents" prefetch={false} href={readingRoot(item.id, locale)}>{zh ? '目录' : 'Contents'}</Link>
         {resume && <a key="opening" href={local(start)}>{startLabel}</a>}
       </div>
-      <small>{shelfScope(item.id, locale, true)}</small>
+      <small>{scope}</small>
     </div>
   </header>;
 }
 
-export function EditionActions({ item, locale, inline = false }: Props & { inline?: boolean }) {
+export function EditionActions({ item, locale }: Props) {
   const { saved, last, fallback, action, start, resume, startLabel } = usePlace({ item, locale });
   const title = bookCatalog[item.id].editions[locale].title;
   return <>
-    {(!inline || saved) && <small>{saved ? last : shelfScope(item.id, locale, true)}</small>}
+    {saved && <small className="entry-place">{last}</small>}
     {saved?.nearby && <small>{locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off'}</small>}
     {fallback && <small>{fallback}</small>}
     <div className="entry-actions">
@@ -93,7 +86,7 @@ export function LatestReading({ items, locale }: { items: ShelfItem[]; locale: L
   </a>;
 }
 
-export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; locale: Locale; current?: BookId }) {
+export function ShelfCards({ items, locale }: { items: ShelfItem[]; locale: Locale }) {
   const zh = locale === 'zh';
   const [expanded, setExpanded] = useState<BookId | null>(null);
   const hints = zh ? {
@@ -105,15 +98,12 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
     life: 'Why did it take me so long to notice that little bump on the cat?',
     guide: 'When the agents hand you three homepages, who gets to choose?',
   };
-  const scope = zh ? { work: '全本 49 章', life: '试读版 52 篇', guide: '序、19 章与尾声' }
-    : { work: '49 chapters', life: '52 essays · Beta', guide: 'No English edition yet' };
   const books = zh ? { work: '第一册', life: '第二册', guide: '制作指南' }
     : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
-  return <nav id="books" className={current ? 'entry-strip' : 'entry-list'} aria-label={zh ? '三本书' : 'Three books'}>
-    {!current && <LatestReading items={items} locale={locale} />}
+  return <nav id="books" className="entry-list" aria-label={zh ? '三本书' : 'Three books'}>
+    <LatestReading items={items} locale={locale} />
     <ul>{items.map(item => {
       const title = bookCatalog[item.id].editions[locale].title;
-      const active = item.id === current;
       const outline = item.outline;
       const open = expanded === item.id;
       const panelId = 'outline-' + item.id;
@@ -126,12 +116,11 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
       }}>
         <ReaderBookCover book={item.id} locale={locale} />
         <div>
-          {!current && <small>{books[item.id]} · {scope[item.id]}</small>}
-          <h2>{item.home ? <Link prefetch={false} href={item.home} aria-current={active ? 'page' : undefined}>{title}</Link> : title}</h2>
-          {!current && <blockquote>{hints[item.id]}</blockquote>}
-          {active ? <small>{zh ? '当前这本' : 'Current book'}</small> : item.home
-            ? <div className="shelf-actions">
-              <EditionActions item={item} locale={locale} inline={!current} />
+          <small>{bookScope(item.id, locale)}</small>
+          <h2>{item.home ? <Link prefetch={false} href={item.home}>{title}</Link> : title}</h2>
+          <blockquote>{hints[item.id]}</blockquote>
+          {item.home && <div className="shelf-actions">
+              <EditionActions item={item} locale={locale} />
               {!!outline?.length && <>
                 <button id={panelId + '-button'} type="button" aria-expanded={open} aria-controls={panelId}
                   onClick={() => setExpanded(open ? null : item.id)}>
@@ -139,11 +128,11 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
                 </button>
                 <noscript><a href={local(readingRoot(item.id, locale))}>{zh ? '目录' : 'Contents'}</a></noscript>
               </>}
-            </div> : current && <small>{shelfScope(item.id, locale, false)}</small>}
+            </div>}
         </div>
         {!!outline?.length && <div className="shelf-outline" id={panelId} hidden={!open}>
           <div>
-            <small>{books[item.id]} · {item.id === 'guide' ? scope.guide : outline.length + (zh ? item.id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
+            <small>{books[item.id]} · {item.id === 'guide' ? '序、19 章与尾声' : outline.length + (zh ? item.id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
             <button type="button" onClick={close}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></button>
           </div>
           <div>{outline.map(row => <Link prefetch={false} href={row.href} key={row.href}>

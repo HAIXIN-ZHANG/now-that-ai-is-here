@@ -17,5 +17,5 @@ export default async function EnglishMapPage() {
   const chapters = book.map(({ entry }) => ({
     path: chapterPath(entry), title: entry.title, number: chapterNumber(entry), part: entry.part,
   }));
-  return <VolumeBookMap source={source} chapters={chapters} locale="en" navigation={source.navigation} />;
+  return <VolumeBookMap source={source} chapters={chapters} locale="en" />;
 }

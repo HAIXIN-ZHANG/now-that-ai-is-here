@@ -385,7 +385,7 @@ export const endMarker = defineRecipe({
   },
 });
 
-// The previous, share, next and report controls. The "about" pages use them without a chapter end.
+// The previous, share, next and report controls.
 export const chapterEndTools = defineRecipe({
   className: 'chapter-end-tools',
   base: {
