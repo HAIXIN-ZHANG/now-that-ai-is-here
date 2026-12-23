@@ -10,6 +10,19 @@ export const directoryPage = defineRecipe({
     '--v4-cover-blue': '#0d65f4',
     '& .v4-home-language': { minWidth: touch, paddingInline: '6px' },
     '& .directory-layout': { display: 'block', maxWidth: '760px', marginInline: 'auto', minHeight: 0 },
+    // Both Volume I editions keep one 532px text column, whatever their longest title.
+    '& .directory-layout.volume-one-directory': { width: '100%', maxWidth: '580px' },
+    // When the heading and the map link do not fit side by side, the link moves below as a whole.
+    '& .volume-one-directory .v4-contents-heading': { flexWrap: 'wrap', columnGap: '12px', rowGap: 0 },
+    '& .volume-one-directory .v4-contents-heading h1': { maxWidth: '100%', overflowWrap: 'break-word' },
+    '& .volume-one-directory .v4-contents-heading a': { whiteSpace: 'normal' },
+    // Keep a wrapped title clear of the rules above and below it.
+    '@media (min-width: 600px)': {
+      '& .volume-one-directory .directory-chapters .available-chapters li a': { paddingBlock: '8px' },
+    },
+    '@media (min-width: 900px)': {
+      '& .directory-layout.volume-one-directory': { maxWidth: 'calc(532px + 2 * clamp(24px, 4vw, 52px))' },
+    },
     '& .v4-contents-heading': { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' },
     '& .v4-contents-heading h1': { margin: 0 },
     '& .v4-contents-heading a': {
@@ -58,7 +71,6 @@ export const directoryLayout = defineRecipe({
   className: 'directory-layout',
   base: {
     '&[data-edition="en"]': { display: 'block', maxWidth: '720px', marginInline: 'auto' },
-    '&[data-edition="en"] .directory-sidebar': { display: 'none' },
     '&[data-edition="en"] .directory-chapters h3': {
       color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.4 token(fonts.ui)',
     },
@@ -66,9 +78,6 @@ export const directoryLayout = defineRecipe({
       alignSelf: 'start', minBlockSize: 0, borderRadius: 'token(radii.shape.pill)', padding: '2px 7px',
       color: 'token(colors.fg.muted)', background: 'token(colors.bg.subtle)',
       font: '650 .6875rem/1.35 token(fonts.ui)', whiteSpace: 'nowrap',
-    },
-    '&[data-edition="en"] .directory-chapter-language:not([data-english-availability="overview"])': {
-      color: 'token(colors.fg.link)', background: 'token(colors.bg.selected)',
     },
     '&[data-edition="en"] .directory-chapters li a': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'start',

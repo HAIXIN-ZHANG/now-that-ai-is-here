@@ -10,7 +10,7 @@ import { getMessages, localePath } from '../site/config/i18n.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
-const availability = 'Available in English: the preface, Chapters 1–49, and the closing.';
+const availability = '51 pieces in each language.';
 const chapter48 = '/read/after-ai-finishes/';
 const companionPath = 'books/everyday-life/';
 const guidePath = '/zh/books/production-guide/';

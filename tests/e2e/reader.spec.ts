@@ -175,9 +175,9 @@ test('both home editions preserve the reviewed reading order and mark the comple
       await expect(link).toHaveAttribute('hreflang', locale);
       const title = locale === 'zh' ? chapter.title : revisedEnglish(chapter.id)?.title ?? getMessages(locale).chapterLabels[chapter.id];
       await expect(link.locator('.directory-chapter-title')).toHaveText(title);
-      if (locale === 'en') await expect(link.locator('[data-english-availability]')).toHaveAttribute('data-english-availability', englishAvailability(chapter.id));
+      if (locale === 'en') await expect(link).toHaveAttribute('data-english-availability', englishAvailability(chapter.id));
     }
-    if (locale === 'en') await expect(page.locator('.reading-index')).toContainText('Available in English: the preface, Chapters 1–49, and the closing.');
+    if (locale === 'en') await expect(page.locator('.reading-index')).toContainText('51 pieces in each language.');
     await links.last().click();
     await expectChapterDestination(page, entries.at(-1)!, locale);
   }
@@ -337,7 +337,7 @@ test('entry, truthful availability, approved chapters, previous/next and static 
   await expect(page).toHaveTitle(getMessages('en').title);
   await page.locator('.v4-home-secondary a[href="' + at('/read/') + '"]').click();
   await expect(page).toHaveURL(new RegExp(`${at('/read/')}$`));
-  await expect(page.getByText('Available in English: the preface, Chapters 1–49, and the closing.', { exact: false })).toBeVisible();
+  await expect(page.getByText('51 pieces in each language.')).toBeVisible();
   await page.locator('.available-chapters a[href="' + at(chapterPath(opening, 'en')) + '"]').click();
   await expect(page.locator('article')).toHaveAttribute('data-source-sha256', localEnglishPairs[0].sha256);
   await page.locator('.chapter-language-trigger').click();
@@ -1305,7 +1305,7 @@ test('V4 home uses the local cover and real localized reading links across viewp
     const hero = page.locator('.v4-home-hero');
     await expect(hero.locator('.eyebrow')).toHaveCount(0);
     await expect(hero.locator('.v4-home-primary')).toHaveAttribute('href', at(chapterPath(opening, locale)));
-    await expect(hero.locator('.v4-home-secondary').getByRole('link', { name: locale === 'en' ? 'Contents' : '目录 · 51 篇', exact: true }))
+    await expect(hero.locator('.v4-home-secondary').getByRole('link', { name: locale === 'en' ? 'Contents · 51' : '目录 · 51 篇', exact: true }))
       .toHaveAttribute('href', at(contents));
     const shelf = page.locator('#books');
     await expect(shelf.getByRole('listitem')).toHaveCount(3);
@@ -1317,7 +1317,7 @@ test('V4 home uses the local cover and real localized reading links across viewp
     await expect(shelf.getByRole('link', { name: (locale === 'zh' ? '开始阅读 · ' : 'Start reading · ') + second.title, exact: true }))
       .toHaveAttribute('href', at(second.entry + 'opening/'));
     await expect(shelf.locator('.v4-shelf-unavailable a')).toHaveCount(0);
-    if (locale === 'en') await expect(hero.locator('.v4-english-availability')).toContainText('the preface, Chapters 1–49, and the closing');
+    await expect(hero.locator('.v4-english-availability')).toHaveCount(0);
 
     const cover = hero.locator('.v4-cover');
     await expect(cover).toBeVisible();
@@ -1389,7 +1389,7 @@ test('V4 home keyboard navigation, real search, language switch and enlarged tex
     const m = getMessages(locale), home = at(locale === 'en' ? '/' : '/zh/');
     await setFixtureViewport(page, { width: 1440, height: 1000 });
     await page.goto(home, fixtureLoad(page));
-    const contents = page.locator('.v4-home-secondary').getByRole('link', { name: locale === 'en' ? 'Contents' : '目录 · 51 篇', exact: true });
+    const contents = page.locator('.v4-home-secondary').getByRole('link', { name: locale === 'en' ? 'Contents · 51' : '目录 · 51 篇', exact: true });
     await contents.focus();
     await expect(contents).toBeFocused();
     await contents.press('Enter');
@@ -1601,6 +1601,38 @@ test('a pending chapter result never takes focus back from a later search intera
   } finally { release(); }
 });
 
+test('Chinese and English homes and contents share one layout', async ({ page }) => {
+  const selectors = {
+    home: ['.v4-home-body', '.v4-cover', '.v4-home-introduction > p', '.v4-home-quote', '.v4-home-primary', '.study-route-cards'],
+    contents: ['.reading-index', '.v4-contents-heading', '.directory-jumps', '.available-chapters'],
+  };
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [kind, routes] of [['home', ['/zh/', '/']], ['contents', ['/zh/read/', '/read/']]] as const) {
+      const layouts = [];
+      for (const route of routes) {
+        await page.goto(at(route));
+        layouts.push(await page.evaluate(list => list.map(selector => {
+          const { x, y, width } = window.document.querySelector(selector)!.getBoundingClientRect();
+          return { selector, x: Math.round(x), y: Math.round(y), width: Math.round(width) };
+        }), selectors[kind]));
+      }
+      if (kind === 'home') expect(await page.locator('.v4-home-introduction h1').evaluate(title => {
+        const edge = title.getBoundingClientRect().right;
+        return [...title.children].every(line => line.getBoundingClientRect().right <= edge + 1);
+      }), `${width} English title stays inside its column`).toBe(true);
+      const [chinese, english] = layouts;
+      for (const [index, item] of chinese.entries()) {
+        const other = english[index];
+        // Button and wrapped phone text may differ in width and height; every left edge matches.
+        expect(other.x, `${width} ${item.selector} left`).toBe(item.x);
+        if (item.selector !== '.v4-home-primary') expect(other.width, `${width} ${item.selector} width`).toBe(item.width);
+        if (width === 1440) expect(Math.abs(other.y - item.y), `${width} ${item.selector} top`).toBeLessThanOrEqual(2);
+      }
+    }
+  }
+});
+
 test('V4 directory shows real localized reading rows across viewports and appearances', { tag: '@local' }, async ({ page }, testInfo) => {
   const { revisedEnglish, englishAvailability } = await import('../../site/content/english-edition.ts');
   const observations = [];
@@ -1614,7 +1646,7 @@ test('V4 directory shows real localized reading rows across viewports and appear
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
     await expect(page.locator('#contents-title')).toHaveText(locale === 'en' ? m.directory.title : '目录');
     await expect(page.locator('.reading-index > .availability-note')).toHaveText(m.availableNotice(chapterManifest.length));
-    await expect(page.locator('#directory-available')).toHaveText(locale === 'en' ? 'In English' : m.directory.available);
+    await expect(page.locator('#directory-available')).toHaveText(locale === 'en' ? 'Chapters available in English' : m.directory.available);
     const entries = localEntries.filter(entry => locale === 'zh' || hasEnglishEdition(entry.id));
     const links = page.locator('.available-chapters a');
     await expect(links).toHaveCount(entries.length);
@@ -1629,10 +1661,9 @@ test('V4 directory shows real localized reading rows across viewports and appear
       if (locale === 'en') {
         const availability = englishAvailability(chapter.id);
         const language = link.locator('.directory-chapter-language');
-        await expect(language).toHaveAttribute('data-english-availability', availability);
-        await expect(language).toHaveAttribute('aria-label', englishStatus(chapter.id));
-        await expect(language).toHaveText(availability === 'overview' ? 'Overview' : 'Full text');
-        await expect(link).toHaveAccessibleName(label + ' ' + englishStatus(chapter.id));
+        await expect(link).toHaveAttribute('data-english-availability', availability);
+        await expect(language).toHaveCount(availability === 'overview' ? 1 : 0);
+        await expect(link).toHaveAccessibleName(availability === 'overview' ? label + ' ' + englishStatus(chapter.id) : label);
       } else {
         await expect(link).toHaveAccessibleName(label);
         await expect(link.locator('.directory-chapter-language')).toHaveCount(0);
@@ -1644,7 +1675,7 @@ test('V4 directory shows real localized reading rows across viewports and appear
     }
     await expect(page.locator('.directory-chapters h3')).toHaveText(readingParts(entries, locale).map(part => part.title));
     if (locale === 'en') {
-      await expect(page.locator('.reading-index')).toContainText('Available in English: the preface, Chapters 1–49, and the closing.');
+      await expect(page.locator('.reading-index')).not.toContainText('Available in English:');
       expect(localEntries.filter(entry => !hasEnglishEdition(entry.id))).toHaveLength(0);
       await expect(page.locator('details.english-originals')).toHaveCount(0);
       await expect(page.locator('.reading-index a[href="' + at('/read/map/') + '"]')).toHaveCount(1);

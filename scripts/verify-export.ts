@@ -11,7 +11,7 @@ import { bookCatalog } from '../site/config/books.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { site } from '../site/config/site.ts';
 import { bookMapPath, volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
-import { englishAvailability, englishEditionCounts, englishOverviewLabel, englishReadingRange, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
+import { englishAvailability, englishEditionCounts, englishOverviewLabel, englishIsComplete, englishReadingRange, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
 import { getEnglishBook, getOriginalBook, getReaderEnglishBook, getReaderEnglishProofs, getRevisedBook } from '../site/content/book.ts';
 import { chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
@@ -455,6 +455,8 @@ for (const [page, language, title, alternatePath] of pages) {
     } else {
       const statuses = chapterLists.flatMap(([, list]) =>
         [...list.matchAll(/data-english-availability="([^"]+)"/g)].map(([, status]) => status));
+      const complete = englishIsComplete(availability);
+      assert.equal(html.includes('Available in English:'), !complete, 'English directory: range note does not match availability');
       assert.deepEqual(statuses, english.map(({ entry }) => englishAvailability(entry.id)), 'Incorrect English directory status');
       assert.equal(html.includes('Overviews link to the full chapters in Chinese.'), availability.overview > 0,
         'English overview explanation does not match availability');
@@ -512,7 +514,9 @@ for (const [page, language, title, alternatePath] of pages) {
       assert.equal(heroLinks.filter(link => link.href === basePath + bookCatalog.work.editions.en.entry).length, 1,
         'English home: expected one contents action in the reader introduction');
       const heroText = hero.replace(/<!--[^]*?-->|<[^>]+>/g, '');
-      assert.ok(heroText.includes(`Available in English: ${englishReadingRange(availability)}.`), `${page}: English range is incorrect`);
+      assert.equal(heroText.includes(`Available in English: ${englishReadingRange(availability)}.`), !englishIsComplete(availability),
+        `${page}: English range note does not match availability`);
+      assert.ok(heroText.includes(`Contents · ${translations.length}`), `${page}: English contents count is incorrect`);
       assert.equal(heroText.includes(`Also available: ${englishOverviewLabel(availability.overview)}.`), availability.overview > 0,
         `${page}: English overview count is incorrect`);
     }

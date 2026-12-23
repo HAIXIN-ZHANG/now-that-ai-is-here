@@ -1,11 +1,11 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { bookCatalog } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
-import { englishOverviewLabel, englishReadingRange, type englishEditionCounts } from '../../content/english-edition.ts';
+import { englishIsComplete, englishOverviewLabel, englishReadingRange, type englishEditionCounts } from '../../content/english-edition.ts';
 import { HomeCover } from './home-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 import { readingRestart } from '../../styled-system/recipes/reading-restart.js';
@@ -23,11 +23,12 @@ export function EnglishHomeHero({ chinese, english, availability, routes, action
   return <section className="v4-home-hero" data-returning={Boolean(saved)} aria-labelledby="book-title">
     <HomeCover locale="en" compact={Boolean(saved)} />
     <div className="v4-home-introduction">
-      <h1 id="book-title">{published.en.title.split(/(?<=\.)\s+/).map(line => <span key={line}>{line}{' '}</span>)}</h1>
+      <h1 id="book-title">{published.en.title.split(/(?<=\.)\s+/).map((line, index) =>
+        <Fragment key={line}>{index > 0 && ' '}<span>{line}</span></Fragment>)}</h1>
       <p>{published.en.description}</p>
-      {!saved && <p className="v4-home-quote">The page says you’re enrolled. Why isn’t your name on the list?</p>}
-      <p className="v4-english-availability">Available in English: <strong>{englishReadingRange(availability)}</strong>.
-        {availability.overview > 0 && ` Also available: ${englishOverviewLabel(availability.overview)}.`}</p>
+      {!saved && <blockquote className="v4-home-quote">The page says you’re enrolled. Why isn’t your name on the list?</blockquote>}
+      {!englishIsComplete(availability) && <p className="v4-english-availability">Available in English: <strong>{englishReadingRange(availability)}</strong>.
+        {availability.overview > 0 && ` Also available: ${englishOverviewLabel(availability.overview)}.`}</p>}
     </div>
     <div className="v4-home-reading" id="start-reading">
       {saved && <div className="v4-home-resume">

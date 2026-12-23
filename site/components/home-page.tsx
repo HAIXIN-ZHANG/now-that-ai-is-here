@@ -22,7 +22,7 @@ export async function HomePage() {
       <EnglishHomeHero chinese={chinese.map(readingLocator)} english={english.map(readingLocator)} availability={availability}
         routes={<StudyRoutes study={volumeOneStudy(english, 'en')} locale="en" />}
         actions={<div className="v4-home-secondary">
-          <Link prefetch={false} href={work.entry}>Contents</Link>
+          <Link prefetch={false} href={work.entry}>Contents · {english.length}</Link>
           <Link prefetch={false} href={bookMapPath('en')}>A map of the book</Link>
         </div>} />
       <BookShelf locale="en" chineseCount={chinese.length} english={availability} />

@@ -278,7 +278,8 @@ export const homePage = defineRecipe({
     '--v4-cover-blue': '#0d65f4', '--v4-home-paper': 'token(colors.bg.canvas)',
     '--v4-home-reading-face': 'token(fonts.readingChinese)', color: 'token(colors.fg.default)',
     background: 'var(--v4-home-paper)',
-    '& .v4-home-body': { maxWidth: '1072px', marginInline: 'auto', paddingInline: 'clamp(16px, 5.65vw, 32px)' },
+    // Fill the shared width, so changing language does not move the page.
+    '& .v4-home-body': { width: '100%', maxWidth: '1072px', marginInline: 'auto', paddingInline: 'clamp(16px, 5.65vw, 32px)' },
     '& .v4-home-hero': { display: 'grid', minWidth: 0, paddingBlockStart: '22px', alignItems: 'center' },
     '& .v4-home-cover': { width: 'min(220px, 100%)', justifySelf: 'center', perspective: '1250px' },
     '& .v4-cover-plane': {
@@ -320,13 +321,13 @@ export const homePage = defineRecipe({
       textDecoration: 'none',
     },
     '& .v4-home-secondary a:hover': { textDecoration: 'underline' },
-    '&.v4-zh-home .v4-home-secondary': { gap: '8px 12px' },
-    '&.v4-zh-home .v4-home-secondary a': {
+    '&:is(.v4-zh-home, .v4-en-home) .v4-home-secondary': { gap: '8px 12px' },
+    '&:is(.v4-zh-home, .v4-en-home) .v4-home-secondary a': {
       minHeight: touch,
       border: hairline,
       borderRadius: 'token(radii.shape.control)', paddingInline: '12px', justifyContent: 'center',
     },
-    '&.v4-zh-home .v4-home-secondary > a:first-child, & .v4-home-secondary a[data-pdf-edition="revised"]': {
+    '&:is(.v4-zh-home, .v4-en-home) .v4-home-secondary > a:first-child, & .v4-home-secondary a[data-pdf-edition="revised"]': {
       color: 'token(colors.fg.link)',
     },
     '& .v4-home-secondary .volume-one-downloads': { justifyContent: 'center' },
@@ -353,9 +354,13 @@ export const homePage = defineRecipe({
     '& .v4-home-resume span:empty': { display: 'none' },
     // The English home uses its own reading face and a quieter opening.
     '&.v4-en-home': { '--v4-home-reading-face': 'token(fonts.readingEnglish)' },
-    '&.v4-en-home .v4-home-introduction h1': { fontSize: 'clamp(1.625rem, 7.2vw, 1.8rem)', fontWeight: 550 },
+    '&.v4-en-home .v4-home-introduction h1': { fontWeight: 550 },
+    // Break the title between its sentences, never inside one.
+    '&.v4-en-home .v4-home-introduction h1 span': { whiteSpace: 'nowrap' },
+    '@media (max-width: 899px)': {
+      '&.v4-en-home .v4-home-hero[data-returning="false"] h1': { fontSize: 'clamp(1.625rem, 7.2vw, 1.8rem)' },
+    },
     '&.v4-en-home .v4-home-introduction > p:not(.v4-english-availability)': { fontStyle: 'italic' },
-    '&.v4-en-home .v4-home-hero[data-returning="false"] .v4-home-cover': { width: 'min(176px, 100%)' },
     '&.v4-en-home .v4-home-introduction .v4-english-availability': {
       marginBlockStart: '20px', padding: '8px 12px', color: 'token(colors.fg.default)',
       borderInlineStart: 'token(borderWidths.stroke.focus) solid token(colors.accent.default)',
@@ -388,9 +393,6 @@ export const homePage = defineRecipe({
       '& .v4-home-hero[data-returning="true"] .v4-home-introduction p': { fontSize: '1rem' },
       '& .v4-home-hero[data-returning="true"] .v4-home-reading': { gridColumn: 2 },
       '& .v4-home-resume': { flexBasis: '100%', maxWidth: '30rem' },
-      '&.v4-en-home .v4-home-hero[data-returning="false"] .v4-home-cover': { width: '100%' },
-      '&.v4-en-home .v4-home-introduction h1': { fontSize: 'clamp(1.95rem, 3.25vw, 2.875rem)' },
-      '&.v4-en-home .v4-home-introduction h1 span': { display: 'block' },
       '&.v4-en-home .v4-home-introduction .v4-english-availability': { marginBlockStart: '24px' },
     },
     '@media (prefers-reduced-motion: no-preference)': {

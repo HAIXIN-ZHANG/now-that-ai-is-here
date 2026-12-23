@@ -233,7 +233,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     if (route === '/read/' || route === '/zh/read/') {
       const entries = locale === 'en' ? expected.english : expected.chapters;
       if (locale === 'en') {
-        assert.ok(document.includes('Available in English: the preface, Chapters 1–49, and the closing.') &&
+        assert.ok(document.includes('51 pieces in each language.') && !document.includes('Available in English:') &&
           !document.includes('Overviews link to the full chapters in Chinese.'), 'English translation status must be explicit');
         for (const path of englishGuide) assert.ok(links.some(({ attrs }) => attrs.href === pagesBasePath + path && isAvailable(attrs)),
           'Missing English map or part opener');
