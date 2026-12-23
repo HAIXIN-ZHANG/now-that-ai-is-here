@@ -11,7 +11,8 @@ import { useReaderTone } from '../../theme/use-reader-tone.ts';
 import { localePath, type Locale } from '../../config/i18n.ts';
 import type { EnglishPartOpeners, PartOpeners } from '../../content/part-openers.ts';
 import '../../styles/reader-sheets.css';
-import '../../styles/volume-map.css';
+import { volumeMapLink } from '../../styled-system/recipes/volume-map-link.js';
+import { volumePage } from '../../styled-system/recipes/volume-page.js';
 
 type ChapterContext = { path: string; title: string; number?: number; part: number };
 const questions: Record<VolumePart, [string, string]> = {
@@ -123,7 +124,7 @@ export function VolumeBookMap({ source, chapters, locale = 'zh', navigation }: {
   }
   function labelFor(part: VolumePart) { return source.sections[part - 1].label; }
 
-  return <SeriesPage locale={locale}><ReaderLandingHeader locale={locale} language={{ href: bookMapPath(locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
+  return <SeriesPage locale={locale} className={volumePage()}><ReaderLandingHeader locale={locale} language={{ href: bookMapPath(locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
   <div className="volume-map-shell" data-map-locale={locale} data-reader-tone={tone}>
     <header className="volume-map-header">
       <a className="volume-pane-close" href={back} aria-label={label} title={label}
@@ -172,7 +173,7 @@ export function VolumeBookMap({ source, chapters, locale = 'zh', navigation }: {
       </p> : null}
       {navigation && <nav aria-label="Start reading" className="volume-map-destinations">
         <ul>{navigation.map(link => <li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}</ul>
-        <Link className="volume-map-link" href="/zh/read/map/" hrefLang="zh">中文地图</Link>
+        <Link className={volumeMapLink()} href="/zh/read/map/" hrefLang="zh">中文地图</Link>
       </nav>}
     </section>
   </div></SeriesPage>;

@@ -8,6 +8,7 @@ import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { englishOverviewLabel, englishReadingRange, type englishEditionCounts } from '../../content/english-edition.ts';
 import { HomeCover } from './home-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
+import { readingRestart } from '../../styled-system/recipes/reading-restart.js';
 
 export function EnglishHomeHero({ chinese, english, availability, routes, actions }: {
   chinese: readonly ReadingLocator[]; english: readonly ReadingLocator[]; availability: ReturnType<typeof englishEditionCounts>;
@@ -37,7 +38,7 @@ export function EnglishHomeHero({ chinese, english, availability, routes, action
       </div>}
       {saved && saved.href !== first && <a key="resume" className="v4-home-primary" onClick={saved.onContinue}
         href={withBasePath(saved.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="en" aria-describedby={labels}>{action}</a>}
-      <a key="opening" className={saved && saved.href !== first ? 'v4-home-restart' : 'v4-home-primary'}
+      <a key="opening" className={saved && saved.href !== first ? readingRestart() : 'v4-home-primary'}
         href={withBasePath(first, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="en" aria-describedby={saved?.href === first ? labels : undefined}>
         {saved && saved.href !== first ? 'Start from the beginning' : action}
       </a>

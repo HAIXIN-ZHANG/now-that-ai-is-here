@@ -10,14 +10,14 @@ import { BookShelf } from './book-shelf.tsx';
 import { EnglishHomeHero } from './reading/english-home-hero.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { SeriesPage } from './series-page.tsx';
-import '../styles/chinese-reader-home.css';
+import { homePage } from '../styled-system/recipes/home-page.js';
 import '../styles/reader-editions.css';
 
 export async function HomePage() {
   const [chinese, english] = await Promise.all([getRevisedBook(), getReaderEnglishBook()]);
   const work = bookCatalog.work.editions.en;
   const availability = englishEditionCounts(chinese.map(chapter => chapter.entry));
-  return <SeriesPage locale="en" className="v4-en-home">
+  return <SeriesPage locale="en" className={homePage() + ' v4-en-home'}>
     <ReaderLandingHeader locale="en" />
     <div className="v4-home-body">
       <EnglishHomeHero chinese={chinese.map(readingLocator)} english={english.map(readingLocator)} availability={availability}

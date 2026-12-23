@@ -12,7 +12,7 @@ import { previewChapters, previewEditions, previewRoot } from '../content/previe
 import { readingLocator } from '../content/reading-locator.ts';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { BookEntry, ShelfCards, type ShelfItem } from './reading/shelf-cards.tsx';
-import '../styles/preview-entry.css';
+import { entryPage } from '../styled-system/recipes/entry-page.js';
 
 type Current = Exclude<BookId, 'work'>;
 const shelf = (locale: Locale) => localePath(locale, 'books/');
@@ -60,7 +60,7 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
   const active = cards.find(book => book.id === current);
   const alternate = current ? previewRoot(current, other) : shelf(other);
   const shelfLabel = zh ? '三本书' : 'Three books';
-  return <SeriesPage className="entry09" locale={locale} bookId={current}>
+  return <SeriesPage className={entryPage()} locale={locale} bookId={current}>
     <ReaderLandingHeader locale={locale} bookId={current} shelf={!current}
       language={{ href: alternate, label: getMessages(locale).switchLabel }} />
     {active && current ? <>

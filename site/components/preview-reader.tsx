@@ -1,6 +1,7 @@
 import { UpdateLog } from './reading/update-log.tsx';
 import { publishedLog } from '../content/published-log.ts';
 import { SeriesPage } from './series-page.tsx';
+import { chapterEdition } from '../styled-system/recipes/chapter-edition.js';
 import { VolumeTwoDownload } from './series-footer.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -179,7 +180,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
             <span aria-hidden="true" />
             {item.href ? <Link href={item.href} prefetch={false}>
               <span className="directory-chapter-title">{item.title}</span>
-              {item.availability && <span className="chapter-edition">{item.availability}</span>}
+              {item.availability && <span className={chapterEdition()}>{item.availability}</span>}
             </Link>
               : <p aria-disabled="true">{item.title} · {item.availability}</p>}
           </li>)}</ol>

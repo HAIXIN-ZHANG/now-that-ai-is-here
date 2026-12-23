@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import fragments from '../../content/first-edition-fragments.json';
 import { chapterPath, type ChapterEntry } from '../../content/manifest.ts';
-import '../../styles/first-edition-links.css';
+import { editionReference } from '../../styled-system/recipes/edition-reference.js';
 
 const inactiveFragments: Readonly<Partial<Record<string, readonly string[]>>> = fragments;
 
@@ -13,7 +13,7 @@ export function FirstEditionLinks({ chapter }: { chapter: ChapterEntry }) {
       <Link href={chapterPath({ ...chapter, archived: undefined })}>查看修订版</Link>
     </aside>;
   }
-  return <aside className="chapter-edition-reference" aria-label="版本说明">
+  return <aside className={editionReference()} aria-label="版本说明">
     <details id="edition-note">
       <summary>版本说明</summary>
       <p><Link href={original}>查看本章初版</Link></p>

@@ -8,6 +8,7 @@ import { readingLocator } from '../content/reading-locator.ts';
 import { previewChapters, previewEditions } from '../content/preview-books.ts';
 import { BookChoiceAnchor } from './book-choice-anchor.tsx';
 import { ReaderBookCover } from './reader-book-cover.tsx';
+import { bookShelf } from '../styled-system/recipes/book-shelf.js';
 
 export async function BookShelf({ locale, chineseCount, english, current = 'work' }: {
   locale: Locale;
@@ -28,7 +29,7 @@ export async function BookShelf({ locale, chineseCount, english, current = 'work
     const editionInfo = book.editions[locale];
     return { id: book.id, home: 'home' in editionInfo ? editionInfo.home : null, chapters };
   });
-  return <nav className={current === 'life' ? 'v4-home-shelf volume-switch' : 'v4-home-shelf'} id="books" aria-labelledby="v4-books-title">
+  return <nav className={current === 'life' ? bookShelf() + ' volume-switch' : bookShelf()} id="books" aria-labelledby="v4-books-title">
     <BookChoiceAnchor />
     <h2 id="v4-books-title"><Link prefetch={false} href={locale === 'zh' ? '/zh/books/' : '/books/'}>{locale === 'zh' ? '三本书' : 'Three books'} ›</Link></h2>
     <LatestReading items={items} locale={locale} />
