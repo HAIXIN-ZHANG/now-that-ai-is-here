@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 21 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 22 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -39,9 +39,13 @@ All three keep the same light, story-like voice. The project is the author's per
 
 **21 December 2026 · author priorities.** Work in this order. Do not add features before real reader feedback.
 
-1. The first two releases passed public checks. The [first](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50656292541) included #113, #114 and #116. The [second](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50658705019) added the guide drafts, both Volume II proofs and search and 404 fixes (#118). [#122](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/122) added three publication notes, guide draft labels and a shorter Chinese 404 layout to main. Verify the live revision separately from the [T-010 follow-up](tasks/T-010-v4-reader.md#handoff).
+1. The first two releases passed public checks. The [first](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50656292541) included #113, #114 and #116. The [second](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/50658705019) added the guide drafts, both Volume II proofs and search and 404 fixes (#118). The [22 December Pages release](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51070971912) served `418caea` (#143). Verify the live revision separately from the [T-010 follow-up](tasks/T-010-v4-reader.md#handoff).
 2. Run the prepared iPhone walk against the [live revision](https://haixin-zhang.github.io/now-that-ai-is-here/release.json). The author invites three to five readers. Separate [T-013](audience/reader-trial-plan.md) Volume I retellings from T-022 feedback by book, piece and language. The bilingual [#78 excerpt](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/78) cannot establish full-reader acceptance. Record device, language and untested journeys. Keep [WebKit checks](engineering.md) local, new checks at zero retries and report data loss or unreadable pages immediately.
 3. Complete [document consolidation](#document-consolidation) in reviewed batches. Confirm all five Phase 1 conditions with the author before freezing V4 and V4.1.
+
+**22 December · shipped through [#143](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/143).** [#122](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/122) and [#123](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/123) clarified draft labels, navigation and chapter endings. [#132](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/132) restored footer landmarks and directory returns. [#137](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/137) and [#141](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/141) improved header contrast, aligned share cards and fixed Back after a broken heading link. [#138](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/138) added English and Chinese RSS feeds. [#139](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/139) separated book and project credits and [#140](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/140) updated the Volume II PDF credits. [#143](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/143) kept the next-chapter control visible through scroll bounce.
+
+**On main after that release.** [#144](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/144) added a regression test for Back from a chapter URL without a fragment ([push CI](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51080096341)). [#142](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/142) split browser checks into tiers and changed manual releases to reuse the tested Pages archive ([push CI](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51081839893)). Both runs passed. The new release path has yet to be used for a public deployment. The physical iPhone walk, reader trial and phase sign-off remain open.
 
 <a name="t-022-transfer"></a>
 
@@ -68,7 +72,7 @@ Keep the studio, extra routes, behind-the-scenes pages, experiments, edition com
 
 ### Document consolidation
 
-[T-015](tasks/T-015-consolidate-history.md) absorbs T-004. The author’s 21 December order supersedes the earlier milestone schedule. The [working rules](../AGENTS.md) and priorities (#117), engineering and reprint tools (#119), PRD (#120) and first [ten-file inventory](tasks/T-015-consolidate-history.md#ten-retired-workflow-documents) (#121) have landed. #134 migrated the links and [#135](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/135) removed those ten files with the author’s approval. Resolve live dependencies before proposing further removals. Preserve writing sources, active design references, task records and historical verdicts. T-002 workspace decisions never authorise document deletion.
+[T-015](tasks/T-015-consolidate-history.md) absorbs T-004. The author’s 21 December order supersedes the earlier milestone schedule. The [working rules](../AGENTS.md) and priorities (#117), engineering and reprint tools (#119), PRD (#120) and first [ten-file inventory](tasks/T-015-consolidate-history.md#ten-retired-workflow-documents) (#121) have landed. #134 migrated the links and [#135](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/135) removed those ten files with the author’s approval. [#131](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/131) kept evidence requirements in the task template and [#136](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/136) recorded the retirement. The remaining batches are open. Resolve live dependencies before proposing further removals. Preserve writing sources, active design references, task records and historical verdicts. T-002 workspace decisions never authorise document deletion.
 
 For each topic, inventory at most 25 old files per PR. Allow only one open PR per main document. Record each source section and revision, what still applies, where it moved and what was superseded. The Tech Lead checks every transfer and Direction reviews each stage. After the approved migration merges, recount references and users on the new main. Present the exact paths and preserved revisions together. Wait for separate author approval before removing anything.
 
@@ -132,12 +136,12 @@ Use the [current migration order](#document-consolidation) for T-015. The milest
 
 ## Phase 3 · Reader support and further editions
 
-Choose later work by what readers need. Examples include English adaptations of the guide, a catalogue of the works and RSS for readers who want updates.
+Choose later work by what readers need. Examples include English adaptations of the guide and a catalogue of the works.
 
 - **Reader features.** Follow the [current priorities](#now) first. Other chapter transitions remain deferred under [PDR-012](decisions/pdr-012-v4-motion.md). A 3D shelf needs separate approval.
 - **Later features and formats** ([PDR-009](decisions/pdr-009-reader-feature-triage.md)):
   - Email subscription and email feedback.
-  - An update feed beyond the on-site revision log, if readers ask for it.
+  - Update feed beyond the on-site revision log — shipped in English and Chinese (#138).
   - Further English adaptations.
   - Collecting Volume II into a book.
   - EPUB editions, subject to [current holds](#current-holds).
