@@ -9,7 +9,7 @@ import { getBook, getRevisedBook, getReaderEnglishBook, type ReadingBook } from 
 import { englishAvailability, englishEditionCounts, englishReadingRange, englishStatus, hasEnglishEdition, revisedEnglish } from '../content/english-edition.ts';
 import { chapterNumber, chapterPath } from '../content/manifest.ts';
 import { readingParts } from '../content/reading-parts.ts';
-import '../styles/chapter-edition.css';
+import { chineseDestinations } from '../styled-system/recipes/chinese-destinations.js';
 import '../styles/reader-editions.css';
 import { ChapterNavigation } from './reading/chapter-navigation.tsx';
 import { homeContent } from './home-content.ts';
@@ -90,7 +90,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
         </section>
         {locale === 'en' && availability.unavailable > 0 && <details className="english-originals">
           <summary>More chapters in Chinese ({availability.unavailable})</summary>
-          <ul className="english-chinese-destinations">
+          <ul className={chineseDestinations()}>
             {chapters.filter(({ entry }) => !hasEnglishEdition(entry.id)).map(({ entry, title }) =>
               <li key={entry.id}><Link prefetch={false} href={chapterPath(entry, 'zh')} hrefLang="zh" lang="zh-CN">
                 {chapterNumber(entry) ? `第 ${chapterNumber(entry)} 章 · ` : ''}{title}

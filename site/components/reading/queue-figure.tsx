@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import type { Locale } from '../../config/i18n.ts';
-import '../../styles/queue-figure.css';
+import { queueFigure } from '../../styled-system/recipes/queue-figure.js';
 
 // Chapter 24 uses an ideal steady flow for ten seconds, with no rejections.
 // Unfinished requests include those already occupying a connection.
@@ -34,7 +34,7 @@ export function QueueFigure({ locale }: { locale: Locale }) {
   const current = choice === null ? null : cases[choice];
   const first = useRef<HTMLInputElement>(null);
   const enter = useRef<HTMLButtonElement>(null);
-  return <figure className="queue-figure" aria-labelledby={id}>
+  return <figure className={queueFigure()} aria-labelledby={id}>
     <figcaption id={id}>{zh ? '十秒后，还有多少份没办完？' : 'How many requests are unfinished after ten seconds?'}</figcaption>
     <div className="queue-assumptions">{zh ? '8 个连接，每秒来 60 份。从零开始，匀速估算，不拒收。'
       : 'Eight connections, 60 requests a second. Start empty, assume a steady flow and accept every request.'}</div>

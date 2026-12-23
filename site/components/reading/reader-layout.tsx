@@ -15,7 +15,6 @@ import type { ReaderChapter } from './reader-chrome.tsx';
 import '../../styles/reader-chrome.css';
 import '../../styles/reader-sheets.css';
 import '../../styles/reader-wide-contents.css';
-import '../../styles/chapter-edition.css';
 import '../../styles/chapter-opener-end.css';
 import '../../styles/reader-recovery.css';
 import { ReaderFooter } from '../reader-footer.tsx';

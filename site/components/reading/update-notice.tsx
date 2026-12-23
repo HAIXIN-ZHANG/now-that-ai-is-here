@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { chapterVisitKeys, type ReaderScope } from '../../config/reader-scope.ts';
 import { changedSinceVisit } from '../../content/edition-updates.ts';
-import '../../styles/update-log.css';
+import { updateNotice } from '../../styled-system/recipes/update-notice.js';
 
 type Props = ReaderScope & { chapterId: string; route: string; changedAt?: string };
 
@@ -54,7 +54,7 @@ export function UpdateNotice({ bookId, locale, chapterId, route, changedAt }: Pr
   }, [shown, key]);
   if (shown?.key !== key) return null;
   const zh = locale === 'zh';
-  return <aside ref={notice} className="update-notice">
+  return <aside ref={notice} className={updateNotice()}>
     <p>{bookId === 'life'
       ? zh ? '上次读过以后，这一篇有更新' : 'This essay has changed since your last visit.'
       : zh ? '上次读过以后，这一章有更新' : 'This chapter has changed since your last visit.'}</p>

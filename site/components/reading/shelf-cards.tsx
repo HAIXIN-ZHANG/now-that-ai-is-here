@@ -147,7 +147,7 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
           </div>
           <div>{outline.map(row => <Link prefetch={false} href={row.href} key={row.href}>
             <small>{row.label}</small>{row.title}
-            {row.draft && <small className="chapter-edition">初稿</small>}
+            {row.draft && <small className="shelf-draft">初稿</small>}
             <span aria-hidden="true">→</span>
           </Link>)}</div>
         </div>}
