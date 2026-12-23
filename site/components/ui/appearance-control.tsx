@@ -10,6 +10,7 @@ import { ReaderTextSettings } from '../reading/reader-text-settings.tsx';
 import { ReadingSizeControl } from './reading-size-control.tsx';
 import { IconButton } from './icon-button.tsx';
 import { footerTrigger } from '../../styled-system/recipes/footer-trigger.js';
+import { textPopover } from '../../styled-system/recipes/text-popover.js';
 
 export function AppearanceControl({ locale, dock = false, footer = false, landing = false }: {
   locale: Locale; dock?: boolean; footer?: boolean; landing?: boolean;
@@ -57,7 +58,7 @@ export function AppearanceControl({ locale, dock = false, footer = false, landin
 
   return (
     <div className="appearance-control">
-      <IconButton ref={trigger} visual={footer || landing ? null : 'toolbar'} label={footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? settingsLabel : `${m.appearance}: ${preferenceLabel}; ${m.currentAppearance}: ${effectiveLabel}; ${m.accentColor}: ${m.accentNames[accent]}`}
+      <IconButton ref={trigger} visual={dock || footer || landing ? null : 'toolbar'} label={footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? settingsLabel : `${m.appearance}: ${preferenceLabel}; ${m.currentAppearance}: ${effectiveLabel}; ${m.accentColor}: ${m.accentNames[accent]}`}
         title={dock ? settingsLabel : m.appearance} popoverTarget={id} className={footer ? 'appearance-trigger ' + footerTrigger() : dock ? 'appearance-trigger reader-dock-action' : 'appearance-trigger'}
         onClick={() => {
           const rect = trigger.current?.getBoundingClientRect();
@@ -82,7 +83,7 @@ export function AppearanceControl({ locale, dock = false, footer = false, landin
           <g data-appearance-icon="light"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></g>
         </svg>}
       </IconButton>
-      <div id={id} ref={panel} popover="auto" aria-label={footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? settingsLabel : m.appearance} className={dock ? "appearance-panel reader-text-popover" : "appearance-panel"}
+      <div id={id} ref={panel} popover="auto" aria-label={footer ? locale === 'zh' ? '外观设置' : 'Appearance settings' : dock ? settingsLabel : m.appearance} className={dock ? 'appearance-panel ' + textPopover() : "appearance-panel"}
         onClickCapture={event => {
           // WebKit can blur a clicked radio to <main>, so Escape misses this popover.
           if (event.target instanceof Element) {

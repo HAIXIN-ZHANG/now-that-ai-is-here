@@ -1,6 +1,7 @@
 import { withBasePath } from '../../config/deployment.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { chapterManifest, chapterPath } from '../../content/manifest.ts';
+import { shortReading } from '../../styled-system/recipes/short-reading.js';
 
 export const browserShortReadingAnchor = 'three-waits';
 export const browserShortReadingSection = '同样是慢等的可能不是一件事';
@@ -35,7 +36,7 @@ const waits = [
 ];
 
 export function BrowserShortReading({ trial = false }: { trial?: boolean }) {
-  return <section className="browser-short-reading" aria-labelledby={browserShortReadingAnchor}>
+  return <section className={shortReading()} aria-labelledby={browserShortReadingAnchor}>
     <h2 id={browserShortReadingAnchor} tabIndex={-1}>短读：我就想搜一门课</h2>
     <p>你打开课程列表，想找《浏览器基础》。朋友问：“慢在哪儿？”你指指屏幕，连个标题都还没露面。等“找到下一门课程”出来，你把“浏览器”三个字打进框里，旁边的搜索按钮却还不能按。按钮终于能用了。你点了一下，《网页排版》还好端端地待在列表里。手指刚要再点，它才从屏幕上消失，只剩你要找的那门课。朋友问：“刚才那一下，卡在哪儿了？”这回，光指着屏幕可说不准。</p>
     <ol>{waits.map(wait => <li key={wait.title}>

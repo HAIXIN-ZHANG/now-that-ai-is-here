@@ -9,6 +9,8 @@ import type { Bookmark } from './passage-model.ts';
 import { passageUrl } from './passage-model.ts';
 import { ReaderSheet } from './reader-sheet.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
+import { readerBookmarks } from '../../styled-system/recipes/reader-bookmarks.js';
+import { bookmarkList } from '../../styled-system/recipes/bookmark-list.js';
 
 type Toast = 'added' | 'removed' | 'failed' | 'undone';
 type Undo = { mark: Bookmark; added: boolean };
@@ -127,7 +129,7 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
   const edit = Boolean(bookmarks.marks?.length) && <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>
     {editing ? (zh ? '退出编辑' : 'Done editing') : (zh ? '编辑' : 'Edit')}
   </button>;
-  const content = <div className="reader-bookmarks-content">
+  const content = <div className={bookmarkList()}>
       {bookmarks.toast && <p role="status">{toastText(zh, bookmarks.toast)}</p>}
       {bookmarks.marks === null ? <p>{zh ? '无法读取此浏览器的书签。' : 'Bookmarks could not be read in this browser.'}</p>
         : bookmarks.marks.length === 0 ? <p>{zh ? '还没有书签。' : 'No bookmarks yet.'}</p>
@@ -151,7 +153,7 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
     <button ref={trigger} className="reader-dock-action" data-reader-hint={zh ? '我的书签' : 'My bookmarks'} type="button" aria-haspopup="dialog" aria-controls={id} onClick={() => {
       refresh(); dialog.current?.showModal();
     }}><ReaderIcon name="bookmarks" /><span>{label}</span></button>
-    <dialog ref={dialog} id={id} className="reader-bookmarks" aria-label={label} onClose={() => { if (!leaving.current) trigger.current?.focus({ preventScroll: true }); }}
+    <dialog ref={dialog} id={id} className={readerBookmarks()} aria-label={label} onClose={() => { if (!leaving.current) trigger.current?.focus({ preventScroll: true }); }}
       onClick={event => {
         if (event.target instanceof Element && event.target.closest('a')) {
           leaving.current = true; dialog.current?.close(); return;

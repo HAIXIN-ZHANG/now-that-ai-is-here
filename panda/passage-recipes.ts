@@ -36,11 +36,7 @@ export const chapterFigure = defineRecipe({
       outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '-2px',
     },
     // Closing the enlarged figure also marks the paragraph it belongs to.
-    [[
-      '&[data-figure-place="before"][data-figure-returned] + .chapter-figure-original + p[data-passage-section]',
-      '&[data-figure-place="before"][data-figure-returned] + p[data-passage-section]',
-      'p[data-passage-section]:has(+ &[data-figure-place="after"][data-figure-returned])',
-    ].join(', ')]: { background: 'token(colors.bg.selected)', borderRadius: '.25rem' },
+    '&[data-figure-place="before"][data-figure-returned] + .chapter-figure-original + p[data-passage-section], &[data-figure-place="before"][data-figure-returned] + p[data-passage-section], p[data-passage-section]:has(+ &[data-figure-place="after"][data-figure-returned])': { background: 'token(colors.bg.selected)', borderRadius: '.25rem' },
     'html:has(& .chapter-figure-dialog[open])': { overflow: 'hidden' },
     '& .chapter-figure-dialog': {
       boxSizing: 'border-box', maxInlineSize: 'calc(100% - 1rem)', inlineSize: '44rem',
@@ -60,15 +56,8 @@ export const chapterFigure = defineRecipe({
       '& > svg': { display: 'block', inlineSize: '100%', blockSize: 'auto' },
     },
     '& .chapter-figure-dialog[data-figure-motion] .chapter-figure-flight': { display: 'block' },
-    [[
-      '&:has(.chapter-figure-dialog[data-figure-motion]) > .chapter-figure-content svg',
-      '& .chapter-figure-dialog[data-figure-motion] .chapter-figure-dialog-scroll svg',
-    ].join(', ')]: { visibility: 'hidden' },
-    [[
-      '& .chapter-figure-dialog-actions',
-      '& .chapter-figure-dialog[data-figure-drag-art]:not([data-zoomed]) .chapter-figure-dialog-scroll',
-      '& .chapter-figure-dialog[data-figure-motion]',
-    ].join(', ')]: { touchAction: 'none' },
+    '&:has(.chapter-figure-dialog[data-figure-motion]) > .chapter-figure-content svg, & .chapter-figure-dialog[data-figure-motion] .chapter-figure-dialog-scroll svg': { visibility: 'hidden' },
+    '& .chapter-figure-dialog-actions, & .chapter-figure-dialog[data-figure-drag-art]:not([data-zoomed]) .chapter-figure-dialog-scroll, & .chapter-figure-dialog[data-figure-motion]': { touchAction: 'none' },
     '& .chapter-figure-dialog[data-figure-drag-art]:not([data-zoomed]) .chapter-figure-dialog-scroll': { userSelect: 'none' },
     '& .chapter-figure-dialog-actions': {
       display: 'flex', flexWrap: 'wrap', gap: '.25rem', justifyContent: 'end',

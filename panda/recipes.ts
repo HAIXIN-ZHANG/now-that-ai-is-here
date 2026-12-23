@@ -46,22 +46,28 @@ export const action = defineRecipe({
   staticCss: ['*'],
 });
 
-export const readingNavigation = defineSlotRecipe({
-  className: 'reading-nav', slots: ['root', 'group', 'heading', 'list', 'item', 'link', 'availability'],
+// A plain recipe, not slots: the rail, the sheet and the dock each lay these rows out again,
+// and slot styles would always win over them.
+export const readingNavigation = defineRecipe({
+  className: 'reading-nav',
   base: {
-    root: { minWidth: 0, textStyle: 'ui' },
-    group: { marginBlock: 'token(spacing.prose.blockGap)' },
-    heading: { color: 'token(colors.fg.muted)', textStyle: 'small', marginBlock: 'token(spacing.control.gap)' },
-    list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'token(spacing.control.gap)' },
-    item: { minWidth: 0, '&[data-level="3"]': { marginInlineStart: 'token(spacing.control.paddingInline)' }, '&[data-level="4"]': { marginInlineStart: 'token(spacing.card.padding)' } },
-    link: {
+    minWidth: 0, textStyle: 'ui',
+    '& :where(.reading-nav__group)': { marginBlock: 'token(spacing.prose.blockGap)' },
+    '& :where(.reading-nav__heading)': { color: 'token(colors.fg.muted)', textStyle: 'small', marginBlock: 'token(spacing.control.gap)' },
+    '& :where(.reading-nav__list)': { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'token(spacing.control.gap)' },
+    '& :where(.reading-nav__item)': {
+      minWidth: 0,
+      '&[data-level="3"]': { marginInlineStart: 'token(spacing.control.paddingInline)' },
+      '&[data-level="4"]': { marginInlineStart: 'token(spacing.card.padding)' },
+    },
+    '& :where(.reading-nav__link)': {
       display: 'block', minHeight: 'token(sizes.size.actionMin)', padding: 'token(spacing.control.gap)', borderRadius: 'token(radii.shape.control)',
       color: 'token(colors.fg.default)', textDecoration: 'none', overflowWrap: 'anywhere',
       '&:hover': { backgroundColor: 'token(colors.bg.hover)' },
       '&[aria-current]': { backgroundColor: 'token(colors.bg.selected)', color: 'token(colors.fg.link)', fontWeight: 600 },
       '&[aria-disabled="true"]': { color: 'token(colors.fg.disabled)', cursor: 'default', '&:hover': { backgroundColor: 'transparent' } },
     },
-    availability: { display: 'block', color: 'token(colors.fg.muted)', textStyle: 'small' },
+    '& :where(.reading-nav__availability)': { display: 'block', color: 'token(colors.fg.muted)', textStyle: 'small' },
   },
 });
 
@@ -97,6 +103,13 @@ export const searchSuggestions = defineSlotRecipe({
   },
 });
 
+// A reader's own size for notes and captions. It has to sit in the slots, which outrank the chapter's styles.
+const ownNoteSize = {
+  '[data-reader-notes] .chapter-prose &': {
+    fontSize: 'var(--reader-size-notes, calc(.84375rem * var(--reader-scale, 1)))', lineHeight: '1.6',
+  },
+} as const;
+
 export const callout = defineSlotRecipe({
   className: 'reading-callout', slots: ['root', 'title', 'body'],
   base: {
@@ -127,8 +140,15 @@ export const codeBlock = defineSlotRecipe({
       overflowX: 'auto', overscrollBehaviorX: 'contain',
       textStyle: 'mono', whiteSpace: 'pre', overflowWrap: 'normal',
       '& code': { font: 'inherit' },
+      // A reader's own code size.
+      '[data-reader-code] .chapter-prose &': {
+        fontSize: 'var(--reader-size-code, calc(.875rem * var(--reader-scale, 1)))', lineHeight: '1.6',
+      },
     },
-    status: { margin: 0, paddingInline: 'token(spacing.control.gap)', textStyle: 'small', color: 'token(colors.fg.muted)' },
+    status: {
+      margin: 0, paddingInline: 'token(spacing.control.gap)', textStyle: 'small', color: 'token(colors.fg.muted)',
+      ...ownNoteSize,
+    },
     fallback: {
       display: 'block', marginBlockStart: 'token(spacing.control.gap)',
       '& textarea': {
@@ -147,7 +167,10 @@ export const comparison = defineSlotRecipe({
     root: { minWidth: 0, maxWidth: '100%', marginInline: 0, marginBlock: 'token(spacing.prose.blockGap)' },
     region: { minWidth: 0, maxWidth: '100%', overflowX: 'auto', overscrollBehaviorX: 'contain' },
     table: { borderCollapse: 'collapse', width: '100%', textStyle: 'ui', color: 'token(colors.fg.default)', '& th, & td': { minWidth: '12ch', overflowWrap: 'normal', wordBreak: 'normal' } },
-    caption: { textAlign: 'start', color: 'token(colors.fg.muted)', textStyle: 'small', marginBlockStart: 'token(spacing.control.gap)' },
+    caption: {
+      textAlign: 'start', color: 'token(colors.fg.muted)', textStyle: 'small', marginBlockStart: 'token(spacing.control.gap)',
+      ...ownNoteSize,
+    },
     header: { paddingInline: 'token(spacing.table.cellInline)', paddingBlock: 'token(spacing.table.cellBlock)', textAlign: 'start', borderBottomWidth: 'token(borderWidths.stroke.subtle)', borderBottomStyle: 'solid', borderColor: 'token(colors.border.default)', verticalAlign: 'top' },
     cell: { paddingInline: 'token(spacing.table.cellInline)', paddingBlock: 'token(spacing.table.cellBlock)', textAlign: 'start', borderBottomWidth: 'token(borderWidths.stroke.subtle)', borderBottomStyle: 'solid', borderColor: 'token(colors.border.default)', verticalAlign: 'top', '& code': { whiteSpace: 'nowrap' } },
   },

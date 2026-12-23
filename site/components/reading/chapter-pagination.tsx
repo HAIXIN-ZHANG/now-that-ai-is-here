@@ -10,7 +10,9 @@ import { firstChapterSentence } from '../../content/chapter-display.ts';
 import { englishStatus, revisedEnglish } from '../../content/english-edition.ts';
 import { nodeText } from '../../content/markdown.ts';
 import { SectionLinkActions } from './section-link-actions.tsx';
-import '../../styles/chapter-opener-end.css';
+import { chapterEnd } from '../../styled-system/recipes/chapter-end.js';
+import { chapterEndTools } from '../../styled-system/recipes/chapter-end-tools.js';
+import { endMarker } from '../../styled-system/recipes/end-marker.js';
 
 type Props = {
   locale: Locale;
@@ -69,10 +71,10 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
   </Link>;
 
   return <>
-    {next && <div className="chapter-end-marker" data-reader-end-marker aria-hidden="true" />}
+    {next && <div className={endMarker()} data-reader-end-marker aria-hidden="true" />}
     {source && <UpdateNotice key={chapter.id} locale={locale} bookId={chapter.bookId} chapterId={chapter.id}
       route={log.route} changedAt={latest?.changedAt} />}
-    <nav className="chapter-pagination chapter-end" id="reader-chapter-end" data-volume-one={readingVolumeOne || undefined} tabIndex={-1} aria-label={labels.label}>
+    <nav className={chapterEnd() + ' ' + chapterEndTools() + ' chapter-pagination'} id="reader-chapter-end" data-volume-one={readingVolumeOne || undefined} tabIndex={-1} aria-label={labels.label}>
       <RouteNext locale={locale}>
         {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
         {next ? <Link href={next.href} data-chapter-link="preview" rel="next" className="chapter-next">

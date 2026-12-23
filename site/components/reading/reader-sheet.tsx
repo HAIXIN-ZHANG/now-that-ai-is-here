@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 
 import { contentsHeadingLanded } from './reading-progress.tsx';
+import { readerSheet } from '../../styled-system/recipes/reader-sheet.js';
 
 export const mobileQuery = '(width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)';
 
@@ -160,7 +161,7 @@ export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon
   return <div className="reader-v4-sheet-control">
     <button ref={trigger} type="button" className="reader-dock-action" aria-label={triggerName} aria-controls={id} aria-haspopup="dialog"
       onClick={() => move(true)}>{icon}<span>{triggerLabel}</span></button>
-    <dialog ref={sheet} id={id} className="reader-v4-sheet" data-sheet={kind} aria-labelledby={id + '-title'}
+    <dialog ref={sheet} id={id} className={readerSheet()} data-sheet={kind} aria-labelledby={id + '-title'}
       onCancel={event => { event.preventDefault(); move(false); }}
       onClick={click}
       onClose={() => {

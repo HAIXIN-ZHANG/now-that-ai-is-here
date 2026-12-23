@@ -6,6 +6,7 @@ import { ReadingIndex } from '../../../../components/reading-index.tsx';
 import { bookCatalog } from '../../../../config/books.ts';
 import { getMessages } from '../../../../config/i18n.ts';
 import { readingMetadata } from '../../../../config/page-metadata.ts';
+import { directoryPage } from '../../../../styled-system/recipes/directory-page.js';
 
 const messages = getMessages('zh');
 export const metadata = {
@@ -15,7 +16,7 @@ export const metadata = {
 };
 
 export default async function Chapters() {
-  return <SeriesPage locale="zh" className="v4-zh-directory">
+  return <SeriesPage locale="zh" className={directoryPage()}>
     <ReaderLandingHeader locale="zh" directory />
     <ReadingIndex locale="zh" localChapters={await getRevisedBook()} mapLink={<Link prefetch={false} href="/zh/read/map/">全书地图</Link>} />
   </SeriesPage>;

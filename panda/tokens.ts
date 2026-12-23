@@ -514,6 +514,15 @@ export const semanticTokens = defineSemanticTokens({
         }
       }
     },
+    "onAccent": {
+      "value": {
+        "base": "{colors.palette.white}",
+        "_osDark": {
+          "_system": "{colors.palette.dark}"
+        },
+        "_dark": "{colors.palette.dark}"
+      }
+    },
     "accent": {
       "default": {
         "value": {

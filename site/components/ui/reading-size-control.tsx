@@ -3,13 +3,14 @@
 import type { Locale } from '../../config/i18n.ts';
 import { roles, sizes, type ReadingSizes, type ReadingSize } from '../../theme/reading-size.ts';
 import { useReadingSizes } from '../../theme/use-reading-sizes.ts';
+import { readingSizes } from '../../styled-system/recipes/reading-sizes.js';
 
 export function ReadingSizeControl({ locale, onChange }: { locale: Locale; onChange: () => void }) {
   const { values, update } = useReadingSizes(onChange);
   const zh = locale === 'zh';
   const localNames = zh ? ['小', '标准', '大'] : ['Small', 'Standard', 'Large'];
   const sizeOptions = sizes.map((size, i) => <option key={size} value={size}>{localNames[i]}</option>);
-  return <fieldset className="reader-size-settings">
+  return <fieldset className={readingSizes()}>
     <legend>{zh ? '阅读字号' : 'Reading size'}</legend>
     <label>{zh ? '全章字号' : 'Chapter preset'} <select value={values.preset ?? ''} onChange={e => {
       const next = { ...values };

@@ -34,6 +34,9 @@ import { authoredCaption } from '../../../../components/reading/authored-caption
 import { getMessages, localePath } from '../../../../config/i18n.ts';
 import { chapterManifest, chapterNumber, chapterPath, chaptersForBook } from '../../../../content/manifest.ts';
 import { readingMetadata } from '../../../../config/page-metadata.ts';
+import { chapterProse } from '../../../../styled-system/recipes/chapter-prose.js';
+import { adaptationNote } from '../../../../styled-system/recipes/adaptation-note.js';
+import { chapterOverview } from '../../../../styled-system/recipes/chapter-overview.js';
 
 type OverviewProps = { params: Promise<{ slug: string }> };
 const messages = getMessages('en');
@@ -102,11 +105,11 @@ async function ChapterOverview({ params }: OverviewProps) {
       navigation={<BookNavigation chapters={chapters} currentId={chapter.id} locale="en" outline={outline} />}
       outline={outline} bookInfo={<BookInfo locale="en" />}
       mapLink={!comparison && <VolumeMapLink path={mapFromChapter(route, chapter.part, 'en')}>A map of the book</VolumeMapLink>}>
-      <article className="chapter-prose" data-chapter-id={chapter.id} data-source-sha256={body.entry.sha256}>
+      <article className={chapterProse()} data-chapter-id={chapter.id} data-source-sha256={body.entry.sha256}>
         <PassageLanding />
         <PassageSelectionReport context={sharing} />
         {!comparison && <ReadingProgress bookId={chapter.bookId} chapter={{ ...readingLocator(body), href: route }} locale="en" />}
-        {!proof && <aside className="reader-adaptation-note">
+        {!proof && <aside className={adaptationNote()}>
           Original English edition.{' '}
           <Link href={pairedChinese} hrefLang="zh">{counterpart}</Link>
           {comparison && <>{' · '}<Link href={chapterPath(chapter, 'en')}>Revised edition</Link></>}
@@ -137,7 +140,7 @@ async function ChapterOverview({ params }: OverviewProps) {
       <ChapterPagination locale="en" chapter={chapter} chapters={chapters} bodies={english} source={body} />
     </ReaderLayout></ReadingRoute>;
   }
-  return <div className="english-chapter-overview">
+  return <div className={chapterOverview()}>
     <ReaderLandingHeader locale="en" language={{ href: pairedChinese, label: 'Read the full chapter in Chinese' }} />
     <article className="chapter-overview" data-chapter-overview={chapter.id}>
     <h1>{messages.chapterLabels[chapter.id]}</h1>

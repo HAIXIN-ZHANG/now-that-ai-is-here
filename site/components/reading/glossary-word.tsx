@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { mobileQuery, useSheetDrag } from './reader-sheet.tsx';
 import { glossaryCard } from '../../styled-system/recipes/glossary-card.js';
 import { glossaryWord } from '../../styled-system/recipes/glossary-word.js';
+import { readerSheet } from '../../styled-system/recipes/reader-sheet.js';
 
 type Term = {
   locale: 'zh' | 'en'; word: string; definition: string; label: string; href?: string;
@@ -118,7 +119,7 @@ export function GlossaryWord({ locale, word, definition, label, href }: Term) {
         else popover.current?.querySelector<HTMLElement>('.glossary-destination')?.focus({ preventScroll: true });
       }}>{word}</span>
     {panel && createPortal(mode === 'sheet'
-      ? <dialog ref={sheet} id={id} className={'reader-v4-sheet ' + glossaryCard()} data-sheet="glossary"
+      ? <dialog ref={sheet} id={id} className={readerSheet() + ' ' + glossaryCard()} data-sheet="glossary"
           aria-label={word} aria-describedby={id + '-definition'} onClose={dismissed}
           onClick={event => { if (event.target === event.currentTarget) close(); }}>
           <div className="reader-v4-sheet-inner">

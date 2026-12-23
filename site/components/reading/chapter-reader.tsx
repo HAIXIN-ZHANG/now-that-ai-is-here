@@ -30,6 +30,7 @@ import { ChapterOpener } from './chapter-opener.tsx';
 import { ReadingProgress } from './reading-progress.tsx';
 import { ContinueReading } from './continue-reading.tsx';
 import { BookInfo } from './book-info.tsx';
+import { chapterProse } from '../../styled-system/recipes/chapter-prose.js';
 
 // F01's existing annotation is paired with the desktop Figma reading frame.
 const browserNote = '“开始时禁用”是我们为这个例子选择的产品行为，方便用户看出它还没准备好。它不代表所有网站、所有按钮都必须如此设计。';
@@ -66,7 +67,7 @@ export async function ChapterReader({ chapter, book, navigationBook = book }: {
   return <ReadingRoute stops={stops} key={chapter.entry.sha256}><ReaderLayout locale="zh" mapLink={revisedMap || undefined} chapter={{ bookId: chapter.entry.bookId, title: chapter.title, sourceHash: chapter.entry.sha256, language: chapterLanguageOptions(chapter.entry, 'zh'),
     next: chapterEndNext('zh', chapter.entry, chapters, book) }}
     continuation={<ContinueReading bookId={chapter.entry.bookId} locale="zh" chapters={navigationBook.map(readingLocator)} compact />} navigation={bookNavigation} outline={outline} bookInfo={<BookInfo locale="zh" />}>
-      <article className="chapter-prose" data-chapter-id={chapter.entry.id} data-source-sha256={chapter.entry.sha256}>
+      <article className={chapterProse()} data-chapter-id={chapter.entry.id} data-source-sha256={chapter.entry.sha256}>
         <PassageLanding />
         <PassageSelectionReport context={sharing} />
         {!chapter.entry.archived && <ReadingProgress bookId={chapter.entry.bookId} locale="zh" chapter={readingLocator(chapter)} />}

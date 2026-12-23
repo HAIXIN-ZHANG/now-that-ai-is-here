@@ -8,6 +8,7 @@ import { chapterNumber, chapterPath, type ChapterEntry } from '../../content/man
 import type { PartOpeners } from '../../content/part-openers.ts';
 import { volumePage } from '../../styled-system/recipes/volume-page.js';
 import { VolumePartSurface } from './volume-book-map.tsx';
+import { openingTitles } from '../../styled-system/recipes/opening-titles.js';
 
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
@@ -29,7 +30,7 @@ export function VolumePartOpener({ source, chapters, locale = 'zh' }: {
       </Link>
     </header>
     <article className="volume-part-body" data-map-locale={locale} aria-labelledby="volume-part-title">
-      <header className="volume-part-start">
+      <header className={'volume-part-start ' + openingTitles()}>
         <p className="volume-part-number" aria-label={source.label}>{roman[source.part - 1]}</p>
         <h1 id="volume-part-title">{source.name}</h1>
       </header>

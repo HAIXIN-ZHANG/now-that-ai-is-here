@@ -1,4 +1,5 @@
 import { defineGlobalStyles } from '@pandacss/dev';
+import { readerPaletteCss } from './reader-palettes.ts';
 
 // Shared document foundation; reused reading controls are defined in recipes.ts.
 export const globalCss = defineGlobalStyles({
@@ -539,4 +540,5 @@ export const globalCss = defineGlobalStyles({
     '.main': { paddingBlock: 'token(spacing.prose.sectionGap)' },
     '.actions': { alignItems: 'flex-start', flexDirection: 'column' },
   },
+  ...readerPaletteCss,
 });

@@ -180,7 +180,7 @@ function EditionSearch({ locale, bookId, dock, landing, series }: Required<Searc
       : trial ? `没有找到“${query.trim()}”`
       : locale === 'en' && status === 'ready' ? `No results for “${query.trim()}” in English` : m.empty;
   return <>
-    <Button visual={landing ? null : 'search'} className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.title} aria-haspopup="dialog" aria-controls={id}
+    <Button visual={dock || landing ? null : 'search'} className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.title} aria-haspopup="dialog" aria-controls={id}
       onClick={event => {
         // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
         event.currentTarget.focus({ preventScroll: true });
