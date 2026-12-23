@@ -22,12 +22,18 @@ import { useChapterEndDock } from './use-chapter-end-dock.ts';
 import { ReaderBookmarkList, toastText, useChapterBookmarks } from './reader-bookmarks.tsx';
 
 const readMobile = () => window.matchMedia(mobileQuery).matches;
+// Portrait tablets share the sheet but retain the list icon.
+const phoneQuery = '(width < 600px)';
+const readPhone = () => window.matchMedia(phoneQuery).matches;
 const serverMobile = () => false;
-function subscribeMobile(listener: () => void) {
-  const query = window.matchMedia(mobileQuery);
+function subscribeWidth(media: string, listener: () => void) {
+  const query = window.matchMedia(media);
   query.addEventListener('change', listener);
   return () => query.removeEventListener('change', listener);
 }
+
+const subscribeMobile = subscribeWidth.bind(null, mobileQuery);
+const subscribePhone = subscribeWidth.bind(null, phoneQuery);
 
 export type ReaderChapter = {
   bookId: BookId;
@@ -71,6 +77,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const hadSettingsFocus = useRef(false);
   const [keepNativeContents, setKeepNativeContents] = useState(false);
   const mobile = useSyncExternalStore(subscribeMobile, readMobile, serverMobile);
+  const phone = useSyncExternalStore(subscribePhone, readPhone, serverMobile);
   const [collapsed, setCollapsed] = useState(false);
   const [progress, setProgress] = useState(0);
   const bookmarks = useChapterBookmarks(layout, chapter, locale);
@@ -199,6 +206,10 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
     {work && <ReaderContentsLinks locale={locale} />}
   </>;
   const contentsLabel = zh ? '目录' : 'Contents';
+  const progressInDock = phone && contentsMode === 'sheet' && progress > 0 && !showNext;
+  const contentsName = progressInDock
+    ? zh ? `目录，已读 ${progress}%` : `Contents, ${progress}% read`
+    : undefined;
   const done = zh ? '完成' : 'Done';
   const contentsIcon = <span className="reading-disclosure-icon" aria-hidden="true"
     style={{ maskImage: `url("${withBasePath('/icons/reader/section-list.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />;
@@ -231,7 +242,9 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
             }}>
             {contentsIcon}<span>{contentsLabel}</span>
           </button> : contentsMode === 'sheet' ? <ReaderSheet kind="contents" centreCurrent={!work} triggerLabel={contentsLabel} title={contentsLabel} done={done}
-            icon={contentsIcon} actions={mapLink}>{contents}</ReaderSheet> :
+            triggerName={contentsName}
+            icon={progressInDock ? <span className="reader-progress-slot" aria-hidden="true" /> : contentsIcon}
+            actions={mapLink}>{contents}</ReaderSheet> :
             <ReadingDisclosure label={contentsLabel} dock centreCurrent={!work}>
               {(mapLink || onPin) && <div className="reader-contents-actions">
                 {mapLink}
@@ -264,13 +277,15 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
           <span>{nextAction}{nextNumber && ` · ${nextNumber}`}</span><span aria-hidden="true">›</span>
         </a>
       </div>}
+      {/* One number stays mounted across both dock states. */}
+      {progressInDock && <span className="reader-dock-percent" aria-hidden="true">{progress}%</span>}
       {collapsed && !showNext && <button type="button" className="reader-progress-pill"
         aria-label={zh ? `展开阅读工具 · ${progress}%` : `Expand reading tools · ${progress}%`}
         onClick={event => {
           focusOnReveal.current = event.detail === 0;
           setCollapsed(false);
         }}><span className="reader-progress-ring" aria-hidden="true" style={{ '--reader-percent': `${progress}%` } as CSSProperties} />
-        {progress}%</button>}
+        {progressInDock ? <span className="reader-progress-slot" aria-hidden="true" /> : `${progress}%`}</button>}
     </div>
     <div className="reader-header-actions">
       {chapter.language && <ChapterLanguageSwitch locale={locale} chapter={chapter.language} />}
