@@ -59,7 +59,7 @@
 
 正式名称：**Vibe Coding, Then What?** / **《Vibe Coding 之后：能跑，然后呢？》**；仓库 slug：`vibe-coding-then-what`。英文副标题：**Understand the Systems Behind Your AI-Built Products**。中文副描述：**系统理解 AI 帮你构建的产品：从界面、API 和数据，到交付、恢复与 AI 能力。**
 
-从“已经借助 AI 做出能运行的产品，但想补齐系统理解”的工程师出发，帮助判断如何验证、改进和维护产品；不把 AI 写代码一概视为错误，也不承诺从零基础学完一切。此前[品牌同步](../handoffs/writer/vibe-coding-rebrand.md)已经完成，后续引言入口、读者指引和八篇导读也经[独立复审](../reviews/beta1-opening-alignment.md)通过并随 PR #12 合并。八篇/48 个可调整单元保持原方向，G01/F01 不变；品牌与导读通过不代表其余章节或全部交付能力已完成。
+从“已经借助 AI 做出能运行的产品，但想补齐系统理解”的工程师出发，帮助判断如何验证、改进和维护产品；不把 AI 写代码一概视为错误，也不承诺从零基础学完一切。此前[品牌同步](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/writer/vibe-coding-rebrand.md)已经完成，后续引言入口、读者指引和八篇导读也经[独立复审](../reviews/beta1-opening-alignment.md)通过并随 PR #12 合并。八篇/48 个可调整单元保持原方向，G01/F01 不变；品牌与导读通过不代表其余章节或全部交付能力已完成。
 
 ## 第一版定位：Full-stack + AI Product Engineer
 
