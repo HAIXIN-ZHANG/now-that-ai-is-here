@@ -94,6 +94,43 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const nextName = next && [nextAction, nextNumber, next.title].filter(Boolean).join(' · ');
   const contentsMode = wideContents ? 'wide' : mobile && !keepNativeContents ? 'sheet' : 'native';
 
+  useEffect(() => {
+    const shell = dockShell.current;
+    if (!phone || !shell) return;
+    let touched: HTMLDialogElement | null = null;
+    let frame = 0;
+    function reset() {
+      cancelAnimationFrame(frame);
+      touched = null;
+    }
+    function pointer(event: PointerEvent) {
+      reset();
+      if (event.pointerType === 'touch' && event.target instanceof Element) {
+        touched = event.target.closest<HTMLDialogElement>('dialog[open]');
+      }
+    }
+    function close(event: Event) {
+      const panel = touched;
+      if (!panel || event.target !== panel) return;
+      touched = null;
+      // WebKit can give a touch-restored opener a keyboard ring. Both native
+      // close and the later React close handler may focus it. Wait for both.
+      frame = requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (!panel.open && active instanceof HTMLElement && active.getAttribute('aria-controls') === panel.id) active.blur();
+      });
+    }
+    shell.addEventListener('pointerdown', pointer, true);
+    shell.addEventListener('keydown', reset, true);
+    shell.addEventListener('close', close, true);
+    return () => {
+      reset();
+      shell.removeEventListener('pointerdown', pointer, true);
+      shell.removeEventListener('keydown', reset, true);
+      shell.removeEventListener('close', close, true);
+    };
+  }, [phone]);
+
   // Transfer keyboard focus when the tools leave inert, before the next
   // keystroke can move to a different control.
   useLayoutEffect(() => {
