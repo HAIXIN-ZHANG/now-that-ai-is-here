@@ -30,8 +30,15 @@ test('phone Contents retains progress on scroll back and fits 100% after reveali
     await expect(contents).toHaveAccessibleName(name(await percent.innerText()));
     await expect(percent).toHaveCSS('transition-duration', '0s');
     await contents.click();
-    await expect(page.getByRole('dialog', { name: label, exact: true })).toBeVisible();
+    const dialog = page.getByRole('dialog', { name: label, exact: true });
+    await expect(dialog).toBeVisible();
+    // Native focus can return before the close handler restores it a second time.
+    const pending = await dialog.evaluateHandle(element => ({
+      closed: new Promise<void>(resolve => element.addEventListener('close', () => resolve(), { once: true })),
+    }));
     await page.keyboard.press('Escape');
+    await pending.evaluate(state => state.closed);
+    await pending.dispose();
     await expect(contents).toBeFocused();
 
     await contents.blur();
