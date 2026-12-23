@@ -218,6 +218,6 @@ The author found a keyboard ring on the Done button during the iPhone walk. WebK
 
 The author also asked for a second look at the paper and accent choices and approved the result from a before-and-after picture. The colours in the reading palette did not change. Selected rings stay inside the panel as V4 drew them, accent names sit beside their dots, and dark appearance shows dark papers and the lighter accents. The four dark paper samples are slightly stronger than the page itself so that they can be told apart.
 
-**Figma is behind the code here.** Add the accent names and the dark settings sheet to the V4 file after the author approves that drawing. Moving the remaining fixed colours and sizes to semantic tokens is separate work.
+The code went ahead of Figma here. The author then approved the drawing, and page 04 of the V4 file now holds the light and dark settings sheets (`1127:999` and `1127:1099`). Page 16 holds the search suggestions (`1127:630` and `1127:703`). The author accepted them on 23 December, and their code follows in a separate change. Moving the remaining fixed colours and sizes to semantic tokens is separate work.
 
 ## Integration
