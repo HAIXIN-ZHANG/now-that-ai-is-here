@@ -359,12 +359,44 @@ body:has(.reader-header) > .site-header { display: none; }
   }
 }
 
+/* Reserve the same height as the icon and leave taps to the button. */
+.reader-progress-slot { flex: none; width: 42px; height: 20px; }
+.reader-dock-percent {
+  position: absolute;
+  pointer-events: none;
+  color: var(--colors-fg-default);
+  font: 500 14px/20px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: -50% -50%;
+  /* Centre of the first of four columns inside 3px horizontal padding. */
+  left: calc(3px + (100% - 6px) / 8);
+  top: calc(50% - 8px);
+}
+.reader-dock[data-collapsed="true"] .reader-dock-percent {
+  /* Centre the ring, gap and number together in the pill. */
+  left: calc(50% + (19px + 8px) / 2);
+  top: 50%;
+}
 @media (max-width: 349px) {
   .reader-dock .reader-dock-action { font-size: min(.6875rem, 12px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .reader-dock { transition: width 420ms cubic-bezier(.2,.8,.25,1), border-radius 420ms cubic-bezier(.2,.8,.25,1); }
+  .reader-dock {
+    --dock-motion: 420ms cubic-bezier(.2,.8,.25,1);
+    transition: width var(--dock-motion), border-radius var(--dock-motion);
+  }
+  .reader-dock-percent { transition: left var(--dock-motion), top var(--dock-motion); }
+  /* Let the number clear the incoming icons before they fade in. */
+  .reader-dock:has(.reader-dock-percent) .reader-dock-controls,
+  .reader-dock-percent + .reader-progress-pill .reader-progress-ring {
+    transition: opacity 160ms linear 150ms;
+  }
+  @starting-style {
+    .reader-dock:has(.reader-dock-percent) .reader-dock-controls,
+    .reader-dock-percent + .reader-progress-pill .reader-progress-ring { opacity: 0; }
+  }
   .chapter-prose h1:not(:focus-within):not(:target) .heading-link {
     display: inline-block;
     transform: scale(calc(1 - .34 * var(--reader-lift, 0)));

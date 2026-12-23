@@ -120,7 +120,7 @@ test('mobile outline stays nearby without shifting position on opening or hiding
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(at(chapterPath(g01)));
-    const summary = page.locator('.reader-dock').getByRole('button', { name: '目录', exact: true });
+    const summary = page.locator('.reader-dock').getByRole('button', { name: /^目录(?:，已读 \d+%)?$/ });
     const sheet = page.getByRole('dialog', { name: '目录', exact: true });
     await summary.click();
     const target = sheet.locator('.reader-outline').getByRole('link', { name: '时间：先发生什么，用户要等到哪里？', exact: true });
