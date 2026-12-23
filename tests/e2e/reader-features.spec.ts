@@ -205,6 +205,79 @@ test('desktop palette previews one language, returns focus and lands on the sele
   }
 });
 
+test('empty search offers a saved place, routes and revisions by keyboard', async ({ page }) => {
+  for (const [prefix, labels, title] of [
+    ['/zh', ['接着读', '不知道从哪儿开始', '最近改过'], '那个下午，先留给自己'],
+    ['', ['Continue reading', 'Where to start', 'Recently revised'], 'Keep That Afternoon for Yourself'],
+  ] as const) {
+    const search = page.locator('.desktop-palette');
+    const box = search.getByRole('combobox');
+    const groups = search.getByRole('group');
+    const options = search.getByRole('option');
+    await page.goto(at(prefix + '/books/'));
+    await page.locator('.search-trigger:visible').click();
+    // Nothing is saved yet, so search starts with the routes.
+    await expect(groups).toHaveCount(2);
+    await expect(groups.first()).toHaveAccessibleName(labels[1]);
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+    await box.press('Escape');
+    await expect(page.locator('.search-trigger:visible')).toBeFocused();
+
+    const essay = at(prefix + '/books/everyday-life/read/essay-50/');
+    await page.goto(essay);
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.mouse.move(600, 400);
+    await page.mouse.wheel(0, 1400);
+    const saved = 'vctw.reading.v1.life.' + (prefix ? 'zh' : 'en') + '.last.point';
+    await expect.poll(() => page.evaluate(key => localStorage.getItem(key), saved)).toContain('"point"');
+    const place = await page.evaluate(() => window.scrollY);
+    await page.goto(at(prefix + '/books/'));
+    await page.locator('.search-trigger:visible').click();
+    await expect(groups).toHaveCount(3);
+    for (const [i, label] of labels.entries()) await expect(groups.nth(i)).toHaveAccessibleName(label);
+    await expect(options).toHaveCount(6);
+    await expect(options.first()).toContainText(title);
+
+    // Arrow keys cross the groups, and the field announces the current row.
+    for (let i = 0; i < 5; i++) await box.press('ArrowDown');
+    await expect(options.nth(4)).toHaveAttribute('aria-selected', 'true');
+    await expect(box).toHaveAttribute('aria-activedescendant', (await options.nth(4).getAttribute('id'))!);
+    await box.fill(prefix ? '浏览器' : 'browser');
+    await expect(search.locator('.palette-preview b').first()).toBeVisible();
+    await expect(groups.filter({ has: page.locator('[href*="route="]') })).toHaveCount(0);
+    await box.fill('');
+    await expect(options).toHaveCount(6);
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+    await box.press('Enter');
+    await expect(page).toHaveURL(url => url.pathname === essay);
+    // Enter keeps the exact place, like Continue on the shelf.
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - place)).toBeLessThan(80);
+  }
+});
+
+test('phone search opens a suggested route by touch and keeps results working without suggestions', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 375, height: 667 } });
+  await page.goto(at('/zh/books/'));
+  await page.locator('.search-trigger:visible').tap();
+  const search = page.locator('.desktop-palette');
+  const route = search.getByRole('option').filter({ hasText: '后端路线' });
+  await expect(route).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  for (const box of await search.getByRole('option').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height))) {
+    expect(box).toBeGreaterThanOrEqual(52);
+  }
+  await expect(search.getByRole('button')).toHaveText('关闭', { useInnerText: true });
+  await route.tap();
+  await expect(page).toHaveURL(at('/zh/read/p3-request/?route=backend'));
+  await page.route('**/suggestions-zh.json', route => route.abort());
+  await page.goto(at('/zh/books/'));
+  await page.locator('.search-trigger:visible').tap();
+  await expect(search.locator('.palette-empty')).toHaveText('搜索已提供的章节');
+  await search.getByRole('combobox').fill('浏览器');
+  await expect(search.getByRole('option').first()).toBeVisible();
+  await page.close();
+});
+
 test('tablet dock follows touch portrait, safe width, rotation and split view', { tag: '@local' }, async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 820, height: 1180 }, reducedMotion: 'reduce' });
   await page.goto(at('/zh/read/browser-foundations/'));

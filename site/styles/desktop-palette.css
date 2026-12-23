@@ -32,4 +32,6 @@ dialog[data-reader-search]:has(.desktop-palette) { top: min(14vh, 126px); }
   .desktop-palette .palette-body { grid-template-columns: minmax(0,1fr); height: max(180px, 72dvh - 114px); }
   .desktop-palette .palette-preview { display: none; }
   .desktop-palette .palette-list { border-right: none; }
+  .desktop-palette .palette-keys { visibility: hidden; }
+  .desktop-palette button .palette-keys { display: none; }
 }

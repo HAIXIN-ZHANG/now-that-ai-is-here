@@ -1,6 +1,7 @@
 import { getRevisedBook, getReaderEnglishBook, type ReadingBook } from '../../../content/book.ts';
 import { buildPaletteIndex, buildSearchIndex } from '../../../content/build-search-index.ts';
-import { indexFilename } from '../../../components/search/search-source.ts';
+import { buildSearchSuggestions } from '../../../content/search-suggestions.ts';
+import { indexFilename, suggestionsFilename } from '../../../components/search/search-source.ts';
 import type { ReaderScope } from '../../../config/reader-scope.ts';
 
 import { previewChapters, previewEditions } from '../../../content/preview-books.ts';
@@ -16,15 +17,19 @@ const editions: (ReaderScope & { load: () => Promise<ReadingBook> })[] = [
   ...previewEditions().map(edition => ({ bookId: edition.bookId, locale: edition.locale, load: async () => previewChapters(edition) })),
 ];
 
+const locales = ['en', 'zh'] as const;
+
 export function generateStaticParams() {
-  return editions.flatMap(({ bookId, locale }) => {
+  return [...locales.map(locale => ({ locale: suggestionsFilename(locale) })), ...editions.flatMap(({ bookId, locale }) => {
     const filename = indexFilename(bookId, locale);
     return [{ locale: filename }, { locale: 'palette-' + filename }];
-  });
+  })];
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string }> }) {
   const filename = (await params).locale;
+  const suggested = locales.find(locale => suggestionsFilename(locale) === filename);
+  if (suggested) return Response.json(await buildSearchSuggestions(suggested));
   const palette = filename.startsWith('palette-');
   const edition = editions.find(({ bookId, locale }) =>
     (palette ? 'palette-' : '') + indexFilename(bookId, locale) === filename);

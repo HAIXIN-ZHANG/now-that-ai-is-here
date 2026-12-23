@@ -2,7 +2,7 @@
 
 import { englishStatus } from '../../content/english-edition.ts';
 import { prepareContinue } from './resume-point.ts';
-import { useSyncExternalStore, type MouseEvent } from 'react';
+import { useSyncExternalStore, type SyntheticEvent } from 'react';
 import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { alternateLocalePath, getMessages } from '../../config/i18n.ts';
@@ -25,7 +25,7 @@ export function useLastPosition(
   const result = resolveReadingPosition(raw, edition, { bookId, locale });
   if (!result) return null;
   const onContinue = !result.stale && raw && parseReadingPosition(raw)?.point
-    ? (event: MouseEvent<HTMLAnchorElement>) => prepareContinue(event, raw) : undefined;
+    ? (event: SyntheticEvent) => prepareContinue(event, raw) : undefined;
   return { ...result, onContinue };
 }
 

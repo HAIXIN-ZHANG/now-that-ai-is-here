@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import type { ReaderScope } from '../../config/reader-scope.ts';
 import { parseReadingPosition, type ReadingPoint } from '../../reading-progress/model.ts';
 import { readingStore } from '../../reading-progress/store.ts';
@@ -50,8 +50,10 @@ const slot = 'vctw.continue-once';
 
 // The public link remains an ordinary fragment. Only activating Continue in
 // this tab can request the more precise position, never opening a shared URL.
-export function prepareContinue(event: MouseEvent<HTMLAnchorElement>, raw: string) {
-  if (!event.isTrusted || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+// Search passes its Enter key press because the click it triggers is synthetic.
+export function prepareContinue(event: SyntheticEvent, raw: string) {
+  const native = event.nativeEvent as Partial<MouseEvent>;
+  if (!event.isTrusted || event.defaultPrevented || native.button || native.metaKey || native.ctrlKey || native.altKey || native.shiftKey) return;
   try {
     sessionStorage.setItem(slot, JSON.stringify({ raw, time: Date.now() }));
   } catch { /* Native section navigation still works. */ }
