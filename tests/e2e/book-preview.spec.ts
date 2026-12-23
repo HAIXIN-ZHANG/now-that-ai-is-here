@@ -127,7 +127,7 @@ for (const edition of editions) {
       const footer = page.locator(slug === 'about' ? '.v4-reader-footer' : '.series-footer');
       const destination = footer.locator('a[href$="/' + slug + '/"]');
       const group = footer.locator('nav > details').filter({ has: page.locator('a[href$="/' + slug + '/"]') });
-      if (await group.count()) await group.locator('summary').press('Enter');
+      if (await group.count()) await group.locator(':scope > summary').press('Enter');
       await destination.press('Enter');
       await expect(page.locator('article h1')).toContainText(edition.about.find(row => row.slug === slug)!.title);
       await page.locator('.chapter-end-meta .reader-report-trigger').press('Enter');

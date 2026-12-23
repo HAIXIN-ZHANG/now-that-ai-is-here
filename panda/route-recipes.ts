@@ -3,7 +3,7 @@ import { defineRecipe } from '@pandacss/dev';
 // The three reading routes: their cards on the home page and the status line inside a chapter.
 const touch = 'token(sizes.size.actionMin)';
 const face = 'var(--v4-home-reading-face)';
-const ui = (size: 'footnote' | 'subhead', lineHeight: number, weight = 400) =>
+const ui = (size: 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
   `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 const ring = {
   outline: 'token(borderWidths.stroke.focus) solid token(colors.fg.link)', outlineOffset: '2px',
@@ -12,25 +12,30 @@ const ring = {
 export const studyRoutes = defineRecipe({
   className: 'study-routes',
   base: {
-    gridColumn: '1 / -1', minWidth: 0, marginBlock: '26px', scrollMarginTop: '24px', overflowWrap: 'anywhere',
+    gridColumn: '1 / -1', minWidth: 0, marginBlock: '36px 28px', scrollMarginTop: '80px', overflowWrap: 'anywhere',
+    // A returning reader's hero has a row gap of its own.
+    '[data-returning="true"] > &': { marginBlockEnd: '14px' },
     '& + .v4-home-secondary': { gridColumn: '1 / -1' },
-    '& :is(h2, h3)': { color: 'token(colors.fg.default)', font: `700 1.0625rem/1.45 ${face}`, margin: 0 },
+    '& :is(h2, h3)': { color: 'token(colors.fg.default)', font: `700 1.125rem/1.45 ${face}`, margin: 0 },
     '& .study-route-cards': {
       display: 'grid', alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: '16px', marginTop: '18px',
     },
     '& .study-route-card': {
-      position: 'relative', background: 'token(colors.bg.subtle)', padding: '8px 16px',
-      borderRadius: 'token(radii.shape.panel)', color: 'token(colors.fg.muted)', font: ui('footnote', 1.4, 500),
+      position: 'relative', background: 'token(colors.bg.subtle)', padding: '7px 14px 4px',
+      borderRadius: 'token(radii.shape.panel)', color: 'token(colors.fg.muted)', font: ui('label', 1.45, 500),
     },
     '& :is(.study-route-title, summary)': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 8px', minHeight: touch,
     },
     '& a': { textDecoration: 'none' },
     '& .study-route-title a': {
-      display: 'grid', alignItems: 'center', minHeight: touch, minWidth: 'min(112px, 100%)', textAlign: 'center',
+      display: 'grid', alignItems: 'center', minHeight: touch, minWidth: 'min(112px, 100%)', textAlign: 'end',
       position: 'relative', zIndex: 1, color: 'token(colors.fg.link)',
     },
     '& p': { margin: '0 0 6px', font: ui('subhead', 1.45) },
+    // English runs longer, so its line and note step down one size.
+    '&:lang(en) p': { fontSize: 'token(fontSizes.ui.label)' },
+    '&:lang(en) summary > span:first-child': { fontSize: 'token(fontSizes.ui.footnote)' },
     '& summary': {
       cursor: 'pointer', listStyle: 'none',
       '&::-webkit-details-marker': { display: 'none' },
@@ -43,13 +48,14 @@ export const studyRoutes = defineRecipe({
     '& li': { borderTop: 'token(borderWidths.stroke.subtle) solid token(colors.border.default)' },
     '& li a': {
       display: 'grid', gridTemplateColumns: '2rem minmax(0, 1fr)', alignItems: 'center', minHeight: touch,
-      color: 'token(colors.fg.default)', font: `400 token(fontSizes.ui.label)/1.5 ${face}`,
+      color: 'token(colors.fg.default)', font: `400 token(fontSizes.ui.subhead)/1.5 ${face}`,
     },
-    '& li span': { color: 'token(colors.fg.muted)', font: ui('footnote', 1.4, 500) },
+    '& li span': { color: 'token(colors.fg.muted)', font: ui('label', 1.4, 500) },
     '& a:hover, & summary:hover span:last-of-type, & summary:hover .study-route-expand': { textDecoration: 'underline' },
     '& :is(a, summary):focus-visible': ring,
     '@media (min-width: 900px)': {
-      marginBlockStart: '40px',
+      marginBlockStart: '52px',
+      '[data-returning="true"] > &': { marginBlock: '36px 10px' },
       '& .study-route-cards': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
       // Reserve two lines for English promises. An open list affects its own card only.
       '.v4-en-home & p': { minBlockSize: '2lh' },

@@ -72,7 +72,7 @@ export function ContinueReading({ locale, chapters, english, bookId, compact = f
   </section>;
   return <section className="continue-reading" aria-labelledby="continue-reading-title">
     <h2 id="continue-reading-title" className="visually-hidden">{m.title}</h2>
-    <a className={action({ visual: 'quiet' })} onClick={result.onContinue} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
+    <a onClick={result.onContinue} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
       {result.nearby ? nearby : result.stale ? m.restart : m.resume} · <span className="continue-chapter" lang={messages.lang}>{result.chapter.title}</span>
       {result.heading && result.heading.title !== result.chapter.title && <> · {result.heading.title}</>}
     </a>

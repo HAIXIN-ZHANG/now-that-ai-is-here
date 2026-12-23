@@ -168,7 +168,6 @@ export const seriesPage = defineRecipe({
   base: {
     width: '100%', minHeight: '100svh',
     '&, & > main': { display: 'flex', flexDirection: 'column' },
-    '&.v4-zh-directory > main > .chapter-column': { width: 'min(100% - 44px, token(sizes.size.readerMeasure))', margin: '40px auto' },
     '& main > .reader-missing': { width: 'min(100% - 44px, 390px)' },
     '@media (scripting: enabled)': { '& .reader-missing[data-auxiliary]': { display: 'none' } },
   },
@@ -178,33 +177,41 @@ export const seriesFooter = defineRecipe({
   className: 'series-footer',
   base: {
     marginTop: 'auto', background: 'token(colors.bg.subtle)', padding: '16px max(22px, (100% - 1112px) / 2) 0',
-    font: ui('label', 1.45, 500), color: 'token(colors.fg.default)', overflowWrap: 'anywhere',
+    font: ui('subhead', 1.45, 500), color: 'token(colors.fg.default)', overflowWrap: 'anywhere',
     'body:has(&) > .site-footer': { display: 'none' },
     '& nav > details': { borderBottom: hairline },
+    '& :is(summary, h2)': { font: '600 1rem/1.4 token(fonts.ui)' },
     '& nav > details > summary': {
-      display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: touch, cursor: 'pointer', fontWeight: 600,
+      display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '48px', cursor: 'pointer',
       '&::-webkit-details-marker': { display: 'none' },
-      '&::after': { content: '"+"', fontWeight: 700, fontSize: '1.125rem' },
+      '&::after': { content: '"+"', fontSize: '1.125rem' },
     },
     '& nav > details[open] > summary::after': { content: '"−"' },
     '& nav > :is(details, section) > div': { display: 'grid', justifyItems: 'start', paddingBottom: '10px' },
     '& a': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch, cursor: 'pointer',
+      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, cursor: 'pointer',
       color: 'token(colors.fg.muted)', textDecoration: 'none', font: 'inherit',
     },
+    '& .series-download': { display: 'block', paddingBlock: '10px' },
+    '& .series-download small': { display: 'block', marginTop: '2px', font: ui('label', 1.45) },
     '& :is(a, summary):hover': { textDecoration: 'underline' },
     '& .series-credits': {
-      display: 'flex', flexWrap: 'wrap', alignItems: 'center', minHeight: '58px', justifyContent: 'space-between',
-      color: 'token(colors.fg.muted)', fontSize: 'token(fontSizes.ui.footnote)',
+      display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '16px', minHeight: '58px', justifyContent: 'space-between',
+      color: 'token(colors.fg.muted)', fontSize: 'token(fontSizes.ui.label)',
     },
     '& .appearance-control': { maxWidth: '100%', '@media (scripting: none)': { display: 'none' } },
     '@media (min-width: 768px)': {
-      '& nav': { display: 'grid', gridTemplateColumns: '1.35fr 1.25fr 1fr .85fr', borderBottom: hairline },
-      '& nav > section > h2': { display: 'flex', alignItems: 'center', minHeight: touch, margin: 0, font: ui('label', 1.4, 600) },
+      paddingTop: '32px',
+      '& nav': {
+        display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px 40px', paddingBottom: '10px',
+        borderBottom: hairline,
+      },
+      '& nav > section > h2': { display: 'flex', alignItems: 'center', minHeight: touch, margin: 0 },
       '& nav > details::details-content': { contentVisibility: 'visible' },
     },
-    '@media (min-width: 1024px)': { '& nav': { gap: '36px' } },
-    '@media (min-width: 600px) and (max-width: 1023px)': { paddingInline: '32px', '& nav': { gap: '36px 20px' } },
+    '@media (min-width: 600px) and (max-width: 1023px)': { paddingInline: '32px' },
+    // The PDF column carries two-line details, so it takes the most room.
+    '@media (min-width: 1024px)': { '& nav': { gridTemplateColumns: '264fr 176fr 340fr 212fr' } },
   },
 });
 

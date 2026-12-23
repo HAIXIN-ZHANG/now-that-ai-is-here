@@ -19,19 +19,26 @@ export const revisedPdfPrint = {
 export const revisedPdfReference =
   `${revisedVolumeOnePdf.editionCode} · ${revisedPdfPrint.zh} · SHA-256 ${revisedVolumeOnePdf.sha256.slice(0, 12)}…`;
 
+// The label stands alone in a sentence or a directory. The footer splits it into a name and a detail line.
 export function volumeOneDownloadLinks(locale: Locale) {
+  const zh = locale === 'zh';
   return [
     {
       edition: 'revised',
       path: revisedVolumeOnePdf.path,
-      label: locale === 'zh' ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}，不含网页版第 5、44–46、48 章的新修订）`
+      label: zh ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}，不含网页版第 5、44–46、48 章的新修订）`
         : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}). Excludes web revisions to Chapters 5, 44–46 and 48.`,
+      name: zh ? '第一册 · 修订版' : 'Volume I · Chinese revised edition',
+      detail: zh ? `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · 含${revisedPdfPrint.zh}，不含网页版第 5、44–46、48 章的新修订`
+        : `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}. Excludes web revisions to Chapters 5, 44–46 and 48.`,
     },
     {
       edition: 'first',
       path: volumeOnePdf.path,
-      label: locale === 'zh' ? `下载初版 A5 PDF（${volumeOnePdf.pages} 页，与网页修订版不同）`
+      label: zh ? `下载初版 A5 PDF（${volumeOnePdf.pages} 页，与网页修订版不同）`
         : `A5 PDF · Chinese first edition (${volumeOnePdf.pages} pages)`,
+      name: zh ? '第一册 · 初版' : 'Volume I · Chinese first edition',
+      detail: zh ? `A5 · ${volumeOnePdf.pages} 页 · 与网页修订版不同` : `A5 · ${volumeOnePdf.pages} pages`,
     },
   ] as const;
 }
@@ -52,4 +59,10 @@ export const volumeTwoProofs = {
 export function volumeTwoProofLabel(locale: Locale) {
   const { pages } = volumeTwoProofs[locale];
   return locale === 'zh' ? `下载第二册 PDF（A5 · 校样版 · ${pages} 页）` : `Volume II PDF (A5 · Proof · ${pages} pages)`;
+}
+
+export function volumeTwoProofDownload(locale: Locale) {
+  const { path, pages } = volumeTwoProofs[locale];
+  return locale === 'zh' ? { path, name: '第二册 · 校样版', detail: `A5 · ${pages} 页` }
+    : { path, name: 'Volume II · Proof', detail: `A5 · ${pages} pages` };
 }

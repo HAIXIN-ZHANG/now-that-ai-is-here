@@ -7,6 +7,15 @@ import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { SearchControl } from './search/search-control.tsx';
 import { landingHeader } from '../styled-system/recipes/landing-header.js';
 
+// An open book on an accent tile. Keep the same drawing in app/icon.svg.
+function SiteMark() {
+  return <svg className="v4-home-mark" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="7" />
+    <path d="M6 8.2c3.6-.6 6.8.2 9.1 2.3v14.6c-2.3-2-5.5-2.7-9.1-2.1Z" />
+    <path d="M26 8.2c-3.6-.6-6.8.2-9.1 2.3v14.6c2.3-2 5.5-2.7 9.1-2.1Z" />
+  </svg>;
+}
+
 export function ReaderLandingHeader({ locale, directory = false, language, bookId = 'work', shelf = false }: {
   bookId?: BookId; locale: Locale; shelf?: boolean; directory?: boolean; language?: { href: string; label: string };
 }) {
@@ -18,7 +27,7 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
   const languageLabel = language?.label ?? (directory && locale === 'zh' ? 'English contents' : messages.switchLabel);
   return <header className={landingHeader()}>
     <Link prefetch={false} href={localePath(locale, 'books/')} aria-label={site.name[locale] + ' · ' + messages.books} className="v4-home-brand">
-      <span className="v4-home-mark" aria-hidden="true" />{site.name[locale]}
+      <SiteMark />{site.name[locale]}
     </Link>
     <div className="v4-home-tools">
       <SearchControl locale={locale} bookId={bookId} series={shelf} landing />

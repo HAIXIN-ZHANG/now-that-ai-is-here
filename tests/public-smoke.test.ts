@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { createReleaseMetadata, pagesBasePath } from '../scripts/release-metadata.ts';
 import { smokePublicRelease, validatePublicTarget } from '../scripts/public-smoke.ts';
 import { listeningPort } from '../scripts/static-preview.ts';
-import { volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
+import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { getMessages, localePath } from '../site/config/i18n.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
@@ -64,11 +64,11 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const first = (locale === 'en' ? metadata.english : metadata.chapters)[0].route;
     const link = (path: string, attrs = '') => `<a${attrs} href="${pagesBasePath}${path}">Read</a>`;
     const books = [home, life, ...(locale === 'zh' ? [guidePath] : [])];
-    const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.books}" class="v4-home-brand" href="${pagesBasePath}${shelf}"><span class="v4-home-mark" aria-hidden="true"></span>${series}</a></header>`;
+    const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.books}" class="v4-home-brand" href="${pagesBasePath}${shelf}"><svg class="v4-home-mark" aria-hidden="true"><path d="M0 0"></path></svg>${series}</a></header>`;
     function cards(current?: string) {
-      return books.map(book => {
+      return books.filter(book => book !== current || book === home).map(book => {
         const card = link(book, book === current ? ' aria-current="page"' : '') +
-          (book === current && book !== home ? '' : link(book === home ? first : book + 'read/opening/'));
+          link(book === home ? first : book + 'read/opening/');
         if (current) return card;
         const directory = book + 'read/';
         const outline = book === home ? Array.from({ length: 8 }, (_, i) => directory + 'parts/' + (i + 1) + '/')
@@ -90,7 +90,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       set(route, `<html lang="${messages.lang}"><head><title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title></head><body>
         ${header}
         <main><h1>${title}</h1>${link(directory + 'opening/', ' class="entry-primary"')}${link(directory)}
-          <nav id="books" class="entry-strip">${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
+          <nav id="books" class="v4-home-shelf">${link(shelf)}${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
         </body></html>`);
       set(directory, `<html lang="${messages.lang}">${chapters.map(row => link(row.route)).join('')}</html>`);
       const entries = chapters.map((chapter, i) => {
@@ -110,11 +110,12 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       set(`/search-index/${bookId}-${locale}.json`, JSON.stringify({ version: 1, bookId, locale, entries }), 'application/json');
     }
     for (const page of additional.filter(row => row.locale === locale && row.kind === 'companion')) {
-      const proof = page.route === life + 'about/'
-        ? `<a data-volume-two-proof="${locale}" download href="${pagesBasePath}${volumeTwoProofs[locale].path}">${volumeTwoProofLabel(locale)}</a>`
+      const { name, detail } = volumeTwoProofDownload(locale);
+      const proof = (label: string) => page.route === life + 'about/'
+        ? `<a data-volume-two-proof="${locale}" download href="${pagesBasePath}${volumeTwoProofs[locale].path}">${label}</a>`
         : '';
-      set(page.route, `<html lang="${messages.lang}"><article data-source-sha256="${page.sha256}">Note${proof}</article>
-        <footer class="series-footer">${proof}</footer></html>`);
+      set(page.route, `<html lang="${messages.lang}"><article data-source-sha256="${page.sha256}">Note${proof(volumeTwoProofLabel(locale))}</article>
+        <footer class="series-footer">${proof(`${name}<small>${detail}</small>`)}</footer></html>`);
     }
   }
   set('/style.css', 'body{color:black}', 'text/css');
@@ -249,7 +250,7 @@ test('public smoke rejects misleading Volume II responses and broken book select
     }, /wrong document language/],
     ['Volume I marked current', docs => {
       const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace(' aria-current="page"', '').replace('class="entry-strip"><a ', 'class="entry-strip"><a aria-current="page" ');
+      doc.body = doc.body.replace('class="v4-home-shelf"><a ', 'class="v4-home-shelf"><a aria-current="page" ');
     }, /incorrect current volume/],
     ['Books link targets the other edition', docs => {
       const doc = docs.get(zhRoute)!;
@@ -265,7 +266,7 @@ test('public smoke rejects misleading Volume II responses and broken book select
     }, /missing usable same-edition Books link/],
     ['companion Books link hides its visible series name', docs => {
       const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('</span>Now That AI Is Here</a>', '</span><span hidden>Now That AI Is Here</span></a>');
+      doc.body = doc.body.replace('</svg>Now That AI Is Here</a>', '</svg><span hidden>Now That AI Is Here</span></a>');
     }, /missing usable same-edition Books link/],
     ['companion Books link double escapes the accessible name', docs => {
       const doc = docs.get(enRoute)!;
