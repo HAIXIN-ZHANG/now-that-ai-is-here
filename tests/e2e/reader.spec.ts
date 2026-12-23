@@ -1881,6 +1881,20 @@ test('Closing sections, chapter cross-links, the supplemental figure and old sha
   await page.goto(at('/zh/read/'));
   const closingLinks = page.locator('.closing-sections a');
   await expect(closingLinks).toHaveCount(3);
+  // They have no chapter number, so they must not be squeezed into its column.
+  const closingTitle = page.locator('.available-chapters .directory-chapter-title', { hasText: '今天就到这儿吧' });
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 760 });
+    const title = (await closingTitle.boundingBox())!;
+    const list = (await page.locator('.closing-sections').boundingBox())!;
+    for (const link of await closingLinks.all()) {
+      const box = (await link.boundingBox())!;
+      expect(Math.abs(box.x - title.x)).toBeLessThanOrEqual(1);
+      expect(box.width).toBeGreaterThan(list.width / 2);
+      expect(box.height).toBeLessThanOrEqual(56);
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 760 });
   await closingLinks.last().click();
   await expect(page.getByRole('heading', { name: '我去钓会儿鱼' })).toBeInViewport();
   await expect(page.locator('.chapter-pagination [rel="next"]')).toHaveCount(0);

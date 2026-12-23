@@ -201,6 +201,21 @@ body:has(.v4-zh-directory) > .site-header { display: none; }
   column-gap: 8px;
   min-block-size: 44px;
 }
+/* The closing sections have no number, so align them with the chapter titles above. */
+.v4-zh-directory .directory-layout .directory-chapters .closing-sections { margin: 0; padding: 0; list-style: none; }
+.v4-zh-directory .directory-layout .directory-chapters .closing-sections li {
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  column-gap: 6px;
+  padding: 0 12px;
+}
+.v4-zh-directory .directory-layout .directory-chapters .closing-sections li:first-child { border-top: 0; }
+.v4-zh-directory .directory-chapters .closing-sections a {
+  grid-column: 2;
+  align-items: center;
+  flex-direction: row;
+  justify-content: start;
+  min-block-size: 44px;
+}
 .v4-zh-directory .directory-chapters .available-chapters .chapter-edition {
   margin: 0;
   padding: 2px 8px;
