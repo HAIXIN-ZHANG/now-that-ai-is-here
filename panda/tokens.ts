@@ -343,6 +343,9 @@ export const tokens = defineTokens({
     }
   },
   "fonts": {
+    "ui": {
+      "value": "system-ui, sans-serif"
+    },
     "body": {
       "value": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Noto Sans SC\", sans-serif"
     },
@@ -910,12 +913,28 @@ export const semanticTokens = defineSemanticTokens({
       "card": {
         "value": "{radii.lg}"
       },
+      "panel": {
+        "value": "16px"
+      },
       "label": {
         "value": "{radii.sm}"
       },
       "pill": {
         "value": "{radii.full}"
       }
+    }
+  },
+  // Rem sizes follow the reader's browser text setting.
+  "fontSizes": {
+    "ui": {
+      "caption": { "value": ".75rem" },
+      "footnote": { "value": ".8125rem" },
+      "label": { "value": ".875rem" },
+      "subhead": { "value": ".9375rem" }
+    },
+    "reading": {
+      "chinese": { "value": "1.0625rem" },
+      "english": { "value": "1.125rem" }
     }
   },
   "sizes": {

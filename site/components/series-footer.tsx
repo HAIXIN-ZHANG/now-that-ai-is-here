@@ -11,7 +11,7 @@ import { AppearanceControl } from './ui/appearance-control.tsx';
 import { volumeOneDownloadLinks, volumeTwoProofs, volumeTwoProofLabel } from '../content/downloads.ts';
 import { withBasePath } from '../config/deployment.ts';
 import { usePathname } from 'next/navigation';
-import '../styles/series-footer.css';
+import { seriesFooter } from '../styled-system/recipes/series-footer.js';
 
 const wide = () => matchMedia('(min-width: 768px)');
 function subscribe(change: () => void) {
@@ -68,7 +68,7 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
         hrefLang={zh ? 'en' : 'zh'} lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '中文'}</a>}
     </> },
   ];
-  return <footer className="series-footer" data-reader-tone={tone}>
+  return <footer className={seriesFooter()} data-reader-tone={tone}>
     <nav aria-label={zh ? '页尾链接' : 'Footer links'}>
       {groups.map(({ title, links }) => columns ? <section key={title}><h2>{title}</h2><div>{links}</div></section> : <details key={title}>
         <summary>{title}</summary>

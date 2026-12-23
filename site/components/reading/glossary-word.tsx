@@ -3,7 +3,8 @@
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { mobileQuery, useSheetDrag } from './reader-sheet.tsx';
-import '../../styles/glossary.css';
+import { glossaryCard } from '../../styled-system/recipes/glossary-card.js';
+import { glossaryWord } from '../../styled-system/recipes/glossary-word.js';
 
 type Term = {
   locale: 'zh' | 'en'; word: string; definition: string; label: string; href?: string;
@@ -88,7 +89,7 @@ export function GlossaryWord({ locale, word, definition, label, href }: Term) {
     <button className="glossary-close" type="button" onClick={close}>{locale === 'zh' ? '关闭' : 'Close'}</button>
   </>;
   return <>
-    <span ref={trigger} className="glossary-word" tabIndex={ready ? 0 : undefined} role={ready ? 'button' : undefined}
+    <span ref={trigger} className={glossaryWord()} tabIndex={ready ? 0 : undefined} role={ready ? 'button' : undefined}
       aria-haspopup={ready ? 'dialog' : undefined} aria-expanded={ready ? !!mode : undefined} aria-controls={mode ? id : undefined}
       onMouseDown={event => {
         if (event.button !== 0) return;
@@ -117,7 +118,7 @@ export function GlossaryWord({ locale, word, definition, label, href }: Term) {
         else popover.current?.querySelector<HTMLElement>('.glossary-destination')?.focus({ preventScroll: true });
       }}>{word}</span>
     {panel && createPortal(mode === 'sheet'
-      ? <dialog ref={sheet} id={id} className="reader-v4-sheet glossary-card" data-sheet="glossary"
+      ? <dialog ref={sheet} id={id} className={'reader-v4-sheet ' + glossaryCard()} data-sheet="glossary"
           aria-label={word} aria-describedby={id + '-definition'} onClose={dismissed}
           onClick={event => { if (event.target === event.currentTarget) close(); }}>
           <div className="reader-v4-sheet-inner">
@@ -125,7 +126,7 @@ export function GlossaryWord({ locale, word, definition, label, href }: Term) {
             <div className="reader-sheet-body">{content}</div>
           </div>
         </dialog>
-      : <div ref={popover} id={id} className="glossary-popover glossary-card" role="dialog" popover="auto"
+      : <div ref={popover} id={id} className={'glossary-popover ' + glossaryCard()} role="dialog" popover="auto"
           aria-label={word} aria-describedby={id + '-definition'}
           onMouseDown={event => {
             // On WebKit a mouse or tap can blur the term to <main> and dismiss

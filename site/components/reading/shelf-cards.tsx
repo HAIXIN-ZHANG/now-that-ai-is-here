@@ -9,6 +9,7 @@ import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 import { placeLabel, useLatestReading } from './latest-reading.ts';
+import { shelfResume } from '../../styled-system/recipes/shelf-resume.js';
 
 export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: { label: string; title: string; href: string; draft?: true }[] };
 type Props = { item: ShelfItem; locale: Locale };
@@ -86,7 +87,7 @@ export function LatestReading({ items, locale }: { items: ShelfItem[]; locale: L
   const latest = useLatestReading(items.filter(item => item.home), locale);
   if (!latest) return null;
   const { id, saved, book, label } = latest;
-  return <a key={id + saved.href} className="shelf-resume" href={local(saved.href)} onClick={saved.onContinue}>
+  return <a key={id + saved.href} className={shelfResume()} href={local(saved.href)} onClick={saved.onContinue}>
     <span>{locale === 'zh' ? '接着读' : 'Continue'}</span>
     <small>{book} · {label}</small><strong>{saved.chapter.title}</strong><span aria-hidden="true">→</span>
   </a>;
@@ -147,7 +148,7 @@ export function ShelfCards({ items, locale, current }: { items: ShelfItem[]; loc
           </div>
           <div>{outline.map(row => <Link prefetch={false} href={row.href} key={row.href}>
             <small>{row.label}</small>{row.title}
-            {row.draft && <small className="chapter-edition">初稿</small>}
+            {row.draft && <small className="shelf-draft">初稿</small>}
             <span aria-hidden="true">→</span>
           </Link>)}</div>
         </div>}

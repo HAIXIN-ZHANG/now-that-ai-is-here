@@ -11,6 +11,7 @@ import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { parseReadingPosition, resolveReadingPosition } from '../../reading-progress/model.ts';
 import { getServerReadingSnapshot, readingStore } from '../../reading-progress/store.ts';
 import { action } from '../../styled-system/recipes/action.js';
+import { readingRestart } from '../../styled-system/recipes/reading-restart.js';
 
 type ReadingProps = { bookId?: BookId; locale: Locale; chapters: readonly ReadingLocator[]; english?: readonly ReadingLocator[] };
 
@@ -33,7 +34,7 @@ export function RecoveredSectionLink({ locale, result }: {
   locale: Locale; result: ReturnType<typeof useLastPosition>;
 }) {
   if (!result?.recovered) return null;
-  return <a className="v4-home-restart" hrefLang={locale}
+  return <a className={readingRestart()} hrefLang={locale}
     href={withBasePath(result.recovered.href, process.env.NEXT_PUBLIC_BASE_PATH)}>
     {locale === 'zh' ? '回到原小节' : 'Return to the same section'} · {result.recovered.title}
   </a>;

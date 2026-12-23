@@ -19,14 +19,14 @@ import { keepReaderSearchOpen, startReaderSearchNavigation, takeReaderSearchAt }
 import '../../styles/reader-recovery.css';
 import '../../styles/reader-search.css';
 
-type SearchProps = { bookId?: BookId; locale: Locale; dock?: boolean; series?: boolean };
+type SearchProps = { bookId?: BookId; locale: Locale; dock?: boolean; landing?: boolean; series?: boolean };
 
-export function SearchControl({ bookId = 'work', locale, dock = false, series = false }: SearchProps) {
+export function SearchControl({ bookId = 'work', locale, dock = false, landing = false, series = false }: SearchProps) {
   // A pending fetch, query and results belong to this edition only.
-  return <EditionSearch key={bookId + locale} locale={locale} bookId={bookId} dock={dock} series={series} />;
+  return <EditionSearch key={bookId + locale} locale={locale} bookId={bookId} dock={dock} landing={landing} series={series} />;
 }
 
-function EditionSearch({ locale, bookId, dock, series }: Required<SearchProps>) {
+function EditionSearch({ locale, bookId, dock, landing, series }: Required<SearchProps>) {
   const [palette, setPalette] = useState(false);
   // Keep only a successful lookup on this keyed edition. Closing the palette
   // still disposes its pending request, query, results and retry state.
@@ -181,7 +181,7 @@ function EditionSearch({ locale, bookId, dock, series }: Required<SearchProps>) 
       : trial ? `没有找到“${query.trim()}”`
       : locale === 'en' && status === 'ready' ? `No results for “${query.trim()}” in English` : m.empty;
   return <>
-    <Button visual="search" className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.title} aria-haspopup="dialog" aria-controls={id}
+    <Button visual={landing ? null : 'search'} className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.title} aria-haspopup="dialog" aria-controls={id}
       onClick={event => {
         // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
         event.currentTarget.focus({ preventScroll: true });
