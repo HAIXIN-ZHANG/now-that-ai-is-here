@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { centreCurrentChapter } from './reader-sheet.tsx';
 import type { Locale } from '../../config/i18n.ts';
+import { readerRail } from '../../styled-system/recipes/reader-rail.js';
 
 export function sectionTracker(scroll: HTMLElement) {
   const layout = scroll.closest('.chapter-layout');
@@ -72,7 +73,7 @@ export function ReaderWideContents({ id, locale, open, pinned, togglePin, dismis
     };
   }, [open, chapterHash, centreCurrent]);
 
-  return <aside ref={panel} id={id} className="reader-wide-contents" data-open={open}
+  return <aside ref={panel} id={id} className={readerRail()} data-open={open}
     aria-labelledby={id + '-title'} aria-hidden={!open} inert={!open}
     onKeyDown={event => {
       if (event.key === 'Escape') { event.preventDefault(); dismiss(); }

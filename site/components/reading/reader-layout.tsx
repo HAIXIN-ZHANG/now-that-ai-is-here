@@ -12,16 +12,12 @@ import { ReaderChrome, ReaderContentsLinks } from './reader-chrome.tsx';
 import { useReaderContentsPreference } from './reader-contents-preference.ts';
 import { ReaderWideContents } from './reader-wide-contents.tsx';
 import type { ReaderChapter } from './reader-chrome.tsx';
-import '../../styles/reader-chrome.css';
-import '../../styles/reader-sheets.css';
-import '../../styles/reader-wide-contents.css';
-import '../../styles/chapter-opener-end.css';
-import '../../styles/reader-recovery.css';
+import { recoveryNotice } from '../../styled-system/recipes/recovery-notice.js';
 import { ReaderFooter } from '../reader-footer.tsx';
-import '../../styles/reader-editions.css';
 import { rememberReloadPosition, takeReloadPosition } from './reload-position.ts';
 import { takeContinue } from './resume-point.ts';
 import { preserveReadingViewport } from './reading-viewport.ts';
+import { chapterLayout } from '../../styled-system/recipes/chapter-layout.js';
 
 const subscribeReady = () => () => {};
 const clientReady = () => true;
@@ -223,7 +219,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     // chapter navigation native too so Back can restore the entire document.
     if (!window.history.state) event.stopPropagation();
     rememberBookReturn('chapter', link.dataset.chapterLink);
-  }} className="chapter-layout" data-reader-locale={locale} data-enhanced={ready}
+  }} className={chapterLayout()} data-reader-locale={locale} data-enhanced={ready}
     data-reader-tone={tone} data-reader-accent={readerAccent} data-wide-contents={contentsOpen ? 'open' : undefined}>
     <a className="skip-link" href="#reader-chapter-end">{chapter.bookId === 'life'
       ? zh ? '跳到本篇末尾' : 'Skip to the end of this essay'
@@ -252,7 +248,7 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     <div className="reader-body">
       <div className="chapter-column">
         {zh && chapter.bookId === 'work' && <p className="chapter-context visually-hidden">{getMessages(locale).chineseEdition}</p>}
-        {movedSection && <p className="reader-recovery-notice" role="status">{zh
+        {movedSection && <p className={recoveryNotice()} role="status">{zh
           ? '你分享的那一节已经换了位置，先帮你打开这一章的开头。'
           : 'That section has moved. You’re at the start of this chapter.'}</p>}
         {children}

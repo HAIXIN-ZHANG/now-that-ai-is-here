@@ -3,7 +3,9 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { revisedPdfReference } from '../../content/downloads.ts';
 import { canOpenCorrection, correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
-import '../../styles/reader-recovery.css';
+import { dialogPrimary } from '../../styled-system/recipes/dialog-primary.js';
+import { readerReport } from '../../styled-system/recipes/reader-report.js';
+import { reportTrigger } from '../../styled-system/recipes/report-trigger.js';
 
 export type ReportDraft = { heading: string; url: string; excerpt?: string };
 
@@ -28,7 +30,7 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
     cancel.current?.focus({ preventScroll: true });
   }, []);
 
-  return <dialog ref={dialog} className="reader-report" aria-labelledby={id}
+  return <dialog ref={dialog} className={readerReport()} aria-labelledby={id}
     onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}
     onClose={() => { dismiss(); returnFocus(); }}>
     <div className="correction-preview">
@@ -59,7 +61,7 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
         {zh ? '将选文附在 GitHub 草稿中' : 'Include the selected text in the GitHub draft'}
       </label>}
       {issue && <>
-        <a className="reader-dialog-primary" href={issue} target="_blank" rel="noopener noreferrer">
+        <a className={dialogPrimary()} href={issue} target="_blank" rel="noopener noreferrer">
           {zh ? '前往 GitHub 提交公开反馈' : 'Post public feedback on GitHub'} ↗
         </a>
         <p className="report-sign-in">{zh ? '需要 GitHub 账号，提交后公开。' : 'Requires a GitHub account. Submissions are public.'}</p>
@@ -83,7 +85,7 @@ export function ReportAction({ context, create, children, onStart }: {
   const [draft, setDraft] = useState<ReportDraft | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   return <>
-    <button ref={trigger} type="button" className="reader-report-trigger" aria-haspopup="dialog" onClick={event => {
+    <button ref={trigger} type="button" className={reportTrigger()} aria-haspopup="dialog" onClick={event => {
       // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
       event.currentTarget.focus({ preventScroll: true });
       onStart?.();

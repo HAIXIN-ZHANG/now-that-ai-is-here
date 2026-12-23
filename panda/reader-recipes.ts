@@ -102,7 +102,7 @@ export const queueFigure = defineRecipe({
     },
     '& button': { marginTop: '1.25rem', borderRadius: 'token(radii.shape.control)' },
     '& .queue-try': {
-      padding: '8px 24px', minWidth: '112px', background: 'token(colors.accent.default)', color: 'var(--colors-on-accent, white)',
+      padding: '8px 24px', minWidth: '112px', background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
       '@media (scripting: none)': { display: 'none' },
     },
     '& fieldset': { minWidth: 0, border: 0, padding: 0 },
@@ -114,7 +114,7 @@ export const queueFigure = defineRecipe({
       outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '2px',
     },
     '& .queue-options input:checked + span': {
-      background: 'token(colors.accent.default)', color: 'var(--colors-on-accent, white)',
+      background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
       '@media (forced-colors: active)': { outline: 'token(borderWidths.stroke.focus) solid Highlight' },
     },
     '& :is(.queue-drain, .queue-sample)': { borderTop: hairline, paddingTop: '1.125rem', marginTop: '1.5rem' },

@@ -7,6 +7,9 @@ import { useReadingSizes } from '../../theme/use-reading-sizes.ts';
 import { readerTones, useReaderTone } from '../../theme/use-reader-tone.ts';
 import { useTheme } from '../../theme/use-theme.ts';
 import { ReadingRoleSizes } from '../ui/reading-size-control.tsx';
+import { recoveryNotice } from '../../styled-system/recipes/recovery-notice.js';
+import { textSettings } from '../../styled-system/recipes/text-settings.js';
+import { readingSizes } from '../../styled-system/recipes/reading-sizes.js';
 
 export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; onSizeChange?: () => void }) {
   const zh = locale === 'zh';
@@ -37,8 +40,8 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
   const initial = values.preset === 'small' ? 0 : values.preset === 'large' ? 4 : values.preset === 'standard' ? 2 : 1;
   const scaleIndex = values.scale !== undefined ? readingScales.indexOf(values.scale) : initial;
   const temporary = sessionOnly || toneTemporary;
-  return <div ref={panel} className="reader-text-settings">
-    {temporary && <p role="status" className="reader-recovery-notice reader-storage-notice">
+  return <div ref={panel} className={textSettings()}>
+    {temporary && <p role="status" className={recoveryNotice() + ' reader-storage-notice'}>
       <strong>{zh ? '这台设备不允许保存设置。' : 'This device won’t save these settings.'}</strong>{' '}
       {zh ? '改动在本次浏览有效。' : 'Your changes apply for this visit.'}
     </p>}
@@ -48,7 +51,7 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
       }}>
         ‹ {zh ? '返回阅读设置' : 'Back to text settings'}
       </button>
-      <fieldset className="reader-size-settings">
+      <fieldset className={readingSizes()}>
         <legend>{zh ? '分别调整字号' : 'Individual text sizes'}</legend>
         <ReadingRoleSizes locale={locale} values={values} update={update} />
       </fieldset>

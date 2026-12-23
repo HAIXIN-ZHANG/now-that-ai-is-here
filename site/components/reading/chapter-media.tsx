@@ -5,6 +5,8 @@ import type { ChapterRecording } from '../../content/chapter-recordings.ts';
 import { formatDuration } from '../../content/chapter-recordings.ts';
 import { returningToChapter } from './book-return.ts';
 import { withBasePath } from '../../config/deployment.ts';
+import { passageStatus } from '../../styled-system/recipes/passage-status.js';
+import { chapterAudio } from '../../styled-system/recipes/chapter-audio.js';
 
 export function PassageLanding() {
   const notice = useRef<HTMLDivElement>(null);
@@ -60,7 +62,7 @@ export function PassageLanding() {
     window.addEventListener('hashchange', recover);
     return () => { clear?.(); window.removeEventListener('hashchange', recover); };
   }, []);
-  return <div className="passage-recovery" ref={notice} role="status" />;
+  return <div className={passageStatus() + ' passage-recovery'} ref={notice} role="status" />;
 }
 
 export function ChapterAudio({ recording }: { recording: ChapterRecording }) {
@@ -78,7 +80,7 @@ export function ChapterAudio({ recording }: { recording: ChapterRecording }) {
     if (audio.error) audio.load();
     try { await audio.play(); } catch { setFailed(true); }
   }
-  return <div className="chapter-audio">
+  return <div className={chapterAudio()}>
     {(!started || failed) && <button type="button" onClick={start}>{failed ? (zh ? '重新播放录音' : 'Retry recording') : (zh ? '听本章' : 'Listen to this chapter')} · {formatDuration(recording.durationSeconds)}</button>}
     <audio ref={ref} controls preload="none" hidden={!started} aria-label={zh ? '本章中文录音' : 'Chapter recording'} onError={() => setFailed(true)} />
     {started && <label>{zh ? '播放速度' : 'Playback speed'} <select value={rate} onChange={event => {

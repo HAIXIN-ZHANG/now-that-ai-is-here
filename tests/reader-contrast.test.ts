@@ -1,29 +1,28 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import postcss from 'postcss';
 import { readerTones } from '../site/theme/use-reader-tone.ts';
 import { contrast } from './contrast.ts';
 
-const sheets = postcss.parse(readFileSync('site/styles/reader-sheets.css', 'utf8'));
-const globalStyles = postcss.parse(readFileSync('site/styles/global.css', 'utf8'));
 // Panda has its own TS project. Read its runtime exports without importing
 // the build tool's declarations into the strict tools project.
 const panda = await import(new URL('../panda/tokens.ts', import.meta.url).href);
+const { readerPaletteCss } = await import(new URL('../panda/reader-palettes.ts', import.meta.url).href);
 const palette: Record<string, { value: string }> = panda.tokens.colors.palette;
 type Role = { value: { base: string; _dark: string } };
-const { fg, bg }: { fg: Record<'default' | 'muted', Role>; bg: Record<'canvas' | 'surface' | 'subtle', Role> } =
-  panda.semanticTokens.colors;
+const { fg, bg, onAccent }: {
+  fg: Record<'default' | 'muted', Role>; bg: Record<'canvas' | 'surface' | 'subtle', Role>; onAccent: Role;
+} = panda.semanticTokens.colors;
 
-// Shared paper tones and reader accent overrides live outside Panda.
+// Read the rules Panda receives, so a wrong selector fails here as well as a wrong colour.
 function overrides(attribute: 'tone' | 'accent', name: string, dark: boolean) {
   const vars = new Map<string, string>();
-  const source = attribute === 'tone' ? globalStyles : sheets;
-  source.walkRules(rule => {
-    if (rule.parent?.type !== 'root' || !rule.selectors.some(selector => selector.endsWith('[data-reader-' + attribute + '="' + name + '"]'))) return;
-    if (rule.selector.startsWith('[data-theme="dark"]') !== dark) return;
-    rule.walkDecls(/^--colors-/, d => { vars.set(d.prop.slice('--colors-'.length), d.value); });
-  });
+  for (const [selector, declarations] of Object.entries<Record<string, string>>(readerPaletteCss)) {
+    if (!selector.endsWith('[data-reader-' + attribute + '="' + name + '"]') && !selector.endsWith('[data-reader-' + attribute + '="' + name + '"])')) continue;
+    if (selector.startsWith('[data-theme="dark"]') !== dark) continue;
+    for (const [property, value] of Object.entries(declarations)) {
+      if (property.startsWith('--colors-')) vars.set(property.slice('--colors-'.length), value);
+    }
+  }
   return (role: string) => {
     const value = vars.get(role);
     assert.ok(value, 'Missing ' + role + ' in ' + name);
@@ -37,16 +36,6 @@ function resolvePalette(reference: string) {
   return palette[key].value;
 }
 
-function buttonText(dark: boolean) {
-  let value = '';
-  globalStyles.walkRules(dark ? ':root[data-theme="dark"]' : ':root', rule => {
-    if (rule.parent?.type !== 'root') return;
-    rule.walkDecls('--colors-on-accent', d => { value = d.value; });
-  });
-  const name = /^var\(--colors-palette-([a-z]+)\)$/.exec(value)?.[1];
-  return resolvePalette('{colors.palette.' + name + '}');
-}
-
 test('reader text and controls meet 4.5:1 across all 24 tone and accent combinations', () => {
   for (const mode of ['base', '_dark'] as const) {
     const dark = mode === '_dark';
@@ -57,7 +46,7 @@ test('reader text and controls meet 4.5:1 across all 24 tone and accent combinat
       'bg-surface': resolvePalette(bg.surface.value[mode]),
       'bg-subtle': resolvePalette(bg.subtle.value[mode]),
     };
-    const onAccent = buttonText(dark);
+    const buttonText = resolvePalette(onAccent.value[mode]);
     for (const tone of readerTones) {
       const get = tone === 'white' ? (role: keyof typeof white) => white[role] : overrides('tone', tone, dark);
       for (const accent of ['blue', 'purple', 'graphite']) {
@@ -68,7 +57,7 @@ test('reader text and controls meet 4.5:1 across all 24 tone and accent combinat
         };
         check('body', get('fg-default'), get('bg-canvas'));
         check('link', color('fg-link'), get('bg-canvas'));
-        check('button', onAccent, color('accent-default'));
+        check('button', buttonText, color('accent-default'));
         check('placeholder', get('fg-muted'), get('bg-surface'));
         check('code', get('fg-default'), get('bg-subtle'));
         check('margin note', get('fg-muted'), get('bg-canvas'));

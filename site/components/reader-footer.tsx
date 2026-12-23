@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { VolumeOneDownload } from './volume-one-download.tsx';
+import { readerFooter } from '../styled-system/recipes/reader-footer.js';
 
 export function ReaderFooter({ locale, prefetch, languageHref, mapLink, volumeOneChapter = false, showLanguage = true, extra }: {
   locale: Locale; prefetch?: boolean; languageHref?: string; mapLink?: ReactNode; volumeOneChapter?: boolean; showLanguage?: boolean; extra?: ReactNode;
@@ -13,7 +14,7 @@ export function ReaderFooter({ locale, prefetch, languageHref, mapLink, volumeOn
   const title = <Link prefetch={prefetch} href={localePath(locale)}>{messages.title}</Link>;
   const licence = <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>;
   const source = <a href={site.repository}>{zh ? '源文件在 GitHub' : 'Source on GitHub'}</a>;
-  return <footer className="v4-reader-footer" data-volume-one={volumeOneChapter || undefined} aria-label={zh ? '关于本书' : 'About the book'}>
+  return <footer className={readerFooter()} data-volume-one={volumeOneChapter || undefined} aria-label={zh ? '关于本书' : 'About the book'}>
     <div>
       <p>{title}{volumeOneChapter
         ? <span className="chapter-footer-byline">{messages.authorName}</span>

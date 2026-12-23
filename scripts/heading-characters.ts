@@ -56,7 +56,7 @@ export async function headingPages() {
 export function openingText(page: string, html: string, opening: Opening): string[] {
   const { locale, chapter, title, number } = opening;
   assert.ok(html.includes('<html lang="' + (locale === 'zh' ? 'zh-CN' : 'en') + '"'), page + ': wrong language');
-  const headers = [...html.matchAll(/<header class="(chapter-opener|volume-part-start)">([\s\S]*?)<\/header>/g)];
+  const headers = [...html.matchAll(/<header class="(chapter-opener|volume-part-start)(?: [^"]*)?">([\s\S]*?)<\/header>/g)];
   assert.equal(headers.length, 1, page + ': expected one opener');
   const [, kind, body] = headers[0];
   assert.equal(kind, chapter ? 'chapter-opener' : 'volume-part-start', page);

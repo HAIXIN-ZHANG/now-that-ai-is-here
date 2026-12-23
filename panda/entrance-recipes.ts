@@ -60,7 +60,7 @@ export const entryPage = defineRecipe({
       borderRadius: 'token(radii.shape.card)',
     },
     '& .entry-buttons .entry-primary': {
-      color: 'var(--colors-on-accent, #fff)', background: 'token(colors.accent.default)', border: 'none',
+      color: 'token(colors.onAccent)', background: 'token(colors.accent.default)', border: 'none',
       width: '100%', fontSize: '1rem', fontWeight: 600, borderRadius: '14px', minHeight: '50px',
     },
     '& .entry-strip ul': { display: 'grid', listStyle: 'none', gap: '6px' },
@@ -118,7 +118,7 @@ export const entryPage = defineRecipe({
     // Give the opening, resume and contents controls a single line-wrapping context.
     '& .entry-list .entry-actions': { display: 'contents' },
     '& .entry-list .entry-actions a:first-child': {
-      background: 'token(colors.accent.default)', color: 'var(--colors-on-accent, #fff)', fontWeight: 600,
+      background: 'token(colors.accent.default)', color: 'token(colors.onAccent)', fontWeight: 600,
       borderRadius: '6px', minWidth: 'min(104px, 100%)', paddingInline: '12px',
     },
     '& .entry-list button': {
@@ -305,12 +305,12 @@ export const homePage = defineRecipe({
     '& .v4-home-reading': { display: 'grid', gap: '10px', marginBlockStart: '18px', minWidth: 0 },
     '& .v4-home-primary': {
       display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', minHeight: '48px',
-      padding: '8px 18px', textAlign: 'center', color: 'var(--colors-on-accent, #fff)',
+      padding: '8px 18px', textAlign: 'center', color: 'token(colors.onAccent)',
       background: 'token(colors.accent.default)', borderRadius: '14px', font: '650 1rem/1.25 token(fonts.ui)',
       textDecoration: 'none',
     },
-    '& .v4-home-primary:hover': { color: 'var(--colors-on-accent, #fff)', filter: 'brightness(.93)' },
-    '& .v4-home-primary:visited': { color: 'var(--colors-on-accent, #fff)' },
+    '& .v4-home-primary:hover': { color: 'token(colors.onAccent)', filter: 'brightness(.93)' },
+    '& .v4-home-primary:visited': { color: 'token(colors.onAccent)' },
     '& .v4-home-secondary': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: '18px',
     },
@@ -478,6 +478,7 @@ export const readingRestart = defineRecipe({
     display: 'grid', placeItems: 'center', width: 'max-content', minHeight: touch,
     paddingInline: '8px', marginInline: 'auto', color: 'token(colors.fg.link)',
     font: '550 token(fontSizes.ui.subhead)/1.3 token(fonts.ui)', textDecoration: 'none',
+    '.v4-home-reading &': { maxWidth: '100%', overflowWrap: 'anywhere' },
     '@media (min-width: 900px)': { marginInline: 0 },
   },
 });

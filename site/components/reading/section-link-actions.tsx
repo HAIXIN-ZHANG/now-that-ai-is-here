@@ -26,7 +26,7 @@ export function SectionLinkActions({ context, headingId, headingTitle, chapterEn
   return <>
     <div className={inlineReport ? 'chapter-work-actions' : chapterEnd ? 'chapter-end-actions' : 'section-action-controls'}>
       {chapterEnd?.previous}
-      <Button visual="quiet" className={chapterEnd ? 'chapter-end-share' : undefined} onClick={async () => {
+      <Button visual={chapterEnd ? null : 'quiet'} className={chapterEnd ? 'chapter-end-share' : undefined} onClick={async () => {
         const url = sectionUrl(window.location.href, headingId);
         try {
           if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');

@@ -3,6 +3,7 @@
 import { useId, useRef } from 'react';
 import Link from 'next/link';
 import type { Locale } from '../../config/i18n.ts';
+import { chapterLanguage } from '../../styled-system/recipes/chapter-language.js';
 
 export type ChapterLanguage = {
   href: string;
@@ -31,7 +32,7 @@ export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; cha
       : chapter.english === 'full' ? chapter.englishEdition === 'original' ? '初版英文全文' : '英文全文'
         : '英文概览 · 正文为中文'
     : chapter.trial ? 'Read the paired Chinese chapter' : 'Read the Chinese original';
-  return <div className="chapter-language-control">
+  return <div className={chapterLanguage()}>
     <button type="button" ref={trigger} className="chapter-language-trigger" aria-haspopup="dialog" aria-label={`${visible} · ${label}`}
       onClick={() => {
         list.current?.showModal();

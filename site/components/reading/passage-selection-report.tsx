@@ -1,11 +1,14 @@
 'use client';
 
 import { createPortal } from 'react-dom';
-import '../../styles/passage-share.css';
 import { useEffect, useRef, useState } from 'react';
 import { passageUrl } from './passage-model.ts';
 import { ReportPreview, type ReportDraft } from './report-preview.tsx';
 import type { SharingContext } from './sharing.ts';
+import { passageCopy } from '../../styled-system/recipes/passage-copy.js';
+import { passageMenu } from '../../styled-system/recipes/passage-menu.js';
+import { passageStatus } from '../../styled-system/recipes/passage-status.js';
+import { readerReport } from '../../styled-system/recipes/reader-report.js';
 
 type SelectedPassage = { draft: ReportDraft; x: number; y: number; passage: HTMLElement };
 
@@ -84,15 +87,15 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
 
   return <div ref={root} className="reader-selection-report">
     {paragraphs.map(paragraph => createPortal(
-      <button className="passage-copy" type="button" aria-label={copyLabel}
+      <button className={passageCopy()} type="button" aria-label={copyLabel}
         onClick={() => void copy(paragraph)} />, paragraph, paragraph.id))}
-    <span className="passage-copied" role="status" ref={copied} />
-    {manualUrl && <dialog className="reader-report passage-manual" ref={manual} aria-label={copyLabel}
+    <span className={passageStatus() + ' passage-copied'} role="status" ref={copied} />
+    {manualUrl && <dialog className={readerReport() + ' passage-manual'} ref={manual} aria-label={copyLabel}
       onClose={() => setManualUrl(null)}>
       <label>{zh ? '手动复制' : 'Copy manually'}<textarea value={manualUrl} readOnly onFocus={event => event.target.select()} /></label>
       <button type="button" onClick={() => manual.current?.close()}>{zh ? '关闭' : 'Close'}</button>
     </dialog>}
-    {selected && !active && <div className="reader-selection-action passage-menu"
+    {selected && !active && <div className={passageMenu()}
       style={{ left: selected.x, top: selected.y }} onPointerDown={event => event.preventDefault()}>
       <button type="button" onClick={() => void copy(selected.passage)}>{copyLabel}</button>
       <button type="button" aria-haspopup="dialog" onClick={() => setActive(selected)}>
