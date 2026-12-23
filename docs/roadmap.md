@@ -152,7 +152,7 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 ### Practice section · 动手做 (proposal)
 
-**Status, 23 December 2026.** The author accepted the look and flow of a local Chinese mock-up. There is no Figma design, English edition or site code. The drafts and mock-up are local and are not in this repository. Building it before Phase 1 closes needs an [exception from the author](#order-of-work--rules-for-every-role-and-ai).
+**Status, 23 December 2026.** The author accepted the look and flow of a local Chinese mock-up. There is no Figma design, English edition or site code. The drafts and mock-up are local and are not in this repository. Figma or site work before Phase 3 needs an [exception from the author](#order-of-work--rules-for-every-role-and-ai).
 
 **Who it is for.** The author reports that the first readers are mostly new graduates, job seekers and junior engineers, mainly in Australia. They want the basics. The section lets them do for themselves what the books describe.
 
@@ -165,8 +165,8 @@ Choose later work by what readers need. Examples include English adaptations of 
 - Before any AWS or AI API practice, say that readers open their own account, may be charged, must clean up afterwards and pay for anything they leave running.
 - Let the reader's AI explain in its own words. Do not copy or quote teaching material. Official documentation is there for checking.
 - Write in Chinese first, then adapt the whole section into English.
-- Keep the V4 look. Enter from one panel on the home page, one row at the end of matching chapters and one footer link. Leave the top navigation alone.
-- A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. The list appears beside it on wide screens and folds on phones. Progress stays on the device.
+- Keep the V4 look. Readers enter from one panel on the home page, one row at the end of matching chapters and one footer link. Leave the top navigation alone.
+- A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
 
 **Drafted so far.** The checklist has 280 topics in 34 groups, plus six goal checklists. Twelve topic prompts are written: ten for Git, one for AWS and one for an AI API. Of the 40 big-picture prompts, 18 are written. Simulated learners helped find faults in the topic prompts. They are not reader evidence. ChatGPT, real AWS and AI API accounts and real learners are untested.
 
@@ -179,12 +179,12 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 **Next, in order**
 
-1. Test the two new rescue lines. Then a few friends of the author try the ten Git topics. This can happen before any site work.
-2. Draw the Chinese and English screens in Figma for phone and desktop, light and dark. **Stop: the author accepts them.**
-3. The author decides from that feedback whether to approve an exception or wait for Phase 3.
+1. Test the two new lines for readers who are stuck or returning after a few days. Then a few friends of the author try the ten Git topics. This uses the local drafts and needs no site work.
+2. **Stop:** the author decides from their feedback whether to approve an exception or wait for Phase 3.
+3. Draw the Chinese and English screens in Figma for phone and desktop, light and dark. **Stop:** the author accepts them.
 4. Build, review and release under the usual separate approvals. Finish and test one group of topics before starting the next.
 
-**Open before building.** Split the Chapter 26 exercise, which is too long for one topic. Choose which chapters link to which topics. Decide how readers report a prompt that goes wrong.
+**Open before building.** Split the drafted Chapter 26 exercise on timeouts and retries, which is too long for one topic. Choose which chapters link to which topics. Decide how readers report a prompt that goes wrong.
 
 ## Frozen, and what would thaw it
 
@@ -214,5 +214,5 @@ Record what readers could explain afterwards, which example helped and where the
 
 - Review the combined Figma design and confirm release actions separately. The author writes the homepage line.
 - Choose trial readers and timing, and decide whether to reopen any [held work](#current-holds).
-- Decide the [practice section](#practice-section) proposals and, after friends have tried the Git topics, whether to build it before Phase 3.
+- Decide the [practice section](#practice-section) proposals and, after friends have tried the Git topics, whether to start it before Phase 3.
 - Decide on a custom domain and timing separately from the repository and Pages move.
