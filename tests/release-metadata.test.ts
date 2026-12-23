@@ -6,9 +6,19 @@ import path from 'node:path';
 import { chapterManifest, chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
 import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
-import { createReleaseMetadata, verifyReleaseMetadata, writeReleaseMetadata, inspectReleaseOutput, pagesBasePath } from '../scripts/release-metadata.ts';
+import { checkVolumeOnePrintSources, createReleaseMetadata, verifyReleaseMetadata, writeReleaseMetadata, inspectReleaseOutput, pagesBasePath } from '../scripts/release-metadata.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
+
+test('A5-R6 accepts only the reviewed web differences and original chapter order', () => {
+  checkVolumeOnePrintSources(localEntries);
+  for (const entry of localEntries) {
+    const changed = localEntries.map(row => row === entry ? { ...row, sha256: '0'.repeat(64) } : row);
+    assert.throws(() => checkVolumeOnePrintSources(changed), /Unreviewed web revision|Revised PDF differs/, entry.id);
+  }
+  assert.throws(() => checkVolumeOnePrintSources([...localEntries].reverse()), /Revised PDF differs/);
+  assert.throws(() => checkVolumeOnePrintSources(localEntries.slice(1)), /complete Volume I/);
+});
 
 test('release metadata exposes only exact public identities, canonical routes and reviewed hashes', () => {
   const metadata = createReleaseMetadata(commit, pagesBasePath);

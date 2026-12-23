@@ -1,6 +1,6 @@
 # Whose Page Twelve Did the Assistant Open?
 
-Both schools have uploaded a handout called Lesson One. The first school says to meet at the north gate on Saturday. The second says to meet at the south gate. The assistant replies, with perfect manners, “Please enter through the south gate.” The footnote really does open a Lesson One. The student standing in front of the teacher at the north gate takes a sudden interest in answers with footnotes.
+The assistant says to go in by the south gate and adds a footnote. Open it and the title’s right, the page number’s right and there’s “south gate” in plain sight. Lin is standing in front of the teacher at the north gate. For the first time, he’d like a look at the cover of a handout. Two schools, it turns out, both call their first class Lesson One.
 
 The schools, handouts and investigation are fictional. Lin hands the teacher his phone. She recognises the title on the cover, turns to page twelve and shakes her head. “This isn’t ours.” Her school’s book has a page twelve as well, with another line for bad weather. “Normally meet at the north gate. In wet weather, meet at the south gate.” It didn’t rain that day. Even if both books had pointed to the same gate, the teacher would still want to know why his phone could open the other school’s notice.
 

@@ -24,8 +24,8 @@ export function volumeOneDownloadLinks(locale: Locale) {
     {
       edition: 'revised',
       path: revisedVolumeOnePdf.path,
-      label: locale === 'zh' ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}）`
-        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en})`,
+      label: locale === 'zh' ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}，不含网页版第 5、44–46、48 章的新修订）`
+        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}). Excludes web revisions to Chapters 5, 44–46 and 48.`,
     },
     {
       edition: 'first',
