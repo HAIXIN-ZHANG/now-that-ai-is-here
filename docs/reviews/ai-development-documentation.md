@@ -42,7 +42,7 @@ The independent combined-tree checker currently resolves 259 local links across 
 
 ### Developer r1 — accepted documentation scope
 
-Read the 32 files in the [Developer manifest](../handoffs/developer/DOC02.md), including existing-code commands, initial-content boundaries, design instructions, historical translations and recovery records. The five delivery cases and decision table distinguish author direction, Coordinator proposals/review and executor implementation, without invented adoption, performance or productivity results. The PR ledger separates reviewed heads and squash commits. Main's four-test/18-module baseline is distinct from the unaccepted ten-test/Panda checkpoint.
+Read the 32 files in the [Developer manifest](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/developer/DOC02.md), including existing-code commands, initial-content boundaries, design instructions, historical translations and recovery records. The five delivery cases and decision table distinguish author direction, Coordinator proposals/review and executor implementation, without invented adoption, performance or productivity results. The PR ledger separates reviewed heads and squash commits. Main's four-test/18-module baseline is distinct from the unaccepted ten-test/Panda checkpoint.
 
 Independent checks preserved every long historical hash in the tracked translations, the research URL set and all 27 design-handoff URLs. Reinspection closed R2/R3/R4 without changing historical acceptance judgments. The separate checkpoint remains unaccepted, and no live app/E2E/deployment result is inferred. The known development advisory and dated access limits remain visible.
 

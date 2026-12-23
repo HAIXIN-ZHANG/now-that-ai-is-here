@@ -30,8 +30,15 @@ test('phone Contents retains progress on scroll back and fits 100% after reveali
     await expect(contents).toHaveAccessibleName(name(await percent.innerText()));
     await expect(percent).toHaveCSS('transition-duration', '0s');
     await contents.click();
-    await expect(page.getByRole('dialog', { name: label, exact: true })).toBeVisible();
+    const dialog = page.getByRole('dialog', { name: label, exact: true });
+    await expect(dialog).toBeVisible();
+    // Native focus can return before the close handler restores it a second time.
+    const pending = await dialog.evaluateHandle(element => ({
+      closed: new Promise<void>(resolve => element.addEventListener('close', () => resolve(), { once: true })),
+    }));
     await page.keyboard.press('Escape');
+    await pending.evaluate(state => state.closed);
+    await pending.dispose();
     await expect(contents).toBeFocused();
 
     await contents.blur();
@@ -167,5 +174,39 @@ test('revealing the tools never steals focus back from a subsequent bookmark act
     await reveal.press('Enter');
     await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     await expect(save).toBeFocused();
+  }
+});
+
+test.describe('phone panel focus', () => {
+  test.use({ hasTouch: true });
+
+  for (const panel of ['contents', 'search', 'text', 'bookmarks']) {
+    test(`${panel} guards keyboard focus but allows touch scrolling to the next chapter button`, async ({ page }) => {
+      await page.goto(chapter);
+      await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+      const dock = page.locator('.reader-dock');
+      const opener = dock.locator(panel === 'search' ? '.search-trigger' : `[aria-controls]:has(+ dialog[data-sheet="${panel}"])`);
+      const dialog = dock.locator('dialog[open]');
+      const end = dock.locator('.reader-end-dock:not([inert]) .reader-end-go');
+      const toEnd = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+      await opener.press('Enter');
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(opener).toBeFocused();
+      await toEnd();
+      await expect(dock.locator('.reader-dock-percent')).toHaveText('100%');
+      await expect(opener.and(page.locator(':focus-visible'))).toBeFocused();
+      await expect(end).toHaveCount(0);
+
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(dock.locator('.reader-dock-percent')).toHaveCount(0);
+      await opener.tap();
+      await dialog.locator(panel === 'search' ? '.search-close' : '.reader-sheet-actions button:last-child').tap();
+      await expect(dialog).toHaveCount(0);
+      await toEnd();
+      await expect(end).toBeVisible();
+      await expect(dock.locator('.reader-dock-action:focus-visible')).toHaveCount(0);
+    });
   }
 });

@@ -1,6 +1,6 @@
 # Milestone 1 whole-product publication audit
 
-Reviewer: Coordinator. Status: **Accepted — source and bounded product QA; integration/public acceptance separate**. Baseline: `cc59fd42f74bb5ed856881443a8bb2fd528b0817`, clean main/origin-main before branch `codex/milestone-1-product-polish`. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns the live assignment; [Developer handoff](../handoffs/developer/milestone-1-product-polish.md) and [Writer handoff](../handoffs/writer/milestone-1-product-polish.md) own execution evidence.
+Reviewer: Coordinator. Status: **Accepted — source and bounded product QA; integration/public acceptance separate**. Baseline: `cc59fd42f74bb5ed856881443a8bb2fd528b0817`, clean main/origin-main before branch `codex/milestone-1-product-polish`. [Board](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/5c5316452bd7c74a1bc5f44ba471bb5c1bbb1cdc/docs/coordination.md) owns the live assignment; [Developer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/developer/milestone-1-product-polish.md) and [Writer handoff](../handoffs/writer/milestone-1-product-polish.md) own execution evidence.
 
 ## Scope and acceptance
 

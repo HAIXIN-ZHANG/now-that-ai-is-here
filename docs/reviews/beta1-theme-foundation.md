@@ -1,7 +1,7 @@
 # Beta 1 tokens and theme foundation — review
 
 - **Date/reviewer:** 2026-11-16, Australia/Perth; Coordinator/Reviewer.
-- **Gate:** [Developer handoff](../handoffs/developer/beta1-theme-foundation.md), selected DS01 source reuse on main `eb822357b6bf1cafe090508254b1aa6c3e71ce8f`; no whole-checkpoint merge.
+- **Gate:** [Developer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/developer/beta1-theme-foundation.md), selected DS01 source reuse on main `eb822357b6bf1cafe090508254b1aa6c3e71ce8f`; no whole-checkpoint merge.
 - **Reviewed scope:** Panda config/token/reference/global styles, dependency and compiler boundaries, production head/bootstrap/controller/hook/native select, layout/messages, export assertions, theme tests and developer guide. Separately inspected the minimal content-contract status/provenance/current-hash update. Opening prose/outline have their [own actual review](beta1-opening-alignment.md).
 - **Outcome:** Accepted after frozen r1 source/handoff and separate metadata review. No required revision remains. This is not cloud CI or merge acceptance.
 - **Next boundary:** Verify the frozen deliverable, then create the authorized scoped PR and check its exact head before squash merge. Header picker and reading components require the next assignment. No deployment.
