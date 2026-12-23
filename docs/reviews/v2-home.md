@@ -1,7 +1,7 @@
 # V2 homepage — first visual review
 
 - **Date/reviewer:** 2026-11-18 Australia/Perth, Coordinator/Reviewer.
-- **Candidate:** saved Developer homepage candidate in `/private/tmp/vctw-m2-v2-home`, `codex/m2-v2-home@8167a05`. [Developer handoff](../handoffs/developer/v2-home.md).
+- **Candidate:** saved Developer homepage candidate in `/private/tmp/vctw-m2-v2-home`, `codex/m2-v2-home@8167a05`. [Developer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/developer/v2-home.md).
 - **Evidence:** inspected the actual/reference screenshots side by side at desktop and mobile, including the real three rendered chapter rows. Artifacts are under `/private/tmp/vctw-home/visual/`. [Desktop reference](https://www.figma.com/design/3GYIfJz8xSPGx3AE3RRkKi?node-id=254-2) and [mobile reference](https://www.figma.com/design/3GYIfJz8xSPGx3AE3RRkKi?node-id=255-26).
 - **Outcome:** visual changes requested. Final frozen scope and QA review follow.
 

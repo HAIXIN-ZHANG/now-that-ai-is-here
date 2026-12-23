@@ -1,6 +1,6 @@
 # Delivery Milestone 2 — preparation review
 
-Date: 2026-11-17 (Australia/Perth). Reviewer: Coordinator. Gate: technical preparation, not runtime/design acceptance. **Current outcome: preparation r2 Accepted; implementation remains unassigned.** Initial r1 required the clarification retained below. [Developer handoff](../handoffs/developer/milestone-2-preparation.md) is the sole proposal/execution record.
+Date: 2026-11-17 (Australia/Perth). Reviewer: Coordinator. Gate: technical preparation, not runtime/design acceptance. **Current outcome: preparation r2 Accepted; implementation remains unassigned.** Initial r1 required the clarification retained below. [Developer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/developer/milestone-2-preparation.md) is the sole proposal/execution record.
 
 ## Actual inspected revision
 

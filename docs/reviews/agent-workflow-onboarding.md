@@ -31,7 +31,7 @@ The cold-start exercise below has now completed. No PR/check or integration outc
 
 ## Actual frozen-delivery inspection
 
-Read the full 13-file [Developer r2 handoff manifest](../handoffs/developer/agent-workflow-onboarding.md) and four-file [Writer r1 manifest](../handoffs/writer/agent-workflow-onboarding.md), plus the affected diffs. The stable entry and three role guides no longer embed current task IDs, temporary checkouts, working branches or commit snapshots. The current board separates bounded process-document work from the product hold, links exact briefs and accurately records prior PR #7 completion. Its final task closure still needs recording after acceptance.
+Read the full 13-file [Developer r2 handoff manifest](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/developer/agent-workflow-onboarding.md) and four-file [Writer r1 manifest](../handoffs/writer/agent-workflow-onboarding.md), plus the affected diffs. The stable entry and three role guides no longer embed current task IDs, temporary checkouts, working branches or commit snapshots. The current board separates bounded process-document work from the product hold, links exact briefs and accurately records prior PR #7 completion. Its final task closure still needs recording after acceptance.
 
 The workflow/template split supports scoped assignment, actual directory/revision checks, one informational startup report, original-owner revisions, affected re-review, separate chapter gates and durable recovery. No new unattended orchestration, standing reviewer or product implementation is asserted. README's diagram is unchanged; no repeat rendering or product-browser acceptance is claimed.
 
