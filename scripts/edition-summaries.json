@@ -30,5 +30,13 @@
   "[\"life\",\"en\",\"essay-50\",\"2026-12-16T01:47:56.000Z\",\"/books/everyday-life/read/essay-50/#keep-that-afternoon-for-yourself\"]": {
     "before": "The text in “Keep That Afternoon for Yourself” was revised.",
     "after": "Added a brief explanation of 996 (nine to nine, six days a week)."
+  },
+  "[\"work\",\"zh\",\"p2-one-less-click\",\"2026-12-23T07:34:11.000Z\",\"/zh/read/p2-one-less-click/#%E4%BA%BA%E4%B8%8D%E5%A4%9A%E7%9A%84%E6%97%B6%E5%80%99%E5%80%BC%E4%B8%8D%E5%80%BC%E5%BE%97%E4%B8%8A%E7%BA%BF%E8%AF%95\"]": {
+    "before": "调整了“人不多的时候，值不值得上线试？”中的文字和表格。",
+    "after": "这一节改短了，表 5-4 的说法也更简洁。数字和结论没有变。"
+  },
+  "[\"work\",\"en\",\"p2-one-less-click\",\"2026-12-23T07:34:11.000Z\",\"/read/p2-one-less-click/#is-it-worth-trying-live-with-a-small-class\"]": {
+    "before": "The text and table in “Is it worth trying live with a small class?” were revised.",
+    "after": "This section is shorter and Table 5-4 is simpler. The figures and conclusions haven’t changed."
   }
 }

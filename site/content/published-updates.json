@@ -1,5 +1,137 @@
 [
   {
+    "eventId": "0772a8e533df60a67ff8758e114e338b86722db7a65bc4f099c0eacd3531dbf2",
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p2-one-less-click",
+    "title": "校方想少点一下",
+    "number": 5,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/zh/read/p2-one-less-click/#%E4%BA%BA%E4%B8%8D%E5%A4%9A%E7%9A%84%E6%97%B6%E5%80%99%E5%80%BC%E4%B8%8D%E5%80%BC%E5%BE%97%E4%B8%8A%E7%BA%BF%E8%AF%95",
+    "sentence": "这一节改短了，表 5-4 的说法也更简洁。数字和结论没有变。"
+  },
+  {
+    "eventId": "9c8274c9fc2e0b382f14b8a6c7b8dbfa547ab935fd69009ea471213f7ba8a1d4",
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p8-stream",
+    "title": "读到半句话，我还能换个问题吗？",
+    "number": 44,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/zh/read/p8-stream/#%E8%AF%BB%E5%88%B0%E5%8D%8A%E5%8F%A5%E8%AF%9D%E6%88%91%E8%BF%98%E8%83%BD%E6%8D%A2%E4%B8%AA%E9%97%AE%E9%A2%98%E5%90%97",
+    "sentence": "“读到半句话，我还能换个问题吗？”中有一句改为“旁边开着读屏的学员倒多等了一会儿，前头的“平”字还没念完，下一截话就赶上来了。”"
+  },
+  {
+    "eventId": "219b403b775177b2985e5be9be45ed20b2ed248f79e6583967e513906caedf75",
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p8-handout-answer",
+    "title": "助手翻到的是谁的第十二页？",
+    "number": 45,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/zh/read/p8-handout-answer/#%E5%8A%A9%E6%89%8B%E7%BF%BB%E5%88%B0%E7%9A%84%E6%98%AF%E8%B0%81%E7%9A%84%E7%AC%AC%E5%8D%81%E4%BA%8C%E9%A1%B5",
+    "sentence": "“助手翻到的是谁的第十二页？”中有一句改为“小林站在北门的老师跟前，头一次想看看一本讲义的封面。”"
+  },
+  {
+    "eventId": "b2c9feb4f9ca214d0f0f0aed1082002a323bbb61ff238fb398169fdce94dbfd5",
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p8-good-answer",
+    "title": "两版各答对三题，哪一版还能给学员用？",
+    "number": 46,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/zh/read/p8-good-answer/#%E5%90%8C%E4%B8%80%E9%81%93%E9%A2%98%E4%B8%A4%E8%BE%B9%E9%83%BD%E6%8B%BF%E4%B8%80%E6%A0%B7%E7%9A%84%E7%BA%B8",
+    "sentence": "“同一道题，两边都拿一样的纸”中新增的内容包括“可以另配一对：同一页讲义，都知道明早有雨，只换问法。”"
+  },
+  {
+    "eventId": "7def6a94f2595234e478b9b59331214c3976b5d79fae92fda9182c71cd1c8807",
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "p8-good-answer",
+    "title": "两版各答对三题，哪一版还能给学员用？",
+    "number": 46,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/zh/read/p8-good-answer/#%E8%AE%A9%E8%AF%84%E5%8D%B7%E7%9A%84%E4%BA%BA%E4%B9%9F%E5%81%9A%E4%B8%80%E9%81%93%E9%A2%98",
+    "sentence": "“让评卷的人也做一道题”中有一句改为“老师打分前，先确认自己和评卷模型看见的是同样的题目、答复和获准的证据。”"
+  },
+  {
+    "eventId": "0cb227688b8411179e9f18c129ecd3cde5548351e818d0ccfae821c2e8cce712",
+    "bookId": "work",
+    "locale": "zh",
+    "chapterId": "P810",
+    "title": "AI 写完以后，我们还需要做什么？",
+    "number": 48,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/zh/read/after-ai-finishes/#ai-%E5%86%99%E5%AE%8C%E4%BB%A5%E5%90%8E%E6%88%91%E4%BB%AC%E8%BF%98%E9%9C%80%E8%A6%81%E5%81%9A%E4%BB%80%E4%B9%88",
+    "sentence": "“AI 写完以后，我们还需要做什么？”中有一句改为“咱们给他看报名页，填个名字，按一下，绿油油的“报名成功”。”"
+  },
+  {
+    "eventId": "b22ca5ca1ecedd338c96ce6a923ca0aa27bedda28d4fa536d730a414baa9596e",
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p2-one-less-click",
+    "title": "The School Wants One Fewer Click",
+    "number": 5,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/read/p2-one-less-click/#is-it-worth-trying-live-with-a-small-class",
+    "sentence": "This section is shorter and Table 5-4 is simpler. The figures and conclusions haven’t changed."
+  },
+  {
+    "eventId": "9da4c4f4561e62ffeea938ac70af113b4e04455cce4688afbe77a40f1226eb65",
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p8-stream",
+    "title": "Can I Ask Something Else Halfway Through a Sentence?",
+    "number": 44,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/read/p8-stream/#can-i-ask-something-else-halfway-through-a-sentence",
+    "sentence": "In “Can I Ask Something Else Halfway Through a Sentence?”, one sentence now reads “The student beside him uses a screen reader and has to wait a little longer.”"
+  },
+  {
+    "eventId": "b3b6dad187f70ea1a9fe5dc7bc19a1465b0b436b68402484195b30fe7d5dcd4e",
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p8-handout-answer",
+    "title": "Whose Page Twelve Did the Assistant Open?",
+    "number": 45,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/read/p8-handout-answer/#whose-page-twelve-did-the-assistant-open",
+    "sentence": "In “Whose Page Twelve Did the Assistant Open?”, one sentence now reads “Open it and the title’s right, the page number’s right and there’s “south gate” in plain sight.”"
+  },
+  {
+    "eventId": "1a4a67e186064a88140a737eaaeeddee1b0452308ac1f559f64dfb19049fe187",
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p8-good-answer",
+    "title": "Both Versions Got Three Right. Which One Can We Give to Students?",
+    "number": 46,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/read/p8-good-answer/#same-question-same-evidence",
+    "sentence": "In “Same question, same evidence”, a new sentence reads “You could set up a separate pair, with the same page of the handout and both assistants told about tomorrow’s rain.”"
+  },
+  {
+    "eventId": "766930369c22eb97a445dfc34547432a5900f94961a152d8eb4c507fc3118363",
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "p8-good-answer",
+    "title": "Both Versions Got Three Right. Which One Can We Give to Students?",
+    "number": 46,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/read/p8-good-answer/#give-the-marker-an-exam-too",
+    "sentence": "In “Give the marker an exam too”, one sentence now reads “Before any marking starts, check that the teacher and judging model have the same questions, replies and permitted evidence.”"
+  },
+  {
+    "eventId": "4a39876ddfe2ba631cffc252e20f024b55405fb387a35c5b302be1219b4e67ae",
+    "bookId": "work",
+    "locale": "en",
+    "chapterId": "P810",
+    "title": "Once AI Has Written the Code, What’s Left for Us?",
+    "number": 48,
+    "changedAt": "2026-12-23T07:34:11.000Z",
+    "href": "/read/after-ai-finishes/#once-ai-has-written-the-code-whats-left-for-us",
+    "sentence": "In “Once AI Has Written the Code, What’s Left for Us?”, one sentence now reads “A friend wants to print the list before the doors open for his talk.”"
+  },
+  {
     "eventId": "bc656d108463559304b9d1067d708f1f85e7357f4e51ccf4f542fdbcbe0589fc",
     "bookId": "life",
     "locale": "zh",
