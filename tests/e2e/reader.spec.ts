@@ -463,7 +463,8 @@ test('search locks the reading position while results scroll and restores normal
     const palette = closeWith === 'Escape';
     const field = dialog.getByRole(palette ? 'combobox' : 'searchbox');
     if (await field.inputValue()) await field.fill('');
-    await expect(dialog).toContainText('搜索已提供的章节');
+    // The palette opens on its suggestions. The sheet keeps its short prompt.
+    await expect(dialog).toContainText(palette ? '不知道从哪儿开始' : '搜索已提供的章节');
     const position = await page.evaluate(() => window.scrollY);
     await page.mouse.move(2, 850);
     await page.mouse.wheel(0, 500);

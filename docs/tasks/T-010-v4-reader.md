@@ -218,6 +218,12 @@ The author found a keyboard ring on the Done button during the iPhone walk. WebK
 
 The author also asked for a second look at the paper and accent choices and approved the result from a before-and-after picture. The colours in the reading palette did not change. Selected rings stay inside the panel as V4 drew them, accent names sit beside their dots, and dark appearance shows dark papers and the lighter accents. The four dark paper samples are slightly stronger than the page itself so that they can be told apart.
 
-The code went ahead of Figma here. The author then approved the drawing, and page 04 of the V4 file now holds the light and dark settings sheets (`1127:999` and `1127:1099`). Page 16 holds the search suggestions (`1127:630` and `1127:703`). The author accepted them on 23 December, and their code follows in a separate change. Moving the remaining fixed colours and sizes to semantic tokens is separate work.
+The code went ahead of Figma here. The author then approved the drawing, and page 04 of the V4 file now holds the light and dark settings sheets (`1127:999` and `1127:1099`). Page 16 holds the search suggestions (`1127:630` and `1127:703`). The author accepted them on 23 December. Moving the remaining fixed colours and sizes to semantic tokens is separate work.
+
+### Search suggestions, 23 December
+
+Search across the books now opens on suggestions in both languages. The groups are the reader's last place, the three Volume I routes and the two latest revised chapters. The place is hidden when nothing is saved or when the reader is already on that chapter. The first typed character replaces the suggestions with results. The routes and revisions come from the reviewed study data and the published log through `search-index/suggestions-{zh,en}.json`. There is no popularity list because the site does not measure reading. The new styles are a Panda recipe with semantic tokens.
+
+Two details go beyond the drawing. The thinner accent ring applies to every reader search field, and narrow screens hide the keyboard hints for results as well as suggestions. The search sheet inside a book keeps its short prompt because no drawing covers it.
 
 ## Integration

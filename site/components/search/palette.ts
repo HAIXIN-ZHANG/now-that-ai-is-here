@@ -83,13 +83,12 @@ export function paletteSearch(locale: Locale, indexes: Partial<Record<BookId, In
   };
 }
 
-type Group = ReturnType<ReturnType<typeof paletteSearch>>[number];
 type Key = Pick<KeyboardEvent, 'key'> & Partial<Pick<KeyboardEvent,
   'ctrlKey' | 'metaKey' | 'altKey' | 'isComposing' | 'keyCode' | 'defaultPrevented'>>;
 
 // null means closed, -1 means the query input. The surface owns the actual
 // focus and navigation so this code cannot replace the current reader sheet.
-export function paletteCommand(event: Key, active: number | null, groups: readonly Group[], editing = false) {
+export function paletteCommand(event: Key, active: number | null, groups: readonly { results: readonly { href: string }[] }[], editing = false) {
   if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey) return;
   if (event.ctrlKey || event.metaKey) {
     if (!editing && event.key.toLowerCase() === 'k') return { action: 'open', active: -1 } as const;

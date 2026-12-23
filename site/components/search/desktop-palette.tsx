@@ -8,6 +8,7 @@ import { numberedChapters } from '../../content/search-chapters.ts';
 import { paletteCommand, paletteSearch } from './palette.ts';
 import { searchMessages } from './messages.ts';
 import { indexFilename } from './search-source.ts';
+import { SuggestionList, useSearchSuggestions } from './search-suggestions.tsx';
 import '../../styles/desktop-palette.css';
 
 const path = (value: string) => withBasePath(value, process.env.NEXT_PUBLIC_BASE_PATH);
@@ -78,6 +79,10 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
   useLayoutEffect(() => {
     if (preview.current) preview.current.scrollTop = 0;
   }, [query, selected]);
+  // Suggestions fill the empty field. The first character replaces them.
+  const suggestions = useSearchSuggestions(locale);
+  const suggested = !failed && !composing && !query.trim() ? suggestions.flatMap(group => group.results) : [];
+  const current = selected ?? suggested[Math.max(active, 0)];
   const indexes = new Map(matches.map((hit, i) => [hit, i]));
   const option = (i: number) => id + '-result-' + i;
   return <div className="desktop-palette" onKeyDown={event => {
@@ -86,8 +91,9 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
       return;
     }
     if (event.target !== input.current && event.key !== 'Escape') return;
-    const command = paletteCommand(event, active, groups);
+    const command = paletteCommand(event, active, suggested.length ? suggestions : groups);
     if (!command) return;
+    if (command.action === 'visit') suggested[Math.max(0, active)]?.onContinue?.(event);
     event.preventDefault();
     if (command.action === 'close') close();
     if (command.action === 'select') {
@@ -99,8 +105,8 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
     <div className="search-toolbar">
       <div className="search-field">
         <span className="search-trigger-icon" aria-hidden="true" style={{ maskImage: 'url("' + path('/icons/reader/search.svg') + '")' }} />
-        <input ref={input} role="combobox" aria-label={m.title} aria-expanded={!!selected} aria-autocomplete="list"
-          aria-controls={selected ? id + '-list' : undefined} aria-activedescendant={selected ? option(Math.max(0, active)) : undefined}
+        <input ref={input} role="combobox" aria-label={m.title} aria-expanded={!!current} aria-autocomplete="list"
+          aria-controls={current ? id + '-list' : undefined} aria-activedescendant={current ? option(Math.max(0, active)) : undefined}
           placeholder={m.placeholder} maxLength={160} autoComplete="off" type="search" value={query}
           onChange={event => { setQuery(event.target.value); select(-1); }}
           onCompositionStart={() => compose(true)} onCompositionEnd={() => compose(false)} />
@@ -129,7 +135,8 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
         {selected.section && selected.chapter !== selected.section && <strong>{selected.section}</strong>}
         <p>{selected.preview.map((part, i) => part.matched ? <b key={i}>{part.text}</b> : part.text)}</p>
       </div>
-    </div> : <div className="palette-empty" role="status">
+    </div> : suggested.length ? <SuggestionList groups={suggestions} active={active} id={id + '-list'} label={zh ? '推荐阅读' : 'Suggested reading'}
+      option={option} select={select} visit={visit} /> : <div className="palette-empty" role="status">
       {failed ? <>{m.failed} <button type="button" onClick={() => {
         setFailed(false); retry(value => value + 1);
       }}>{m.retry}</button></> : !index ? m.loading : !query.trim() || composing ? m.ready : <>
@@ -137,8 +144,9 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
         <p>{zh ? '试试另一本书里的说法，或切换到英文搜索。' : 'Try wording from another book or switch to Chinese.'}</p>
       </>}
     </div>}
-    <footer><span>{selected && (zh ? '↑ ↓　选择　　 Enter　跳到原文' : '↑ ↓　Select　　 Enter　Go to passage')}</span>
-      <button type="button" onClick={close}>Esc{'　'}{m.close}</button>
+    <footer><span className="palette-keys">{selected ? (zh ? '↑ ↓　选择　　 Enter　跳到原文' : '↑ ↓　Select　　 Enter　Go to passage')
+      : !!suggested.length && (zh ? '↑ ↓　选择　　 Enter　打开' : '↑ ↓　Select　　 Enter　Open')}</span>
+      <button type="button" onClick={close}><span className="palette-keys">Esc{'　'}</span>{m.close}</button>
     </footer>
   </div>;
 }

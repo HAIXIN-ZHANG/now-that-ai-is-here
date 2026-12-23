@@ -3,6 +3,8 @@ import test from 'node:test';
 import { getRevisedBook, getReaderEnglishBook } from '../site/content/book.ts';
 import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
 import { buildPaletteIndex } from '../site/content/build-search-index.ts';
+import { buildSearchSuggestions } from '../site/content/search-suggestions.ts';
+import { seriesUpdates } from '../site/content/published-log.ts';
 import { paletteCommand, paletteSearch } from '../site/components/search/palette.ts';
 
 test('the palette searches reviewed passages across books without borrowing another language', async () => {
@@ -64,4 +66,24 @@ test('keyboard commands preserve composition, editing, focus return and empty se
   assert.equal(paletteCommand({ key: 'Escape', isComposing: true }, 0, []), undefined);
   assert.deepEqual(paletteCommand({ key: 'Escape' }, -1, []), { action: 'close', restoreFocus: true });
   for (const key of ['ArrowDown', 'Enter', 'Tab']) assert.equal(paletteCommand({ key }, -1, []), undefined);
+});
+
+test('search suggestions use the reviewed routes and the newest distinct revised chapters', async () => {
+  for (const locale of ['zh', 'en'] as const) {
+    const zh = locale === 'zh';
+    const { books, routes, revised } = await buildSearchSuggestions(locale);
+    // Only an edition that exists in this language can offer a place to continue.
+    assert.deepEqual(books.map(book => book.id), zh ? ['work', 'life', 'guide'] : ['work', 'life']);
+    assert.deepEqual(routes.map(route => route.href.split('?')[1]), ['route=frontend', 'route=backend', 'route=product']);
+    for (const route of routes) assert.match(route.meta, zh ? /^.+路线 · \d+ 章$/ : /^[A-Z][a-z]+(?:-end)? route · \d+ chapters$/);
+    const updates = seriesUpdates(locale).filter(update => update.chapterId);
+    const chapters = [...new Set(updates.map(update => update.bookId + '/' + update.chapterId))].slice(0, 2);
+    assert.deepEqual(revised.map(row => row.href), chapters.map(key =>
+      updates.find(update => update.bookId + '/' + update.chapterId === key)!.href));
+    for (const row of revised) assert.match(row.meta, zh ? /^\S+ · 第 \d+ [章篇] · \d+ 月 \d+ 日$/ : / · (?:Chapter|Essay) \d+ · \d+ [A-Z][a-z]{2,3}$/);
+    for (const row of [...routes, ...revised]) {
+      assert.ok(row.title);
+      assert.equal(row.href.startsWith('/zh/'), zh);
+    }
+  }
 });

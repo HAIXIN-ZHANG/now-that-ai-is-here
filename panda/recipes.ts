@@ -62,6 +62,38 @@ export const readingNavigation = defineSlotRecipe({
   },
 });
 
+// Shown in search before anything is typed. Figma V4 page 16, S2.
+export const searchSuggestions = defineSlotRecipe({
+  className: 'search-suggestions', slots: ['root', 'label', 'rows', 'row', 'title', 'meta', 'enter'],
+  base: {
+    root: {
+      display: 'grid', gap: 'token(spacing.metric.14)', padding: 'token(spacing.4) token(spacing.3)',
+      maxHeight: 'calc(75dvh - 114px)', overflow: 'auto', overscrollBehavior: 'contain',
+      // The phone panel fills the screen, so the list can use everything below the field.
+      '@media (max-width: 599px)': { maxHeight: 'calc(100dvh - 114px)' },
+    },
+    label: { textStyle: 'small', fontWeight: 500, color: 'token(colors.fg.muted)', marginBlock: '0 token(spacing.1)', marginInline: 'token(spacing.3)' },
+    rows: {
+      display: 'grid',
+      '[data-group="revised"] > &': { '@media (min-width: 1024px)': { gridTemplateColumns: '1fr 1fr' } },
+    },
+    row: {
+      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignContent: 'start', columnGap: 'token(spacing.3)',
+      minHeight: '52px', padding: 'token(spacing.2) token(spacing.3)', borderRadius: 'token(radii.shape.control)',
+      color: 'token(colors.fg.default)', textDecoration: 'none',
+      '&[aria-selected="true"]': { backgroundColor: 'token(colors.bg.subtle)', color: 'token(colors.fg.link)' },
+      '@media (forced-colors: active)': { '&[aria-selected="true"]': { outline: 'token(borderWidths.stroke.focus) solid Highlight', outlineOffset: '-2px' } },
+    },
+    title: { gridColumn: 1, fontWeight: 500 },
+    meta: { gridColumn: 1, textStyle: 'small', color: 'token(colors.fg.muted)' },
+    enter: {
+      gridArea: '1 / 2 / span 2', alignSelf: 'center', color: 'token(colors.fg.muted)', visibility: 'hidden',
+      '[aria-selected="true"] > &': { visibility: 'visible' },
+      '@media (max-width: 1023px)': { display: 'none' },
+    },
+  },
+});
+
 export const callout = defineSlotRecipe({
   className: 'reading-callout', slots: ['root', 'title', 'body'],
   base: {

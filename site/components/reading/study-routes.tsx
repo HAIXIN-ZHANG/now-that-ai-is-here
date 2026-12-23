@@ -1,13 +1,13 @@
 import type { Locale } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
-import type { volumeOneStudy } from '../../content/volume-one-study.ts';
+import { routeHref, type volumeOneStudy } from '../../content/volume-one-study.ts';
 import './study-routes.css';
 
 type Study = ReturnType<typeof volumeOneStudy>;
 
 function destination(study: Study, route: string, id: string) {
   const { title, number, path } = study.chapters[id];
-  return { title, number, href: path + '?route=' + encodeURIComponent(route) };
+  return { title, number, href: routeHref(path, route) };
 }
 
 // Only send the current chapter's possible stops to the interactive reader.

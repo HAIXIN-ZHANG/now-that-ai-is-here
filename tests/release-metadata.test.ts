@@ -103,6 +103,7 @@ test('release writer requires a complete ordinary export and never overwrites ex
       if (kind === 'directory') extra.push('search-index/' + bookId + '-' + locale + '.json');
     }
     extra.push(...extra.map(file => file.replace('search-index/', 'search-index/palette-')));
+    extra.push('search-index/suggestions-en.json', 'search-index/suggestions-zh.json');
     for (const index of extra) await writeFile(path.join(directory, index), '{}');
     for (const { route } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
       const file = route.slice(1) + 'index.html';
