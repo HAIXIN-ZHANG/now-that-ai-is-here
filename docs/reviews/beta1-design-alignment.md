@@ -47,7 +47,7 @@ Screenshots and intermediate diagnostic output are supplementary under `/tmp/bet
 
 ## Code and editorial audit
 
-Read both actual audit handoffs: [Developer](../handoffs/developer/beta1-design-alignment.md) and [Writer](../handoffs/writer/beta1-design-alignment.md). They correctly distinguish source/document inspection from Coordinator's live Figma review. Main remains a bilingual shell with no reader/search/theme/copy implementation. DS01 is preserved separately with old branding and is not a wholesale merge input; its source intentions and saved token mapping are not fresh browser acceptance. No immediate source-only patch is justified by the audit.
+Read both actual audit handoffs: [Developer](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/834bdc2dbd606a4830b8ce07d2ea52ed7eafe192/docs/handoffs/developer/beta1-design-alignment.md) and [Writer](../handoffs/writer/beta1-design-alignment.md). They correctly distinguish source/document inspection from Coordinator's live Figma review. Main remains a bilingual shell with no reader/search/theme/copy implementation. DS01 is preserved separately with old branding and is not a wholesale merge input; its source intentions and saved token mapping are not fresh browser acceptance. No immediate source-only patch is justified by the audit.
 
 Coordinator independently ran `npm run check`: ESLint, Next route type generation, strict TypeScript and four Node tests passed. No application source/dependency or content-contract change was made by this design task. This verifies the existing shell, not conformance to the new Beta 1 reading target. The opening's old organizational orientation remains a separate editorial release dependency; chapter prose/hashes are unchanged here.
 
