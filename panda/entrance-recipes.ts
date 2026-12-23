@@ -16,6 +16,8 @@ export const entryPage = defineRecipe({
     '& :is(h1, h2, blockquote, ul, p)': { margin: 0, padding: 0 },
     '& :is(h1, h2)': { font: '700 1.875rem/1.3 var(--face)', textWrap: 'balance' },
     '& h1:lang(en)': { fontWeight: 600, fontSize: '1.75rem' },
+    // The resume link sets its own small size elsewhere; on the shelf it follows the cards.
+    '& .shelf-resume small': { fontSize: 'token(fontSizes.ui.caption)' },
     '& small': {
       display: 'block', font: '500 token(fontSizes.ui.caption)/1.45 token(fonts.ui)', color: 'token(colors.fg.muted)',
     },
@@ -77,7 +79,7 @@ export const entryPage = defineRecipe({
     },
     '@media (min-width:900px)': {
       '& :is(.entry-hero, .entry-strip, .entry-more)': { width: 'min(1008px, 88vw)' },
-      '& small': { fontSize: 'token(fontSizes.ui.footnote)', letterSpacing: '.04em' },
+      '& small, & .shelf-resume small': { fontSize: 'token(fontSizes.ui.footnote)', letterSpacing: '.04em' },
       '& .entry-strip ul': { gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '28px' },
       '& h1': { fontSize: '2.875rem' },
       '& h1:lang(en)': { fontSize: '2.75rem' },
@@ -349,6 +351,17 @@ export const homePage = defineRecipe({
       font: '400 token(fontSizes.ui.label)/1.4 var(--v4-home-reading-face)', color: 'token(colors.fg.muted)',
     },
     '& .v4-home-resume span:empty': { display: 'none' },
+    // The English home uses its own reading face and a quieter opening.
+    '&.v4-en-home': { '--v4-home-reading-face': 'token(fonts.readingEnglish)' },
+    '&.v4-en-home .v4-home-introduction h1': { fontSize: 'clamp(1.625rem, 7.2vw, 1.8rem)', fontWeight: 550 },
+    '&.v4-en-home .v4-home-introduction > p:not(.v4-english-availability)': { fontStyle: 'italic' },
+    '&.v4-en-home .v4-home-hero[data-returning="false"] .v4-home-cover': { width: 'min(176px, 100%)' },
+    '&.v4-en-home .v4-home-introduction .v4-english-availability': {
+      marginBlockStart: '20px', padding: '8px 12px', color: 'token(colors.fg.default)',
+      borderInlineStart: 'token(borderWidths.stroke.focus) solid token(colors.accent.default)',
+      font: 'token(fontSizes.ui.subhead)/1.6 token(fonts.ui)',
+    },
+    '&.v4-en-home .v4-home-primary, &.v4-en-home .v4-home-primary:is(:hover, :visited)': { color: 'token(colors.bg.canvas)' },
     '@media (min-width: 900px)': {
       '& .v4-home-hero': {
         gridTemplateColumns: 'minmax(220px, 300px) minmax(0, 1fr)', gridTemplateRows: '1fr 1fr',
@@ -375,6 +388,10 @@ export const homePage = defineRecipe({
       '& .v4-home-hero[data-returning="true"] .v4-home-introduction p': { fontSize: '1rem' },
       '& .v4-home-hero[data-returning="true"] .v4-home-reading': { gridColumn: 2 },
       '& .v4-home-resume': { flexBasis: '100%', maxWidth: '30rem' },
+      '&.v4-en-home .v4-home-hero[data-returning="false"] .v4-home-cover': { width: '100%' },
+      '&.v4-en-home .v4-home-introduction h1': { fontSize: 'clamp(1.95rem, 3.25vw, 2.875rem)' },
+      '&.v4-en-home .v4-home-introduction h1 span': { display: 'block' },
+      '&.v4-en-home .v4-home-introduction .v4-english-availability': { marginBlockStart: '24px' },
     },
     '@media (prefers-reduced-motion: no-preference)': {
       '& .v4-cover-plane': {
