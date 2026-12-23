@@ -253,13 +253,15 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
 .reader-scale-label { display: flex; align-items: baseline; gap: 8px; }
 .reader-scale-label output { color: var(--colors-fg-default); font-variant-numeric: tabular-nums; }
 .reader-scale-label span { margin-inline-start: auto; }
-.reader-scale-control { position: relative; }
+.reader-scale-control > :first-child { grid-area: 1 / 1; }
+.reader-scale-control > input { grid-area: 1 / 2; }
+.reader-scale-control > :last-child { grid-area: 1 / 3; }
 .reader-scale-control::after {
   content: '';
-  position: absolute;
+  /* Share the track's cell. WebKit measures an absolute mark against the whole box. */
   grid-area: 1 / 2;
-  inset-inline-start: calc(25% + 3px);
-  bottom: 5px;
+  place-self: end start;
+  margin: 0 0 5px calc(25% + 3px);
   height: 5px;
   width: 2px;
   background: var(--colors-fg-muted);
