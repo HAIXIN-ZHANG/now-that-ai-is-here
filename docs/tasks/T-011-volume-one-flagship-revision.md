@@ -115,4 +115,14 @@ Follow-ups:
 5. **Figure.** Redraw the text relationship sketch (`enrolments` → `sessions`) in the V4 figure style, keeping its prose description.
 
 
+### Chapters 5, 44–46 and 48 · selected revisions · 23 December 2026
+
+*Reviewed by the Final Reviewer (Claude) from [#133](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/133) at `2e73f04c4da3720004ce178e409ed2e372b2315b`. The author then chose the recommended options.*
+
+- **Chapter 5 (F4 r2): Pass.** All five findings on r1 are resolved. The section on live trials went from 1,316 to 1,000 characters. The standard error (about 10.5 points) and sample size (about 620 per version) were recalculated. The AAPOR page was opened in a browser and covers pretesting and cognitive interviews. Keep “随机分人也消不掉这一层牵连” word for word because the guide quotes it.
+- **Chapter 46.** A new paragraph says the wording of a question may lead the answer, and that the cause is not known. It proposes a separate paired test outside the four cards. “老师在判份数之前” is now “老师打分前”.
+- **Openings.** Chapters 44, 45 and 48 are new. Chapter 44 keeps Lin's question “雨天在哪里集合？”. Chapters 42, 43, 46, 47 and 49 keep their openings.
+- **Print.** A5-R6 is unchanged. The download label names the five chapters it leaves out, and the release check accepts only these exact web and print sources.
+- **Still open.** The English was adapted by Claude after taking over from Codex. It needs a check by someone else before merge.
+
 ## Integration

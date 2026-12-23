@@ -189,6 +189,10 @@ verified in the corrected PDF. After deploying a revision that includes this cor
 confirm its `release.json` and compare the downloaded PDF with the size and
 SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
 
+## 23 December 2026 · Volume I web revision candidate
+
+Chapters 5, 44–46 and 48 change in both languages. A5-R6 does not change, and its label names these chapters. All 102 Volume I rows were recomputed against the live `aff7134df75be6afb72c4399f98ed9290ec3d1ee`. The ten incoming chapter rows already hold the live proofs. The only difference is `zh/p7-restore`, which stays on its earlier version because Chapter 40 does not change here. After release, check that unchanged sections in the five chapters offer a return and changed sections open at the chapter start. Generate the update entries from main after the merge, and include them before the release.
+
 ## 15 December 2026 · Volume I maintenance release
 
 [Pages run 49351859956](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/49351859956)
