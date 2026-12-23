@@ -17,6 +17,42 @@ import { site } from '../site/config/site.ts';
 
 export const pagesBasePath = site.publicBasePath;
 
+// A5-R6 used the Volume I sources still live at aff7134. Pin both sides of
+// each web-only revision so another edit to any chapter needs a fresh review.
+const webOnly = new Map([
+  ['p2-one-less-click', {
+    web: 'c66280d9445936610244dd72558639c4c8fb78e37fe49f76c3e6bbc3b67cd9cf',
+    print: '62e245a259a5f301c0c58be76ef4d8e7d6603788139d5cc10a2074581b6eee48',
+  }],
+  ['p8-stream', {
+    web: '0384f00d781dcac779dc3d4db9e149ecadc24dfdd871baf968900c0af32fb76c',
+    print: '85f4ce7bd3de665ce922806f30ae358b73ddfed230804b1bb20d4e49d23e4389',
+  }],
+  ['p8-handout-answer', {
+    web: 'e5b1321b37c76cfb507f833331e9ebc7661627da0e9b37b6c54d5c64a662be1a',
+    print: '0e2d6448e5bcecb65531fdf5d41bba18216fc86e1d239671edfdfe8ce2d87816',
+  }],
+  ['p8-good-answer', {
+    web: '7501dbc752944c427f8a2dce73c864de9d71a54686a0e74038d537350bb80723',
+    print: '0a2e897e754a8c702674b424876c4656d7c25c74d36163ca1c7055d589a05c37',
+  }],
+  ['P810', {
+    web: 'f2e6b280a3a45fd7e4b0a9da809b0a0ff9498611029be5b7f5ea61c6b52aa6db',
+    print: '090b132b3140ef2ee3d3b3ff803ede0cf1d0413cd9f678d2d855a7d28ae144bc',
+  }],
+]);
+
+export function checkVolumeOnePrintSources(entries: readonly ChapterEntry[]) {
+  assert.equal(entries.length, 51, 'Expected the complete Volume I print inventory');
+  const printSources = entries.map(({ id, sha256 }) => {
+    const revision = webOnly.get(id);
+    if (revision) assert.equal(sha256, revision.web, `Unreviewed web revision of ${id}`);
+    return [id, revision?.print ?? sha256];
+  });
+  const digest = createHash('sha256').update(JSON.stringify(printSources)).digest('hex');
+  assert.equal(digest, revisedVolumeOnePdf.sourceChaptersSha256, 'Revised PDF differs from release chapters');
+}
+
 // Match the ordered inventory used by the Volume II A5 print process, including the preface and afterword.
 export function checkedVolumeTwoProofs() {
   for (const edition of previewEditions().filter(row => row.bookId === 'life')) {
@@ -33,8 +69,7 @@ export function createReleaseMetadata(commit: unknown, basePath: string | undefi
   const prefix = parseBasePath(basePath);
   assert.equal(prefix, pagesBasePath, 'Release prefix must match the Pages project');
   validateManifest(entries);
-  const sourceDigest = createHash('sha256').update(JSON.stringify(entries.map(({ id, sha256 }) => [id, sha256]))).digest('hex');
-  assert.equal(sourceDigest, revisedVolumeOnePdf.sourceChaptersSha256, 'Revised PDF differs from release chapters');
+  checkVolumeOnePrintSources(entries);
   const additional = previewRoutes().map(({ bookId, locale, kind, route, sha256 }) =>
     ({ bookId, locale, kind, route, ...(sha256 ? { sha256 } : {}) }));
   // Publish only the approved identity/hash projection, never source or review paths.

@@ -1,6 +1,8 @@
 # Can I Ask Something Else Halfway Through a Sentence?
 
-Lin asks, “Where do we meet if it rains?” The course assistant gets as far as “Normally meet at the north gate”. The cursor is still moving. The rest of the sentence is meant to say “If it rains, use the south gate”. The student beside him uses a screen reader. It only gets as far as the first syllable of “Normally” before another fragment interrupts. By the time they hear “north gate”, the system has already started on the next sentence. The machine thinks it’s speaking fluently. The listener has put together a different weather forecast.
+Lin asks, “Where do we meet if it rains?”
+
+“Normally meet at the north gate.” By the time he’s read that far, Lin knows where he’s going. The student beside him uses a screen reader and has to wait a little longer. “Normally” isn’t finished when the next fragment catches up with it. And today, as it happens, it’s raining. Let’s stop them both right there.
 
 This is a fictional weekend class. With a streamed answer, Lin can read sooner and change the question before the reply finishes. Some sentences, though, are better late and whole. The handout already says where to go in the rain. The page needs a way for both students to check it before either heads out with the one gate they remember hearing.
 

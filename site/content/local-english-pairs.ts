@@ -90,8 +90,8 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p2-one-less-click",
     "slug": "p2-one-less-click",
     "source": "book/adaptations/en/volume-one-revised-20261207/p2-one-less-click.md",
-    "sha256": "ca78a825f7482bcd9c15f4da2cb26ed010b788f75ccee0dfcb3665b523a49873",
-    "chineseSha256": "62e245a259a5f301c0c58be76ef4d8e7d6603788139d5cc10a2074581b6eee48",
+    "sha256": "5de522615aedacf249cf23ffc7697daa9092a141925c3ce9e5d659e6f37e1e37",
+    "chineseSha256": "c66280d9445936610244dd72558639c4c8fb78e37fe49f76c3e6bbc3b67cd9cf",
     "figures": {
       "./figures/paper-prototypes-en.svg": {
         "url": "/figures/p2-one-less-click/paper-prototypes-en.svg",
@@ -648,14 +648,14 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p8-stream",
     "slug": "p8-stream",
     "source": "book/adaptations/en/volume-one-revised-20261207/p8-stream.md",
-    "sha256": "1d86eeb6a18b3727efd6f58fc9c4117ca072c9401d3cdab91c52df3ff8b0134c",
-    "chineseSha256": "85f4ce7bd3de665ce922806f30ae358b73ddfed230804b1bb20d4e49d23e4389",
+    "sha256": "a13eb10e49e8d24214bebc1d04dd6c4caeb825e3af1a77ee29e1cd49f6c588d9",
+    "chineseSha256": "0384f00d781dcac779dc3d4db9e149ecadc24dfdd871baf968900c0af32fb76c",
     "figures": {},
     "overlays": [
       {
         "url": "/figures/p8-stream/late-answer-fragments-en.svg",
         "sha256": "8d5a2e1e5e357887c0288ad452ed77666d73ee990b6b162ce19f46b4a223a78d",
-        "line": 25,
+        "line": 27,
         "starts": "Say S2 is displaying “Go to the School B teaching building” when the old fragment “Use the south gate in wet weather” arrives. It might look perfectly grammatical in the new reply. The fragment still carries S1. Swap the order of those messages on paper, then check the screen with a test connection that lets you control delivery order. S2 should still contain only its own text. S1’s reply still ends where Lin stopped it.",
         "caption": "Figure 44-1. Stop S1, then start S2. A late S1 fragment stays out of S2 and a late completion leaves S1 stopped.",
         "alt": "Lin stops S1. The page keeps what it showed and marks S1 stopped. S2 displays the instruction to go to the School B teaching building. A rainy-day fragment carrying S1 arrives late. Neither answer gains the fragment; a late completion does not change S1. The page has stopped updating S1. It does not know whether remote work stopped."
@@ -666,8 +666,8 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p8-handout-answer",
     "slug": "p8-handout-answer",
     "source": "book/adaptations/en/volume-one-revised-20261207/p8-handout-answer.md",
-    "sha256": "fd1473ab2b7cec86ab9cea3e56182755f215473e1fb257b8f78f6c0b7dded7e8",
-    "chineseSha256": "0e2d6448e5bcecb65531fdf5d41bba18216fc86e1d239671edfdfe8ce2d87816",
+    "sha256": "61d7a8c54d9fd7f39861ab9bb0f3ad5ef172264adf15256e36da4cea996c4bb7",
+    "chineseSha256": "e5b1321b37c76cfb507f833331e9ebc7661627da0e9b37b6c54d5c64a662be1a",
     "figures": {},
     "overlays": [
       {
@@ -688,19 +688,19 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p8-good-answer",
     "slug": "p8-good-answer",
     "source": "book/adaptations/en/volume-one-revised-20261207/p8-good-answer.md",
-    "sha256": "c7c93c049190720897ecc8d9be5f5899eac45a29bae8c4f6d4dae6264d468e5a",
-    "chineseSha256": "0a2e897e754a8c702674b424876c4656d7c25c74d36163ca1c7055d589a05c37",
+    "sha256": "d35172b65e65ca6ddb974a06acc5a8a68f94a03feacd4cae4855ee438b36be18",
+    "chineseSha256": "7501dbc752944c427f8a2dce73c864de9d71a54686a0e74038d537350bb80723",
     "figures": {},
     "overlays": [
       {
         "url": "/figures/p8-good-answer/release-permission-gate-en.svg",
         "sha256": "08264678b7c5c99fea06211968b332857e189c8d023bcc22b1c74d1685ca79cf",
-        "line": 36,
+        "line": 38,
         "starts": "Look at the agreement we made before the test. We can fix the invented sandwiches by grounding the answer and handling missing information. If the other school’s private material entered the candidates without permission, reached the model or appeared to the student, the fourth card fails. Even if the text never appeared on screen, hold that version back. Check the service’s scope and the path that returned the material, then rerun the same question. More points on other cards can’t cover this one. Figure 46-1 puts both score sheets at the same gate. A has cleared the permissions check. It still needs the lunch fix and the remaining acceptance checks before a trial.",
         "caption": "Figure 46-1. Both versions get three right. Hold back the version with a permission failure and fix the remaining factual error too.",
         "alt": "Four cards check course ID, the wet-weather meeting point, lunch and handout access. Both versions get three out of four. A invents lunch when the sources say nothing about it, and passes the access check. It still needs a lunch fix and the remaining checks. B’s answer includes private handout material and fails the access check. Out-of-scope material in the retrieval candidates is already a failure, even if the student never sees it. Hold B back, fix access and retest.",
         "textVersion": {
-          "line": 38,
+          "line": 40,
           "text": "Figure 46-1, text version. Both versions get three of four. A invents lunch and passes the access check. Fix lunch and complete the other checks. B leaks private material on the permissions card. Hold it back and retest the access checks after repair."
         }
       }
@@ -732,8 +732,8 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "P810",
     "slug": "after-ai-finishes",
     "source": "book/adaptations/en/volume-one-revised-20261207/03-after-ai-finishes.md",
-    "sha256": "29df6c45a245070923b23b07f22b7234aef614c45a5cab1d71d5bcb6555e4aa6",
-    "chineseSha256": "090b132b3140ef2ee3d3b3ff803ede0cf1d0413cd9f678d2d855a7d28ae144bc",
+    "sha256": "29f7a70f9c95c54e4ea5b2fbc8b7ecd58b10aafca0b71d7bcf7cdfbb219793d2",
+    "chineseSha256": "f2e6b280a3a45fd7e4b0a9da809b0a0ff9498611029be5b7f5ea61c6b52aa6db",
     "figures": {}
   },
   {
