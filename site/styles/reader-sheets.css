@@ -104,7 +104,7 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
   gap: 10px;
   min-height: 50px;
   padding: 0 14px;
-  background: var(--colors-bg-subtle);
+  background: var(--reader-settings-well, var(--colors-bg-subtle));
   border-radius: 14px;
 }
 .reader-scale-control span { font: 400 .875rem var(--fonts-reading-chinese); }
@@ -115,14 +115,14 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
 }
 .reader-scale-control input::-webkit-slider-runnable-track {
   height: 4px; border-radius: 3px;
-  background: linear-gradient(to right, currentColor var(--slider-progress), var(--colors-border-default) var(--slider-progress));
+  background: linear-gradient(to right, currentColor var(--slider-progress), var(--reader-settings-track, var(--colors-border-default)) var(--slider-progress));
 }
 .reader-scale-control input::-webkit-slider-thumb {
   appearance: none; width: 17px; height: 17px; margin-top: -6.5px; border-radius: 50%;
   border: 1px solid var(--colors-border-default); background: var(--colors-bg-surface);
   box-shadow: 0 1px 4px rgb(0 0 0 / .25);
 }
-.reader-scale-control input::-moz-range-track { height: 4px; border-radius: 3px; background: var(--colors-border-default); }
+.reader-scale-control input::-moz-range-track { height: 4px; border-radius: 3px; background: var(--reader-settings-track, var(--colors-border-default)); }
 .reader-scale-control input::-moz-range-progress { height: 4px; border-radius: 3px; background: currentColor; }
 .reader-scale-control input::-moz-range-thumb {
   width: 17px; height: 17px; border-radius: 50%;
@@ -152,16 +152,24 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
 [data-tone="paper"] { --swatch: #f8f4eb; }
 [data-tone="mist"] { --swatch: #f3f6fb; }
 [data-tone="grey"] { --swatch: #ededee; }
-.reader-tone-options input:checked,
-.reader-accent-options input:checked { outline: 2px solid var(--colors-accent-default); outline-offset: 2px; }
+.reader-tone-options input:checked { outline: 2px solid var(--colors-accent-default); outline-offset: -2px; }
+.reader-accent-options input:checked { outline: 2px solid var(--swatch); outline-offset: 2px; }
 .reader-tone-options label:has(:checked) span,
 .reader-appearance-options label:has(:checked) span { color: var(--colors-fg-default); font-weight: 650; }
 .reader-appearance-options {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
   padding: 2px !important;
   gap: 2px;
+}
+/* A fieldset's own background would start halfway up its legend. */
+.reader-appearance-options::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 48px;
   border-radius: 10px;
-  background: var(--colors-bg-subtle);
+  background: var(--reader-settings-well, var(--colors-bg-subtle));
 }
 .reader-appearance-options input { position: absolute; inset: 0; width: 100%; min-height: 44px; border-radius: 9px; }
 .reader-appearance-options input:checked { background: var(--colors-bg-surface); box-shadow: 0 1px 3px rgb(0 0 0 / .13); }
@@ -191,11 +199,29 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
   .reader-appearance-options span::before { forced-color-adjust: none; }
 }
 .reader-accent-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.reader-accent-options label { grid-template-columns: auto 1fr; gap: 8px; min-height: 44px; font-size: .75rem; }
-.reader-accent-options input { width: 28px; height: 28px; background: var(--swatch); border-radius: 50%; }
+.reader-accent-options label { grid-template-columns: auto 1fr; place-items: center start; gap: 10px; min-height: 44px; font-size: .75rem; }
+/* Room for the selected ring, so it stays inside the panel's edge. */
+.reader-text-settings .reader-accent-options input { width: 28px; height: 28px; margin-inline-start: 4px; background: var(--swatch); border-radius: 50%; }
 .reader-accent-options [data-accent="blue"] { --swatch: #1958cf; }
 .reader-accent-options [data-accent="purple"] { --swatch: #6a45c2; }
 .reader-accent-options [data-accent="graphite"] { --swatch: #4a4d56; }
+/* In dark appearance, show dark papers and the lighter accents. The papers are a
+   little stronger than on the page, so four small samples can be told apart. */
+[data-theme="dark"] .reader-text-settings {
+  --reader-settings-well: color-mix(in srgb, var(--colors-fg-default) 8%, transparent);
+  --reader-settings-track: color-mix(in srgb, var(--colors-fg-default) 32%, transparent);
+}
+[data-theme="dark"] .reader-tone-options [data-tone="white"] { --swatch: #16181d; }
+[data-theme="dark"] .reader-tone-options [data-tone="paper"] { --swatch: #2b251c; }
+[data-theme="dark"] .reader-tone-options [data-tone="mist"] { --swatch: #1d2738; }
+[data-theme="dark"] .reader-tone-options [data-tone="grey"] { --swatch: #303238; }
+[data-theme="dark"] .reader-tone-options input { border-color: color-mix(in srgb, var(--colors-fg-default) 28%, transparent); }
+[data-theme="dark"] .reader-accent-options [data-accent="blue"] { --swatch: #91b1ff; }
+[data-theme="dark"] .reader-accent-options [data-accent="purple"] { --swatch: #b9a3ff; }
+[data-theme="dark"] .reader-accent-options [data-accent="graphite"] { --swatch: #b9bac4; }
+[data-theme="dark"] .reader-appearance-options input:checked { background: color-mix(in srgb, var(--colors-fg-default) 20%, var(--colors-bg-surface)); }
+[data-theme="dark"] .reader-scale-control input::-webkit-slider-thumb { background: var(--colors-fg-default); }
+[data-theme="dark"] .reader-scale-control input::-moz-range-thumb { background: var(--colors-fg-default); }
 .reader-settings-advanced {
   display: flex;
   justify-content: space-between;
@@ -207,7 +233,7 @@ html:has(.reader-v4-sheet[open]) { overflow: hidden; }
   border-radius: 14px;
   text-align: start;
   color: inherit;
-  background: var(--colors-bg-subtle);
+  background: var(--reader-settings-well, var(--colors-bg-subtle));
 }
 .reader-settings-footer {
   display: flex;
