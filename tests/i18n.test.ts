@@ -36,6 +36,9 @@ test('language switching preserves the current page without doubling the deploym
     ['/read/', 'en', '', '/zh/read/'],
     ['/zh/', 'zh', '', '/'],
     ['/zh/read/', 'zh', '', '/read/'],
+    // Practice has no English edition yet, so the switch leads to the English home page.
+    ['/zh/practice/', 'zh', '', '/'],
+    ['/now-that-ai-is-here/zh/practice/git-and-github/', 'zh', '/now-that-ai-is-here', '/'],
     ['/now-that-ai-is-here/', 'en', '/now-that-ai-is-here', '/zh/'],
     ['/now-that-ai-is-here/zh/', 'zh', '/now-that-ai-is-here', '/'],
     ['/now-that-ai-is-here/read/', 'en', '/now-that-ai-is-here', '/zh/read/'],

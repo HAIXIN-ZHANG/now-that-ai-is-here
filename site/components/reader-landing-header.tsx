@@ -16,8 +16,9 @@ function SiteMark() {
   </svg>;
 }
 
-export function ReaderLandingHeader({ locale, directory = false, language, bookId = 'work', shelf = false }: {
+export function ReaderLandingHeader({ locale, directory = false, language, bookId = 'work', shelf = false, practice }: {
   bookId?: BookId; locale: Locale; shelf?: boolean; directory?: boolean; language?: { href: string; label: string };
+  practice?: 'page' | 'section';
 }) {
   const messages = getMessages(locale);
   const alternate = locale === 'zh' ? 'en' : 'zh';
@@ -30,6 +31,9 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
       <SiteMark />{site.name[locale]}
     </Link>
     <div className="v4-home-tools">
+      {/* Chinese only until English checklists exist. */}
+      {locale === 'zh' && <Link prefetch={false} href="/zh/practice/" className="v4-home-practice"
+        aria-current={practice === 'page' ? 'page' : practice ? 'true' : undefined}>动手做</Link>}
       <SearchControl locale={locale} bookId={bookId} series={shelf} landing />
       {bookId !== 'guide' && <a className="v4-home-language" href={withBasePath(alternatePath, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang={alternate} lang={locale === 'zh' ? 'en' : 'zh-CN'}
