@@ -86,10 +86,12 @@ export const entryPage = defineRecipe({
       '& .entry-buttons .entry-primary': { width: 'auto', paddingInline: '30px' },
     },
     '& .entry-shelf': { width: 'min(100% - 44px, 1112px)', marginInline: 'auto' },
-    '& .entry-shelf h1:lang(zh), & .entry-shelf h1:lang(en)': {
-      paddingBlock: '24px', font: '400 1rem/1.75 var(--face)', textWrap: 'pretty',
-    },
-    '& .entry-shelf h1:lang(en)': { fontStyle: 'italic', fontSize: '1.125rem' },
+    '& .entry-shelf h1:lang(en)': { paddingBlock: '24px', font: 'italic 400 1.125rem/1.75 var(--face)', textWrap: 'pretty' },
+    '& .entry-shelf h1:lang(zh)': { paddingBlock: '24px 8px', fontSize: '1.375rem' },
+    // A margin, so it absorbs the small one above a resume card.
+    '& .entry-shelf > p': { marginBottom: '22px', color: 'token(colors.fg.muted)', font: '400 .875rem/1.6 var(--face)', textWrap: 'pretty' },
+    // With the padding under the last book, 40px from its button to the heading, and 40px again below the card.
+    '& .practice-panel': { marginBlock: '22px 40px' },
     '& .entry-list ul': { listStyle: 'none', display: 'grid' },
     '& .entry-list li': {
       display: 'grid', alignItems: 'start', gridTemplateColumns: 'min(100px, 30%) minmax(0, 1fr)', gap: '10px 20px',
@@ -162,13 +164,17 @@ export const entryPage = defineRecipe({
     },
     '@media (min-width: 600px) and (max-width: 1023px)': {
       '& .entry-shelf': { width: 'calc(100% - 64px)' },
+      '& .entry-shelf h1:lang(zh)': { fontSize: '1.5rem' },
+      '& .entry-shelf > p': { fontSize: '.9375rem' },
       '& .entry-list li': { gridTemplateColumns: '130px minmax(0, 1fr)' },
       '& .entry-list h2': { fontSize: '1.375rem' },
     },
     '@media (min-width: 1024px)': {
-      '& .entry-shelf h1:lang(zh), & .entry-shelf h1:lang(en)': {
-        fontSize: '1.375rem', textAlign: 'center', paddingBlock: '22px',
-      },
+      '& .entry-shelf :is(h1, h1 + p)': { textAlign: 'center' },
+      '& .entry-shelf h1:lang(en)': { fontSize: '1.375rem', paddingBlock: '22px' },
+      '& .entry-shelf h1:lang(zh)': { fontSize: '1.6875rem', paddingBlock: '28px 8px' },
+      '& .entry-shelf > p': { marginBottom: '30px', fontSize: '1rem' },
+      '& .practice-panel': { marginBlock: '28px 52px' },
       '& .entry-list ul': {
         gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '40px', borderTop: 'var(--hair)', rowGap: 0,
       },

@@ -8,10 +8,12 @@ import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { readingMetadata, seriesMetadataName } from '../config/page-metadata.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
 import { nodeText } from '../content/markdown.ts';
+import { allPlaces } from '../content/practice.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { BookShelf } from './book-shelf.tsx';
+import { PracticePanel } from './practice/practice-controls.tsx';
 import { BookEntry, ShelfCards, type ShelfItem } from './reading/shelf-cards.tsx';
 import { entryPage } from '../styled-system/recipes/entry-page.js';
 
@@ -75,8 +77,10 @@ export async function PreviewEntryPage({ locale, current }: { locale: Locale; cu
         <Link prefetch={false} href={active.home + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
       </nav>
     </> : <section className="entry-shelf">
-      <h1>{zh ? '三本书，聊软件、工作和下班后的日子。' : 'On software, work, and everyday life.'}</h1>
+      <h1>{zh ? '先读，还是先动手，都行。' : 'On software, work, and everyday life.'}</h1>
+      {zh && <p>三本书，聊软件、工作和下班后的日子。</p>}
       <ShelfCards locale={locale} items={cards} />
+      {zh && <PracticePanel places={allPlaces()} />}
       <LatestUpdate locale={locale} />
     </section>}
   </SeriesPage>;

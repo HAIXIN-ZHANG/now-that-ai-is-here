@@ -116,7 +116,7 @@ export function PracticePanel({ places }: { places: readonly PracticePlace[] }) 
         <div><Link prefetch={false} href={place.href} aria-label={'接着来 · ' + place.title}>接着来</Link>
           <Link prefetch={false} href="/zh/practice/">所有清单</Link></div>
       </> : <>
-        <p><strong>书里的事，自己做一遍。</strong><small>复制一段 prompt，让你的 AI 陪你做，一次一件小事。</small></p>
+        <p><strong>书里的事，自己做一遍。</strong><small>复制一段 prompt，让你的 AI 陪你做，<span>一次一件小事。</span></small></p>
         <div><Link prefetch={false} href="/zh/practice/">挑一份清单</Link></div>
       </>}
     </div>

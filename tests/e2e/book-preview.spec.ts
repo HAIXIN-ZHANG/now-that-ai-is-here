@@ -56,6 +56,19 @@ test('guide shelf and directory label only the last three drafts', async ({ page
   }
 });
 
+test('only the Chinese shelf offers practice between the books and the latest update', async ({ page }) => {
+  await page.goto(at('/zh/books/'));
+  await expect(page.locator('h1')).toHaveText('先读，还是先动手，都行。');
+  await expect(page.locator('h1 + p')).toHaveText('三本书，聊软件、工作和下班后的日子。');
+  const practice = page.locator('#books ~ .practice-panel').getByRole('heading', { name: '动手做' }).getByRole('link');
+  await expect(practice).toHaveAttribute('href', at('/zh/practice/'));
+  await expect(page.locator('.practice-panel ~ .shelf-latest')).toHaveCount(1);
+  await page.goto(at('/books/'));
+  await expect(page.locator('h1')).toHaveText('On software, work, and everyday life.');
+  await expect(page.locator('h1 + p')).toHaveCount(0);
+  await expect(page.locator('.practice-panel')).toHaveCount(0);
+});
+
 test.describe('edition isolation', () => {
   test('available reader editions keep real search, reading progress and bookmarks separate', { tag: '@smoke' }, async ({ page }) => {
     const scopes = [

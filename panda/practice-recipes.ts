@@ -268,7 +268,7 @@ export const practicePanel = defineRecipe({
     '& .practice-panel-card': {
       ...card, display: 'grid', padding: '16px 16px 8px',
       '& p': { display: 'grid', gap: '2px', margin: 0 },
-      '& small': { color: 'token(colors.fg.muted)', font: ui('label', 1.57) },
+      '& small': { color: 'token(colors.fg.muted)', font: ui('label', 1.57), '& span': { display: 'inline-block' } },
       '& strong': { font: `700 1.125rem/1.45 ${serif}` },
       '& div': { display: 'flex', flexWrap: 'wrap', columnGap: '22px', marginTop: '4px' },
       '& div a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, font: ui('subhead', 1.45, 500) },

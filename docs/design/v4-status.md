@@ -33,6 +33,8 @@ The author wants a modern, high-quality, Apple-like feel.
 - tablet and desktop panels: the settings popover, iPad split view, and the chapter end with the footer;
 - failure states: a figure that did not load, storage denied, and 320 px at the largest text size.
 
+Added since: the new Chinese shelf, Figma page 19, section `1199:390`, accepted by the author on 25 December 2026.
+
 The [figure format](v4/figure-format.md) adds the rules for numbering figures, tables and code and for drawing SVG figures. It does not change the accepted design, so the published copy needs no update. The design page's own 图 2-1 is drawn for a 390 px screen; start new figures from the sample in the figure format.
 
 The design page also holds the V3.1 → V4 change table, the layout, type and motion rules, and the acceptance table for [T-010](../tasks/T-010-v4-reader.md). The same page is published as an author-private artifact (https://claude.ai/artifact/Mi5obCcxQMJBLMHL9Tw2Fp, version 7); edit both together.
