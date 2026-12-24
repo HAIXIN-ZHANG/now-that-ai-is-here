@@ -9,7 +9,6 @@ export type Locale = 'en' | 'zh';
 type Messages = {
   lang: string;
   title: string;
-  titleLines: readonly [string, string];
   description: string;
   home: string;
   contents: string;
@@ -59,7 +58,6 @@ const messages = {
   en: {
     lang: 'en',
     title: bookCatalog.work.editions.en.title,
-    titleLines: ['AI Wrote It. ', 'It Runs. Then What?'],
     description: bookCatalog.work.editions.en.description,
     home: 'Home',
     contents: 'Chapters',
@@ -121,7 +119,6 @@ const messages = {
   zh: {
     lang: 'zh-CN',
     title: bookCatalog.work.editions.zh.title,
-    titleLines: ['AI 写完了，', '能跑，然后呢？'],
     description: bookCatalog.work.editions.zh.description,
     home: '首页',
     contents: '章节目录',
