@@ -10,6 +10,7 @@ import { passageUrl } from './passage-model.ts';
 import { ReaderSheet } from './reader-sheet.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
 import { Button } from '../ui/button.tsx';
+import { Dialog } from '../ui/dialog.tsx';
 import { readerBookmarks } from '../../styled-system/recipes/reader-bookmarks.js';
 import { bookmarkList } from '../../styled-system/recipes/bookmark-list.js';
 
@@ -154,21 +155,18 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
     <Button visual={null} ref={trigger} className="reader-dock-action" data-reader-hint={zh ? '我的书签' : 'My bookmarks'} aria-haspopup="dialog" aria-controls={id} onClick={() => {
       refresh(); dialog.current?.showModal();
     }}><ReaderIcon name="bookmarks" /><span>{label}</span></Button>
-    <dialog ref={dialog} id={id} className={readerBookmarks()} aria-label={label} onClose={() => { if (!leaving.current) trigger.current?.focus({ preventScroll: true }); }}
+    <Dialog ref={dialog} id={id} className={readerBookmarks()} aria-label={label} onClose={() => { if (!leaving.current) trigger.current?.focus({ preventScroll: true }); }}
       onClick={event => {
         if (event.target instanceof Element && event.target.closest('a')) {
-          leaving.current = true; dialog.current?.close(); return;
+          leaving.current = true; dialog.current?.close();
         }
-        if (event.target !== event.currentTarget) return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.current?.close();
       }}>
       <div className="reader-bookmarks-heading">
         <h2>{label}</h2>
         <div>{edit}<Button visual={null} onClick={() => dialog.current?.close()}>{zh ? '关闭' : 'Close'}</Button></div>
       </div>
       {content}
-    </dialog>
+    </Dialog>
   </>;
 }
 

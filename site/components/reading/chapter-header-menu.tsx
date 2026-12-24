@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { dismissDetails } from '../ui/dismiss-details.ts';
 
 // CSS selects the initial header layout; the compact disclosure opens natively.
 export function ChapterHeaderMenu({ label, responsive, children }: { label: string; responsive: boolean; children: ReactNode }) {
@@ -31,25 +32,19 @@ export function ChapterHeaderMenu({ label, responsive, children }: { label: stri
         element.open = false;
       }
     }
-    function outside(event: PointerEvent) {
-      if (!(event.target instanceof Element) || element?.contains(event.target) || links.current?.contains(event.target)) return;
-      lastFocus = null;
-      if (element?.dataset.compact !== 'true' || !element.open) return;
-      const needsReturn = element.contains(document.activeElement) && !event.target.closest('a, button, input, summary, [tabindex]');
-      element.open = false;
-      if (needsReturn) summary.current?.focus({ preventScroll: true });
-    }
-    function overlay(event: Event) {
-      if ((event as ToggleEvent).newState === 'open' && event.target instanceof Element && element?.dataset.compact === 'true' && !element.contains(event.target)) element.open = false;
-    }
-    reconcile(); window.addEventListener('resize', reconcile); document.addEventListener('pointerdown', outside, true);
+    const release = dismissDetails(element, {
+      enabled: () => element.dataset.compact === 'true',
+      onOutside: target => {
+        if (links.current?.contains(target)) return false;
+        lastFocus = null;
+      },
+    });
+    reconcile(); window.addEventListener('resize', reconcile);
     document.addEventListener('focusin', trackFocus, true);
-    document.addEventListener('beforetoggle', overlay, true);
     return () => {
       window.removeEventListener('resize', reconcile);
-      document.removeEventListener('pointerdown', outside, true);
+      release();
       document.removeEventListener('focusin', trackFocus, true);
-      document.removeEventListener('beforetoggle', overlay, true);
     };
   }, [pathname, responsive]);
   function close() {

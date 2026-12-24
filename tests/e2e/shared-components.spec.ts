@@ -81,3 +81,71 @@ test('every back link names its destination and goes up one level', async ({ pag
     await expect(page, path).toHaveURL(url => url.pathname === at(destination));
   }
 });
+
+// A press on the dimmed page, clear of every dialog at both widths.
+const outside = (page: Page) => page.mouse.click(6, 6);
+
+for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+  test(`at ${width}px a click outside closes the report, and one on its own edge does not`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(at(chapter));
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    const trigger = page.locator('.chapter-end-meta .reader-report-trigger');
+    await trigger.press('Enter');
+    const dialog = page.getByRole('dialog', { name: '报告问题', exact: true });
+    await expect(dialog.getByRole('button', { name: '取消' })).toBeFocused();
+    const box = (await dialog.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + 3);
+    await expect(dialog).toBeVisible();
+    await outside(page);
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+}
+
+test('desktop search closes from outside and returns focus', async ({ page }) => {
+  await page.goto(at(chapter));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  const trigger = page.locator('.reader-dock .search-trigger');
+  await trigger.press('Enter');
+  const dialog = page.locator('.reader-dock dialog[data-reader-search]');
+  await expect(dialog).toBeVisible();
+  await outside(page);
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('the enlarged figure closes with Escape but ignores a click outside', async ({ page }) => {
+  await page.goto(at(chapter));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  const figure = page.locator('[data-chapter-figure]').first();
+  const trigger = figure.locator('.chapter-figure-trigger');
+  await trigger.press('Enter');
+  const dialog = figure.locator('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).not.toHaveAttribute('data-figure-motion');
+  await outside(page);
+  await page.waitForTimeout(600);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('a refused copy offers the link already selected and keeps it through an outside click', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    document.execCommand = () => false;
+  });
+  await page.goto(at(chapter));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await page.locator('article p[data-passage-section] button').first().press('Enter');
+  const dialog = page.getByRole('dialog', { name: '复制这一段的链接', exact: true });
+  const field = dialog.getByRole('textbox', { name: '手动复制' });
+  await expect(field).toBeFocused();
+  expect(await field.evaluate((element: HTMLTextAreaElement) => element.value.slice(element.selectionStart, element.selectionEnd))).toContain(chapter);
+  await outside(page);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
