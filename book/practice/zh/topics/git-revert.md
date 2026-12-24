@@ -17,14 +17,16 @@ checked: 2026-12-24
 对方没有可用的练习仓库，就请他在一个新的地方运行这段：
 
 ```bash
-mkdir git-revert
-cd git-revert
-git init -b main
-echo "名额：10" > README.md
-git add README.md
-git commit -m "写下名额"
-echo "名额：20" > README.md
-git add README.md
+mkdir git-revert &&
+cd git-revert &&
+git init -b main &&
+git config user.name "练习" &&
+git config user.email "practice@example.com" &&
+echo "名额：10" > README.md &&
+git add README.md &&
+git commit -m "写下名额" &&
+echo "名额：20" > README.md &&
+git add README.md &&
 git commit -m "名额改成 20"
 ```
 

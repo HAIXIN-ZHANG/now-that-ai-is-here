@@ -17,7 +17,7 @@ import { BackLink } from '../ui/back-link.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
 import { FoldRow, LinksRow, Row, RowList } from '../ui/row-list.tsx';
 import {
-  CopyLine, CopyPrompt, KnownCount, KnownMark, OpenProject, PracticeMark, ProjectAction, ResumePractice, StartHere, TopicContents,
+  CopyLine, CopyPrompt, KnownCount, KnownMark, NextTopic, OpenProject, PracticeMark, ProjectAction, ResumePractice, StartHere, TopicContents,
 } from './practice-controls.tsx';
 
 const paidTag: Record<PaidService, string> = { aws: '要 AWS 账户，可能收费', ai: '要 AI API，另外收费' };
@@ -163,8 +163,8 @@ export function PracticeProjectPage() {
         <p>{count} 个主题，{time ?? `写好了 ${written.length} 个`}。<br />做完前 {project.stages[0].end} 个，就有一个能发给别人的网址。</p>
       </div>
       <div className="practice-version-look"><SignUpPreview /><small aria-hidden="true">第 1 版大概长这样</small></div>
-      <div className="practice-version-action"><ProjectAction places={written.map(({ id, topic, href }) =>
-        ({ id, topic, href, position: project.topics.findIndex(item => item.id === topic) + 1 }))} /></div>
+      <div className="practice-version-action"><ProjectAction places={written.map(({ topic, href }) =>
+        ({ topic, href, position: project.topics.findIndex(item => item.id === topic) + 1 }))} /></div>
     </section>
     <section aria-labelledby="route">
       <h2 id="route">第 1 版怎么走</h2>
@@ -277,6 +277,7 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
   const single = position >= 0;
   // The next one that can be opened. Topics still being written are passed over.
   const next = single ? list.topics.findIndex((item, index) => index > position && practiceTopic(item.id)) : -1;
+  const place = placeId(list, topic.id);
   return <PracticeFrame topic back={{ href: listPath(list.slug), label: list.name }}>
     {single && <Contents list={list} current={position} />}
     <article>
@@ -295,7 +296,7 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
       {topic.paid && <CostNotice service={topic.paid} />}
       <h2>会走这几步</h2>
       <ol className="practice-steps">{topic.steps.map(step => <li key={step}><span>{withCode(step)}</span></li>)}</ol>
-      <div className="practice-copy"><CopyPrompt primary source={{ from: 'prompt-text' }} place={placeId(list, topic.id)}>复制 prompt</CopyPrompt></div>
+      <div className="practice-copy"><CopyPrompt primary source={{ from: 'prompt-text' }} place={place}>复制 prompt</CopyPrompt></div>
       <ol className="practice-how">
         <li>打开 Codex 或 Claude，开一个新对话。能选的话，选会思考的模型，推理强度选中等，打开联网。</li>
         <li>贴进去，回答它开头的几个问题。</li>
@@ -312,7 +313,7 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
       <h2>做完了，自己查一遍</h2>
       <p className="practice-note">不看聊天记录，说得出、做得到的再打勾。</p>
       <ul className="practice-goal-list">{topic.goals.map(goal =>
-        <li key={goal.id}><PracticeMark kind="checked" id={topic.id + ':' + goal.id}>{withCode(goal.text)}</PracticeMark></li>)}</ul>
+        <li key={goal.id}><PracticeMark kind="checked" id={topic.id + ':' + goal.id} place={place}>{withCode(goal.text)}</PracticeMark></li>)}</ul>
       <h2>哪里不对，告诉我</h2>
       <p className="practice-note">AI 讲错了，卡住了，中途不想做了，都算。填好发给介绍你来的人，或者贴到 GitHub。不要写名字、公司、密码和密钥。</p>
       <div className="practice-links">
@@ -320,10 +321,10 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
         <a className={textAction()} href={site.issues}>去 GitHub 提问 <span aria-hidden="true">↗</span></a>
       </div>
       {single && <div className="practice-after">
-        <PracticeMark kind="known" id={topic.id}>这个我会了</PracticeMark>
-        {next > 0 && <Link prefetch={false} rel="next" href={topicPath(list, list.topics[next].id)}>
+        <PracticeMark kind="known" id={topic.id} place={place}>这个我会了</PracticeMark>
+        {next > 0 && <NextTopic from={place} to={placeId(list, list.topics[next].id)} href={topicPath(list, list.topics[next].id)}>
           <span><small>下一个 · {next + 1}</small><strong>{list.topics[next].title}</strong></span><span aria-hidden="true">›</span>
-        </Link>}
+        </NextTopic>}
       </div>}
     </article>
   </PracticeFrame>;

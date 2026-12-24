@@ -21,6 +21,7 @@ checked: 2026-12-24
 # 1. 在 GitHub 新建一个私有仓库 course-remote，这次勾选添加 README
 # 2. 点 Code，复制 HTTPS 地址，在终端运行 git clone 地址
 # 3. cd course-remote
+# 4. 用 git config user.name 和 git config user.email 设好署名，邮箱用 GitHub 给的不公开地址
 ```
 
 ### 跳过小题

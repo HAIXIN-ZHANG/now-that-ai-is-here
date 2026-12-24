@@ -9,7 +9,7 @@ import { CheckBox } from '../ui/check-box.tsx';
 import { CopyButton, type CopyButtonProps } from '../ui/copy-button.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
 import { PrimaryLink } from '../ui/primary-link.tsx';
-import { mark, rememberPlace, usePractice } from './practice-progress.ts';
+import { mark, moveOn, rememberPlace, topicOf, usePractice } from './practice-progress.ts';
 
 const manual = { failed: '没复制成功，在下面手动复制', manual: '手动复制这段文字' };
 
@@ -21,11 +21,18 @@ export function CopyLine(props: Pick<CopyButtonProps, 'children' | 'source' | 'l
   return <CopyButton {...props} labels={{ copied: '已复制', ...manual }} />;
 }
 
-/** Marks a topic as known, or one goal of a topic as checked. */
-export function PracticeMark({ kind, id, label, children }: {
-  kind: 'known' | 'checked'; id: string; label?: string; children?: ReactNode;
+/** Marks a topic as known, or one goal of a topic as checked. On a topic's own page a tick also makes its place the one to resume. */
+export function PracticeMark({ kind, id, label, place, children }: {
+  kind: 'known' | 'checked'; id: string; label?: string; place?: string; children?: ReactNode;
 }) {
-  return <CheckBox checked={usePractice()[kind].includes(id)} onChange={on => mark(kind, id, on)} label={label}>{children}</CheckBox>;
+  return <CheckBox checked={usePractice()[kind].includes(id)} label={label} onChange={on => {
+    mark(kind, id, on);
+    if (on && place) rememberPlace(place);
+  }}>{children}</CheckBox>;
+}
+
+export function NextTopic({ from, to, href, children }: { from: string; to: string; href: string; children: ReactNode }) {
+  return <Link prefetch={false} rel="next" href={href} onClick={() => moveOn(from, to)}>{children}</Link>;
 }
 
 function useKnown(ids: readonly string[]) {
@@ -68,14 +75,14 @@ export function OpenProject({ href, places }: { href: string; places: readonly P
     : <PrimaryLink href={href}>从第 1 版开始</PrimaryLink>;
 }
 
-type ProjectPlace = Pick<PracticePlace, 'id' | 'href'> & { topic: string; position: number };
-// The topic last opened in the project, or the first written one not marked as known.
+type ProjectPlace = Pick<PracticePlace, 'href'> & { topic: string; position: number };
+// Goes on from the last place, even one reached through a checklist, to the first written topic not marked as known.
 export function ProjectAction({ places }: { places: readonly ProjectPlace[] }) {
   const { last, known } = usePractice();
-  const left = places.filter(place => !known.includes(place.topic));
-  const next = left.find(place => place.id === last) ?? left[0];
+  const at = last ? places.findIndex(place => place.topic === topicOf(last)) : -1;
+  const next = [...places.slice(Math.max(at, 0)), ...places].find(place => !known.includes(place.topic));
   if (!next) return null;
-  const started = left.length < places.length || next.id === last;
+  const started = at >= 0 || places.some(place => known.includes(place.topic));
   return <PrimaryLink href={next.href}>{started ? `接着做第 ${next.position} 个` : `从第 ${next.position} 个开始`}</PrimaryLink>;
 }
 

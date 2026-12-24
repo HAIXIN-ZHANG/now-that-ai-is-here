@@ -15,15 +15,17 @@ checked: 2026-12-24
 
 ### 起始代码
 
-对方已经有一个提交过的 `course-signup`，就接着用，不要重建。没有就请他在一个新的地方运行这段：
+对方已经有一个提交过的 `course-signup`，就接着用，不要重建，也不要运行下面这段。没有就请他在一个新的地方运行。先把里面的名字和邮箱换成自己的，邮箱用 GitHub 设置里 Emails 那页给的不公开地址：
 
 ```bash
-mkdir course-signup
-cd course-signup
-git init -b main
-echo "名额：10" > README.md
-echo "<h1>课程报名</h1>" > index.html
-git add README.md index.html
+mkdir course-signup &&
+cd course-signup &&
+git init -b main &&
+git config user.name "你的名字" &&
+git config user.email "你的不公开邮箱" &&
+echo "名额：10" > README.md &&
+echo "<h1>课程报名</h1>" > index.html &&
+git add README.md index.html &&
 git commit -m "写下名额和第一张页面"
 ```
 
@@ -74,7 +76,7 @@ git commit -m "写下名额和第一张页面"
 - 必讲：提交记在自己电脑上，推送才送到 GitHub。
 - 提示：① 改完先 `add` 和 `commit`。 ② 看 `git status` 里 `ahead` 那一句。 ③ `git push`，再刷新网页。
 - 过关前问：电脑坏了，没推送的提交还找得回来吗？
-- 参考答案：找不回来，它只在这台电脑上。
+- 参考答案：别处没有另一份，就找不回来，因为它只在这台电脑上。
 
 ### 跳过小题的答案（只给 AI 看）
 

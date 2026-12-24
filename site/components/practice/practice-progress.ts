@@ -49,6 +49,13 @@ function subscribe(update: () => void) {
 
 export const usePractice = () => useSyncExternalStore(subscribe, read, () => empty);
 export const rememberPlace = (id: string) => write({ ...read(), last: id });
+/** One topic can be opened from its checklist or from the project. The part after the slash names the topic. */
+export const topicOf = (place: string) => place.slice(place.lastIndexOf('/') + 1);
+/** Going on from the topic in progress moves the place along. Looking around does not. */
+export function moveOn(from: string, to: string) {
+  const { last } = read();
+  if (last && topicOf(last) === topicOf(from)) rememberPlace(to);
+}
 export function mark(kind: 'known' | 'checked', id: string, on: boolean) {
   const progress = read();
   write({ ...progress, [kind]: [...progress[kind].filter(item => item !== id), ...(on ? [id] : [])] });

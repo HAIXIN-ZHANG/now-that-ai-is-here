@@ -35,13 +35,15 @@ checked: 2026-12-23
 对方没有可用的练习仓库，就请他在一个新的地方运行这段：
 
 ```bash
-mkdir ai-first-call
-cd ai-first-call
-git init -b main
-npm init -y
-npm pkg set type=module
-printf ".env\nnode_modules/\n" > .gitignore
-git add .
+mkdir ai-first-call &&
+cd ai-first-call &&
+git init -b main &&
+git config user.name "练习" &&
+git config user.email "practice@example.com" &&
+npm init -y &&
+npm pkg set type=module &&
+printf ".env\nnode_modules/\n" > .gitignore &&
+git add . &&
 git commit -m "开始项目"
 ```
 

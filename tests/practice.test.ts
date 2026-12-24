@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parsePractice } from '../site/components/practice/practice-progress.ts';
 import {
@@ -57,6 +57,25 @@ test('a goal keeps its id wherever it moves', () => {
 
 test('a checklist says whether it can be followed yet', () => {
   assert.deepEqual(['javascript', 'debugging', 'aws', 'react'].map(slug => listState(practiceList(slug))), ['written', 'written', 'started', 'empty']);
+});
+
+test('setup commands stop at an existing folder and never touch the global Git identity', () => {
+  let setups = 0;
+  for (const file of readdirSync('book/practice/zh/topics')) {
+    const text = readFileSync('book/practice/zh/topics/' + file, 'utf8');
+    assert.doesNotMatch(text, /`git config --global/, file);
+    for (const [, block] of text.matchAll(/```bash\n([\s\S]*?)\n```/g)) {
+      if (!/^mkdir /m.test(block)) continue;
+      setups++;
+      const lines = block.split('\n');
+      // One chain: when mkdir fails, nothing after it can write into someone's files.
+      assert.ok(lines.slice(0, -1).every(line => line.endsWith(' &&')), file);
+      if (!block.includes('git commit')) continue;
+      const order = ['git init', 'git config user.name', 'git config user.email', 'git commit'].map(start => lines.findIndex(line => line.startsWith(start)));
+      assert.ok(order[0] >= 0 && order.every((at, index) => !index || at > order[index - 1]), file);
+    }
+  }
+  assert.ok(setups > 0);
 });
 
 test('every written prompt is complete, reachable and self-contained', () => {

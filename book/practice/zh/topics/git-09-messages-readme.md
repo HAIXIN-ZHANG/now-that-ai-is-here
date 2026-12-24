@@ -17,12 +17,14 @@ checked: 2026-12-24
 对方没有可用的练习仓库，就请他在一个新的地方运行这段：
 
 ```bash
-mkdir git-words
-cd git-words
-git init -b main
-echo "课程报名" > README.md
-echo "console.log('名额：10');" > seats.js
-git add .
+mkdir git-words &&
+cd git-words &&
+git init -b main &&
+git config user.name "练习" &&
+git config user.email "practice@example.com" &&
+echo "课程报名" > README.md &&
+echo "console.log('名额：10');" > seats.js &&
+git add . &&
 git commit -m "开始项目"
 ```
 

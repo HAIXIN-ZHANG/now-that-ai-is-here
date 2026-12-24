@@ -54,8 +54,46 @@ test('the first seven topics run on without leaving the project', async ({ page,
   await page.getByRole('link', { name: '打开这个项目' }).click();
   await expect(page.getByRole('link', { name: '接着做第 7 个' })).toBeVisible();
   await page.getByRole('checkbox', { name: '用 GitHub Pages 放上网，我会了' }).check();
-  await expect(page.getByRole('link', { name: '接着做第 1 个' })).toBeVisible();
+  // Going on means the next written topic, not back to the start.
+  await expect(page.getByRole('link', { name: '接着做第 11 个' })).toBeVisible();
   await expect(page.getByText('会了 1 个。')).toBeVisible();
+});
+
+test('a tick or going on keeps the place, and looking around does not', async ({ page }) => {
+  const resume = page.locator('.resume-card');
+  await page.goto(url('practice/course-signup/git-01-first-commit/'));
+  await page.locator('a[rel="next"]').click();
+  await expect(page).toHaveURL(/course-signup\/git-07-remote\/$/);
+  await page.goto(url('practice/'));
+  await expect(page.getByRole('link', { name: '从第 1 版开始' })).toBeVisible();
+  await expect(resume).toHaveCount(0);
+
+  await page.goto(url('practice/course-signup/git-01-first-commit/'));
+  await page.locator('.practice-goal-list label').first().click();
+  await page.reload();
+  await expect(page.locator('.practice-goal-list input').first()).toBeChecked();
+  await page.goto(url('practice/'));
+  await expect(resume).toContainText('课程报名系统 · 第 5 个');
+  await resume.click();
+  await page.locator('a[rel="next"]').click();
+  await expect(page).toHaveURL(/course-signup\/git-07-remote\/$/);
+  await page.goto(url('practice/javascript/javascript-variables-and-basic-types/'));
+  await page.goto(url('practice/'));
+  await expect(resume).toContainText('课程报名系统 · 第 6 个');
+});
+
+test('the project goes on from a topic reached through its checklist', async ({ page }) => {
+  await page.goto(url('practice/git-and-github/git-01-first-commit/'));
+  await page.locator('.practice-goal-list label').first().click();
+  await page.goto(url('practice/'));
+  await expect(page.locator('.resume-card')).toContainText('Git 和 GitHub · 第 1 个');
+  await page.goto(url('practice/course-signup/'));
+  await expect(page.getByRole('link', { name: '接着做第 5 个' })).toBeVisible();
+  await page.goto(url('practice/git-and-github/git-01-first-commit/'));
+  await page.getByText('这个我会了').click();
+  await page.goto(url('practice/course-signup/'));
+  await page.getByRole('link', { name: '接着做第 6 个' }).click();
+  await expect(page).toHaveURL(/course-signup\/git-07-remote\/$/);
 });
 
 test('unwritten lists and topics say so and lead nowhere', async ({ page }) => {
@@ -99,6 +137,9 @@ test('a blocked clipboard leaves the text ready to copy by hand', async ({ page 
   await expect(manual).toBeFocused();
   await expect(manual).toHaveValue(practiceTopic('git-04-undo')!.prompt);
   expect(await page.evaluate(() => localStorage.getItem('vctw.practice.v1'))).toBeNull();
+  // Copying by hand counts too.
+  await page.keyboard.press('ControlOrMeta+c');
+  expect(await page.evaluate(() => localStorage.getItem('vctw.practice.v1'))).toContain('git-04-undo');
 });
 
 test('paid practice states the cost before the copy button', async ({ page }) => {
