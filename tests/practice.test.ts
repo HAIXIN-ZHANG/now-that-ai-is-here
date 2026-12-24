@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { firstUnknown, parsePractice } from '../site/components/practice/practice-progress.ts';
@@ -104,7 +105,9 @@ test('every written prompt is complete, reachable and self-contained', () => {
     const topic = practiceTopic(id)!;
     assert.ok(topic.prompt.startsWith('# ' + topic.name + '\n'), id);
     assert.ok(topic.prompt.includes('版本：' + topic.version + '（'), id);
-    assert.match(topic.version, new RegExp(`^${id} \\d{4}-\\d{2}-\\d{2}-[0-9a-f]{6}$`));
+    // The mark covers every line the reader copies, down to the opening and closing ones.
+    const [, version, mark] = new RegExp(`^(${id} \\d{4}-\\d{2}-\\d{2})-([0-9a-f]{6})$`).exec(topic.version)!;
+    assert.equal(createHash('sha256').update(topic.prompt.replace(topic.version, version)).digest('hex').slice(0, 6), mark, id);
     for (const part of ['## 你的任务', '### 开始前问', '### 步骤', '### 依据', '现在开始。先问我']) assert.ok(topic.prompt.includes(part), id + part);
     const listed = practiceLists.flatMap(list => list.topics).find(item => item.id === id);
     if (listed) assert.deepEqual([topic.name, topic.paid], [listed.title, listed.paid], id);

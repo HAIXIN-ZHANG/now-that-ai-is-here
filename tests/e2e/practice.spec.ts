@@ -127,13 +127,17 @@ test('a finished list offers nothing to go on with', async ({ page }) => {
   await finish(practiceList('git-and-github'));
   await page.reload();
   await expect(page.locator('.resume-card')).toHaveCount(0);
-  await page.getByRole('link', { name: '打开这个项目' }).click();
+  const project = page.getByRole('link', { name: '打开这个项目' });
+  const strong = (await project.getAttribute('class'))!;
+  await project.click();
   await expect(page.getByRole('link', { name: /^接着做第/ })).toBeVisible();
   await page.goto(url('practice/'));
   await finish(practiceProject);
   await page.reload();
   await expect(page.locator('.resume-card')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: '打开这个项目' })).toBeVisible();
+  await expect(project).toBeVisible();
+  // Nothing is left to do in it, so it no longer stands out.
+  expect(await project.getAttribute('class')).not.toBe(strong);
   await page.goto(url(''));
   await expect(page.getByRole('link', { name: '挑一份清单' })).toBeVisible();
 });

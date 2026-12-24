@@ -75,14 +75,15 @@ function readSource(file: string) {
   return { fields, body: match[2] };
 }
 
-// The version ends in a mark taken from the text, so two texts checked on the same day can be told apart in feedback.
+// The version ends in a mark taken from the whole text, so any two texts can be told apart in feedback.
 function assemble(title: string, id: string, checked: string, instructions: string, body: string) {
   const rules = readFileSync(path.join(source, instructions), 'utf8');
-  const version = `${id} ${checked}-${createHash('sha256').update([title, rules, body].join('\n')).digest('hex').slice(0, 6)}`;
-  const prompt = `# ${title}\n\n> 整段复制，贴进一个新对话。推荐付费版的 Codex 或 Claude；免费版和别的 AI 也可以试。能选的话，选会思考的模型，推理强度选中等（medium），打开联网。\n` +
+  const text = (version: string) => `# ${title}\n\n> 整段复制，贴进一个新对话。推荐付费版的 Codex 或 Claude；免费版和别的 AI 也可以试。能选的话，选会思考的模型，推理强度选中等（medium），打开联网。\n` +
     `> 版本：${version}（资料核对于 ${checked}）。讲解由你的 AI 现场写，没有人逐条审核过。\n\n` +
     `${rules}\n${body}\n---\n\n现在开始。先问我“开始前问”里的问题，等我回答。\n`;
-  return { version, prompt };
+  const version = `${id} ${checked}`;
+  const marked = `${version}-${createHash('sha256').update(text(version)).digest('hex').slice(0, 6)}`;
+  return { version: marked, prompt: text(marked) };
 }
 
 function section(body: string, heading: string) {
