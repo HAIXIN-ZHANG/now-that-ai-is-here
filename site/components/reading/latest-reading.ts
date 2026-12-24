@@ -6,17 +6,9 @@ import type { Locale } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { readingStore } from '../../reading-progress/store.ts';
 import { useLastPosition } from './continue-reading.tsx';
+import { placeLabel } from './resume-card.tsx';
 
 type Item = { id: BookId; chapters: ReadingLocator[] };
-
-export function placeLabel(item: Item, locale: Locale, chapter?: ReadingLocator) {
-  const zh = locale === 'zh';
-  const number = chapter && item.chapters.indexOf(chapter);
-  return number && number !== item.chapters.length - 1
-    ? zh ? '第 ' + number + (item.id === 'life' ? ' 篇' : ' 章')
-      : (item.id === 'life' ? 'Essay ' : 'Chapter ') + number
-    : number ? (zh ? '尾声' : item.id === 'work' ? 'Closing' : 'Afterword') : (zh ? '序' : 'Preface');
-}
 
 function useShelfPosition(items: readonly Item[], locale: Locale, id: BookId) {
   const item = items.find(book => book.id === id);

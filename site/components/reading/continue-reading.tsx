@@ -11,6 +11,7 @@ import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { parseReadingPosition, resolveReadingPosition } from '../../reading-progress/model.ts';
 import { getServerReadingSnapshot, readingStore } from '../../reading-progress/store.ts';
 import { action } from '../../styled-system/recipes/action.js';
+import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
 import { readingRestart } from '../../styled-system/recipes/reading-restart.js';
 
 type ReadingProps = { bookId?: BookId; locale: Locale; chapters: readonly ReadingLocator[]; english?: readonly ReadingLocator[] };
@@ -56,7 +57,7 @@ export function HomeReadingAction({ locale, chapters, english, firstLabel }: Omi
   </div>;
 }
 
-export function ContinueReading({ locale, chapters, english, bookId, compact = false }: ReadingProps & { compact?: boolean }) {
+export function ContinueReading({ locale, chapters, english, bookId = 'work', compact = false }: ReadingProps & { compact?: boolean }) {
   const result = useLastPosition(locale, chapters, english, [], bookId), messages = getMessages(locale), m = messages.continueReading;
   if (!result) return null;
   const fallback = result.recovered ? (locale === 'zh' ? '本章已更新。' : 'This chapter has been revised.') : m.fallback;
@@ -70,13 +71,13 @@ export function ContinueReading({ locale, chapters, english, bookId, compact = f
     <RecoveredSectionLink locale={locale} result={result} />
     <small>{result.stale ? fallback : (locale === 'zh' ? '自动保存的阅读位置，独立于书签。' : 'Automatically saved reading position, separate from bookmarks.')}</small>
   </section>;
+  const place = placeLabel({ id: bookId, chapters: locale === 'zh' ? chapters : english ?? [] }, locale, result.chapter);
+  // A whole chapter fits on one line with its section. Changed text and nearby passages need their own line.
+  const note = resumeNote(result, locale), inline = note && !result.stale && !result.nearby;
   return <section className="continue-reading" aria-labelledby="continue-reading-title">
     <h2 id="continue-reading-title" className="visually-hidden">{m.title}</h2>
-    <a onClick={result.onContinue} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}>
-      {result.nearby ? nearby : result.stale ? m.restart : m.resume} · <span className="continue-chapter" lang={messages.lang}>{result.chapter.title}</span>
-      {result.heading && result.heading.title !== result.chapter.title && <> · {result.heading.title}</>}
-    </a>
-    {result.stale && <p className="continue-fallback">{fallback}</p>}
+    <ReadingLink locale={locale} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} onClick={result.onContinue}
+      card={{ book: bookId, locale, saved: result, place: inline ? place + ' · ' + note : place, note: inline ? null : note }} />
     <RecoveredSectionLink locale={locale} result={result} />
   </section>;
 }

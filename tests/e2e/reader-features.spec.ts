@@ -120,8 +120,8 @@ test('edition logs and shelf show the latest release and retain language-specifi
     const latest = page.locator('.shelf-latest');
     const chapter = shelf.replace('books/', 'read/p2-one-less-click/#');
     await expect(latest.locator('time')).toHaveAttribute('datetime', '2026-12-23');
-    await expect(latest.locator('a').first()).toHaveAttribute('href', at(shelf + 'volume-one/updates/'));
-    await expect(latest.locator('a').last()).toHaveAttribute('href', new RegExp('^' + at(chapter)));
+    await expect(latest.locator('a').last()).toHaveAttribute('href', at(shelf + 'volume-one/updates/'));
+    await expect(latest.locator('a').first()).toHaveAttribute('href', new RegExp('^' + at(chapter)));
   }
   await page.close();
 });

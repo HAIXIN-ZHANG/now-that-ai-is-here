@@ -346,9 +346,9 @@ if (editions.length) {
         expect((await actions.first().getAttribute('href'))?.split('#')[0]).toBe(root + target.slug + '/');
         await expect(actions.last()).toHaveAttribute('href', root + 'opening/');
         await card.locator('h2 a').press('Enter');
-        await expect(page.locator('.entry-last')).toContainText(target.title);
-        if (bookId === 'life') await expect(page.locator('.entry-last')).toContainText(locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off');
-        await page.locator('.entry-primary').press('Enter');
+        await expect(page.locator('.entry-next .resume-card')).toContainText(target.title);
+        if (bookId === 'life') await expect(page.locator('.entry-next .resume-card')).toContainText(locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off');
+        await page.locator('.entry-next .resume-card').press('Enter');
         await expect(page.locator('article')).toHaveAttribute('data-chapter-id', target.slug);
         // Restoring progress must not redirect a reader who focused Start reading before hydration.
         await focusBeforeRestore(page, home, root + 'opening/', page.locator('.entry-primary'));
@@ -391,9 +391,12 @@ if (editions.length) {
       await expect(work).toHaveAttribute('href', at(readingRoot('work', locale) + 'before-we-start/'));
       const primary = page.locator('.entry-primary');
       await focusBeforeRestore(page, home, start, primary);
-      await expect(primary).toHaveText(restart);
-      await expect(primary).toBeFocused();
-      await expect(primary).toHaveAccessibleDescription(zh ? /从章节开头/ : /top of the chapter/);
+      // The button becomes the card in place, so the focus made before hydration stays on it.
+      const card = page.locator('.entry-buttons .resume-card');
+      await expect(card).toHaveAccessibleName(new RegExp('^' + restart + ' · '));
+      await expect(card).toHaveAttribute('href', start);
+      await expect(card).toBeFocused();
+      await expect(card).toHaveAccessibleName(zh ? /从章节开头/ : /top of the chapter/);
       await expect(page.locator('.entry-buttons a')).toHaveCount(2);
       await expect(page.locator('.entry-next')).toContainText(zh ? '试读版' : 'Beta');
       await expect(page.locator('.entry-more a[href="' + home + 'about/"]')).toContainText('PDF');

@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { tabKey } from './support/keyboard-input.ts';
 import { hasEnglishEdition, revisedEnglish } from '../../site/content/english-edition.ts';
 import { test as base, expect, type Page } from '@playwright/test';
@@ -130,7 +131,7 @@ test('Continue rejects corrupt destinations and uses the current chapter start f
     { ...saved(), headingId: legacyHeadingAliases[0].legacyId }]) {
     await seed(page, raw(position)); await page.reload(fixtureLoad(page));
     await expect(panel(page).getByRole('link')).toHaveAttribute('href', at(chapter.href));
-    await expect(panel(page).locator('.continue-fallback')).toBeVisible();
+    await expect(panel(page).locator('.resume-note')).toBeVisible();
     await panel(page).getByRole('link').click();
     await expect(page).toHaveURL(new URL(at(chapter.href), page.url()).href);
     await expect(page.locator('h1')).toBeInViewport();
@@ -266,7 +267,7 @@ test('Continue remains readable and keyboard reachable across locales, themes an
     await expect(page).toHaveTitle(`${getMessages(locale).contents} | ${getMessages(locale).title}`);
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
     await expect(panel(page)).toBeVisible();
-    await expect(panel(page).locator('.continue-chapter')).toHaveAttribute('lang', getMessages(locale).lang);
+    await expect(panel(page).locator('strong')).toHaveText(locale === 'zh' ? chapter.title : chapterEnglish.title);
     const link = panel(page).getByRole('link'); await link.focus();
     await page.keyboard.press(tabKey(page)); await page.keyboard.press(tabKey(page, true));
     await expect(link).toBeFocused();
@@ -309,7 +310,7 @@ test('a saved public pre-R2 heading resumes at the chapter start and the old sha
   await page.goto(at('/zh/read/'));
   await seed(page, raw(old));
   await page.reload();
-  await expect(panel(page).locator('.continue-fallback')).toBeVisible();
+  await expect(panel(page).locator('.resume-note')).toBeVisible();
   await expect(panel(page).locator('a')).toHaveAttribute('href', at(opening.href));
   await panel(page).locator('a').click();
   await expect(page.locator('article h1')).toBeInViewport();
@@ -322,27 +323,28 @@ test('a saved public pre-R2 heading resumes at the chapter start and the old sha
 test('Chinese homepage offers the deliberate saved position and restarts a stale chapter', { tag: '@smoke' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(at('/zh/'), fixtureLoad(page));
-  const link = page.locator('.v4-home-primary');
-  await expect(link).toHaveAccessibleName('开始阅读');
-  await expect(link).toHaveAttribute('href', at(opening.href));
+  const start = page.locator('.v4-home-primary'), link = page.locator('.v4-home-reading .resume-card');
+  await expect(start).toHaveAccessibleName('开始阅读');
+  await expect(start).toHaveAttribute('href', at(opening.href));
+  await expect(link).toHaveCount(0);
   await page.goto(at(chapter.href));
   await ready(page);
   const heading = await section(page, 2);
   await expect.poll(() => snapshot(page)).toBe(raw(saved(chapter, heading.id)));
   await page.goto(at('/zh/'), fixtureLoad(page));
-  await expect(link).toHaveAccessibleName('继续阅读');
-  await expect(link).toHaveAccessibleDescription(chapter.title + ' ' + heading.title);
+  await expect(start).toHaveCount(0);
+  await expect(link).toHaveAccessibleName(new RegExp('^接着读 · 第 \\d+ 章 ' + RegExp.escape(chapter.title + ' ' + heading.title) + ' · 只保存在这台设备上$'));
   await link.press('Enter');
   await expect(page.locator(`[id="${heading.id}"]`)).toBeFocused();
   await settleBeforeReset(page);
   await page.goto(at('/zh/'), fixtureLoad(page));
   await seed(page, raw({ ...saved(chapter, heading.id), sourceHash: 'a'.repeat(64) }));
   await page.reload(fixtureLoad(page));
-  await expect(link).toHaveAccessibleName('从本章开头读起');
+  await expect(link).toHaveAccessibleName(/^从本章开头读起 · /);
   await expect(link).toHaveAttribute('href', at(chapter.href));
-  await expect(link).toHaveAccessibleDescription(/从章节开头/);
+  await expect(link).toHaveAccessibleName(/从章节开头/);
   await page.goto(at('/'), fixtureLoad(page));
-  await expect(link).toHaveAttribute('href', at(opening.href.replace('/zh/', '/')));
+  await expect(start).toHaveAttribute('href', at(opening.href.replace('/zh/', '/')));
   await seed(page, englishPosition, englishReadingKey);
   await page.reload(fixtureLoad(page));
   await expect(link).toHaveAttribute('href', at(chapter.href.replace('/zh/', '/')));
@@ -370,7 +372,7 @@ test('a real read outranks chapter opens while a revision is pending, including 
   await page.goBack();
   await expect(page.locator('.update-notice')).toBeAttached();
   expect(await clock()).toBe(before);
-  for (const [path, link] of [['/zh/', '[data-edition="life"] .entry-actions a'], ['/zh/books/', '.shelf-resume']]) {
+  for (const [path, link] of [['/zh/', '[data-edition="life"] .entry-actions a'], ['/zh/books/', '.resume-card']]) {
     await page.goto(at(path), fixtureLoad(page));
     const resume = page.locator(link).first();
     await expect(resume).toHaveAttribute('href', new RegExp(essay + '#passage-'));
@@ -379,5 +381,41 @@ test('a real read outranks chapter opens while a revision is pending, including 
     await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY - 480))).toBeLessThan(3);
     expect(await page.evaluate(key => localStorage.getItem(key), visit)).toBe(old);
     expect(await clock()).toBe(before);
+  }
+});
+
+test('one glass card resumes from the shelf, the home and the contents', async ({ page }) => {
+  await page.goto(at('/zh/read/'), fixtureLoad(page));
+  const heading = chapter.headings[1];
+  await seed(page, raw(saved()));
+  const href = `${at(chapter.href)}#${encodeURIComponent(heading.id)}`;
+  for (const path of ['/zh/books/', '/zh/', '/zh/read/']) {
+    await page.goto(at(path), fixtureLoad(page));
+    const card = page.locator('.resume-card');
+    await expect(card).toHaveCount(1);
+    await expect(card).toHaveAttribute('href', href);
+    await expect(card).toHaveAccessibleName(/^接着读 · .*第 \d+ 章/);
+    await expect(card.locator('strong')).toHaveText(chapter.title);
+    const lift = () => card.evaluate(element => window.getComputedStyle(element).transform);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await card.hover();
+    await expect.poll(lift).toBe('matrix(1, 0, 0, 1, 0, -2)');
+    // The light and colours may still answer the pointer. Nothing moves.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(lift).toBe('none');
+    await page.mouse.move(0, 0);
+    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
+    expect(violations.filter(item => item.impact === 'critical' || item.impact === 'serious').map(item => item.id)).toEqual([]);
+  }
+  // The longest English labels wrap at twice the text size instead of widening the page.
+  await page.goto(at('/'), fixtureLoad(page));
+  await seed(page, englishPosition, englishReadingKey);
+  await page.setViewportSize({ width: 320, height: 844 });
+  for (const path of ['/', '/books/', '/read/']) {
+    await page.goto(at(path), fixtureLoad(page));
+    await expect(page.locator('.resume-card')).toBeVisible();
+    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'));
+    // The stable scrollbar gutter leaves 305px for the page on Linux and 320px on macOS.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
 });

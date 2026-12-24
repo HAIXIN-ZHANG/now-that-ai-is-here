@@ -121,7 +121,7 @@ test('a shared fragment and a deliberate Continue keep the real section readable
   const record = JSON.stringify({ version: 1, chapterId: browserChapter!.id, headingId: sectionId, sourceHash: browserChapter!.sha256 });
   await page.evaluate(({ key, record }) => window.localStorage.setItem(key, record), { key: readingStorageKey, record });
   await page.goto(at('/zh/'));
-  const continueLink = page.locator('.v4-home-primary');
+  const continueLink = page.locator('.v4-home-reading .resume-card');
   await expect(continueLink).toHaveAttribute('href', at(sectionPath));
   await continueLink.press('Enter');
   await expect(page.locator(`[id="${sectionId}"]`)).toBeFocused();
