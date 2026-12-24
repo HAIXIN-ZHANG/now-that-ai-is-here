@@ -14,7 +14,7 @@ test('a reader finds a checklist, copies a prompt and returns from the home page
   await expect(page.getByRole('heading', { level: 1, name: '动手做' })).toBeVisible();
   await expect(page.locator('.v4-home-practice')).toHaveAttribute('aria-current', 'page');
   await page.getByRole('link', { name: 'Git 和 GitHub', exact: true }).click();
-  await page.getByRole('link', { name: /撤回改动/ }).click();
+  await page.getByRole('link', { name: /撤回还没提交的改动/ }).click();
   await expect(page).toHaveURL(new RegExp(topic + '$'));
 
   await page.getByRole('button', { name: '复制 prompt' }).click();
@@ -23,7 +23,7 @@ test('a reader finds a checklist, copies a prompt and returns from the home page
 
   await page.goto(url(''));
   const panel = page.locator('.practice-panel');
-  await expect(panel).toContainText('上次做到 · Git 和 GitHub · 第 4 个');
+  await expect(panel).toContainText('上次做到 · Git 和 GitHub · 第 6 个');
   await panel.getByRole('link', { name: /接着来/ }).click();
   await expect(page).toHaveURL(new RegExp(topic + '$'));
 });

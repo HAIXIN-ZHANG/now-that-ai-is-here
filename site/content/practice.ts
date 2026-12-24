@@ -17,6 +17,8 @@ export type PracticePath = { slug: string; name: string; note: string; lists: st
 export type PracticeTopic = {
   id: string; name: string; line: string; need: string; time: string; out: string; paid?: PaidService;
   steps: string[]; goals: string[]; prompt: string;
+  // The same version line the prompt carries, so feedback names what the reader used.
+  version: string;
 };
 // Enough to send a returning reader back to a topic without loading its prompt.
 export type PracticePlace = { id: string; title: string; place: string; href: string };
@@ -48,7 +50,7 @@ function readSource(file: string) {
 
 function assemble(title: string, version: string, checked: string, instructions: string, body: string) {
   const rules = readFileSync(path.join(source, instructions), 'utf8');
-  return `# ${title}\n\n> 整段复制，贴进付费版 Claude 或 ChatGPT 的新对话。选会思考的模型，推理强度选中等（medium），打开联网。\n` +
+  return `# ${title}\n\n> 整段复制，贴进一个新对话。推荐付费版的 Codex 或 Claude；免费版和别的 AI 也可以试。能选的话，选会思考的模型，推理强度选中等（medium），打开联网。\n` +
     `> 版本：${version} ${checked}（资料也核对于这一天）。讲解由你的 AI 现场写，没有人逐条审核过。\n\n` +
     `${rules}\n${body}\n---\n\n现在开始。先问我“开始前问”里的问题，等我回答。\n`;
 }
@@ -80,7 +82,7 @@ function loadTopic(id: string): PracticeTopic | null {
     if (!fields[key]) throw new Error('Practice prompt ' + id + ' is missing ' + key);
   }
   return { id, name: fields.name, line: fields.line, need: fields.need, time: fields.time, out: fields.out,
-    paid: fields.paid as PaidService | undefined, ...outline(body),
+    paid: fields.paid as PaidService | undefined, ...outline(body), version: `${id} ${fields.checked}`,
     prompt: assemble(fields.name, id, fields.checked, 'instructions-topic.md', body) };
 }
 

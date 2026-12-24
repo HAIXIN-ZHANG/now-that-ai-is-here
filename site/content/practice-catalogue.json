@@ -267,7 +267,6 @@
       "slug": "javascript",
       "name": "JavaScript",
       "field": "通用基础",
-      "shared": "programming-basics",
       "overview": {
         "line": "程序就是记住一些东西，再按规矩改它。",
         "stages": [
@@ -290,6 +289,11 @@
             "name": "等得起",
             "start": 13,
             "end": 16
+          },
+          {
+            "name": "合起来做",
+            "start": 17,
+            "end": 17
           }
         ]
       },
@@ -351,12 +355,16 @@
           "title": "同时等几件事：Promise.all"
         },
         {
+          "id": "javascript-json-between-text-and-objects",
+          "title": "JSON：文字和对象互相转换"
+        },
+        {
           "id": "javascript-fetching-data-with-fetch",
           "title": "用 fetch 取数据"
         },
         {
-          "id": "javascript-json-between-text-and-objects",
-          "title": "JSON：文字和对象互相转换"
+          "id": "programming-basics",
+          "title": "合起来做：查名额、报名、取消"
         }
       ]
     },
@@ -414,22 +422,22 @@
           {
             "name": "留住今天的样子",
             "start": 1,
-            "end": 3
+            "end": 5
           },
           {
             "name": "放心地改",
-            "start": 4,
-            "end": 6
+            "start": 6,
+            "end": 11
           },
           {
             "name": "和别人一起改",
-            "start": 7,
-            "end": 9
+            "start": 12,
+            "end": 18
           },
           {
             "name": "出事了怎么办",
-            "start": 10,
-            "end": 10
+            "start": 19,
+            "end": 19
           }
         ]
       },
@@ -440,35 +448,71 @@
         },
         {
           "id": "git-02-status-diff-log",
-          "title": "看懂 status、diff 和 log"
+          "title": "看懂 status 和 diff"
+        },
+        {
+          "id": "git-log-show",
+          "title": "翻历史：log 和 show"
         },
         {
           "id": "git-03-gitignore",
           "title": ".gitignore 和不能提交的东西"
         },
         {
+          "id": "git-stop-tracking",
+          "title": "已经提交过的文件，怎么不再跟踪"
+        },
+        {
           "id": "git-04-undo",
-          "title": "撤回改动，哪些找得回来"
+          "title": "撤回还没提交的改动"
+        },
+        {
+          "id": "git-revert",
+          "title": "撤回已经提交的改动"
         },
         {
           "id": "git-05-branches",
-          "title": "分支：开、切、合"
+          "title": "分支：开和切"
+        },
+        {
+          "id": "git-merge-branch",
+          "title": "把分支合回去"
         },
         {
           "id": "git-06-conflicts",
-          "title": "解决合并冲突"
+          "title": "解决一次合并冲突"
+        },
+        {
+          "id": "git-merge-abort",
+          "title": "合到一半，不想合了"
         },
         {
           "id": "git-07-remote",
-          "title": "连上 GitHub，推送和拉取"
+          "title": "连上 GitHub，推上去"
+        },
+        {
+          "id": "git-github-pages",
+          "title": "用 GitHub Pages 放上网"
+        },
+        {
+          "id": "git-pull",
+          "title": "拉下来，和推送被拒绝"
         },
         {
           "id": "git-08-pull-request",
           "title": "开一个 pull request"
         },
         {
+          "id": "git-review-merge",
+          "title": "看一遍自己的改动，再合并"
+        },
+        {
           "id": "git-09-messages-readme",
-          "title": "写清楚提交说明和 README"
+          "title": "写清楚提交说明"
+        },
+        {
+          "id": "git-readme",
+          "title": "写一份照着能跑的 README"
         },
         {
           "id": "git-10-leaked-secret",

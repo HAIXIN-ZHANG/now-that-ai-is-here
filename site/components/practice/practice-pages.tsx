@@ -33,9 +33,10 @@ const rescue = [
   ['太难了', '这里没听懂。先别往下走，换个例子再讲一次。'],
   ['隔了几天', '我隔了几天才回来。先问我三个小问题，帮我想起来，再接着这一步。'],
 ] as const;
-const feedbackForm = (topic: string) => `反馈
-主题：${topic}
-用的 AI（Claude 还是 ChatGPT）：
+const feedbackForm = ({ name, version }: PracticeTopic) => `反馈
+主题：${name}
+prompt 版本：${version}
+用的是哪个 AI，免费版还是付费版：
 卡在第几步，怎么卡的：
 AI 讲错、漏讲或跑偏的地方：
 实际花了多久：
@@ -98,7 +99,7 @@ export function PracticeIndex() {
       })}</RowList>
     </section>
     <div className="practice-notes">
-      <p>要用付费版的 Claude 或 ChatGPT。AWS 和 AI API 另外收费，清单里会标出来。</p>
+      <p>推荐用付费版的 Codex 或 Claude。免费版和别的 AI 也可以试，用量可能不够一次做完。AWS 和 AI API 另外收费，清单里会标出来。</p>
       <p>现在写的是基础。中级、高级和求职以后写。</p>
     </div>
   </Page>;
@@ -184,7 +185,7 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
     <article>
       <header className="practice-opener">
         <p>{list.name}</p>
-        {single && <p className="practice-number" aria-label={`第 ${position + 1} 个`}>{position + 1}</p>}
+        {single && <p className="practice-number" ><span aria-hidden="true">{position + 1}</span><span className="visually-hidden">第 {position + 1} 个</span></p>}
         {/* Break a long title after its punctuation, not inside a phrase. */}
         <h1>{topic.name.split(/(?<=[，：])/).map(part => <span key={part}>{part}</span>)}</h1>
         <p>{topic.time}（估计）</p>
@@ -199,7 +200,7 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
       <ol className="practice-steps">{topic.steps.map(step => <li key={step}><span>{withCode(step)}</span></li>)}</ol>
       <div className="practice-copy"><CopyPrompt primary source={{ from: 'prompt-text' }} topic={topic.id}>复制 prompt</CopyPrompt></div>
       <ol className="practice-how">
-        <li>打开付费版的 Claude 或 ChatGPT，开一个新对话。选会思考的模型，推理强度选中等，打开联网。</li>
+        <li>打开 Codex 或 Claude，开一个新对话。能选的话，选会思考的模型，推理强度选中等，打开联网。</li>
         <li>贴进去，回答它开头的几个问题。</li>
       </ol>
       <h2>卡住了，贴一句过去</h2>
@@ -218,7 +219,7 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
       <h2>哪里不对，告诉我</h2>
       <p className="practice-note">AI 讲错了，卡住了，中途不想做了，都算。填好发给介绍你来的人，或者贴到 GitHub。不要写名字、公司、密码和密钥。</p>
       <div className="practice-links">
-        <CopyLine source={{ text: feedbackForm(topic.name) }}>复制反馈格式</CopyLine>
+        <CopyLine source={{ text: feedbackForm(topic) }}>复制反馈格式</CopyLine>
         <a className={textAction()} href={site.issues}>去 GitHub 提问 <span aria-hidden="true">↗</span></a>
       </div>
       {single && <div className="practice-after">

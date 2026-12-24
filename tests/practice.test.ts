@@ -31,6 +31,7 @@ test('every written prompt is complete, reachable and self-contained', () => {
   for (const id of files) {
     const topic = practiceTopic(id)!;
     assert.ok(topic.prompt.startsWith('# ' + topic.name + '\n'), id);
+    assert.ok(topic.prompt.includes('版本：' + topic.version), id);
     for (const part of ['## 你的任务', '### 开始前问', '### 步骤', '### 依据', '现在开始。先问我']) assert.ok(topic.prompt.includes(part), id + part);
     const listed = practiceLists.flatMap(list => list.topics).find(item => item.id === id);
     if (listed) assert.deepEqual([topic.name, topic.paid], [listed.title, listed.paid], id);
@@ -59,7 +60,7 @@ test('overview prompts carry the same route as the page', () => {
 
 test('stage times add up only when every topic has an estimate', () => {
   const git = practiceList('git-and-github');
-  assert.equal(stageTime(git, stagesOf(git)[0]), '约 2 小时');
+  assert.equal(stageTime(git, stagesOf(git)[0]), '约 1 小时 55 分钟');
   const aws = practiceList('aws');
   assert.equal(stageTime(aws, stagesOf(aws)[0]), null);
 });
