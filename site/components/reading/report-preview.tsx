@@ -4,8 +4,9 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { revisedPdfReference } from '../../content/downloads.ts';
 import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
+import { followLight } from '../ui/follow-light.ts';
 import { canOpenCorrection, correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
-import { dialogPrimary } from '../../styled-system/recipes/dialog-primary.js';
+import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { readerReport } from '../../styled-system/recipes/reader-report.js';
 import { reportTrigger } from '../../styled-system/recipes/report-trigger.js';
 
@@ -63,7 +64,7 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
         {zh ? '将选文附在 GitHub 草稿中' : 'Include the selected text in the GitHub draft'}
       </label>}
       {issue && <>
-        <a className={dialogPrimary()} href={issue} target="_blank" rel="noopener noreferrer">
+        <a className={primaryAction()} onPointerMove={followLight} href={issue} target="_blank" rel="noopener noreferrer">
           {zh ? '前往 GitHub 提交公开反馈' : 'Post public feedback on GitHub'} ↗
         </a>
         <p className="report-sign-in">{zh ? '需要 GitHub 账号，提交后公开。' : 'Requires a GitHub account. Submissions are public.'}</p>

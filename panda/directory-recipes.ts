@@ -32,7 +32,7 @@ export const pageColumn = defineRecipe({
 export const chapterRows = defineRecipe({
   className: 'chapter-rows',
   base: {
-    listStyle: 'none', margin: 0, padding: 0, borderRadius: '14px', background: 'token(colors.bg.subtle)',
+    listStyle: 'none', margin: 0, padding: 0, borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
     '& > li': { position: 'relative', margin: 0, paddingInline: '18px', borderTop: hairline, '&:first-child': { borderTop: 0 } },
     '& :is(a, p[aria-disabled])': {
       display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '50px', margin: 0, paddingBlock: '13px',
@@ -119,7 +119,7 @@ export const chineseOriginals = defineRecipe({
     },
     '& a': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: '8px 12px',
-      minHeight: touch, padding: '10px 12px', borderRadius: '14px',
+      minHeight: touch, padding: '10px 12px', borderRadius: 'token(radii.shape.panel)',
       background: 'token(colors.bg.subtle)', font: 'token(fontSizes.ui.label)/1.4 token(fonts.ui)',
       textDecoration: 'none',
     },

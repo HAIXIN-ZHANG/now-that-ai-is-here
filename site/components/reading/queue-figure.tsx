@@ -3,7 +3,9 @@
 import { useId, useRef, useState } from 'react';
 import type { Locale } from '../../config/i18n.ts';
 import { Button } from '../ui/button.tsx';
+import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { queueFigure } from '../../styled-system/recipes/queue-figure.js';
+import { followLight } from '../ui/follow-light.ts';
 
 // Chapter 24 uses an ideal steady flow for ten seconds, with no rejections.
 // Unfinished requests include those already occupying a connection.
@@ -47,7 +49,7 @@ export function QueueFigure({ locale }: { locale: Locale }) {
       </div>)}
       <div>{zh ? '占用时间从 0.2 秒增加到 0.5 秒，每秒能办完的就从 40 份降到 16 份。十秒内来了 600 份，没办完的从 200 份增到 440 份，含正在办的。此时停收，清空这两批未办完的请求分别约需 5 秒和 27.5 秒。'
         : 'Holding a connection for 0.5 seconds instead of 0.2 cuts capacity from 40 to 16 requests a second. Of 600 arrivals in ten seconds, the unfinished count rises from 200 to 440, including work in progress. If arrivals stop then, clearing the entire backlog takes about 5 seconds and 27.5 seconds respectively.'}</div>
-      <Button visual={null} className="queue-try" ref={enter} onClick={() => {
+      <Button visual={null} className={primaryAction() + ' queue-try'} onPointerMove={followLight} ref={enter} onClick={() => {
         choose(0); requestAnimationFrame(() => first.current?.focus());
       }}>{zh ? '试一试' : 'Try it'}</Button>
     </> : <>

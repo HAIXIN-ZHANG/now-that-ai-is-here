@@ -96,13 +96,13 @@ export const queueFigure = defineRecipe({
       '@media (prefers-reduced-motion: no-preference)': { transition: 'width 200ms ease-out' },
       '@media (forced-colors: active)': { background: 'Highlight', forcedColorAdjust: 'none' },
     },
-    '& button, & .queue-options span': {
+    '& .queue-return, & .queue-options span': {
       font: ui('subhead', 1.5, 500), minHeight: touch, background: 'transparent', color: 'token(colors.fg.link)',
       border: 0, cursor: 'pointer',
     },
-    '& button': { marginTop: '1.25rem', borderRadius: 'token(radii.shape.control)' },
+    '& button': { marginTop: '1.25rem' },
+    '& .queue-return': { borderRadius: 'token(radii.shape.control)' },
     '& .queue-try': {
-      padding: '8px 24px', minWidth: '112px', background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
       '@media (scripting: none)': { display: 'none' },
     },
     '& fieldset': { minWidth: 0, border: 0, padding: 0 },

@@ -7,8 +7,9 @@ import Link from 'next/link';
 import { withBasePath } from '../config/deployment.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
-import { dialogPrimary } from '../styled-system/recipes/dialog-primary.js';
 import { missingPage } from '../styled-system/recipes/missing-page.js';
+import { primaryAction } from '../styled-system/recipes/primary-action.js';
+import { followLight } from './ui/follow-light.ts';
 
 const subscribe = () => () => {};
 function urlEdition(): Locale {
@@ -25,7 +26,7 @@ function MissingEdition({ locale, auxiliary = false }: { locale: Locale; auxilia
     {!auxiliary && <p aria-hidden="true" className="reader-missing-code">404</p>}
     {auxiliary ? <h2 id={headingId}>{messages.missing}</h2> : <h1 id={headingId}>{messages.missing}</h1>}
     <p>{messages.missingDescription}</p>
-    <Link className={dialogPrimary()} href={localePath(locale, 'read/')}>{zh ? '打开目录' : 'Open contents'}</Link>
+    <Link className={primaryAction()} onPointerMove={followLight} href={localePath(locale, 'read/')}>{zh ? '打开目录' : 'Open contents'}</Link>
     <Link className="reader-missing-home" href={localePath(locale)}>{zh ? '回到首页' : 'Back to home'}</Link>
   </section>;
 }

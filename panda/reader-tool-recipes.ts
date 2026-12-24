@@ -361,7 +361,7 @@ export const readerSheet = defineRecipe({
     '& .reader-sheet-body nav p': {
       margin: '0 0 6px', padding: 0, color: 'token(colors.fg.muted)', fontSize: 'token(fontSizes.ui.caption)',
     },
-    '& .reader-sheet-body .reader-outline nav ol': { background: 'token(colors.bg.subtle)', borderRadius: '14px' },
+    '& .reader-sheet-body .reader-outline nav ol': { background: 'token(colors.bg.subtle)', borderRadius: 'token(radii.shape.panel)' },
     '& .reader-sheet-body .reader-outline nav a': {
       display: 'block', minHeight: touch, padding: '11px 12px',
     },
@@ -371,7 +371,7 @@ export const readerSheet = defineRecipe({
     },
     '& .reader-sheet-body .reader-book-navigation nav section': { marginBlock: '12px' },
     '& .reader-sheet-body .reader-book-navigation nav section ul': {
-      borderRadius: '14px', background: 'token(colors.bg.subtle)', padding: '3px',
+      borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)', padding: '3px',
     },
     '& .reader-sheet-body .reader-book-navigation nav section li + li': {
       borderTop: hairline,
@@ -630,7 +630,7 @@ export const bookmarkList = defineRecipe({
   base: {
     '& .reader-bookmarks-list': { padding: 0, listStyle: 'none', margin: '.5rem 0 1rem' },
     '& .reader-bookmarks-list li, & .reader-bookmarks-continue': {
-      background: 'token(colors.bg.subtle)', borderRadius: '14px', padding: '10px 14px', margin: '0 0 6px',
+      background: 'token(colors.bg.subtle)', borderRadius: 'token(radii.shape.panel)', padding: '10px 14px', margin: '0 0 6px',
     },
     '& .reader-bookmarks-list li': { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '.5rem' },
     '& .reader-bookmarks-list a': { color: 'inherit', textDecoration: 'none', overflowWrap: 'anywhere' },
@@ -717,44 +717,39 @@ export const readerFooter = defineRecipe({
     position: 'static', borderBlockStart: hairline,
     display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '12px 24px', marginBlockStart: '34px',
     padding: '20px clamp(16px, 6vw, 80px) max(24px, env(safe-area-inset-bottom))',
-    font: 'token(fontSizes.ui.footnote)/1.5 token(fonts.ui)', color: 'token(colors.fg.muted)',
+    paddingInlineStart: 'calc(var(--reader-contents-space, 0px) + clamp(16px, 6vw, 80px))', alignItems: 'baseline',
+    font: 'token(fontSizes.ui.label)/1.5 token(fonts.ui)', color: 'token(colors.fg.muted)', overflowWrap: 'anywhere',
     '& p': { margin: 0 },
-    '& nav': { display: 'flex', flexWrap: 'wrap', gap: '0 14px' },
-    '& a': { color: 'inherit' },
-    '& nav a': { display: 'inline-flex', alignItems: 'center', minHeight: touch },
+    '& nav': {
+      display: 'flex', flexWrap: 'wrap', gap: '0 14px', alignItems: 'baseline', justifyContent: 'end', flex: '1 1 22rem', minWidth: 0,
+    },
+    '& a': {
+      display: 'inline-flex', alignItems: 'center', minHeight: touch, maxWidth: '100%', color: 'inherit', textDecoration: 'none',
+    },
     'body:has(&) > .site-footer': { display: 'none' },
     '@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
       '.chapter-layout &': { paddingBlockEnd: 'calc(110px + env(safe-area-inset-bottom))' },
       '& .chapter-pdfs': { scrollMarginBottom: 'calc(110px + env(safe-area-inset-bottom))' },
     },
-    '&[data-volume-one]': {
-      paddingInlineStart: 'calc(var(--reader-contents-space, 0px) + clamp(16px, 6vw, 80px))', alignItems: 'baseline',
-      fontSize: 'token(fontSizes.ui.label)', overflowWrap: 'anywhere',
-    },
-    '&[data-volume-one] a': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch, maxWidth: '100%',
-      textDecoration: 'none',
-    },
     '& .chapter-footer-byline::before': { content: '" · "', whiteSpace: 'pre' },
     '@media (pointer: fine)': {
-      '&[data-volume-one] > div a': { minHeight: '28px' },
+      '& > div a': { minHeight: '28px' },
     },
     '@media (width < 600px)': {
       '& .chapter-footer-byline': { display: 'block' },
       '& .chapter-footer-byline::before': { content: 'none' },
     },
-    '&[data-volume-one] nav': { alignItems: 'baseline', justifyContent: 'end', flex: '1 1 22rem', minWidth: 0 },
     '& .chapter-pdfs': { width: 'fit-content', maxWidth: '100%', scrollMarginBottom: '24px' },
     '& .chapter-pdfs summary': { width: 'fit-content', marginInlineStart: 'auto', cursor: 'pointer', lineHeight: '44px' },
-    '&[data-volume-one] .chapter-pdfs a': {
+    '& .chapter-pdfs a': {
       display: 'flex', paddingBlock: '4px', color: 'token(colors.fg.link)', font: 'inherit',
     },
-    '&[data-volume-one] :is(a, summary):is(:hover, :focus-visible)': { textDecoration: 'underline' },
+    '& :is(a, summary):is(:hover, :focus-visible)': { textDecoration: 'underline' },
     '@media (width >= 900px)': {
-      '&[data-volume-one] .chapter-pdfs a': { justifyContent: 'end', textAlign: 'end', maxWidth: '32rem' },
+      '& .chapter-pdfs a': { justifyContent: 'end', textAlign: 'end', maxWidth: '32rem' },
     },
     '@media (width < 900px)': {
-      '&[data-volume-one] nav': { flexBasis: '100%', justifyContent: 'start' },
+      '& nav': { flexBasis: '100%', justifyContent: 'start' },
       '& .chapter-pdfs': { marginInlineStart: 'auto' },
       '& .chapter-pdfs[open]': { width: '100%' },
     },

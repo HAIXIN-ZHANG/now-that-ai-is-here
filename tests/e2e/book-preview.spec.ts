@@ -200,8 +200,14 @@ for (const edition of editions.filter(book => book.bookId === 'life')) {
     if (locale === 'zh') {
       await page.mouse.move(170, 360);
       await page.mouse.wheel(0, 5800);
-      const last = await page.locator('article p[data-passage-section]').last().getAttribute('id');
-      await expect.poll(async () => (await saved()).headingId).toBe(last);
+      // The saved place follows the paragraph on the reading line, just below the header, down to the end of the page.
+      await expect(page.locator('#reader-chapter-end')).toBeInViewport();
+      const reading = () => page.locator('article p[data-passage-section]').evaluateAll(passages => {
+        const line = document.querySelector('.reader-header')!.getBoundingClientRect().bottom + 32;
+        return passages.find(p => p.getBoundingClientRect().top <= line && p.getBoundingClientRect().bottom > line)?.id;
+      });
+      await expect.poll(async () => (await saved()).headingId === await reading()).toBe(true);
+      expect(await reading()).not.toBe(position.headingId);
     }
     const changed = { ...position, sourceHash: '0'.repeat(64) };
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify(changed)]);

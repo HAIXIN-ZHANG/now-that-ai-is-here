@@ -1,38 +1,11 @@
 import { defineRecipe } from '@pandacss/dev';
+import { capsule, sheen, spring } from './control-recipes.ts';
 
 // Pages a reader passes through before a chapter: home, bookshelf, part openers and the book map.
 const touch = 'token(sizes.size.actionMin)';
 const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
-// Settle is the calm curve. Spring runs a little past its target, for small things under the pointer.
+// The calm curve. The capsule's spring runs a little past its target.
 const settle = 'cubic-bezier(.2,.8,.2,1)';
-const spring = 'cubic-bezier(.34,1.56,.64,1)';
-const sheen = 'linear-gradient(rgb(255 255 255 / .08), transparent 75%)';
-// The main reading action: a capsule with a faint sheen on top, a soft coloured shadow below and a glow that follows the pointer.
-const capsule = {
-  position: 'relative', isolation: 'isolate', border: 'none', borderRadius: '24px', textDecoration: 'none',
-  color: 'token(colors.onAccent)', backgroundColor: 'token(colors.accent.default)', backgroundImage: sheen,
-  boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .18), 0 6px 14px -8px color-mix(in srgb, token(colors.accent.default) 45%, transparent)',
-  '&::before': {
-    content: '""', position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', opacity: 0,
-    background: 'radial-gradient(72px circle at var(--light-x, 50%) var(--light-y, 0px), rgb(255 255 255 / .16), transparent)',
-  },
-  '&:visited': { color: 'token(colors.onAccent)' },
-  '@media (hover: hover)': {
-    '&:hover': {
-      // A deeper base keeps the label readable under the glow.
-      color: 'token(colors.onAccent)', textDecoration: 'none', backgroundColor: 'token(colors.accent.hover)',
-      boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .18), 0 12px 20px -10px color-mix(in srgb, token(colors.accent.default) 60%, transparent)',
-      '&::before': { opacity: 1 },
-    },
-  },
-  '@media (prefers-reduced-motion: no-preference)': {
-    transition: `transform 380ms ${spring}, box-shadow 300ms, background-color 300ms`,
-    '&::before': { transition: 'opacity 240ms' },
-    '@media (hover: hover)': { '&:hover': { transform: 'translateY(-2px)' } },
-    '&:active': { transform: 'scale(.96)', transitionDuration: '100ms' },
-  },
-  '@media (forced-colors: active)': { border: '1px solid LinkText' },
-} as const;
 const coverShadow = '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)';
 
 export const entryPage = defineRecipe({
@@ -70,7 +43,7 @@ export const entryPage = defineRecipe({
       paddingInlineStart: '14px', font: '400 1.0625rem/1.65 var(--face)',
     },
     '& .entry-hero[data-resume=true]': { gridTemplateColumns: 'min(96px, 30%) minmax(0,1fr)', gap: '14px 16px' },
-    '& .entry-hero[data-resume=true] h1': { fontSize: '1.375rem' },
+    '& .entry-hero[data-resume=true] h1': { fontSize: '1.4375rem' },
     '& .entry-hero[data-resume=true] .entry-next': { gridColumn: '1 / -1', margin: 0 },
     '& .entry-buttons, & .shelf-actions .entry-actions, & .entry-more': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px',
@@ -104,7 +77,7 @@ export const entryPage = defineRecipe({
       '& .entry-next': { marginTop: '14px', alignSelf: 'start' },
       '& .entry-next blockquote': { textWrap: 'balance', fontSize: '1.1875rem' },
       '& .entry-hero[data-resume=true]': { gridTemplateColumns: '176px minmax(0,1fr)', gap: '0 28px', padding: 0 },
-      '& .entry-hero[data-resume=true] h1': { fontSize: '2.25rem' },
+      '& .entry-hero[data-resume=true] h1': { fontSize: '2.125rem' },
       '& .entry-hero[data-resume=true] .entry-next': { gridColumn: 2, marginTop: '12px' },
       '& .entry-buttons': { justifyContent: 'start', gap: '12px', marginTop: '20px' },
       '& .entry-hero[data-resume=true] .entry-buttons': { marginTop: '16px' },
@@ -166,7 +139,7 @@ export const entryPage = defineRecipe({
     '& .shelf-outline a:focus-visible': { outlineOffset: '-2px' },
     '& .shelf-outline a span, & .shelf-outline a:hover': { color: 'token(colors.fg.link)' },
     '& .shelf-latest': {
-      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', columnGap: '20px', marginBlock: '20px 40px', padding: '14px 16px 6px', borderRadius: '14px', background: 'token(colors.bg.subtle)',
+      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', columnGap: '20px', marginBlock: '20px 40px', padding: '14px 16px 6px', borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
     },
     '& .shelf-latest > div': { color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.5 token(fonts.ui)' },
     '& .shelf-latest :is(h2, small)': { display: 'inline', margin: 0, font: 'inherit' },
@@ -565,7 +538,7 @@ export const volumePage = defineRecipe({
     },
     '& .volume-map-layers': { display: 'grid', gap: '10px', listStyle: 'none', margin: 0, padding: 0 },
     '& .volume-map-layer': {
-      isolation: 'isolate', position: 'relative', minWidth: 0, padding: '18px 16px 8px', borderRadius: '14px',
+      isolation: 'isolate', position: 'relative', minWidth: 0, padding: '18px 16px 8px', borderRadius: 'token(radii.shape.panel)',
       background: 'token(colors.bg.subtle)',
     },
     // The first four regions answer a request. The rest keep the whole site running.
