@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
-import { practiceProject, practiceTopic } from '../../site/content/practice.ts';
+import { practiceLists, practiceProject, practiceTopic } from '../../site/content/practice.ts';
 
 const url = (path: string) => withBasePath('/zh/' + path, process.env.NEXT_PUBLIC_BASE_PATH ?? '');
 const topic = 'practice/git-and-github/git-04-undo/';
@@ -94,6 +94,42 @@ test('the project goes on from a topic reached through its checklist', async ({ 
   await page.goto(url('practice/course-signup/'));
   await page.getByRole('link', { name: '接着做第 6 个' }).click();
   await expect(page).toHaveURL(/course-signup\/git-07-remote\/$/);
+});
+
+test('the home page, the practice page and the project agree on where to go on', async ({ page }) => {
+  await page.goto(url('practice/course-signup/git-01-first-commit/'));
+  await page.locator('.practice-goal-list label').first().click();
+  await page.goto(url(''));
+  await expect(page.locator('.practice-panel')).toContainText('上次做到 · 课程报名系统 · 第 5 个');
+  await page.goto(url('practice/course-signup/git-01-first-commit/'));
+  await page.getByText('这个我会了').click();
+
+  await page.goto(url(''));
+  await expect(page.locator('.practice-panel')).toContainText('接下来 · 课程报名系统 · 第 6 个');
+  await page.goto(url('practice/course-signup/'));
+  await expect(page.getByRole('link', { name: '接着做第 6 个' })).toBeVisible();
+  await page.goto(url('practice/'));
+  await expect(page.locator('.resume-card')).toContainText('课程报名系统 · 第 6 个');
+  await page.locator('.resume-card').click();
+  await expect(page).toHaveURL(/course-signup\/git-07-remote\/$/);
+});
+
+test('a finished list offers nothing to go on with', async ({ page }) => {
+  const finish = (slug: string) => page.evaluate(([last, known]) =>
+    localStorage.setItem('vctw.practice.v1', JSON.stringify({ last, known, checked: [] })), slug === practiceProject.slug
+    ? [slug + '/git-01-first-commit', practiceProject.topics.map(item => item.id)] as const
+    : ['git-01-first-commit', practiceLists.find(list => list.slug === slug)!.topics.map(item => item.id)] as const);
+  await page.goto(url('practice/'));
+  await finish('git-and-github');
+  await page.reload();
+  await expect(page.locator('.resume-card')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '从第 1 版开始' })).toBeVisible();
+  await finish(practiceProject.slug);
+  await page.reload();
+  await expect(page.locator('.resume-card')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '打开这个项目' })).toBeVisible();
+  await page.goto(url(''));
+  await expect(page.getByRole('link', { name: '挑一份清单' })).toBeVisible();
 });
 
 test('unwritten lists and topics say so and lead nowhere', async ({ page }) => {

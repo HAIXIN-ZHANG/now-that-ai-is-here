@@ -111,7 +111,7 @@ export function PracticeIndex() {
           <h3>从零开始</h3>
           <p>做一个课程报名系统。先做出能打开的网页，再一版一版加。</p>
           <ol className="practice-track">{project.versions.map(version => <li key={version.name}>{version.name}</li>)}</ol>
-          <OpenProject href={listPath(project.slug)} places={places} />
+          <OpenProject list={project.slug} href={listPath(project.slug)} places={places} />
         </div>
         <SignUpPreview />
       </div>
@@ -163,8 +163,8 @@ export function PracticeProjectPage() {
         <p>{count} 个主题，{time ?? `写好了 ${written.length} 个`}。<br />做完前 {project.stages[0].end} 个，就有一个能发给别人的网址。</p>
       </div>
       <div className="practice-version-look"><SignUpPreview /><small aria-hidden="true">第 1 版大概长这样</small></div>
-      <div className="practice-version-action"><ProjectAction places={written.map(({ topic, href }) =>
-        ({ topic, href, position: project.topics.findIndex(item => item.id === topic) + 1 }))} /></div>
+      <div className="practice-version-action"><ProjectAction places={written.map(({ topic, ...place }) =>
+        ({ ...place, position: project.topics.findIndex(item => item.id === topic) + 1 }))} /></div>
     </section>
     <section aria-labelledby="route">
       <h2 id="route">第 1 版怎么走</h2>

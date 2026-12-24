@@ -210,8 +210,8 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 **Next, in order**
 
-1. The Chinese pages are released. An independent review has not been done.
-2. A second reviewer rechecks the corrected branch. A few friends of the author then try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
+1. The Chinese pages are released, with the course sign-up project and the smaller topics since 24 December (`c87c554`). A second Claude session reviewed that change. No other AI tool has.
+2. A few friends of the author try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
 3. **Stop:** the author reads the feedback and settles the four proposals above.
 4. Finish and test one group of Chinese topics at a time, then adapt that group into English. Draw the English screens in Figma before building them.
 
