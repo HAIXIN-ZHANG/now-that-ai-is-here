@@ -5,7 +5,7 @@ import { localEntries } from '../../content/local-edition.ts';
 import { chapterNumber, chapterPath } from '../../content/manifest.ts';
 import {
   allPlaces, howToUsePath, listPath, listPlaces, listState, overviewPrompt, placeId, practiceFields, practiceList, practiceLists,
-  practiceProject, practiceRoot, practiceTopic, roughTime, stagesOf, stageTime, topicPath,
+  practiceProject, practiceRoot, practiceTopic, roughTime, stagesOf, stageTime, topicPath, writtenTopics,
   type PaidService, type PracticeList, type PracticePath, type PracticeTopic,
 } from '../../content/practice.ts';
 import { pageColumn } from '../../styled-system/recipes/page-column.js';
@@ -14,7 +14,6 @@ import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { textAction } from '../../styled-system/recipes/text-action.js';
 import { BackLink } from '../ui/back-link.tsx';
-import { PlaceCard } from '../ui/place-card.tsx';
 import { FoldRow, LinksRow, Row, RowList } from '../ui/row-list.tsx';
 import {
   CopyLine, CopyPrompt, KnownCount, KnownMark, NextTopic, OpenProject, PracticeMark, ProjectAction, ResumePractice, StartHere, TopicContents,
@@ -202,7 +201,7 @@ function TopicRows({ list, start, end }: { list: PracticeList; start: number; en
   return <RowList start={start}>{list.topics.slice(start - 1, end).map((topic, index) => {
     const written = practiceTopic(topic.id);
     return <Row key={topic.id} number={start + index} title={topic.title} note={topic.paid && paidTag[topic.paid]}
-      meta={written?.time ?? (list.shared ? undefined : '还没写')} href={written ? topicPath(list, topic.id) : undefined}
+      meta={written?.time ?? '还没写'} href={written ? topicPath(list, topic.id) : undefined}
       end={<PracticeMark kind="known" id={topic.id} label={topic.title + '，我会了'} />} />;
   })}</RowList>;
 }
@@ -223,7 +222,7 @@ export function PracticePathPage({ path }: { path: PracticePath }) {
     {stagesOf(path, '顺序').map(stage => <section key={stage.start} aria-labelledby={'stage-' + stage.start}>
       <h2 id={'stage-' + stage.start}>{stage.name}</h2>
       <RowList start={stage.start}>{lists.slice(stage.start - 1, stage.end).map((list, index) => {
-        const written = list.shared ? list.topics.length : listPlaces(list).length;
+        const written = writtenTopics(list);
         return <Row key={list.slug} number={stage.start + index} title={list.name} href={listPath(list.slug)}
           meta={written === list.topics.length ? <>{written} 个主题<KnownCount inline ids={list.topics.map(topic => topic.id)} /></>
             : written ? `写好 ${written} 个` : '还没写'} />;
@@ -233,7 +232,6 @@ export function PracticePathPage({ path }: { path: PracticePath }) {
 }
 
 export function PracticeListPage({ list }: { list: PracticeList }) {
-  const shared = list.shared ? practiceTopic(list.shared) : null;
   return <PracticeFrame back={{ href: practiceRoot, label: '动手做' }}>
     <h1>{list.name}</h1>
     {list.overview && <>
@@ -241,7 +239,6 @@ export function PracticeListPage({ list }: { list: PracticeList }) {
       <div className="practice-links"><CopyPrompt source={{ text: overviewPrompt(list) }}>先看全貌，复制这段 prompt</CopyPrompt></div>
     </>}
     <p className="practice-note">{list.topics.length} 个主题。<KnownCount ids={list.topics.map(topic => topic.id)} />会的在右边打勾，跳过就行。</p>
-    {shared && <PlaceCard place="这一组先共用一份 prompt" title={shared.name} href={topicPath(list, shared.id)} />}
     {stagesOf(list).map(stage => {
       const time = stageTime(list, stage);
       const rows = <TopicRows list={list} start={stage.start} end={stage.end} />;

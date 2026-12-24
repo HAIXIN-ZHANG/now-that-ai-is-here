@@ -52,9 +52,10 @@ export const usePractice = () => useSyncExternalStore(subscribe, read, () => emp
 export const rememberPlace = (id: string) => write({ ...read(), last: id });
 /** One topic can be opened from its checklist or from the project. The part after the slash names the topic. */
 export const topicOf = (place: string) => place.slice(place.lastIndexOf('/') + 1);
-/** The first topic not marked as known, from a position onwards and then from the start. */
+/** The first topic not marked as known, from a position onwards and then from the start. An earlier shared prompt counts only for a reader who is on it. */
 export function firstUnknown<Place extends PracticePlace>(places: readonly Place[], known: readonly string[], from = 0) {
-  return [...places.slice(from), ...places].find(place => (place.covers ?? [topicOf(place.id)]).some(id => !known.includes(id)));
+  return [...places.slice(from), ...places]
+    .find((place, index) => (!place.covers || index === 0) && (place.covers ?? [topicOf(place.id)]).some(id => !known.includes(id)));
 }
 /** Going on from the topic in progress moves the place along. Looking around does not. */
 export function moveOn(from: string, to: string) {

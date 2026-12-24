@@ -128,4 +128,4 @@ console.log('8 个位子以上', bigCourses(courses));
 
 ### 下一个主题
 
-localStorage 能存什么，不能存什么。回到 `course-signup` 那个页面。
+跟着报名页做的，下一个是“localStorage 能存什么，不能存什么”，回到 `course-signup` 那个页面。按调试清单做的，下一个是“用断点停下来看”。

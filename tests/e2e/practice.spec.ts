@@ -147,6 +147,8 @@ test('a finished list offers nothing to go on with', async ({ page }) => {
 test('unwritten lists and topics say so and lead nowhere', async ({ page }) => {
   await page.goto(url('practice/'));
   const empty = practiceLists.find(list => listState(list) === 'empty')!;
+  const group = page.locator('details', { hasText: empty.name + '（还没写）' });
+  if (!await group.evaluate((details: HTMLDetailsElement) => details.open)) await group.locator('summary').click();
   await expect(page.getByText(empty.name + '（还没写）').first()).toBeVisible();
   await expect(page.getByRole('link', { name: empty.name, exact: true })).toHaveCount(0);
   const started = practiceLists.find(list => listState(list) === 'started' && practiceTopic(list.topics[0].id))!;
@@ -169,11 +171,11 @@ test('marks stay on the device and move the suggested start', async ({ page }) =
 
   await page.goto(url('practice/full-stack/'));
   const start = page.locator('section', { has: page.getByRole('heading', { name: '从这里开始' }) });
-  await expect(start).toContainText('电脑环境和命令行');
+  await expect(start).toContainText('终端是什么，怎么进出文件夹');
   await page.goto(url('practice/command-line/'));
   for (const box of await page.getByRole('checkbox').all()) await box.check();
   await page.goto(url('practice/full-stack/'));
-  await expect(start).not.toContainText('电脑环境和命令行');
+  await expect(start).toContainText('怎么把问题问清楚');
 });
 
 test('a blocked clipboard leaves the text ready to copy by hand', async ({ page }) => {

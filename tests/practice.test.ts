@@ -61,11 +61,16 @@ test('going on skips known topics and starts over before giving up', () => {
   assert.equal(firstUnknown(places, [second], 1)?.topic, third);
   assert.equal(firstUnknown(places, [second, third], 1)?.topic, first);
   assert.equal(firstUnknown(places, [first, second, third], 1), undefined);
-  // A shared prompt is known once every topic it stands in for is.
+  // An earlier shared prompt keeps its page for readers who are on it. Everyone else goes to the small topics.
   const shared = practiceLists.find(list => list.shared)!;
   const ids = shared.topics.map(topic => topic.id);
-  assert.equal(firstUnknown(listPlaces(shared), ids.slice(1))?.id, shared.shared);
-  assert.equal(firstUnknown(listPlaces(shared), ids), undefined);
+  const all = listPlaces(shared);
+  assert.equal(all.at(-1)!.id, shared.shared);
+  assert.equal(firstUnknown(all, [])?.id, ids[0]);
+  assert.equal(firstUnknown(all, ids.slice(1), ids.length - 1)?.id, ids[0]);
+  assert.equal(firstUnknown(all, ids.slice(1), ids.length)?.id, shared.shared);
+  assert.equal(firstUnknown(all, ids, ids.length), undefined);
+  for (const list of practiceLists.filter(list => list.shared)) assert.equal(listState(list), 'written', list.slug);
 });
 
 test('a checklist says whether it can be followed yet', () => {
