@@ -8,6 +8,7 @@ import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { englishIsComplete, englishOverviewLabel, englishReadingRange, type englishEditionCounts } from '../../content/english-edition.ts';
 import { HomeCover } from './home-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
+import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
 import { readingRestart } from '../../styled-system/recipes/reading-restart.js';
 
 export function EnglishHomeHero({ chinese, english, availability, routes, actions }: {
@@ -16,10 +17,10 @@ export function EnglishHomeHero({ chinese, english, availability, routes, action
 }) {
   const published = bookCatalog.work.editions;
   const saved = useLastPosition('en', chinese, english);
-  const copy = getMessages('en');
-  const action = saved ? saved.stale ? copy.continueReading.restart : 'Continue reading' : copy.startReading;
-  const labels = saved ? `v4-last-chapter${saved.heading || saved.stale ? ' v4-last-section' : ''}` : undefined;
   const first = english[0]?.href ?? published.en.entry;
+  const resuming = saved && saved.href !== first;
+  const card = saved && { book: 'work' as const, locale: 'en' as const, saved, place: placeLabel({ id: 'work', chapters: english }, 'en', saved.chapter),
+    note: saved.stale ? resumeNote(saved, 'en') : [resumeNote(saved, 'en'), 'Saved only on this device'].filter(Boolean).join(' · ') };
   return <section className="v4-home-hero" data-returning={Boolean(saved)} aria-labelledby="book-title">
     <HomeCover locale="en" compact={Boolean(saved)} />
     <div className="v4-home-introduction">
@@ -31,18 +32,11 @@ export function EnglishHomeHero({ chinese, english, availability, routes, action
         {availability.overview > 0 && ` Also available: ${englishOverviewLabel(availability.overview)}.`}</p>}
     </div>
     <div className="v4-home-reading" id="start-reading">
-      {saved && <div className="v4-home-resume">
-        <p>Last read · Saved only on this device</p>
-        <strong id="v4-last-chapter">{saved.chapter.title}</strong>
-        {saved.stale ? <span id="v4-last-section">{saved.recovered ? 'This chapter has been revised.' : copy.continueReading.fallback}</span>
-          : saved.heading && <span id="v4-last-section">{saved.heading.title}</span>}
-      </div>}
-      {saved && saved.href !== first && <a key="resume" className="v4-home-primary" onClick={saved.onContinue}
-        href={withBasePath(saved.href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="en" aria-describedby={labels}>{action}</a>}
-      <a key="opening" className={saved && saved.href !== first ? readingRestart() : 'v4-home-primary'}
-        href={withBasePath(first, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="en" aria-describedby={saved?.href === first ? labels : undefined}>
-        {saved && saved.href !== first ? 'Start from the beginning' : action}
-      </a>
+      {resuming && <ReadingLink key="resume" locale="en" onClick={saved.onContinue}
+        href={withBasePath(saved.href, process.env.NEXT_PUBLIC_BASE_PATH)} card={card} />}
+      <ReadingLink key="opening" locale="en" className={resuming ? readingRestart() : 'v4-home-primary'}
+        href={withBasePath(first, process.env.NEXT_PUBLIC_BASE_PATH)}
+        label={resuming ? 'Start from the beginning' : getMessages('en').startReading} card={!resuming && card} />
       <RecoveredSectionLink result={saved} locale="en" />
     </div>
     {routes}

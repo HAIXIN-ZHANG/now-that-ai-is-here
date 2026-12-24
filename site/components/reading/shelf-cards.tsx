@@ -8,8 +8,8 @@ import { getMessages, type Locale } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
-import { placeLabel, useLatestReading } from './latest-reading.ts';
-import { shelfResume } from '../../styled-system/recipes/shelf-resume.js';
+import { useLatestReading } from './latest-reading.ts';
+import { followLight, placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
 
 export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: { label: string; title: string; href: string; draft?: true }[] };
 type Props = { item: ShelfItem; locale: Locale };
@@ -26,12 +26,13 @@ function usePlace({ item, locale }: Props) {
   const resume = saved?.href === start ? null : saved;
   const action = saved?.stale ? copy.restart : saved ? zh ? '继续阅读' : 'Continue' : zh ? '开始阅读' : 'Start reading';
   const startLabel = resume ? zh ? '从头读' : 'Start again' : action;
-  return { saved, last, fallback: saved?.stale ? copy.fallback : null, action, start, resume, startLabel };
+  return { saved, label, last, fallback: saved?.stale ? copy.fallback : null, action, start, resume, startLabel };
 }
 
 export function BookEntry({ item, locale, quote, scope }: Props & { quote: string; scope: string }) {
-  const { saved, last, fallback, action, start, resume, startLabel } = usePlace({ item, locale });
+  const { saved, label, action, start, resume, startLabel } = usePlace({ item, locale });
   const zh = locale === 'zh';
+  const card = saved && { book: item.id, locale, saved, place: label, note: resumeNote(saved, locale) };
   const title = bookCatalog[item.id].editions[locale].title;
   return <header className="entry-hero" data-resume={!!saved}>
     <div className="entry-cover"><ReaderBookCover book={item.id} locale={locale} eager alt={title} /></div>
@@ -40,21 +41,14 @@ export function BookEntry({ item, locale, quote, scope }: Props & { quote: strin
       <h1>{item.id === 'life' && zh ? title.split(/(?<=，)/).map(part => <span key={part}>{part}</span>) : title}</h1>
     </div>
     <div className="entry-next">
-      {saved ? <div className="entry-last" id="last-read">
-        <small>{last}</small>
-        <strong>{saved.chapter.title}</strong>
-        {saved.nearby && <small>{zh ? '回到上次读到的附近' : 'Resume near where you left off'}</small>}
-        {fallback && <small>{fallback}</small>}
-        <RecoveredSectionLink locale={locale} result={saved} />
-      </div> : <blockquote>{quote}</blockquote>}
+      {!saved && <blockquote>{quote}</blockquote>}
       <div className="entry-buttons">
-        <a key={resume ? 'resume' : 'opening'} className="entry-primary" href={local(saved?.href ?? start)}
-          onClick={saved?.onContinue} aria-describedby={saved ? 'last-read' : undefined}>
-          {saved && !fallback && !zh ? 'Continue reading' : action}
-        </a>
+        <ReadingLink key={resume ? 'resume' : 'opening'} className="entry-primary" locale={locale} href={local(saved?.href ?? start)}
+          onClick={saved?.onContinue} label={action} card={card} />
         <Link key="contents" prefetch={false} href={readingRoot(item.id, locale)}>{zh ? '目录' : 'Contents'}</Link>
-        {resume && <a key="opening" href={local(start)}>{startLabel}</a>}
+        {resume && <ReadingLink key="opening" locale={locale} href={local(start)} label={startLabel} />}
       </div>
+      <RecoveredSectionLink locale={locale} result={saved} />
       <small>{scope}</small>
     </div>
   </header>;
@@ -69,8 +63,8 @@ export function EditionActions({ item, locale }: Props) {
     {fallback && <small>{fallback}</small>}
     <div className="entry-actions">
       {/* Keep a focused start link pointing to the opening when saved progress arrives. */}
-      {resume && <a href={local(resume.href)} onClick={resume.onContinue} aria-label={action + ' · ' + title}>{action}</a>}
-      <a href={local(start)} onClick={resume ? undefined : saved?.onContinue} aria-label={startLabel + ' · ' + title}>{startLabel}</a>
+      {resume && <a href={local(resume.href)} onClick={resume.onContinue} onPointerMove={followLight} aria-label={action + ' · ' + title}>{action}</a>}
+      <a href={local(start)} onClick={resume ? undefined : saved?.onContinue} onPointerMove={followLight} aria-label={startLabel + ' · ' + title}>{startLabel}</a>
     </div>
     <RecoveredSectionLink locale={locale} result={saved} />
   </>;
@@ -80,10 +74,8 @@ export function LatestReading({ items, locale }: { items: ShelfItem[]; locale: L
   const latest = useLatestReading(items.filter(item => item.home), locale);
   if (!latest) return null;
   const { id, saved, book, label } = latest;
-  return <a key={id + saved.href} className={shelfResume()} href={local(saved.href)} onClick={saved.onContinue}>
-    <span>{locale === 'zh' ? '接着读' : 'Continue'}</span>
-    <small>{book} · {label}</small><strong>{saved.chapter.title}</strong><span aria-hidden="true">→</span>
-  </a>;
+  return <ReadingLink key={id + saved.href} locale={locale} href={local(saved.href)} onClick={saved.onContinue}
+    card={{ book: id, locale, saved, place: book + ' · ' + label, cover: true }} />;
 }
 
 export function ShelfCards({ items, locale }: { items: ShelfItem[]; locale: Locale }) {

@@ -95,11 +95,13 @@ function LatestUpdate({ locale }: { locale: Locale }) {
   const { route, date, update } = latest;
   const unit = update.bookId === 'life' ? (zh ? '篇' : 'Essay') : (zh ? '章' : 'Chapter');
   return <section className="shelf-latest">
-    <h2>{zh ? '最近更新' : 'Latest update'}</h2>
-    <Link prefetch={false} href={route}>{books[update.bookId]}{zh ? '更新' : ' updates'} →</Link>
-    <small><time dateTime={date}>{zh ? date.replaceAll('-', '.') :
+    <div>
+      <h2>{zh ? '最近更新' : 'Latest update'}</h2>
+      <small> · <time dateTime={date}>{zh ? date.replaceAll('-', '.') :
         new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(date))}</time> · {books[update.bookId]}
       {update.number && (zh ? ' · 第 ' + update.number + ' ' + unit : ' · ' + unit + ' ' + update.number)}</small>
+    </div>
     <Link prefetch={false} href={update.href}>{update.title}</Link>
+    <Link prefetch={false} href={route}>{books[update.bookId]}{zh ? '更新' : ' updates'} <span aria-hidden="true">→</span></Link>
   </section>;
 }

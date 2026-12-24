@@ -107,7 +107,7 @@ for (const [from, to] of [[1194, 375], [375, 1194]]) {
     await expectReadable(diagram, 'reader can return to the passage after keyboard scrolling');
     await expect.poll(async () => JSON.parse((await saved())!)?.headingId).toBe(diagramId);
     await page.locator('.reader-header-title').click();
-    await page.getByRole('link', { name: '继续阅读', exact: true }).press('Enter');
+    await page.locator('.v4-home-reading').getByRole('link', { name: /^接着读 · / }).press('Enter');
     await expect(page).toHaveURL(diagramUrl);
     await expect(diagramHeading).toBeFocused();
     await expect(diagramHeading).toBeInViewport({ ratio: 1 });

@@ -112,7 +112,7 @@ test('counterpart and stale English resume start at the chapter top while retain
   await expect(resume).toContainText(revisedEnglish(ai.id)!.title);
   await expect(resume).toContainText(english.continueReading.fallback);
   expect(await resume.ariaSnapshot()).not.toMatch(/\p{Script=Han}/u);
-  const restart = resume.getByRole('link', { name: english.continueReading.restart + ' · ' + revisedEnglish(ai.id)!.title, exact: true });
+  const restart = resume.getByRole('link', { name: new RegExp('^' + english.continueReading.restart + ' · Chapter \\d+ ' + RegExp.escape(revisedEnglish(ai.id)!.title + ' ' + english.continueReading.fallback) + '$') });
   await expect(restart).toHaveAttribute('href', at(chapterPath(ai, 'en')));
   await restart.click();
   await expect(page).toHaveURL(new URL(at(chapterPath(ai, 'en')), page.url()).href);

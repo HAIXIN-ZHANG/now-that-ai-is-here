@@ -13,7 +13,7 @@ import {
 import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
 import { desktopPalette, searchDialog } from './panda/search-recipes.ts';
 import {
-  bookShelf, entryPage, homePage, landingHeader, readingRestart, shelfResume, volumeMapLink, volumePage,
+  bookShelf, entryPage, homePage, landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
 
 import {
@@ -80,7 +80,7 @@ export default defineConfig({
       recipes: {
         action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
-        bookShelf, entryPage, homePage, landingHeader, readingRestart, shelfResume, volumeMapLink, volumePage,
+        bookShelf, entryPage, homePage, landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, dialogPrimary, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
         desktopPalette, searchDialog, readingNavigation,

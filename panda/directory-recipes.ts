@@ -75,13 +75,7 @@ export const directoryLayout = defineRecipe({
       '& a': { color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
     },
     '& .chapter-rows + .chapter-rows': { marginTop: '8px' },
-    '& .reading-index .continue-reading': { margin: '8px 0 0', padding: 0, border: 0, background: 'none', maxWidth: 'none' },
-    '& .reading-index .continue-reading a': {
-      display: 'block', margin: 0, padding: '10px 0', minHeight: touch, border: 0, background: 'none',
-      color: 'token(colors.fg.link)', textDecoration: 'none', font: ui('subhead', 1.6, 500), '&:hover': { textDecoration: 'underline' },
-      whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'start',
-    },
-    '& .reading-index .continue-reading .continue-chapter': { display: 'inline', margin: 0, font: 'inherit' },
+    '& .reading-index .continue-reading': { margin: '16px 0 0' },
   },
 });
 

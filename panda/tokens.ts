@@ -514,6 +514,36 @@ export const semanticTokens = defineSemanticTokens({
         }
       }
     },
+    // Light on the glass card and capsule buttons: the pointer's glow, the bright top edge and the shade below.
+    "glass": {
+      "glow": {
+        "value": {
+          "base": "#ffffffd9",
+          "_osDark": {
+            "_system": "#ffffff0a"
+          },
+          "_dark": "#ffffff0a"
+        }
+      },
+      "edge": {
+        "value": {
+          "base": "#ffffffe6",
+          "_osDark": {
+            "_system": "#ffffff24"
+          },
+          "_dark": "#ffffff24"
+        }
+      },
+      "shade": {
+        "value": {
+          "base": "#20253033",
+          "_osDark": {
+            "_system": "#00000080"
+          },
+          "_dark": "#00000080"
+        }
+      }
+    },
     "onAccent": {
       "value": {
         "base": "{colors.palette.white}",
