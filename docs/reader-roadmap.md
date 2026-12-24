@@ -17,6 +17,12 @@ The website is released separately. Check the [live edition](https://haixin-zhan
 
 The reader supports search, passage links, adjustable text and bookmarks saved on the device.
 
+## Practise
+
+**动手做** offers small jobs to do with your own AI, for people who are just starting out. The first seven topics of the course sign-up project lead to a web page with its own address. [开始动手](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/)
+
+It’s in Chinese for now, and unfinished: topics without a prompt say 还没写.
+
 ## Downloads
 
 | Book | A5 PDF | Pages |

@@ -4,6 +4,21 @@ Status: **Accepted.** On 27 November 2026 the author confirmed the purpose, the 
 
 Execution happens later, in one coordinated pass (see [Adoption sequence](#adoption-sequence)). This record does not itself change the roadmap, the PRD or the board.
 
+## Widened direction · 24 December 2026
+
+The author asked for the project's description and direction to be updated. It began as a book. It is now something to maintain, and it also helps people get started quickly. That is a current direction of development.
+
+What this changes:
+
+- **Scope.** The project is three books and a practice section, 动手做. The books stay the core.
+- **Readers.** People starting out are now named readers of the project: new graduates, job seekers and junior engineers. Each book keeps the readers set in [PDR-007](pdr-007-titles-and-positioning.md).
+- **Order.** Practice no longer waits for Phase 3. Closing Phase 1 still comes first when they compete for time.
+- **Upkeep.** Keeping published material correct is part of the work, not something after it.
+
+What stays the same: it is a personal project with no marketing, prices or growth targets. There are no accounts, grading or hosted chat, and no promise of a job. The series name, tagline, titles and V4 design are unchanged. The [roadmap](../roadmap.md#big-picture) holds the stages.
+
+The order and upkeep points are the PM's proposal from the author's direction. They take effect when the author approves this change for merge.
+
 ## Personal project · 11 December 2026
 
 The author writes the three works and maintains the site for enjoyment. This supersedes the earlier promotion, acquisition and campaign measurement proposals below. Publishing an edition, inviting readers to try it and listening to criticism remain part of the work. Readers can still recommend, share or reuse material under the existing licences. This decision sets no new terms for them.
