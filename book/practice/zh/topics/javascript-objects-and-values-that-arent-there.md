@@ -92,3 +92,7 @@ class、原型、`this`。
 答案要点（只给 AI 看）：
 
 1. The thing before the dot is undefined, so I check where that value should have come from.
+
+### 下一个主题
+
+函数：参数和返回值。

@@ -32,10 +32,9 @@ test('the project borrows topics in its own order without a second public addres
   assert.equal(new Set(ids).size, 25);
   const own = ids.filter(id => !practiceLists.some(list => list.topics.some(topic => topic.id === id)));
   assert.deepEqual(own, ['signup-page-put-it-together']);
-  // The first stage must stay complete: it ends with a page the reader can share.
-  assert.ok(ids.slice(0, practiceProject.stages[0].end).every(id => practiceTopic(id)));
+  // Version one must stay complete: it is the page's strongest suggestion.
+  assert.ok(ids.every(id => practiceTopic(id)));
   assert.equal(roughTime(practiceProject, practiceProject.stages[0]), '约 3 小时');
-  assert.equal(roughTime(practiceProject, practiceProject.stages[1]), null);
   const routes = practiceRoutes();
   for (const { topic, href } of listPlaces(practiceProject).filter(place => !own.includes(place.topic))) {
     const { canonical } = routes.find(page => page.route === href)!;

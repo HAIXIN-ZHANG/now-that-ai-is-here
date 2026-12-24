@@ -15,7 +15,9 @@ checked: 2026-12-24
 
 ### 起始代码
 
-对方没有可用的练习仓库，就请他在一个新的地方运行这段：
+跟着报名页做到这里的，就用他自己的 `course-signup`，先确认 `git status` 是干净的。README 里没有名额，就先在 `main` 上加一行“陶艺名额：10”并提交，再开始。
+
+没有这个项目，就请他在一个新的地方运行这段：
 
 ```bash
 mkdir git-branch &&
@@ -98,3 +100,7 @@ git commit -m "写下名额"
 
 1. 没做完的东西不影响能用的那份，也方便别人先看。
 2. So I can try a change without breaking the version that works, and others can review it first.
+
+### 下一个主题
+
+跟着报名页做的，下一个是“开一个 pull request”。按 Git 清单做的，下一个是“把分支合回去”。

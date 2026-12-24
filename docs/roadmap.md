@@ -20,7 +20,7 @@ The three books keep the same light, story-like voice. The project began as a se
 | **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) with a preface, 19 chapters and a coda. The [draft label](#current-holds) applies to Chapters 18 and 19 and the coda. No English edition. |
 | **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. A5 downloads are labelled “校样版” in Chinese (258 pages) and “Proof” in English (351 pages). |
 
-| **动手做** (practice section) | Hands-on basics for people starting out | [Live in Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/). 42 topics have their own prompt. The course sign-up project has 25 topics in its first version, 15 of them written. No English edition. |
+| **动手做** (practice section) | Hands-on basics for people starting out | [Live in Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/). 52 topics have their own prompt in the repository. The course sign-up project has 25 topics in its first version, all of them written. No English edition. |
 
 <a name="big-picture"></a>
 

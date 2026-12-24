@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
-import { listPlaces, practiceList, practiceProject, practiceTopic, type PracticeList } from '../../site/content/practice.ts';
+import { listPlaces, listState, practiceList, practiceLists, practiceProject, practiceTopic, type PracticeList } from '../../site/content/practice.ts';
 
 const url = (path: string) => withBasePath('/zh/' + path, process.env.NEXT_PUBLIC_BASE_PATH ?? '');
 const topic = 'practice/git-and-github/git-04-undo/';
@@ -28,23 +28,25 @@ test('a reader finds a checklist, copies a prompt and returns from the home page
   await expect(page).toHaveURL(new RegExp(topic + '$'));
 });
 
-test('the first seven topics run on without leaving the project', async ({ page, context, browserName }) => {
+test('the project runs from its first topic to its last without leaving it', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Copying needs Chromium permissions.');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(url('practice/'));
   await page.getByRole('link', { name: '从第 1 版开始' }).click();
   await page.getByRole('link', { name: '从第 1 个开始' }).click();
   const titles = [];
-  for (let position = 1; position <= 7; position++) {
-    await expect(page.locator('.practice-contents summary')).toContainText(`${position} / 25`);
+  const total = practiceProject.topics.length;
+  for (let position = 1; position <= total; position++) {
+    await expect(page.locator('.practice-contents summary')).toContainText(`${position} / ${total}`);
     titles.push(await page.getByRole('heading', { level: 1 }).textContent());
-    if (position < 7) await page.locator('a[rel="next"]').click();
+    if (position < total) await page.locator('a[rel="next"]').click();
   }
-  expect(titles).toEqual(practiceProject.topics.slice(0, 7).map(item => item.title));
-  await expect(page).toHaveURL(/course-signup\/git-github-pages\/$/);
+  expect(titles).toEqual(practiceProject.topics.map(item => item.title));
+  await expect(page.locator('a[rel="next"]')).toHaveCount(0);
+
+  await page.goto(url('practice/course-signup/git-github-pages/'));
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /practice\/git-and-github\/git-github-pages\/$/);
-  // Topics that are not written yet are passed over.
-  await expect(page.locator('a[rel="next"]')).toContainText('下一个 · 11');
+  await expect(page.locator('a[rel="next"]')).toContainText('下一个 · 8');
 
   await page.getByRole('button', { name: '复制 prompt' }).click();
   await expect(page.getByRole('button', { name: '已复制，去贴给 AI' })).toBeVisible();
@@ -54,8 +56,8 @@ test('the first seven topics run on without leaving the project', async ({ page,
   await page.getByRole('link', { name: '打开这个项目' }).click();
   await expect(page.getByRole('link', { name: '接着做第 7 个' })).toBeVisible();
   await page.getByRole('checkbox', { name: '用 GitHub Pages 放上网，我会了' }).check();
-  // Going on means the next written topic, not back to the start.
-  await expect(page.getByRole('link', { name: '接着做第 11 个' })).toBeVisible();
+  // Going on means the next topic, not back to the start.
+  await expect(page.getByRole('link', { name: '接着做第 8 个' })).toBeVisible();
   await expect(page.getByText('会了 1 个。')).toBeVisible();
 });
 
@@ -144,12 +146,14 @@ test('a finished list offers nothing to go on with', async ({ page }) => {
 
 test('unwritten lists and topics say so and lead nowhere', async ({ page }) => {
   await page.goto(url('practice/'));
-  await expect(page.getByText('工作方式（还没写）')).toBeVisible();
-  await expect(page.getByRole('link', { name: '工作方式' })).toHaveCount(0);
-  await page.goto(url('practice/course-signup/'));
-  await page.getByText('排整齐').click();
-  await expect(page.getByText('盒模型')).toBeVisible();
-  await expect(page.getByRole('link', { name: /盒模型/ })).toHaveCount(0);
+  const empty = practiceLists.find(list => listState(list) === 'empty')!;
+  await expect(page.getByText(empty.name + '（还没写）').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: empty.name, exact: true })).toHaveCount(0);
+  const started = practiceLists.find(list => listState(list) === 'started' && practiceTopic(list.topics[0].id))!;
+  const missing = started.topics.find(topic => !practiceTopic(topic.id))!;
+  await page.goto(url(`practice/${started.slug}/`));
+  await expect(page.getByText(missing.title)).toHaveCount(1);
+  await expect(page.getByRole('link', { name: missing.title })).toHaveCount(0);
 });
 
 test('marks stay on the device and move the suggested start', async ({ page }) => {

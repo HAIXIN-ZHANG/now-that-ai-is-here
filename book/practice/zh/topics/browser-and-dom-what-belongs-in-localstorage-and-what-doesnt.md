@@ -1,0 +1,181 @@
+---
+name: localStorage 能存什么，不能存什么
+line: 刚报上名，刷新一下，又没了。
+need: 会让页面照着数据显示名额
+time: 约 30 分钟
+out: 一个刷新以后还记得名额的页面
+checked: 2026-12-25
+---
+## 主题 · localStorage 能存什么，不能存什么
+
+### 开始前问
+
+1. 在网站上换过深色模式吗？第二天再来，它是怎么记得的？
+
+### 起始代码
+
+对方做过前面的主题，就接着用他自己的 `course-signup`，先看他的 `app.js` 里有没有 `courses` 和 `showSeats()`。没有就请他新建 `course-signup` 文件夹，照下面建好两个文件：
+
+`index.html`：
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>课程报名</title>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>课程报名</h1>
+    </header>
+    <main>
+      <article id="pottery">
+        <h2>陶艺</h2>
+        <p>周日 10:00</p>
+        <p class="left">还剩 10 个位子</p>
+      </article>
+      <article id="paint">
+        <h2>水彩</h2>
+        <p>周六 14:00</p>
+        <p class="left">还剩 2 个位子</p>
+      </article>
+      <article id="wood">
+        <h2>木工</h2>
+        <p>周六 10:00</p>
+        <p class="left">已满</p>
+      </article>
+      <h2>报名</h2>
+      <form id="signup">
+        <label for="name">名字</label>
+        <input id="name" name="name" required>
+        <label for="course">课程</label>
+        <select id="course" name="course">
+          <option value="pottery">陶艺</option>
+          <option value="paint">水彩</option>
+          <option value="wood">木工</option>
+        </select>
+        <button>报名</button>
+      </form>
+    </main>
+  </body>
+</html>
+```
+
+`app.js`：
+
+```js
+const courses = [
+  { id: 'pottery', name: '陶艺', seats: 10, signed: [] },
+  { id: 'paint', name: '水彩', seats: 3, signed: ['阿明'] },
+  { id: 'wood', name: '木工', seats: 2, signed: ['小林', '小周'] },
+];
+
+function seatsLeft(course) {
+  return course.seats - course.signed.length;
+}
+
+function showSeats() {
+  for (const course of courses) {
+    const line = document.querySelector('#' + course.id + ' .left');
+    const left = seatsLeft(course);
+    if (left > 0) {
+      line.textContent = '还剩 ' + left + ' 个位子';
+    } else {
+      line.textContent = '已满';
+    }
+  }
+}
+
+showSeats();
+```
+
+### 跳过小题
+
+1. （第 1 步）`localStorage.setItem('n', 3)` 以后，再取出来是数字还是文字？
+2. （第 2 步）存一个数组，为什么要先用 `JSON.stringify`？
+3. （第 3 步）登录用的密码，能不能放进去？
+
+### 学完能做到
+
+- 把数据存进浏览器，刷新以后再取出来。
+- 说得出哪些适合放，哪些不能放。
+
+### 不讲
+
+Cookie、`sessionStorage`、IndexedDB、把数据存到服务器。
+
+### 依据
+
+[MDN：localStorage](https://developer.mozilla.org/zh-CN/docs/Web/API/Window/localStorage)、[MDN：使用 Web Storage API](https://developer.mozilla.org/zh-CN/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API)、[OWASP：HTML5 安全](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html)
+
+### 步骤
+
+| 步 | 做什么 | 做到算完 |
+|---|---|---|
+| 1 | 在 Console 里存一样东西，刷新，再取出来 | 刷新以后还取得到；存进去的数字 3，取出来是 `'3'` |
+| 2 | 让 `app.js` 把课程数据存起来，打开时先用存好的 | 在 Console 里给陶艺加一个人并保存，刷新以后还是少一个位子 |
+| 3 | 在“检查”里把存的名额改成 999，再给六样东西分类：能放，还是不能放 | 页面上的位子变成九百多；六样都分对，说得出理由；最后清掉，页面回到原样 |
+
+### 每步怎么带（只给 AI 看）
+
+**第 1 步**
+- 先讲：页面一刷新，代码里的变量全部重来。想留住，可以请浏览器记在这台设备上，这就是 `localStorage`。
+- 必讲：它像一张两栏的表：左边是名字，右边是内容。内容只能是文字，存什么都会变成文字。
+- 没用过的人，先给他看写法，请他在 Console 里一行行敲：
+  ```js
+  localStorage.setItem('test', '小林');
+  localStorage.getItem('test');
+  ```
+- 提示：① 刷新以后，只敲第二行。 ② 再存一个数字 3，取出来看有没有引号。 ③ 在“检查”的 Application 里找 Local storage，看得到存了什么；Firefox 和 Safari 里叫 Storage 或“存储”。
+- 过关前问：取一个从来没存过的名字，得到什么？
+- 参考答案：`null`。
+
+**第 2 步**
+- 先讲：直接存数组，会变成 `[object Object]`，内容就丢了。要先把它变成一段文字，取出来再变回去。
+- 必讲：`JSON.stringify` 变成文字，`JSON.parse` 变回数据。第一次打开时什么都没存，要先用写好的那份。
+- 提示：① 把原来的 `const courses = [` 改名成 `const firstCourses = [`。 ② 下面写：
+  ```js
+  const saved = localStorage.getItem('course-signup');
+  const courses = saved ? JSON.parse(saved) : firstCourses;
+  ```
+  问号和冒号这种写法，意思是：有存过就用前面的，没有就用后面的。 ③ 再写一个 `save()`，里面是 `localStorage.setItem('course-signup', JSON.stringify(courses));`。然后在 Console 里敲 `courses[0].signed.push('小林'); save();`，刷新看看。
+- 过关前问：现在去改 `app.js` 里陶艺的 `seats`，刷新，页面会变吗？先猜，再试。
+- 参考答案：不会。已经有存好的，用的就是存好的那份。要先清掉，才会用新写的。
+
+**第 3 步**
+- 先讲：这份东西在用户手里，他看得到、改得动、随时能清掉。
+- 必讲：能放丢了也没关系、别人看到也没关系的。密码、登录凭证和别人的个人信息不要放：页面里只要混进一段坏代码，就能全部读走。真正的名额也不能只靠它，那要由服务器来记。
+- 提示：① 在 Application 里双击右边那一栏，把陶艺的 `"seats":10` 改成 `"seats":999`，回车，刷新。 ② 六样东西请他分：深色模式的选择、看过一次的提示、登录密码、报名人的电话、还没写完的草稿、这门课真正还剩几个位子。 ③ 最后在 Console 里敲 `localStorage.removeItem('course-signup')`，刷新。
+- 过关前问：朋友用他的手机打开你的页面，看得到你存的“小林”吗？
+- 参考答案：看不到。它只在你这台设备的这个浏览器里。
+- 分类的答案：深色模式和看过的提示能放。草稿看内容，里面没有要保密的就能放。密码、电话和真正的名额不能。
+
+### 跳过小题的答案（只给 AI 看）
+
+1. 文字，`'3'`。
+2. 它只能存文字。不先转，会变成 `[object Object]`，内容就丢了。
+3. 不能。页面里的任何代码都读得到，用户也不知道它躺在那里。
+
+### 常见错误（只给 AI 看）
+
+- 页面打不开，报错里提到 JSON：存的那段文字被改坏了，或者先前直接存了数组。清掉再试。
+- 数据改了，页面没变：存着旧的那份。先清掉。
+- 双击文件打开时，有的浏览器不一定记得住。换 Chrome，或者用放上网的那个网址试。
+- 放在 GitHub Pages 上时，同一个账号的几个项目用的是同一张表，所以名字要写得具体，比如 `course-signup`，不要用 `data`。
+
+### 讲清楚
+
+1. 为什么只有 `localStorage`，做不成真正的报名系统？
+2. 英文试一句：What would you not store in localStorage?
+
+答案要点（只给 AI 看）：
+
+1. 每个人的浏览器各存各的，别人看不到；用户还能随便改。大家共用的名额，要放在服务器。
+2. Passwords, login tokens or personal data, because any script on the page can read them.
+
+### 下一个主题
+
+合起来做：报名页。

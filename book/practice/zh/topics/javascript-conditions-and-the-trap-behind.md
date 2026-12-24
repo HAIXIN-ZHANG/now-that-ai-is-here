@@ -97,3 +97,7 @@ if (left > 0) {
 
 1. 0 是一个答案，没填要去问或给默认值，混在一起就会算错。
 2. Because === does not convert types, so there are fewer surprises.
+
+### 下一个主题
+
+数组和循环。
