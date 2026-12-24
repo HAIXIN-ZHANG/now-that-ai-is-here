@@ -245,7 +245,6 @@ export const landingHeader = defineRecipe({
     '@media (scripting: none)': {
       '& .search-trigger, & .appearance-control': { display: 'none' },
     },
-    'body:has(&) > .site-header': { display: 'none' },
     'html:has(&)': { scrollPaddingTop: '70px' },
     '& .appearance-trigger svg': { display: 'none' },
     '& .appearance-trigger::after': { content: '"Aa"', font: '600 1.1875rem/1 token(fonts.ui)' },

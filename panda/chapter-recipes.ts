@@ -355,6 +355,7 @@ export const passageTools = defineRecipe({
       border: 'token(borderWidths.stroke.subtle) solid currentColor',
     },
     '& .passage-actions': { display: 'flex', flexWrap: 'wrap', gap: '.5rem', alignItems: 'center' },
+    '& button': { color: 'token(colors.fg.link)' },
     '& .passage-actions button': { paddingInline: '.5rem', textDecoration: 'underline' },
     '& blockquote': { overflowWrap: 'anywhere', maxHeight: '9rem', overflow: 'auto' },
   },

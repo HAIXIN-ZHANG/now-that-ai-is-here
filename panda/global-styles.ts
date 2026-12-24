@@ -19,6 +19,8 @@ export const globalCss = defineGlobalStyles({
   },
   a: { color: 'token(colors.fg.link)', textUnderlineOffset: '0.25em' },
   'a:hover': { color: 'token(colors.accent.hover)' },
+  // Clear the browser's grey box. A button takes its look from its own recipe.
+  ':where(button)': { border: 0, background: 'none' },
   ':where(a, button, input, select, textarea, pre, [tabindex]):focus-visible': {
     outlineColor: 'token(colors.focus.ring)', outlineStyle: 'solid', outlineWidth: 'token(borderWidths.stroke.focus)',
     outlineOffset: 'token(spacing.focus.inset)',
@@ -46,7 +48,6 @@ export const globalCss = defineGlobalStyles({
     '& .chapter-overview-actions': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 24px' },
     '& .chapter-overview-actions a': { minHeight: 'token(sizes.size.actionMin)', display: 'inline-flex', alignItems: 'center' },
   },
-  '.site-header.companion-header': { display: 'flex', justifyContent: 'space-between', flexWrap: 'nowrap', '& nav': { flexBasis: 'auto' } },
   '.main:has(.companion-overview)': { width: '100%', maxWidth: 'none', padding: 0 },
   '.companion-overview': { width: 'min(100%, 72rem)', marginInline: 'auto', paddingInline: 'clamp(18px, 5vw, 64px)', paddingBottom: '48px' },
   '.companion-hero': {
@@ -81,7 +82,6 @@ export const globalCss = defineGlobalStyles({
     '@media (prefers-reduced-motion: no-preference)': { '& summary span': { transition: 'transform 160ms ease-out' } },
   },
   '.mobile-books': { display: 'none', '@media (max-width: 899px)': { display: 'block' } },
-  'body:has(.chapter-layout) .site-header nav .books-link': { '@media (max-width: 899px)': { display: 'none' } },
   '.book-choices .selected-volume': { position: 'relative', paddingInlineStart: '60px', '& img': { position: 'absolute', insetInlineStart: '12px', top: '50%', transform: 'translateY(-50%)', width: '37px', height: 'auto' } },
   '.site-header': {
     display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr) auto', alignItems: 'center',
@@ -90,11 +90,9 @@ export const globalCss = defineGlobalStyles({
     '@media (max-width: 899px)': {
       display: 'flex', flexWrap: 'wrap', gap: 'token(spacing.control.gap)',
       '& nav': { flexBasis: '100%', justifyContent: 'flex-end' },
-      '& .wordmark': { flex: '1 1 min-content', minWidth: 'min-content', textStyle: 'ui', fontWeight: 600 },
       '& .search-trigger': { marginInlineStart: 'auto' },
     },
   },
-  '.wordmark': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', minWidth: 0, minHeight: 'token(sizes.size.actionMin)', color: 'token(colors.fg.default)', textStyle: 'brand', textDecoration: 'none', '& span': { whiteSpace: 'pre' } },
   '.visually-hidden': { position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap', border: 0 },
   '.search-trigger': { justifySelf: 'center', gap: 'token(spacing.control.paddingInline)', '& kbd': { textStyle: 'mono', color: 'token(colors.fg.muted)' }, '@media (max-width: 899px)': { '& kbd': { display: 'none' } } },
   '.search-dialog': {
@@ -176,29 +174,10 @@ export const globalCss = defineGlobalStyles({
   'body:has(.chapter-layout[data-reader-locale="zh"]) .site-header': {
     width: '100%', maxWidth: 'none', paddingInline: 'token(spacing.card.padding)', minHeight: '68px', paddingBlock: 'token(spacing.control.gap)',
     backgroundColor: 'token(colors.bg.canvas)',
-    '& .wordmark': { textStyle: 'ui', fontWeight: 600 },
     '@media (min-width: 900px)': { position: 'sticky', top: 0, zIndex: 5 },
     '@media (max-width: 899px)': { gap: 'token(spacing.1)', '& nav': { gap: 'token(spacing.control.paddingInline)' } },
   },
-  '.chapter-header-menu': { display: 'none' },
-  '.chapter-header-links': { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'token(spacing.header.utilityGap)', '@media (max-width: 767px)': { gap: 'token(spacing.control.gap)' } },
   '.search-trigger-icon': { display: 'inline-block', width: '18px', height: '18px', flexShrink: 0, backgroundColor: 'currentColor', maskRepeat: 'no-repeat', maskPosition: 'center', maskSize: 'contain', '@media (forced-colors: active)': { forcedColorAdjust: 'none' } },
-  '@media (max-width: 899px) and (scripting: enabled)': {
-    'body:has(.chapter-layout, .home-layout, .chapter-overview) .site-header.shell.responsive-header': {
-      flexWrap: 'wrap', paddingInline: 'token(spacing.layout.gutterNarrow)', gap: 'token(spacing.1)', minHeight: '60px',
-      '& .wordmark': { flex: '1 1 min-content', minWidth: 'min-content', fontSize: '13px', lineHeight: '18px' },
-      '& nav': { flexBasis: 'auto', flex: 'none', gap: 0 },
-      '& .search-trigger': { width: 'token(sizes.size.actionMin)', minWidth: 'token(sizes.size.actionMin)', padding: 0, gap: 0 },
-      '& .search-trigger-label': { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' },
-      '& .search-trigger-icon': { display: 'inline-block' },
-      '& .chapter-header-links': { display: 'none' },
-      '& .chapter-header-menu': {
-        display: 'block', position: 'relative',
-        '& > summary': { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 'token(sizes.size.actionMin)', height: 'token(sizes.size.actionMin)', listStyle: 'none', cursor: 'pointer', borderRadius: 'token(radii.shape.control)', '&::-webkit-details-marker': { display: 'none' } },
-        '& .chapter-header-disclosure-links': { display: 'flex', flexDirection: 'column', position: 'absolute', top: '100%', right: 0, minWidth: '12rem', padding: 'token(spacing.control.gap)', backgroundColor: 'token(colors.bg.canvas)', border: 'token(borderWidths.stroke.subtle) solid token(colors.border.control)', borderRadius: 'token(radii.shape.control)', zIndex: 6, '& a': { minHeight: 'token(sizes.size.actionMin)', padding: 'token(spacing.control.gap)' } },
-      },
-    },
-  },
   '.main:has(.chapter-layout)' : { width: '100%', maxWidth: 'none', margin: 0, padding: 0 },
   'body:has(.chapter-layout[data-reader-locale="zh"]) > .site-footer': { display: 'none' },
   '.chapter-layout': {
@@ -343,10 +322,6 @@ export const globalCss = defineGlobalStyles({
     '@media (max-width: 767px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
   },
   // V2 homepage composition; index and reader content retain their independent layout contracts.
-  'body:has(.home-layout) .site-header': {
-    width: '100%', maxWidth: 'none', minHeight: '68px', paddingBlock: 'token(spacing.control.gap)', paddingInline: 'token(spacing.card.padding)',
-    '& .wordmark': { textStyle: 'ui', fontWeight: 600 },
-  },
   '.main:has(.home-layout)': { width: '100%', maxWidth: 'none', padding: 0, margin: 0 },
   '.home-layout': {
     display: 'grid', gridTemplateColumns: 'token(sizes.size.sidebarWide) minmax(0, 1fr)', alignItems: 'start',

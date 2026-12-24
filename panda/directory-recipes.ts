@@ -9,7 +9,6 @@ const ui = (size: 'label' | 'subhead', lineHeight: number, weight = 400) =>
 export const directoryPage = defineRecipe({
   className: 'v4-zh-directory',
   base: {
-    'body:has(&) > .site-header': { display: 'none' },
     '& .v4-home-language': { minWidth: touch, paddingInline: '6px' },
   },
 });
@@ -100,13 +99,6 @@ export const notePage = defineRecipe({
       textAlign: 'start', textDecoration: 'none', font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
     },
     '& .section-copy-status': { margin: 0, color: 'token(colors.fg.muted)', font: ui('label', 1.5) },
-  },
-});
-
-export const chapterOverview = defineRecipe({
-  className: 'english-chapter-overview',
-  base: {
-    'body:has(&) > .site-header': { display: 'none' },
   },
 });
 
