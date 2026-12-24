@@ -1,6 +1,6 @@
 # Contributing
 
-Help improve the books by **Jar & Prince Explore the World / 缸子太子与世界** and their reading website through a correction, a suggestion or a focused pull request. Find the books and reading links on the [Now That AI Is Here bookshelf](README.md).
+Help improve the books by **Jar & Prince Explore the World / 缸子太子与世界** their reading website and its practice pages through a correction, a suggestion or a focused pull request. Find the books and reading links on the [Now That AI Is Here bookshelf](README.md).
 
 You don’t owe the project a star or a recommendation. “I tried the example and still couldn’t work out why it failed” is useful feedback.
 
