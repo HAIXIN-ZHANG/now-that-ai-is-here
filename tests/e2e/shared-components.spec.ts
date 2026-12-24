@@ -101,6 +101,36 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
   });
+
+  test(`at ${width}px selecting text in the report and letting go outside keeps it open`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(at(chapter));
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    const trigger = page.locator('.chapter-end-meta .reader-report-trigger');
+    await trigger.press('Enter');
+    const dialog = page.getByRole('dialog', { name: '报告问题', exact: true });
+    const text = (await dialog.locator('p').first().boundingBox())!;
+    const inside = [text.x + 60, text.y + 10] as const;
+
+    await page.mouse.move(...inside);
+    await page.mouse.down();
+    await page.mouse.move(6, 6, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    await expect(dialog).toBeVisible();
+    expect(await page.evaluate(() => getSelection()!.toString())).not.toBe('');
+
+    await page.mouse.move(6, 6);
+    await page.mouse.down();
+    await page.mouse.move(...inside, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    await expect(dialog).toBeVisible();
+
+    await outside(page);
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
 }
 
 test('desktop search closes from outside and returns focus', async ({ page }) => {
