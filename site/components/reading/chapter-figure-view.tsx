@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { chapterFigureMotion } from './chapter-figure-motion.ts';
+import { Button } from '../ui/button.tsx';
 import { chapterFigure } from '../../styled-system/recipes/chapter-figure.js';
 
 type FigureProps = {
@@ -52,12 +53,12 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
       {!ready && <div className="chapter-figure-fallback">
         <strong role="status">{fallback === 'loading' ? (english ? 'Loading image…' : '正在加载图片…') : (english ? 'Image did not load' : '图没有加载出来')}</strong>
         <p>{alt}</p>
-        <button type="button" ref={retryButton} aria-disabled={fallback === 'loading'}
+        <Button visual={null} ref={retryButton} aria-disabled={fallback === 'loading'}
           onClick={() => {
             if (fallback === 'loading') return;
             setFallback('loading');
             setAttempt(attempt + 1);
-          }}>{english ? 'Reload image' : '重新加载'}</button>
+          }}>{english ? 'Reload image' : '重新加载'}</Button>
       </div>}
       <div className="chapter-figure-art" role="img" aria-label={alt} ref={inline} hidden={!ready}>
         {children}
@@ -109,12 +110,12 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
         }}>
       <div className="chapter-figure-dialog-panel">
         <div className="chapter-figure-dialog-actions">
-          <button type="button" onClick={() => {
+          <Button visual={null} onClick={() => {
             motion.current?.settleOpen();
             if (zoomed) viewport.current?.scrollTo({ left: 0, top: 0, behavior: 'instant' });
             setZoomed(!zoomed);
-          }}>{zoomed ? (english ? 'Fit image' : '全图') : (english ? 'Zoom to 150%' : '放大至 150%')}</button>
-          <button type="button" ref={closeButton} onClick={close}>{english ? 'Close image' : '关闭大图'}</button>
+          }}>{zoomed ? (english ? 'Fit image' : '全图') : (english ? 'Zoom to 150%' : '放大至 150%')}</Button>
+          <Button visual={null} ref={closeButton} onClick={close}>{english ? 'Close image' : '关闭大图'}</Button>
         </div>
         {zoomed && <p role="status">{english ? 'Scroll or swipe to see the whole image.' : '可滑动或滚动查看图片边缘。'}</p>}
         <div ref={viewport} className="chapter-figure-dialog-scroll" role="region" aria-label={english ? 'Scrollable image' : '图像滚动区'} tabIndex={0}>

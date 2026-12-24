@@ -1,3 +1,4 @@
+import { BackLink } from './ui/back-link.tsx';
 import { VolumeOneDownload } from './volume-one-download.tsx';
 import type { ReactNode } from 'react';
 import type { Locale } from '../config/i18n.ts';
@@ -31,7 +32,7 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
   return (
     <div className={directoryLayout() + ' ' + pageColumn()} data-edition={locale}>
       <section className="reading-index" aria-labelledby="contents-title">
-        <Link prefetch={false} className="page-back" href={bookCatalog.work.editions[locale].home}><span aria-hidden="true">‹</span> {bookCatalog.work.editions[locale].title}</Link>
+        <BackLink href={bookCatalog.work.editions[locale].home}>{bookCatalog.work.editions[locale].title}</BackLink>
         <div className="v4-contents-heading">
           <h1 id="contents-title">{locale === 'en' ? messages.directory.title : '目录'}</h1>
           {mapLink}

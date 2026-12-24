@@ -1,12 +1,14 @@
 'use client';
 
-import type { PointerEvent, SyntheticEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { resumeCard } from '../../styled-system/recipes/resume-card.js';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
+import { followLight } from '../ui/follow-light.ts';
+import { PlaceCardBody } from '../ui/place-card.tsx';
 
 type Saved = { chapter: ReadingLocator; heading?: { title: string }; stale: boolean; nearby: boolean; recovered?: unknown };
 
@@ -28,14 +30,6 @@ export function resumeNote(saved: Saved, locale: Locale) {
   return saved.heading && saved.heading.title !== saved.chapter.title ? saved.heading.title : null;
 }
 
-/** Keeps the light on a glass card or a capsule button under the pointer. Touch never moves it. */
-export function followLight(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType === 'touch') return;
-  const target = event.currentTarget, box = target.getBoundingClientRect();
-  target.style.setProperty('--light-x', event.clientX - box.left + 'px');
-  target.style.setProperty('--light-y', event.clientY - box.top + 'px');
-}
-
 export type ResumeCardContent = {
   book: BookId; locale: Locale; saved: Saved; place: string; note?: string | null; cover?: boolean;
 };
@@ -53,13 +47,6 @@ export function ReadingLink({ href, locale, label, className, onClick, card }: {
   const action = saved.stale ? getMessages(locale).continueReading.restart : locale === 'zh' ? '接着读' : 'Continue';
   return <a className={resumeCard()} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>
     {cover && <ReaderBookCover book={book} locale={locale} eager />}
-    <span className="resume-text">
-      <span className="resume-place"><b>{action}</b> · {place}</span>
-      <strong>{saved.chapter.title}</strong>
-      {note && <span className="resume-note">{note}</span>}
-    </span>
-    <span className="resume-go" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </span>
+    <PlaceCardBody action={action} place={place} title={saved.chapter.title} note={note} />
   </a>;
 }

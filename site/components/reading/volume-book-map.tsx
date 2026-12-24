@@ -4,6 +4,7 @@ import { bookMapPath } from '../../config/volume-map-paths.ts';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import Link from 'next/link';
+import { BackLink } from '../ui/back-link.tsx';
 import { useEffect, useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react';
 import { withBasePath } from '../../config/deployment.ts';
 import { volumePart, volumePartPath, type VolumePart } from '../../config/volume-map-paths.ts';
@@ -119,20 +120,20 @@ export function VolumeBookMap({ source, chapters, locale = 'zh' }: {
 
   return <SeriesPage locale={locale} className={volumePage()}><ReaderLandingHeader locale={locale} language={{ href: bookMapPath(locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
   <div className={"volume-map-shell " + pageColumn()} data-map-locale={locale} data-reader-tone={tone}>
-    <a className="page-back" href={back} aria-label={label} title={label}
-        onClick={event => {
-          if (event.button || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-          const previous = document.referrer && new URL(document.referrer);
-          if (!previous || previous.origin !== window.location.origin || window.history.length < 2) return;
-          const prefix = process.env.NEXT_PUBLIC_BASE_PATH;
-          const allowed = returnPath ? [back] : [localePath(locale), contents].map(path => withBasePath(path, prefix));
-          if (allowed.includes(previous.pathname)) {
-            event.preventDefault();
-            window.history.back();
-          }
-        }}>
-        <span aria-hidden="true">‹</span> {returnPath ? label : copy.short}
-      </a>
+    <BackLink native href={back} aria-label={label} title={label}
+      onClick={event => {
+        if (event.button || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+        const previous = document.referrer && new URL(document.referrer);
+        if (!previous || previous.origin !== window.location.origin || window.history.length < 2) return;
+        const prefix = process.env.NEXT_PUBLIC_BASE_PATH;
+        const allowed = returnPath ? [back] : [localePath(locale), contents].map(path => withBasePath(path, prefix));
+        if (allowed.includes(previous.pathname)) {
+          event.preventDefault();
+          window.history.back();
+        }
+      }}>
+      {returnPath ? label : copy.short}
+    </BackLink>
       <h1>{copy.title}</h1>
     <section className="volume-map-body" aria-label={copy.layers}>
       <p className="volume-map-intro">{source.mapIntroduction}</p>

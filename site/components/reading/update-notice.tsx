@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { chapterVisitKeys, type ReaderScope } from '../../config/reader-scope.ts';
 import { changedSinceVisit } from '../../content/edition-updates.ts';
+import { Button } from '../ui/button.tsx';
 import { updateNotice } from '../../styled-system/recipes/update-notice.js';
 
 type Props = ReaderScope & { chapterId: string; route: string; changedAt?: string };
@@ -59,6 +60,6 @@ export function UpdateNotice({ bookId, locale, chapterId, route, changedAt }: Pr
       ? zh ? '上次读过以后，这一篇有更新' : 'This essay has changed since your last visit.'
       : zh ? '上次读过以后，这一章有更新' : 'This chapter has changed since your last visit.'}</p>
     <Link href={route} onClick={shown.confirm}>{zh ? '查看更新记录' : 'View updates'}</Link>
-    <button type="button" onClick={() => { shown.confirm(); show(undefined); }}>{zh ? '关闭' : 'Dismiss'}</button>
+    <Button visual={null} onClick={() => { shown.confirm(); show(undefined); }}>{zh ? '关闭' : 'Dismiss'}</Button>
   </aside>;
 }

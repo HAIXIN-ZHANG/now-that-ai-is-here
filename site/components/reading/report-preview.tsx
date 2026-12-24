@@ -2,8 +2,11 @@
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { revisedPdfReference } from '../../content/downloads.ts';
+import { Button } from '../ui/button.tsx';
+import { copyText } from '../ui/copy-text.ts';
+import { followLight } from '../ui/follow-light.ts';
 import { canOpenCorrection, correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
-import { dialogPrimary } from '../../styled-system/recipes/dialog-primary.js';
+import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { readerReport } from '../../styled-system/recipes/reader-report.js';
 import { reportTrigger } from '../../styled-system/recipes/report-trigger.js';
 
@@ -36,7 +39,7 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
     <div className="correction-preview">
       <header>
         <h2 id={id}>{title}</h2>
-        <button ref={cancel} type="button" className="reader-report-cancel" onClick={() => dialog.current?.close()}>{zh ? '取消' : 'Cancel'}</button>
+        <Button visual={null} ref={cancel} className="reader-report-cancel" onClick={() => dialog.current?.close()}>{zh ? '取消' : 'Cancel'}</Button>
       </header>
       <p>{!issue
         ? (zh ? '反馈预览。以下内容不会发送。' : 'This feedback preview stays on this device.')
@@ -61,16 +64,11 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
         {zh ? '将选文附在 GitHub 草稿中' : 'Include the selected text in the GitHub draft'}
       </label>}
       {issue && <>
-        <a className={dialogPrimary()} href={issue} target="_blank" rel="noopener noreferrer">
+        <a className={primaryAction()} onPointerMove={followLight} href={issue} target="_blank" rel="noopener noreferrer">
           {zh ? '前往 GitHub 提交公开反馈' : 'Post public feedback on GitHub'} ↗
         </a>
         <p className="report-sign-in">{zh ? '需要 GitHub 账号，提交后公开。' : 'Requires a GitHub account. Submissions are public.'}</p>
-        <button type="button" className="reader-copy-location" onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(location);
-            setCopy('copied');
-          } catch { setCopy('manual'); }
-        }}>{zh ? '不方便公开？复制本章和小节信息' : 'Prefer not to post? Copy chapter and section details'}</button>
+        <Button visual={null} className="reader-copy-location" onClick={async () => setCopy(await copyText(location) ? 'copied' : 'manual')}>{zh ? '不方便公开？复制本章和小节信息' : 'Prefer not to post? Copy chapter and section details'}</Button>
         {copy === 'copied' && <p role="status">{zh ? '已复制出处' : 'Details copied'}</p>}
         {copy === 'manual' && <textarea readOnly rows={4} aria-label={zh ? '手动复制出处' : 'Copy details manually'}
           value={location} onFocus={event => event.currentTarget.select()} />}
@@ -85,12 +83,12 @@ export function ReportAction({ context, create, children, onStart }: {
   const [draft, setDraft] = useState<ReportDraft | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   return <>
-    <button ref={trigger} type="button" className={reportTrigger()} aria-haspopup="dialog" onClick={event => {
+    <Button visual={null} ref={trigger} className={reportTrigger()} aria-haspopup="dialog" onClick={event => {
       // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
       event.currentTarget.focus({ preventScroll: true });
       onStart?.();
       setDraft(create());
-    }}>{children}</button>
+    }}>{children}</Button>
     {draft && <ReportPreview context={context} draft={draft} dismiss={() => setDraft(null)}
       returnFocus={() => {
         // Native close restores focus before it queues the close event.

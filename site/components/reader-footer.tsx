@@ -14,7 +14,7 @@ export function ReaderFooter({ locale, prefetch, languageHref, mapLink, volumeOn
   const title = <Link prefetch={prefetch} href={localePath(locale)}>{messages.title}</Link>;
   const licence = <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>;
   const source = <a href={site.repository}>{zh ? '源文件在 GitHub' : 'Source on GitHub'}</a>;
-  return <footer className={readerFooter()} data-volume-one={volumeOneChapter || undefined} aria-label={zh ? '关于本书' : 'About the book'}>
+  return <footer className={readerFooter()} aria-label={zh ? '关于本书' : 'About the book'}>
     <div>
       <p>{title}{volumeOneChapter
         ? <span className="chapter-footer-byline">{messages.authorName}</span>

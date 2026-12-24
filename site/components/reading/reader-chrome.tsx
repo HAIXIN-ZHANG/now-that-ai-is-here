@@ -20,6 +20,8 @@ import { ReaderTextSettings } from './reader-text-settings.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
 import { useChapterEndDock } from './use-chapter-end-dock.ts';
 import { ReaderBookmarkList, toastText, useChapterBookmarks } from './reader-bookmarks.tsx';
+import { Button } from '../ui/button.tsx';
+import { IconButton } from '../ui/icon-button.tsx';
 import { routeProgress } from '../../styled-system/recipes/route-progress.js';
 import { readerHeader } from '../../styled-system/recipes/reader-header.js';
 import { readerDock } from '../../styled-system/recipes/reader-dock.js';
@@ -231,13 +233,13 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   }, [layout]);
 
   const contents = <>
-    {contentsMode === 'sheet' && <button className="reader-nearby" type="button" onClick={event => {
+    {contentsMode === 'sheet' && <Button visual={null} className="reader-nearby" onClick={event => {
       const body = event.currentTarget.closest<HTMLElement>('.reader-sheet-body');
       const link = body?.querySelector<HTMLAnchorElement>('.reader-book-navigation a[aria-current="page"]');
       if (!body || !link) return;
       centreCurrentChapter(body);
       link.focus({ preventScroll: true });
-    }}>{zh ? '附近章节' : 'Nearby chapters'}</button>}
+    }}>{zh ? '附近章节' : 'Nearby chapters'}</Button>}
     {outline && <div className="reader-outline">{outline}</div>}
     <div className="reader-book-navigation">
       <div id="reader-book-navigation">{navigation}</div>
@@ -273,7 +275,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
               setKeepNativeContents(false);
             }
           }}>
-          {wideContents ? <button type="button" data-wide-contents-trigger className="reader-dock-action"
+          {wideContents ? <Button visual={null} data-wide-contents-trigger className="reader-dock-action"
             aria-expanded={wideContents.open} aria-controls={wideContents.id} onClick={wideContents.toggle}
             onKeyDown={event => {
               if (event.key !== 'Escape' || !wideContents.open) return;
@@ -281,14 +283,14 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
               wideContents.toggle();
             }}>
             {contentsIcon}<span>{contentsLabel}</span>
-          </button> : contentsMode === 'sheet' ? <ReaderSheet kind="contents" centreCurrent={!work} triggerLabel={contentsLabel} title={contentsLabel} done={done}
+          </Button> : contentsMode === 'sheet' ? <ReaderSheet kind="contents" centreCurrent={!work} triggerLabel={contentsLabel} title={contentsLabel} done={done}
             triggerName={contentsName}
             icon={progressInDock ? <span className="reader-progress-slot" aria-hidden="true" /> : contentsIcon}
             actions={mapLink}>{contents}</ReaderSheet> :
             <ReadingDisclosure label={contentsLabel} dock centreCurrent={!work}>
               {(mapLink || onPin) && <div className="reader-contents-actions">
                 {mapLink}
-                {onPin && <button type="button" data-contents-pin onClick={onPin}>{zh ? '固定' : 'Pin'}</button>}
+                {onPin && <Button visual={null} data-contents-pin onClick={onPin}>{zh ? '固定' : 'Pin'}</Button>}
               </div>}
               {contents}
             </ReadingDisclosure>}
@@ -308,39 +310,39 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
         <ReaderBookmarkList locale={locale} bookmarks={bookmarks} continuation={continuation} sheet={mobile} />
       </div>
       {next && <div className="reader-end-dock" inert={!showNext}>
-        <button type="button" className="reader-end-tools" aria-label={zh ? '显示阅读工具' : 'Show reading tools'} onClick={event => {
+        <IconButton visual={null} label={zh ? '显示阅读工具' : 'Show reading tools'} className="reader-end-tools" onClick={event => {
           focusOnReveal.current = event.detail === 0;
           setCollapsed(false);
           restoreTools();
-        }}><ReaderIcon name="grid" /></button>
+        }}><ReaderIcon name="grid" /></IconButton>
         <a className="reader-end-go" data-chapter-link="dock" href={withBasePath(next.href, process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={nextName}>
           <span>{nextAction}{nextNumber && ` · ${nextNumber}`}</span><span aria-hidden="true">›</span>
         </a>
       </div>}
       {/* One number stays mounted across both dock states. */}
       {progressInDock && <span className="reader-dock-percent" aria-hidden="true">{progress}%</span>}
-      {collapsed && !showNext && <button type="button" className="reader-progress-pill"
+      {collapsed && !showNext && <Button visual={null} className="reader-progress-pill"
         aria-label={zh ? `展开阅读工具 · ${progress}%` : `Expand reading tools · ${progress}%`}
         onClick={event => {
           focusOnReveal.current = event.detail === 0;
           setCollapsed(false);
         }}><span className="reader-progress-ring" aria-hidden="true" style={{ '--reader-percent': `${progress}%` } as CSSProperties} />
-        {progressInDock ? <span className="reader-progress-slot" aria-hidden="true" /> : `${progress}%`}</button>}
+        {progressInDock ? <span className="reader-progress-slot" aria-hidden="true" /> : `${progress}%`}</Button>}
     </div>
     <div className="reader-header-actions">
       {chapter.language && <ChapterLanguageSwitch locale={locale} chapter={chapter.language} />}
-      <button type="button" className="reader-save-bookmark"
+      <IconButton visual={null} className="reader-save-bookmark"
       data-reader-hint={bookmarks.saved ? (zh ? '移除当前书签' : 'Remove bookmark') : (zh ? '保存此处' : 'Save here')}
-      aria-label={bookmarks.saved ? (zh ? '移除当前书签' : 'Remove current bookmark') : (zh ? '保存当前书签' : 'Save current bookmark')}
+      label={bookmarks.saved ? (zh ? '移除当前书签' : 'Remove current bookmark') : (zh ? '保存当前书签' : 'Save current bookmark')}
       aria-pressed={bookmarks.saved} data-bookmark-effect={bookmarks.toast === 'added' || bookmarks.toast === 'removed' ? bookmarks.toast : undefined}
-      onClick={bookmarks.toggle}><ReaderIcon name="bookmark" filled={bookmarks.saved} /></button>
+      onClick={bookmarks.toggle}><ReaderIcon name="bookmark" filled={bookmarks.saved} /></IconButton>
     </div>
     <div className="reader-progress-track" aria-hidden="true"><div style={{ width: `${progress}%` }} /></div>
     {bookmarks.toast === 'added' && <span className="reader-bookmark-ribbon" aria-hidden="true" />}
     <div className="reader-bookmark-toast" data-visible={bookmarks.toast !== null}>
       <span role="status">{bookmarks.toast ? toastText(zh, bookmarks.toast) : ''}</span>
       {(bookmarks.toast === 'added' || bookmarks.toast === 'removed') && bookmarks.undo &&
-        <button type="button" onClick={bookmarks.undoChange}>{zh ? '撤销' : 'Undo'}</button>}
+        <Button visual={null} onClick={bookmarks.undoChange}>{zh ? '撤销' : 'Undo'}</Button>}
     </div>
   </header>;
 }

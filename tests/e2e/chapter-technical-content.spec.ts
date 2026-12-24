@@ -56,6 +56,7 @@ test('source code stays keyboard-scrollable and clipboard refusal exposes select
         },
       },
     });
+    document.execCommand = () => false;
   });
   await page.goto(at(second));
   const well = page.locator('article figure.reading-code__root').first();

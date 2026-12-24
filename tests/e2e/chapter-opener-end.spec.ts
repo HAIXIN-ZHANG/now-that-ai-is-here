@@ -71,9 +71,12 @@ test('English next steps continue through Chapter 22, the former overview and th
 });
 
 test('chapter-end share falls back to the actual last section and reporting stays a preview', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
-    configurable: true, value: { writeText: async () => { throw new Error('Local clipboard refusal'); } },
-  }));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: async () => { throw new Error('Local clipboard refusal'); } },
+    });
+    document.execCommand = () => false;
+  });
   await page.goto(at(zhChapter));
   const last = await page.locator('.chapter-prose :is(h2,h3,h4,h5,h6)[id]').last().getAttribute('id');
   const end = page.locator('.chapter-end');
@@ -222,3 +225,28 @@ for (const locale of ['zh', 'en'] as const) {
     await expect(next).toHaveAttribute('href', read + '06-colour-token-intent/');
   });
 }
+
+test('all three books end a chapter with one capsule and the same quiet row', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const endings: [path: string, next: string, previous: string][] = [
+    ['/zh/read/browser-foundations/', '继续阅读下一章', '上一章'],
+    ['/zh/books/everyday-life/read/essay-01/', '继续阅读下一篇', '上一篇'],
+    ['/zh/books/production-guide/read/chapter-01/', '继续阅读下一章', '上一章'],
+    ['/zh/books/production-guide/read/fishing/', '继续阅读尾声', '上一章'],
+    ['/read/browser-foundations/', 'Next chapter', 'Previous'],
+    ['/books/everyday-life/read/essay-01/', 'Next essay', 'Previous'],
+  ];
+  for (const [path, label, previous] of endings) {
+    await page.goto(at(path));
+    const end = page.locator('.chapter-end');
+    const next = end.locator('.chapter-end-next');
+    await expect(next, path).toHaveCount(1);
+    await expect(next, path).toHaveAccessibleName(new RegExp('^' + label + ' ·'));
+    await expect(next, path).toHaveCSS('border-radius', '24px');
+    const row = end.locator('.chapter-work-actions');
+    await expect(row.getByRole('link', { name: previous }), path).toBeVisible();
+    await expect(row.getByRole('button'), path).toHaveText(path.startsWith('/zh/')
+      ? ['分享本节', '报告问题'] : ['Share this section', 'Report a problem']);
+    await expect(row.locator('.chapter-end-next'), path).toHaveCount(0);
+  }
+});

@@ -150,7 +150,7 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 ### Practice section · 动手做
 
-**Status, 24 December 2026.** On 24 December the author approved starting before Phase 3, so that friends can try the section on the real site. The author then accepted the Chinese screens on Figma page 17 and approved the site code. The Chinese pages are built and await review. Release needs separate approval. There is no English edition.
+**Status, 24 December 2026.** On 24 December the author approved starting before Phase 3, so that friends can try the section on the real site. The author then accepted the Chinese screens on Figma page 17 and approved the site code. [PR #160](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/160) merged and went live the same day as `eb32937`. The author asked for release first, so there was no independent review. The English edition and the link from Chapter 26 are not done.
 
 **In this repository.** Prompt sources are in `book/practice/zh`, the checklists are in `site/content/practice-catalogue.json` and the pages are under `/zh/practice/`. To add a topic, list it in the checklists and write one prompt file named after its ID. The page, links and styles follow from those two.
 
@@ -182,7 +182,7 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 **Next, in order**
 
-1. Review and release the Chinese pages, each under the usual separate approval.
+1. The Chinese pages are released. An independent review has not been done.
 2. A few friends of the author try the Git topics on the site. All ten add up to about 7 hours 20 minutes by estimate, so suggest two or three each. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
 3. **Stop:** the author reads the feedback and settles the four proposals above.
 4. Finish and test one group of Chinese topics at a time, then adapt that group into English. Draw the English screens in Figma before building them.
@@ -221,5 +221,5 @@ Record what readers could explain afterwards, which example helped and where the
 
 - Review the combined Figma design and confirm release actions separately. The author writes the homepage line.
 - Choose trial readers and timing, and decide whether to reopen any [held work](#current-holds).
-- Review the built [practice section](#practice-section) and approve its release. After friends have tried it, settle its four proposals.
+- After friends have tried the [practice section](#practice-section), settle its four proposals.
 - Decide on a custom domain and timing separately from the repository and Pages move.

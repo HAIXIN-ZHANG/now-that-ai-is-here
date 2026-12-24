@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 
 import { contentsHeadingLanded } from './reading-progress.tsx';
+import { Button } from '../ui/button.tsx';
 import { readerSheet } from '../../styled-system/recipes/reader-sheet.js';
 
 export const mobileQuery = '(width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)';
@@ -159,8 +160,8 @@ export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon
   }
 
   return <div className="reader-v4-sheet-control">
-    <button ref={trigger} type="button" className="reader-dock-action" aria-label={triggerName} aria-controls={id} aria-haspopup="dialog"
-      onClick={() => move(true)}>{icon}<span>{triggerLabel}</span></button>
+    <Button visual={null} ref={trigger} className="reader-dock-action" aria-label={triggerName} aria-controls={id} aria-haspopup="dialog"
+      onClick={() => move(true)}>{icon}<span>{triggerLabel}</span></Button>
     <dialog ref={sheet} id={id} className={readerSheet()} data-sheet={kind} aria-labelledby={id + '-title'}
       onCancel={event => { event.preventDefault(); move(false); }}
       onClick={click}
@@ -188,7 +189,7 @@ export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon
         <div className="reader-sheet-heading">
           <h2 id={id + '-title'}>{title}</h2>
           <div className="reader-sheet-actions">
-            {actions}<button ref={closeButton} type="button" onClick={() => move(false)}>{done}</button>
+            {actions}<Button visual={null} ref={closeButton} onClick={() => move(false)}>{done}</Button>
           </div>
         </div>
         <div className="reader-sheet-body">{children}</div>

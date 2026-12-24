@@ -1,3 +1,4 @@
+import { BackLink } from './ui/back-link.tsx';
 import { UpdateLog } from './reading/update-log.tsx';
 import { publishedLog } from '../content/published-log.ts';
 import { SeriesPage } from './series-page.tsx';
@@ -156,7 +157,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
       sourceHash: note.sha256, publicPath: page.route };
     return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>{header}
       <div className={pageColumn() + ' ' + notePage()}>
-        <Link prefetch={false} className="page-back" href={bookHome}><span aria-hidden="true">‹</span> {bookCatalog[bookId].editions[locale].title}</Link>
+        <BackLink href={bookHome}>{bookCatalog[bookId].editions[locale].title}</BackLink>
         <article className={chapterProse()} data-source-sha256={note.sha256}>
           {note.tree.children.map((node, index) => <Fragment key={index}>
             <MarkdownContent node={node} sharing={sharing} />
@@ -176,7 +177,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
     {header}
     <div className={directoryLayout() + ' ' + pageColumn()} data-edition={locale}>
       <section className="reading-index" aria-labelledby="contents-title">
-        <Link prefetch={false} className="page-back" href={bookHome}><span aria-hidden="true">‹</span> {edition.title}</Link>
+        <BackLink href={bookHome}>{edition.title}</BackLink>
         <h1 id="contents-title">{contents}</h1>
         {edition.notice && <p>{edition.notice}</p>}
         {continuation}

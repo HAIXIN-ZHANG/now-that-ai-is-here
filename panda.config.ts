@@ -7,11 +7,11 @@ import {
   glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
 } from './panda/reader-recipes.ts';
 import {
-  chapterFigure, dialogPrimary, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
+  chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
   readerReport, recoveryNotice, reportTrigger,
 } from './panda/passage-recipes.ts';
 import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
-import { checkBox, copyField, placeCard, primaryAction, rowList, textAction } from './panda/control-recipes.ts';
+import { checkBox, copyField, primaryAction, rowList, textAction } from './panda/control-recipes.ts';
 import { practicePage, practicePanel } from './panda/practice-recipes.ts';
 import { desktopPalette, searchDialog } from './panda/search-recipes.ts';
 import {
@@ -83,10 +83,10 @@ export default defineConfig({
         action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
         bookShelf, entryPage, homePage, landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
-        chapterFigure, dialogPrimary, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
+        chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
         desktopPalette, searchDialog, readingNavigation, practicePage, practicePanel,
-        checkBox, copyField, placeCard, primaryAction, rowList, textAction,
+        checkBox, copyField, primaryAction, rowList, textAction,
         adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
         openingTitles, passageTools, shortReading,
         chapterOverview, chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,

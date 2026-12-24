@@ -5,17 +5,8 @@ import { copyField } from '../../styled-system/recipes/copy-field.js';
 import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { textAction } from '../../styled-system/recipes/text-action.js';
 import { Button } from './button.tsx';
-
-async function copy(text: string) {
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* Try the older way below. */ }
-  // Some in-app browsers block the Clipboard API but still allow this.
-  const field = document.createElement('textarea');
-  field.value = text;
-  field.style.position = 'fixed';
-  document.body.append(field);
-  field.select();
-  try { return document.execCommand('copy'); } catch { return false; } finally { field.remove(); }
-}
+import { copyText } from './copy-text.ts';
+import { followLight } from './follow-light.ts';
 
 export type CopyButtonProps = {
   children: string;
@@ -36,9 +27,9 @@ export function CopyButton({ children, source, labels, primary = false, label, o
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => { if (manual) { field.current?.focus(); field.current?.select(); } }, [manual]);
   return <>
-    <Button visual={null} className={primary ? primaryAction() : textAction()} aria-label={message ? undefined : label} onClick={async () => {
+    <Button visual={null} className={primary ? primaryAction() : textAction()} aria-label={message ? undefined : label} onPointerMove={primary ? followLight : undefined} onClick={async () => {
       const text = 'text' in source ? source.text : document.getElementById(source.from)?.textContent ?? '';
-      const copied = await copy(text);
+      const copied = await copyText(text);
       if (copied) onCopied?.();
       setManual(copied ? '' : text);
       setMessage(copied ? labels.copied : labels.failed);

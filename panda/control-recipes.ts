@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 
-// Shared pieces for checklists. Each recipe belongs to one component in site/components/ui.
+// Buttons and rows shared by every page. Each recipe belongs to one component in site/components/ui.
 const touch = 'token(sizes.size.actionMin)';
 const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
 const ui = (size: 'label' | 'subhead', lineHeight: number, weight = 400) =>
@@ -9,15 +9,42 @@ const ring = (offset: string) => ({
   '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: offset },
 });
 
-// The one strong action on a page, as a link or a button.
+// Runs a little past its target, for small things under the pointer.
+export const spring = 'cubic-bezier(.34,1.56,.64,1)';
+export const sheen = 'linear-gradient(rgb(255 255 255 / .08), transparent 75%)';
+// The one solid button on the site: a capsule with a faint sheen on top, a soft coloured shadow below and a glow that follows the pointer.
+export const capsule = {
+  position: 'relative', isolation: 'isolate', border: 'none', borderRadius: '24px', textDecoration: 'none',
+  color: 'token(colors.onAccent)', backgroundColor: 'token(colors.accent.default)', backgroundImage: sheen,
+  boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .18), 0 6px 14px -8px color-mix(in srgb, token(colors.accent.default) 45%, transparent)',
+  '&::before': {
+    content: '""', position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', opacity: 0,
+    background: 'radial-gradient(72px circle at var(--light-x, 50%) var(--light-y, 0px), rgb(255 255 255 / .16), transparent)',
+  },
+  '&:visited': { color: 'token(colors.onAccent)' },
+  '@media (hover: hover)': {
+    '&:hover': {
+      // A deeper base keeps the label readable under the glow.
+      color: 'token(colors.onAccent)', textDecoration: 'none', backgroundColor: 'token(colors.accent.hover)',
+      boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .18), 0 12px 20px -10px color-mix(in srgb, token(colors.accent.default) 60%, transparent)',
+      '&::before': { opacity: 1 },
+    },
+  },
+  '@media (prefers-reduced-motion: no-preference)': {
+    transition: `transform 380ms ${spring}, box-shadow 300ms, background-color 300ms`,
+    '&::before': { transition: 'opacity 240ms' },
+    '@media (hover: hover)': { '&:hover': { transform: 'translateY(-2px)' } },
+    '&:active': { transform: 'scale(.96)', transitionDuration: '100ms' },
+  },
+  '@media (forced-colors: active)': { border: '1px solid LinkText' },
+} as const;
+
+// The one strong action on a page or in a dialog, as a link or a button.
 export const primaryAction = defineRecipe({
   className: 'primary-action',
   base: {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', minHeight: '48px', padding: '10px 26px',
-    border: 0, borderRadius: 'token(radii.shape.control)', background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
-    font: '650 1rem/1.4 token(fonts.ui)', textAlign: 'center', textDecoration: 'none', cursor: 'pointer', ...ring('2px'),
-    '&:hover': { filter: 'brightness(.93)' },
-    '@media (forced-colors: active)': { border: '1px solid ButtonText' },
+    ...capsule, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', minHeight: '48px', padding: '10px 28px',
+    font: '650 1rem/1.4 token(fonts.ui)', textAlign: 'center', cursor: 'pointer', ...ring('2px'),
   },
 });
 
@@ -61,25 +88,11 @@ export const checkBox = defineRecipe({
   },
 });
 
-export const placeCard = defineRecipe({
-  className: 'place-card',
-  base: {
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '18px', marginTop: '20px', padding: '14px 16px',
-    border: hairline, borderRadius: 'token(radii.shape.panel)',
-    'h2 + &': { marginTop: 0 },
-    '& > div': { display: 'grid', gap: '4px', minWidth: 0 },
-    '& strong': { font: '700 1.125rem/1.45 token(fonts.readingChinese)', textWrap: 'pretty', '&:lang(en)': { fontFamily: 'token(fonts.readingEnglish)' } },
-    '& :is(small, span)': { color: 'token(colors.fg.muted)', font: ui('subhead', 1.45) },
-    '& small': { fontSize: 'token(fontSizes.ui.label)' },
-    '@media (max-width: 599px)': { flexDirection: 'column', alignItems: 'stretch', gap: '14px' },
-  },
-});
-
 // One soft card per group. A row is a link, plain text or a fold, with an optional control at its end.
 export const rowList = defineRecipe({
   className: 'row-list',
   base: {
-    listStyle: 'none', margin: 0, padding: 0, borderRadius: '14px', background: 'token(colors.bg.subtle)',
+    listStyle: 'none', margin: 0, padding: 0, borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
     '& > li': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', margin: 0, borderTop: hairline,
       '&:first-child': { borderTop: 0 },
@@ -89,7 +102,7 @@ export const rowList = defineRecipe({
       display: 'grid', gridTemplateColumns: '30px minmax(0, 1fr) auto', alignItems: 'center', columnGap: '8px', minHeight: '51px',
       gridColumn: '1 / -1', gridRow: 1, padding: '13px 18px', color: 'inherit', textDecoration: 'none',
       '&:focus-visible': {
-        outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '-3px', borderRadius: '14px',
+        outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '-3px', borderRadius: 'token(radii.shape.panel)',
       },
     },
     '& .row-number': { font: ui('subhead', 1.45, 500), fontVariantNumeric: 'tabular-nums' },

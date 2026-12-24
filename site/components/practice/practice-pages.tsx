@@ -10,6 +10,7 @@ import { practicePage } from '../../styled-system/recipes/practice-page.js';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { textAction } from '../../styled-system/recipes/text-action.js';
+import { BackLink } from '../ui/back-link.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
 import { FoldRow, Row, RowList } from '../ui/row-list.tsx';
 import {
@@ -62,7 +63,7 @@ function Page({ children, back, index, topic }: {
   return <SeriesPage locale="zh">
     <ReaderLandingHeader locale="zh" practice={index ? 'page' : 'section'} />
     <div className={pageColumn() + ' ' + practicePage()} data-topic={topic || undefined}>
-      <Link prefetch={false} className="page-back" href={back.href}><span aria-hidden="true">‹</span> {back.label}</Link>
+      <BackLink href={back.href}>{back.label}</BackLink>
       {children}
     </div>
   </SeriesPage>;
@@ -139,7 +140,7 @@ export function PracticeListPage({ list }: { list: PracticeList }) {
       <div className="practice-links"><CopyPrompt source={{ text: overviewPrompt(list) }}>先看全貌，复制这段 prompt</CopyPrompt></div>
     </>}
     <p className="practice-note">{list.topics.length} 个主题。<KnownCount ids={list.topics.map(topic => topic.id)} />会的在右边打勾，跳过就行。</p>
-    {shared && <PlaceCard caption="这一组先共用一份 prompt" title={shared.name} href={topicPath(list, shared.id)} action="打开" />}
+    {shared && <PlaceCard place="这一组先共用一份 prompt" title={shared.name} href={topicPath(list, shared.id)} />}
     {stagesOf(list).map(stage => {
       const time = stageTime(list, stage);
       const rows = <RowList start={stage.start}>{list.topics.slice(stage.start - 1, stage.end).map((topic, index) => {

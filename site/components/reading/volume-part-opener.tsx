@@ -1,6 +1,7 @@
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import Link from 'next/link';
+import { BackLink } from '../ui/back-link.tsx';
 import { localePath, type Locale } from '../../config/i18n.ts';
 import { mapFromPart, volumePartPath } from '../../config/volume-map-paths.ts';
 import { chapterNumber, chapterPath, type ChapterEntry } from '../../content/manifest.ts';
@@ -20,7 +21,7 @@ export function VolumePartOpener({ source, chapters, locale = 'zh' }: {
   const contents = en ? 'Back to contents' : '返回目录';
   return <SeriesPage locale={locale} className={volumePage()}><ReaderLandingHeader locale={locale} language={{ href: volumePartPath(source.part, locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
   <VolumePartSurface>
-    <Link className="page-back" href={localePath(locale, 'read/')} aria-label={contents}><span aria-hidden="true">‹</span> {en ? 'Contents' : '目录'}</Link>
+    <BackLink prefetch="auto" href={localePath(locale, 'read/')} aria-label={contents}>{en ? 'Contents' : '目录'}</BackLink>
     <article className="volume-part-body" data-map-locale={locale} aria-labelledby="volume-part-title">
       <header className={'volume-part-start ' + openingTitles()}>
         <p className="volume-part-number" aria-label={source.label}>{roman[source.part - 1]}</p>

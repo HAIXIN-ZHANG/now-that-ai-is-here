@@ -4,6 +4,7 @@ import { createContext, useContext, useRef, useState, useSyncExternalStore, type
 import { withBasePath } from '../../config/deployment.ts';
 import { localePath, type Locale } from '../../config/i18n.ts';
 import type { chapterStops } from './study-routes.tsx';
+import { Button } from '../ui/button.tsx';
 import { routeStatus } from '../../styled-system/recipes/route-status.js';
 
 type Stops = ReturnType<typeof chapterStops>;
@@ -49,10 +50,10 @@ export function RouteStatus({ locale }: { locale: Locale }) {
   return <div className={routeStatus()} ref={status} tabIndex={-1}>
     <span>{zh ? `第 ${route.stop.number} 章` : `Chapter ${route.stop.number}`}</span>
     <span role="status">{route.left && (zh ? '已退出路线，按全书顺序阅读' : 'You’ve left the route. Reading in book order.')}</span>
-    {!route.left && <button type="button" onClick={() => {
+    {!route.left && <Button visual={null} onClick={() => {
       status.current?.focus({ preventScroll: true });
       route.leave();
-    }}>{zh ? '退出路线' : 'Leave route'}</button>}
+    }}>{zh ? '退出路线' : 'Leave route'}</Button>}
   </div>;
 }
 

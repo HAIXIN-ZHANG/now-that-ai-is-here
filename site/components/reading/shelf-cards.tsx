@@ -9,7 +9,9 @@ import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 import { useLatestReading } from './latest-reading.ts';
-import { followLight, placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
+import { followLight } from '../ui/follow-light.ts';
+import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
+import { Button } from '../ui/button.tsx';
 
 export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: { label: string; title: string; href: string; draft?: true }[] };
 type Props = { item: ShelfItem; locale: Locale };
@@ -114,10 +116,10 @@ export function ShelfCards({ items, locale }: { items: ShelfItem[]; locale: Loca
           {item.home && <div className="shelf-actions">
               <EditionActions item={item} locale={locale} />
               {!!outline?.length && <>
-                <button id={panelId + '-button'} type="button" aria-expanded={open} aria-controls={panelId}
+                <Button visual={null} id={panelId + '-button'} aria-expanded={open} aria-controls={panelId}
                   onClick={() => setExpanded(open ? null : item.id)}>
                   {zh ? '目录' : 'Contents'} <span aria-hidden="true">{open ? '−' : '+'}</span>
-                </button>
+                </Button>
                 <noscript><a href={local(readingRoot(item.id, locale))}>{zh ? '目录' : 'Contents'}</a></noscript>
               </>}
             </div>}
@@ -125,7 +127,7 @@ export function ShelfCards({ items, locale }: { items: ShelfItem[]; locale: Loca
         {!!outline?.length && <div className="shelf-outline" id={panelId} hidden={!open}>
           <div>
             <small>{books[item.id]} · {item.id === 'guide' ? '序、19 章与尾声' : outline.length + (zh ? item.id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
-            <button type="button" onClick={close}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></button>
+            <Button visual={null} onClick={close}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></Button>
           </div>
           <div>{outline.map(row => <Link prefetch={false} href={row.href} key={row.href}>
             <small>{row.label}</small>{row.title}

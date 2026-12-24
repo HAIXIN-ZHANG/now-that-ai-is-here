@@ -2,7 +2,10 @@
 
 import { useId, useRef, useState } from 'react';
 import type { Locale } from '../../config/i18n.ts';
+import { Button } from '../ui/button.tsx';
+import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { queueFigure } from '../../styled-system/recipes/queue-figure.js';
+import { followLight } from '../ui/follow-light.ts';
 
 // Chapter 24 uses an ideal steady flow for ten seconds, with no rejections.
 // Unfinished requests include those already occupying a connection.
@@ -46,9 +49,9 @@ export function QueueFigure({ locale }: { locale: Locale }) {
       </div>)}
       <div>{zh ? '占用时间从 0.2 秒增加到 0.5 秒，每秒能办完的就从 40 份降到 16 份。十秒内来了 600 份，没办完的从 200 份增到 440 份，含正在办的。此时停收，清空这两批未办完的请求分别约需 5 秒和 27.5 秒。'
         : 'Holding a connection for 0.5 seconds instead of 0.2 cuts capacity from 40 to 16 requests a second. Of 600 arrivals in ten seconds, the unfinished count rises from 200 to 440, including work in progress. If arrivals stop then, clearing the entire backlog takes about 5 seconds and 27.5 seconds respectively.'}</div>
-      <button className="queue-try" type="button" ref={enter} onClick={() => {
+      <Button visual={null} className={primaryAction() + ' queue-try'} onPointerMove={followLight} ref={enter} onClick={() => {
         choose(0); requestAnimationFrame(() => first.current?.focus());
-      }}>{zh ? '试一试' : 'Try it'}</button>
+      }}>{zh ? '试一试' : 'Try it'}</Button>
     </> : <>
       <fieldset>
         <legend>{zh ? '每份占用连接的时间' : 'Time holding a connection'}</legend>
@@ -66,9 +69,9 @@ export function QueueFigure({ locale }: { locale: Locale }) {
           ? '如果这时停止接收，剩下的 ' + current.open + ' 份（含正在办的）还要约 ' + current.drain + ' 秒才能办完。'
           : 'If arrivals stop now, the remaining ' + current.open + ' requests, including work in progress, take about ' + current.drain + ' seconds to finish.'}</div>
       </div>
-      <button className="queue-return" type="button" onClick={() => {
+      <Button visual={null} className="queue-return" onClick={() => {
         choose(null); requestAnimationFrame(() => enter.current?.focus());
-      }}>{zh ? '返回静态图' : 'Back to the static figure'}</button>
+      }}>{zh ? '返回静态图' : 'Back to the static figure'}</Button>
     </>}
     <div className="queue-sample">{zh ? '另一组 100 次请求中，90 次各用 0.1 秒，10 次各用 3 秒。平均 0.39 秒，P95 为 3 秒。'
       : 'In a separate sample of 100 requests, 90 take 0.1 seconds each and 10 take 3 seconds each. The mean is 0.39 seconds and P95 is 3 seconds.'}</div>
