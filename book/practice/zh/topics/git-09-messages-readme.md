@@ -1,51 +1,50 @@
 ---
-name: 写清楚提交说明和 README
+name: 写清楚提交说明
 line: 三个月后来看的人，多半是你自己。
 need: 会提交
-time: 约 45 分钟
-out: 几条看得懂的提交，和一份照着能跑起来的 README
-checked: 2026-12-23
+time: 约 25 分钟
+out: 几条看得懂的提交
+checked: 2026-12-24
 ---
-## 主题 · 写清楚提交说明和 README
+## 主题 · 写清楚提交说明
 
 ### 开始前问
 
 1. 翻过自己以前的提交说明吗？看得懂吗？
-2. 手上有没有一个想给面试官看的项目？
 
 ### 起始代码
 
 对方没有可用的练习仓库，就请他在一个新的地方运行这段：
 
 ```bash
-mkdir git-words
-cd git-words
-git init -b main
-echo "课程报名" > README.md
-echo "console.log('名额：10');" > seats.js
-git add .
+mkdir git-words &&
+cd git-words &&
+git init -b main &&
+git config user.name "练习" &&
+git config user.email "practice@example.com" &&
+echo "课程报名" > README.md &&
+echo "console.log('名额：10');" > seats.js &&
+git add . &&
 git commit -m "开始项目"
 ```
 
 ### 跳过小题
 
-1. “更新代码”这条说明，缺了什么？
-2. 一次提交里该放多少东西？
-3. README 第一屏该让人知道什么？
+1. （第 1 步）“更新代码”这条说明，缺了什么？
+2. （第 2 步）一次提交里该放多少东西？
 
 ### 学完能做到
 
 - 把一堆改动分成几次说得清的提交。
 - 写出说得清“改了什么、为什么”的说明。
-- 写一份陌生人照着能跑的 README。
 
 ### 不讲
 
-各种提交格式规范、徽章、自动生成更新日志。
+各种提交格式规范、自动生成更新日志。
 
 ### 依据
 
-[git-commit](https://git-scm.com/docs/git-commit)、[GitHub：关于 README](https://docs.github.com/zh/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)
+[git-commit](https://git-scm.com/docs/git-commit)
 
 ### 步骤
 
@@ -53,8 +52,7 @@ git commit -m "开始项目"
 |---|---|---|
 | 1 | 改写三条差的说明：“更新”“修 bug”“改了一下名额那里” | 每条都看得出改了什么，能写原因的写了原因 |
 | 2 | 把 `seats.js` 的名额改成 20，README 加一行说明，分成两次提交 | `git log --oneline` 多两条，`git show` 看每条只有一个文件 |
-| 3 | 写 README：这是什么、怎么跑、现在能做什么、还不能做什么 | 四样都有，命令能复制 |
-| 4 | 换一个新文件夹，照着自己的 README 从头跑一遍 | 只照 README 做，跑出了“名额：20” |
+| 3 | 翻出自己以前的三条说明，挑最看不懂的一条，写出它本来该怎么写。没有就用上一步的 | 新写的那条，别人不看 `diff` 也知道为什么改 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -73,36 +71,27 @@ git commit -m "开始项目"
 - 参考答案：可以只撤掉那一次，不影响 README。
 
 **第 3 步**
-- 先讲：README 是写给第一次来的人的，不是写给自己的。
-- 必讲：README 里只写真的能做到的，没做的写明没做。
-- 提示：① 先写怎么跑：`node seats.js`。 ② 写上要先装什么。 ③ 不能做的也写，别人就不用猜。
-- 过关前问：哪一句是你知道、但别人不知道的？
-- 参考答案：答案开放，例如要先装 Node.js。
-
-**第 4 步**
-- 先讲：自己电脑上能跑，常常是因为有些事你忘了写。
-- 提示：① 用 `git clone git-words git-words-check`，在上一层文件夹里敲。 ② 只许照 README 做，不许凭记忆。 ③ 卡住的地方，就是 README 缺的那一句。
-- 过关前问：这一遍，你补了哪一句？
-- 参考答案：答案开放；真的什么都没缺，就说没缺。
+- 先讲：只在纸上重写，不去改历史。
+- 提示：① 用 `git log --oneline` 列出来。 ② 想一想：当时是为了解决什么？ ③ 想不起来原因，就说明当时该写。
+- 过关前问：已经推上去的旧说明，要不要改？
+- 参考答案：不要。改写历史会影响别人，以后写好就行。
 
 ### 跳过小题的答案（只给 AI 看）
 
 1. 改了什么，为什么改。
 2. 一件说得清的事。
-3. 这是什么，怎么跑起来，现在能做什么。
 
 ### 常见错误（只给 AI 看）
 
-- 为了好看，把没做的功能写成做好了。
 - 把密钥或公司里的信息写进说明。
 - 说明写成流水账，把 `diff` 又念了一遍。
 
 ### 讲清楚
 
 1. 好的提交说明，帮了谁？
-2. 英文试一句：Tell me about this project in three sentences.
+2. 英文试一句：What makes a good commit message?
 
 答案要点（只给 AI 看）：
 
 1. 以后要查原因的人，多半是自己；也帮评审的人。
-2. 要说到：它做什么、自己做了哪部分、还缺什么。只说真的。
+2. It says what changed and why. The diff already shows how.

@@ -16,6 +16,7 @@ export type CopyButtonProps = {
   labels: { copied: string; failed: string; manual: string };
   primary?: boolean;
   label?: string;
+  // Also runs when the reader copies the text by hand.
   onCopied?: () => void;
 };
 
@@ -38,6 +39,6 @@ export function CopyButton({ children, source, labels, primary = false, label, o
       timer.current = window.setTimeout(() => setMessage(''), 3500);
     }}>{message || children}</Button>
     <span className="visually-hidden" role="status">{message}</span>
-    {manual && <ManualCopy ref={field} className={copyField()} value={manual} aria-label={labels.manual} />}
+    {manual && <ManualCopy ref={field} className={copyField()} value={manual} onCopy={onCopied} aria-label={labels.manual} />}
   </>;
 }

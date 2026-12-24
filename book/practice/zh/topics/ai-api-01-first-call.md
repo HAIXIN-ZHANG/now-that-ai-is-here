@@ -35,13 +35,15 @@ checked: 2026-12-23
 对方没有可用的练习仓库，就请他在一个新的地方运行这段：
 
 ```bash
-mkdir ai-first-call
-cd ai-first-call
-git init -b main
-npm init -y
-npm pkg set type=module
-printf ".env\nnode_modules/\n" > .gitignore
-git add .
+mkdir ai-first-call &&
+cd ai-first-call &&
+git init -b main &&
+git config user.name "练习" &&
+git config user.email "practice@example.com" &&
+npm init -y &&
+npm pkg set type=module &&
+printf ".env\nnode_modules/\n" > .gitignore &&
+git add . &&
 git commit -m "开始项目"
 ```
 
@@ -63,7 +65,7 @@ git commit -m "开始项目"
 
 ### 依据
 
-[Claude：开始使用](https://platform.claude.com/docs/en/get-started)、[Claude：价格](https://platform.claude.com/docs/en/about-claude/pricing)、[Claude：花费上限](https://platform.claude.com/docs/en/api/rate-limits)、[OpenAI：开始使用](https://developers.openai.com/api/docs/quickstart)、[OpenAI：价格](https://developers.openai.com/api/docs/pricing)、[OpenAI：预付费](https://help.openai.com/en/articles/8264644-how-can-i-set-up-prepaid-billing)
+[Claude：开始使用](https://platform.claude.com/docs/en/get-started)、[Claude：价格](https://platform.claude.com/docs/en/about-claude/pricing)、[Claude：花费上限](https://platform.claude.com/docs/en/api/rate-limits)、[OpenAI：开始使用](https://developers.openai.com/api/docs/quickstart)、[OpenAI：价格](https://developers.openai.com/api/docs/pricing)、[OpenAI：预付费](https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing)
 
 ### 步骤
 

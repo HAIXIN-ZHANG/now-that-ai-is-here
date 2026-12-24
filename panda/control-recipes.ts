@@ -124,6 +124,17 @@ export const rowList = defineRecipe({
       '& small': { color: 'token(colors.fg.link)', font: ui('label', 1.5, 500) }, '&:hover small': { textDecoration: 'underline' },
     },
     '& details[open] .fold-more, & details:not([open]) .fold-less': { display: 'none' },
-    '& details > div': { display: 'flex', flexWrap: 'wrap', columnGap: '22px', paddingBottom: '8px' },
+    '& summary > span': { minWidth: 0, '& small': { display: 'block', color: 'token(colors.fg.muted)', fontWeight: 400 } },
+    '& summary:hover > span small': { textDecoration: 'none' },
+    '& summary > small': { flex: 'none' },
+    // Nothing written inside yet. It still opens, to show what is planned.
+    '& details[data-empty] summary > small:not(.fold-less)': { color: 'token(colors.fg.muted)', fontWeight: 400 },
+    '& details > div > small': { display: 'inline-flex', alignItems: 'center', minHeight: touch },
+    '& details > div': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '22px', paddingBottom: '8px' },
+    '& details.fold-rows': { paddingInline: 0, '& > summary': { padding: '13px 18px' }, '& > div': { display: 'block', padding: 0, borderTop: hairline } },
+    '& .row-links': {
+      display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 12px', gridColumn: '1 / -1',
+      minHeight: '52px', paddingInline: '18px', font: '500 1rem/1.5 token(fonts.ui)', '& > span': { display: 'flex', flexWrap: 'wrap', gap: '0 20px' },
+    },
   },
 });

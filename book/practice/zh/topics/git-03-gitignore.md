@@ -2,9 +2,9 @@
 name: .gitignore 和不能提交的东西
 line: 有些东西，一次都不能放进去。
 need: 自己提交过一次
-time: 约 40 分钟
+time: 约 25 分钟
 out: 一个挡得住密钥和依赖文件夹的 `.gitignore`
-checked: 2026-12-23
+checked: 2026-12-24
 ---
 ## 主题 · .gitignore 和不能提交的东西
 
@@ -18,29 +18,30 @@ checked: 2026-12-23
 对方没有可用的练习仓库，就请他在一个新的地方运行这段：
 
 ```bash
-mkdir git-ignore
-cd git-ignore
-git init -b main
-echo "课程报名" > README.md
-git add README.md
+mkdir git-ignore &&
+cd git-ignore &&
+git init -b main &&
+git config user.name "练习" &&
+git config user.email "practice@example.com" &&
+echo "课程报名" > README.md &&
+git add README.md &&
 git commit -m "开始项目"
 ```
 
 ### 跳过小题
 
-1. `.env` 已经提交过了，再写进 `.gitignore`，挡得住吗？
-2. `node_modules` 为什么不提交？
-3. 怎么确认一个文件真的被挡住了？
+1. （第 1 步）`.env` 通常放什么？为什么要挡住它？
+2. （第 2 步）`node_modules` 为什么不提交？
+3. （第 2 步）怎么确认一个文件真的被挡住了？
 
 ### 学完能做到
 
 - 第一次提交前就写好 `.gitignore`。
 - 分得清哪些该提交，哪些不该。
-- 处理好已经被跟踪的文件。
 
 ### 不讲
 
-清理历史、全局忽略、复杂的匹配写法。
+已经提交过的文件怎么办（下一个主题）、全局忽略、复杂的匹配写法。
 
 ### 依据
 
@@ -52,7 +53,7 @@ git commit -m "开始项目"
 |---|---|---|
 | 1 | 新建 `.env`，写 `SECRET=fake`，再写 `.gitignore` 把它挡住 | `git status` 里只看到 `.gitignore`，看不到 `.env` |
 | 2 | 新建 `node_modules` 文件夹，放一个文件，再挡住整个文件夹 | `git status` 看不到它，`git check-ignore -v` 说得出是哪一行挡住的 |
-| 3 | 先提交一个 `notes.txt`，再把它写进 `.gitignore`，改一下内容，看会怎样，然后修好 | 改动后 `git status` 不再出现 `notes.txt`，文件还在自己的硬盘上 |
+| 3 | 给六样东西分类：`.env`、`package-lock.json`、`node_modules/`、`README.md`、`.env.example`、`dist/` | 每样都说得出交不交，为什么 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -71,16 +72,15 @@ git commit -m "开始项目"
 - 参考答案：不该，它让大家装到同样的版本。
 
 **第 3 步**
-- 先讲：Git 已经在跟踪的文件，名单管不到它，要先叫它别再跟踪。
-- 必讲：`.gitignore` 只管还没被跟踪的文件。
-- 必讲：停止跟踪，不会抹掉以前的历史。真的密钥提交过，就要去作废换新。
-- 提示：① 先看 `git status`，它还说 `modified`，对吧？ ② 用 `git rm --cached notes.txt`。没有 `--cached`，硬盘上的文件也会被删掉。 ③ 然后提交这次改动。
-- 过关前问：如果这个文件里是真的密码，做到这里够了吗？
-- 参考答案：不够。以前的提交里还有，要去发放它的地方作废，再换新的。
+- 先讲：这一步不敲命令，只做判断。`dist/` 是打包生成出来的文件夹。
+- 必讲：`.env.example` 只写要准备哪些名字，不写真的值，可以提交。
+- 提示：① 它里面有秘密吗？ ② 丢了能重新装、重新生成吗？ ③ 别人缺了它，还跑得起来吗？
+- 过关前问：别人拿到项目，怎么知道要准备哪些密钥？
+- 参考答案：看 `.env.example` 里写了哪些名字，再填自己的。
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. 挡不住，要先用 `git rm --cached` 让 Git 不再跟踪它。
+1. 密码和密钥。能看到仓库的人，就能拿去用。
 2. 很大，别人用 `package.json` 和锁文件就能装出来。
 3. `git status` 看不到它，或用 `git check-ignore -v 文件名`。
 
@@ -88,7 +88,6 @@ git commit -m "开始项目"
 
 - Windows 存成了 `.gitignore.txt`。
 - 写成了 `env`，少了前面的点。
-- 忘了 `--cached`，把硬盘上的文件也删了。没提交前，可以用 `git restore --staged --worktree notes.txt` 找回上次提交的内容，刚才没提交的改动找不回来。
 
 ### 讲清楚
 

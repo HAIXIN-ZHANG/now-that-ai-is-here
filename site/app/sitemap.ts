@@ -22,6 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         .map(entry => chapterPath(entry, locale)),
     ];
   });
-  paths.push(...proofs.map(page => page.route), ...practiceRoutes().map(page => page.route));
+  paths.push(...proofs.map(page => page.route), ...practiceRoutes().filter(page => page.route === page.canonical).map(page => page.route));
   return paths.map(route => ({ url: new URL(withBasePath(route, site.publicBasePath), site.publicOrigin).href }));
 }

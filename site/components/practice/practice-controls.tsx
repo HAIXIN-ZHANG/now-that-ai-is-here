@@ -4,26 +4,35 @@ import Link from 'next/link';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import type { PracticePlace } from '../../content/practice.ts';
 import { practicePanel } from '../../styled-system/recipes/practice-panel.js';
+import { textAction } from '../../styled-system/recipes/text-action.js';
 import { CheckBox } from '../ui/check-box.tsx';
 import { CopyButton, type CopyButtonProps } from '../ui/copy-button.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
-import { mark, rememberTopic, usePractice } from './practice-progress.ts';
+import { PrimaryLink } from '../ui/primary-link.tsx';
+import { mark, moveOn, rememberPlace, topicOf, usePractice } from './practice-progress.ts';
 
 const manual = { failed: '没复制成功，在下面手动复制', manual: '手动复制这段文字' };
 
-/** A prompt to paste into the reader's AI. Copying a topic's prompt makes it the place to resume. */
-export function CopyPrompt({ topic, ...props }: Pick<CopyButtonProps, 'children' | 'source' | 'primary'> & { topic?: string }) {
-  return <CopyButton {...props} labels={{ copied: '已复制，去贴给 AI', ...manual }} onCopied={topic ? () => rememberTopic(topic) : undefined} />;
+/** A prompt to paste into the reader's AI. Copying a topic's prompt makes its place the one to resume. */
+export function CopyPrompt({ place, ...props }: Pick<CopyButtonProps, 'children' | 'source' | 'primary'> & { place?: string }) {
+  return <CopyButton {...props} labels={{ copied: '已复制，去贴给 AI', ...manual }} onCopied={place ? () => rememberPlace(place) : undefined} />;
 }
 export function CopyLine(props: Pick<CopyButtonProps, 'children' | 'source' | 'label'>) {
   return <CopyButton {...props} labels={{ copied: '已复制', ...manual }} />;
 }
 
-/** Marks a topic as known, or one goal of a topic as checked. */
-export function PracticeMark({ kind, id, label, children }: {
-  kind: 'known' | 'checked'; id: string; label?: string; children?: ReactNode;
+/** Marks a topic as known, or one goal of a topic as checked. On a topic's own page a tick also makes its place the one to resume. */
+export function PracticeMark({ kind, id, label, place, children }: {
+  kind: 'known' | 'checked'; id: string; label?: string; place?: string; children?: ReactNode;
 }) {
-  return <CheckBox checked={usePractice()[kind].includes(id)} onChange={on => mark(kind, id, on)} label={label}>{children}</CheckBox>;
+  return <CheckBox checked={usePractice()[kind].includes(id)} label={label} onChange={on => {
+    mark(kind, id, on);
+    if (on && place) rememberPlace(place);
+  }}>{children}</CheckBox>;
+}
+
+export function NextTopic({ from, to, href, children }: { from: string; to: string; href: string; children: ReactNode }) {
+  return <Link prefetch={false} rel="next" href={href} onClick={() => moveOn(from, to)}>{children}</Link>;
 }
 
 function useKnown(ids: readonly string[]) {
@@ -58,6 +67,23 @@ export function StartHere({ places }: { places: readonly (PracticePlace & { cove
     <h2 id="start-here">从这里开始</h2>
     <PlaceCard place={next.place} title={next.title} href={next.href} />
   </section>;
+}
+
+/** One strong action per page: the resume card takes over once there is a place to return to. */
+export function OpenProject({ href, places }: { href: string; places: readonly PracticePlace[] }) {
+  return useLast(places) ? <Link prefetch={false} className={textAction()} href={href}>打开这个项目</Link>
+    : <PrimaryLink href={href}>从第 1 版开始</PrimaryLink>;
+}
+
+type ProjectPlace = Pick<PracticePlace, 'href'> & { topic: string; position: number };
+// Goes on from the last place, even one reached through a checklist, to the first written topic not marked as known.
+export function ProjectAction({ places }: { places: readonly ProjectPlace[] }) {
+  const { last, known } = usePractice();
+  const at = last ? places.findIndex(place => place.topic === topicOf(last)) : -1;
+  const next = [...places.slice(Math.max(at, 0)), ...places].find(place => !known.includes(place.topic));
+  if (!next) return null;
+  const started = at >= 0 || places.some(place => known.includes(place.topic));
+  return <PrimaryLink href={next.href}>{started ? `接着做第 ${next.position} 个` : `从第 ${next.position} 个开始`}</PrimaryLink>;
 }
 
 const wide = () => window.matchMedia('(min-width: 1000px)');

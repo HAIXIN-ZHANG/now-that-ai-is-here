@@ -557,10 +557,24 @@ async function verifyLocalLinks(html: string, links: Record<string, string>[], p
 
 const expectedRoutes = pages.filter(([page]) => page !== '404.html' && !chapterPages.get(page)?.archived)
   .map(([page]) => '/' + page.slice(0, -'index.html'.length));
+// The project shows checklist topics in its own order. Each copy names the checklist page as canonical and stays out of the sitemap.
+// Work this out from the exported files alone, so a mistake in the content module cannot approve itself.
+const practicePages = expectedRoutes.filter(route => route.startsWith('/zh/practice/'));
+const borrowed = new Set<string>();
+for (const route of practicePages) {
+  const id = /^\/zh\/practice\/course-signup\/([^/]+)\/$/.exec(route)?.[1];
+  const originals = id ? practicePages.filter(other => other !== route && other.endsWith(`/${id}/`)) : [];
+  assert.ok(originals.length < 2, `${route}: more than one checklist page`);
+  const html = await readFile(path.join(output, route.slice(1) + 'index.html'), 'utf8');
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag)).filter(link => link.rel === 'canonical');
+  assert.deepEqual(links.map(link => link.href), [canonicalUrl(originals[0] ?? route)], `${route}: wrong canonical`);
+  if (originals.length) borrowed.add(route);
+}
+assert.ok(borrowed.size >= 7, 'The project must keep its first seven borrowed topics');
 const sitemap = await readFile(path.join(output, 'sitemap.xml'), 'utf8');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-assert.deepEqual(locations.sort(), [...expectedRoutes, ...additional.map(item => item.route)].map(canonicalUrl).sort(),
-  'Sitemap must match every indexable page exactly once, excluding archives, 404s and reserved slots');
+assert.deepEqual(locations.sort(), [...expectedRoutes.filter(route => !borrowed.has(route)), ...additional.map(item => item.route)].map(canonicalUrl).sort(),
+  'Sitemap must match every indexable page exactly once, excluding archives, borrowed practice topics, 404s and reserved slots');
 
 for (const { route, bookId, locale, title, kind, sha256 } of additional) {
   const page = route.slice(1) + 'index.html';

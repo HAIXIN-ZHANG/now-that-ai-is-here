@@ -5,13 +5,13 @@ need: 有自己的邮箱、手机号和银行卡；想清楚再注册也行
 time: 约 50 分钟
 out: 一个开了 MFA、设了预算提醒的 AWS 账户
 paid: aws
-checked: 2026-12-23
+checked: 2026-12-24
 ---
 ## 主题 · 开账号：免费额度、预算提醒和 MFA
 
 ### 开始前问
 
-1. 有 AWS 账户了吗？有的话，是免费方案还是付费方案？
+1. 有 AWS 账户了吗？有的话，是免费方案还是付费方案？是用邮箱和 root 用户登录，还是用 Google、GitHub 这类账号登录？
 2. 以前有没有被云服务扣过意外的钱？
 
 ### 先说钱
@@ -37,7 +37,7 @@ checked: 2026-12-23
 
 ```bash
 # 这个主题不写代码，在浏览器里做。
-# 只从 https://aws.amazon.com 进，不点别人发来的登录链接。
+# 只用 AWS 官网，域名以 aws.amazon.com 结尾，不点别人发来的登录链接。
 ```
 
 ### 跳过小题
@@ -59,14 +59,14 @@ IAM 的细节、公司多账户、省钱方案。
 
 ### 依据
 
-[AWS：注册账户](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-creating.html)、[AWS：免费和付费方案](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)、[AWS：保护 root 用户](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html)、[AWS：预算模板](https://docs.aws.amazon.com/cost-management/latest/userguide/budget-templates.html)、[AWS：避免意外收费](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/checklistforunwantedcharges.html)
+[AWS：两种注册方式](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html)、[AWS：高级注册](https://docs.aws.amazon.com/accounts/latest/reference/getting-started.html)、[AWS：免费和付费方案](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)、[AWS：保护 root 用户](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html)、[AWS：预算模板](https://docs.aws.amazon.com/cost-management/latest/userguide/budget-templates.html)、[AWS：避免意外收费](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/checklistforunwantedcharges.html)
 
 ### 步骤
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 先不注册，说清两种方案用完额度以后各会怎样 | 用自己的话说得出：什么时候关账户，什么时候开始扣钱 |
-| 2 | 在官网注册，选免费方案 | 进得了控制台，在 Billing and Cost Management 首页看得到自己是免费方案 |
+| 2 | 在官网用“高级（advanced）”方式注册，选免费方案 | 进得了控制台，在 Billing and Cost Management 首页看得到自己是免费方案 |
 | 3 | 给 root 用户开 MFA | 退出再登录，除了密码还要第二样东西 |
 | 4 | 用模板建一个“零花费”预算提醒 | Budgets 列表里看得到它，收信的邮箱是自己常看的 |
 | 5 | 写一张自己的“练完检查单”，照着查一遍 | 单子上至少有四样，查过一遍，说得出现在有没有东西在计费 |
@@ -90,7 +90,8 @@ IAM 的细节、公司多账户、省钱方案。
 **第 2 步**
 - 先讲：账户是你和 AWS 之间的事，密码、卡号和验证码只有你自己填。
 - 必讲：注册要填付款方式和手机号，这些只填在 AWS 官网上。
-- 提示：① 从 aws.amazon.com 点创建账户。 ② 需要邮箱、账户名、地址、手机号和付款方式。 ③ 注册完在控制台搜 Billing，看首页写的是哪个方案。
+- 必讲：AWS 有两种注册方式，这里用“高级”那种，因为后面的步骤要用 root 用户，另一种没有。名字听着难，其实就是一直以来的那种注册。
+- 提示：① 从“高级注册”那一页里的注册链接进，首页的按钮可能带你去另一种。 ② 需要邮箱、账户名、地址、手机号和付款方式。 ③ 注册完在控制台搜 Billing，看首页写的是哪个方案。
 - 过关前问：填了银行卡，是不是就开始扣钱了？
 - 参考答案：免费方案在升级之前不扣，填卡是注册的要求。
 
@@ -114,6 +115,14 @@ IAM 的细节、公司多账户、省钱方案。
 - 提示：① 一个地区一个地区看，东西常留在你忘了的那个地区。 ② 看机器、硬盘和快照、固定 IP、数据库、负载均衡。 ③ 最后看 Billing 首页的本月花费。
 - 过关前问：机器停了，为什么还可能收钱？
 - 参考答案：它的硬盘和固定 IP 还占着，要删掉或释放才停。
+
+### 已经用“新（new）”方式注册的人（只给 AI 看）
+
+这种账户用 Google、GitHub 这类账号登录，没有 root 用户。不用重新注册，照下面改：
+
+- 第 2 步：只看清自己现在是免费方案还是付费方案。
+- 第 3 步：改成给登录用的那个账号开两步验证。
+- 第 4 步：先查“两种注册方式”那一页，看这种账户能用什么提醒或花费上限，再带他设。要升级成付费方案才能用的，先说清以后超出额度就会真的扣钱，由他决定。
 
 ### 跳过小题的答案（只给 AI 看）
 

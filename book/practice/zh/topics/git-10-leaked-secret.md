@@ -2,9 +2,9 @@
 name: 密钥不小心推上去了，怎么办
 line: 先作废，再收拾。顺序错了，收拾得再干净也没用。
 need: 会提交，知道 `.gitignore`
-time: 约 40 分钟
+time: 约 30 分钟
 out: 一张自己的“密钥泄露了怎么办”步骤单
-checked: 2026-12-23
+checked: 2026-12-24
 ---
 ## 主题 · 密钥不小心推上去了，怎么办
 
@@ -18,20 +18,22 @@ checked: 2026-12-23
 对方没有可用的练习仓库，就请他在一个新的地方运行这段：
 
 ```bash
-mkdir git-secret
-cd git-secret
-git init -b main
-echo "课程报名" > README.md
-echo "SECRET=fake-123" > .env
-git add .
+mkdir git-secret &&
+cd git-secret &&
+git init -b main &&
+git config user.name "练习" &&
+git config user.email "practice@example.com" &&
+echo "课程报名" > README.md &&
+echo "SECRET=fake-123" > .env &&
+git add . &&
 git commit -m "开始项目"
 ```
 
 ### 跳过小题
 
-1. 删掉文件再提交一次，够不够？
-2. 发现泄露，第一件事做什么？
-3. 仓库是私有的，还要换吗？
+1. （第 1 步）发现泄露，第一件事做什么？
+2. （第 1 步）仓库是私有的，还要换吗？
+3. （第 2 步）删掉文件再提交一次，够不够？
 
 ### 学完能做到
 
@@ -81,9 +83,9 @@ git commit -m "开始项目"
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. 不够，以前的提交里还有。
-2. 去发放它的地方作废，换新的。
-3. 要。能看到仓库的人、拿过副本的人和工具都可能有。
+1. 去发放它的地方作废，换新的。
+2. 要。能看到仓库的人、拿过副本的人和工具都可能有。
+3. 不够，以前的提交里还有。
 
 ### 常见错误（只给 AI 看）
 

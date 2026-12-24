@@ -20,11 +20,17 @@ export function Row({ number, title, note, meta, href, end }: {
   return <li>{href ? <Link prefetch={false} className="row" href={href}>{content}</Link> : <div className="row">{content}</div>}{end}</li>;
 }
 
-export function FoldRow({ title, more, less, open, children }: {
-  title: string; more: string; less: string; open?: boolean; children: ReactNode;
+/** Folds away a few links, or with rows a numbered list of its own inside the same card. */
+export function FoldRow({ title, note, more, less, open, rows, empty, children }: {
+  title: string; note?: string; more: string; less: string; open?: boolean; rows?: boolean; empty?: boolean; children: ReactNode;
 }) {
-  return <li><details open={open}>
-    <summary><span>{title}</span><small className="fold-more">{more}</small><small className="fold-less">{less}</small></summary>
+  return <li><details className={rows ? 'fold-rows' : undefined} data-empty={empty || undefined} open={open}>
+    <summary><span>{title}{note && <small>{note}</small>}</span><small className="fold-more">{more}</small><small className="fold-less">{less}</small></summary>
     <div>{children}</div>
   </details></li>;
+}
+
+/** A name with one or more links at the end of its row. */
+export function LinksRow({ title, children }: { title: string; children: ReactNode }) {
+  return <li><div className="row-links"><span>{title}</span><span>{children}</span></div></li>;
 }
