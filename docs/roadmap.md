@@ -148,11 +148,11 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 <a name="practice-section"></a>
 
-### Practice section · 动手做 (proposal)
+### Practice section · 动手做
 
-**Status, 23 December 2026.** The author accepted the look and flow of a local Chinese mock-up. There is no Figma design, English edition or site code. The drafts and mock-up are local and are not in this repository.
+**Status, 24 December 2026.** On 24 December the author approved starting before Phase 3, so that friends can try the section on the real site. The author then accepted the Chinese screens on Figma page 17 and approved the site code. The Chinese pages are built and await review. Release needs separate approval. There is no English edition.
 
-**Exception for Phase 1.** On 23 December the author allowed local drafting and trials with friends to continue during Phase 1. Figma, site code and release are not included. Each still needs the author's [separate approval](#order-of-work--rules-for-every-role-and-ai).
+**In this repository.** Prompt sources are in `book/practice/zh`, the checklists are in `site/content/practice-catalogue.json` and the pages are under `/zh/practice/`. To add a topic, list it in the checklists and write one prompt file named after its ID. The page, links and styles follow from those two.
 
 **Who it is for.** The author reports that the first readers are mostly new graduates, job seekers and junior engineers, mainly in Australia. They want the basics. The section lets them do for themselves what the books describe.
 
@@ -165,7 +165,7 @@ Choose later work by what readers need. Examples include English adaptations of 
 - Before any AWS or AI API practice, say that readers open their own account, may be charged, must clean up afterwards and pay for anything they leave running.
 - Let the reader's AI explain in its own words. Do not copy or quote teaching material. Official documentation is there for checking.
 - Write in Chinese first. The English edition is entirely in English and adapted, not translated word for word.
-- Keep the V4 look. Readers enter from the top navigation, one panel on the home page, one row at the end of matching chapters and one footer link. The accepted mock-up does not show the top navigation entry. Draw the phone and desktop headers in Figma first.
+- Keep the V4 look. Readers enter from the top navigation, one panel on the home page, one row at the end of matching chapters and one footer link. The English header and footer leave the entry out until English checklists exist.
 - A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
 - This section is separate from the AI question cards and quizzes in the [frozen list](#frozen-and-what-would-thaw-it). Those stay frozen.
 
@@ -182,17 +182,15 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 **Next, in order**
 
-1. Prepare a trial copy. Test the two new lines, “太难了” (too hard) and “隔了几天” (back after a few days), and remove the dark reviewer bar from the mock-up. Then a few friends of the author try the Git topics. All ten add up to about 7 hours 20 minutes by estimate, so suggest two or three each. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
-2. **Stop:** the author decides from that feedback whether to start before Phase 3, and settles the four proposals above.
-3. Draw the Chinese and English screens in Figma for phone and desktop, light and dark. Start from the header, home page and footer as they are once [#159](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/159) is live. **Stop:** the author accepts them.
-4. Finish and test one group of Chinese topics, then adapt that group into English. Do this before any site code, and repeat it for each later group.
-5. Build, review and release under the usual separate approvals.
+1. Review and release the Chinese pages, each under the usual separate approval.
+2. A few friends of the author try the Git topics on the site. All ten add up to about 7 hours 20 minutes by estimate, so suggest two or three each. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
+3. **Stop:** the author reads the feedback and settles the four proposals above.
+4. Finish and test one group of Chinese topics at a time, then adapt that group into English. Draw the English screens in Figma before building them.
 
-**Open before building**
+**Still open**
 
-- Split the drafted Chapter 26 exercise on timeouts and retries, which is too long for one topic.
+- Split the drafted Chapter 26 exercise on timeouts and retries, which is too long for one topic. Until then no chapter ends with a practice link.
 - Choose which chapters link to which topics.
-- Decide how readers report a prompt that goes wrong.
 - The local catalogue stars the subjects the author has worked with. Before release, check the others more closely against official documentation or ask someone with that experience to read them.
 
 ## Frozen, and what would thaw it
@@ -223,5 +221,5 @@ Record what readers could explain afterwards, which example helped and where the
 
 - Review the combined Figma design and confirm release actions separately. The author writes the homepage line.
 - Choose trial readers and timing, and decide whether to reopen any [held work](#current-holds).
-- After friends have tried the Git topics, decide whether to start the [practice section](#practice-section) before Phase 3, and settle its four proposals.
+- Review the built [practice section](#practice-section) and approve its release. After friends have tried it, settle its four proposals.
 - Decide on a custom domain and timing separately from the repository and Pages move.

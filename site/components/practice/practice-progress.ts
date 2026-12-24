@@ -1,0 +1,55 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+
+// Topic ids do not depend on language, so one record serves every edition. It never leaves the device.
+const key = 'vctw.practice.v1';
+const changeEvent = 'practice-progress-change';
+type Progress = { last: string | null; known: readonly string[]; checked: readonly string[] };
+const empty: Progress = { last: null, known: [], checked: [] };
+const names = (value: unknown) => Array.isArray(value) ? value.filter(item => typeof item === 'string') : [];
+
+export function parsePractice(raw: string | null): Progress {
+  if (!raw) return empty;
+  try {
+    const { last, known, checked } = JSON.parse(raw);
+    return { last: typeof last === 'string' ? last : null, known: names(known), checked: names(checked) };
+  } catch { return empty; }
+}
+
+let raw: string | null = null;
+let current = empty;
+let temporary = false; // Storage is unavailable. Keep this visit's marks in memory.
+
+function read(): Progress {
+  if (temporary) return current;
+  try {
+    const stored = window.localStorage.getItem(key);
+    if (stored !== raw) { raw = stored; current = parsePractice(stored); }
+  } catch { temporary = true; }
+  return current;
+}
+
+function write(next: Progress) {
+  current = next;
+  try {
+    raw = JSON.stringify(next);
+    window.localStorage.setItem(key, raw);
+    temporary = false;
+  } catch { temporary = true; }
+  window.dispatchEvent(new Event(changeEvent));
+}
+
+function subscribe(update: () => void) {
+  function external(event: StorageEvent) { if (event.key === key || event.key === null) update(); }
+  window.addEventListener(changeEvent, update);
+  window.addEventListener('storage', external);
+  return () => { window.removeEventListener(changeEvent, update); window.removeEventListener('storage', external); };
+}
+
+export const usePractice = () => useSyncExternalStore(subscribe, read, () => empty);
+export const rememberTopic = (id: string) => write({ ...read(), last: id });
+export function mark(kind: 'known' | 'checked', id: string, on: boolean) {
+  const progress = read();
+  write({ ...progress, [kind]: [...progress[kind].filter(item => item !== id), ...(on ? [id] : [])] });
+}

@@ -27,6 +27,7 @@ import { walkMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { readSearchIndex } from '../site/content/search.ts';
 
+import { practiceRoutes } from '../site/content/practice.ts';
 import { previewRoutes } from '../site/content/preview-routes.ts';
 import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
 
@@ -118,6 +119,9 @@ for (const locale of ['zh', 'en'] as const) {
   ]);
   const mapTitle = locale === 'en' ? 'A map of the book' : '全书地图';
   pages.push([bookMapPath(locale).slice(1) + 'index.html', language, mapTitle + ' | ' + getMessages(locale).title, bookMapPath(other)]);
+}
+for (const { route, title } of practiceRoutes()) {
+  pages.push([route.slice(1) + 'index.html', 'zh-CN', title + ' | ' + seriesMetadataName('zh'), '/']);
 }
 const frameworkPages = ['404/index.html', '_not-found/index.html'];
 // The four archived HTML pages now link to the published edition. Their 14
