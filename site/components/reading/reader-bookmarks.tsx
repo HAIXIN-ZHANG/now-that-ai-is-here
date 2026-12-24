@@ -9,6 +9,7 @@ import type { Bookmark } from './passage-model.ts';
 import { passageUrl } from './passage-model.ts';
 import { ReaderSheet } from './reader-sheet.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
+import { Button } from '../ui/button.tsx';
 import { readerBookmarks } from '../../styled-system/recipes/reader-bookmarks.js';
 import { bookmarkList } from '../../styled-system/recipes/bookmark-list.js';
 
@@ -126,9 +127,9 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
     bookmarks.refresh();
     setEditing(false);
   }
-  const edit = Boolean(bookmarks.marks?.length) && <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+  const edit = Boolean(bookmarks.marks?.length) && <Button visual={null} aria-pressed={editing} onClick={() => setEditing(!editing)}>
     {editing ? (zh ? '退出编辑' : 'Done editing') : (zh ? '编辑' : 'Edit')}
-  </button>;
+  </Button>;
   const content = <div className={bookmarkList()}>
       {bookmarks.toast && <p role="status">{toastText(zh, bookmarks.toast)}</p>}
       {bookmarks.marks === null ? <p>{zh ? '无法读取此浏览器的书签。' : 'Bookmarks could not be read in this browser.'}</p>
@@ -140,19 +141,19 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
             <a href={mark.href} hrefLang={locale}>
               <span>{mark.label}</span><small>{mark.title}{original && (zh ? ' · 初版' : ' · First edition')}</small>
             </a>
-            {editing && <button type="button" onClick={() => bookmarks.mutate(mark, false)}>{zh ? '移除' : 'Remove'}</button>}
+            {editing && <Button visual={null} onClick={() => bookmarks.mutate(mark, false)}>{zh ? '移除' : 'Remove'}</Button>}
           </li>;
         })}</ul>}
-      {bookmarks.undo && <button type="button" onClick={bookmarks.undoChange}>{zh ? '撤销上一次书签操作' : 'Undo last bookmark change'}</button>}
+      {bookmarks.undo && <Button visual={null} onClick={bookmarks.undoChange}>{zh ? '撤销上一次书签操作' : 'Undo last bookmark change'}</Button>}
       {continuation}
       <p className="reader-bookmarks-caption">{zh ? '书签只保存在这台设备上。清除浏览器数据会移除它们。' : 'Bookmarks are saved on this device. Clearing your browser data removes them.'}</p>
   </div>;
   if (sheet) return <ReaderSheet kind="bookmarks" triggerLabel={label} title={label} done={zh ? '关闭' : 'Close'}
     icon={<ReaderIcon name="bookmarks" />} actions={edit} onOpen={refresh}>{content}</ReaderSheet>;
   return <>
-    <button ref={trigger} className="reader-dock-action" data-reader-hint={zh ? '我的书签' : 'My bookmarks'} type="button" aria-haspopup="dialog" aria-controls={id} onClick={() => {
+    <Button visual={null} ref={trigger} className="reader-dock-action" data-reader-hint={zh ? '我的书签' : 'My bookmarks'} aria-haspopup="dialog" aria-controls={id} onClick={() => {
       refresh(); dialog.current?.showModal();
-    }}><ReaderIcon name="bookmarks" /><span>{label}</span></button>
+    }}><ReaderIcon name="bookmarks" /><span>{label}</span></Button>
     <dialog ref={dialog} id={id} className={readerBookmarks()} aria-label={label} onClose={() => { if (!leaving.current) trigger.current?.focus({ preventScroll: true }); }}
       onClick={event => {
         if (event.target instanceof Element && event.target.closest('a')) {
@@ -164,7 +165,7 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
       }}>
       <div className="reader-bookmarks-heading">
         <h2>{label}</h2>
-        <div>{edit}<button type="button" onClick={() => dialog.current?.close()}>{zh ? '关闭' : 'Close'}</button></div>
+        <div>{edit}<Button visual={null} onClick={() => dialog.current?.close()}>{zh ? '关闭' : 'Close'}</Button></div>
       </div>
       {content}
     </dialog>

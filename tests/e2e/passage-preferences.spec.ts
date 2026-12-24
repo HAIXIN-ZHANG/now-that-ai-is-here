@@ -148,7 +148,10 @@ test('passage bookmark, editable card and explicit excerpt inclusion recover fro
   const card = actions.getByLabel('可编辑的原文、问题与出处');
   await expect(card).toHaveValue(new RegExp(paragraphId));
   await card.fill('我自己的问题');
-  await page.evaluate(() => Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: undefined }));
+  await page.evaluate(() => {
+    Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: undefined });
+    document.execCommand = () => false;
+  });
   await actions.getByRole('button', { name: '复制卡片' }).click();
   await expect(actions.getByLabel('手动复制')).toHaveValue('我自己的问题');
   await actions.getByRole('button', { name: '反馈这一处' }).click();

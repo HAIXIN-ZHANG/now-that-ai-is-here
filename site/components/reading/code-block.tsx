@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { codeBlock } from '../../styled-system/recipes/code-block.js';
 import type { AuthoredCaption } from './authored-caption.ts';
 import { Button } from '../ui/button.tsx';
+import { copyText } from '../ui/copy-text.ts';
 
 type CodeBlockProps = {
   code: string; language: string; caption?: AuthoredCaption;
@@ -32,14 +33,9 @@ export function CodeBlock({ code, language, labels, caption }: CodeBlockProps) {
       <span className={c.language} id={labelId}>{language}</span>
       <Button visual="toolbar" onClick={async event => {
         const trigger = event.currentTarget;
-        try {
-          if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-          await navigator.clipboard.writeText(code);
-          setCopy({ code, result: 'copied' });
-        } catch {
-          copyTrigger.current = trigger;
-          setCopy({ code, result: 'manual' });
-        }
+        const copied = await copyText(code);
+        if (!copied) copyTrigger.current = trigger;
+        setCopy({ code, result: copied ? 'copied' : 'manual' });
       }}>{labels.copy}</Button>
     </Header>
     <pre className={c.pre} tabIndex={0} aria-labelledby={caption ? `${captionId} ${labelId}` : labelId}><code>{code}</code></pre>

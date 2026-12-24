@@ -6,6 +6,8 @@ import type { Bookmark } from './passage-model.ts';
 import { changeBookmark, loadBookmarks, sameBookmark } from './bookmark-store.ts';
 import { ReportAction } from './report-preview.tsx';
 import type { SharingContext } from './sharing.ts';
+import { Button } from '../ui/button.tsx';
+import { copyText } from '../ui/copy-text.ts';
 import { passageTools } from '../../styled-system/recipes/passage-tools.js';
 
 type Passage = { id: string; text: string };
@@ -39,11 +41,9 @@ export function PassageTools({ context, headingId, headingTitle }: Props) {
     setMarks(loadBookmarks(scope) ?? []); clearResults(); setOpen(true);
   }
   async function copy(value: string) {
-    try {
-      await navigator.clipboard.writeText(value); setManual(''); setStatus(zh ? '已复制' : 'Copied');
-    } catch {
-      setManual(value); setStatus(zh ? '请选择下方文本，手动复制。' : 'Select the text below to copy it manually.');
-    }
+    const copied = await copyText(value);
+    setManual(copied ? '' : value);
+    setStatus(copied ? (zh ? '已复制' : 'Copied') : (zh ? '请选择下方文本，手动复制。' : 'Select the text below to copy it manually.'));
   }
   function changeMark(href: string, add: boolean) {
     const items = changeBookmark(scope, { href, title: context.chapterTitle, label: chosen?.text.slice(0, 52) || headingTitle }, add);
@@ -63,22 +63,22 @@ export function PassageTools({ context, headingId, headingTitle }: Props) {
         {passages.map((p, index) => <option key={p.id} value={p.id}>{index + 1}. {p.text.slice(0, 44)}</option>)}
       </select></label>}
       <div className="passage-actions">
-        <button type="button" onClick={() => copy(url)}>{zh ? '复制定位链接' : 'Copy passage link'}</button>
-        <button type="button" onClick={() => changeMark(relative, !marked)}>{marked
-          ? (zh ? '移除此书签' : 'Remove bookmark') : (zh ? '加书签' : 'Bookmark')}</button>
+        <Button visual={null} onClick={() => copy(url)}>{zh ? '复制定位链接' : 'Copy passage link'}</Button>
+        <Button visual={null} onClick={() => changeMark(relative, !marked)}>{marked
+          ? (zh ? '移除此书签' : 'Remove bookmark') : (zh ? '加书签' : 'Bookmark')}</Button>
         <ReportAction context={context} onStart={clearResults} create={() => ({ heading: headingTitle, url, excerpt })}>
           {zh ? '反馈这一处' : 'Report this passage'}
         </ReportAction>
-        <button type="button" onClick={() => { clearResults(); setText(contextText(zh, context.chapterTitle, headingTitle, excerpt, url, context.sourceHash)); }}>
+        <Button visual={null} onClick={() => { clearResults(); setText(contextText(zh, context.chapterTitle, headingTitle, excerpt, url, context.sourceHash)); }}>
           {zh ? '编辑 AI 上下文卡' : 'Edit AI context card'}
-        </button>
+        </Button>
       </div>
       {text !== null && <div><label>{zh ? '可编辑的原文、问题与出处' : 'Editable passage, question and source'}
         <textarea value={text} onChange={e => setText(e.target.value)} rows={7} /></label>
-        <button type="button" onClick={() => copy(text)}>{zh ? '复制卡片' : 'Copy card'}</button></div>}
+        <Button visual={null} onClick={() => copy(text)}>{zh ? '复制卡片' : 'Copy card'}</Button></div>}
       {marks.length > 0 && <details><summary>{zh ? '此设备上的书签' : 'Bookmarks on this device'} ({marks.length})</summary>
         <ul>{marks.map(mark => <li key={mark.href}><a href={mark.href} hrefLang={scope.locale}>{mark.title} · {mark.label}</a>{' '}
-          <button type="button" onClick={() => changeMark(mark.href, false)}>{zh ? '移除' : 'Remove'}</button></li>)}</ul>
+          <Button visual={null} onClick={() => changeMark(mark.href, false)}>{zh ? '移除' : 'Remove'}</Button></li>)}</ul>
       </details>}
       <span role="status">{status}</span>
       {manual && <label>{zh ? '手动复制' : 'Copy manually'}<textarea value={manual} readOnly onFocus={e => e.target.select()} /></label>}

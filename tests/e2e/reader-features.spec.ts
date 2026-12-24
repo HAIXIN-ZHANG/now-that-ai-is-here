@@ -349,7 +349,10 @@ test('passage copy supports keyboard, manual fallback, selection and revised des
   await passage.hover();
   await expect(copy).toHaveCSS('opacity', '1');
   expect((await copy.boundingBox())!.width).toBe(44);
-  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    document.execCommand = () => false;
+  });
   const manual = page.locator('dialog.passage-manual textarea');
   await expect(manual).toHaveCount(0);
   await copy.press('Enter');

@@ -10,6 +10,7 @@ import { practicePage } from '../../styled-system/recipes/practice-page.js';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { textAction } from '../../styled-system/recipes/text-action.js';
+import { BackLink } from '../ui/back-link.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
 import { FoldRow, Row, RowList } from '../ui/row-list.tsx';
 import {
@@ -61,7 +62,7 @@ function Page({ children, back, index, topic }: {
   return <SeriesPage locale="zh">
     <ReaderLandingHeader locale="zh" practice={index ? 'page' : 'section'} />
     <div className={pageColumn() + ' ' + practicePage()} data-topic={topic || undefined}>
-      <Link prefetch={false} className="page-back" href={back.href}><span aria-hidden="true">‹</span> {back.label}</Link>
+      <BackLink href={back.href}>{back.label}</BackLink>
       {children}
     </div>
   </SeriesPage>;
