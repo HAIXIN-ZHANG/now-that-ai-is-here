@@ -7,6 +7,7 @@ import { sectionUrl } from './sharing.ts';
 import { ReportAction } from './report-preview.tsx';
 import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
+import { ManualCopy } from '../ui/manual-copy.tsx';
 
 type Props = {
   context: SharingContext;
@@ -34,6 +35,6 @@ export function SectionLinkActions({ context, headingId, headingTitle, chapterEn
       {chapterEnd ? <div className="chapter-end-meta">{report}</div> : report}
     </div>
     <p className="section-copy-status" role="status">{copy?.result === 'copied' ? (zh ? '本节链接已复制' : 'Section link copied') : copy?.result === 'manual' ? (zh ? '无法自动复制，请选择下方链接并手动复制。' : 'Select and copy the link below.') : ''}</p>
-    {copy?.result === 'manual' ? <label className="manual-section-link">{zh ? '本节链接' : 'Section link'}<textarea readOnly value={copy.url} onFocus={event => event.currentTarget.select()} /></label> : null}
+    {copy?.result === 'manual' ? <label className="manual-section-link">{zh ? '本节链接' : 'Section link'}<ManualCopy value={copy.url} /></label> : null}
   </>;
 }

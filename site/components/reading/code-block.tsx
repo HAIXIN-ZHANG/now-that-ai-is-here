@@ -5,6 +5,7 @@ import { codeBlock } from '../../styled-system/recipes/code-block.js';
 import type { AuthoredCaption } from './authored-caption.ts';
 import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
+import { ManualCopy } from '../ui/manual-copy.tsx';
 
 type CodeBlockProps = {
   code: string; language: string; caption?: AuthoredCaption;
@@ -40,7 +41,7 @@ export function CodeBlock({ code, language, labels, caption }: CodeBlockProps) {
     </Header>
     <pre className={c.pre} tabIndex={0} aria-labelledby={caption ? `${captionId} ${labelId}` : labelId}><code>{code}</code></pre>
     <p className={c.status} role="status">{result === 'copied' ? labels.copied : result === 'manual' ? labels.manualCopy : ''}</p>
-    {result === 'manual' ? <label className={c.fallback}>{labels.manualCopy}<textarea ref={manual} readOnly value={code} onFocus={event => event.currentTarget.select()} /></label> : null}
+    {result === 'manual' ? <label className={c.fallback}>{labels.manualCopy}<ManualCopy ref={manual} value={code} /></label> : null}
     {caption && <figcaption className={c.status} id={captionId}>{caption.text}</figcaption>}
   </figure>;
 }

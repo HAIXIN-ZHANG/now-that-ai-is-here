@@ -8,6 +8,7 @@ import { ReportAction } from './report-preview.tsx';
 import type { SharingContext } from './sharing.ts';
 import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
+import { ManualCopy } from '../ui/manual-copy.tsx';
 import { passageTools } from '../../styled-system/recipes/passage-tools.js';
 
 type Passage = { id: string; text: string };
@@ -81,7 +82,7 @@ export function PassageTools({ context, headingId, headingTitle }: Props) {
           <Button visual={null} onClick={() => changeMark(mark.href, false)}>{zh ? '移除' : 'Remove'}</Button></li>)}</ul>
       </details>}
       <span role="status">{status}</span>
-      {manual && <label>{zh ? '手动复制' : 'Copy manually'}<textarea value={manual} readOnly onFocus={e => e.target.select()} /></label>}
+      {manual && <label>{zh ? '手动复制' : 'Copy manually'}<ManualCopy value={manual} /></label>}
     </div>}
   </details>;
 }

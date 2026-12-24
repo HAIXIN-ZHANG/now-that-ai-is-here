@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from '
 import { createPortal } from 'react-dom';
 import { mobileQuery, useSheetDrag } from './reader-sheet.tsx';
 import { Button } from '../ui/button.tsx';
+import { Dialog } from '../ui/dialog.tsx';
 import { glossaryCard } from '../../styled-system/recipes/glossary-card.js';
 import { glossaryWord } from '../../styled-system/recipes/glossary-word.js';
 import { readerSheet } from '../../styled-system/recipes/reader-sheet.js';
@@ -120,14 +121,13 @@ export function GlossaryWord({ locale, word, definition, label, href }: Term) {
         else popover.current?.querySelector<HTMLElement>('.glossary-destination')?.focus({ preventScroll: true });
       }}>{word}</span>
     {panel && createPortal(mode === 'sheet'
-      ? <dialog ref={sheet} id={id} className={readerSheet() + ' ' + glossaryCard()} data-sheet="glossary"
-          aria-label={word} aria-describedby={id + '-definition'} onClose={dismissed}
-          onClick={event => { if (event.target === event.currentTarget) close(); }}>
+      ? <Dialog ref={sheet} id={id} className={readerSheet() + ' ' + glossaryCard()} data-sheet="glossary"
+          aria-label={word} aria-describedby={id + '-definition'} onClose={dismissed}>
           <div className="reader-v4-sheet-inner">
             {handle}
             <div className="reader-sheet-body">{content}</div>
           </div>
-        </dialog>
+        </Dialog>
       : <div ref={popover} id={id} className={'glossary-popover ' + glossaryCard()} role="dialog" popover="auto"
           aria-label={word} aria-describedby={id + '-definition'}
           onMouseDown={event => {
