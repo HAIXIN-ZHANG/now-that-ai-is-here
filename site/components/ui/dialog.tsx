@@ -19,7 +19,7 @@ function inBox(event: MouseEvent<HTMLDialogElement>) {
  * The native modal dialog, closed by Escape and, by default, a click outside its box.
  * Owners open it and choose where focus goes, because each one returns to a different place.
  */
-export function Dialog({ onDismiss, outsideCloses = true, onClick, onCancel, onPointerDown, onPointerCancel, ...props }: DialogProps) {
+export function Dialog({ onDismiss, outsideCloses = true, onClick, onCancel, onPointerDown, onPointerCancel, onDragStart, ...props }: DialogProps) {
   // Selecting text can start inside and end outside. The browser still reports that as a click on the dialog.
   const pressedInside = useRef(false);
   return <dialog {...props}
@@ -29,6 +29,8 @@ export function Dialog({ onDismiss, outsideCloses = true, onClick, onCancel, onP
     }}
     onPointerDown={event => { pressedInside.current = inBox(event); onPointerDown?.(event); }}
     onPointerCancel={event => { pressedInside.current = false; onPointerCancel?.(event); }}
+    // Dragging a link never becomes a click, and WebKit sends no pointer event when it ends.
+    onDragStart={event => { pressedInside.current = false; onDragStart?.(event); }}
     onClick={event => {
       const startedInside = pressedInside.current;
       pressedInside.current = false;

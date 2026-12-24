@@ -133,6 +133,30 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
   });
 }
 
+test('after a link is dragged out of the contents sheet, one click outside still closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(at(chapter));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await page.locator('.reader-dock button:has(+ dialog[data-sheet="contents"])').press('Enter');
+  const sheet = page.locator('dialog[data-sheet="contents"]');
+  await expect(sheet.getByRole('button', { name: '完成' })).toBeFocused();
+  // The sheet slides in. Wait until its links stop moving.
+  await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+  const link = (await sheet.locator('a[href]').first().boundingBox())!;
+  await sheet.evaluate(element => element.addEventListener('dragstart', () => { element.dataset.testDragged = 'true'; }));
+  // WebKit reports no press at all for the second drag.
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.move(link.x + 40, link.y + link.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(6, 6, { steps: 5 });
+    await page.mouse.up();
+  }
+  await expect(sheet).toHaveAttribute('data-test-dragged', 'true');
+  await expect(sheet).toBeVisible();
+  await outside(page);
+  await expect(sheet).toBeHidden();
+});
+
 test('desktop search closes from outside and returns focus', async ({ page }) => {
   await page.goto(at(chapter));
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
