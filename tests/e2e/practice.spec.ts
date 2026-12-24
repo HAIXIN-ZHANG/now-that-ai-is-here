@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
-import { practiceLists, practiceProject, practiceTopic } from '../../site/content/practice.ts';
+import { listPlaces, practiceList, practiceProject, practiceTopic, type PracticeList } from '../../site/content/practice.ts';
 
 const url = (path: string) => withBasePath('/zh/' + path, process.env.NEXT_PUBLIC_BASE_PATH ?? '');
 const topic = 'practice/git-and-github/git-04-undo/';
@@ -115,16 +115,22 @@ test('the home page, the practice page and the project agree on where to go on',
 });
 
 test('a finished list offers nothing to go on with', async ({ page }) => {
-  const finish = (slug: string) => page.evaluate(([last, known]) =>
-    localStorage.setItem('vctw.practice.v1', JSON.stringify({ last, known, checked: [] })), slug === practiceProject.slug
-    ? [slug + '/git-01-first-commit', practiceProject.topics.map(item => item.id)] as const
-    : ['git-01-first-commit', practiceLists.find(list => list.slug === slug)!.topics.map(item => item.id)] as const);
+  const finish = (list: PracticeList) => page.evaluate(([last, known]) =>
+    localStorage.setItem('vctw.practice.v1', JSON.stringify({ last, known, checked: [] })),
+  [listPlaces(list)[0].id, list.topics.map(item => item.id)] as const);
   await page.goto(url('practice/'));
-  await finish('git-and-github');
+  await finish(practiceList('learning-with-ai'));
   await page.reload();
   await expect(page.locator('.resume-card')).toHaveCount(0);
   await expect(page.getByRole('link', { name: '从第 1 版开始' })).toBeVisible();
-  await finish(practiceProject.slug);
+  // This checklist shares topics with the project, so the project has begun.
+  await finish(practiceList('git-and-github'));
+  await page.reload();
+  await expect(page.locator('.resume-card')).toHaveCount(0);
+  await page.getByRole('link', { name: '打开这个项目' }).click();
+  await expect(page.getByRole('link', { name: /^接着做第/ })).toBeVisible();
+  await page.goto(url('practice/'));
+  await finish(practiceProject);
   await page.reload();
   await expect(page.locator('.resume-card')).toHaveCount(0);
   await expect(page.getByRole('link', { name: '打开这个项目' })).toBeVisible();
