@@ -173,7 +173,7 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 **Built, not released.** On 24 December the author accepted three more Chinese screens on Figma page 17, sections 09 to 12: a new practice index, the sign-up project and a how-to-use page. They are built on the local branch. The project puts 25 topics from several checklists in one order, 15 of them written, so the first seven now lead from one to the next. A topic opened from the project keeps the project's contents, position and next topic. Its canonical address stays under its checklist. Self-check ticks now follow the wording of a goal instead of its position, so ticks saved by the first release do not carry over.
 
-**Tested so far.** Simulated learners tried the first 12 topic prompts and a few of the later ones and found faults. They are not reader evidence, and most runs stopped partway. The five newest topics have had their main commands and pages run by hand, but no AI has taught them yet. The 18 big-picture prompts have no test record. Also untested: real learners, free plans, Codex, Gemini, Grok, Windows, a real GitHub push, pull request and Pages site, and real AWS and AI API accounts.
+**Tested so far.** Simulated learners tried the first 12 topic prompts and a few of the later ones and found faults. They are not reader evidence, and most runs stopped partway. On 24 December Codex played both teacher and learner in one conversation for the first seven topics, five others and the skill draft. It found wording faults, since corrected, but it could already see the answers, so it does not show how an AI behaves with a real learner. The 18 big-picture prompts have no test record. Also untested: real learners, a separate AI for each side in the newest topics, free plans, Gemini, Grok, Windows, a real GitHub push, pull request and Pages site, and real AWS and AI API accounts.
 
 **Proposed, not decided**
 
@@ -211,7 +211,7 @@ Choose later work by what readers need. Examples include English adaptations of 
 **Next, in order**
 
 1. The Chinese pages are released. An independent review has not been done.
-2. Codex runs the collected test, and the prompts are corrected. A few friends of the author then try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
+2. A second reviewer rechecks the corrected branch. A few friends of the author then try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
 3. **Stop:** the author reads the feedback and settles the four proposals above.
 4. Finish and test one group of Chinese topics at a time, then adapt that group into English. Draw the English screens in Figma before building them.
 
