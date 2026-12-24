@@ -9,7 +9,7 @@ import { CheckBox } from '../ui/check-box.tsx';
 import { CopyButton, type CopyButtonProps } from '../ui/copy-button.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
 import { PrimaryLink } from '../ui/primary-link.tsx';
-import { mark, moveOn, rememberPlace, topicOf, usePractice } from './practice-progress.ts';
+import { firstUnknown, mark, moveOn, rememberPlace, topicOf, usePractice } from './practice-progress.ts';
 
 const manual = { failed: '没复制成功，在下面手动复制', manual: '手动复制这段文字' };
 
@@ -47,21 +47,24 @@ export function KnownMark({ id }: { id: string }) {
   return useKnown([id]) ? <span className="practice-known"><span aria-hidden="true">✓</span><span className="visually-hidden">会了</span></span> : null;
 }
 
-const useLast = (places: readonly PracticePlace[]) => {
-  const { last } = usePractice();
-  return places.find(place => place.id === last);
-};
+/** The last place, and the one to go on with: the same topic, or the next unknown one in its list. None once the list is done. */
+function useResume(places: readonly PracticePlace[]) {
+  const { last: id, known } = usePractice();
+  const last = places.find(place => place.id === id);
+  if (!last) return {};
+  const list = places.filter(place => place.list === last.list);
+  return { last, next: firstUnknown(list, known, list.indexOf(last)) };
+}
 
 export function ResumePractice({ places }: { places: readonly PracticePlace[] }) {
-  const place = useLast(places);
+  const { next: place } = useResume(places);
   if (!place) return null;
   return <PlaceCard action="接着来" place={place.place} title={place.title} note="只保存在这台设备上" href={place.href} />;
 }
 
 // The first written topic the reader has not marked as known.
-export function StartHere({ places }: { places: readonly (PracticePlace & { covers: string[] })[] }) {
-  const { known } = usePractice();
-  const next = places.find(place => place.covers.some(id => !known.includes(id)));
+export function StartHere({ places }: { places: readonly PracticePlace[] }) {
+  const next = firstUnknown(places, usePractice().known);
   if (!next) return null;
   return <section aria-labelledby="start-here">
     <h2 id="start-here">从这里开始</h2>
@@ -70,19 +73,19 @@ export function StartHere({ places }: { places: readonly (PracticePlace & { cove
 }
 
 /** One strong action per page: the resume card takes over once there is a place to return to. */
-export function OpenProject({ href, places }: { href: string; places: readonly PracticePlace[] }) {
-  return useLast(places) ? <Link prefetch={false} className={textAction()} href={href}>打开这个项目</Link>
+export function OpenProject({ list, href, places }: { list: string; href: string; places: readonly PracticePlace[] }) {
+  const { last, next } = useResume(places);
+  return next || last?.list === list ? <Link prefetch={false} className={textAction()} href={href}>打开这个项目</Link>
     : <PrimaryLink href={href}>从第 1 版开始</PrimaryLink>;
 }
 
-type ProjectPlace = Pick<PracticePlace, 'href'> & { topic: string; position: number };
 // Goes on from the last place, even one reached through a checklist, to the first written topic not marked as known.
-export function ProjectAction({ places }: { places: readonly ProjectPlace[] }) {
+export function ProjectAction({ places }: { places: readonly (PracticePlace & { position: number })[] }) {
   const { last, known } = usePractice();
-  const at = last ? places.findIndex(place => place.topic === topicOf(last)) : -1;
-  const next = [...places.slice(Math.max(at, 0)), ...places].find(place => !known.includes(place.topic));
+  const at = last ? places.findIndex(place => topicOf(place.id) === topicOf(last)) : -1;
+  const next = firstUnknown(places, known, Math.max(at, 0));
   if (!next) return null;
-  const started = at >= 0 || places.some(place => known.includes(place.topic));
+  const started = at >= 0 || places.some(place => known.includes(topicOf(place.id)));
   return <PrimaryLink href={next.href}>{started ? `接着做第 ${next.position} 个` : `从第 ${next.position} 个开始`}</PrimaryLink>;
 }
 
@@ -102,12 +105,12 @@ export function TopicContents({ position, children }: { position: string; childr
 }
 
 export function PracticePanel({ places }: { places: readonly PracticePlace[] }) {
-  const place = useLast(places);
+  const { last, next: place } = useResume(places);
   return <section className={practicePanel()} aria-labelledby="practice-title">
     <h2 id="practice-title"><Link prefetch={false} href="/zh/practice/">动手做 <span aria-hidden="true">›</span></Link></h2>
     <div className="practice-panel-card">
       {place ? <>
-        <p><small>上次做到 · {place.place}</small><strong>{place.title}</strong></p>
+        <p><small>{place === last ? '上次做到' : '接下来'} · {place.place}</small><strong>{place.title}</strong></p>
         <div><Link prefetch={false} href={place.href} aria-label={'接着来 · ' + place.title}>接着来</Link>
           <Link prefetch={false} href="/zh/practice/">所有清单</Link></div>
       </> : <>

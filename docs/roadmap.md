@@ -231,7 +231,7 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 **Next, in order**
 
-1. The Chinese pages are released, and #166 has been reviewed. Two small follow-ups remain. Topic 6 should remind readers who used a practice email in topic 5 to change it. After a topic is marked as known, the index and the project page should name the same next topic.
+1. The Chinese pages are released, and [#166](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/166) has been reviewed. [#168](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/168) fixes its two small follow-ups: topic 6 now has readers replace a practice email before the first push, and the home page, the index and the project page name the same next topic.
 2. A few friends of the author try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
 3. **Stop:** the author reads the feedback and settles the four proposals above.
 4. Finish and test one group of Chinese topics at a time, then adapt that group into English. Draw the English screens in Figma before building them.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { parsePractice } from '../site/components/practice/practice-progress.ts';
+import { firstUnknown, parsePractice } from '../site/components/practice/practice-progress.ts';
 import {
   allPlaces, listPlaces, listState, overviewPrompt, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
   roughTime, stagesOf, stageTime,
@@ -55,8 +55,26 @@ test('a goal keeps its id wherever it moves', () => {
   }
 });
 
+test('going on skips known topics and starts over before giving up', () => {
+  const places = listPlaces(practiceList('git-and-github')).slice(0, 3);
+  const [first, second, third] = places.map(place => place.topic);
+  assert.equal(firstUnknown(places, [second], 1)?.topic, third);
+  assert.equal(firstUnknown(places, [second, third], 1)?.topic, first);
+  assert.equal(firstUnknown(places, [first, second, third], 1), undefined);
+  // A shared prompt is known once every topic it stands in for is.
+  const shared = practiceLists.find(list => list.shared)!;
+  const ids = shared.topics.map(topic => topic.id);
+  assert.equal(firstUnknown(listPlaces(shared), ids.slice(1))?.id, shared.shared);
+  assert.equal(firstUnknown(listPlaces(shared), ids), undefined);
+});
+
 test('a checklist says whether it can be followed yet', () => {
   assert.deepEqual(['javascript', 'debugging', 'aws', 'react'].map(slug => listState(practiceList(slug))), ['written', 'written', 'started', 'empty']);
+});
+
+test('the first push replaces the made-up email from the first commit', () => {
+  assert.match(practiceTopic('git-01-first-commit')!.prompt, /practice@example\.com/);
+  assert.match(practiceTopic('git-07-remote')!.prompt, /\| 1 \|[^\n]*`git config user\.email`[^\n]*不是 `practice@example\.com`/);
 });
 
 test('setup commands stop at an existing folder and never touch the global Git identity', () => {
