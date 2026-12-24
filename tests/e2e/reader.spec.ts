@@ -630,9 +630,12 @@ test('denied storage retains usable System fallback and a session-only choice', 
 });
 
 test('copy denial reveals a real manual URL and correction is deliberate preview only', async ({ page, context, baseURL }) => {
-  await page.addInitScript(() => Object.defineProperty(window.navigator, 'clipboard', {
-    configurable: true, value: { async writeText() { throw new Error('Test clipboard denial'); } },
-  }));
+  await page.addInitScript(() => {
+    Object.defineProperty(window.navigator, 'clipboard', {
+      configurable: true, value: { async writeText() { throw new Error('Test clipboard denial'); } },
+    });
+    document.execCommand = () => false;
+  });
   const revisedChapter = localEntries.find(entry => entry.id === 'G01')!;
   const external: string[] = [];
   page.on('request', request => { if (new URL(request.url()).origin === 'https://github.com') external.push(request.url()); });

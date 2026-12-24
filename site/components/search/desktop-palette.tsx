@@ -9,6 +9,7 @@ import { paletteCommand, paletteSearch } from './palette.ts';
 import { searchMessages } from './messages.ts';
 import { indexFilename } from './search-source.ts';
 import { SuggestionList, useSearchSuggestions } from './search-suggestions.tsx';
+import { Button } from '../ui/button.tsx';
 import { desktopPalette } from '../../styled-system/recipes/desktop-palette.js';
 
 const path = (value: string) => withBasePath(value, process.env.NEXT_PUBLIC_BASE_PATH);
@@ -137,16 +138,16 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
       </div>
     </div> : suggested.length ? <SuggestionList groups={suggestions} active={active} id={id + '-list'} label={zh ? '推荐阅读' : 'Suggested reading'}
       option={option} select={select} visit={visit} /> : <div className="palette-empty" role="status">
-      {failed ? <>{m.failed} <button type="button" onClick={() => {
+      {failed ? <>{m.failed} <Button visual={null} onClick={() => {
         setFailed(false); retry(value => value + 1);
-      }}>{m.retry}</button></> : !index ? m.loading : !query.trim() || composing ? m.ready : <>
+      }}>{m.retry}</Button></> : !index ? m.loading : !query.trim() || composing ? m.ready : <>
         <strong>{zh ? '没有找到“' + query + '”' : 'No results for “' + query + '” in English'}</strong>
         <p>{zh ? '试试另一本书里的说法，或切换到英文搜索。' : 'Try wording from another book or switch to Chinese.'}</p>
       </>}
     </div>}
     <footer><span className="palette-keys">{selected ? (zh ? '↑ ↓　选择　　 Enter　跳到原文' : '↑ ↓　Select　　 Enter　Go to passage')
       : !!suggested.length && (zh ? '↑ ↓　选择　　 Enter　打开' : '↑ ↓　Select　　 Enter　Open')}</span>
-      <button type="button" onClick={close}><span className="palette-keys">Esc{'　'}</span>{m.close}</button>
+      <Button visual={null} onClick={close}><span className="palette-keys">Esc{'　'}</span>{m.close}</Button>
     </footer>
   </div>;
 }

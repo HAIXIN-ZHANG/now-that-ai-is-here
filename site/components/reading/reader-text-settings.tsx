@@ -7,6 +7,7 @@ import { useReadingSizes } from '../../theme/use-reading-sizes.ts';
 import { readerTones, useReaderTone } from '../../theme/use-reader-tone.ts';
 import { useTheme } from '../../theme/use-theme.ts';
 import { ReadingRoleSizes } from '../ui/reading-size-control.tsx';
+import { Button } from '../ui/button.tsx';
 import { recoveryNotice } from '../../styled-system/recipes/recovery-notice.js';
 import { textSettings } from '../../styled-system/recipes/text-settings.js';
 import { readingSizes } from '../../styled-system/recipes/reading-sizes.js';
@@ -46,11 +47,11 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
       {zh ? '改动在本次浏览有效。' : 'Your changes apply for this visit.'}
     </p>}
     {advanced ? <>
-      <button ref={backButton} className="reader-settings-back" type="button" onClick={() => {
+      <Button visual={null} ref={backButton} className="reader-settings-back" onClick={() => {
         setAdvanced(false); requestAnimationFrame(() => advancedButton.current?.focus({ preventScroll: true }));
       }}>
         ‹ {zh ? '返回阅读设置' : 'Back to text settings'}
-      </button>
+      </Button>
       <fieldset className={readingSizes()}>
         <legend>{zh ? '分别调整字号' : 'Individual text sizes'}</legend>
         <ReadingRoleSizes locale={locale} values={values} update={update} />
@@ -99,15 +100,15 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
           <span>{accentLabels[i]}</span>
         </label>)}
       </fieldset>
-      <button type="button" ref={advancedButton} className="reader-settings-advanced" onClick={() => {
+      <Button visual={null} ref={advancedButton} className="reader-settings-advanced" onClick={() => {
         setAdvanced(true); requestAnimationFrame(() => backButton.current?.focus({ preventScroll: true }));
       }}>
         {zh ? '分别调整标题、代码和注释' : 'Adjust headings, code and notes separately'} <span aria-hidden="true">›</span>
-      </button>
+      </Button>
     </>}
     <div className="reader-settings-footer">
       {!temporary && <span>{zh ? '只保存在这台设备上' : 'Saved only on this device'}</span>}
-      <button type="button" onClick={() => update({})}>{zh ? '恢复默认' : 'Reset sizes'}</button>
+      <Button visual={null} onClick={() => update({})}>{zh ? '恢复默认' : 'Reset sizes'}</Button>
     </div>
   </div>;
 }

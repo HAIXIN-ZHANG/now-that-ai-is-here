@@ -3,6 +3,7 @@
 import { useId, useRef } from 'react';
 import Link from 'next/link';
 import type { Locale } from '../../config/i18n.ts';
+import { Button } from '../ui/button.tsx';
 import { chapterLanguage } from '../../styled-system/recipes/chapter-language.js';
 
 export type ChapterLanguage = {
@@ -33,11 +34,11 @@ export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; cha
         : '英文概览 · 正文为中文'
     : chapter.trial ? 'Read the paired Chinese chapter' : 'Read the Chinese original';
   return <div className={chapterLanguage()}>
-    <button type="button" ref={trigger} className="chapter-language-trigger" aria-haspopup="dialog" aria-label={`${visible} · ${label}`}
+    <Button visual={null} ref={trigger} className="chapter-language-trigger" aria-haspopup="dialog" aria-label={`${visible} · ${label}`}
       onClick={() => {
         list.current?.showModal();
         close.current?.focus({ preventScroll: true });
-      }}>{visible}</button>
+      }}>{visible}</Button>
     <Link href={chapter.href} hrefLang={other} className="chapter-language-native" aria-label={`${visible} · ${destination}`}>
       {visible}
     </Link>
@@ -47,7 +48,7 @@ export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; cha
       <div className="chapter-language-panel">
         <header>
           <h2 id={title}>{label}</h2>
-          <button ref={close} type="button" onClick={() => list.current?.close()}>{zh ? '完成' : 'Done'}</button>
+          <Button visual={null} ref={close} onClick={() => list.current?.close()}>{zh ? '完成' : 'Done'}</Button>
         </header>
         <ul>
           <li aria-current="true">

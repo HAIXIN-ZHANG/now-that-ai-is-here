@@ -71,9 +71,12 @@ test('English next steps continue through Chapter 22, the former overview and th
 });
 
 test('chapter-end share falls back to the actual last section and reporting stays a preview', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
-    configurable: true, value: { writeText: async () => { throw new Error('Local clipboard refusal'); } },
-  }));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: async () => { throw new Error('Local clipboard refusal'); } },
+    });
+    document.execCommand = () => false;
+  });
   await page.goto(at(zhChapter));
   const last = await page.locator('.chapter-prose :is(h2,h3,h4,h5,h6)[id]').last().getAttribute('id');
   const end = page.locator('.chapter-end');

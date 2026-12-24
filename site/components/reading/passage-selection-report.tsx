@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 import { passageUrl } from './passage-model.ts';
 import { ReportPreview, type ReportDraft } from './report-preview.tsx';
 import type { SharingContext } from './sharing.ts';
+import { Button } from '../ui/button.tsx';
+import { IconButton } from '../ui/icon-button.tsx';
+import { copyText } from '../ui/copy-text.ts';
 import { passageCopy } from '../../styled-system/recipes/passage-copy.js';
 import { passageMenu } from '../../styled-system/recipes/passage-menu.js';
 import { passageStatus } from '../../styled-system/recipes/passage-status.js';
@@ -74,33 +77,29 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
 
   async function copy(paragraph: HTMLElement) {
     const url = passageUrl(location.href, paragraph.dataset.passageSection!, paragraph.id, context.sourceHash);
-    try {
-      await navigator.clipboard.writeText(url);
-      if (!copied.current) return;
-      copied.current.textContent = zh ? '已复制' : 'Copied';
-      clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => { if (copied.current) copied.current.textContent = ''; }, 2000);
-    } catch {
-      setManualUrl(url);
-    }
+    if (!await copyText(url)) { setManualUrl(url); return; }
+    if (!copied.current) return;
+    copied.current.textContent = zh ? '已复制' : 'Copied';
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { if (copied.current) copied.current.textContent = ''; }, 2000);
   }
 
   return <div ref={root} className="reader-selection-report">
     {paragraphs.map(paragraph => createPortal(
-      <button className={passageCopy()} type="button" aria-label={copyLabel}
+      <IconButton visual={null} label={copyLabel} className={passageCopy()}
         onClick={() => void copy(paragraph)} />, paragraph, paragraph.id))}
     <span className={passageStatus() + ' passage-copied'} role="status" ref={copied} />
     {manualUrl && <dialog className={readerReport() + ' passage-manual'} ref={manual} aria-label={copyLabel}
       onClose={() => setManualUrl(null)}>
       <label>{zh ? '手动复制' : 'Copy manually'}<textarea value={manualUrl} readOnly onFocus={event => event.target.select()} /></label>
-      <button type="button" onClick={() => manual.current?.close()}>{zh ? '关闭' : 'Close'}</button>
+      <Button visual={null} onClick={() => manual.current?.close()}>{zh ? '关闭' : 'Close'}</Button>
     </dialog>}
     {selected && !active && <div className={passageMenu()}
       style={{ left: selected.x, top: selected.y }} onPointerDown={event => event.preventDefault()}>
-      <button type="button" onClick={() => void copy(selected.passage)}>{copyLabel}</button>
-      <button type="button" aria-haspopup="dialog" onClick={() => setActive(selected)}>
+      <Button visual={null} onClick={() => void copy(selected.passage)}>{copyLabel}</Button>
+      <Button visual={null} aria-haspopup="dialog" onClick={() => setActive(selected)}>
         {zh ? '反馈选中文字' : 'Report selected text'}
-      </button>
+      </Button>
     </div>}
     {active && <ReportPreview context={context} draft={active.draft} dismiss={() => setActive(null)} returnFocus={() => {
       active.passage.focus({ preventScroll: true });

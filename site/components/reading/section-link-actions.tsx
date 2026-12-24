@@ -6,6 +6,7 @@ import type { SharingContext } from './sharing.ts';
 import { sectionUrl } from './sharing.ts';
 import { ReportAction } from './report-preview.tsx';
 import { Button } from '../ui/button.tsx';
+import { copyText } from '../ui/copy-text.ts';
 
 type Props = {
   context: SharingContext;
@@ -29,10 +30,7 @@ export function SectionLinkActions({ context, headingId, headingTitle, chapterEn
       {chapterEnd?.previous}
       <Button visual={chapterEnd ? null : 'quiet'} className={chapterEnd ? 'chapter-end-share' : undefined} onClick={async () => {
         const url = sectionUrl(window.location.href, headingId);
-        try {
-          if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-          await navigator.clipboard.writeText(url); setCopy({ url, result: 'copied' });
-        } catch { setCopy({ url, result: 'manual' }); }
+        setCopy({ url, result: await copyText(url) ? 'copied' : 'manual' });
       }}>{chapterEnd ? (zh ? '分享本节' : 'Share this section') : (zh ? '复制本节链接' : 'Copy section link')}</Button>
       {inlineReport ? <div className="chapter-end-meta">{report}</div> : chapterEnd ? chapterEnd.next : report}
     </div>
