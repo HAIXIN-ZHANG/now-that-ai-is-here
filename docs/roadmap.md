@@ -171,7 +171,7 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 ## Practice section · 动手做
 
-**Status, 24 December 2026.** On 24 December the author approved starting before Phase 3, so that friends can try the section on the real site. The author then accepted the Chinese screens on Figma page 17 and approved the site code. [PR #160](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/160) merged and went live the same day as `eb32937`. The author asked for release first, so there was no independent review. [PR #166](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/166) followed that evening and is live as `c87c554`. A separate session of the same AI tool reviewed it: Pass with follow-ups. That night the author made the section a [current direction](#big-picture). The English edition and the link from Chapter 26 are not done.
+**Status, 24 December 2026.** On 24 December the author approved starting before Phase 3, so that friends can try the section on the real site. The author then accepted the Chinese screens on Figma page 17 and approved the site code. [PR #160](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/160) merged and went live the same day as `eb32937`. The author asked for release first, so there was no independent review. [PR #166](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/166) followed that evening and is live as `c87c554`. A separate session of the same AI tool reviewed it: Pass with follow-ups. [PR #168](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/168) fixed those follow-ups and is live as `a2f94d5`, reviewed the same way. That night the author made the section a [current direction](#big-picture). The English edition and the link from Chapter 26 are not done.
 
 **In this repository.** Prompt sources are in `book/practice/zh`, the checklists are in `site/content/practice-catalogue.json` and the pages are under `/zh/practice/`. To add a topic, list it in the checklists and write one prompt file named after its ID. The page, links and styles follow from those two.
 
@@ -226,12 +226,12 @@ Choose later work by what readers need. Examples include English adaptations of 
 - **Repeat the fixed run** when the shared rules change, when Claude or Codex changes its main model, and before releasing a new group of topics.
 - **Remove rules too.** When a newer model behaves well without a rule, test without it and delete it. Prompts should get shorter over time.
 - **Let AI find and draft, not publish.** It checks links and official pages, runs the cases and proposes edits. Someone other than the writer checks them, and the author approves the release.
-- **Trace every report.** Feedback names the prompt version, so a fault can be matched to its text. An installed skill does not update itself, so it must show its version and where to get the current one.
+- **Trace every report.** Feedback names the prompt version, so a fault can be matched to its text. The version is the topic, the date it was checked and a mark that changes with the text. An installed skill does not update itself, so it must show its version and where to get the current one.
 - **Keep the number maintainable.** Finish and maintain the first path before writing the rest of the 290 topics. Mark a topic as out of date or withdraw it when nobody can check it.
 
 **Next, in order**
 
-1. The Chinese pages are released, and [#166](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/166) has been reviewed. [#168](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/168) fixes its two small follow-ups: topic 6 now has readers replace a practice email before the first push, and the home page, the index and the project page name the same next topic.
+1. The Chinese pages are released. A second Claude session reviewed [#166](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/166) and [#168](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/168). No other AI tool has reviewed either, so neither review is fully independent. #168 fixed the two small follow-ups from #166: topic 6 now has readers replace a practice email before the first push, and the home page, the index and the project page name the same next topic.
 2. A few friends of the author try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
 3. **Stop:** the author reads the feedback and settles the four proposals above.
 4. Finish and test one group of Chinese topics at a time, then adapt that group into English. Draw the English screens in Figma before building them.

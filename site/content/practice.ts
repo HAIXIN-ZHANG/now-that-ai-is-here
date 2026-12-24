@@ -75,11 +75,14 @@ function readSource(file: string) {
   return { fields, body: match[2] };
 }
 
-function assemble(title: string, version: string, checked: string, instructions: string, body: string) {
+// The version ends in a mark taken from the text, so two texts checked on the same day can be told apart in feedback.
+function assemble(title: string, id: string, checked: string, instructions: string, body: string) {
   const rules = readFileSync(path.join(source, instructions), 'utf8');
-  return `# ${title}\n\n> 整段复制，贴进一个新对话。推荐付费版的 Codex 或 Claude；免费版和别的 AI 也可以试。能选的话，选会思考的模型，推理强度选中等（medium），打开联网。\n` +
-    `> 版本：${version} ${checked}（资料也核对于这一天）。讲解由你的 AI 现场写，没有人逐条审核过。\n\n` +
+  const version = `${id} ${checked}-${createHash('sha256').update([title, rules, body].join('\n')).digest('hex').slice(0, 6)}`;
+  const prompt = `# ${title}\n\n> 整段复制，贴进一个新对话。推荐付费版的 Codex 或 Claude；免费版和别的 AI 也可以试。能选的话，选会思考的模型，推理强度选中等（medium），打开联网。\n` +
+    `> 版本：${version}（资料核对于 ${checked}）。讲解由你的 AI 现场写，没有人逐条审核过。\n\n` +
     `${rules}\n${body}\n---\n\n现在开始。先问我“开始前问”里的问题，等我回答。\n`;
+  return { version, prompt };
 }
 
 function section(body: string, heading: string) {
@@ -110,8 +113,8 @@ function loadTopic(id: string): PracticeTopic | null {
     if (!fields[key]) throw new Error('Practice prompt ' + id + ' is missing ' + key);
   }
   return { id, name: fields.name, line: fields.line, need: fields.need, time: fields.time, out: fields.out,
-    paid: fields.paid as PaidService | undefined, ...outline(body), version: `${id} ${fields.checked}`,
-    prompt: assemble(fields.name, id, fields.checked, 'instructions-topic.md', body) };
+    paid: fields.paid as PaidService | undefined, ...outline(body),
+    ...assemble(fields.name, id, fields.checked, 'instructions-topic.md', body) };
 }
 
 /** A written topic prompt, or null while it is still being written. */
@@ -131,7 +134,7 @@ export function overviewPrompt(item: PracticeList | PracticePath): string {
   const units = isList ? item.topics.map(topic => topic.title) : item.lists.map(slug => practiceList(slug).name);
   const route = '\n### 路线\n\n' + item.overview.stages.map((stage, index) =>
     `${index + 1}. **${stage.name}：** ${units.slice(stage.start - 1, stage.end).join('；')}`).join('\n') + '\n';
-  return assemble(item.name + ' · 全貌', fields.id + '-overview', fields.checked, 'instructions-overview.md', body + route);
+  return assemble(item.name + ' · 全貌', fields.id + '-overview', fields.checked, 'instructions-overview.md', body + route).prompt;
 }
 
 /** What the device remembers as the last place. A topic opened from the project resumes in the project. */

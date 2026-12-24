@@ -72,10 +72,11 @@ export function StartHere({ places }: { places: readonly PracticePlace[] }) {
   </section>;
 }
 
-/** One strong action per page: the resume card takes over once there is a place to return to. */
+/** One strong action per page: the resume card takes over once there is a place to return to. A project with a known topic has begun. */
 export function OpenProject({ list, href, places }: { list: string; href: string; places: readonly PracticePlace[] }) {
-  const { last, next } = useResume(places);
-  return next || last?.list === list ? <Link prefetch={false} className={textAction()} href={href}>打开这个项目</Link>
+  const { next } = useResume(places);
+  const begun = useKnown(places.filter(place => place.list === list).map(place => topicOf(place.id))) > 0;
+  return next || begun ? <Link prefetch={false} className={textAction()} href={href}>打开这个项目</Link>
     : <PrimaryLink href={href}>从第 1 版开始</PrimaryLink>;
 }
 

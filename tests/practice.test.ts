@@ -103,7 +103,8 @@ test('every written prompt is complete, reachable and self-contained', () => {
   for (const id of files) {
     const topic = practiceTopic(id)!;
     assert.ok(topic.prompt.startsWith('# ' + topic.name + '\n'), id);
-    assert.ok(topic.prompt.includes('版本：' + topic.version), id);
+    assert.ok(topic.prompt.includes('版本：' + topic.version + '（'), id);
+    assert.match(topic.version, new RegExp(`^${id} \\d{4}-\\d{2}-\\d{2}-[0-9a-f]{6}$`));
     for (const part of ['## 你的任务', '### 开始前问', '### 步骤', '### 依据', '现在开始。先问我']) assert.ok(topic.prompt.includes(part), id + part);
     const listed = practiceLists.flatMap(list => list.topics).find(item => item.id === id);
     if (listed) assert.deepEqual([topic.name, topic.paid], [listed.title, listed.paid], id);
