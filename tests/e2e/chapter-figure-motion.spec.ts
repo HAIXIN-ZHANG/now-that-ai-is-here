@@ -84,6 +84,17 @@ async function timedMouseSwipe(page: Page, modal: Locator, x: number, y: number,
     });
   };
 
+  // Read the dragged pose as the pointer lifts. A round trip before the release
+  // can outlast the 70 ms flick window on a busy machine, which ends the flick.
+  const release = await modal.evaluateHandle(element => ({
+    done: new Promise<{ phase: string | null; y: number }>(resolve => {
+      window.addEventListener('pointerup', () => resolve({
+        phase: element.getAttribute('data-figure-motion'),
+        y: element.querySelector('.chapter-figure-flight')!.getBoundingClientRect().y,
+      }), { capture: true, once: true });
+    }),
+  }));
+
   try {
     // Use browser-generated pointer events with fixed sample and release times.
     // Hover first so Chromium starts the drag at the intended hit target.
@@ -92,11 +103,12 @@ async function timedMouseSwipe(page: Page, modal: Locator, x: number, y: number,
     for (let step = 1; step <= 4; step++) {
       await send('mouseMoved', Math.round(distance * step / 4), intervalMs * step, true);
     }
-    await expect(modal).toHaveAttribute('data-figure-motion', 'dragging');
-    const flight = (await modal.locator('.chapter-figure-flight').boundingBox())!;
-    expect(flight.y - destinationY).toBeCloseTo(distance, 0);
     await send('mouseReleased', distance, intervalMs * 4 + 12, false);
+    const held = await release.evaluate(({ done }) => done);
+    expect(held.phase).toBe('dragging');
+    expect(held.y - destinationY).toBeCloseTo(distance, 0);
   } finally {
+    await release.dispose();
     await input?.detach();
   }
 }
