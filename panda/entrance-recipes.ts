@@ -6,12 +6,12 @@ const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.de
 // Settle is the calm curve. Spring runs a little past its target, for small things under the pointer.
 const settle = 'cubic-bezier(.2,.8,.2,1)';
 const spring = 'cubic-bezier(.34,1.56,.64,1)';
-const sheen = 'linear-gradient(rgb(255 255 255 / .14), transparent 75%)';
-// The main reading action: a capsule with a sheen on top, a coloured shadow below and a glow that follows the pointer.
+const sheen = 'linear-gradient(rgb(255 255 255 / .08), transparent 75%)';
+// The main reading action: a capsule with a faint sheen on top, a soft coloured shadow below and a glow that follows the pointer.
 const capsule = {
   position: 'relative', isolation: 'isolate', border: 'none', borderRadius: '24px', textDecoration: 'none',
   color: 'token(colors.onAccent)', backgroundColor: 'token(colors.accent.default)', backgroundImage: sheen,
-  boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .3), 0 7px 16px -7px color-mix(in srgb, token(colors.accent.default) 60%, transparent)',
+  boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .18), 0 6px 14px -8px color-mix(in srgb, token(colors.accent.default) 45%, transparent)',
   '&::before': {
     content: '""', position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', opacity: 0,
     background: 'radial-gradient(72px circle at var(--light-x, 50%) var(--light-y, 0px), rgb(255 255 255 / .16), transparent)',
@@ -21,7 +21,7 @@ const capsule = {
     '&:hover': {
       // A deeper base keeps the label readable under the glow.
       color: 'token(colors.onAccent)', textDecoration: 'none', backgroundColor: 'token(colors.accent.hover)',
-      boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .3), 0 13px 22px -9px color-mix(in srgb, token(colors.accent.default) 75%, transparent)',
+      boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .18), 0 12px 20px -10px color-mix(in srgb, token(colors.accent.default) 60%, transparent)',
       '&::before': { opacity: 1 },
     },
   },
@@ -470,29 +470,24 @@ export const bookShelf = defineRecipe({
 export const resumeCard = defineRecipe({
   className: 'resume-card',
   base: {
-    '--tint-1': '#5fae93', '--tint-2': '#f0a657', '--tint-3': '#6d94f0',
-    '&[data-resume-book="life"]': { '--tint-1': '#7fb6d6', '--tint-2': '#ee6f4d' },
-    '&[data-resume-book="guide"]': { '--tint-1': '#5f9e8c', '--tint-2': '#e39a62', '--tint-3': '#d9b36a' },
-    position: 'relative', isolation: 'isolate', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: '14px',
-    width: '100%', minWidth: 0, padding: '14px 14px 14px 18px', border: hairline, borderRadius: '22px',
+    position: 'relative', isolation: 'isolate', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: '12px',
+    width: '100%', minWidth: 0, padding: '16px 14px 16px 18px', border: hairline, borderRadius: '24px',
     background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', textDecoration: 'none',
     boxShadow: 'inset 0 1px 0 token(colors.glass.edge), 0 1px 2px token(colors.glass.shade), 0 12px 28px -12px token(colors.glass.shade)',
-    // Tinted light behind the glass, then the glow that follows the pointer.
+    // A quiet surface: one soft light by the arrow, in the reader's accent colour. On hover the light follows the pointer.
     '&::before': {
-      content: '""', position: 'absolute', inset: '-30%', zIndex: -1, opacity: .24,
-      background: `radial-gradient(38% 60% at 24% 70%, var(--tint-1), transparent 72%),
-        radial-gradient(34% 62% at 62% 26%, var(--tint-2), transparent 72%),
-        radial-gradient(36% 64% at 84% 74%, var(--tint-3), transparent 72%)`,
+      content: '""', position: 'absolute', inset: '-30%', zIndex: -1, opacity: .1,
+      background: 'radial-gradient(48% 78% at 84% 60%, token(colors.accent.default), transparent 74%)',
     },
     '&::after': {
       content: '""', position: 'absolute', inset: 0, zIndex: -1, opacity: 0,
-      background: 'radial-gradient(220px circle at var(--light-x, 30%) var(--light-y, 0px), token(colors.glass.glow), transparent 70%)',
+      background: 'radial-gradient(240px circle at var(--light-x, 70%) var(--light-y, 50%), color-mix(in srgb, token(colors.accent.default) 9%, transparent), transparent 72%)',
     },
     '& img': {
       flex: 'none', width: '52px', height: 'auto', borderRadius: '4px', transformOrigin: '0 100%',
       boxShadow: '0 5px 12px token(colors.glass.shade)',
     },
-    '&:has(> img)': { paddingBlock: '12px', paddingInlineStart: '14px' },
+    '&:has(> img)': { gap: '14px', paddingInlineStart: '16px' },
     '& .resume-text': { display: 'grid', gap: '2px', flex: 1, minWidth: 0, overflowWrap: 'anywhere', textAlign: 'start' },
     '& :is(.resume-place, .resume-note)': {
       color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
@@ -510,15 +505,14 @@ export const resumeCard = defineRecipe({
     },
     '& svg': { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
     '@media (min-width: 600px)': {
-      gap: '18px', paddingInline: '22px 18px',
-      '&:has(> img)': { paddingInlineStart: '18px' },
+      gap: '20px', padding: '18px 20px 18px 24px',
+      '&:has(> img)': { gap: '20px', paddingInlineStart: '20px' },
       '& strong': { fontSize: '1.25rem', lineHeight: 1.4 },
     },
     '@media (hover: hover)': {
       '&:hover': {
         color: 'token(colors.fg.default)',
         boxShadow: 'inset 0 1px 0 token(colors.glass.edge), 0 2px 4px token(colors.glass.shade), 0 20px 36px -14px token(colors.glass.shade)',
-        '&::before': { opacity: .28 },
         '&::after': { opacity: 1 },
       },
     },
@@ -531,7 +525,7 @@ export const resumeCard = defineRecipe({
       '@media (hover: hover)': {
         '&:hover': {
           transform: 'translateY(-2px)',
-          '&::before': { transform: 'translateX(5%) scale(1.06)' },
+          '&::before': { transform: 'scale(1.06)' },
           '& img': { transform: 'rotate(-5deg) scale(1.05)' },
           '& svg': { transform: 'translateX(3px)' },
         },

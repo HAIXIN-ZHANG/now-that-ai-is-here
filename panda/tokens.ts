@@ -514,17 +514,8 @@ export const semanticTokens = defineSemanticTokens({
         }
       }
     },
-    // Light on the glass card and capsule buttons: the pointer's glow, the bright top edge and the shade below.
+    // Light on the glass card and capsule buttons: the bright top edge and the shade below.
     "glass": {
-      "glow": {
-        "value": {
-          "base": "#ffffffd9",
-          "_osDark": {
-            "_system": "#ffffff0a"
-          },
-          "_dark": "#ffffff0a"
-        }
-      },
       "edge": {
         "value": {
           "base": "#ffffffe6",
@@ -536,7 +527,7 @@ export const semanticTokens = defineSemanticTokens({
       },
       "shade": {
         "value": {
-          "base": "#20253033",
+          "base": "#20253024",
           "_osDark": {
             "_system": "#00000080"
           },

@@ -51,7 +51,7 @@ export function ReadingLink({ href, locale, label, className, onClick, card }: {
   if (!card) return <a className={className} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>{label}</a>;
   const { book, saved, place, note, cover } = card;
   const action = saved.stale ? getMessages(locale).continueReading.restart : locale === 'zh' ? '接着读' : 'Continue';
-  return <a className={resumeCard()} data-resume-book={book} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>
+  return <a className={resumeCard()} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>
     {cover && <ReaderBookCover book={book} locale={locale} eager />}
     <span className="resume-text">
       <span className="resume-place"><b>{action}</b> · {place}</span>

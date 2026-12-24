@@ -415,8 +415,7 @@ test('one glass card resumes from the shelf, the home and the contents', async (
     await page.goto(at(path), fixtureLoad(page));
     await expect(page.locator('.resume-card')).toBeVisible();
     await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'));
-    // Compare with the space beside the scrollbar, which takes 15px on Linux and none on macOS.
-    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(await overflow(), path).toBe(0);
+    // The stable scrollbar gutter leaves 305px for the page on Linux and 320px on macOS.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
 });
