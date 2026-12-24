@@ -7,7 +7,7 @@ const serif = 'token(fonts.readingChinese)';
 const ui = (size: 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
   `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 const muted = { color: 'token(colors.fg.muted)', font: ui('subhead', 1.6) } as const;
-const card = { borderRadius: '14px', background: 'token(colors.bg.subtle)' } as const;
+const card = { borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)' } as const;
 
 export const practicePage = defineRecipe({
   className: 'practice-page',
@@ -24,6 +24,8 @@ export const practicePage = defineRecipe({
     '& .practice-note': { ...muted, marginTop: '4px' },
     '& h2 + .practice-note': { marginTop: '-4px' },
     '& .practice-notes': { ...muted, marginTop: '20px', '& p + p': { marginTop: '4px' } },
+    '& .resume-card': { marginTop: '20px' },
+    '& h2 + .resume-card': { marginTop: 0 },
     '& .practice-links': { display: 'flex', flexWrap: 'wrap', columnGap: '22px' },
 
     '& .practice-goals': {

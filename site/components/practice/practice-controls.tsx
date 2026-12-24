@@ -46,7 +46,7 @@ const useLast = (places: readonly PracticePlace[]) => {
 export function ResumePractice({ places }: { places: readonly PracticePlace[] }) {
   const place = useLast(places);
   if (!place) return null;
-  return <PlaceCard caption="上次做到 · 只保存在这台设备上" title={place.title} note={place.place} href={place.href} action="接着来" />;
+  return <PlaceCard action="接着来" place={place.place} title={place.title} note="只保存在这台设备上" href={place.href} />;
 }
 
 // The first written topic the reader has not marked as known.
@@ -56,7 +56,7 @@ export function StartHere({ places }: { places: readonly (PracticePlace & { cove
   if (!next) return null;
   return <section aria-labelledby="start-here">
     <h2 id="start-here">从这里开始</h2>
-    <PlaceCard caption={next.place} title={next.title} href={next.href} action="打开" />
+    <PlaceCard place={next.place} title={next.title} href={next.href} />
   </section>;
 }
 

@@ -1,13 +1,26 @@
-import Link from 'next/link';
-import { placeCard } from '../../styled-system/recipes/place-card.js';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
+'use client';
 
-/** One place to go next: where it is, what it is called and a single action. */
-export function PlaceCard({ caption, title, note, href, action }: {
-  caption: string; title: string; note?: string; href: string; action: string;
-}) {
-  return <div className={placeCard()}>
-    <div><small>{caption}</small><strong>{title}</strong>{note && <span>{note}</span>}</div>
-    <Link prefetch={false} className={primaryAction()} href={href} aria-label={action + ' · ' + title}>{action}</Link>
-  </div>;
+import Link from 'next/link';
+import { resumeCard } from '../../styled-system/recipes/resume-card.js';
+import { followLight } from './follow-light.ts';
+
+type Place = { action?: string; place: string; title: string; note?: string | null };
+
+/** The words and arrow on a glass card. The caller supplies the link around them. */
+export function PlaceCardBody({ action, place, title, note }: Place) {
+  return <>
+    <span className="resume-text">
+      <span className="resume-place">{action && <><b>{action}</b> · </>}{place}</span>
+      <strong>{title}</strong>
+      {note && <span className="resume-note">{note}</span>}
+    </span>
+    <span className="resume-go" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </span>
+  </>;
+}
+
+/** One place to go next. The whole card is the link. */
+export function PlaceCard({ href, ...place }: Place & { href: string }) {
+  return <Link prefetch={false} className={resumeCard()} href={href} onPointerMove={followLight}><PlaceCardBody {...place} /></Link>;
 }

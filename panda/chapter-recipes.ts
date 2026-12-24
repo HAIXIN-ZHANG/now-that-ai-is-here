@@ -389,40 +389,8 @@ export const endMarker = defineRecipe({
 export const chapterEndTools = defineRecipe({
   className: 'chapter-end-tools',
   base: {
-    '& .chapter-end-actions': {
-      display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateAreas: '"previous share next"',
-      alignItems: 'start', gap: '6px', marginBlockStart: '24px',
-    },
     '& .chapter-end-prev': { gridArea: 'previous', justifySelf: 'start' },
     '& .chapter-end-share': { gridArea: 'share', justifySelf: 'center', cursor: 'pointer' },
-    '& .chapter-end-next': { gridArea: 'next', justifySelf: 'end' },
-    '& .chapter-end-actions :is(a, button)': {
-      display: 'inline-flex', maxInlineSize: '100%', minBlockSize: touch,
-      alignItems: 'center', justifyContent: 'center', gap: '.2em', padding: '6px 8px',
-      border: hairline,
-      borderRadius: 'token(radii.shape.card)', color: 'token(colors.fg.link)', background: 'transparent',
-      textDecoration: 'none', textAlign: 'center', font: '550 token(fontSizes.ui.footnote)/1.3 token(fonts.ui)',
-    },
-    '& .chapter-end-actions :is(a, button):hover': { textDecoration: 'underline' },
-    '& .chapter-end-meta': {
-      display: 'flex', alignItems: 'baseline', justifyContent: 'center', flexWrap: 'wrap', gap: '0 8px',
-      marginBlockStart: '12px',
-    },
-    '& .chapter-edition-line, & .chapter-end-meta > .reader-report-trigger': {
-      color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.caption)/1.4 token(fonts.ui)',
-      textAlign: 'center',
-    },
-    '& .chapter-edition-line': { margin: 0 },
-    '& .chapter-end-meta > .reader-report-trigger': {
-      minBlockSize: touch, paddingInline: 0, border: 0, background: 'transparent',
-      textDecoration: 'underline',
-    },
-    '& .chapter-end-meta-dot': { color: 'token(colors.fg.muted)' },
-    '@media (scripting: none)': {
-      '& .chapter-end-actions .chapter-end-share, & .chapter-end-meta > .reader-report-trigger, & .chapter-end-meta-dot': {
-        display: 'none',
-      },
-    },
   },
 });
 
@@ -453,11 +421,7 @@ export const chapterEnd = defineRecipe({
     '& .chapter-next:is(:hover, :focus-visible) .chapter-next-title': { textDecoration: 'underline' },
     '& .section-copy-status': { font: 'token(fontSizes.ui.footnote)/1.4 token(fonts.ui)' },
     '& .section-copy-status:empty': { margin: 0 },
-    '&[data-volume-one] > .chapter-end-next': {
-      display: 'inline-flex', alignItems: 'center', minHeight: '48px', marginTop: '24px', padding: '10px 28px',
-      borderRadius: '14px', background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
-      font: '600 1rem/1.4 token(fonts.ui)', textDecoration: 'none',
-    },
+    '& > .chapter-end-next': { width: 'fit-content', maxWidth: '100%', marginTop: '24px' },
     '& .chapter-work-actions': {
       display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateAreas: '"previous share report"',
       alignItems: 'center', gap: '6px',
@@ -477,17 +441,17 @@ export const chapterEnd = defineRecipe({
     '& .chapter-work-actions .chapter-end-prev > [aria-hidden]': {
       margin: '0 .2em 0 0', color: 'inherit', font: 'inherit',
     },
-    '&[data-volume-one] :is(.chapter-end-next, .chapter-end-prev, .chapter-end-share, .reader-report-trigger):is(:hover, :focus-visible)': {
+    '& :is(.chapter-end-prev, .chapter-end-share, .reader-report-trigger):is(:hover, :focus-visible)': {
       textDecoration: 'underline',
     },
     '@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
       // The enhanced reader already has a primary action in the bottom dock.
-      '.chapter-layout[data-enhanced="true"] &[data-volume-one] > .chapter-end-next': {
-        padding: '4px 0', background: 'none', color: 'token(colors.fg.link)', marginTop: '8px',
+      '.chapter-layout[data-enhanced="true"] & > .chapter-end-next': {
+        padding: '4px 0', background: 'none', boxShadow: 'none', color: 'token(colors.fg.link)', marginTop: '8px',
       },
       // Keep the preview link and keyboard target. Changing the page height when
       // the dock switches modes would look like a reverse scroll at the bottom.
-      '.chapter-layout[data-enhanced="true"]:has(.reader-end-go) &[data-volume-one] > .chapter-end-next:not(:focus)': {
+      '.chapter-layout[data-enhanced="true"]:has(.reader-end-go) & > .chapter-end-next:not(:focus)': {
         position: 'absolute', clipPath: 'inset(50%)', width: '1px', height: '1px', minHeight: 0, padding: 0,
         margin: 0, overflow: 'hidden',
       },

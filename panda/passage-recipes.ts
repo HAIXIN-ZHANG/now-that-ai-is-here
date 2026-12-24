@@ -179,15 +179,6 @@ export const passageMenu = defineRecipe({
   },
 });
 
-export const dialogPrimary = defineRecipe({
-  className: 'reader-dialog-primary',
-  base: {
-    display: 'grid', placeItems: 'center', minBlockSize: '48px', padding: '8px 14px', borderRadius: '14px',
-    background: 'token(colors.accent.default)', color: 'token(colors.bg.canvas)', font: '650 1rem/1.4 token(fonts.ui)',
-    textAlign: 'center', textDecoration: 'none',
-  },
-});
-
 export const reportTrigger = defineRecipe({
   className: 'reader-report-trigger',
   base: {
