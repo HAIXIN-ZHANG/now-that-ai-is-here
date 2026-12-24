@@ -12,6 +12,7 @@ import { withBasePath } from '../../config/deployment.ts';
 import { readSearchIndex, searchEntries, groupSearchMatches, normalizeSearch, highlightSearch } from '../../content/search.ts';
 import { numberedChapters, requestedChapter } from '../../content/search-chapters.ts';
 import { Button } from '../ui/button.tsx';
+import { Dialog } from '../ui/dialog.tsx';
 import { searchMessages } from './messages.ts';
 import { DesktopPalette, type PaletteIndex } from './desktop-palette.tsx';
 import { searchSource } from './search-source.ts';
@@ -191,18 +192,13 @@ function EditionSearch({ locale, bookId, dock, landing, series }: Required<Searc
       <span className="search-trigger-label">{dock ? (locale === 'zh' ? '搜索' : 'Search') : m.title}</span>
       {!dock && <kbd aria-hidden="true">⌘ / Ctrl K</kbd>}
     </Button>
-    <dialog ref={dialog} id={id} className={searchDialog()} aria-labelledby={`${id}-title`} aria-describedby={`${id}-scope`} data-reader-search
+    <Dialog ref={dialog} id={id} className={searchDialog()} aria-labelledby={`${id}-title`} aria-describedby={`${id}-scope`} data-reader-search
       onCancel={event => { if (composing) event.preventDefault(); }}
       onClose={() => {
         if (!dialog.current?.open) setPalette(false);
         // A delayed close event must not undo the next keyboard action.
         if (document.activeElement === document.body && returnFocus.current?.isConnected &&
             returnFocus.current.getClientRects().length) returnFocus.current.focus({ preventScroll: true });
-      }}
-      onClick={event => {
-        if (event.target !== event.currentTarget) return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.current?.close();
       }}
       onKeyDown={event => {
         if (palette) return;
@@ -286,6 +282,6 @@ function EditionSearch({ locale, bookId, dock, landing, series }: Required<Searc
         <span className="search-scope"  id={`${id}-scope`}>{scope}</span>
       </footer>
       </>}
-    </dialog>
+    </Dialog>
   </>;
 }

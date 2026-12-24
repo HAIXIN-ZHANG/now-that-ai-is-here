@@ -7,6 +7,7 @@ import { textAction } from '../../styled-system/recipes/text-action.js';
 import { Button } from './button.tsx';
 import { copyText } from './copy-text.ts';
 import { followLight } from './follow-light.ts';
+import { ManualCopy } from './manual-copy.tsx';
 
 export type CopyButtonProps = {
   children: string;
@@ -37,6 +38,6 @@ export function CopyButton({ children, source, labels, primary = false, label, o
       timer.current = window.setTimeout(() => setMessage(''), 3500);
     }}>{message || children}</Button>
     <span className="visually-hidden" role="status">{message}</span>
-    {manual && <textarea ref={field} className={copyField()} readOnly value={manual} aria-label={labels.manual} />}
+    {manual && <ManualCopy ref={field} className={copyField()} value={manual} aria-label={labels.manual} />}
   </>;
 }

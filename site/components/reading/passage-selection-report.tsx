@@ -8,6 +8,8 @@ import type { SharingContext } from './sharing.ts';
 import { Button } from '../ui/button.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
 import { copyText } from '../ui/copy-text.ts';
+import { Dialog } from '../ui/dialog.tsx';
+import { ManualCopy } from '../ui/manual-copy.tsx';
 import { passageCopy } from '../../styled-system/recipes/passage-copy.js';
 import { passageMenu } from '../../styled-system/recipes/passage-menu.js';
 import { passageStatus } from '../../styled-system/recipes/passage-status.js';
@@ -89,11 +91,11 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
       <IconButton visual={null} label={copyLabel} className={passageCopy()}
         onClick={() => void copy(paragraph)} />, paragraph, paragraph.id))}
     <span className={passageStatus() + ' passage-copied'} role="status" ref={copied} />
-    {manualUrl && <dialog className={readerReport() + ' passage-manual'} ref={manual} aria-label={copyLabel}
+    {manualUrl && <Dialog outsideCloses={false} className={readerReport() + ' passage-manual'} ref={manual} aria-label={copyLabel}
       onClose={() => setManualUrl(null)}>
-      <label>{zh ? '手动复制' : 'Copy manually'}<textarea value={manualUrl} readOnly onFocus={event => event.target.select()} /></label>
+      <label>{zh ? '手动复制' : 'Copy manually'}<ManualCopy value={manualUrl} /></label>
       <Button visual={null} onClick={() => manual.current?.close()}>{zh ? '关闭' : 'Close'}</Button>
-    </dialog>}
+    </Dialog>}
     {selected && !active && <div className={passageMenu()}
       style={{ left: selected.x, top: selected.y }} onPointerDown={event => event.preventDefault()}>
       <Button visual={null} onClick={() => void copy(selected.passage)}>{copyLabel}</Button>

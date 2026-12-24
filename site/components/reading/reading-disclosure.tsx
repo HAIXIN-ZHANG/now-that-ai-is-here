@@ -5,6 +5,7 @@ import { centreCurrentChapter } from './reader-sheet.tsx';
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { withBasePath } from '../../config/deployment.ts';
+import { dismissDetails } from '../ui/dismiss-details.ts';
 
 export function ReadingDisclosure({ label, compactLabel, dock = false, centreCurrent, children }: { label: string; centreCurrent?: boolean; compactLabel?: string; dock?: boolean; children: ReactNode }) {
   const details = useRef<HTMLDetailsElement>(null);
@@ -18,27 +19,13 @@ export function ReadingDisclosure({ label, compactLabel, dock = false, centreCur
       element.open = false;
       if (returnFocus) document.getElementById('main')?.focus({ preventScroll: true });
     };
-    function outside(event: PointerEvent) {
-      const element = details.current;
-      if (!element?.open || !(event.target instanceof Element) || element.contains(event.target)) return;
-      const needsReturn = element.contains(document.activeElement) && !event.target.closest('a, button, input, select, textarea, summary, [tabindex]');
-      element.open = false;
-      if (needsReturn) summary.current?.focus({ preventScroll: true });
-    }
-    function overlay(event: Event) {
-      const element = details.current;
-      if ((event as ToggleEvent).newState === 'open' && event.target instanceof Element &&
-        element?.open && !element.contains(event.target)) element.open = false;
-    }
-    document.addEventListener('pointerdown', outside, true);
-    document.addEventListener('beforetoggle', overlay, true);
+    const release = details.current ? dismissDetails(details.current) : undefined;
     window.addEventListener('resize', dismissWhenHidden);
     // Native details can open before hydration; reconcile a breakpoint crossed before mounting.
     dismissWhenHidden();
     return () => {
       window.removeEventListener('resize', dismissWhenHidden);
-      document.removeEventListener('pointerdown', outside, true);
-      document.removeEventListener('beforetoggle', overlay, true);
+      release?.();
     };
   }, []);
   function close() {

@@ -4,6 +4,7 @@ import { useId, useRef } from 'react';
 import Link from 'next/link';
 import type { Locale } from '../../config/i18n.ts';
 import { Button } from '../ui/button.tsx';
+import { Dialog } from '../ui/dialog.tsx';
 import { chapterLanguage } from '../../styled-system/recipes/chapter-language.js';
 
 export type ChapterLanguage = {
@@ -42,8 +43,7 @@ export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; cha
     <Link href={chapter.href} hrefLang={other} className="chapter-language-native" aria-label={`${visible} · ${destination}`}>
       {visible}
     </Link>
-    <dialog className="chapter-language-dialog" ref={list} aria-labelledby={title}
-      onClick={event => { if (event.currentTarget === event.target) list.current?.close(); }}
+    <Dialog className="chapter-language-dialog" ref={list} aria-labelledby={title}
       onClose={() => trigger.current?.focus({ preventScroll: true })}>
       <div className="chapter-language-panel">
         <header>
@@ -62,6 +62,6 @@ export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; cha
         </ul>
         <p>{notice}</p>
       </div>
-    </dialog>
+    </Dialog>
   </div>;
 }

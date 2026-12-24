@@ -4,7 +4,9 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { revisedPdfReference } from '../../content/downloads.ts';
 import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
+import { Dialog } from '../ui/dialog.tsx';
 import { followLight } from '../ui/follow-light.ts';
+import { ManualCopy } from '../ui/manual-copy.tsx';
 import { canOpenCorrection, correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
 import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { readerReport } from '../../styled-system/recipes/reader-report.js';
@@ -33,8 +35,7 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
     cancel.current?.focus({ preventScroll: true });
   }, []);
 
-  return <dialog ref={dialog} className={readerReport()} aria-labelledby={id}
-    onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}
+  return <Dialog ref={dialog} className={readerReport()} aria-labelledby={id}
     onClose={() => { dismiss(); returnFocus(); }}>
     <div className="correction-preview">
       <header>
@@ -70,11 +71,11 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
         <p className="report-sign-in">{zh ? '需要 GitHub 账号，提交后公开。' : 'Requires a GitHub account. Submissions are public.'}</p>
         <Button visual={null} className="reader-copy-location" onClick={async () => setCopy(await copyText(location) ? 'copied' : 'manual')}>{zh ? '不方便公开？复制本章和小节信息' : 'Prefer not to post? Copy chapter and section details'}</Button>
         {copy === 'copied' && <p role="status">{zh ? '已复制出处' : 'Details copied'}</p>}
-        {copy === 'manual' && <textarea readOnly rows={4} aria-label={zh ? '手动复制出处' : 'Copy details manually'}
-          value={location} onFocus={event => event.currentTarget.select()} />}
+        {copy === 'manual' && <ManualCopy rows={4} aria-label={zh ? '手动复制出处' : 'Copy details manually'}
+          value={location} />}
       </>}
     </div>
-  </dialog>;
+  </Dialog>;
 }
 
 export function ReportAction({ context, create, children, onStart }: {

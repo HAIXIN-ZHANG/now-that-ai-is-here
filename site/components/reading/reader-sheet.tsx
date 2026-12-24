@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type Reac
 
 import { contentsHeadingLanded } from './reading-progress.tsx';
 import { Button } from '../ui/button.tsx';
+import { Dialog } from '../ui/dialog.tsx';
 import { readerSheet } from '../../styled-system/recipes/reader-sheet.js';
 
 export const mobileQuery = '(width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)';
@@ -140,7 +141,6 @@ export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon
   }, []);
 
   function click(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) { move(false); return; }
     if (event.button || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
     const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
     if (!anchor || anchor.target || anchor.hasAttribute('download')) return;
@@ -162,8 +162,8 @@ export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon
   return <div className="reader-v4-sheet-control">
     <Button visual={null} ref={trigger} className="reader-dock-action" aria-label={triggerName} aria-controls={id} aria-haspopup="dialog"
       onClick={() => move(true)}>{icon}<span>{triggerLabel}</span></Button>
-    <dialog ref={sheet} id={id} className={readerSheet()} data-sheet={kind} aria-labelledby={id + '-title'}
-      onCancel={event => { event.preventDefault(); move(false); }}
+    <Dialog ref={sheet} id={id} className={readerSheet()} data-sheet={kind} aria-labelledby={id + '-title'}
+      onDismiss={() => move(false)}
       onClick={click}
       onClose={() => {
         closing.current = false;
@@ -194,6 +194,6 @@ export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon
         </div>
         <div className="reader-sheet-body">{children}</div>
       </div>
-    </dialog>
+    </Dialog>
   </div>;
 }

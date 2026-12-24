@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { chapterFigureMotion } from './chapter-figure-motion.ts';
 import { Button } from '../ui/button.tsx';
+import { Dialog } from '../ui/dialog.tsx';
 import { chapterFigure } from '../../styled-system/recipes/chapter-figure.js';
 
 type FigureProps = {
@@ -91,8 +92,8 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
         <span>{english ? 'View larger image' : '查看大图'}</span>
       </a>
     </div>
-    <dialog ref={dialog} className="chapter-figure-dialog" aria-label={english ? `Figure ${number} enlarged` : `图 ${number} 大图`} data-zoomed={zoomed || undefined}
-        onCancel={event => { event.preventDefault(); close(); }}
+    <Dialog ref={dialog} outsideCloses={false} className="chapter-figure-dialog" aria-label={english ? `Figure ${number} enlarged` : `图 ${number} 大图`} data-zoomed={zoomed || undefined}
+        onDismiss={close}
         onPointerDown={event => motion.current?.pointerDown(event.nativeEvent)}
         onPointerMove={event => motion.current?.pointerMove(event.nativeEvent)}
         onPointerUp={event => motion.current?.pointerEnd(event.nativeEvent)}
@@ -130,7 +131,7 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
         <p>{caption}</p>
       </div>
       <div ref={flight} className="chapter-figure-art chapter-figure-flight" aria-hidden="true" />
-    </dialog>
+    </Dialog>
     <figcaption>{caption}</figcaption>
   </figure>;
 }
