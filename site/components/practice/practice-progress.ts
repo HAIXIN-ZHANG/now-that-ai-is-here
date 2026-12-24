@@ -48,7 +48,7 @@ function subscribe(update: () => void) {
 }
 
 export const usePractice = () => useSyncExternalStore(subscribe, read, () => empty);
-export const rememberTopic = (id: string) => write({ ...read(), last: id });
+export const rememberPlace = (id: string) => write({ ...read(), last: id });
 export function mark(kind: 'known' | 'checked', id: string, on: boolean) {
   const progress = read();
   write({ ...progress, [kind]: [...progress[kind].filter(item => item !== id), ...(on ? [id] : [])] });

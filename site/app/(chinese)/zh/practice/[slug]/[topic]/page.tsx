@@ -2,21 +2,22 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PracticeTopicPage } from '../../../../../../components/practice/practice-pages.tsx';
 import { practiceMetadata } from '../../../../../../content/practice-metadata.ts';
-import { listPlaces, practiceLists, practiceTopic } from '../../../../../../content/practice.ts';
+import { canonicalTopicPath, listPlaces, practiceLists, practiceProject, practiceTopic } from '../../../../../../content/practice.ts';
 
 type Props = { params: Promise<{ slug: string; topic: string }> };
+const lists = [practiceProject, ...practiceLists];
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return practiceLists.flatMap(list => listPlaces(list).map(({ id }) => ({ slug: list.slug, topic: id })));
+  return lists.flatMap(list => listPlaces(list).map(({ topic }) => ({ slug: list.slug, topic })));
 }
 
 async function resolve(params: Props['params']) {
   const { slug, topic: id } = await params;
-  const list = practiceLists.find(entry => entry.slug === slug);
-  const place = list && listPlaces(list).find(entry => entry.id === id);
+  const list = lists.find(entry => entry.slug === slug);
+  const place = list && listPlaces(list).find(entry => entry.topic === id);
   const topic = place && practiceTopic(id);
   if (!list || !topic) notFound();
-  return { list, topic, route: place.href };
+  return { list, topic, route: canonicalTopicPath(list, id) };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

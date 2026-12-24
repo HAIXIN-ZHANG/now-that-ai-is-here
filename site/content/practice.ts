@@ -1,10 +1,11 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import catalogue from './practice-catalogue.json' with { type: 'json' };
 
 // The practice section offers checklists and prompts. A reader pastes one prompt into their own AI,
 // which does the explaining. Prompt sources live in book/practice/zh; this module only assembles them.
-type Stage = { name: string; start: number; end: number };
+type Stage = { name: string; start: number; end: number; result?: string };
 type Overview = { line: string; stages: Stage[] };
 export type PaidService = 'aws' | 'ai';
 type CatalogueTopic = { id: string; title: string; paid?: PaidService };
@@ -13,10 +14,20 @@ export type PracticeList = {
   // One prompt that serves the whole list until each topic has its own.
   shared?: string; overview?: Overview; topics: CatalogueTopic[];
 };
+// One system the reader builds, in versions. Version 1 borrows its topics from the checklists,
+// so it reads like a list with its own order, contents and next topic.
+export type PracticeProject = PracticeList & {
+  versions: { name: string; line: string; uses?: string }[];
+  stages: Stage[];
+  // Chapters of Volume I about the same system.
+  chapters: string[];
+};
 export type PracticePath = { slug: string; name: string; note: string; lists: string[]; overview?: Overview };
+// A goal's id comes from its words. Adding or moving goals never puts an old tick on another line.
+export type PracticeGoal = { id: string; text: string };
 export type PracticeTopic = {
   id: string; name: string; line: string; need: string; time: string; out: string; paid?: PaidService;
-  steps: string[]; goals: string[]; prompt: string;
+  steps: string[]; goals: PracticeGoal[]; prompt: string;
   // The same version line the prompt carries, so feedback names what the reader used.
   version: string;
 };
@@ -26,10 +37,26 @@ export type PracticePlace = { id: string; title: string; place: string; href: st
 const source = path.join(process.cwd(), 'book/practice/zh');
 export const practiceRoot = '/zh/practice/';
 export const { lists: practiceLists, paths: practicePaths } = catalogue as { lists: PracticeList[]; paths: PracticePath[] };
+const listed = new Map(practiceLists.flatMap(list => list.topics.map(topic => [topic.id, { list, topic }] as const)));
+export const practiceProject: PracticeProject = {
+  ...catalogue.project, field: '',
+  topics: catalogue.project.topics.map(item => {
+    if (typeof item !== 'string') return item;
+    const found = listed.get(item);
+    if (!found) throw new Error('Unknown project topic: ' + item);
+    return found.topic;
+  }),
+};
+export const howToUsePath = practiceRoot + 'how-to-use/';
 export const practiceFields = [...new Set(practiceLists.map(list => list.field))];
 
 export const listPath = (slug: string) => practiceRoot + slug + '/';
 export const topicPath = (list: PracticeList, id: string) => listPath(list.slug) + id + '/';
+
+/** A project borrows topics. Their address under a checklist stays the public one. */
+export function canonicalTopicPath(list: PracticeList, id: string) {
+  return topicPath(listed.get(id)?.list ?? list, id);
+}
 
 export function practiceList(slug: string): PracticeList {
   const list = practiceLists.find(item => item.slug === slug);
@@ -65,7 +92,8 @@ function section(body: string, heading: string) {
 function outline(body: string) {
   const steps = [...section(body, '步骤').matchAll(/^\| \d \| (.+?) \| /gm)]
     .map(match => match[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').split('。')[0]);
-  const goals = [...section(body, '学完能做到').matchAll(/^- (.+)/gm)].map(match => match[1].replace(/。$/, ''));
+  const goals = [...section(body, '学完能做到').matchAll(/^- (.+)/gm)].map(match => match[1].replace(/。$/, ''))
+    .map(text => ({ id: createHash('sha256').update(text).digest('hex').slice(0, 8), text }));
   if (steps.length < 3 || goals.length < 2) throw new Error('Practice prompt has too few steps or goals');
   return { steps, goals };
 }
@@ -94,7 +122,7 @@ export function practiceTopic(id: string): PracticeTopic | null {
 }
 
 export const stagesOf = (item: PracticeList | PracticePath, unnamed = ''): Stage[] =>
-  item.overview?.stages ?? [{ name: unnamed, start: 1, end: 'topics' in item ? item.topics.length : item.lists.length }];
+  ('stages' in item ? (item as PracticeProject).stages : item.overview?.stages) ?? [{ name: unnamed, start: 1, end: 'topics' in item ? item.topics.length : item.lists.length }];
 
 export function overviewPrompt(item: PracticeList | PracticePath): string {
   if (!item.overview) throw new Error('No overview for ' + item.slug);
@@ -106,40 +134,66 @@ export function overviewPrompt(item: PracticeList | PracticePath): string {
   return assemble(item.name + ' · 全貌', fields.id + '-overview', fields.checked, 'instructions-overview.md', body + route);
 }
 
+/** What the device remembers as the last place. A topic opened from the project resumes in the project. */
+export const placeId = (list: PracticeList, id: string) => list === practiceProject ? list.slug + '/' + id : id;
+
 /** Topic pages of one list, in reading order. A shared prompt stands in for the whole list. */
-export function listPlaces(list: PracticeList): (PracticePlace & { covers: string[] })[] {
+export function listPlaces(list: PracticeList): (PracticePlace & { topic: string; covers: string[] })[] {
   const places = list.topics.flatMap((topic, index) => {
     const written = practiceTopic(topic.id);
-    return written ? [{ id: topic.id, title: written.name, place: `${list.name} · 第 ${index + 1} 个`,
+    return written ? [{ id: placeId(list, topic.id), topic: topic.id, title: written.name, place: `${list.name} · 第 ${index + 1} 个`,
       href: topicPath(list, topic.id), covers: [topic.id] }] : [];
   });
   if (!list.shared) return places;
   const shared = practiceTopic(list.shared);
   if (!shared) throw new Error('Missing shared prompt: ' + list.shared);
-  return [{ id: shared.id, title: shared.name, place: list.name, href: topicPath(list, shared.id),
+  return [{ id: shared.id, topic: shared.id, title: shared.name, place: list.name, href: topicPath(list, shared.id),
     covers: list.topics.map(topic => topic.id) }, ...places];
 }
 
-export const allPlaces = (): PracticePlace[] => practiceLists.flatMap(listPlaces)
+export const allPlaces = (): PracticePlace[] => [practiceProject, ...practiceLists].flatMap(listPlaces)
   .map(({ id, title, place, href }) => ({ id, title, place, href }));
 
-/** Every public practice page, used by the sitemap and the export check. */
-export function practiceRoutes(): { route: string; title: string }[] {
+/** Every practice page, for the export check. The sitemap keeps only pages that are their own canonical address. */
+export function practiceRoutes(): { route: string; title: string; canonical: string }[] {
+  const page = (route: string, name?: string, canonical = route) => ({ route, canonical, title: name ? name + ' · 动手做' : '动手做' });
   return [
-    { route: practiceRoot, title: '动手做' },
-    ...[...practicePaths, ...practiceLists].map(item => ({ route: listPath(item.slug), title: item.name + ' · 动手做' })),
-    ...allPlaces().map(place => ({ route: place.href, title: place.title + ' · 动手做' })),
+    page(practiceRoot), page(howToUsePath, '怎么用'),
+    ...[practiceProject, ...practicePaths, ...practiceLists].map(item => page(listPath(item.slug), item.name)),
+    ...[practiceProject, ...practiceLists].flatMap(list => listPlaces(list)
+      .map(place => page(place.href, place.title, canonicalTopicPath(list, place.topic)))),
   ];
 }
 
-// Shown only when every topic in the stage carries its own estimate.
-export function stageTime(list: PracticeList, stage: Stage) {
+// Known only when every topic in the range carries its own estimate.
+function writtenMinutes(list: PracticeList, { start, end }: Pick<Stage, 'start' | 'end'>) {
   let total = 0;
-  for (const topic of list.topics.slice(stage.start - 1, stage.end)) {
+  for (const topic of list.topics.slice(start - 1, end)) {
     const minutes = /^约 (\d+) 分钟/.exec(practiceTopic(topic.id)?.time ?? '')?.[1];
     if (!minutes) return null;
     total += Number(minutes);
   }
+  return total;
+}
+export function stageTime(list: PracticeList, stage: Stage) {
+  const total = writtenMinutes(list, stage);
+  if (total === null) return null;
   if (total < 60) return `约 ${total} 分钟`;
   return `约 ${Math.floor(total / 60)} 小时${total % 60 ? ` ${total % 60} 分钟` : ''}`;
+}
+/** For longer stretches, to the nearest half hour. */
+export function roughTime(list: PracticeList, range: Pick<Stage, 'start' | 'end'>) {
+  const total = writtenMinutes(list, range);
+  if (total === null) return null;
+  const halves = Math.max(1, Math.round(total / 30));
+  const hours = Math.floor(halves / 2);
+  if (!hours) return '约半小时';
+  return halves % 2 ? `约 ${hours} 个半小时` : `约 ${hours} 小时`;
+}
+
+/** Whether a checklist can be followed yet: all of it, its first topics, or none. */
+export function listState(list: PracticeList): 'written' | 'started' | 'empty' {
+  if (list.shared) return 'written';
+  const written = listPlaces(list).length;
+  return written === list.topics.length ? 'written' : written ? 'started' : 'empty';
 }

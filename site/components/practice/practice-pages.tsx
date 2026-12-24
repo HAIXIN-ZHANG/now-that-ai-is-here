@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { site } from '../../config/site.ts';
+import { localEntries } from '../../content/local-edition.ts';
+import { chapterNumber, chapterPath } from '../../content/manifest.ts';
 import {
-  allPlaces, listPath, listPlaces, overviewPrompt, practiceFields, practiceList, practiceLists, practiceRoot, practiceTopic,
-  stagesOf, stageTime, topicPath, type PaidService, type PracticeList, type PracticePath, type PracticeTopic,
+  allPlaces, howToUsePath, listPath, listPlaces, listState, overviewPrompt, placeId, practiceFields, practiceList, practiceLists,
+  practiceProject, practiceRoot, practiceTopic, roughTime, stagesOf, stageTime, topicPath,
+  type PaidService, type PracticeList, type PracticePath, type PracticeTopic,
 } from '../../content/practice.ts';
 import { pageColumn } from '../../styled-system/recipes/page-column.js';
 import { practicePage } from '../../styled-system/recipes/practice-page.js';
@@ -12,9 +15,9 @@ import { SeriesPage } from '../series-page.tsx';
 import { textAction } from '../../styled-system/recipes/text-action.js';
 import { BackLink } from '../ui/back-link.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
-import { FoldRow, Row, RowList } from '../ui/row-list.tsx';
+import { FoldRow, LinksRow, Row, RowList } from '../ui/row-list.tsx';
 import {
-  CopyLine, CopyPrompt, KnownCount, KnownMark, PracticeMark, ResumePractice, StartHere, TopicContents,
+  CopyLine, CopyPrompt, KnownCount, KnownMark, OpenProject, PracticeMark, ProjectAction, ResumePractice, StartHere, TopicContents,
 } from './practice-controls.tsx';
 
 const paidTag: Record<PaidService, string> = { aws: '要 AWS 账户，可能收费', ai: '要 AI API，另外收费' };
@@ -55,9 +58,9 @@ function TextLink({ href, label, children }: { href: string; label?: string; chi
   return <Link prefetch={false} className={textAction()} href={href} aria-label={label}>{children}</Link>;
 }
 
-const withCode = (text: string) => text.split('`').map((part, index) => index % 2 ? <code key={index}>{part}</code> : part);
+export const withCode = (text: string) => text.split('`').map((part, index) => index % 2 ? <code key={index}>{part}</code> : part);
 
-function Page({ children, back, index, topic }: {
+export function PracticeFrame({ children, back, index, topic }: {
   children: ReactNode; back: { href: string; label: string }; index?: boolean; topic?: boolean;
 }) {
   return <SeriesPage locale="zh">
@@ -69,47 +72,145 @@ function Page({ children, back, index, topic }: {
   </SeriesPage>;
 }
 
-const goals: { name: string; note: string; links: [slug: string, label: string][] }[] = [
-  { name: '前端', note: '喜欢界面和交互。', links: [['frontend', '看这份清单']] },
-  { name: '后端', note: '喜欢数据和系统。', links: [['backend-node', '用 Node.js'], ['backend-python', '用 Python']] },
-  { name: '全栈', note: '想自己做出一个完整应用。', links: [['full-stack', '看这份清单'], ['full-stack-with-ai', '再加上 AI']] },
-  { name: '用好 AI 写代码', note: '会一点编程，想用得更稳。', links: [['coding-with-ai', '看这份清单']] },
+// A drawing of what version 1 looks like, not a form.
+function SignUpPreview() {
+  return <div className="practice-preview" role="img" aria-label="示意图：一张课程卡片，陶艺课，周日 10:00，还剩 3 个位子，下面填名字，按报名">
+    <strong>陶艺课</strong>
+    <span>周日 10:00</span>
+    <span className="practice-preview-seats">还剩 3 个位子</span>
+    <span className="practice-preview-label">名字</span>
+    <span className="practice-preview-field">小林</span>
+    <span className="practice-preview-action">报名</span>
+  </div>;
+}
+
+const directions: { name: string; links: [slug: string, label: string][] }[] = [
+  { name: '前端', links: [['frontend', '看这份清单']] },
+  { name: '后端', links: [['backend-node', '用 Node.js'], ['backend-python', '用 Python']] },
+  { name: '全栈', links: [['full-stack', '看这份清单'], ['full-stack-with-ai', '再加上 AI']] },
 ];
 
+function fieldState(lists: PracticeList[]) {
+  const written = lists.filter(list => listState(list) === 'written').length;
+  if (written) return `写好 ${written} 份`;
+  return lists.some(list => listState(list) === 'started') ? '写了开头' : '还没写';
+}
+
 export function PracticeIndex() {
-  return <Page index back={{ href: '/zh/', label: '首页' }}>
+  const project = practiceProject;
+  const places = allPlaces();
+  return <PracticeFrame index back={{ href: '/zh/', label: '首页' }}>
     <h1>动手做</h1>
-    <p className="practice-dek">书里的事，自己做一遍。这里有该学什么的清单，和能直接贴给 AI 的 prompt。</p>
-    <ResumePractice places={allPlaces()} />
-    <section aria-labelledby="goals">
-      <h2 id="goals">你想往哪儿走？</h2>
-      <ul className="practice-goals">{goals.map(goal => <li key={goal.name}>
-        <h3>{goal.name}</h3>
-        <p>{goal.note}</p>
-        <div>{goal.links.map(([slug, label]) =>
-          <TextLink key={slug} href={listPath(slug)} label={`${goal.name} · ${label}`}>{label}</TextLink>)}</div>
-      </li>)}</ul>
+    <p className="practice-dek">书里的事，自己做一遍。挑一个主题，把 prompt 贴给你的 AI，它一步一步带你做。</p>
+    <TextLink href={howToUsePath}>第一次来？先看怎么用</TextLink>
+    <ResumePractice places={places} />
+    <section aria-labelledby="where">
+      <h2 id="where">你现在在哪一步？</h2>
+      <div className="practice-start">
+        <div>
+          <h3>从零开始</h3>
+          <p>做一个课程报名系统。先做出能打开的网页，再一版一版加。</p>
+          <ol className="practice-track">{project.versions.map(version => <li key={version.name}>{version.name}</li>)}</ol>
+          <OpenProject href={listPath(project.slug)} places={places} />
+        </div>
+        <SignUpPreview />
+      </div>
+      <div className="practice-gap">
+        <h3>会一点，想补缺的</h3>
+        <p>学过，但 Git、SQL 总有一块不踏实。</p>
+        <a className={textAction()} href="#fields">挑一样来补</a>
+      </div>
+      <p className="practice-note">以后写：想用好 AI 写代码、想做得稳、想练取舍、在找工作。</p>
+    </section>
+    <section aria-labelledby="directions">
+      <h2 id="directions">已经有方向了？</h2>
+      <RowList>{directions.map(({ name, links }) => <LinksRow key={name} title={name}>{links.map(([slug, label]) =>
+        <TextLink key={slug} href={listPath(slug)} label={`${name} · ${label}`}>{label}</TextLink>)}</LinksRow>)}</RowList>
     </section>
     <section aria-labelledby="fields">
       <h2 id="fields">只想补一样？</h2>
       <RowList>{practiceFields.map((field, index) => {
         const lists = practiceLists.filter(list => list.field === field);
-        return <FoldRow key={field} title={field} more={lists.length + ' 份'} less="收起" open={index === 0}>
-          {lists.map(list => <TextLink key={list.slug} href={listPath(list.slug)}>{list.name}</TextLink>)}
+        return <FoldRow key={field} title={field} more={fieldState(lists)} empty={lists.every(list => listState(list) === 'empty')} less="收起" open={index === 0}>
+          {lists.map(list => listState(list) === 'empty' ? <small key={list.slug}>{list.name}（还没写）</small>
+            : <TextLink key={list.slug} href={listPath(list.slug)}>{list.name}</TextLink>)}
         </FoldRow>;
       })}</RowList>
     </section>
-    <div className="practice-notes">
-      <p>推荐用付费版的 Codex 或 Claude。免费版和别的 AI 也可以试，用量可能不够一次做完。AWS 和 AI API 另外收费，清单里会标出来。</p>
-      <p>现在写的是基础。中级、高级和求职以后写。</p>
-    </div>
-  </Page>;
+    <p className="practice-notes">推荐用付费版的 Codex 或 Claude。免费版和别的 AI 也可以试，用量可能不够一次做完。AWS 和 AI API 另外收费，清单里会标出来。</p>
+  </PracticeFrame>;
+}
+
+export function PracticeProjectPage() {
+  const project = practiceProject;
+  const [first, ...later] = project.versions;
+  const count = project.topics.length;
+  const written = listPlaces(project);
+  const time = roughTime(project, { start: 1, end: count });
+  const chapters = project.chapters.map(id => {
+    const entry = localEntries.find(item => item.id === id);
+    if (!entry) throw new Error('Unknown project chapter: ' + id);
+    return entry;
+  });
+  return <PracticeFrame back={{ href: practiceRoot, label: '动手做' }}>
+    <h1>{project.name}</h1>
+    <p className="practice-dek">从一个能打开的网页，做到出了错也靠得住。一共五版，停在哪一版都能用。</p>
+    <section className="practice-version" aria-labelledby="version-1">
+      <div>
+        <p>第 1 版</p>
+        <h2 id="version-1">{first.name}</h2>
+        <p>{first.line}</p>
+        <p>{count} 个主题，{time ?? `写好了 ${written.length} 个`}。<br />做完前 {project.stages[0].end} 个，就有一个能发给别人的网址。</p>
+      </div>
+      <div className="practice-version-look"><SignUpPreview /><small aria-hidden="true">第 1 版大概长这样</small></div>
+      <div className="practice-version-action"><ProjectAction places={written.map(({ id, topic, href }) =>
+        ({ id, topic, href, position: project.topics.findIndex(item => item.id === topic) + 1 }))} /></div>
+    </section>
+    <section aria-labelledby="route">
+      <h2 id="route">第 1 版怎么走</h2>
+      <p className="practice-note"><KnownCount ids={project.topics.map(topic => topic.id)} />会的在右边打勾，跳过就行。</p>
+      <RowList>{project.stages.map((stage, index) => {
+        const total = stage.end - stage.start + 1;
+        const ready = written.filter(({ topic }) => project.topics.slice(stage.start - 1, stage.end).some(item => item.id === topic)).length;
+        const estimate = roughTime(project, stage);
+        return <FoldRow key={stage.name} rows title={stage.name} note={stage.result + (estimate ? ' · ' + estimate : '')} open={index === 0}
+          more={ready === total ? `${total} 个` : ready ? `写好 ${ready} 个` : '还没写'} empty={!ready} less="收起">
+          <TopicRows list={project} start={stage.start} end={stage.end} />
+        </FoldRow>;
+      })}</RowList>
+    </section>
+    <section aria-labelledby="chapters">
+      <h2 id="chapters">书里对应的几章</h2>
+      <p className="practice-note">先读后做，先做后读，都行。</p>
+      <RowList>{chapters.map(entry => <Row key={entry.id} number={chapterNumber(entry)!} title={entry.title} href={chapterPath(entry)}
+        meta={<span aria-hidden="true">›</span>} />)}</RowList>
+    </section>
+    <section aria-labelledby="later">
+      <h2 id="later">后面四版</h2>
+      <p className="practice-note">第 1 版有人做完了，再写下一版。</p>
+      <ol className="practice-steps practice-versions" start={2}>{later.map(version => <li key={version.name}><div>
+        <h3>{version.name}</h3><small>还没写</small>
+        <p>{version.line}</p>
+        <p>{version.uses}</p>
+      </div></li>)}</ol>
+    </section>
+  </PracticeFrame>;
+}
+
+/** One row for each topic, with its tick. A topic without a prompt yet still shows its name. */
+function TopicRows({ list, start, end }: { list: PracticeList; start: number; end: number }) {
+  return <RowList start={start}>{list.topics.slice(start - 1, end).map((topic, index) => {
+    const written = practiceTopic(topic.id);
+    return <Row key={topic.id} number={start + index} title={topic.title} note={topic.paid && paidTag[topic.paid]}
+      meta={written?.time ?? (list.shared ? undefined : '还没写')} href={written ? topicPath(list, topic.id) : undefined}
+      end={<PracticeMark kind="known" id={topic.id} label={topic.title + '，我会了'} />} />;
+  })}</RowList>;
 }
 
 export function PracticePathPage({ path }: { path: PracticePath }) {
   const lists = path.lists.map(practiceList);
   const ids = lists.flatMap(list => list.topics.map(topic => topic.id));
-  return <Page back={{ href: practiceRoot, label: '动手做' }}>
+  return <PracticeFrame back={{ href: practiceRoot, label: '动手做' }}>
     <h1>{path.name}</h1>
     <p className="practice-dek">{path.note}。</p>
     <p className="practice-note">{lists.length} 份清单，{ids.length} 个主题。<KnownCount ids={ids} />会的跳过，不用全做。</p>
@@ -125,15 +226,15 @@ export function PracticePathPage({ path }: { path: PracticePath }) {
         const written = list.shared ? list.topics.length : listPlaces(list).length;
         return <Row key={list.slug} number={stage.start + index} title={list.name} href={listPath(list.slug)}
           meta={written === list.topics.length ? <>{written} 个主题<KnownCount inline ids={list.topics.map(topic => topic.id)} /></>
-            : written ? `写好 ${written} 个` : 'prompt 正在写'} />;
+            : written ? `写好 ${written} 个` : '还没写'} />;
       })}</RowList>
     </section>)}
-  </Page>;
+  </PracticeFrame>;
 }
 
 export function PracticeListPage({ list }: { list: PracticeList }) {
   const shared = list.shared ? practiceTopic(list.shared) : null;
-  return <Page back={{ href: practiceRoot, label: '动手做' }}>
+  return <PracticeFrame back={{ href: practiceRoot, label: '动手做' }}>
     <h1>{list.name}</h1>
     {list.overview && <>
       <p className="practice-dek">{list.overview.line}</p>
@@ -143,12 +244,7 @@ export function PracticeListPage({ list }: { list: PracticeList }) {
     {shared && <PlaceCard place="这一组先共用一份 prompt" title={shared.name} href={topicPath(list, shared.id)} />}
     {stagesOf(list).map(stage => {
       const time = stageTime(list, stage);
-      const rows = <RowList start={stage.start}>{list.topics.slice(stage.start - 1, stage.end).map((topic, index) => {
-        const written = practiceTopic(topic.id);
-        return <Row key={topic.id} number={stage.start + index} title={topic.title} note={topic.paid && paidTag[topic.paid]}
-          meta={written?.time ?? (shared ? undefined : '正在写')} href={written ? topicPath(list, topic.id) : undefined}
-          end={<PracticeMark kind="known" id={topic.id} label={topic.title + '，我会了'} />} />;
-      })}</RowList>;
+      const rows = <TopicRows list={list} start={stage.start} end={stage.end} />;
       if (!stage.name) return <div key={stage.start} className="practice-stage">{rows}</div>;
       return <section key={stage.start} aria-labelledby={'stage-' + stage.start}>
         <div className="practice-stage-heading">
@@ -158,7 +254,7 @@ export function PracticeListPage({ list }: { list: PracticeList }) {
         {rows}
       </section>;
     })}
-  </Page>;
+  </PracticeFrame>;
 }
 
 function Contents({ list, current }: { list: PracticeList; current: number }) {
@@ -179,14 +275,14 @@ function Contents({ list, current }: { list: PracticeList; current: number }) {
 export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: PracticeTopic }) {
   const position = list.topics.findIndex(item => item.id === topic.id);
   const single = position >= 0;
-  const following = single ? list.topics[position + 1] : undefined;
-  const next = following && practiceTopic(following.id);
-  return <Page topic back={{ href: listPath(list.slug), label: list.name }}>
+  // The next one that can be opened. Topics still being written are passed over.
+  const next = single ? list.topics.findIndex((item, index) => index > position && practiceTopic(item.id)) : -1;
+  return <PracticeFrame topic back={{ href: listPath(list.slug), label: list.name }}>
     {single && <Contents list={list} current={position} />}
     <article>
       <header className="practice-opener">
         <p>{list.name}</p>
-        {single && <p className="practice-number" ><span aria-hidden="true">{position + 1}</span><span className="visually-hidden">第 {position + 1} 个</span></p>}
+        {single && <p className="practice-number"><span aria-hidden="true">{position + 1}</span><span className="visually-hidden">第 {position + 1} 个</span></p>}
         {/* Break a long title after its punctuation, not inside a phrase. */}
         <h1>{topic.name.split(/(?<=[，：])/).map(part => <span key={part}>{part}</span>)}</h1>
         <p>{topic.time}（估计）</p>
@@ -199,7 +295,7 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
       {topic.paid && <CostNotice service={topic.paid} />}
       <h2>会走这几步</h2>
       <ol className="practice-steps">{topic.steps.map(step => <li key={step}><span>{withCode(step)}</span></li>)}</ol>
-      <div className="practice-copy"><CopyPrompt primary source={{ from: 'prompt-text' }} topic={topic.id}>复制 prompt</CopyPrompt></div>
+      <div className="practice-copy"><CopyPrompt primary source={{ from: 'prompt-text' }} place={placeId(list, topic.id)}>复制 prompt</CopyPrompt></div>
       <ol className="practice-how">
         <li>打开 Codex 或 Claude，开一个新对话。能选的话，选会思考的模型，推理强度选中等，打开联网。</li>
         <li>贴进去，回答它开头的几个问题。</li>
@@ -215,8 +311,8 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
       </details>
       <h2>做完了，自己查一遍</h2>
       <p className="practice-note">不看聊天记录，说得出、做得到的再打勾。</p>
-      <ul className="practice-goal-list">{topic.goals.map((goal, index) =>
-        <li key={goal}><PracticeMark kind="checked" id={topic.id + ':' + index}>{withCode(goal)}</PracticeMark></li>)}</ul>
+      <ul className="practice-goal-list">{topic.goals.map(goal =>
+        <li key={goal.id}><PracticeMark kind="checked" id={topic.id + ':' + goal.id}>{withCode(goal.text)}</PracticeMark></li>)}</ul>
       <h2>哪里不对，告诉我</h2>
       <p className="practice-note">AI 讲错了，卡住了，中途不想做了，都算。填好发给介绍你来的人，或者贴到 GitHub。不要写名字、公司、密码和密钥。</p>
       <div className="practice-links">
@@ -225,10 +321,10 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
       </div>
       {single && <div className="practice-after">
         <PracticeMark kind="known" id={topic.id}>这个我会了</PracticeMark>
-        {next && <Link prefetch={false} rel="next" href={topicPath(list, next.id)}>
-          <span><small>下一个 · {position + 2}</small><strong>{next.name}</strong></span><span aria-hidden="true">›</span>
+        {next > 0 && <Link prefetch={false} rel="next" href={topicPath(list, list.topics[next].id)}>
+          <span><small>下一个 · {next + 1}</small><strong>{list.topics[next].title}</strong></span><span aria-hidden="true">›</span>
         </Link>}
       </div>}
     </article>
-  </Page>;
+  </PracticeFrame>;
 }

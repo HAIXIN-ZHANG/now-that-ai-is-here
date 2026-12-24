@@ -169,9 +169,11 @@ Choose later work by what readers need. Examples include English adaptations of 
 - A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
 - This section is separate from the AI question cards and quizzes in the [frozen list](#frozen-and-what-would-thaw-it). Those stay frozen.
 
-**Drafted so far.** The checklist has 280 topics in 34 groups, plus six goal checklists. Twelve topic prompts are written: ten for Git, one for AWS and one for an AI API. Of the 40 big-picture prompts (34 groups and six goal checklists), 18 are written.
+**Drafted so far.** The checklist has 290 topics in 34 groups, plus six goal checklists. 42 topics have their own prompt: 19 for Git, 17 for JavaScript, two each for the terminal and HTML, and one each for AWS and an AI API. Five older prompts each cover a whole group. The first seven topics of the sign-up page share one `course-signup` folder and end with a public page. Later written topics still use separate folders. Of the 40 big-picture prompts (34 groups and six goal checklists), 18 are written. The live site still serves the first twelve topic prompts until this branch is released.
 
-**Tested so far.** Simulated learners tried the 12 topic prompts and found faults. They are not reader evidence, and most runs stopped partway. The 18 big-picture prompts have no test record. Also untested: real learners, ChatGPT, a set effort level, Windows, a real GitHub push and pull request, and real AWS and AI API accounts.
+**Built, not released.** On 24 December the author accepted three more Chinese screens on Figma page 17, sections 09 to 12: a new practice index, the sign-up project and a how-to-use page. They are built on the local branch. The project puts 25 topics from several checklists in one order, 15 of them written, so the first seven now lead from one to the next. A topic opened from the project keeps the project's contents, position and next topic. Its canonical address stays under its checklist. Self-check ticks now follow the wording of a goal instead of its position, so ticks saved by the first release do not carry over.
+
+**Tested so far.** Simulated learners tried the first 12 topic prompts and a few of the later ones and found faults. They are not reader evidence, and most runs stopped partway. The five newest topics have had their main commands and pages run by hand, but no AI has taught them yet. The 18 big-picture prompts have no test record. Also untested: real learners, free plans, Codex, Gemini, Grok, Windows, a real GitHub push, pull request and Pages site, and real AWS and AI API accounts.
 
 **Proposed, not decided**
 
@@ -180,10 +182,36 @@ Choose later work by what readers need. Examples include English adaptations of 
 - Add four topics: checking a RAG's answers, extracting text from a PDF, uploading files and a week in a Scrum team.
 - Offer a starting point for readers who have not chosen a direction.
 
+**Learner skill** (the author asked for it on 24 December 2026; draft only)
+
+- One installable skill, `hands-on-practice`, for Claude and Codex. The learner gives a clue, such as a complaint, a command or an error message, and the skill opens the matching topic. It also keeps a progress note so that a new conversation can continue.
+- Copy and paste stays the main way in. It needs no installation and works with other AIs.
+- The skill is generated from the same prompt files as the site. Nobody edits the skill's copy by hand.
+- The draft holds 45 prompts. Its format and links are checked. It has not been installed or tried with an AI, and it is neither in the repository nor published.
+- Next: test it, move the generator into the repository, then choose how readers download it. Possible additions are redoing one small piece without AI a week later, interview follow-up questions and a short project summary.
+
+**Is a prompt any good?** (proposed)
+
+1. **Scripts** check format, links and the commands and code in a topic.
+2. **A fixed simulated run** covers six topics: first commit, undoing a change, headings and links, fetching data, GitHub Pages and the first AI API call. One AI teaches from the prompt and a separate one plays the learner, who asks for the answer, gives a wrong answer, goes off topic and continues in a new conversation. The skill adds eight clues that should each lead to a known topic.
+   - Any of these fails the prompt: giving the whole answer, saying "correct" without seeing a result, revealing notes meant only for the AI, or making something public or paid without its check.
+   - Compare the rest with the previous run: missed essential points, skipped steps, reply length and whether a new conversation picks up the right step. Run each case twice, because answers vary. Record the AI, plan, effort and prompt version.
+3. **Real learners** decide. Ask whether they finished, where they got stuck, how long it took and whether they could redo the key piece a week later without AI. The first two layers only find faults.
+
+**Upkeep as AI and tools change** (proposed)
+
+- **Keep what lasts apart from what changes.** The order of topics, what counts as done and the essential points change slowly. Shared teaching rules live in one file. Product names and settings stay in as few places as possible, with no model versions.
+- **Recheck by speed of change.** AWS, AI APIs, installers, GitHub settings and the skill's own install steps: every three months. HTML, JavaScript and everyday Git: once a year or when a reader reports a fault. Each prompt already carries the date it was checked. A script should list the overdue ones.
+- **Repeat the fixed run** when the shared rules change, when Claude or Codex changes its main model, and before releasing a new group of topics.
+- **Remove rules too.** When a newer model behaves well without a rule, test without it and delete it. Prompts should get shorter over time.
+- **Let AI find and draft, not publish.** It checks links and official pages, runs the cases and proposes edits. Someone other than the writer checks them, and the author approves the release.
+- **Trace every report.** Feedback names the prompt version, so a fault can be matched to its text. An installed skill does not update itself, so it must show its version and where to get the current one.
+- **Keep the number maintainable.** Finish and maintain the first path before writing the rest of the 290 topics. Mark a topic as out of date or withdraw it when nobody can check it.
+
 **Next, in order**
 
 1. The Chinese pages are released. An independent review has not been done.
-2. A few friends of the author try the Git topics on the site. All ten add up to about 7 hours 20 minutes by estimate, so suggest two or three each. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
+2. Codex runs the collected test, and the prompts are corrected. A few friends of the author then try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
 3. **Stop:** the author reads the feedback and settles the four proposals above.
 4. Finish and test one group of Chinese topics at a time, then adapt that group into English. Draw the English screens in Figma before building them.
 

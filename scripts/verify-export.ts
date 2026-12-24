@@ -557,10 +557,20 @@ async function verifyLocalLinks(html: string, links: Record<string, string>[], p
 
 const expectedRoutes = pages.filter(([page]) => page !== '404.html' && !chapterPages.get(page)?.archived)
   .map(([page]) => '/' + page.slice(0, -'index.html'.length));
+// A project shows checklist topics in its own order. Each copy names the checklist page as canonical and stays out of the sitemap.
+const borrowed = new Set<string>();
+for (const { route, canonical } of practiceRoutes()) {
+  const html = await readFile(path.join(output, route.slice(1) + 'index.html'), 'utf8');
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag)).filter(link => link.rel === 'canonical');
+  assert.deepEqual(links.map(link => link.href), [canonicalUrl(canonical)], `${route}: wrong canonical`);
+  if (route === canonical) continue;
+  assert.ok(expectedRoutes.includes(canonical), `${route}: canonical page missing`);
+  borrowed.add(route);
+}
 const sitemap = await readFile(path.join(output, 'sitemap.xml'), 'utf8');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-assert.deepEqual(locations.sort(), [...expectedRoutes, ...additional.map(item => item.route)].map(canonicalUrl).sort(),
-  'Sitemap must match every indexable page exactly once, excluding archives, 404s and reserved slots');
+assert.deepEqual(locations.sort(), [...expectedRoutes.filter(route => !borrowed.has(route)), ...additional.map(item => item.route)].map(canonicalUrl).sort(),
+  'Sitemap must match every indexable page exactly once, excluding archives, borrowed practice topics, 404s and reserved slots');
 
 for (const { route, bookId, locale, title, kind, sha256 } of additional) {
   const page = route.slice(1) + 'index.html';

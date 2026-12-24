@@ -3,7 +3,8 @@ import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { parsePractice } from '../site/components/practice/practice-progress.ts';
 import {
-  listPlaces, overviewPrompt, practiceList, practiceLists, practicePaths, practiceRoutes, practiceTopic, stagesOf, stageTime,
+  allPlaces, listPlaces, listState, overviewPrompt, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
+  roughTime, stagesOf, stageTime,
 } from '../site/content/practice.ts';
 
 const everything = [...practicePaths, ...practiceLists];
@@ -14,7 +15,7 @@ test('checklists have unique addresses and cover every topic once, in order', ()
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   for (const path of practicePaths) assert.equal(new Set(path.lists.map(slug => practiceList(slug).slug)).size, path.lists.length);
-  for (const item of everything) {
+  for (const item of [practiceProject, ...everything]) {
     let last = 0;
     for (const stage of stagesOf(item)) {
       assert.equal(stage.start, last + 1, item.slug);
@@ -25,9 +26,43 @@ test('checklists have unique addresses and cover every topic once, in order', ()
   }
 });
 
+test('the project borrows topics in its own order without a second public address', () => {
+  const ids = practiceProject.topics.map(topic => topic.id);
+  assert.equal(new Set(ids).size, 25);
+  const own = ids.filter(id => !practiceLists.some(list => list.topics.some(topic => topic.id === id)));
+  assert.deepEqual(own, ['signup-page-put-it-together']);
+  // The first stage must stay complete: it ends with a page the reader can share.
+  assert.ok(ids.slice(0, practiceProject.stages[0].end).every(id => practiceTopic(id)));
+  assert.equal(roughTime(practiceProject, practiceProject.stages[0]), '约 3 小时');
+  assert.equal(roughTime(practiceProject, practiceProject.stages[1]), null);
+  const routes = practiceRoutes();
+  for (const { topic, href } of listPlaces(practiceProject).filter(place => !own.includes(place.topic))) {
+    const { canonical } = routes.find(page => page.route === href)!;
+    assert.ok(canonical !== href && canonical.endsWith('/' + topic + '/'), href);
+    assert.ok(routes.some(page => page.route === canonical && page.canonical === canonical), canonical);
+  }
+  const places = allPlaces();
+  assert.equal(new Set(places.map(place => place.id)).size, places.length);
+  assert.equal(places.find(place => place.id === 'course-signup/git-01-first-commit')?.place, '课程报名系统 · 第 5 个');
+  assert.equal(places.find(place => place.id === 'git-01-first-commit')?.place, 'Git 和 GitHub · 第 1 个');
+});
+
+test('a goal keeps its id wherever it moves', () => {
+  for (const { topic } of practiceLists.flatMap(listPlaces)) {
+    const { goals } = practiceTopic(topic)!;
+    assert.equal(new Set(goals.map(goal => goal.id)).size, goals.length, topic);
+    for (const goal of goals) assert.match(goal.id, /^[0-9a-f]{8}$/);
+  }
+});
+
+test('a checklist says whether it can be followed yet', () => {
+  assert.deepEqual(['javascript', 'debugging', 'aws', 'react'].map(slug => listState(practiceList(slug))), ['written', 'written', 'started', 'empty']);
+});
+
 test('every written prompt is complete, reachable and self-contained', () => {
   const files = readdirSync('book/practice/zh/topics').map(name => name.replace(/\.md$/, ''));
-  assert.deepEqual(practiceLists.flatMap(listPlaces).map(place => place.id).sort(), files.sort());
+  const reachable = new Set([practiceProject, ...practiceLists].flatMap(listPlaces).map(place => place.topic));
+  assert.deepEqual([...reachable].sort(), files.sort());
   for (const id of files) {
     const topic = practiceTopic(id)!;
     assert.ok(topic.prompt.startsWith('# ' + topic.name + '\n'), id);

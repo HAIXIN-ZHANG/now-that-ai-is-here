@@ -1,4 +1,50 @@
 {
+  "project": {
+    "slug": "course-signup",
+    "name": "课程报名系统",
+    "versions": [
+      { "name": "能打开", "line": "手机上看课、查位子、报名，刷新还在。" },
+      { "name": "记得住", "line": "换一台电脑，名单还在。", "uses": "TypeScript、React、Node.js、Postgres" },
+      { "name": "会回答", "line": "问它“周日还有位子吗”，它答得上来。", "uses": "模型 API、RAG、Docker、AWS，要另外花钱" },
+      { "name": "靠得住", "line": "两个人抢最后一个位子，也只报上一个。", "uses": "并发、重试、后台任务、备份和恢复" },
+      { "name": "会取舍", "line": "预算少一半，或者人多十倍，再选一次。", "uses": "没有标准答案，说得出放弃了什么就行" }
+    ],
+    "stages": [
+      { "name": "先上线", "result": "做完有一个能发给别人的网址", "start": 1, "end": 7 },
+      { "name": "排整齐", "result": "手机上也好看", "start": 8, "end": 10 },
+      { "name": "会算名额", "result": "查得出还剩几个位子", "start": 11, "end": 15 },
+      { "name": "点得动", "result": "能报名，刷新以后还在", "start": 16, "end": 21 },
+      { "name": "拿得出手", "result": "一个讲得清楚的作品", "start": 22, "end": 25 }
+    ],
+    "topics": [
+      "command-line-what-a-terminal-is-and-moving-between-folders",
+      "command-line-install-vs-code-git-and-nodejs",
+      "html-page-structure-and-semantic-elements",
+      "html-headings-lists-and-links",
+      "git-01-first-commit",
+      "git-07-remote",
+      "git-github-pages",
+      "css-the-box-model",
+      "css-flexbox-put-things-in-a-row",
+      "css-responsive-design-start-with-mobile",
+      "javascript-variables-and-basic-types",
+      "javascript-conditions-and-the-trap-behind",
+      "javascript-arrays-and-loops",
+      "javascript-objects-and-values-that-arent-there",
+      "javascript-functions-parameters-and-return-values",
+      "html-forms-inputs-labels-and-buttons",
+      "browser-and-dom-what-the-dom-is-find-and-change-elements",
+      "browser-and-dom-events-click-input-and-submit",
+      "debugging-read-an-error-message",
+      "debugging-find-a-problem-with-console-log",
+      "browser-and-dom-what-belongs-in-localstorage-and-what-doesnt",
+      { "id": "signup-page-put-it-together", "title": "合起来做：报名页" },
+      "git-readme",
+      "git-05-branches",
+      "git-08-pull-request"
+    ],
+    "chapters": ["G01", "p2-course-card", "p2-form-wait"]
+  },
   "paths": [
     {
       "slug": "full-stack",
