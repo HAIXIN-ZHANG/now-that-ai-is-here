@@ -1,22 +1,41 @@
 # Roadmap
 
-Updated 23 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 24 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
-[**Now That AI Is Here**](decisions/pdr-007-titles-and-positioning.md#series-identity) brings together three questions. What did AI build? How do we work with it? Where does the time go?
+[**Now That AI Is Here**](decisions/pdr-007-titles-and-positioning.md#series-identity) brings together four questions. How do I start? What did AI build? How do we work with it? Where does the time go?
+
+- The practice section, 动手做, helps people starting out. They do small jobs with their own AI and finish with something they can open and show.
 
 - Volume I starts with a story and explains a mechanism, failure or trade-off for engineers working with AI across specialities. Explain unfamiliar layers so product managers and designers can follow the decisions.
 - The guide compares vibe coding, a hybrid approach and agentic coding through this project. Distinguish reconstructions from observed decisions, mistakes and repairs.
 - Volume II explores life, work and pastimes. A scene can end without a lesson.
 
-All three keep the same light, story-like voice. The project is the author's personal writing project, maintained over the long term ([PDR-005](decisions/pdr-005-project-purpose.md), [PDR-007](decisions/pdr-007-titles-and-positioning.md)).
+The three books keep the same light, story-like voice. The project began as a set of books. Since 24 December 2026 it is also a place to get started, looked after over the long term ([PDR-005](decisions/pdr-005-project-purpose.md#widened-direction--24-december-2026), [PDR-007](decisions/pdr-007-titles-and-positioning.md)). The [vision](project-vision.md) explains who each part is for.
 
 | Work | Role | Where it stands |
 | --- | --- | --- |
 | **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | [Live in English and Chinese](reader-roadmap.md#read-now). Chinese A5 downloads include the revised edition (R6, 293 pages) and the first edition (209 pages). |
 | **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) with a preface, 19 chapters and a coda. The [draft label](#current-holds) applies to Chapters 18 and 19 and the coda. No English edition. |
 | **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. A5 downloads are labelled “校样版” in Chinese (258 pages) and “Proof” in English (351 pages). |
+
+| **动手做** (practice section) | Hands-on basics for people starting out | [Live in Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/). 42 topics have their own prompt. The course sign-up project has 25 topics in its first version, 15 of them written. No English edition. |
+
+<a name="big-picture"></a>
+
+## The big picture
+
+Two lines run side by side: **the books** and **practice**. This table gives their direction. It sets an order, not dates, and approves nothing by itself. The [current holds](#current-holds) and the [frozen list](#frozen-and-what-would-thaw-it) still apply.
+
+| Stage | The books | Practice | What should be true at the end |
+| --- | --- | --- | --- |
+| **1. Now: make sure it works for people** | Three to five readers try Volume I. Close Phase 1 and freeze the design. | A few friends try the first seven topics of the sign-up project. Fix what stops them. | Someone new gets a page online. A reader can explain one mechanism in their own words. |
+| **2. Next: finish the first path** | Revise the guide drafts. Continue Volume I corrections. | Write the ten missing topics in version 1. Link chapters and topics both ways. Then adapt the first path into English. | One path is complete from an empty folder to a working sign-up page, in both languages. |
+| **3. Then: go further along the same path** | English edition of the guide, if readers ask for it. | Versions 2 to 5 of the sign-up project: it remembers, answers, holds up and makes trade-offs. Decide on the learner skill. | A learner can take one project from a page to a small system and say why it is built that way. |
+| **All the time: look after it** | Corrections, dependency updates, print kept in step with the text. | Recheck topics that date quickly. Mark or withdraw what nobody can check. | What is published still works. |
+
+More directions, the levels above basics and a reader app stay further off. They wait for signs that readers need them.
 
 ## Order of work · rules for every role and AI
 
@@ -32,6 +51,8 @@ All three keep the same light, story-like voice. The project is the author's per
 5. **If it is unclear which phase something belongs to, ask the author.**
 
 **15 December exception.** The author brought forward the update log, passage sharing, Volume I glossary and routes, cross-book search, the figure pilot and accepted motion work. The narrower [current scope](#now) takes precedence over earlier schedules. The [freeze conditions](#frozen-and-what-would-thaw-it) still apply.
+
+**24 December direction.** The author made practice a current direction of the project, beside the books. It no longer waits for Phase 3. Closing Phase 1 still comes first when the two compete for time. Work on one group of topics at a time, and finish and test it before starting the next.
 
 ## Now
 
@@ -148,9 +169,9 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 <a name="practice-section"></a>
 
-### Practice section · 动手做
+## Practice section · 动手做
 
-**Status, 24 December 2026.** On 24 December the author approved starting before Phase 3, so that friends can try the section on the real site. The author then accepted the Chinese screens on Figma page 17 and approved the site code. [PR #160](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/160) merged and went live the same day as `eb32937`. The author asked for release first, so there was no independent review. The English edition and the link from Chapter 26 are not done.
+**Status, 24 December 2026.** On 24 December the author approved starting before Phase 3, so that friends can try the section on the real site. The author then accepted the Chinese screens on Figma page 17 and approved the site code. [PR #160](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/160) merged and went live the same day as `eb32937`. The author asked for release first, so there was no independent review. [PR #166](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/166) followed that evening and is live as `c87c554`. A separate session of the same AI tool reviewed it: Pass with follow-ups. That night the author made the section a [current direction](#big-picture). The English edition and the link from Chapter 26 are not done.
 
 **In this repository.** Prompt sources are in `book/practice/zh`, the checklists are in `site/content/practice-catalogue.json` and the pages are under `/zh/practice/`. To add a topic, list it in the checklists and write one prompt file named after its ID. The page, links and styles follow from those two.
 
@@ -169,9 +190,9 @@ Choose later work by what readers need. Examples include English adaptations of 
 - A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
 - This section is separate from the AI question cards and quizzes in the [frozen list](#frozen-and-what-would-thaw-it). Those stay frozen.
 
-**Drafted so far.** The checklist has 290 topics in 34 groups, plus six goal checklists. 42 topics have their own prompt: 19 for Git, 17 for JavaScript, two each for the terminal and HTML, and one each for AWS and an AI API. Five older prompts each cover a whole group. The first seven topics of the sign-up page share one `course-signup` folder and end with a public page. Later written topics still use separate folders. Of the 40 big-picture prompts (34 groups and six goal checklists), 18 are written. The live site still serves the first twelve topic prompts until this branch is released.
+**Drafted so far.** The checklist has 290 topics in 34 groups, plus six goal checklists. 42 topics have their own prompt: 19 for Git, 17 for JavaScript, two each for the terminal and HTML, and one each for AWS and an AI API. Five older prompts each cover a whole group. The first seven topics of the sign-up page share one `course-signup` folder and end with a public page. Later written topics still use separate folders. Of the 40 big-picture prompts (34 groups and six goal checklists), 18 are written.
 
-**Built, not released.** On 24 December the author accepted three more Chinese screens on Figma page 17, sections 09 to 12: a new practice index, the sign-up project and a how-to-use page. They are built on the local branch. The project puts 25 topics from several checklists in one order, 15 of them written, so the first seven now lead from one to the next. A topic opened from the project keeps the project's contents, position and next topic. Its canonical address stays under its checklist. Self-check ticks now follow the wording of a goal instead of its position, so ticks saved by the first release do not carry over.
+**Released in #166.** On 24 December the author accepted three more Chinese screens on Figma page 17, sections 09 to 12: a new practice index, the sign-up project and a how-to-use page. The project puts 25 topics from several checklists in one order, 15 of them written, so the first seven now lead from one to the next. A topic opened from the project keeps the project's contents, position and next topic. Its canonical address stays under its checklist. Self-check ticks now follow the wording of a goal instead of its position, so ticks saved by the first release do not carry over.
 
 **Tested so far.** Simulated learners tried the first 12 topic prompts and a few of the later ones and found faults. They are not reader evidence, and most runs stopped partway. On 24 December Codex played both teacher and learner in one conversation for the first seven topics, five others and the skill draft. It found wording faults, since corrected, but it could already see the answers, so it does not show how an AI behaves with a real learner. The 18 big-picture prompts have no test record. Also untested: real learners, a separate AI for each side in the newest topics, free plans, Gemini, Grok, Windows, a real GitHub push, pull request and Pages site, and real AWS and AI API accounts.
 
@@ -210,8 +231,8 @@ Choose later work by what readers need. Examples include English adaptations of 
 
 **Next, in order**
 
-1. The Chinese pages are released. An independent review has not been done.
-2. A second reviewer rechecks the corrected branch. A few friends of the author then try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
+1. The Chinese pages are released, and #166 has been reviewed. Two small follow-ups remain. Topic 6 should remind readers who used a practice email in topic 5 to change it. After a topic is marked as known, the index and the project page should name the same next topic.
+2. A few friends of the author try the first seven topics, about three hours by estimate, or two or three Git topics. Their feedback does not replace the Volume I reading feedback from three to five readers that [Phase 1](#now) needs.
 3. **Stop:** the author reads the feedback and settles the four proposals above.
 4. Finish and test one group of Chinese topics at a time, then adapt that group into English. Draw the English screens in Figma before building them.
 
