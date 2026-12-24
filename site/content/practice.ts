@@ -31,8 +31,8 @@ export type PracticeTopic = {
   // The same version line the prompt carries, so feedback names what the reader used.
   version: string;
 };
-// Enough to send a returning reader back to a topic without loading its prompt.
-export type PracticePlace = { id: string; title: string; place: string; href: string };
+/** Enough to send a returning reader back to a topic without loading its prompt. `covers` names the topics a shared prompt stands in for. Other places cover their own topic. */
+export type PracticePlace = { id: string; list: string; title: string; place: string; href: string; covers?: string[] };
 
 const source = path.join(process.cwd(), 'book/practice/zh');
 export const practiceRoot = '/zh/practice/';
@@ -138,21 +138,21 @@ export function overviewPrompt(item: PracticeList | PracticePath): string {
 export const placeId = (list: PracticeList, id: string) => list === practiceProject ? list.slug + '/' + id : id;
 
 /** Topic pages of one list, in reading order. A shared prompt stands in for the whole list. */
-export function listPlaces(list: PracticeList): (PracticePlace & { topic: string; covers: string[] })[] {
+export function listPlaces(list: PracticeList): (PracticePlace & { topic: string })[] {
   const places = list.topics.flatMap((topic, index) => {
     const written = practiceTopic(topic.id);
-    return written ? [{ id: placeId(list, topic.id), topic: topic.id, title: written.name, place: `${list.name} · 第 ${index + 1} 个`,
-      href: topicPath(list, topic.id), covers: [topic.id] }] : [];
+    return written ? [{ id: placeId(list, topic.id), list: list.slug, topic: topic.id, title: written.name, place: `${list.name} · 第 ${index + 1} 个`,
+      href: topicPath(list, topic.id) }] : [];
   });
   if (!list.shared) return places;
   const shared = practiceTopic(list.shared);
   if (!shared) throw new Error('Missing shared prompt: ' + list.shared);
-  return [{ id: shared.id, topic: shared.id, title: shared.name, place: list.name, href: topicPath(list, shared.id),
+  return [{ id: shared.id, list: list.slug, topic: shared.id, title: shared.name, place: list.name, href: topicPath(list, shared.id),
     covers: list.topics.map(topic => topic.id) }, ...places];
 }
 
 export const allPlaces = (): PracticePlace[] => [practiceProject, ...practiceLists].flatMap(listPlaces)
-  .map(({ id, title, place, href }) => ({ id, title, place, href }));
+  .map(({ id, list, title, place, href, covers }) => ({ id, list, title, place, href, covers }));
 
 /** Every practice page, for the export check. The sitemap keeps only pages that are their own canonical address. */
 export function practiceRoutes(): { route: string; title: string; canonical: string }[] {
