@@ -230,6 +230,42 @@ test('a returning reader who opens the shelf directly sees its title and first b
   }
 });
 
+test('reload and Back return a reader of the shelf page to the same place', async ({ page }) => {
+  await page.goto(at('/zh/'));
+  await setProgress(page, savedPosition);
+  await page.setViewportSize({ width: 390, height: 760 });
+  const shelf = page.locator('#books');
+  const fromTop = async () => Math.round((await shelf.boundingBox())!.y);
+  const settled = async () => {
+    await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
+    // Long enough to outlast the late restoration in WebKit and the saved-place delay.
+    await page.waitForTimeout(300);
+  };
+  for (const move of [0, -300, 260]) {
+    await page.goto('about:blank');
+    await page.goto(at(bookSelectionPath('zh')));
+    await settled();
+    await page.evaluate(top => window.scrollBy({ top, behavior: 'instant' }), move);
+    await page.waitForTimeout(300);
+    const place = await fromTop();
+    await page.reload();
+    await settled();
+    expect(Math.abs(await fromTop() - place), `reload after ${move}`).toBeLessThanOrEqual(2);
+    await page.goto(at(aiSection));
+    await page.goBack();
+    await settled();
+    expect(Math.abs(await fromTop() - place), `Back after ${move}`).toBeLessThanOrEqual(2);
+  }
+  // A reader who acts at once is not held in the old place.
+  await page.reload();
+  await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
+  await page.keyboard.press('Home');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.locator('.v4-home-hero').evaluate(element => { element.style.paddingBottom = '90px'; });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('desktop chapter headers offer one same-language Books action and Back returns to the chapter', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 840 });
   for (const locale of ['en', 'zh'] as const) {
