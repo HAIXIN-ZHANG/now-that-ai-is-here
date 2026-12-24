@@ -136,9 +136,18 @@
         "model-basics",
         "prompting",
         "calling-models",
+        "bedrock",
         "tools-rag-and-agents",
+        "ai-quality",
         "ai-coding-tools"
       ]
+    },
+    {
+      "slug": "ai-engineer",
+      "name": "AI Engineer",
+      "note": "会写一点代码，想把 AI 做进产品",
+      "overview": {"line": "先让它答得出，再让它答得对，最后让它出了错也有人知道。", "stages": [{"name": "认识模型", "start": 1, "end": 2}, {"name": "放进代码", "start": 3, "end": 4}, {"name": "给它资料和工具", "start": 5, "end": 5}, {"name": "做得稳", "start": 6, "end": 7}, {"name": "也用它写代码", "start": 8, "end": 8}]},
+      "lists": ["model-basics", "prompting", "calling-models", "bedrock", "tools-rag-and-agents", "ai-quality", "agents-in-production", "ai-coding-tools"]
     },
     {
       "slug": "frontend",
@@ -1831,6 +1840,7 @@
       "slug": "model-basics",
       "name": "模型基础",
       "field": "AI 应用",
+      "overview": {"line": "它在一小块一小块地猜下去，只是猜得很好。", "stages": [{"name": "它怎么回答", "start": 1, "end": 3}, {"name": "怎么选、怎么改", "start": 4, "end": 5}]},
       "topics": [
         {
           "id": "model-basics-tokens-and-the-context-window",
@@ -1858,6 +1868,7 @@
       "slug": "prompting",
       "name": "Prompt",
       "field": "AI 应用",
+      "overview": {"line": "说清楚，给例子，再用题目检查。", "stages": [{"name": "说清楚", "start": 1, "end": 3}, {"name": "给程序用", "start": 4, "end": 5}]},
       "topics": [
         {
           "id": "prompting-state-the-task-the-background-and-the-format",
@@ -1885,6 +1896,7 @@
       "slug": "calling-models",
       "name": "在代码里调用模型",
       "field": "AI 应用",
+      "overview": {"line": "它每次都不认识你，还会忙、会断、会收钱。", "stages": [{"name": "先接通", "start": 1, "end": 3}, {"name": "接得稳", "start": 4, "end": 5}, {"name": "对人说清楚", "start": 6, "end": 6}]},
       "topics": [
         {
           "id": "ai-api-01-first-call",
@@ -1918,6 +1930,23 @@
       ]
     },
     {
+      "slug": "bedrock",
+      "name": "Amazon Bedrock",
+      "field": "AI 应用",
+      "overview": {"line": "模型还是那些模型，换了一道门、一本账和一套权限。", "stages": [{"name": "接通", "start": 1, "end": 3}, {"name": "放上去", "start": 4, "end": 5}, {"name": "用现成的", "start": 6, "end": 8}, {"name": "收好", "start": 9, "end": 9}]},
+      "topics": [
+        {"id": "bedrock-what-it-is-and-when-to-use-it", "title": "Bedrock 是什么，和直接调用有什么不同"},
+        {"id": "bedrock-get-access-region-key-and-budget", "title": "开通：选地区、拿短期密钥、设预算", "paid": "aws"},
+        {"id": "bedrock-first-call-with-converse", "title": "第一次调用：Converse", "paid": "aws"},
+        {"id": "bedrock-put-it-online-with-lambda-and-a-role", "title": "不用密钥：放到 Lambda 上，让角色去调用", "paid": "aws"},
+        {"id": "bedrock-streaming-and-tool-use", "title": "流式和工具调用", "paid": "aws"},
+        {"id": "bedrock-knowledge-bases-managed-rag", "title": "Knowledge Bases：托管的 RAG", "paid": "aws"},
+        {"id": "bedrock-guardrails-what-they-catch-and-miss", "title": "Guardrails：拦得住什么，拦不住什么", "paid": "aws"},
+        {"id": "bedrock-what-agentcore-is-ideas-only", "title": "AgentCore 是什么（只讲概念）"},
+        {"id": "bedrock-logs-cost-and-clean-up", "title": "看日志、算花费、全部清理", "paid": "aws"}
+      ]
+    },
+    {
       "slug": "tools-rag-and-agents",
       "name": "工具、RAG 和 Agent 入门",
       "field": "AI 应用",
@@ -1936,6 +1965,7 @@
           "title": "Embedding 和相似搜索",
           "paid": "ai"
         },
+        {"id": "tools-rag-and-agents-get-text-out-of-a-pdf", "title": "从 PDF 里取出文字"},
         {
           "id": "tools-rag-and-agents-split-documents-into-chunks",
           "title": "切分文档"
@@ -1945,6 +1975,7 @@
           "title": "做一个最小的 RAG，带出处",
           "paid": "ai"
         },
+        {"id": "tools-rag-and-agents-search-by-word-and-by-meaning", "title": "按字找，也按意思找，再排一次"},
         {
           "id": "tools-rag-and-agents-what-to-say-when-the-answer-isnt-there",
           "title": "找不到答案时怎么说",
@@ -1954,10 +1985,40 @@
           "id": "tools-rag-and-agents-what-an-agent-is-and-when-you-dont-need-one",
           "title": "Agent 是什么，什么时候用不上"
         },
+        {"id": "tools-rag-and-agents-write-an-agent-loop-by-hand", "title": "手写一个 Agent 循环"},
+        {"id": "tools-rag-and-agents-when-a-framework-helps", "title": "什么时候该用框架"},
         {
           "id": "tools-rag-and-agents-prompt-injection",
           "title": "Prompt 注入"
         }
+      ]
+    },
+    {
+      "slug": "ai-quality",
+      "name": "测评和看护",
+      "field": "AI 应用",
+      "topics": [
+        {"id": "ai-quality-did-retrieval-find-it", "title": "检索找对了吗"},
+        {"id": "ai-quality-is-the-answer-supported", "title": "回答有没有依据"},
+        {"id": "ai-quality-a-model-as-judge", "title": "让模型当评委，先核对评委", "paid": "ai"},
+        {"id": "ai-quality-trace-every-step", "title": "记下每一步：调用追踪"},
+        {"id": "ai-quality-change-without-getting-worse", "title": "换模型、改 prompt，怎么知道没变差"}
+      ]
+    },
+    {
+      "slug": "agents-in-production",
+      "name": "把 Agent 放进产品",
+      "field": "AI 应用",
+      "topics": [
+        {"id": "agents-in-production-follow-one-message-end-to-end", "title": "一条消息从进来到回答，经过哪几站"},
+        {"id": "agents-in-production-where-to-keep-chats-and-runs", "title": "对话和运行记录存在哪里"},
+        {"id": "agents-in-production-show-progress-while-it-works", "title": "边做边告诉用户：做到哪一步了"},
+        {"id": "agents-in-production-pause-for-a-person-then-carry-on", "title": "停下来等人点头，再接着做"},
+        {"id": "agents-in-production-put-slow-jobs-in-a-queue", "title": "慢的事放后台：排队、领取和重来"},
+        {"id": "agents-in-production-what-to-remember-and-when", "title": "记忆：记什么，什么时候拿出来"},
+        {"id": "agents-in-production-hand-over-or-share-the-work", "title": "一个不够时：转给别人，还是分出去一块"},
+        {"id": "agents-in-production-change-model-provider", "title": "换一家模型，别的代码不动"},
+        {"id": "agents-in-production-where-personal-details-must-not-go", "title": "个人信息不该走到哪里"}
       ]
     },
     {

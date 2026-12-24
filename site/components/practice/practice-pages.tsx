@@ -87,6 +87,7 @@ const directions: { name: string; links: [slug: string, label: string][] }[] = [
   { name: '前端', links: [['frontend', '看这份清单']] },
   { name: '后端', links: [['backend-node', '用 Node.js'], ['backend-python', '用 Python']] },
   { name: '全栈', links: [['full-stack', '看这份清单'], ['full-stack-with-ai', '再加上 AI']] },
+  { name: 'AI Engineer', links: [['ai-engineer', '看这份清单']] },
 ];
 
 function fieldState(lists: PracticeList[]) {

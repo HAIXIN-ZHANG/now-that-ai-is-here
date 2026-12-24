@@ -121,7 +121,7 @@ test('every written prompt is complete, reachable and self-contained', () => {
 
 test('paid practice warns before it starts and cleans up at the end', () => {
   const paid = practiceLists.flatMap(listPlaces).map(place => practiceTopic(place.id)!).filter(topic => topic.paid);
-  assert.deepEqual(paid.map(topic => topic.paid).sort(), ['ai', 'aws']);
+  assert.deepEqual([...new Set(paid.map(topic => topic.paid))].sort(), ['ai', 'aws']);
   for (const { id, prompt } of paid) {
     assert.ok(prompt.indexOf('### 先说钱') > 0 && prompt.indexOf('### 先说钱') < prompt.indexOf('### 步骤'), id);
     assert.ok(prompt.includes('### 清理'), id);
