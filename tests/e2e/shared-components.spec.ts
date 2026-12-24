@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
 
 const at = (path: string) => withBasePath(path, process.env.NEXT_PUBLIC_BASE_PATH);
@@ -202,4 +202,32 @@ test('a refused copy offers the link already selected and keeps it through an ou
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+});
+
+test('plain buttons never show the browser’s grey box and keep their size and focus ring', async ({ page }) => {
+  const greyBoxes = () => page.locator('button').evaluateAll(buttons => buttons
+    .filter(button => getComputedStyle(button).borderTopStyle === 'outset').map(button => button.textContent));
+  const usable = async (button: Locator) => {
+    await expect(button).toBeVisible();
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await button.focus();
+    await expect(button).toHaveCSS('outline-style', 'solid');
+  };
+
+  await page.goto(at('/zh/'));
+  await page.locator('.v4-home-bar .appearance-trigger').press('Enter');
+  await usable(page.locator('.v4-home-bar').getByRole('button', { name: '恢复默认字号', exact: true }));
+  expect(await greyBoxes()).toEqual([]);
+
+  await page.goto(at('/zh/read/browser-foundations/'));
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  const section = page.locator('.section-actions').nth(1);
+  await section.locator(':scope > summary').press('Enter');
+  await section.locator('.passage-tools > summary').press('Enter');
+  await expect(section.getByRole('button', { name: '复制定位链接', exact: true })).toBeVisible();
+  const report = section.getByRole('button', { name: '查看纠错信息', exact: true });
+  await usable(report);
+  await report.press('Enter');
+  await usable(page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }));
+  expect(await greyBoxes()).toEqual([]);
 });

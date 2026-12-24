@@ -19,6 +19,8 @@ export const globalCss = defineGlobalStyles({
   },
   a: { color: 'token(colors.fg.link)', textUnderlineOffset: '0.25em' },
   'a:hover': { color: 'token(colors.accent.hover)' },
+  // Clear the browser's grey box. A button takes its look from its own recipe.
+  ':where(button)': { border: 0, background: 'none' },
   ':where(a, button, input, select, textarea, pre, [tabindex]):focus-visible': {
     outlineColor: 'token(colors.focus.ring)', outlineStyle: 'solid', outlineWidth: 'token(borderWidths.stroke.focus)',
     outlineOffset: 'token(spacing.focus.inset)',

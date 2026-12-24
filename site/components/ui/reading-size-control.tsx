@@ -4,6 +4,7 @@ import type { Locale } from '../../config/i18n.ts';
 import { roles, sizes, type ReadingSizes, type ReadingSize } from '../../theme/reading-size.ts';
 import { useReadingSizes } from '../../theme/use-reading-sizes.ts';
 import { readingSizes } from '../../styled-system/recipes/reading-sizes.js';
+import { textAction } from '../../styled-system/recipes/text-action.js';
 import { Button } from './button.tsx';
 
 export function ReadingSizeControl({ locale, onChange }: { locale: Locale; onChange: () => void }) {
@@ -23,7 +24,7 @@ export function ReadingSizeControl({ locale, onChange }: { locale: Locale; onCha
     <details><summary>{zh ? '分别调整字号' : 'Adjust individual sizes'}</summary>
       <ReadingRoleSizes locale={locale} values={values} update={update} />
     </details>
-    <Button visual={null} onClick={() => update({})}>{zh ? '恢复默认字号' : 'Reset reading sizes'}</Button>
+    <Button visual={null} className={textAction()} onClick={() => update({})}>{zh ? '恢复默认字号' : 'Reset reading sizes'}</Button>
   </fieldset>;
 }
 
