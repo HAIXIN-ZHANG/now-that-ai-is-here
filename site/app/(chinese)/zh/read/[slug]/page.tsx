@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: ChapterPageProps): Promise<Me
 
 export default async function ChapterPage({ params }: ChapterPageProps) {
   const { chapter, chapters, revised } = await requestedChapter(params);
-  return <VolumeOneChapter locale="zh">
+  return <VolumeOneChapter>
     <ChapterReader chapter={chapter} book={chapters} navigationBook={revised} />
   </VolumeOneChapter>;
 }

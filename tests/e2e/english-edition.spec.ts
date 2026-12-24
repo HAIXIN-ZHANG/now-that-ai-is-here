@@ -277,7 +277,7 @@ test('landing pages switch editions by direct document navigation without racing
     const chinese = at('/zh' + path), english = at(path);
     await page.goto(chinese);
     for (const [lang, target] of [['en', english], ['zh', chinese]] as const) {
-      const link = page.locator(`.v4-home-bar a[hreflang="${lang}"]:visible, .site-header .chapter-header-links a[hreflang="${lang}"]:visible`);
+      const link = page.locator(`.v4-home-bar a[hreflang="${lang}"]:visible`);
       await expect(link).toHaveAttribute('href', target);
       await link.click();
       await expect(page).toHaveURL(target);

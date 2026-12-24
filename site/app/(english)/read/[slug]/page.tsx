@@ -36,7 +36,6 @@ import { chapterManifest, chapterNumber, chapterPath, chaptersForBook } from '..
 import { readingMetadata } from '../../../../config/page-metadata.ts';
 import { chapterProse } from '../../../../styled-system/recipes/chapter-prose.js';
 import { adaptationNote } from '../../../../styled-system/recipes/adaptation-note.js';
-import { chapterOverview } from '../../../../styled-system/recipes/chapter-overview.js';
 
 type OverviewProps = { params: Promise<{ slug: string }> };
 const messages = getMessages('en');
@@ -72,7 +71,7 @@ export async function generateMetadata({ params }: OverviewProps): Promise<Metad
 }
 
 export default function ChapterPage(props: OverviewProps) {
-  return <VolumeOneChapter locale="en"><ChapterOverview {...props} /></VolumeOneChapter>;
+  return <VolumeOneChapter><ChapterOverview {...props} /></VolumeOneChapter>;
 }
 
 async function ChapterOverview({ params }: OverviewProps) {
@@ -140,7 +139,7 @@ async function ChapterOverview({ params }: OverviewProps) {
       <ChapterPagination locale="en" chapter={chapter} chapters={chapters} bodies={english} source={body} />
     </ReaderLayout></ReadingRoute>;
   }
-  return <div className={chapterOverview()}>
+  return <div>
     <ReaderLandingHeader locale="en" language={{ href: pairedChinese, label: 'Read the full chapter in Chinese' }} />
     <article className="chapter-overview" data-chapter-overview={chapter.id}>
     <h1>{messages.chapterLabels[chapter.id]}</h1>

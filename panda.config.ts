@@ -23,7 +23,7 @@ import {
   openingTitles, passageTools, shortReading,
 } from './panda/chapter-recipes.ts';
 import {
-  chapterOverview, chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,
+  chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,
 } from './panda/directory-recipes.ts';
 import {
   bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
@@ -89,7 +89,7 @@ export default defineConfig({
         checkBox, copyField, primaryAction, rowList, textAction,
         adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
         openingTitles, passageTools, shortReading,
-        chapterOverview, chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,
+        chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,
         bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
         readingSizes, textPopover, textSettings,
       },

@@ -6,7 +6,7 @@ export const metadata = missingMetadata();
 
 export default function GlobalNotFound() {
   return (
-    <DocumentLayout locale="en" languageHome>
+    <DocumentLayout locale="en">
       <NotFoundContent />
     </DocumentLayout>
   );
