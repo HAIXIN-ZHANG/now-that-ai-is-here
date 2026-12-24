@@ -202,7 +202,7 @@ export const landingHeader = defineRecipe({
     position: 'sticky', top: 0, zIndex: 8, minHeight: '54px',
     paddingInline: 'max(min(22px, 5.65vw), (100% - 1112px) / 2)', background: 'token(colors.bg.canvas)',
     borderBottom: hairline,
-    '& .v4-home-brand, & .v4-home-language': {
+    '& :is(.v4-home-brand, .v4-home-language, .v4-home-practice)': {
       display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'inherit',
       textDecoration: 'none',
     },
@@ -214,6 +214,12 @@ export const landingHeader = defineRecipe({
     },
     '& .v4-home-tools': { display: 'flex', alignItems: 'center' },
     '& .v4-home-language': { justifyContent: 'center', minWidth: touch },
+    '& .v4-home-practice': { paddingInline: '6px', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } },
+    '& .v4-home-practice[aria-current]': { color: 'token(colors.fg.link)' },
+    // The name needs more room than a small phone has beside the section link.
+    '@media (max-width: 374px)': {
+      '&:has(.v4-home-practice) .v4-home-brand': { width: touch, fontSize: 0, gap: 0 },
+    },
     // Both triggers get their whole appearance here, not from the action recipe.
     '& :is(.search-trigger, .appearance-trigger)': {
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'token(spacing.control.gap)',

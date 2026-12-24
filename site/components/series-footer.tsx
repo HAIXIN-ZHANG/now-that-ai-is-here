@@ -57,6 +57,7 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
       <a className="series-download" data-volume-two-proof={locale} download href={withBasePath(proof.path, basePath)}>{proof.name}<small>{proof.detail}</small></a>
     </> },
     { title: zh ? '项目与帮助' : 'Project and help', links: <>
+      {zh && <Link prefetch={false} href="/zh/practice/">动手做</Link>}
       {bookId !== 'work' && <Link prefetch={false} href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
       <Link prefetch={false} href={root + 'updates/'}>{zh ? '更新记录' : 'Updates'}</Link>
       <Link prefetch={false} href={root + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>

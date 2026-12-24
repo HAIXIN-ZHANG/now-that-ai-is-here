@@ -1,0 +1,30 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { rowList } from '../../styled-system/recipes/row-list.js';
+
+/** Numbered from start, or a plain list without it. */
+export function RowList({ start, className, children }: { start?: number; className?: string; children: ReactNode }) {
+  const classes = className ? rowList() + ' ' + className : rowList();
+  return start === undefined ? <ul className={classes}>{children}</ul> : <ol className={classes} start={start}>{children}</ol>;
+}
+
+/** Without a link the row stays readable but leads nowhere. The end control is never part of the link. */
+export function Row({ number, title, note, meta, href, end }: {
+  number: number; title: string; note?: string; meta?: ReactNode; href?: string; end?: ReactNode;
+}) {
+  const content = <>
+    <small className="row-number" aria-hidden="true">{number}</small>
+    <span className="row-title">{title}{note && <small>{note}</small>}</span>
+    {meta && <small className="row-meta">{meta}</small>}
+  </>;
+  return <li>{href ? <Link prefetch={false} className="row" href={href}>{content}</Link> : <div className="row">{content}</div>}{end}</li>;
+}
+
+export function FoldRow({ title, more, less, open, children }: {
+  title: string; more: string; less: string; open?: boolean; children: ReactNode;
+}) {
+  return <li><details open={open}>
+    <summary><span>{title}</span><small className="fold-more">{more}</small><small className="fold-less">{less}</small></summary>
+    <div>{children}</div>
+  </details></li>;
+}

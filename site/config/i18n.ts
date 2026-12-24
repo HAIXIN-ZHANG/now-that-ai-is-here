@@ -198,6 +198,10 @@ export function languageSwitchTarget(pathname: string, locale: Locale, basePath:
   if (locale === 'zh' && /^\/zh\/read\/(?:parts\/[1-8]|map)\/?$/.test(path)) {
     return { href: path.slice(3), text: 'English', ariaLabel: '打开对应英文页面' };
   }
+  // The practice section has no English edition yet.
+  if (locale === 'zh' && /^\/zh\/practice(?:\/|$)/.test(path)) {
+    return { href: '/', text: messages.switchText, ariaLabel: messages.switchLabel };
+  }
   const match = /^\/(?:zh\/)?read\/([^/]+)\/?$/.exec(path);
   if (match) {
     const requested = match[1];
