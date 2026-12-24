@@ -209,6 +209,27 @@ for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
   });
 }
 
+test('a returning reader who opens the shelf directly sees its title and first book', async ({ page }) => {
+  await page.goto(at('/zh/'));
+  await setProgress(page, savedPosition);
+  for (const [width, height] of [[390, 760], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('about:blank');
+    await page.goto(at(bookSelectionPath('zh')));
+    // Saved progress replaces the first-visit introduction with a shorter one after the page lands.
+    await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
+    const shelf = page.locator('#books');
+    await expect(shelf.getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
+    await expect(shelf.getByRole('listitem').first()).toBeInViewport({ ratio: 1 });
+    // A later change above the shelf must not pull back a reader who has moved on.
+    await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }));
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.locator('.v4-home-hero').evaluate(element => { element.style.paddingBottom = '90px'; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => window.scrollY)).toBe(200);
+  }
+});
+
 test('desktop chapter headers offer one same-language Books action and Back returns to the chapter', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 840 });
   for (const locale of ['en', 'zh'] as const) {
@@ -277,7 +298,7 @@ test('landing pages switch editions by direct document navigation without racing
     const chinese = at('/zh' + path), english = at(path);
     await page.goto(chinese);
     for (const [lang, target] of [['en', english], ['zh', chinese]] as const) {
-      const link = page.locator(`.v4-home-bar a[hreflang="${lang}"]:visible, .site-header .chapter-header-links a[hreflang="${lang}"]:visible`);
+      const link = page.locator(`.v4-home-bar a[hreflang="${lang}"]:visible`);
       await expect(link).toHaveAttribute('href', target);
       await link.click();
       await expect(page).toHaveURL(target);

@@ -1531,6 +1531,8 @@ test('exact chapter-title search keeps chapter and real H1 destinations distinct
     const chapterResult = dialog.locator('[data-search-kind="chapter"] a'), sectionResult = dialog.locator('[data-search-kind="section"] a');
     await expect(chapterResult).toHaveAttribute('href', at(chapterPath(browserChapter)));
     await expect(sectionResult).toHaveAttribute('href', at(h1.href));
+    // Expanding moves focus to the first new match on the next frame. Wait for it before typing.
+    await expect(sectionResult).toBeFocused();
     await expect(chapterResult.locator('span')).toHaveText('第 2 章');
     await expect(sectionResult.locator('span')).toHaveText('第 2 章 · 章首');
     await expect(sectionResult.locator('mark')).toHaveCount(1);

@@ -247,7 +247,7 @@ export const recoveryNotice = defineRecipe({
 export const missingPage = defineRecipe({
   className: 'reader-missing',
   base: {
-    'body:has(&) > :is(.site-header, .site-footer)': { display: 'none' },
+    'body:has(&) > .site-footer': { display: 'none' },
     maxWidth: '390px', minHeight: 'min(72dvh, 650px)', display: 'flex', flexDirection: 'column', alignItems: 'stretch',
     justifyContent: 'center', marginInline: 'auto', padding: '24px 0', textAlign: 'center',
     // Reserve room for the header and the five links in the Chinese books group.

@@ -7,8 +7,6 @@ const touch = 'token(sizes.size.actionMin)';
 export const readerHeader = defineRecipe({
   className: 'reader-header',
   base: {
-    // Full chapter chrome. The document header remains the entry on all other pages.
-    'body:has(&) > .site-header': { display: 'none' },
     '.chapter-layout:has(&)': {
       '--reader-sticky-header': 'var(--reader-header-height, 56px)', '--reading-tools-fallback': '0px',
       '--reading-tools-height': '0px',
