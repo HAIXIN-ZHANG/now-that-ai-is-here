@@ -14,6 +14,29 @@ import { reportTrigger } from '../../styled-system/recipes/report-trigger.js';
 
 export type ReportDraft = { heading: string; url: string; excerpt?: string };
 
+const chinese = {
+  title: '报告问题', cancel: '取消',
+  previewOnly: '反馈预览。以下内容不会发送。',
+  opensGitHub: '会打开 GitHub 并填入下面的内容。你可以编辑草稿，再自行提交。',
+  book: '书', essay: '篇目', chapter: '章节', section: '小节', excerpt: '选中的文字',
+  essayNumber: (number: number) => `第 ${number} 篇 · `, chapterNumber: (number: number) => `第 ${number} 章 · `,
+  source: '出处与原稿版本', link: '链接', sourceHash: '原稿版本 SHA-256',
+  include: '将选文附在 GitHub 草稿中', post: '前往 GitHub 提交公开反馈',
+  signIn: '需要 GitHub 账号，提交后公开。', copy: '不方便公开？复制本章和小节信息',
+  copied: '已复制出处', copyManually: '手动复制出处',
+};
+const english: typeof chinese = {
+  title: 'Report a problem', cancel: 'Cancel',
+  previewOnly: 'This feedback preview stays on this device.',
+  opensGitHub: 'GitHub opens a draft with the details below. You can edit it before submitting.',
+  book: 'Book', essay: 'Essay', chapter: 'Chapter', section: 'Section', excerpt: 'Selected text',
+  essayNumber: number => `Essay ${number} · `, chapterNumber: number => `Chapter ${number} · `,
+  source: 'Source location and version', link: 'Link', sourceHash: 'Source SHA-256',
+  include: 'Include the selected text in the GitHub draft', post: 'Post public feedback on GitHub',
+  signIn: 'Requires a GitHub account. Submissions are public.', copy: 'Prefer not to post? Copy chapter and section details',
+  copied: 'Details copied', copyManually: 'Copy details manually',
+};
+
 export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   context: SharingContext; draft: ReportDraft; dismiss: () => void; returnFocus: () => void;
 }) {
@@ -23,7 +46,8 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   const [include, setInclude] = useState(false);
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
   const zh = context.locale !== 'en';
-  const title = zh ? '报告问题' : 'Report a problem';
+  const m = zh ? chinese : english;
+  const essay = context.bookId === 'life';
   const url = reportLocation(context, draft.url);
   const issue = !canOpenCorrection(context, window.location.href) ? null
     : correctionUrl(context, draft.heading, url, include ? draft.excerpt : undefined);
@@ -39,39 +63,37 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
     onClose={() => { dismiss(); returnFocus(); }}>
     <div className="correction-preview">
       <header>
-        <h2 id={id}>{title}</h2>
-        <Button visual={null} ref={cancel} className="reader-report-cancel" onClick={() => dialog.current?.close()}>{zh ? '取消' : 'Cancel'}</Button>
+        <h2 id={id}>{m.title}</h2>
+        <Button visual={null} ref={cancel} className="reader-report-cancel" onClick={() => dialog.current?.close()}>{m.cancel}</Button>
       </header>
-      <p>{!issue
-        ? (zh ? '反馈预览。以下内容不会发送。' : 'This feedback preview stays on this device.')
-        : (zh ? '会打开 GitHub 并填入下面的内容。你可以编辑草稿，再自行提交。' : 'GitHub opens a draft with the details below. You can edit it before submitting.')}</p>
+      <p>{issue ? m.opensGitHub : m.previewOnly}</p>
       <dl>
-        <div><dt>{zh ? '书' : 'Book'}</dt><dd>{reportBook(context)}</dd></div>
-        <div><dt>{context.bookId === 'life' ? (zh ? '篇目' : 'Essay') : zh ? '章节' : 'Chapter'}</dt><dd>{context.chapterNumber !== undefined &&
-          (context.bookId === 'life' ? (zh ? `第 ${context.chapterNumber} 篇 · ` : `Essay ${context.chapterNumber} · `) : zh ? `第 ${context.chapterNumber} 章 · ` : `Chapter ${context.chapterNumber} · `)}{context.chapterTitle}</dd></div>
-        <div><dt>{zh ? '小节' : 'Section'}</dt><dd>{draft.heading}</dd></div>
-        {draft.excerpt && <div><dt>{zh ? '选中的文字' : 'Selected text'}</dt><dd><blockquote>{draft.excerpt}</blockquote></dd></div>}
+        <div><dt>{m.book}</dt><dd>{reportBook(context)}</dd></div>
+        <div><dt>{essay ? m.essay : m.chapter}</dt><dd>{context.chapterNumber !== undefined &&
+          (essay ? m.essayNumber : m.chapterNumber)(context.chapterNumber)}{context.chapterTitle}</dd></div>
+        <div><dt>{m.section}</dt><dd>{draft.heading}</dd></div>
+        {draft.excerpt && <div><dt>{m.excerpt}</dt><dd><blockquote>{draft.excerpt}</blockquote></dd></div>}
       </dl>
       <details className="report-location-details">
-        <summary>{zh ? '出处与原稿版本' : 'Source location and version'}</summary>
+        <summary>{m.source}</summary>
         <dl>
-          <div><dt>{zh ? '链接' : 'Link'}</dt><dd>{url}</dd></div>
+          <div><dt>{m.link}</dt><dd>{url}</dd></div>
           {print && <div><dt>本站中文修订版印本编号</dt><dd>{print}</dd></div>}
-          <div><dt>{zh ? '原稿版本 SHA-256' : 'Source SHA-256'}</dt><dd><code>{context.sourceHash}</code></dd></div>
+          <div><dt>{m.sourceHash}</dt><dd><code>{context.sourceHash}</code></dd></div>
         </dl>
       </details>
       {issue && draft.excerpt && <label className="report-include-excerpt">
         <input type="checkbox" checked={include} onChange={event => setInclude(event.target.checked)} />
-        {zh ? '将选文附在 GitHub 草稿中' : 'Include the selected text in the GitHub draft'}
+        {m.include}
       </label>}
       {issue && <>
         <a className={primaryAction()} onPointerMove={followLight} href={issue} target="_blank" rel="noopener noreferrer">
-          {zh ? '前往 GitHub 提交公开反馈' : 'Post public feedback on GitHub'} ↗
+          {m.post} ↗
         </a>
-        <p className="report-sign-in">{zh ? '需要 GitHub 账号，提交后公开。' : 'Requires a GitHub account. Submissions are public.'}</p>
-        <Button visual={null} className="reader-copy-location" onClick={async () => setCopy(await copyText(location) ? 'copied' : 'manual')}>{zh ? '不方便公开？复制本章和小节信息' : 'Prefer not to post? Copy chapter and section details'}</Button>
-        {copy === 'copied' && <p role="status">{zh ? '已复制出处' : 'Details copied'}</p>}
-        {copy === 'manual' && <ManualCopy rows={4} aria-label={zh ? '手动复制出处' : 'Copy details manually'}
+        <p className="report-sign-in">{m.signIn}</p>
+        <Button visual={null} className="reader-copy-location" onClick={async () => setCopy(await copyText(location) ? 'copied' : 'manual')}>{m.copy}</Button>
+        {copy === 'copied' && <p role="status">{m.copied}</p>}
+        {copy === 'manual' && <ManualCopy rows={4} aria-label={m.copyManually}
           value={location} />}
       </>}
     </div>

@@ -1,5 +1,6 @@
 import { defineGlobalStyles } from '@pandacss/dev';
 import { readerPaletteCss } from './reader-palettes.ts';
+import { layer } from './foundations.ts';
 
 // Shared document foundation; reused reading controls are defined in recipes.ts.
 export const globalCss = defineGlobalStyles({
@@ -60,7 +61,7 @@ export const globalCss = defineGlobalStyles({
     '& .intro': { maxWidth: '35ch', textWrap: 'balance', margin: 0, lineHeight: 1.6, color: 'token(colors.fg.muted)', fontSize: 'clamp(1rem, 1.4vw, 1.2rem)' },
     '@media (max-width: 650px)': { gridTemplateColumns: '1fr', rowGap: '20px', paddingBottom: '28px', minHeight: 0, '& h1': { maxWidth: 'none' } },
   },
-  '.companion-heading': { position: 'relative', zIndex: 1 },
+  '.companion-heading': { position: 'relative', zIndex: layer.raised },
   '.companion-cover': {
     justifySelf: 'center', alignSelf: 'center', width: 'clamp(132px, 18vw, 224px)',
     '& img': { display: 'block', width: '100%', height: 'auto' },
@@ -174,7 +175,7 @@ export const globalCss = defineGlobalStyles({
   'body:has(.chapter-layout[data-reader-locale="zh"]) .site-header': {
     width: '100%', maxWidth: 'none', paddingInline: 'token(spacing.card.padding)', minHeight: '68px', paddingBlock: 'token(spacing.control.gap)',
     backgroundColor: 'token(colors.bg.canvas)',
-    '@media (min-width: 900px)': { position: 'sticky', top: 0, zIndex: 5 },
+    '@media (min-width: 900px)': { position: 'sticky', top: 0, zIndex: layer.chrome },
     '@media (max-width: 899px)': { gap: 'token(spacing.1)', '& nav': { gap: 'token(spacing.control.paddingInline)' } },
   },
   '.search-trigger-icon': { display: 'inline-block', width: '18px', height: '18px', flexShrink: 0, backgroundColor: 'currentColor', maskRepeat: 'no-repeat', maskPosition: 'center', maskSize: 'contain', '@media (forced-colors: active)': { forcedColorAdjust: 'none' } },
@@ -230,7 +231,7 @@ export const globalCss = defineGlobalStyles({
   '.planned-map': { textStyle: 'small', color: 'token(colors.fg.muted)' },
   '.planned-map ol': { paddingInlineStart: 'token(spacing.control.paddingInline)', '& li': { marginBlock: 'token(spacing.control.gap)' } },
   '.reading-tools': {
-    display: 'flex', position: 'sticky', top: 'var(--reader-sticky-header)', zIndex: 2, alignItems: 'center',
+    display: 'flex', position: 'sticky', top: 'var(--reader-sticky-header)', zIndex: layer.above, alignItems: 'center',
     flexWrap: 'wrap', gap: 'token(spacing.control.gap)', paddingBlock: 'token(spacing.1)',
     marginBottom: 'token(spacing.3)', backgroundColor: 'token(colors.bg.canvas)',
     '@media (min-width: 600px)': { justifyContent: 'center' },
@@ -406,7 +407,7 @@ export const globalCss = defineGlobalStyles({
   '.skip-link': {
     position: 'fixed', top: 'token(spacing.control.paddingBlock)', left: 'token(spacing.control.paddingInline)',
     paddingBlock: 'token(spacing.control.gap)', paddingInline: 'token(spacing.control.paddingInline)',
-    backgroundColor: 'token(colors.accent.surface)', color: 'token(colors.fg.onAccent)', transform: 'translateY(-200%)', zIndex: 10,
+    backgroundColor: 'token(colors.accent.surface)', color: 'token(colors.fg.onAccent)', transform: 'translateY(-200%)', zIndex: layer.skipLink,
   },
   '.skip-link:focus': { transform: 'translateY(0)', color: 'token(colors.fg.onAccent)' },
   '@media (max-width: 767px)': {

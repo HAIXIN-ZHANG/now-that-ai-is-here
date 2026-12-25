@@ -1,10 +1,7 @@
 import { defineRecipe } from '@pandacss/dev';
+import { elevation, hairline, layer, radius, scrim, touch, uiFont } from './foundations.ts';
 
 // Things a reader can act on inside a chapter: figures, passage links, reports and recovery notices.
-const touch = 'token(sizes.size.actionMin)';
-const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
-const ui = (size: 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
-  `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 
 export const chapterFigure = defineRecipe({
   className: 'chapter-figure',
@@ -42,7 +39,7 @@ export const chapterFigure = defineRecipe({
       boxSizing: 'border-box', maxInlineSize: 'calc(100% - 1rem)', inlineSize: '44rem',
       maxBlockSize: 'calc(100dvh - 1.5rem)', padding: 0, border: 0, overflow: 'visible', background: 'transparent',
       color: 'token(colors.fg.default)',
-      '&::backdrop': { background: 'rgb(0 0 0 / var(--figure-backdrop-opacity, .6))' },
+      '&::backdrop': { background: scrim.figure },
     },
     '& .chapter-figure-dialog-panel': {
       boxSizing: 'border-box', maxBlockSize: 'inherit', padding: 'clamp(.5rem, 2vw, 1rem)', border: hairline,
@@ -63,7 +60,7 @@ export const chapterFigure = defineRecipe({
       display: 'flex', flexWrap: 'wrap', gap: '.25rem', justifyContent: 'end',
       '& > button': {
         minBlockSize: touch, paddingInline: '.75rem', color: 'token(colors.fg.link)', background: 'token(colors.bg.subtle)',
-        border: 0, borderRadius: 'token(radii.shape.card)', cursor: 'pointer', font: ui('label', 1.4, 550),
+        border: 0, borderRadius: 'token(radii.shape.card)', cursor: 'pointer', font: uiFont('label', 1.4, 550),
         marginBlockEnd: '.5rem',
       },
     },
@@ -103,8 +100,8 @@ export const figureOriginal = defineRecipe({
 // The label waits for focus or hover and then sits above the button.
 const passageLabel = {
   position: 'absolute', content: 'attr(aria-label)', background: 'token(colors.fg.default)',
-  color: 'token(colors.bg.canvas)', font: ui('label', 1.35), whiteSpace: 'nowrap', padding: '12px',
-  borderRadius: 'token(radii.shape.control)', inset: 'auto auto calc(100% + 4px) 0', zIndex: 2,
+  color: 'token(colors.bg.canvas)', font: uiFont('label', 1.35), whiteSpace: 'nowrap', padding: '12px',
+  borderRadius: 'token(radii.shape.control)', inset: 'auto auto calc(100% + 4px) 0', zIndex: layer.above,
 } as const;
 
 export const passageCopy = defineRecipe({
@@ -116,7 +113,7 @@ export const passageCopy = defineRecipe({
     border: 0, scrollMarginBlock: '110px',
     '&:focus-visible': {
       position: 'static', display: 'block', width: 'fit-content', height: 'auto', minHeight: touch, clipPath: 'none',
-      color: 'token(colors.fg.link)', background: 'token(colors.bg.subtle)', font: ui('label', 1.5), padding: '4px 10px',
+      color: 'token(colors.fg.link)', background: 'token(colors.bg.subtle)', font: uiFont('label', 1.5), padding: '4px 10px',
       '&::before': { content: 'attr(aria-label)' },
     },
     '.chapter-opening-grid:has(&:focus-visible)': { display: 'block' },
@@ -143,7 +140,7 @@ export const passageCopy = defineRecipe({
       '.chapter-layout[data-wide-contents="open"] .chapter-prose &': {
         right: 'auto', left: 0, clipPath: 'inset(50%)', width: '1px', height: '1px',
         '&:focus-visible': {
-          position: 'static', clipPath: 'none', width: 'fit-content', height: 'auto', padding: '4px 10px', font: ui('label', 1.5),
+          position: 'static', clipPath: 'none', width: 'fit-content', height: 'auto', padding: '4px 10px', font: uiFont('label', 1.5),
         },
       },
       '.chapter-layout[data-wide-contents="open"] &:focus-visible::before': { content: 'attr(aria-label)' },
@@ -156,9 +153,9 @@ export const passageStatus = defineRecipe({
   className: 'passage-status',
   base: {
     '&:not(:empty)': {
-      position: 'fixed', inset: 'calc(var(--reader-sticky-header, 68px) + 12px) 0 auto', zIndex: 5, margin: 'auto',
-      maxWidth: 'min(640px, 100% - 28px)', textAlign: 'center', padding: '16px', font: ui('subhead', 1.5),
-      background: 'token(colors.bg.surface)', color: 'token(colors.fg.default)', boxShadow: '0 2px 12px rgb(0 0 0 / .1)',
+      position: 'fixed', inset: 'calc(var(--reader-sticky-header, 68px) + 12px) 0 auto', zIndex: layer.chrome, margin: 'auto',
+      maxWidth: 'min(640px, 100% - 28px)', textAlign: 'center', padding: '16px', font: uiFont('subhead', 1.5),
+      background: 'token(colors.bg.surface)', color: 'token(colors.fg.default)', boxShadow: elevation.status,
       borderRadius: 'token(radii.shape.control)', pointerEvents: 'none',
     },
     '&.passage-recovery:empty': { display: 'none' },
@@ -168,13 +165,13 @@ export const passageStatus = defineRecipe({
 export const passageMenu = defineRecipe({
   className: 'passage-menu',
   base: {
-    position: 'fixed', zIndex: 4, display: 'flex', width: 'max-content', maxWidth: 'calc(100vw - 16px)', minBlockSize: touch,
+    position: 'fixed', zIndex: layer.panel, display: 'flex', width: 'max-content', maxWidth: 'calc(100vw - 16px)', minBlockSize: touch,
     transform: 'translateX(-50%)', padding: '2px', border: hairline, borderRadius: 'token(radii.shape.control)',
-    color: 'token(colors.bg.canvas)', background: 'token(colors.fg.default)', boxShadow: '0 3px 10px rgb(0 0 0 / .17)',
-    font: ui('label', 1.4, 550), cursor: 'pointer',
+    color: 'token(colors.bg.canvas)', background: 'token(colors.fg.default)', boxShadow: elevation.passageMenu,
+    font: uiFont('label', 1.4, 550), cursor: 'pointer',
     '& button': {
       minHeight: touch, border: 0, color: 'inherit', background: 'transparent', padding: '4px 10px',
-      font: ui('label', 1.4), cursor: 'pointer',
+      font: uiFont('label', 1.4), cursor: 'pointer',
     },
   },
 });
@@ -182,7 +179,7 @@ export const passageMenu = defineRecipe({
 export const reportTrigger = defineRecipe({
   className: 'reader-report-trigger',
   base: {
-    minBlockSize: touch, padding: '4px 0', color: 'token(colors.fg.link)', font: ui('label', 1.4, 550),
+    minBlockSize: touch, padding: '4px 0', color: 'token(colors.fg.link)', font: uiFont('label', 1.4, 550),
     textAlign: 'start', cursor: 'pointer',
   },
 });
@@ -192,15 +189,15 @@ export const readerReport = defineRecipe({
   base: {
     'html:has(&[open])': { overflow: 'hidden' },
     position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: '100%', maxHeight: 'calc(100dvh - 12px)',
-    margin: 0, padding: 0, border: 0, borderRadius: '24px 24px 0 0', overflow: 'auto', overscrollBehavior: 'contain',
-    background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', boxShadow: '0 -12px 32px rgb(0 0 0 / .12)',
-    font: ui('label', 1.6),
-    '&::backdrop': { background: 'rgb(0 0 0 / .24)' },
+    margin: 0, padding: 0, border: 0, borderRadius: radius.sheetTop, overflow: 'auto', overscrollBehavior: 'contain',
+    background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', boxShadow: elevation.reportSheet,
+    font: uiFont('label', 1.6),
+    '&::backdrop': { background: scrim.bottomSheet },
     '& .correction-preview': { padding: '14px 18px max(15px, env(safe-area-inset-bottom))', overflowWrap: 'anywhere' },
     '& header': { display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between' },
     '& header h2': { font: '700 1.125rem/1.4 token(fonts.ui)', margin: 0 },
     '& .reader-report-cancel': {
-      minBlockSize: touch, padding: '4px 10px', color: 'token(colors.fg.link)', font: ui('label', 1.4, 550),
+      minBlockSize: touch, padding: '4px 10px', color: 'token(colors.fg.link)', font: uiFont('label', 1.4, 550),
       cursor: 'pointer', marginInlineEnd: '-10px',
     },
     '& dl': {
@@ -227,7 +224,7 @@ export const readerReport = defineRecipe({
     '&.passage-manual': {
       '& button': {
         minHeight: touch, border: 0, color: 'inherit', background: 'transparent', padding: '4px 10px',
-        font: ui('label', 1.4), cursor: 'pointer',
+        font: uiFont('label', 1.4), cursor: 'pointer',
       },
       '& textarea': { display: 'block', height: '7rem', marginBlock: '12px' },
     },
@@ -239,7 +236,7 @@ export const recoveryNotice = defineRecipe({
   className: 'reader-recovery-notice',
   base: {
     margin: '16px 0 0', padding: '11px 14px', borderRadius: 'token(radii.shape.card)',
-    background: 'token(colors.bg.selected)', color: 'token(colors.fg.default)', font: ui('label', 1.55, 500),
+    background: 'token(colors.bg.selected)', color: 'token(colors.fg.default)', font: uiFont('label', 1.55, 500),
     '&.reader-storage-notice': { margin: 0, background: 'token(colors.bg.subtle)' },
   },
 });

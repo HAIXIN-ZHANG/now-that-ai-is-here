@@ -1,4 +1,4 @@
-import { DocumentLayout } from '../components/document-layout.tsx';
+import { DocumentLayout } from './document-layout.tsx';
 import { NotFoundContent } from '../components/not-found-content.tsx';
 import { missingMetadata } from '../config/page-metadata.ts';
 

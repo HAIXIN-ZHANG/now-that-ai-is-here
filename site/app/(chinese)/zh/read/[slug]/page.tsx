@@ -1,4 +1,4 @@
-import { VolumeOneChapter } from '../../../../../components/document-layout.tsx';
+import { VolumeOneChapter } from '../../../../document-layout.tsx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getOriginalBook, getRevisedBook } from '../../../../../content/book.ts';

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { SkipToMain } from './skip-to-main.tsx';
+import { SkipToMain } from '../components/skip-to-main.tsx';
 import type { Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { getMessages } from '../config/i18n.ts';
-import { ThemeHead } from '../app/theme-head.tsx';
+import { ThemeHead } from './theme-head.tsx';
 import '../styles/global.css';
 
 type DocumentLayoutProps = {
