@@ -152,10 +152,11 @@ export const entryPage = defineRecipe({
     '& .shelf-latest a:hover': { textDecoration: 'underline' },
     '& .shelf-latest div + a': { color: 'inherit', font: '600 1.0625rem/1.45 var(--face)' },
     '@media (max-width: 479px)': {
-      '& .entry-list .shelf-actions:has(.entry-actions a + a)': {
+      // The state is an attribute because Safari does not restyle :has(a + a) when React adds a link before the first one.
+      '& .entry-list .shelf-actions:has([data-resume=true])': {
         display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
       },
-      '& .entry-list .shelf-actions > :is(small,a), & .entry-list .entry-actions a:has(+ a)': { gridColumn: '1 / -1' },
+      '& .entry-list .shelf-actions > :is(small,a), & .entry-list [data-resume=true] a:first-child': { gridColumn: '1 / -1' },
     },
     '@media (max-width: 374px)': {
       '& .entry-list li': { gridTemplateColumns: 'clamp(68px, 100% - 208px, 30%) minmax(0, 1fr)', columnGap: '12px' },
@@ -196,9 +197,9 @@ export const entryPage = defineRecipe({
       '& .entry-list .shelf-actions': {
         justifySelf: 'stretch', alignSelf: 'end', justifyContent: 'center', gap: '8px 28px',
       },
-      '& .entry-list .shelf-actions:has(.entry-actions a + a)': { columnGap: '16px' },
+      '& .entry-list .shelf-actions:has([data-resume=true])': { columnGap: '16px' },
       // Wider English labels can use the gap, then wrap Start again at the space.
-      '& .entry-list .shelf-actions:lang(en):has(.entry-actions a + a)': { columnGap: 'clamp(8px, 100% - 320px, 16px)' },
+      '& .entry-list .shelf-actions:lang(en):has([data-resume=true])': { columnGap: 'clamp(8px, 100% - 320px, 16px)' },
       '& .entry-list .entry-actions a + a:lang(en)': {
         flex: '1 1 44px', minWidth: 'min-content', maxWidth: 'max-content', overflowWrap: 'break-word',
       },
