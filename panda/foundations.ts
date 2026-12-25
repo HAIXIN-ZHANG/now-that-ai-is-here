@@ -19,6 +19,7 @@ export const elevation = {
   passageMenu: '0 3px 10px rgb(0 0 0 / .17)',
   toast: '0 5px 14px rgb(0 0 0 / .16)',
   sectionMenu: '0 8px 22px rgb(0 0 0 / .13)',
+  contentsMenu: '0 12px 28px color-mix(in srgb, black 13%, transparent)',
   dock: '0 8px 24px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
   searchDialog: '0 22px 50px rgb(0 0 0 / .22)',
   glossaryCard: '0 24px 60px rgb(0 0 0 / .22)',

@@ -138,7 +138,7 @@ export const readerDock = defineRecipe({
     '& .reading-disclosure-body': {
       position: 'absolute', inset: '100% 0 auto auto', width: 'min(24rem, calc(100vw - 24px))',
       maxHeight: 'min(55svh, 28rem)', margin: '8px 0 0', padding: '12px',
-      boxShadow: '0 12px 28px color-mix(in srgb, black 13%, transparent)',
+      boxShadow: elevation.contentsMenu,
     },
     '& .reader-progress-pill': { display: 'none' },
     '& .reader-end-dock': { display: 'none' },

@@ -27,8 +27,7 @@ A layer may import from the ones above it in this table, never from the ones bel
 
 | Layer | Folder | Holds |
 | --- | --- | --- |
-| Data | `site/config`, `site/content` | Books, languages, paths, loading and search. They may use each other. No components. |
-| Browser state | `site/reading-progress`, `site/theme` | Saved places, appearance and text size |
+| Data and browser state | `site/config`, `site/content`, `site/reading-progress`, `site/theme` | Books, languages, paths, loading, search, saved places, appearance and text size. These folders may use each other. |
 | Shared controls | `site/components/ui` | Controls that know nothing about a book or a feature |
 | Features | `site/components` | Reading, search, practice and page parts |
 | Pages | `site/app` | Routes, metadata and the document frame |
@@ -44,7 +43,7 @@ A layer may import from the ones above it in this table, never from the ones bel
 | [`foundations.ts`](../panda/foundations.ts) | Elevation, dialog shade, stacking order, easing and other values that recipes share |
 | `*-recipes.ts` | The look of one component or page part, using the names above |
 
-- Recipes hold no raw colours and no numeric stacking order (**checked**). Name the value first, by what it is for.
+- Recipes hold no raw colours, including named ones such as `black`, and no numeric stacking order (**checked**). Name the value first, by what it is for.
 - Add a new colour, shadow, curve or size only after it is accepted in Figma. Reuse an existing name when the purpose matches.
 - Put styles in a recipe. Inline `style` is for a value known only at run time, such as progress.
 - Dark appearance, text size, reduced motion, keyboard focus and a 44 px touch target are part of every control.

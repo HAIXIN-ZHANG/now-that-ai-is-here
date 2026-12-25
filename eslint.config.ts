@@ -5,9 +5,9 @@ import next from '@next/eslint-plugin-next';
 import hooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
-// Lower layers never import the ones above them. See docs/engineering.md.
-const layerRule = (message: string, ...above: string[]): Linter.RulesRecord => ({
-  'no-restricted-imports': ['error', { patterns: [{ regex: `^(?:\\.\\.?/)+(?:${above.join('|')})/`, message }] }],
+// A layer never imports from a row below its own in the Layers table of docs/engineering.md.
+const layerRule = (message: string, regex: string): Linter.RulesRecord => ({
+  'no-restricted-imports': ['error', { patterns: [{ regex, message }] }],
 });
 
 export default defineConfig([
@@ -44,15 +44,16 @@ export default defineConfig([
   },
   {
     files: ['site/{config,content,reading-progress,theme}/**/*.{ts,tsx}'],
-    rules: layerRule('Data, reading progress and theme code must not depend on components or pages.', 'components', 'app'),
+    rules: layerRule('Data and browser state must not depend on components or pages.', '^(?:\\.\\.?/)+(?:components|app)/'),
   },
   {
     files: ['site/components/**/*.{ts,tsx}'],
-    rules: layerRule('Components must not depend on pages.', 'app'),
+    rules: layerRule('Components must not depend on pages.', '^(?:\\.\\.?/)+app/'),
   },
   {
     files: ['site/components/ui/**/*.{ts,tsx}'],
-    rules: layerRule('Shared controls must not depend on a feature or a page.', 'reading', 'search', 'practice', 'app'),
+    // One step up from ui is every feature. Two steps up are the lower layers, apart from these two folders.
+    rules: layerRule('Shared controls must not depend on a feature or a page.', '^\\.\\./(?!\\.\\./)|^(?:\\.\\.?/)+(?:components|app)/'),
   },
   {
     files: ['site/**/*.tsx'],
