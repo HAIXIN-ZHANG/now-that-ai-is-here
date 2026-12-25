@@ -1950,6 +1950,7 @@
       "slug": "tools-rag-and-agents",
       "name": "工具、RAG 和 Agent 入门",
       "field": "AI 应用",
+      "overview": {"line": "它看不到资料，也动不了手，这两样都要你来给。", "stages": [{"name": "给它工具", "start": 1, "end": 2}, {"name": "给它资料", "start": 3, "end": 8}, {"name": "让它自己走几步", "start": 9, "end": 11}, {"name": "防着点", "start": 12, "end": 12}]},
       "topics": [
         {
           "id": "tools-rag-and-agents-tool-calls-the-model-asks-your-code-acts",
@@ -1997,6 +1998,7 @@
       "slug": "ai-quality",
       "name": "测评和看护",
       "field": "AI 应用",
+      "overview": {"line": "看着对，不算对。", "stages": [{"name": "答得对不对", "start": 1, "end": 3}, {"name": "出了错能查", "start": 4, "end": 4}, {"name": "改了不变差", "start": 5, "end": 5}]},
       "topics": [
         {"id": "ai-quality-did-retrieval-find-it", "title": "检索找对了吗"},
         {"id": "ai-quality-is-the-answer-supported", "title": "回答有没有依据"},
