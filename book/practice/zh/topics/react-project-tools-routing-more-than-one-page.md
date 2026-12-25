@@ -139,7 +139,7 @@ export default function App() {
 **第 4 步**
 - 先讲：每个页面都写一遍页头，改一处就要改三处。
 - 必讲：写一个 `Layout`，里面放页头和 `<Outlet />`，再用一条没有 `path` 的 `<Route element={<Layout />}>` 包住其他几条。`<Outlet />` 就是放当前页面的位置。导航用 `<NavLink>`，在哪一页，哪个就会带上 `active`。
-- 提示：① 名单那条改写成 `index`。 ② 首页的 `<NavLink to="/" end>` 要加 `end`，不然每一页它都算在。 ③ 上线后，直接打开 `/courses/c2`，服务器上有这个文件吗？
+- 提示：① 名单那条改写成 `index`。 ② 指向 `/` 的，只在首页才算在；指向 `/courses` 的，到了 `/courses/c1` 也算在，不想这样就加 `end`。 ③ 上线后，直接打开 `/courses/c2`，服务器上有这个文件吗？
 - 过关前问：本机刷新没事，上线后刷新却是 404，为什么？
 - 参考答案：打包后只有一个 `index.html`。服务器要设成：找不到文件时，就交出 `index.html`，让 React Router 去认网址。Vite 的开发服务器已经替你这么做了。
 
@@ -151,8 +151,8 @@ export default function App() {
 
 ### 常见错误（只给 AI 看）
 
-- 忘了包 `<BrowserRouter>`，一用 `<Link>` 就报错。
-- 把 `<Route>` 写在 `<Routes>` 外面。
+- 忘了包 `<BrowserRouter>`，整页空白，Console 说 `useRoutes()` 只能用在 `<Router>` 里面。
+- 把 `<Route>` 写在 `<Routes>` 外面，也是整页空白，Console 会直接说要包上 `<Routes>`。
 - 网址变了，还另外存一个 `openId`，两边对不上。
 
 ### 讲清楚
