@@ -29,7 +29,7 @@ checked: 2026-12-25
 
 - 每开一样会计费的东西，先说清它叫什么、按什么收费、最后怎么删，等对方同意再开。
 - 不要对方的卡号、密码、验证码、密钥。贴结果前，请他把账户编号遮掉。
-- 对方中途要走，先问：开过的东西现在删，还是留着继续计费？
+- 对方中途要走，先问：开过的东西现在删，还是留着继续计费？加过 `IAMFullAccess` 的，走之前一定先收回。
 
 ### 起始代码
 
@@ -72,7 +72,7 @@ kiln.txt     取作品：做好的杯子要晾干再烧，大约三周后可以�
 
 ### 依据
 
-[AWS：知识库总览](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html)、[AWS：RAG 怎么运作](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)、[AWS：建托管的知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-create.html)、[AWS：查询和生成回答](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve-generate.html)、[AWS：删除知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)、[AWS：Bedrock 价格](https://aws.amazon.com/bedrock/pricing/)
+[AWS：知识库总览](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html)、[AWS：RAG 怎么运作](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)、[AWS：建托管的知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-create.html)、[AWS：查询和生成回答](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve-generate.html)、[AWS：删除知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)、[AWS：删除角色](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html)、[AWS：Bedrock 价格](https://aws.amazon.com/bedrock/pricing/)
 
 ### 步骤
 
@@ -90,7 +90,8 @@ kiln.txt     取作品：做好的杯子要晾干再烧，大约三周后可以�
 
 - 先删知识库。
 - 清空 S3 桶，再删桶。知识库不会替你删它。
-- 换到管理员窗口，删掉建的时候自动创建的那个服务角色。
+- 换到管理员窗口，先打开自动创建的那个服务角色，记下权限那一栏里类型是“客户管理（Customer managed）”的策略，再删角色。
+- 到 IAM 的 Policies 里，按记下的名字把那几份策略也删掉。删角色只会解开它们，不会替你删。没有这种，就跳过。
 - 两份临时权限都收回，练习身份上只剩 `AmazonBedrockFullAccess`。桶还没删掉，就先别收 S3 那份。
 - 开过日志的，把日志组也删掉。
 - 第二天用管理员身份再看一眼账单，确认没有还在涨的。看完就退出。
@@ -131,7 +132,7 @@ kiln.txt     取作品：做好的杯子要晾干再烧，大约三周后可以�
 **第 5 步**
 - 先讲：托管的知识库，资料放着就按月收，虽然这里很小。
 - 必讲：照顺序删，一样一样到列表里确认。
-- 提示：① 删知识库，页面会让你打字确认。 ② 桶要先清空才能删。 ③ 换到管理员窗口，在 IAM 里按记下的名字找到那个角色，删掉，再收回 S3 的权限。
+- 提示：① 删知识库，页面会让你打字确认。 ② 桶要先清空才能删。 ③ 换到管理员窗口，在 IAM 里按记下的名字找到那个角色，照清理单删掉它和它的策略，再收回 S3 的权限。
 - 过关前问：只关掉网页，会怎样？
 - 参考答案：都还在，继续计费。
 

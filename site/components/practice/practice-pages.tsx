@@ -88,6 +88,7 @@ const directions: { name: string; links: [slug: string, label: string][] }[] = [
   { name: '后端', links: [['backend-node', '用 Node.js'], ['backend-python', '用 Python']] },
   { name: '全栈', links: [['full-stack', '看这份清单'], ['full-stack-with-ai', '再加上 AI']] },
   { name: 'AI Engineer', links: [['ai-engineer', '看这份清单']] },
+  { name: '只想用好 AI 写代码', links: [['coding-with-ai', '看这份清单']] },
 ];
 
 function fieldState(lists: PracticeList[]) {
@@ -120,7 +121,7 @@ export function PracticeIndex() {
         <p>学过，但 Git、SQL 总有一块不踏实。</p>
         <a className={textAction()} href="#fields">挑一样来补</a>
       </div>
-      <p className="practice-note">以后写：想用好 AI 写代码、想做得稳、想练取舍、在找工作。</p>
+      <p className="practice-note">以后写：想做得稳、想练取舍、在找工作。</p>
     </section>
     <section aria-labelledby="directions">
       <h2 id="directions">已经有方向了？</h2>
