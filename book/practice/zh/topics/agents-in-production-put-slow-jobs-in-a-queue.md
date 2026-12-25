@@ -126,7 +126,8 @@ console.log(me, '没有活了，已发出：', db.prepare('SELECT COUNT(*) AS n 
 **第 5 步**
 - 先讲：发出去了，还没来得及写“做完了”就断电。再领的人不知道已经发过。
 - 必讲：所以要让做两遍和做一遍结果一样，这叫幂等（idempotent）。办法是给每件事一个号，同一个号只收一次。
-- 提示：① 给 `sent` 的 `job_id` 加上 `UNIQUE`。 ② 插入时用 `INSERT OR IGNORE`。 ③ 把一件做完的手动改回 `waiting`，再跑一次。
+- 必讲：改了表的样子，要停掉程序，删掉 `queue.db`，再重放。`CREATE TABLE IF NOT EXISTS` 看到表已经在，就不会改它。
+- 提示：① 给 `sent` 的 `job_id` 加上 `UNIQUE`，删掉 `queue.db`。 ② 插入时用 `INSERT OR IGNORE`。 ③ 把一件做完的手动改回 `waiting`，再跑一次。
 - 过关前问：发的是真的邮件，不在自己的数据库里，怎么办？
 - 参考答案：看对方的接口收不收一个“这次的编号”，有就带上；没有，就先记下要发，再发，出了岔子由人来看。
 
@@ -140,6 +141,7 @@ console.log(me, '没有活了，已发出：', db.prepare('SELECT COUNT(*) AS n 
 
 - 把状态改成了 `running`，却忘了把过期的也算进能领的。
 - `catch` 里只打印，没有改状态，那件活就卡住了。
+- 给表加了 `UNIQUE`，却没删旧的 `queue.db`，同一件还是有两条。
 - 用户那边没有地方看结果，不知道做完了没有。
 
 ### 讲清楚
