@@ -654,7 +654,7 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 44,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-reschedule.md",
-    "sha256": "25ceb44378d34c3ee4485a6c06f69edbda06190d740564fa2af052f2182753bc",
+    "sha256": "52363c6d6d42d11556f9134372fb8f53477af957156207476c250d3b2d13ff60",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "8e8b3eeb7b3e11955537c4e544bfbdb76243f493",

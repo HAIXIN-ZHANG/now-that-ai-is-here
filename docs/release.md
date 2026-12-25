@@ -189,6 +189,10 @@ verified in the corrected PDF. After deploying a revision that includes this cor
 confirm its `release.json` and compare the downloaded PDF with the size and
 SHA-256 in [the download metadata](../site/content/volume-one-revised-a5.json).
 
+## 25 December 2026 · Chapter 43 link correction candidate
+
+The AWS link on idempotency keys in Chapter 43 returned 404. Both languages now point to the same practice in the Reliability Pillar. No other text changes. A5-R6 does not change and still contains the old URL. Its label now also names Chapter 43. All 102 Volume I rows were recomputed at `6ecb293b5dd73b79751b37fb626bea506a5dd4f4`, the latest successful Pages deployment in the GitHub record. The public `release.json` was not fetched. Both Chapter 43 rows already hold these proofs. The other 11 differences are the ten rows of the 23 December revision and `zh/p7-restore`, which stay on their earlier versions because those chapters do not change here. A position saved in the earlier Chapter 43 opens at the chapter start. Three of its four sections also offer a return. “日历还得让他自己看” / “Let him look at his own calendar” does not, because it holds the link. Confirm the live SHA against `release.json` before release.
+
 ## 23 December 2026 · Volume I web revision candidate
 
 Chapters 5, 44–46 and 48 change in both languages. A5-R6 does not change, and its label names these chapters. All 102 Volume I rows were recomputed against the live `aff7134df75be6afb72c4399f98ed9290ec3d1ee`. The ten incoming chapter rows already hold the live proofs. The only difference is `zh/p7-restore`, which stays on its earlier version because Chapter 40 does not change here. After release, check that unchanged sections in the five chapters offer a return and changed sections open at the chapter start. Generate the update entries from main after the merge, and include them before the release.

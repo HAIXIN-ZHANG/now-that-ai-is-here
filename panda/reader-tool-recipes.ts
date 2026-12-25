@@ -43,7 +43,7 @@ export const readerHeader = defineRecipe({
       padding: 0,
     },
     '& .reader-save-bookmark[aria-pressed="true"]': { color: 'token(colors.accent.default)' },
-    '& .reader-save-bookmark:hover': { background: 'token(colors.bg.hover)' },
+    '@media (hover: hover)': { '& .reader-save-bookmark:hover': { background: 'token(colors.bg.hover)' } },
     '& .reader-progress-track': {
       position: 'absolute', inset: 'auto 0 0', height: '2px', background: 'token(colors.border.default)',
       pointerEvents: 'none',
@@ -125,9 +125,9 @@ export const readerDock = defineRecipe({
       color: 'token(colors.fg.default)', textAlign: 'center',
     },
     '& .appearance-trigger': { flexShrink: 0 },
-    '& .reader-dock-action:hover, :root:not([data-pointer]) & .reader-dock-action:focus-visible': {
-      background: 'token(colors.bg.hover)',
-    },
+    // A tap leaves :hover behind on a touch screen, so only a real pointer gets the hover fill.
+    '@media (hover: hover)': { '& .reader-dock-action:hover': { background: 'token(colors.bg.hover)' } },
+    ':root:not([data-pointer]) & .reader-dock-action:focus-visible': { background: 'token(colors.bg.hover)' },
     '& .reader-dock-action svg, & .reader-dock-action .reading-disclosure-icon, & .reader-dock-action .search-trigger-icon': {
       width: '20px', height: '20px', flexShrink: 0,
     },
@@ -614,7 +614,7 @@ export const readerBookmarks = defineRecipe({
       display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
     },
     '& .reader-bookmarks-heading h2': { margin: 0, font: '700 1.125rem/1.3 token(fonts.ui)' },
-    '& button:hover': { background: 'token(colors.bg.hover)' },
+    '@media (hover: hover)': { '& button:hover': { background: 'token(colors.bg.hover)' } },
     '@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
       position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: 'none', margin: 0,
       paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', borderRadius: radius.sheetTop,
@@ -649,7 +649,7 @@ export const bookmarkList = defineRecipe({
     '& button': {
       minHeight: touch, border: 0, color: 'token(colors.fg.link)', background: 'transparent',
     },
-    '& button:hover': { background: 'token(colors.bg.hover)' },
+    '@media (hover: hover)': { '& button:hover': { background: 'token(colors.bg.hover)' } },
   },
 });
 

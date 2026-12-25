@@ -24,6 +24,10 @@ const webOnly = new Map([
     web: 'c66280d9445936610244dd72558639c4c8fb78e37fe49f76c3e6bbc3b67cd9cf',
     print: '62e245a259a5f301c0c58be76ef4d8e7d6603788139d5cc10a2074581b6eee48',
   }],
+  ['p8-reschedule', {
+    web: '52363c6d6d42d11556f9134372fb8f53477af957156207476c250d3b2d13ff60',
+    print: '25ceb44378d34c3ee4485a6c06f69edbda06190d740564fa2af052f2182753bc',
+  }],
   ['p8-stream', {
     web: '0384f00d781dcac779dc3d4db9e149ecadc24dfdd871baf968900c0af32fb76c',
     print: '85f4ce7bd3de665ce922806f30ae358b73ddfed230804b1bb20d4e49d23e4389',

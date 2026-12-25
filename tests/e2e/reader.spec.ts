@@ -16,7 +16,7 @@ import { getMessages, type Locale } from '../../site/config/i18n.ts';
 import { bookCatalog } from '../../site/config/books.ts';
 import { readingParts } from '../../site/content/reading-parts.ts';
 import { homeContent } from '../../site/components/home-content.ts';
-import { fixtureLoad, setFixtureViewport, settleBeforeReset } from './fixture-load.ts';
+import { fixtureLoad, setFixtureViewport, settleAfterSiteLink, settleBeforeReset } from './fixture-load.ts';
 
 declare global {
   interface Window {
@@ -1938,10 +1938,12 @@ test('Closing sections, chapter cross-links, the supplemental figure and old sha
   await expect(page.locator('.chapter-pagination [rel="next"]')).toHaveCount(0);
   await expect(page.locator('.pagination-index .chapter-next-label')).toHaveText('全书完');
   await expect(page.locator('.pagination-index')).toHaveAttribute('href', at('/zh/read/'));
+  await settleAfterSiteLink(page);
   await page.goto(at('/read/closing/'));
   await expect(page.locator('.chapter-pagination [rel="next"]')).toHaveCount(0);
   await expect(page.locator('.pagination-index .chapter-next-label')).toHaveText('End of book');
   await expect(page.locator('.pagination-index')).toHaveAttribute('href', at('/read/'));
+  await settleBeforeReset(page);
   for (const { chapterId, legacyId, headingId } of legacyHeadingAliases) {
     const chapter = chapterManifest.find(entry => entry.id === chapterId);
     await page.goto(at(chapterPath(chapter!) + '#' + encodeURIComponent(legacyId)));
@@ -1952,6 +1954,7 @@ test('Closing sections, chapter cross-links, the supplemental figure and old sha
       document.querySelector('.reader-dock')!.getBoundingClientRect().top)).toBe(true);
     await expect.poll(() => heading.evaluate(element =>
       element.getBoundingClientRect().top - window.document.querySelector('.reader-header')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
+    await settleBeforeReset(page);
   }
   await page.goto(at(chapterPath(opening)));
   const handout = localEntries.find(entry => entry.id === 'p5-handout-job')!;
@@ -1960,6 +1963,7 @@ test('Closing sections, chapter cross-links, the supplemental figure and old sha
   await handoutLink.click();
   await expect(page.locator('article')).toHaveAttribute('data-chapter-id', handout.id);
   await expect(page.locator('article')).toHaveAttribute('data-source-sha256', handout.sha256);
+  await settleAfterSiteLink(page);
   await page.goto(at('/zh/read/original-a-page-and-a-system/'));
   const figure = page.locator('.enrolment-figure');
   const image = figure.getByRole('img');

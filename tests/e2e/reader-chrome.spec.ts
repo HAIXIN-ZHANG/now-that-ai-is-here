@@ -210,3 +210,41 @@ test.describe('phone panel focus', () => {
     });
   }
 });
+
+test('a tap leaves no hover fill on the reading controls, while a mouse and the keyboard still get one', async ({ browser, baseURL }) => {
+  const clear = 'rgba(0, 0, 0, 0)';
+  const phone = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await phone.goto(chapter);
+  await expect(phone.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  const settings = phone.locator('.reader-dock [aria-controls]:has(+ dialog[data-sheet="text"])');
+  const save = phone.locator('.reader-save-bookmark');
+  await settings.tap();
+  await expect(phone.locator('dialog[open]')).toHaveCount(1);
+  // Close without another tap, which would move the leftover hover, and drop the focus fill.
+  await phone.keyboard.press('Escape');
+  await expect(phone.locator('dialog[open]')).toHaveCount(0);
+  // Focus returns shortly after the dialog closes. Dropping it earlier would leave the keyboard fill.
+  await expect(settings).toBeFocused();
+  await settings.blur();
+  await expect(settings).toHaveCSS('background-color', clear);
+  await save.tap();
+  await expect(save).toHaveAttribute('aria-pressed', 'true');
+  await expect(save).toHaveCSS('background-color', clear);
+  await phone.close();
+
+  const desktop = await browser.newPage({ baseURL, viewport: { width: 1280, height: 900 } });
+  await desktop.goto(chapter);
+  await expect(desktop.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  const trigger = desktop.locator('.reader-dock .appearance-trigger');
+  await expect(trigger).toHaveCSS('background-color', clear);
+  for (const control of [trigger, desktop.locator('.reader-save-bookmark')]) {
+    await control.hover();
+    await expect(control).not.toHaveCSS('background-color', clear);
+  }
+  await desktop.mouse.move(640, 600);
+  await expect(trigger).toHaveCSS('background-color', clear);
+  await desktop.keyboard.press('Tab');
+  await trigger.focus();
+  await expect(trigger).not.toHaveCSS('background-color', clear);
+  await desktop.close();
+});

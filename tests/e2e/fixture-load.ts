@@ -8,8 +8,26 @@ export function fixtureLoad(page: Page) {
     : {};
 }
 
+// Next queues its prefetches. Leaving cancels the open ones, the queue moves on, and WebKit
+// reports each request that starts in the closing document as a page error.
 export async function settleBeforeReset(page: Page) {
   if (page.context().browser()?.browserType().name() === 'webkit') await page.waitForLoadState('networkidle');
+}
+
+// A link inside the site keeps the document, whose one networkidle has already passed.
+// Wait for the same 500 ms without network activity. The local preview answers well within it.
+export async function settleAfterSiteLink(page: Page) {
+  if (page.context().browser()?.browserType().name() !== 'webkit') return;
+  await new Promise<void>(resolve => {
+    let timer: NodeJS.Timeout;
+    const active = () => { clearTimeout(timer); timer = setTimeout(quiet, 500); };
+    const quiet = () => {
+      page.off('request', active); page.off('requestfinished', active); page.off('requestfailed', active);
+      resolve();
+    };
+    page.on('request', active); page.on('requestfinished', active); page.on('requestfailed', active);
+    active();
+  });
 }
 
 // At a scene boundary, resizing the previous document can reveal new links

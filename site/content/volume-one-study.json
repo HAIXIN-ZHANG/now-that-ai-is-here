@@ -999,7 +999,7 @@
           "number": 43,
           "path": "/zh/read/p8-reschedule/",
           "title": "我只是问周日有没有位子",
-          "sourceSha256": "25ceb44378d34c3ee4485a6c06f69edbda06190d740564fa2af052f2182753bc",
+          "sourceSha256": "52363c6d6d42d11556f9134372fb8f53477af957156207476c250d3b2d13ff60",
           "marks": [
             {
               "termId": "idempotency-key",
@@ -2173,7 +2173,7 @@
           "number": 43,
           "path": "/read/p8-reschedule/",
           "title": "I Only Asked If There Was a Place on Sunday",
-          "sourceSha256": "fc6fb8a34fa9ba61164e188ff7d716bbf5a9b7fab3bd187130d34095319eda55",
+          "sourceSha256": "1ba79e1baeacdb609581758ca29d9d9aeb2af0428192a2c7085d7e3befd9133f",
           "marks": [
             {
               "termId": "idempotency-key",

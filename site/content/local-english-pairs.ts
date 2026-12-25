@@ -626,8 +626,8 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p8-reschedule",
     "slug": "p8-reschedule",
     "source": "book/adaptations/en/volume-one-revised-20261207/p8-reschedule.md",
-    "sha256": "fc6fb8a34fa9ba61164e188ff7d716bbf5a9b7fab3bd187130d34095319eda55",
-    "chineseSha256": "25ceb44378d34c3ee4485a6c06f69edbda06190d740564fa2af052f2182753bc",
+    "sha256": "1ba79e1baeacdb609581758ca29d9d9aeb2af0428192a2c7085d7e3befd9133f",
+    "chineseSha256": "52363c6d6d42d11556f9134372fb8f53477af957156207476c250d3b2d13ff60",
     "figures": {},
     "overlays": [
       {

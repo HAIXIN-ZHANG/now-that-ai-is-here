@@ -351,6 +351,31 @@ test('Chinese homepage offers the deliberate saved position and restarts a stale
   expect(await snapshot(page)).toBe(raw({ ...saved(chapter, heading.id), sourceHash: 'a'.repeat(64) }));
 });
 
+test('a wheel movement is recorded when the browser reports its scroll first', async ({ page }) => {
+  // WebKit does this now and then under load. Here the first wheel moves nothing, and the second
+  // moves the page and announces it before the reader's own listeners run.
+  await page.addInitScript(() => {
+    let wheels = 0;
+    window.addEventListener('wheel', event => {
+      event.preventDefault();
+      if (++wheels === 1) return;
+      window.scrollBy({ top: event.deltaY, behavior: 'instant' });
+      window.dispatchEvent(new Event('scroll'));
+    }, { capture: true, passive: false });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  await page.mouse.move(8, 400);
+  // The page's own scroll is not reading, even when a wheel follows it.
+  await page.evaluate(() => window.scrollBy({ top: 900, behavior: 'instant' }));
+  await page.waitForTimeout(100);
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(600);
+  expect(await snapshot(page)).toBeNull();
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => snapshot(page)).toContain(chapter.chapterId);
+});
+
 test('a real read outranks chapter opens while a revision is pending, including after Back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const visit = ['vctw.chapter-visit.v1', process.env.NEXT_PUBLIC_BASE_PATH ?? '', 'life', 'zh', 'essay-50'].join(':');
@@ -372,6 +397,7 @@ test('a real read outranks chapter opens while a revision is pending, including 
   await page.goBack();
   await expect(page.locator('.update-notice')).toBeAttached();
   expect(await clock()).toBe(before);
+  await settleBeforeReset(page);
   for (const [path, link] of [['/zh/', '[data-edition="life"] .entry-actions a'], ['/zh/books/', '.resume-card']]) {
     await page.goto(at(path), fixtureLoad(page));
     const resume = page.locator(link).first();
@@ -381,6 +407,7 @@ test('a real read outranks chapter opens while a revision is pending, including 
     await expect.poll(() => page.evaluate(() => Math.abs(window.scrollY - 480))).toBeLessThan(3);
     expect(await page.evaluate(key => localStorage.getItem(key), visit)).toBe(old);
     expect(await clock()).toBe(before);
+    await settleBeforeReset(page);
   }
 });
 
