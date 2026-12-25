@@ -31,7 +31,7 @@ export type PracticeTopic = {
   // The same version line the prompt carries, so feedback names what the reader used.
   version: string;
 };
-/** Enough to send a returning reader back to a topic without loading its prompt. `covers` names the topics a shared prompt stands in for. Other places cover their own topic. */
+/** Enough to send a returning reader back to a topic without loading its prompt. `covers` names the topics an earlier shared prompt stood in for. Other places cover their own topic. */
 export type PracticePlace = { id: string; list: string; title: string; place: string; href: string; covers?: string[] };
 
 const source = path.join(process.cwd(), 'book/practice/zh');
@@ -141,7 +141,7 @@ export function overviewPrompt(item: PracticeList | PracticePath): string {
 /** What the device remembers as the last place. A topic opened from the project resumes in the project. */
 export const placeId = (list: PracticeList, id: string) => list === practiceProject ? list.slug + '/' + id : id;
 
-/** Topic pages of one list, in reading order. A shared prompt stands in for the whole list. */
+/** Topic pages of one list, in reading order. An earlier shared prompt comes last: its page still opens, but no new reader is sent there. */
 export function listPlaces(list: PracticeList): (PracticePlace & { topic: string })[] {
   const places = list.topics.flatMap((topic, index) => {
     const written = practiceTopic(topic.id);
@@ -151,8 +151,8 @@ export function listPlaces(list: PracticeList): (PracticePlace & { topic: string
   if (!list.shared) return places;
   const shared = practiceTopic(list.shared);
   if (!shared) throw new Error('Missing shared prompt: ' + list.shared);
-  return [{ id: shared.id, list: list.slug, topic: shared.id, title: shared.name, place: list.name, href: topicPath(list, shared.id),
-    covers: list.topics.map(topic => topic.id) }, ...places];
+  return [...places, { id: shared.id, list: list.slug, topic: shared.id, title: shared.name, place: list.name, href: topicPath(list, shared.id),
+    covers: list.topics.map(topic => topic.id) }];
 }
 
 export const allPlaces = (): PracticePlace[] => [practiceProject, ...practiceLists].flatMap(listPlaces)
@@ -196,8 +196,8 @@ export function roughTime(list: PracticeList, range: Pick<Stage, 'start' | 'end'
 }
 
 /** Whether a checklist can be followed yet: all of it, its first topics, or none. */
+export const writtenTopics = (list: PracticeList) => list.topics.filter(topic => practiceTopic(topic.id)).length;
 export function listState(list: PracticeList): 'written' | 'started' | 'empty' {
-  if (list.shared) return 'written';
-  const written = listPlaces(list).length;
+  const written = writtenTopics(list);
   return written === list.topics.length ? 'written' : written ? 'started' : 'empty';
 }

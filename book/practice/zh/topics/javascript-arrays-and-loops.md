@@ -92,3 +92,7 @@ console.log(names);
 答案要点（只给 AI 看）：
 
 1. I start a counter at zero, loop over the list, and add one each time a course has no seats left.
+
+### 下一个主题
+
+对象，和取不到值的时候。

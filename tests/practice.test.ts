@@ -32,10 +32,9 @@ test('the project borrows topics in its own order without a second public addres
   assert.equal(new Set(ids).size, 25);
   const own = ids.filter(id => !practiceLists.some(list => list.topics.some(topic => topic.id === id)));
   assert.deepEqual(own, ['signup-page-put-it-together']);
-  // The first stage must stay complete: it ends with a page the reader can share.
-  assert.ok(ids.slice(0, practiceProject.stages[0].end).every(id => practiceTopic(id)));
+  // Version one must stay complete: it is the page's strongest suggestion.
+  assert.ok(ids.every(id => practiceTopic(id)));
   assert.equal(roughTime(practiceProject, practiceProject.stages[0]), '约 3 小时');
-  assert.equal(roughTime(practiceProject, practiceProject.stages[1]), null);
   const routes = practiceRoutes();
   for (const { topic, href } of listPlaces(practiceProject).filter(place => !own.includes(place.topic))) {
     const { canonical } = routes.find(page => page.route === href)!;
@@ -62,11 +61,16 @@ test('going on skips known topics and starts over before giving up', () => {
   assert.equal(firstUnknown(places, [second], 1)?.topic, third);
   assert.equal(firstUnknown(places, [second, third], 1)?.topic, first);
   assert.equal(firstUnknown(places, [first, second, third], 1), undefined);
-  // A shared prompt is known once every topic it stands in for is.
+  // An earlier shared prompt keeps its page for readers who are on it. Everyone else goes to the small topics.
   const shared = practiceLists.find(list => list.shared)!;
   const ids = shared.topics.map(topic => topic.id);
-  assert.equal(firstUnknown(listPlaces(shared), ids.slice(1))?.id, shared.shared);
-  assert.equal(firstUnknown(listPlaces(shared), ids), undefined);
+  const all = listPlaces(shared);
+  assert.equal(all.at(-1)!.id, shared.shared);
+  assert.equal(firstUnknown(all, [])?.id, ids[0]);
+  assert.equal(firstUnknown(all, ids.slice(1), ids.length - 1)?.id, ids[0]);
+  assert.equal(firstUnknown(all, ids.slice(1), ids.length)?.id, shared.shared);
+  assert.equal(firstUnknown(all, ids, ids.length), undefined);
+  for (const list of practiceLists.filter(list => list.shared)) assert.equal(listState(list), 'written', list.slug);
 });
 
 test('a checklist says whether it can be followed yet', () => {
@@ -117,7 +121,7 @@ test('every written prompt is complete, reachable and self-contained', () => {
 
 test('paid practice warns before it starts and cleans up at the end', () => {
   const paid = practiceLists.flatMap(listPlaces).map(place => practiceTopic(place.id)!).filter(topic => topic.paid);
-  assert.deepEqual(paid.map(topic => topic.paid).sort(), ['ai', 'aws']);
+  assert.deepEqual([...new Set(paid.map(topic => topic.paid))].sort(), ['ai', 'aws']);
   for (const { id, prompt } of paid) {
     assert.ok(prompt.indexOf('### 先说钱') > 0 && prompt.indexOf('### 先说钱') < prompt.indexOf('### 步骤'), id);
     assert.ok(prompt.includes('### 清理'), id);
