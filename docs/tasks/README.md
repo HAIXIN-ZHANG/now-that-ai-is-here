@@ -59,6 +59,5 @@ Ideas that do not belong to the current phase are listed here, not designed or b
 | Idea | Phase | Raised |
 | --- | --- | --- |
 | Link-preview (Open Graph) images | 3 | Designer, 28 Nov |
-| Practice: show the estimated time and the stage’s own progress on the “接着来” card. Resume, the next topic, topic time, “适合” and “做完有” are already live, so this only fills a gap. | After friends try the [practice section](../roadmap.md#practice-section); Figma first | Author, 25 Dec, after a review of the Dedao app |
-| Practice: a map of all topics that lights up what the reader has marked as known. Count progress by stage or project version, never against the whole catalogue. | Later, after friends’ feedback | Author, 25 Dec, same review |
-| Practice: a “what I have made” record kept on the device. No accounts, points, badges or streaks. | Later, after friends’ feedback | Author, 25 Dec, same review |
+| Practice: on the “接着来” card of the practice page, show the next topic's own time estimate and how many topics of its stage are ticked. Decide whether the home panel follows. | After friends try the [practice section](../roadmap.md#practice-section) and the estimates hold; Figma first | Author, 25 Dec, after a review of the Dedao app |
+| Practice: a page that looks back on what the reader has made, by project stage. First define “made”, because “我会了” also covers skipped topics. Kept on the device, and the page says so. No full topic map, accounts, points, badges or streaks. Consider it together with the learner skill's progress note. | When someone finishes version 1 or asks for it; Figma first | Author, 25 Dec, same review |
