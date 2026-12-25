@@ -107,7 +107,7 @@ NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:local
 NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:webkit -- --workers=2 --retries=0
 ```
 
-The 179 cases include 14 smoke journeys (`@smoke`), 127 more core scenarios and 38 local diagnostics (`@local`). Core runs all 141 non-local cases, including smoke. The count rose from 176 when two shelf alignment checks and a figure interaction were separated from detailed measurements. Run `npm run test:e2e` for all cases. For root coverage run the chosen command without the prefix before building Pages. Use separate clean worktrees if changing prefixes causes a cache conflict. Discovery with `--list` checks imports and selection only. Keep the [archived bilingual preview](../scripts/verify-export.ts) separate from current chapters.
+Cases tagged `@smoke` are the essential journeys and cases tagged `@local` are local diagnostics. Core runs everything except `@local`, including smoke. Run `npm run test:e2e` for all cases, or `npx playwright test --list` for the current count. For root coverage run the chosen command without the prefix before building Pages. Use separate clean worktrees if changing prefixes causes a cache conflict. Discovery with `--list` checks imports and selection only. Keep the [archived bilingual preview](../scripts/verify-export.ts) separate from current chapters.
 
 Keep blocking reader failures in core, including lost progress, obscured targets and broken keyboard navigation. Reserve precise alignment, motion traces, font swap measurements and extended visual matrices for local runs. When a case mixes these risks, retain the user journey in CI and separate the measurements.
 
@@ -132,17 +132,9 @@ To narrow a browser failure append `--grep 'part of the test title'` after the n
   - [Edition switching](../tests/e2e/english-edition.spec.ts) checks full document navigation from home, contents and Volume II. In a separate local WebKit check with prefetch delayed by 160 ms, three forced reloads at a chapter end cancelled two prefetch requests in total. No page errors or HTTP failures occurred, and the next-chapter clicks succeeded.
 - These local results do not verify Safari on a real device. The iPhone walkthrough and VoiceOver checks still need separate evidence. With VoiceOver check home, contents, a chapter, reading settings and search. Record announced titles, controls, focus movement and where focus returns on close. Keep these observations separate from automated scans.
 
-## Local comparison ports
+## Preview a build
 
-These loopback ports identify the 20 December review. Check who owns an occupied port before starting anything. Use a separate terminal for each server. The private handoff records the matching directories and commands.
-
-| Port | Open on 127.0.0.1 | Expected content |
-| --- | --- | --- |
-| 4561 | `/now-that-ai-is-here/zh/books/` | Earlier shelf, `44b41b5` |
-| 4562 | `/now-that-ai-is-here/zh/books/` | Corrected shelf, `ba46ac9` runtime. The next commit `3e62d0e` changed a browser test only. |
-| 4563 | `/` | Read-only comparison gallery with no Pages prefix |
-
-For a site preview, start from the matching build root with the [static server](../scripts/static-preview.ts) and a verified Pages export. Substitute 4561 for the earlier build.
+To look at a verified Pages export without running the browser tests, start the [static server](../scripts/static-preview.ts) from that build's root. Choose a free loopback port. If a port is taken, find out who owns it and never stop someone else's server.
 
 ```sh
 node --input-type=module -e "import {createStaticPreview} from './scripts/static-preview.ts'; await createStaticPreview({basePath:'/now-that-ai-is-here',port:4562})"
