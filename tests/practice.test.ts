@@ -74,7 +74,7 @@ test('going on skips known topics and starts over before giving up', () => {
 });
 
 test('a checklist says whether it can be followed yet', () => {
-  assert.deepEqual(['javascript', 'debugging', 'aws', 'react'].map(slug => listState(practiceList(slug))), ['written', 'written', 'started', 'empty']);
+  assert.deepEqual(['javascript', 'debugging', 'aws', 'fastapi'].map(slug => listState(practiceList(slug))), ['written', 'written', 'started', 'empty']);
 });
 
 test('the first push replaces the made-up email from the first commit', () => {
