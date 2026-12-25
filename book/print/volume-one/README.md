@@ -8,7 +8,7 @@ The [revised Chinese PDF](../../../site/public/downloads/volume-one-zh-revised-a
 
 R6 retains the continuation marks and hanging indents introduced in A5-R5 on pages 69, 139, 142 and 145. For that earlier printing, see [the R5 repair script](repair-r5.py) and PDF SHA-256 `5a0f07b2e2102a69336d2f00223b56b7185437bbadc5ede23872bbbc7a72bed1`. The [R4 script](repair-r4.py) remains tied to its own printing.
 
-To reproduce the R6 text layer, author metadata and link targets, use Python 3 with [pypdf](requirements.txt) and a fresh output directory. The script verifies the embedded print stream before applying the shared R5 font mapping. It also updates the content licence link on page 2 and the short reading link on page 36 for the repository rename. The printed pages remain unchanged. A manuscript edit requires a new typesetting pass.
+To reproduce the R6 text layer, author metadata and link targets, use Python 3.10 or later with [pypdf](requirements.txt) and a fresh output directory. The script verifies the embedded print stream before applying the shared R5 font mapping. It also updates the content licence link on page 2 and the short reading link on page 36 for the repository rename. The printed pages remain unchanged. A manuscript edit requires a new typesetting pass.
 
 ```sh
 mkdir -p .artifacts/print/a5-r6
@@ -22,7 +22,7 @@ Before replacing a revised PDF, compare the h1–h4 text from each of the 51 exp
 
 A5-R3 uses an earlier chapter set. Its historical text-layer pass did not resolve the “口” glyph in “接口”. The following replay preserves those bytes for comparison.
 
-Use Python 3 with [pypdf](requirements.txt) in a checkout containing commit `13b4a46`. Run the following from the root with a fresh output directory.
+Use Python 3.10 or later with [pypdf](requirements.txt) in a checkout containing commit `13b4a46`. Run the following from the root with a fresh output directory.
 
 ```sh
 mkdir -p .artifacts/print/a5-r3
@@ -35,7 +35,7 @@ The script takes the typeset PDF as input and checks its exact digest. It append
 
 ## Rebuild the first edition
 
-Use the project's Node 24 environment and installed packages from the root `package-lock.json`. The reference print environment uses macOS, Swift with PDFKit, locally installed Google Chrome, and Python 3 with the [pinned pypdf dependency](requirements.txt). Page breaks depend on the Songti SC, PingFang SC and Menlo fonts. The renderer uses the pinned Playwright and Markdown libraries in the website lockfile. No publication credentials or hosted services are required.
+Use the project's Node 24 environment and installed packages from the root `package-lock.json`. The reference print environment uses macOS, Swift with PDFKit, locally installed Google Chrome, and Python 3.10 or later with the [pinned pypdf dependency](requirements.txt). Page breaks depend on the Songti SC, PingFang SC and Menlo fonts. The renderer uses the pinned Playwright and Markdown libraries in the website lockfile. No publication credentials or hosted services are required.
 
 Run from the repository root:
 
