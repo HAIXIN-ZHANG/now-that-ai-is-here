@@ -1,0 +1,110 @@
+---
+name: package-lock.json 为什么要提交，npm install 和 npm ci
+line: 同一份 package.json，上个月装的和今天装的不一样。
+need: 知道 ^ 放行到哪里
+time: 约 30 分钟
+out: 一次亲手做出来的“你我装的不一样”，和防住它的办法
+checked: 2026-12-25
+---
+## 主题 · package-lock.json 为什么要提交，npm install 和 npm ci
+
+### 开始前问
+
+1. 在提交里见过几千行的 `package-lock.json` 改动吗？当时怎么处理的？
+
+### 起始代码
+
+要联网。请对方运行。这里故意装一个旧一点的版本：
+
+```bash
+mkdir lock-signup &&
+cd lock-signup &&
+npm init -y &&
+npm install nanoid@5.0.9
+```
+
+看现在装着哪一版：`npm ls nanoid`
+
+### 跳过小题
+
+1. （第 1 步）`package.json` 写着 `^5.0.9`，锁文件里写着什么？
+2. （第 2 步）没有锁文件，两个人隔几个月各装一次，会一样吗？
+3. （第 3 步）`npm ci` 发现两个文件对不上，会怎么做？
+
+### 学完能做到
+
+- 说得出锁文件记了什么，为什么要提交。
+- 分清什么时候用 `npm install`，什么时候用 `npm ci`。
+
+### 不讲
+
+锁文件每一项的格式、合并时冲突的细节。
+
+### 依据
+
+[npm：package-lock.json](https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json)、[npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci)
+
+### 步骤
+
+| 步 | 做什么 | 做到算完 |
+|---|---|---|
+| 1 | 找出两个文件里 `nanoid` 的版本各怎么写；再只删 `node_modules`，重新 `npm install`，看版本 | 一个写着 `^5.0.9`，一个写着 `5.0.9`；重装以后还是 5.0.9 |
+| 2 | 这次把 `node_modules` 和 `package-lock.json` 一起删掉，再 `npm install`，看版本 | 版本变成了更新的 5.1 点几；说得出为什么 `package.json` 一个字没改 |
+| 3 | 运行 `npm pkg set dependencies.nanoid='^6.0.0'`，先跑 `npm ci` 看报错，再用 `npm install` 对齐，再跑一次 `npm ci` | 看过“not in sync”这类报错；对齐以后 `npm ci` 成功 |
+| 4 | 填一张小表：加一个新包、同事刚拉下代码、自动检查的服务器上，各用哪一条命令，锁文件要不要提交 | 三行都有命令和理由 |
+
+### 每步怎么带（只给 AI 看）
+
+**第 1 步**
+- 先讲：`package.json` 写的是“这个范围都行”，锁文件写的是“上次准确装了这一版”。
+- 必讲：有锁文件，`npm install` 就照着它装，不去找更新的。它连包用到的包，也一个个记着。
+- 提示：① 在锁文件里搜 `node_modules/nanoid`。 ② 只删 `node_modules`，别动锁文件。 ③ 用 `npm ls nanoid` 看。
+- 过关前问：`integrity` 后面那一长串是干什么的？
+- 参考答案：是这个包的指纹。下载来的和指纹对不上，npm 就不装。
+
+**第 2 步**
+- 先讲：先猜，删掉锁文件以后会装到几。
+- 必讲：没有锁文件，npm 就在范围里挑最新的。你上个月装，同事今天装，拿到的就不一样了。
+- 提示：① 只删这个练习文件夹里的这两样。 ② 重装后再看 `npm ls nanoid`。 ③ 回想 `^5.0.9` 放行到哪里。
+- 过关前问：碰到怪错，有人说“把锁文件删了重装”，问题在哪？
+- 参考答案：一下子换掉了几十个包的版本，可能碰巧好了，也可能带来新的错，还说不清是谁引起的。先只删 `node_modules`。
+
+**第 3 步**
+- 先讲：这一步模拟有人手改了 `package.json`，忘了更新锁文件。
+- 必讲：`npm ci` 只照锁文件装。对不上就停下来，绝不自己改。它每次都先清掉 `node_modules`，从头装。
+- 提示：① 报错里说谁不满足谁？ ② `npm install` 会让两个文件重新一致。 ③ 再跑一次 `npm ci`。
+- 过关前问：它停下来，为什么是好事？
+- 参考答案：自动检查时就发现了，不会悄悄装上一套谁都没试过的版本，再送上线。
+
+**第 4 步**
+- 先讲：请对方自己先填。
+- 必讲：要改变装什么，用 `npm install`，改完两个文件一起提交。只想照原样装一遍，用 `npm ci`。
+- 提示：① 问一句：我是想换东西，还是照着装？ ② 服务器上要的是一模一样。 ③ 锁文件永远和 `package.json` 一起提交。
+- 过关前问：合并时锁文件冲突了，要一行一行手改吗？
+- 参考答案：不要。先把 `package.json` 的冲突解决好，再运行 `npm install`，让 npm 重新写好锁文件，然后跑一遍测试。
+
+### 跳过小题的答案（只给 AI 看）
+
+1. 准确的 `5.0.9`。
+2. 不一定，会装到范围里当时最新的。
+3. 报错停下，不改任何文件。
+
+### 常见错误（只给 AI 看）
+
+- 把 `package-lock.json` 写进 `.gitignore`。
+- 一个项目里同时有 npm、pnpm、yarn 的锁文件。只留一种。
+- 看到锁文件改了几千行，就不看也不问。至少看 `package.json` 改了什么。
+
+### 讲清楚
+
+1. 同事说“锁文件太长了，别提交”，你怎么说？
+2. 英文试一句：When do you use npm ci instead of npm install?
+
+答案要点（只给 AI 看）：
+
+1. 它就是保证我们几个人和服务器装的是同一套。不提交，今天好的，明天可能就坏了，还没人改过代码。
+2. In CI and for clean installs. It installs exactly what's in the lock file, and fails if it doesn't match package.json.
+
+### 下一个主题
+
+npm scripts 和 npx。

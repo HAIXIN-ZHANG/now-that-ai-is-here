@@ -1,0 +1,117 @@
+---
+name: 依赖冲突和安全提醒怎么处理
+line: 红字建议你加 --force，先别加。
+need: 知道 ^ 是什么意思，装过包
+time: 约 35 分钟
+out: 一个没用 --force 就解决的冲突，和一份看懂了的安全报告
+checked: 2026-12-25
+---
+## 主题 · 依赖冲突和安全提醒怎么处理
+
+### 开始前问
+
+1. 见过 `ERESOLVE` 吗？当时怎么弄好的？
+
+### 起始代码
+
+要联网。请对方运行：
+
+```bash
+mkdir conflict-signup &&
+cd conflict-signup &&
+npm init -y &&
+npm install react@19.0.0
+```
+
+再运行这一句，它会失败，这就是要练的：
+
+```bash
+npm install react-dom@18.3.1
+```
+
+不会 React 没关系，只要知道 `react` 和 `react-dom` 是要配着用的两个包。
+
+### 跳过小题
+
+1. （第 1 步）报错里的 `peer react@"^18.3.1"`，是谁要谁？
+2. （第 2 步）加上 `--legacy-peer-deps` 装成功了，问题解决了吗？
+3. （第 4 步）`npm audit` 说有一个严重漏洞，一定要今晚就修吗？
+
+### 学完能做到
+
+- 从 `ERESOLVE` 里读出谁和谁合不来。
+- 看懂 `npm audit`，分得清哪个要马上处理。
+
+### 不讲
+
+`overrides`、自动升级依赖的机器人、公司的安全流程。
+
+### 依据
+
+[npm install](https://docs.npmjs.com/cli/v11/commands/npm-install)、[npm explain](https://docs.npmjs.com/cli/v11/commands/npm-explain)、[npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit)、[npm：处理安全提醒](https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities)
+
+### 步骤
+
+| 步 | 做什么 | 做到算完 |
+|---|---|---|
+| 1 | 先不改，从报错里抄出三样：已经有的是谁、谁要求什么、为什么合不来 | 一句话：`react-dom` 18 要 `react` 18，可这里装的是 19 |
+| 2 | 说出两条出路，选一条，不用 `--force` 把它装好 | `npm ls` 里两个包的大版本一样，没有报错 |
+| 3 | 运行 `npm explain scheduler`，说出这个没听过的包是谁带进来的 | 说得出 `scheduler` 是 `react-dom` 要的，不是自己装的 |
+| 4 | 在同一个文件夹里运行 `npm install --package-lock-only minimist@1.2.0`，再 `npm audit`，读报告，然后修好 | 说得出是哪个包、哪些版本有问题；修完再查是 0 个 |
+
+### 每步怎么带（只给 AI 看）
+
+**第 1 步**
+- 先讲：有的包不自己带着搭档，只说“我要和谁一起用”，这叫同伴依赖（peer dependency）。
+- 必讲：从上往下抓三行：`Found:` 是现在有的，`peer …` 是谁要求什么，`from …` 是谁提的要求。
+- 提示：① 找 `Found`。 ② 找 `peer`，看它后面的 `from`。 ③ 回想 `^18.3.1` 放不放行 19。
+- 过关前问：为什么 npm 不干脆两个 `react` 都装上？
+- 参考答案：同伴依赖的意思就是要用同一个。装两个，页面里就有两个 React，会出很怪的错。
+
+**第 2 步**
+- 先讲：合不来，就让一边动：都用 18，或者都用 19。
+- 必讲：`--force` 和 `--legacy-peer-deps` 是叫 npm 别管。装是装上了，合不来还是合不来，只是换到运行的时候再坏。
+- 提示：① 新项目，用哪个更合适？ ② 找一个配 19 的 `react-dom`。 ③ `npm install react-dom@19.0.0`，再看 `npm ls`。
+- 过关前问：如果合不来的是一个两年没更新的包，它只认 18 呢？
+- 参考答案：先看它有没有新版；没有，就考虑换一个，或者自己先留在 18，把原因记下来。
+
+**第 3 步**
+- 先讲：自己只装了两个，`node_modules` 里却有三个。
+- 必讲：`npm explain 名字` 告诉你它是谁带来的。修安全问题时，常常要先找到是谁带来的。
+- 提示：① 直接运行。 ② 看 `from` 后面。 ③ 一层一层往上，直到看见 root project。
+- 过关前问：不想要 `scheduler`，能直接删掉它吗？
+- 参考答案：不能，`react-dom` 靠它。要么不用带它来的那个包，要么等那个包自己换掉。
+
+**第 4 步**
+- 先讲：`minimist` 1.2.0 是一个很老的版本，有公开的漏洞。`--package-lock-only` 只改名单，不下载它的代码，练习用正好。
+- 必讲：看四样：哪个包，多严重，哪些版本有问题，有没有修好的版本。再问一句：我们真的用到它了吗，用户碰得到吗？
+- 提示：① 先读 `npm audit` 的报告。 ② `npm audit fix --package-lock-only` 会在允许的范围里换到修好的版本。 ③ 最后把它拿掉：`npm uninstall minimist`。
+- 过关前问：报告建议 `npm audit fix --force`，要不要照做？
+- 参考答案：先不要。它可能跨大版本升级，把程序弄坏。先看是谁带进来的，单独升那一个，跑测试。
+- 怎么排先后：用户碰得到、又很严重的，先修。只在开发工具里、外人碰不到的，可以排进这几天，但要记下来。
+
+### 跳过小题的答案（只给 AI 看）
+
+1. 要装的 `react-dom` 要求 `react` 是 18。
+2. 没有，只是不提醒了。
+3. 不一定。先看用没用到、外人碰不碰得到，再定先后。
+
+### 常见错误（只给 AI 看）
+
+- 把整段红字贴给 AI，它说加 `--force` 就加。
+- 看到“0 vulnerabilities”就说程序是安全的。它只查已经公开的、包里的问题，查不到你自己写的漏洞。
+- 看到一长串提醒就全部忽略。至少看一眼严重的那几个。
+
+### 讲清楚
+
+1. 同事加了 `--legacy-peer-deps` 就提交了，你在 review 里怎么说？
+2. 英文试一句：How do you handle a peer dependency conflict?
+
+答案要点（只给 AI 看）：
+
+1. 请他写明是谁和谁合不来，有没有能配上的版本。真的只能先这样，就写下原因和什么时候回来处理。
+2. I read which package needs which version, then pick versions that work together. I avoid `--force`, because it only hides the problem.
+
+### 下一个主题
+
+npm、pnpm 和 yarn 有什么不同。
