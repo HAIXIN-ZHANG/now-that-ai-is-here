@@ -17,6 +17,8 @@ checked: 2026-12-25
 
 ### 起始代码
 
+这是单独的小练习，先 `cd` 到平时放练习的地方，不要建在 `course-signup` 里面。
+
 请对方运行：
 
 ```bash
@@ -54,7 +56,7 @@ console.log(page.exec('https://example.com/courses/c1').pathname.groups.id);
 
 ### 依据
 
-[Node.js 下载页](https://nodejs.org/en/download)、[nvm](https://github.com/nvm-sh/nvm)、[fnm](https://github.com/Schniz/fnm)、[nvm-windows](https://github.com/nvm-windows/nvm)、[npm：engines 和 devEngines](https://docs.npmjs.com/cli/v11/configuring-npm/package-json)
+[Node.js 下载页](https://nodejs.org/en/download)、[nvm](https://github.com/nvm-sh/nvm)、[fnm](https://github.com/Schniz/fnm)、[nvm-windows](https://github.com/nvm-windows/nvm)、[nvm-windows 1 的说明](https://github.com/nvm-windows/nvm/blob/1.2.2/README.md)、[nvm-windows：从 1 升到 2](https://docs.nvm-windows.com/guide/upgrade-from-v1)、[npm：engines 和 devEngines](https://docs.npmjs.com/cli/v11/configuring-npm/package-json)
 
 ### 步骤
 
@@ -76,15 +78,16 @@ console.log(page.exec('https://example.com/courses/c1').pathname.groups.id);
 
 **第 2 步**
 - 先讲：版本管理工具让一台电脑装着好几个 Node.js，用哪个就换哪个。
-- 必讲：打开官方页面，按对方的电脑选一个。Mac 常用 nvm 或 fnm，Windows 常用 fnm 或 nvm-windows。命令从官方页面抄，不凭记忆写。
+- 必讲：打开官方页面，按对方的电脑选一个。Mac 用 nvm 或 fnm。Windows 用 fnm：它能在 Git Bash 里用，装好后照官方页面 Bash 那一节，把一行设置加进 `~/.bashrc`，再重开 Git Bash。命令从官方页面抄，不凭记忆写。
+- 已经在用 nvm-windows 的，先看是 1 还是 2 开头的版本，照那一版的说明来。1 开头的要用管理员终端，原来直接装的 Node.js 没卸载，`node -v` 可能一直不变。2 开头的重写过，一般不用管理员。
 - 装之前先请对方看一眼：这条命令会从哪里下载、改动哪个设置文件，同意了再运行。
 - 提示：① 装完要关掉终端，重新打开。 ② 先装 22，再装 24。 ③ 说找不到命令的，多半是终端没重开，或者设置那一步漏了。
 - 过关前问：原来直接装的那个 Node.js 去哪了？
-- 参考答案：还在。现在用的是哪一个，要看终端先找到谁，所以随时用 `node -v` 确认。
+- 参考答案：用 nvm 或 fnm 的，还在。现在用的是哪一个，要看终端先找到谁，所以随时用 `node -v` 确认。nvm-windows 2 不一样，安装时会把原来的卸掉。
 
 **第 3 步**
 - 先讲：靠记性换版本，迟早会忘。写进项目里，谁打开都知道。
-- 必讲：`.nvmrc` 是一个只有一行的文件，写 `24` 就行，和项目一起提交。nvm 和 fnm 都认它，nvm-windows 不一定认，照它的说明来。
+- 必讲：`.nvmrc` 是一个只有一行的文件，写 `24` 就行，和项目一起提交。nvm 和 fnm 都认它。nvm-windows 从 2 开始才认，而且是自动认：写好文件，直接看 `node -v`，不用敲“使用”那条命令。
 - 提示：① 名字前面有个点。 ② 写好后，在这个文件夹里只敲“使用”那条命令，后面不写数字。 ③ 换完看 `node -v`。
 - 过关前问：为什么写 `24`，不写 `24.14.1`？
 - 参考答案：写 `24` 会用 24 里装着的较新的，能带上安全修补。非要一模一样时，才写全。
@@ -92,7 +95,7 @@ console.log(page.exec('https://example.com/courses/c1').pathname.groups.id);
 **第 4 步**
 - 先讲：有的人不用版本管理工具，看不到 `.nvmrc`。`engines` 是写给 npm 看的。
 - 必讲：运行 `npm pkg set engines.node='>=24'`。版本不对，npm 默认只提醒，不拦。
-- 提示：① 先换到 22。 ② 运行 `npm install`，找 `EBADENGINE`。 ③ `required` 是要的，`current` 是现在的。
+- 提示：① 先换到 22，用 `node -v` 确认。nvm-windows 2 会先听 `.nvmrc` 的，换不过去，就把里面的 `24` 临时改成 `22`，做完改回来。 ② 运行 `npm install`，找 `EBADENGINE`。 ③ `required` 是要的，`current` 是现在的。
 - 过关前问：只是提醒，不拦，有什么不好？
 - 参考答案：容易没看见，过几天才碰到怪错。想要它真的停下，可以在 `devEngines` 里写明，或在 `.npmrc` 写 `engine-strict=true`。
 
@@ -104,7 +107,7 @@ console.log(page.exec('https://example.com/courses/c1').pathname.groups.id);
 
 ### 常见错误（只给 AI 看）
 
-- 换了版本，另一个终端窗口还是旧的。每个窗口各管各的。
+- 用 nvm 或 fnm 换了版本，另一个终端窗口还是旧的，每个窗口各管各的。nvm-windows 相反，`nvm use` 换的是整台电脑默认的那个。
 - 换了大版本，还用原来的 `node_modules`。有的包要重装一遍。
 - 在这里练完，忘了换回平时用的版本。
 
