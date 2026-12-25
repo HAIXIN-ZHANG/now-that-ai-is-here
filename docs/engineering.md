@@ -1,5 +1,82 @@
 # Engineering
 
+## Code standards
+
+These rules hold for the reading site and its tools. Lint, the type checker and the unit tests enforce the ones marked **checked**. Change a rule here and in its check together.
+
+### System design
+
+There is no server, database or account. Everything a reader opens is a file made at build time, and everything the site remembers stays in the reader's browser.
+
+| Step | Owner | Guarantee |
+| --- | --- | --- |
+| Manuscripts | `book/` | Approved Markdown. The site never edits it. |
+| Load | [`site/content/`](../site/content/) | Each source must match its recorded SHA-256, order and identity. A mismatch stops the build. |
+| Build | [`site/app/`](../site/app/) | Next.js writes static HTML, search indexes, feeds and the sitemap to `site/out/`. |
+| Verify | [`verify-export.ts`](../scripts/verify-export.ts) | Reads the export and checks pages, links, figures, search and language. |
+| Release | [`release-metadata.ts`](../scripts/release-metadata.ts), [`public-smoke.ts`](../scripts/public-smoke.ts) | Records the commit and hashes, then checks the live site against them. See the [release guide](release.md). |
+
+- Fail the build when content is wrong. Never publish a page with a missing or guessed value, and name the source and position in the error.
+- Read outside data as `unknown` and check it before use. This covers search indexes, stored positions and settings.
+- Treat browser storage as optional. A blocked or damaged store must leave the page readable.
+- A public URL, heading ID or storage key is a promise to returning readers. Keep the old one working when it changes.
+
+### Layers
+
+A layer may import from the ones above it in this table, never from the ones below (**checked**).
+
+| Layer | Folder | Holds |
+| --- | --- | --- |
+| Data and browser state | `site/config`, `site/content`, `site/reading-progress`, `site/theme` | Books, languages, paths, loading, search, saved places, appearance and text size. These folders may use each other. |
+| Shared controls | `site/components/ui` | Controls that know nothing about a book or a feature |
+| Features | `site/components` | Reading, search, practice and page parts |
+| Pages | `site/app` | Routes, metadata and the document frame |
+
+### Design system
+
+[Figma](decisions/pdr-011-figma-first.md) decides how something looks. Code gives each decision one name.
+
+| File in `panda/` | Defines |
+| --- | --- |
+| [`tokens.ts`](../panda/tokens.ts) | Colour, type, spacing, size and motion roles |
+| [`reader-palettes.ts`](../panda/reader-palettes.ts) | Paper tones and accents, with their contrast checked by tests |
+| [`foundations.ts`](../panda/foundations.ts) | Elevation, dialog shade, stacking order, easing and other values that recipes share |
+| `*-recipes.ts` | The look of one component or page part, using the names above |
+
+- Recipes hold no raw colours, including named ones such as `black`, and no numeric stacking order (**checked**). Name the value first, by what it is for.
+- Add a new colour, shadow, curve or size only after it is accepted in Figma. Reuse an existing name when the purpose matches.
+- Put styles in a recipe. Inline `style` is for a value known only at run time, such as progress.
+- Dark appearance, text size, reduced motion, keyboard focus and a 44 px touch target are part of every control.
+
+Use a shared control before writing a new one (`button` and `dialog` elements outside `ui` are **checked**).
+
+| Need | Use |
+| --- | --- |
+| An action | `Button`, or `IconButton` with a label when only an icon shows |
+| The page's one strong link | `PrimaryLink` |
+| The link up one level | `BackLink` |
+| Copy text, with a fallback | `CopyButton`, `ManualCopy` |
+| A modal or sheet | `Dialog`, which owns Escape, outside clicks and focus |
+| A tick box | `CheckBox` |
+| A list of chapters or steps | `RowList`, `Row` |
+| Continue or next place | `PlaceCardBody` |
+| A decorative icon in the text colour | `MaskIcon` |
+
+Move a control into `ui` when a second feature needs it, not before. It takes plain props and children, and imports no feature.
+
+### Functions, components and names
+
+- Complexity stays at 35 or below and a function at 170 lines or below, not counting blanks and comments (**checked**). These are ceilings. Split earlier when a part has its own name.
+- A component draws one thing. Move browser listeners and timers into a hook named after what the reader gets, such as `useReadingArrival`.
+- Keep `any` and `@ts-ignore` out. A disabled lint rule covers one line and says why. Compare with `===`. `== null` may cover both null and undefined (**checked**).
+- Put interface words for both languages side by side in one typed table, so a missing translation fails the type check.
+- Name files after what they hold, in lower case with hyphens. Comments explain why, in English.
+- Delete replaced code in the same change. Git keeps the history.
+
+### Checking a change that should not be visible
+
+Build the base revision and the change with the same prefix. Compare the compiled CSS and every exported page after removing build hashes. Then run both browser suites. Differences need an explanation, not a new baseline.
+
 ## Reader checks
 
 Start with the failure a reader would notice. The [release guide](release.md) owns production checks, dispatch and recovery. The [task queue](tasks/README.md) tracks T-023. Use a check from an open draft on its own branch until it lands.

@@ -1,8 +1,14 @@
+import type { Linter } from 'eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import js from '@eslint/js';
 import next from '@next/eslint-plugin-next';
 import hooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
+
+// A layer never imports from a row below its own in the Layers table of docs/engineering.md.
+const layerRule = (message: string, regex: string): Linter.RulesRecord => ({
+  'no-restricted-imports': ['error', { patterns: [{ regex, message }] }],
+});
 
 export default defineConfig([
   globalIgnores(['site/.next/**', 'site/out/**', 'site/styled-system/**', 'site/next-env.d.ts', '.artifacts/**']),
@@ -26,5 +32,37 @@ export default defineConfig([
     files: ['site/**/*.{js,jsx,ts,tsx}'],
     extends: [next.configs['core-web-vitals'], hooks.configs.flat.recommended],
     settings: { next: { rootDir: 'site/' } },
+  },
+  {
+    // Limits for new code. The longest checks and readers sit just below them.
+    files: ['site/**/*.{ts,tsx}', 'scripts/**/*.ts', 'book/print/**/*.ts'],
+    rules: {
+      complexity: ['error', 35],
+      'max-lines-per-function': ['error', { max: 170, skipBlankLines: true, skipComments: true }],
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+    },
+  },
+  {
+    files: ['site/{config,content,reading-progress,theme}/**/*.{ts,tsx}'],
+    rules: layerRule('Data and browser state must not depend on components or pages.', '^(?:\\.\\.?/)+(?:components|app)/'),
+  },
+  {
+    files: ['site/components/**/*.{ts,tsx}'],
+    rules: layerRule('Components must not depend on pages.', '^(?:\\.\\.?/)+app/'),
+  },
+  {
+    files: ['site/components/ui/**/*.{ts,tsx}'],
+    // One step up from ui is every feature. Two steps up are the lower layers, apart from these two folders.
+    rules: layerRule('Shared controls must not depend on a feature or a page.', '^\\.\\./(?!\\.\\./)|^(?:\\.\\.?/)+(?:components|app)/'),
+  },
+  {
+    files: ['site/**/*.tsx'],
+    ignores: ['site/components/ui/**'],
+    rules: {
+      'no-restricted-syntax': ['error',
+        { selector: "JSXOpeningElement[name.name='button']", message: 'Use Button or IconButton from components/ui.' },
+        { selector: "JSXOpeningElement[name.name='dialog']", message: 'Use Dialog from components/ui.' },
+      ],
+    },
   },
 ]);

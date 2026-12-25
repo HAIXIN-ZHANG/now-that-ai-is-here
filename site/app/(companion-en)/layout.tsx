@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { DocumentLayout } from '../../components/document-layout.tsx';
+import { DocumentLayout } from '../document-layout.tsx';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <DocumentLayout locale="en" companion>{children}</DocumentLayout>;

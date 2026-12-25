@@ -1,6 +1,6 @@
 import type { RootContent } from 'mdast';
-import { chapterPath, type ChapterEntry } from '../../content/manifest.ts';
-import { nodeText } from '../../content/markdown.ts';
+import { chapterPath, type ChapterEntry } from './manifest.ts';
+import { nodeText } from './markdown.ts';
 
 // The translation can keep its print navigation. When its last block is only
 // chapter navigation, the reader already provides those links in the end card.

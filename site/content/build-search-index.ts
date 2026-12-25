@@ -3,7 +3,7 @@ import type { BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { loadedChaptersForBook, type LoadedChapter } from './load-book.ts';
 import type { SearchEntry, SearchIndex } from './search.ts';
-import { hasEnglishClosingNavigation } from '../components/reading/english-closing-navigation.ts';
+import { hasEnglishClosingNavigation } from './english-closing-navigation.ts';
 import { chapterManifest, chapterPath } from './manifest.ts';
 import { nodeText } from './markdown.ts';
 

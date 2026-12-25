@@ -1,10 +1,8 @@
 import { defineRecipe } from '@pandacss/dev';
+import { layer, touch, uiFont } from './foundations.ts';
 
 // The three reading routes: their cards on the home page and the status line inside a chapter.
-const touch = 'token(sizes.size.actionMin)';
 const face = 'var(--v4-home-reading-face)';
-const ui = (size: 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
-  `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 const ring = {
   outline: 'token(borderWidths.stroke.focus) solid token(colors.fg.link)', outlineOffset: '2px',
 } as const;
@@ -22,7 +20,7 @@ export const studyRoutes = defineRecipe({
     },
     '& .study-route-card': {
       position: 'relative', background: 'token(colors.bg.subtle)', padding: '7px 14px 4px',
-      borderRadius: 'token(radii.shape.panel)', color: 'token(colors.fg.muted)', font: ui('label', 1.45, 500),
+      borderRadius: 'token(radii.shape.panel)', color: 'token(colors.fg.muted)', font: uiFont('label', 1.45, 500),
     },
     '& :is(.study-route-title, summary)': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 8px', minHeight: touch,
@@ -30,9 +28,9 @@ export const studyRoutes = defineRecipe({
     '& a': { textDecoration: 'none' },
     '& .study-route-title a': {
       display: 'grid', alignItems: 'center', minHeight: touch, minWidth: 'min(112px, 100%)', textAlign: 'end',
-      position: 'relative', zIndex: 1, color: 'token(colors.fg.link)',
+      position: 'relative', zIndex: layer.raised, color: 'token(colors.fg.link)',
     },
-    '& p': { margin: '0 0 6px', font: ui('subhead', 1.45) },
+    '& p': { margin: '0 0 6px', font: uiFont('subhead', 1.45) },
     // English runs longer, so its line and note step down one size.
     '&:lang(en) p': { fontSize: 'token(fontSizes.ui.label)' },
     '&:lang(en) summary > span:first-child': { fontSize: 'token(fontSizes.ui.footnote)' },
@@ -50,7 +48,7 @@ export const studyRoutes = defineRecipe({
       display: 'grid', gridTemplateColumns: '2rem minmax(0, 1fr)', alignItems: 'center', minHeight: touch,
       color: 'token(colors.fg.default)', font: `400 token(fontSizes.ui.subhead)/1.5 ${face}`,
     },
-    '& li span': { color: 'token(colors.fg.muted)', font: ui('label', 1.4, 500) },
+    '& li span': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.4, 500) },
     '& a:hover, & summary:hover span:last-of-type, & summary:hover .study-route-expand': { textDecoration: 'underline' },
     '& :is(a, summary):focus-visible': ring,
     '@media (min-width: 900px)': {
@@ -78,7 +76,7 @@ export const routeStatus = defineRecipe({
   className: 'study-route-status',
   base: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px',
-    minHeight: touch, marginTop: '26px', font: ui('footnote', 1.4, 500), color: 'token(colors.fg.muted)',
+    minHeight: touch, marginTop: '26px', font: uiFont('footnote', 1.4, 500), color: 'token(colors.fg.muted)',
     '& button': {
       minHeight: touch, minWidth: '100px', background: 'none', border: 'none', color: 'token(colors.fg.link)',
       font: 'inherit', cursor: 'pointer',

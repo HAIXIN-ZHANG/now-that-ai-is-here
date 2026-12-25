@@ -1,10 +1,7 @@
 import { defineRecipe } from '@pandacss/dev';
+import { hairline, touch, uiFont } from './foundations.ts';
 
 // Contents pages and the English lists that point to Chinese chapters.
-const touch = 'token(sizes.size.actionMin)';
-const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
-const ui = (size: 'label' | 'subhead', lineHeight: number, weight = 400) =>
-  `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 
 export const directoryPage = defineRecipe({
   className: 'v4-zh-directory',
@@ -20,7 +17,7 @@ export const pageColumn = defineRecipe({
     width: 'min(100% - 44px, 760px)', marginInline: 'auto', paddingBlock: '8px 48px', overflowWrap: 'anywhere',
     '& .page-back': {
       display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none',
-      font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
+      font: uiFont('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
     },
     '& h1': { margin: 0, font: '700 2rem/1.375 token(fonts.ui)', letterSpacing: 0, textWrap: 'balance' },
     '@media (min-width: 768px)': { paddingBlock: '28px 64px', '& h1': { fontSize: '2.25rem' } },
@@ -41,14 +38,14 @@ export const chapterRows = defineRecipe({
     '& p[aria-disabled]': { color: 'token(colors.fg.muted)' },
     '& li:has(.directory-chapter-number) a': { paddingInlineStart: '2.375rem' },
     '& .directory-chapter-number': {
-      whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'token(colors.fg.muted)', font: ui('subhead', 1.6, 500),
+      whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6, 500),
     },
     // Beside the first line of its title, inside the same link area.
     '& li > .directory-chapter-number': { position: 'absolute', insetBlockStart: '13px', pointerEvents: 'none' },
     '& .directory-chapter-title': { flex: 1, minWidth: 0, overflowWrap: 'anywhere' },
     '& a:hover .directory-chapter-title': { textDecoration: 'underline' },
     '& :is(.directory-chapter-state, .directory-chapter-language)': {
-      flex: 'none', color: 'token(colors.fg.muted)', font: ui('label', 1.5),
+      flex: 'none', color: 'token(colors.fg.muted)', font: uiFont('label', 1.5),
     },
   },
 });
@@ -60,12 +57,12 @@ export const directoryLayout = defineRecipe({
     // When the title and the map link do not fit side by side, the link moves below as a whole.
     '& .v4-contents-heading': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: '12px' },
     '& .v4-contents-heading h1': { maxWidth: '100%', overflowWrap: 'break-word' },
-    '& .v4-contents-heading a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginBlock: '3px', textDecoration: 'none', font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' } },
-    '& .reading-index > p': { margin: '8px 0 0', color: 'token(colors.fg.muted)', font: ui('subhead', 1.6) },
+    '& .v4-contents-heading a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginBlock: '3px', textDecoration: 'none', font: uiFont('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' } },
+    '& .reading-index > p': { margin: '8px 0 0', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) },
     '& .directory-jumps': { display: 'flex', flexWrap: 'wrap', gap: '0 18px', marginTop: '10px' },
     '& :is(.directory-jumps a, .text-link)': {
       display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none',
-      font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
+      font: uiFont('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
     },
     '& .directory-chapters': { margin: '32px 0 24px', padding: 0, border: 0 },
     '& .directory-chapters > section + section': { marginTop: '32px' },
@@ -88,7 +85,7 @@ export const notePage = defineRecipe({
       '& h1': { textAlign: 'start' },
       '& > p': { margin: '20px 0 0' },
       '& > :first-child + p': { marginTop: '18px' },
-      '& > a[download]': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginTop: '8px', font: ui('subhead', 1.45, 500) },
+      '& > a[download]': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginTop: '8px', font: uiFont('subhead', 1.45, 500) },
     },
     '& .note-actions': {
       display: 'flex', flexWrap: 'wrap', gap: '0 28px', marginTop: '28px', paddingTop: '14px', borderTop: hairline,
@@ -96,9 +93,9 @@ export const notePage = defineRecipe({
     },
     '& .note-actions button': {
       minHeight: touch, padding: 0, border: 0, background: 'none', color: 'token(colors.fg.link)', cursor: 'pointer',
-      textAlign: 'start', textDecoration: 'none', font: ui('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
+      textAlign: 'start', textDecoration: 'none', font: uiFont('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
     },
-    '& .section-copy-status': { margin: 0, color: 'token(colors.fg.muted)', font: ui('label', 1.5) },
+    '& .section-copy-status': { margin: 0, color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
   },
 });
 

@@ -18,7 +18,7 @@ import { localEntries } from '../site/content/local-edition.ts';
 import { loadEnglishPartOpeners, loadPartOpeners } from '../site/content/part-openers.ts';
 import firstEditionFragments from '../site/content/first-edition-fragments.json' with { type: 'json' };
 import { loadReadingFigures, type ReadingFigure } from '../site/content/reading-figures.ts';
-import { hasEnglishClosingNavigation } from '../site/components/reading/english-closing-navigation.ts';
+import { hasEnglishClosingNavigation } from '../site/content/english-closing-navigation.ts';
 import printEdition from '../book/print/volume-one/edition.json' with { type: 'json' };
 import { checkVolumeOnePrintSources, checkedVolumeTwoProofs } from './release-metadata.ts';
 import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
@@ -204,12 +204,14 @@ function verifyFeedLink(head: string, page: string, zh: boolean) {
   ], page + ': incorrect RSS discovery');
 }
 
-function verifyChapterPage(html: string, head: string, page: string, record: ChapterPage, language: string,
-  links: readonly Record<string, string>[]) {
-  const { chapter, route, body, archived, alternate } = record;
+type ChapterView = {
+  html: string; page: string; record: ChapterPage; language: string;
+  links: readonly Record<string, string>[];
+};
+type Manuscript = NonNullable<ChapterPage['body']>;
+
+function verifyChapterHead(head: string, { page, record: { route, archived, alternate }, language }: ChapterView) {
   const zh = language === 'zh-CN';
-  const locale = zh ? 'zh' : 'en';
-  const messages = getMessages(locale);
   const meta = [...head.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
   const headLinks = [...head.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
   assert.deepEqual(headLinks.filter(link => link.rel === 'canonical').map(link => link.href),
@@ -223,16 +225,10 @@ function verifyChapterPage(html: string, head: string, page: string, record: Cha
   assert.deepEqual(alternates, alternate ? [
     ['en', canonicalUrl(zh ? alternate : route)], ['zh-CN', canonicalUrl(zh ? route : alternate)],
   ] : [], `${page}: incorrect reciprocal language metadata`);
-  const article = html.match(/<article\b([^>]*)>([\s\S]*?)<\/article>/);
-  assert.ok(article, `${page}: missing chapter article`);
-  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${page}: expected one chapter H1`);
-  const attrs = attributes(article[1]);
-  if (!body) {
-    assert.equal(attrs['data-chapter-overview'], chapter.entry.id, `${page}: missing approved overview`);
-    assert.equal(attrs['data-source-sha256'], undefined, `${page}: overview represented as a full chapter`);
-    return;
-  }
-  const content = article[2];
+}
+
+function verifyManuscript(attrs: Record<string, string>, content: string, body: Manuscript, { html, page, links, language }: ChapterView) {
+  const zh = language === 'zh-CN';
   assert.deepEqual([attrs['data-chapter-id'], attrs['data-source-sha256']], [body.entry.id, body.entry.sha256],
     `${page}: wrong reviewed source identity`);
   const articleTags = [...content.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)].map(([tag]) => tag);
@@ -240,7 +236,6 @@ function verifyChapterPage(html: string, head: string, page: string, record: Cha
     Object.keys(attributes(tag)).some(name => /^on[a-z]+$/i.test(name))), `${page}: executable manuscript HTML`);
   assert.doesNotMatch(content, /中文初稿 · 待 review|O1 打样|book\/(?:drafts|revisions|adaptations)\//,
     `${page}: internal authoring material exposed`);
-  const articleIds = new Map(articleTags.map(attributes).filter(tag => tag.id).map(tag => [tag.id, tag]));
   const ids = [...html.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)]
     .map(([tag]) => attributes(tag).id).filter(id => id !== undefined);
   const uniqueIds = new Set(ids);
@@ -264,8 +259,13 @@ function verifyChapterPage(html: string, head: string, page: string, record: Cha
   });
   assert.equal((content.match(/<table\b/g) || []).length, counts.table, `${page}: source tables missing`);
   assert.equal((content.match(/<pre\b/g) || []).length, counts.code, `${page}: source code/diagrams missing`);
+}
 
-  const tools = html.slice(html.indexOf('class="reading-tools reader-dock-controls"'), article.index);
+function verifyReaderTools(body: Manuscript, articleStart: number, { html, page, language }: ChapterView) {
+  const zh = language === 'zh-CN';
+  const locale = zh ? 'zh' : 'en';
+  const messages = getMessages(locale);
+  const tools = html.slice(html.indexOf('class="reading-tools reader-dock-controls"'), articleStart);
   assert.ok(html.includes(`data-reader-locale="${locale}" data-enhanced="false"`) &&
     html.includes('class="site-header reader-header"') &&
     (tools.match(/<details[^>]*name="reader-tools"/g) || []).length === 1,
@@ -292,8 +292,13 @@ function verifyChapterPage(html: string, head: string, page: string, record: Cha
   for (const { id } of body.headings) {
     assert.ok(outline?.includes(`href="#${encodeURIComponent(id)}"`), `${page}: chapter outline omits ${id}`);
   }
-  if (!zh) return;
+}
 
+function verifyChineseEdition(content: string, { html, page, record: { chapter, archived }, links }: ChapterView) {
+  const messages = getMessages('zh');
+  const articleIds = new Map([...content.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)].map(([tag]) => attributes(tag))
+    .filter(tag => tag.id).map(tag => [tag.id, tag]));
+  const bodyHrefs = new Set([...content.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag).href));
   assert.ok(html.includes(messages.chineseEdition), `${page}: missing truthful edition context`);
   if (archived && chapter.entry.id === 'G01') {
     assert.ok(content.includes(`src="${basePath}/illustrations/home-systems-desktop.svg"`) &&
@@ -318,6 +323,23 @@ function verifyChapterPage(html: string, head: string, page: string, record: Cha
     assert.deepEqual(destinations, adjacent ? [basePath + chapterPath(adjacent.entry)] : [], `${page}: wrong ${rel} chapter`);
   }
   assert.equal(html.includes(messages.pagination.last), position === order.length - 1, `${page}: incorrect last-chapter state`);
+}
+
+function verifyChapterPage(head: string, view: ChapterView) {
+  const { html, page, record: { chapter, body }, language } = view;
+  verifyChapterHead(head, view);
+  const article = html.match(/<article\b([^>]*)>([\s\S]*?)<\/article>/);
+  assert.ok(article, `${page}: missing chapter article`);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${page}: expected one chapter H1`);
+  const attrs = attributes(article[1]);
+  if (!body) {
+    assert.equal(attrs['data-chapter-overview'], chapter.entry.id, `${page}: missing approved overview`);
+    assert.equal(attrs['data-source-sha256'], undefined, `${page}: overview represented as a full chapter`);
+    return;
+  }
+  verifyManuscript(attrs, article[2], body, view);
+  verifyReaderTools(body, article.index!, view);
+  if (language === 'zh-CN') verifyChineseEdition(article[2], view);
 }
 
 async function verifyFigures(html: string, page: string, { body, archived }: ChapterPage) {
@@ -411,7 +433,7 @@ for (const [page, language, title, alternatePath] of pages) {
 
   const chapterPage = chapterPages.get(page);
   if (chapterPage) {
-    verifyChapterPage(html, head, page, chapterPage, language, links);
+    verifyChapterPage(head, { html, page, record: chapterPage, language, links });
     await verifyFigures(html, page, chapterPage);
   }
   const mapLocale = language === 'en' ? 'en' : 'zh';

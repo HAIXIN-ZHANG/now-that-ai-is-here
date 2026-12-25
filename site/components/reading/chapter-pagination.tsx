@@ -37,37 +37,68 @@ export function chapterEndNext(locale: Locale, chapter: ChapterEntry, chapters: 
   };
 }
 
-export function ChapterPagination({ locale, chapter, chapters, bodies, source }: Props) {
-  const messages = getMessages(locale);
+type Next = ReturnType<typeof chapterEndNext>;
+
+function nextLabels(locale: Locale, chapter: ChapterEntry, next: Next, gap: boolean) {
   const zh = locale === 'zh';
+  const essay = chapter.bookId === 'life';
+  const afterword = chapter.bookId !== 'work' && next?.id === 'closing';
+  if (zh) {
+    const position = essay ? '下一篇' : getMessages(locale).pagination.next;
+    return {
+      label: afterword ? '尾声' : next?.number === undefined ? position : `${position} · ${next.number}`,
+      action: '继续阅读' + (next?.id === 'closing' ? '尾声' : position),
+    };
+  }
+  if (afterword) return { label: 'Afterword', action: 'Read the afterword' };
+  if (essay) return { label: next?.number === undefined ? 'Next essay' : `Next essay · ${next.number}`, action: 'Next essay' };
+  const position = next?.overview ? 'English overview' : 'Next in English';
+  return {
+    label: next?.number === undefined ? position : `${position} · Chapter ${next.number}`,
+    action: next?.overview ? 'Read overview' : next?.id === 'closing' ? 'Read the closing' : gap ? 'Next in English' : 'Next chapter',
+  };
+}
+
+function PreviousLink({ locale, chapter, previous }: { locale: Locale; chapter: ChapterEntry; previous: ChapterEntry }) {
+  const zh = locale === 'zh';
+  const messages = getMessages(locale);
+  const number = chapterNumber(previous);
+  const acrossGap = !zh && previous.order + 1 < chapter.order && number !== undefined;
+  const label = zh ? chapter.bookId === 'life' ? '上一篇' : messages.pagination.previous
+    : acrossGap ? `Back to Chapter ${number}` : 'Previous';
+  const title = chapter.bookId !== 'work' ? previous.title
+    : (zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title;
+  return <Link href={chapterPath(previous, locale)} data-chapter-link="previous" rel="prev" className="chapter-end-prev">
+    <span aria-hidden="true">‹</span>{label}
+    <span className="visually-hidden"> · {title}</span>
+  </Link>;
+}
+
+function NextPreview({ locale, chapter, next, label }: { locale: Locale; chapter: ChapterEntry; next: Next; label: string }) {
+  const labels = getMessages(locale).pagination;
+  if (!next) return <Link href={readingRoot(chapter.bookId, locale)} className="pagination-index chapter-next">
+    <span className="chapter-next-label">{chapter.id === 'closing' ? labels.last : labels.lastAvailable}</span>
+    <strong className="chapter-next-title">{labels.directory}</strong>
+  </Link>;
+  return <Link href={next.href} data-chapter-link="preview" rel="next" className="chapter-next">
+    <BookNextLabel locale={locale} number={next.number}>{label}</BookNextLabel>
+    <strong className="chapter-next-title">{next.title}</strong>
+    {next.excerpt && <span className="chapter-next-excerpt">{next.excerpt}</span>}
+    {next.overview && <span className="chapter-next-availability">{englishStatus(next.id)}</span>}
+  </Link>;
+}
+
+export function ChapterPagination({ locale, chapter, chapters, bodies, source }: Props) {
+  const labels = getMessages(locale).pagination;
   const log = publishedLog({ bookId: chapter.bookId, locale });
   const latest = log.days.flatMap(day => day.updates).find(row => 'chapterId' in row && row.chapterId === chapter.id);
-  const labels = messages.pagination;
   const { previous, next: following } = chapterNeighbors(chapters, chapter);
   const next = chapterEndNext(locale, chapter, chapters, bodies);
-  const gap = !zh && following && following.order > chapter.order + 1;
-  const previousNumber = previous && chapterNumber(previous);
-  const backAcrossGap = !zh && previous && previous.order + 1 < chapter.order && previousNumber !== undefined;
-  const essay = chapter.bookId === 'life';
-  const position = essay ? (zh ? '下一篇' : 'Next essay') : zh ? labels.next : next?.overview ? 'English overview' : 'Next in English';
-  const afterword = chapter.bookId !== 'work' && next?.id === 'closing';
-  const nextLabel = afterword ? zh ? '尾声' : 'Afterword'
-    : next?.number === undefined ? position : `${position} · ${zh || essay ? next.number : `Chapter ${next.number}`}`;
+  const gap = locale !== 'zh' && Boolean(following && following.order > chapter.order + 1);
+  const { label, action } = nextLabels(locale, chapter, next, gap);
   const heading = source?.tree.children.findLast(block => block.type === 'heading');
   const headingId = heading?.data?.id;
-
-  const previousLink = <RoutePrevious locale={locale}>{previous && <Link href={chapterPath(previous, locale)} data-chapter-link="previous" rel="prev" className="chapter-end-prev">
-    <span aria-hidden="true">‹</span>{zh ? essay ? '上一篇' : labels.previous : backAcrossGap ? `Back to Chapter ${previousNumber}` : 'Previous'}
-    <span className="visually-hidden"> · {chapter.bookId !== 'work' ? previous.title : (zh ? undefined : revisedEnglish(previous.id)?.title) ?? messages.chapterLabels[previous.id] ?? previous.title}</span>
-  </Link>}</RoutePrevious>;
-  const nextAction = zh ? '继续阅读' + (next?.id === 'closing' ? '尾声' : position)
-    : afterword ? 'Read the afterword'
-    : essay ? position : next?.overview ? 'Read overview'
-      : next?.id === 'closing' ? 'Read the closing' : gap ? 'Next in English' : 'Next chapter';
-  const nextLink = next && <Link href={next.href} data-chapter-link="next" className={primaryAction() + ' chapter-end-next'}>
-    {nextAction}
-    <span className="visually-hidden"> · {next.title}</span>
-  </Link>;
+  const previousLink = <RoutePrevious locale={locale}>{previous && <PreviousLink locale={locale} chapter={chapter} previous={previous} />}</RoutePrevious>;
 
   return <>
     {next && <div className={endMarker()} data-reader-end-marker aria-hidden="true" />}
@@ -76,16 +107,11 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source }:
     <nav className={chapterEnd() + ' ' + chapterEndTools() + ' chapter-pagination'} id="reader-chapter-end" tabIndex={-1} aria-label={labels.label}>
       <RouteNext locale={locale}>
         {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
-        {next ? <Link href={next.href} data-chapter-link="preview" rel="next" className="chapter-next">
-          <BookNextLabel locale={locale} number={next.number}>{nextLabel}</BookNextLabel>
-          <strong className="chapter-next-title">{next.title}</strong>
-          {next.excerpt && <span className="chapter-next-excerpt">{next.excerpt}</span>}
-          {next.overview && <span className="chapter-next-availability">{englishStatus(next.id)}</span>}
-        </Link> : <Link href={readingRoot(chapter.bookId, locale)} className="pagination-index chapter-next">
-          <span className="chapter-next-label">{chapter.id === 'closing' ? labels.last : labels.lastAvailable}</span>
-          <strong className="chapter-next-title">{labels.directory}</strong>
+        <NextPreview locale={locale} chapter={chapter} next={next} label={label} />
+        {next && <Link href={next.href} data-chapter-link="next" className={primaryAction() + ' chapter-end-next'}>
+          {action}
+          <span className="visually-hidden"> · {next.title}</span>
         </Link>}
-        {nextLink}
       </RouteNext>
       {source && heading && headingId
         ? <SectionLinkActions chapterEnd={{ previous: previousLink }} headingId={headingId} headingTitle={nodeText(heading)}

@@ -1,18 +1,15 @@
 import { defineRecipe } from '@pandacss/dev';
+import { elevation, hairline, touch, uiFont } from './foundations.ts';
 
 // Shorthand, so a component also resets any inherited style or stretch.
-const ui = (size: 'caption' | 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
-  `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 const chinese = 'token(fontSizes.reading.chinese)/1.85 token(fonts.readingChinese)';
 const english = 'token(fontSizes.reading.english)/1.6 token(fonts.readingEnglish)';
-const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
-const touch = 'token(sizes.size.actionMin)';
 
 export const chapterEdition = defineRecipe({
   className: 'chapter-edition',
   base: {
     display: 'inline-block', flexShrink: 0, marginInlineStart: '.4em',
-    color: 'token(colors.fg.muted)', font: ui('caption', 1.4, 500),
+    color: 'token(colors.fg.muted)', font: uiFont('caption', 1.4, 500),
     '&[data-revision="revised"]': { color: 'token(colors.fg.link)' },
   },
 });
@@ -21,7 +18,7 @@ export const editionReference = defineRecipe({
   className: 'chapter-edition-reference',
   base: {
     marginBlock: 'token(spacing.4)',
-    '& summary': { cursor: 'pointer', color: 'token(colors.fg.muted)', font: ui('label', 1.5) },
+    '& summary': { cursor: 'pointer', color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
     // An old address opens the passage it named; otherwise these notes stay hidden.
     '& > .first-edition-fragment': { display: 'none', '&:target': { display: 'block' } },
     '& > :is(.first-edition-fragment, details)': { scrollMarginBlockStart: 'calc(var(--reader-header-height, 68px) + 12px)' },
@@ -42,7 +39,7 @@ export const updateLog = defineRecipe({
     width: 'min(token(sizes.size.readerMeasure), 100% - 44px)', margin: '46px auto', font: chinese, overflowWrap: 'anywhere',
     '&:lang(en)': { font: english },
     '& > p:first-child, & h2': {
-      color: 'token(colors.fg.link)', font: ui('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
+      color: 'token(colors.fg.link)', font: uiFont('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
     },
     '& h1': { font: 'bold 1.875rem/1.35 token(fonts.readingChinese)', margin: '12px 0 40px' },
     '&:lang(en) h1': { fontFamily: 'token(fonts.readingEnglish)' },
@@ -63,7 +60,7 @@ export const updateNotice = defineRecipe({
   className: 'update-notice',
   base: {
     position: 'relative', background: 'token(colors.bg.subtle)', padding: '16px 16px 6px', margin: '24px 0',
-    borderRadius: 'token(radii.shape.card)', font: ui('subhead', 1.5),
+    borderRadius: 'token(radii.shape.card)', font: uiFont('subhead', 1.5),
     '& p': { margin: '0 56px 8px 0' },
     '& :is(a, button)': {
       minWidth: touch, minHeight: touch, display: 'inline-grid', placeItems: 'center', font: 'inherit',
@@ -85,7 +82,7 @@ export const queueFigure = defineRecipe({
     },
     '&:lang(en) figcaption': { fontFamily: 'token(fonts.readingEnglish)' },
     '& .queue-assumptions': { marginBottom: '2rem', color: 'token(colors.fg.muted)' },
-    '& :is(.queue-values, .queue-label, legend, .queue-sample)': { font: ui('label', 1.65), color: 'token(colors.fg.muted)' },
+    '& :is(.queue-values, .queue-label, legend, .queue-sample)': { font: uiFont('label', 1.65), color: 'token(colors.fg.muted)' },
     '& .queue-values': { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px', justifyContent: 'space-between' },
     '& .queue-values strong': { color: 'token(colors.fg.default)' },
     '& .queue-values > span:first-child': { color: 'token(colors.fg.link)' },
@@ -97,7 +94,7 @@ export const queueFigure = defineRecipe({
       '@media (forced-colors: active)': { background: 'Highlight', forcedColorAdjust: 'none' },
     },
     '& .queue-return, & .queue-options span': {
-      font: ui('subhead', 1.5, 500), minHeight: touch, background: 'transparent', color: 'token(colors.fg.link)',
+      font: uiFont('subhead', 1.5, 500), minHeight: touch, background: 'transparent', color: 'token(colors.fg.link)',
       border: 0, cursor: 'pointer',
     },
     '& button': { marginTop: '1.25rem' },
@@ -138,7 +135,7 @@ export const glossaryCard = defineRecipe({
       position: 'fixed', inset: 'auto', width: 'min(360px, calc(100vw - 24px))', maxHeight: 'calc(100dvh - 24px)',
       overflow: 'auto', overscrollBehavior: 'contain', margin: 0, padding: '20px 20px 17px', border: 0,
       borderRadius: 'token(radii.shape.panel)', color: 'token(colors.fg.default)', background: 'token(colors.bg.surface)',
-      boxShadow: '0 24px 60px rgb(0 0 0 / .22)',
+      boxShadow: elevation.glossaryCard,
     },
     '& .reader-sheet-body': { padding: '20px 22px calc(48px + env(safe-area-inset-bottom))' },
     '& p': {
@@ -149,14 +146,14 @@ export const glossaryCard = defineRecipe({
     '& .reader-sheet-body p': { minHeight: 'calc(3lh + 16px)', paddingBottom: '15px' },
     '& .glossary-destination': {
       display: 'block', alignContent: 'center', width: '100%', minHeight: touch, padding: 0, border: 'none',
-      background: 'transparent', color: 'token(colors.fg.link)', font: ui('subhead', 1.45), textDecoration: 'none',
+      background: 'transparent', color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45), textDecoration: 'none',
       textAlign: 'start', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', cursor: 'pointer',
       '&:hover': { textDecoration: 'underline' },
     },
     '& .glossary-close': {
       position: 'absolute', inset: '5px 8px auto auto', minHeight: touch, paddingInline: '12px', border: 'none',
       borderRadius: 'token(radii.shape.control)', background: 'token(colors.bg.surface)', color: 'token(colors.fg.link)',
-      font: ui('subhead', 1.45),
+      font: uiFont('subhead', 1.45),
       '&:not(:focus-visible)': { clipPath: 'inset(50%)' },
     },
   },
@@ -177,7 +174,7 @@ export const seriesFooter = defineRecipe({
   className: 'series-footer',
   base: {
     marginTop: 'auto', background: 'token(colors.bg.subtle)', padding: '16px max(22px, (100% - 1112px) / 2) 0',
-    font: ui('subhead', 1.45, 500), color: 'token(colors.fg.default)', overflowWrap: 'anywhere',
+    font: uiFont('subhead', 1.45, 500), color: 'token(colors.fg.default)', overflowWrap: 'anywhere',
     'body:has(&) > .site-footer': { display: 'none' },
     '& nav > details': { borderBottom: hairline },
     '& :is(summary, h2)': { font: '600 1rem/1.4 token(fonts.ui)' },
@@ -193,7 +190,7 @@ export const seriesFooter = defineRecipe({
       color: 'token(colors.fg.muted)', textDecoration: 'none', font: 'inherit',
     },
     '& .series-download': { display: 'block', paddingBlock: '10px' },
-    '& .series-download small': { display: 'block', marginTop: '2px', font: ui('label', 1.45) },
+    '& .series-download small': { display: 'block', marginTop: '2px', font: uiFont('label', 1.45) },
     '& :is(a, summary):hover': { textDecoration: 'underline' },
     '& .series-credits': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '16px', minHeight: '58px', justifyContent: 'space-between',

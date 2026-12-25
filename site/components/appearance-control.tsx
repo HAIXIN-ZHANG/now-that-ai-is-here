@@ -1,16 +1,16 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef } from 'react';
-import type { Locale } from '../../config/i18n.ts';
-import type { ThemePreference } from '../../theme/runtime.ts';
-import { accentOptions } from '../../theme/runtime.ts';
-import { getMessages } from '../../config/i18n.ts';
-import { useTheme } from '../../theme/use-theme.ts';
-import { ReaderTextSettings } from '../reading/reader-text-settings.tsx';
-import { ReadingSizeControl } from './reading-size-control.tsx';
-import { IconButton } from './icon-button.tsx';
-import { footerTrigger } from '../../styled-system/recipes/footer-trigger.js';
-import { textPopover } from '../../styled-system/recipes/text-popover.js';
+import type { Locale } from '../config/i18n.ts';
+import type { ThemePreference } from '../theme/runtime.ts';
+import { accentOptions } from '../theme/runtime.ts';
+import { getMessages } from '../config/i18n.ts';
+import { useTheme } from '../theme/use-theme.ts';
+import { ReaderTextSettings } from './reading/reader-text-settings.tsx';
+import { ReadingSizeControl } from './ui/reading-size-control.tsx';
+import { IconButton } from './ui/icon-button.tsx';
+import { footerTrigger } from '../styled-system/recipes/footer-trigger.js';
+import { textPopover } from '../styled-system/recipes/text-popover.js';
 
 export function AppearanceControl({ locale, dock = false, footer = false, landing = false }: {
   locale: Locale; dock?: boolean; footer?: boolean; landing?: boolean;
