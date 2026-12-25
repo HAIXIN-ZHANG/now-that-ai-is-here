@@ -14,7 +14,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，放在两个文件夹里，互不影响。已经有的，进到里面运行 `npm run dev`。没有的，先运行这段，再用 VS Code 打开它：
+这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
 npm create vite@latest react-signup -- --template react --no-interactive &&
@@ -22,9 +22,15 @@ cd react-signup &&
 npm install
 ```
 
-它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-新建 `src/api.js`，它假装是服务器。React 那一组取数据时也用过这个文件名，想留的先另存：
+看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+
+装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+
+先看 `src/App.jsx` 和 `src/api.js`，后一个可能还没有。里面有自己写的、想留的，就各抄一份：`npm run dev` 占着一个终端，在 VS Code 里再开一个，敲 `ls src` 看哪些名字用过了，再挑一个没用过的，比如 `cp src/App.jsx src/App-1.jsx` 和 `cp src/api.js src/api-1.js`，看到新文件了再换。换了以后页面没变，就看 `src/main.jsx` 里引的是不是 `./App.jsx`。
+
+把 `src/api.js` 写成下面这样，没有就新建。它假装是服务器，React 那一组取数据时也用过这个文件名：
 
 ```js
 // 假装是服务器：名单存在这里，每次都要等一会儿
@@ -104,7 +110,7 @@ export default function App() {
 }
 ```
 
-开发时，Effect 会多运行一遍，所以一处取数据会打印两次，这是正常的。
+开发时，Effect 会多运行一遍，所以一处取数据会打印两次，这是正常的。连着几句一样的，Chrome 可能把它们并成一行，旁边标个数字，那就是次数。
 
 ### 跳过小题
 
@@ -132,7 +138,7 @@ export default function App() {
 | 1 | 刷新，数一数去服务器拿了几次；再报名摄影，看上下两处 | 说得出为什么是四次；名单里摄影是 0 位，上面却还写着 2 门 |
 | 2 | 装上 TanStack Query，两处都改用 `useQuery` | 刷新后只打印一次；等的时候有话说 |
 | 3 | 加一块“课程详情”，在陶艺和水彩之间来回点；再试一门没有的课 | 点回陶艺，马上就有；没有的课，等上好几秒才说没拿到，说得出它在等什么 |
-| 4 | 报名改用 `useMutation`，成功后让名单作废 | 报名摄影，名单变 0 位，上面也变成 1 门 |
+| 4 | 报名改用 `useMutation`，成功后让名单作废 | 改好后刷新页面，摄影又是 1 位；报名摄影，名单变 0 位，上面也变成 1 门 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -145,7 +151,7 @@ export default function App() {
 
 **第 2 步**
 - 先讲：它替你保管从服务器拿来的东西，按名字存放。
-- 必讲：运行 `npm install @tanstack/react-query`。在 `src/main.jsx` 里造一个 `const queryClient = new QueryClient();`，用 `<QueryClientProvider client={queryClient}>` 包住 `<App />`。组件里写 `useQuery({ queryKey: ['courses'], queryFn: getCourses })`。`queryKey` 一样，就是同一份，同时要也只去一次。
+- 必讲：在另一个终端运行 `npm install @tanstack/react-query`，装好后页面还说找不到它，就重新启动 `npm run dev`。在 `src/main.jsx` 里造一个 `const queryClient = new QueryClient();`，用 `<QueryClientProvider client={queryClient}>` 包住 `<App />`，原来有的 `<BrowserRouter>` 留着。组件里写 `useQuery({ queryKey: ['courses'], queryFn: getCourses })`。`queryKey` 一样，就是同一份，同时要也只去一次。
 - 提示：① `new QueryClient()` 写在组件外面，不然每次都是新的。 ② 把那个对象写成 `listQuery`，两处都用它。 ③ 先看 `isPending`，再看 `isError`，最后才用 `data`。
 - 过关前问：`Summary` 里，名单还没到，`data` 是什么？
 - 参考答案：`undefined`。直接 `data.filter` 会出错，要先说一句正在拿。
@@ -158,7 +164,7 @@ export default function App() {
 - 参考答案：加 `staleTime: 60_000`，一分钟之内就当它是新的。名额这种常变的，时间设短一点。
 
 **第 4 步**
-- 先讲：拿数据用 `useQuery`，改数据用 `useMutation`。
+- 先讲：拿数据用 `useQuery`，改数据用 `useMutation`。假服务器的名额记在页面里，刷新才会回到开头，每改一次都先刷新再试。
 - 必讲：成功以后说一声“名单作废了”，它就去重新拿，所有用到的地方一起更新：`onSuccess: () => queryClient.invalidateQueries({ queryKey: ['courses'] })`。
 - 提示：① `const queryClient = useQueryClient();`。 ② `mutationFn: signUp`，点的时候 `signup.mutate(course.id)`。 ③ 送的时候 `signup.isPending` 是真的，拿它停用按钮。
 - 过关前问：报名以后看 Console，课程详情为什么也重新拿了？

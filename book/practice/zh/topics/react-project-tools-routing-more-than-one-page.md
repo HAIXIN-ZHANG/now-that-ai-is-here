@@ -14,7 +14,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，放在两个文件夹里，互不影响。已经有的，进到里面运行 `npm run dev`。没有的，先运行这段，再用 VS Code 打开它：
+这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
 npm create vite@latest react-signup -- --template react --no-interactive &&
@@ -22,9 +22,13 @@ cd react-signup &&
 npm install
 ```
 
-它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-先不装别的。把 `src/App.jsx` 整个换成下面这样，上次写的想留，先另存成别的名字：
+看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+
+装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+
+先不装别的。先看 `src/App.jsx`。里面有自己写的、想留的，就抄一份：`npm run dev` 占着一个终端，在 VS Code 里再开一个，敲 `ls src` 看哪些名字用过了，再挑一个没用过的，比如 `cp src/App.jsx src/App-1.jsx`，看到新文件了再换。换了以后页面没变，就看 `src/main.jsx` 里引的是不是 `./App.jsx`。把它整个换成下面这样：
 
 ```jsx
 import { useState } from 'react';
@@ -108,7 +112,7 @@ export default function App() {
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 点进陶艺，看地址栏；再刷新，再试浏览器的返回 | 说得出地址一直没变，所以刷新和返回都不对 |
-| 2 | 装上 React Router，给名单和课程页各一个网址；先用 `<a>`，再换成 `<Link>` | 点课名，网址变成 `/courses/c1`；换成 `<Link>` 后，“随手记”里的字不会丢 |
+| 2 | 装上 React Router，给名单和课程页各一个网址；先用 `<a>`，再换成 `<Link>` | 点课名，网址变成 `/courses/c1`；换成 `<Link>`、刷新页面以后，写好随手记再点课名，字不会丢 |
 | 3 | 按网址里的 `id` 找到那门课，写错的 `id` 和写错的网址都有话说 | `/courses/c2` 刷新还是水彩；`/courses/c99` 和 `/nope` 各有一句提示 |
 | 4 | 把页头搬进共用的外框，加一条导航；说出上线以后刷新可能出什么事 | 三个页面共用一个页头；说得出服务器要怎样配合 |
 
@@ -123,11 +127,11 @@ export default function App() {
 
 **第 2 步**
 - 先讲：路由就是一张对照表：什么网址，显示什么组件。
-- 必讲：运行 `npm install react-router`，在 `src/main.jsx` 里用 `<BrowserRouter>` 包住 `<App />`。`App` 里写 `<Routes>`，每一行 `<Route path="…" element={…} />`。先用 `<a href>` 点一次，整页重新加载，随手记的字没了；`<Link to>` 只换网址和内容，不重新加载。
+- 必讲：在另一个终端运行 `npm install react-router`，再到 `src/main.jsx` 里用 `<BrowserRouter>` 包住 `<App />`，已经包过的不用再包。`App` 里写 `<Routes>`，每一行 `<Route path="…" element={…} />`。先用 `<a href>` 点一次，整页重新加载，随手记的字没了；`<Link to>` 只换网址和内容，不重新加载。
 - 提示：① 都从 `react-router` 引入。 ② 两条：`/` 是名单，`/courses/:id` 是课程页。 ③ `` <Link to={`/courses/${course.id}`}> ``。
 - 过关前问：为什么不用 `<button>` 加 `useNavigate` 来换页面？
 - 参考答案：链接可以在新窗口打开、复制地址，键盘和读屏软件也认得。`useNavigate` 留给不是人点链接的时候，比如报完名自动去下一页。
-- 装的时候说 Node 版本不够，就先看它要多少。写这份时，React Router 8 要 Node 22.22 以上。网上教程写着 `react-router-dom` 的，是旧的包名，第 8 版起都从 `react-router` 引入。
+- 装之前先敲 `node -v`。写这份时，React Router 8 要 Node 22.22 以上，不够就先从官网装新的 LTS 版，再重开终端。装好后页面还说找不到它，就重新启动 `npm run dev`。网上教程写着 `react-router-dom` 的，是旧的包名，第 8 版起都从 `react-router` 引入。
 
 **第 3 步**
 - 先讲：冒号后面的 `id` 是一个空位，网址填什么，它就是什么。

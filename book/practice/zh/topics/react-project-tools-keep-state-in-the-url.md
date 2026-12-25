@@ -14,7 +14,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，放在两个文件夹里，互不影响。已经有的，进到里面运行 `npm run dev`。没有的，先运行这段，再用 VS Code 打开它：
+这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
 npm create vite@latest react-signup -- --template react --no-interactive &&
@@ -22,9 +22,17 @@ cd react-signup &&
 npm install
 ```
 
-它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-还没装过 React Router 的，运行 `npm install react-router`。把 `src/main.jsx` 换成：
+看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+
+装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+
+`npm run dev` 占着一个终端，在 VS Code 里再开一个。还没装过 React Router 的，先敲 `node -v`，写这份时它要 22.22 以上，够了再运行 `npm install react-router`。
+
+`src/main.jsx` 和 `src/App.jsx` 都要换。里面有自己写的、想留的，先各抄一份：敲 `ls src` 看哪些名字用过了，再挑没用过的，比如 `cp src/main.jsx src/main-1.jsx` 和 `cp src/App.jsx src/App-1.jsx`，看到新文件了再换。
+
+把 `src/main.jsx` 换成：
 
 ```jsx
 import { StrictMode } from 'react';
@@ -137,7 +145,7 @@ export default function App() {
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 选“周末”，搜“陶”，点进陶艺入门，再按返回 | 四门课又都出来了；说得出两个条件去了哪里 |
-| 2 | 把“哪天上课”改成从网址读、往网址写 | 选周末，网址变成 `/?day=weekend`；刷新和返回都还在 |
+| 2 | 把“哪天上课”改成从网址读、往网址写 | 改好后刷新页面，选周末，网址变成 `/?day=weekend`；再刷新、点进课再返回，都还在 |
 | 3 | 课名也放进网址，两个条件不会互相冲掉 | 网址里同时有 `day` 和 `q`；换成“都可以”，`day` 就从网址里消失 |
 | 4 | 手动把网址改成 `/?day=abc`，让页面照常能用；再给五样状态分类 | 当成“都可以”来显示；五样都有答案和理由 |
 
