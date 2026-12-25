@@ -296,6 +296,26 @@ async function checkSavedShelfRows(page: Page, card: Locator) {
   }
 }
 
+// Safari kept the first visit's row when saved progress arrived after the page was already painted.
+test('a returning reader on a phone gets the resume button on its own row', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  const root = at(readingRoot('life', 'zh'));
+  await page.goto(root + 'essay-46/');
+  await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+  await page.mouse.move(180, 400);
+  await page.mouse.wheel(0, 1000);
+  await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, readingKey('life', 'zh'))).toBe('essay-46');
+  const row = page.locator('#books [data-edition="life"] .shelf-actions');
+  await focusBeforeRestore(page, at('/zh/books/'), root + 'opening/', row.locator('.entry-actions a').first());
+  const [resume, restart] = [/^继续阅读/, /^从头读/].map(name => row.getByRole('link', { name }));
+  await expect(restart).toBeFocused();
+  const [first, second, contents, all] = await Promise.all([resume, restart, row.getByRole('button', { name: '目录' }), row]
+    .map(async part => (await part.boundingBox())!));
+  expect(first.width).toBeCloseTo(all.width, 0);
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+  expect(Math.abs(second.y - contents.y)).toBeLessThan(2);
+});
+
 if (editions.length) {
   const guideEnabled = editions.some(book => book.bookId === 'guide');
   for (const locale of ['zh', 'en'] as const) {

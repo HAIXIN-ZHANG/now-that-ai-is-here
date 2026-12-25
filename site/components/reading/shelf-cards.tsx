@@ -63,7 +63,7 @@ export function EditionActions({ item, locale }: Props) {
     {saved && <small className="entry-place">{last}</small>}
     {saved?.nearby && <small>{locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off'}</small>}
     {fallback && <small>{fallback}</small>}
-    <div className="entry-actions">
+    <div className="entry-actions" data-resume={!!resume}>
       {/* Keep a focused start link pointing to the opening when saved progress arrives. */}
       {resume && <a href={local(resume.href)} onClick={resume.onContinue} onPointerMove={followLight} aria-label={action + ' · ' + title}>{action}</a>}
       <a href={local(start)} onClick={resume ? undefined : saved?.onContinue} onPointerMove={followLight} aria-label={startLabel + ' · ' + title}>{startLabel}</a>
