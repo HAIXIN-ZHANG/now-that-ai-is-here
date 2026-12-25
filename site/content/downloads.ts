@@ -26,11 +26,11 @@ export function volumeOneDownloadLinks(locale: Locale) {
     {
       edition: 'revised',
       path: revisedVolumeOnePdf.path,
-      label: zh ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}，不含网页版第 5、44–46、48 章的新修订）`
-        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}). Excludes web revisions to Chapters 5, 44–46 and 48.`,
+      label: zh ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}，不含网页版第 5、43–46、48 章的新修订）`
+        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}). Excludes web revisions to Chapters 5, 43–46 and 48.`,
       name: zh ? '第一册 · 修订版' : 'Volume I · Chinese revised edition',
-      detail: zh ? `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · 含${revisedPdfPrint.zh}，不含网页版第 5、44–46、48 章的新修订`
-        : `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}. Excludes web revisions to Chapters 5, 44–46 and 48.`,
+      detail: zh ? `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · 含${revisedPdfPrint.zh}，不含网页版第 5、43–46、48 章的新修订`
+        : `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}. Excludes web revisions to Chapters 5, 43–46 and 48.`,
     },
     {
       edition: 'first',
