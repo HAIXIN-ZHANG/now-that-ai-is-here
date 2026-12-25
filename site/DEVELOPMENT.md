@@ -27,9 +27,11 @@ NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:core -- --workers=2
 
 ## Source-to-page reader
 
-The [Chinese manifest](content/manifest.ts) binds each approved manuscript to its book, stable identifier, slug, order and source fingerprint. [English edition entries](content/english-edition.ts) identify full adaptations and chapter overviews. The [book catalog](config/books.ts) supplies titles, covers, availability and same-language destinations for the two books. Keep an existing public slug when replacing its source. Check old shared headings and saved positions when editing section titles.
+The [Chinese manifest](content/manifest.ts) binds each approved manuscript to its book, stable identifier, slug, order and source fingerprint. [English edition entries](content/english-edition.ts) identify full adaptations and chapter overviews. The [book catalog](config/books.ts) supplies titles, covers, availability and same-language destinations for the three books. Keep an existing public slug when replacing its source. Check old shared headings and saved positions when editing section titles.
 
 The build reads the listed Markdown files, verifies source fingerprints and parses a constrained set of headings, paragraphs, lists, links, code and tables. It resolves internal links before generating the page. Search indexes include the approved body text in the requested language, with its chapter identity and real heading destinations. Keep a pending translation or overview out of that language's body index. See the [content contract](../docs/content-contract.md).
+
+The [practice section](../docs/roadmap.md#practice-section) has its own source. The [catalogue](content/practice-catalogue.json) lists the topics and their order, and each prompt is one Markdown file in [`book/practice/zh/topics/`](../book/practice/zh/topics/), named after its topic ID. [`practice.ts`](content/practice.ts) reads both, builds the pages under `/zh/practice/` and stops the build when a prompt is incomplete. A listed topic without a file shows as not written yet.
 
 The [print edition](../book/print/volume-one/README.md) has its own ordered source fingerprint and reference PDF. The website links to the downloadable copy. Any new print requires its own pagination, diagram, prototype and link checks.
 

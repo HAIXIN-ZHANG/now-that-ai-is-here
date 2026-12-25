@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 24 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 25 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -31,7 +31,7 @@ Two lines run side by side: **the books** and **practice**. This table gives the
 | Stage | The books | Practice | What should be true at the end |
 | --- | --- | --- | --- |
 | **1. Now: make sure it works for people** | Three to five readers try Volume I. Close Phase 1 and freeze the design. | A few friends try the first seven topics of the sign-up project. Fix what stops them. | Someone new gets a page online. A reader can explain one mechanism in their own words. |
-| **2. Next: finish the first path** | Revise the guide drafts. Continue Volume I corrections. | Write the ten missing topics in version 1. Link chapters and topics both ways. Then adapt the first path into English. | One path is complete from an empty folder to a working sign-up page, in both languages. |
+| **2. Next: finish the first path** | Revise the guide drafts. Continue Volume I corrections. | Version 1 has all 25 topics written. Link chapters and topics both ways. Then adapt the first path into English. | One path is complete from an empty folder to a working sign-up page, in both languages. |
 | **3. Then: go further along the same path** | English edition of the guide, if readers ask for it. | Versions 2 to 5 of the sign-up project: it remembers, answers, holds up and makes trade-offs. Decide on the learner skill. | A learner can take one project from a page to a small system and say why it is built that way. |
 | **All the time: look after it** | Corrections, dependency updates, print kept in step with the text. | Recheck topics that date quickly. Mark or withdraw what nobody can check. | What is published still works. |
 
@@ -66,7 +66,16 @@ More directions, the levels above basics and a reader app stay further off. They
 
 **22 December · shipped through [#143](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/143).** [#122](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/122) and [#123](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/123) clarified draft labels, navigation and chapter endings. [#132](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/132) restored footer landmarks and directory returns. [#137](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/137) and [#141](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/141) improved header contrast, aligned share cards and fixed Back after a broken heading link. [#138](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/138) added English and Chinese RSS feeds. [#139](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/139) separated book and project credits and [#140](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/140) updated the Volume II PDF credits. [#143](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/143) kept the next-chapter control visible through scroll bounce.
 
-**On main after that release.** [#144](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/144) added a regression test for Back from a chapter URL without a fragment ([push CI](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51080096341)). [#142](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/142) split browser checks into tiers and changed manual releases to reuse the tested Pages archive ([push CI](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51081839893)). Both runs passed. The new release path has yet to be used for a public deployment. The physical iPhone walk, reader trial and phase sign-off remain open.
+**Testing and release changes.** [#144](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/144) added a regression test for Back from a chapter URL without a fragment ([push CI](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51080096341)). [#142](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/142) split browser checks into tiers and changed manual releases to reuse the tested Pages archive ([push CI](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51081839893)). Both runs passed. Public releases since 23 December use the new path.
+
+**23–25 December · live as [`c0beed9`](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/actions/runs/51783494178).**
+
+- **Text:** Volume I Chapters 5, 44–46 and 48 were revised in both languages ([#150](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/150)).
+- **Pages:** The entry pages, header and footer follow the accepted Figma frames ([#159](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/159)). The Chinese [practice section](#practice-section) opened ([#160](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/160), [#166](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/166)).
+- **Reading places:** Returning to the shelf and to a saved position is more reliable ([#169](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/169), [#173](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/173), [#180](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/180)).
+- **Code:** Styles moved into Panda recipes ([#154](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/154), [#156](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/156)). Controls and dialogs are shared ([#162](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/162), [#164](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/164), [#165](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/165)). The [code standards](engineering.md#code-standards) are written down and checked ([#176](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/176)).
+
+The physical iPhone walk, reader trial and phase sign-off remain open.
 
 <a name="t-022-transfer"></a>
 
