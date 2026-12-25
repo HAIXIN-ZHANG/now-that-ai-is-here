@@ -6,6 +6,7 @@ import re
 import unicodedata
 from pathlib import Path
 
+from frozen_xref import frozen_bytes
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject
 
@@ -78,8 +79,9 @@ def main():
     writer.root_object[NameObject("/Version")] = NameObject("/1.5")
     repair_maps(writer)
     writer.add_metadata({"/Author": "缸子太子与世界"})
+    data = frozen_bytes(writer)
     with args.output.open("xb") as out:
-        writer.write(out)
+        out.write(data)
     check = PdfReader(args.output, strict=True)
     require(len(check.pages) == 293 and "A5-R4" in check.pages[1].extract_text(), "Wrong edition")
     raw = [page.extract_text() for page in check.pages]
