@@ -1,0 +1,157 @@
+---
+name: 慢的事放后台：排队、领取和重来
+line: 两个人抢着做同一件，还有一件谁也没做。
+need: 会一点 SQL，会写循环
+time: 约 60 分钟
+out: 一个不抢活、断电能接、坏了会停的小队列
+checked: 2026-12-25
+---
+## 主题 · 慢的事放后台：排队、领取和重来
+
+### 开始前问
+
+1. 点了“生成报告”，网页转圈两分钟。你觉得该怎么改？
+2. 会写 `UPDATE` 吗？`node -v` 是多少？（要 24 或更新）
+
+### 起始代码
+
+请对方新建一个文件夹 `agent-queue`，用 VS Code 打开，建好三个文件。
+
+`queue.mjs`：
+
+```js
+import { DatabaseSync } from 'node:sqlite'; // Node 自带的小数据库
+
+export const db = new DatabaseSync('queue.db', { timeout: 5000 });
+db.exec(`
+  CREATE TABLE IF NOT EXISTS jobs (
+    id INTEGER PRIMARY KEY, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'waiting',
+    tries INTEGER NOT NULL DEFAULT 0, lease_until INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE IF NOT EXISTS sent (id INTEGER PRIMARY KEY, job_id INTEGER NOT NULL, text TEXT NOT NULL);
+`);
+```
+
+`add.mjs`：
+
+```js
+import { db } from './queue.mjs';
+
+const add = db.prepare('INSERT INTO jobs (text) VALUES (?)');
+for (const text of process.argv.slice(2)) add.run(text);
+console.log(db.prepare('SELECT id, text, status, tries FROM jobs').all());
+```
+
+`worker.mjs`：
+
+```js
+import { setTimeout as wait } from 'node:timers/promises';
+import { db } from './queue.mjs';
+
+const me = process.argv[2] ?? '甲';
+while (true) {
+  const job = db.prepare("SELECT * FROM jobs WHERE status = 'waiting' ORDER BY id LIMIT 1").get();
+  if (!job) break;
+  console.log(me, '在做', job.id, job.text);
+  await wait(500);
+  db.prepare('INSERT INTO sent (job_id, text) VALUES (?, ?)').run(job.id, job.text);
+  db.prepare("UPDATE jobs SET status = 'done' WHERE id = ?").run(job.id);
+}
+console.log(me, '没有活了，已发出：', db.prepare('SELECT COUNT(*) AS n FROM sent').get().n);
+```
+
+先放四件：`node add.mjs 小结 周报 提醒 整理`。想重来，就停掉程序，删掉这个文件夹里的 `queue.db`。
+
+### 跳过小题
+
+1. （第 2 步）先查再改，两个人一起来会怎样？
+2. （第 3 步）领了活的人断电了，这件活怎么回到队里？
+3. （第 5 步）队列能保证每件事正好只做一次吗？
+
+### 学完能做到
+
+- 用数据库里的一张表做队列，两个人不会抢到同一件。
+- 处理断电、一直失败和做了两遍这三种情况。
+
+### 不讲
+
+云上的队列怎么开、定时任务、排出先后等级。
+
+### 依据
+
+[SQLite：RETURNING](https://sqlite.org/lang_returning.html)、[Postgres：SKIP LOCKED](https://www.postgresql.org/docs/current/sql-select.html)、[AWS：SQS 的可见时限](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+
+### 步骤
+
+| 步 | 做什么 | 做到算完 |
+|---|---|---|
+| 1 | 放四件活，开两个终端，几乎同时跑 `node worker.mjs 甲` 和 `node worker.mjs 乙` | 看到同一件被做了两次，发出的数目比 4 多 |
+| 2 | 改成一句话领取：查和改放在同一条 `UPDATE` 里 | 再来一次，四件活分着做，发出正好 4 |
+| 3 | 加上租约：领走 3 秒内没做完，别人可以再领 | 做到一半按 Ctrl + C，3 秒后另一个人把它做完了 |
+| 4 | 失败了放回去，最多 3 次，再不行就停在 `failed` | 名叫“写坏了”的那件试了 3 次就停，别的照常做完 |
+| 5 | 让同一件活做两遍也只发出一次 | 故意再领一次已经发过的，`sent` 里还是一条 |
+
+### 每步怎么带（只给 AI 看）
+
+**第 1 步**
+- 先讲：慢的事，网页先说“收到了”，写进一张单子，由后台的人慢慢做。这个人叫 worker。
+- 必讲：先查后改，中间有一条缝。两个人同时查，看到的是同一件。
+- 提示：① 两条命令先在两个终端里打好，再一起按回车。也可以写成一行：`node worker.mjs 甲 & node worker.mjs 乙`。 ② 看“在做 1”出现了几次。 ③ 发出了几条？
+- 过关前问：要是这四件是给学员发退款，会怎样？
+- 参考答案：同一个人收到两次钱。
+
+**第 2 步**
+- 先讲：把查和改变成一个动作，数据库会让它们一个一个来。
+- 必讲：先把这句给他看，讲清三段：括号里挑一件，外面改状态，`RETURNING *` 把领到的交回来。`UPDATE jobs SET status = 'running' WHERE id = (SELECT id FROM jobs WHERE status = 'waiting' ORDER BY id LIMIT 1) RETURNING *`
+- 提示：① 用 `.get()` 拿到领到的那一件，没有就是 `undefined`。 ② 换掉原来的 `SELECT`。 ③ 删掉 `queue.db`，重放四件，再两个人一起跑。
+- 过关前问：换成 Postgres，很多 worker 一起抢，还要多加什么？
+- 参考答案：常见的写法是在里面那句加 `FOR UPDATE SKIP LOCKED`，别人锁住的就跳过，去拿下一件。
+
+**第 3 步**
+- 先讲：领走了的人断电，单子上还写着“正在做”，就再也没人碰它了。
+- 必讲：所以领的时候写上“到几点为止归我”，这叫租约（lease）。过了点还没做完，就当他不在了。
+- 提示：① 领的时候加 `lease_until = ?`，填 `Date.now() + 3000`。 ② 里面的条件变成：在等的，或者正在做、可是过了点的。 ③ 做的那段时间先调成 2 秒，好按 Ctrl + C。
+- 接的人要在 3 秒以后再启动，因为没活时它就结束了。
+- 过关前问：有件活本来就要做 10 秒，租约只有 3 秒，会怎样？
+- 参考答案：还在做就被别人领走，做了两遍。要么租约放长，要么边做边续。
+
+**第 4 步**
+- 先讲：有的活怎么做都会坏。一直放回去，它就一直占着人。
+- 必讲：领的时候 `tries` 加 1。失败了没到 3 次就放回 `waiting`，到了就停在 `failed`，留给人看。
+- 提示：① 做活的那段包进 `try...catch`，文字是“写坏了”就 `throw`。 ② 看 `job.tries`。 ③ 把 `error.message` 也存下来，多加一列要重建表，练习时删掉文件就行。
+- 过关前问：三次之间，要不要隔一会儿？
+- 参考答案：要。那边可能正忙，马上再试多半还是失败。可以让下一次能领的时间往后推。
+- 断电的那种，每次也算一次。不然一件会让程序崩掉的活，会永远被领来领去。
+
+**第 5 步**
+- 先讲：发出去了，还没来得及写“做完了”就断电。再领的人不知道已经发过。
+- 必讲：所以要让做两遍和做一遍结果一样，这叫幂等（idempotent）。办法是给每件事一个号，同一个号只收一次。
+- 提示：① 给 `sent` 的 `job_id` 加上 `UNIQUE`。 ② 插入时用 `INSERT OR IGNORE`。 ③ 把一件做完的手动改回 `waiting`，再跑一次。
+- 过关前问：发的是真的邮件，不在自己的数据库里，怎么办？
+- 参考答案：看对方的接口收不收一个“这次的编号”，有就带上；没有，就先记下要发，再发，出了岔子由人来看。
+
+### 跳过小题的答案（只给 AI 看）
+
+1. 都看到同一件，做两遍。
+2. 租约过了点，别人就能再领。
+3. 不能指望。多半是“至少一次”，要让做两遍也没事。
+
+### 常见错误（只给 AI 看）
+
+- 把状态改成了 `running`，却忘了把过期的也算进能领的。
+- `catch` 里只打印，没有改状态，那件活就卡住了。
+- 用户那边没有地方看结果，不知道做完了没有。
+
+### 讲清楚
+
+1. 云上的 SQS，和你这张表，哪些想法是一样的？
+2. 英文试一句：What happens if a worker crashes in the middle of a job?
+
+答案要点（只给 AI 看）：
+
+1. 领走了先藏起来一阵，过了点没说做完就再放出来；试太多次的放到一边；做两遍要没事。
+2. Its lease runs out and another worker picks up the job. The job is safe to run twice, so nothing gets sent again.
+
+### 下一个主题
+
+记忆：记什么，什么时候拿出来。

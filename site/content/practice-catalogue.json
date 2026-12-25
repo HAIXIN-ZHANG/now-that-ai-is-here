@@ -2011,6 +2011,7 @@
       "slug": "agents-in-production",
       "name": "把 Agent 放进产品",
       "field": "AI 应用",
+      "overview": {"line": "自己电脑上能跑，离别人每天放心用，还差几站。", "stages": [{"name": "先看整条路", "start": 1, "end": 1}, {"name": "断了接得上", "start": 2, "end": 5}, {"name": "认得人，分得了工", "start": 6, "end": 7}, {"name": "换得动，守得住", "start": 8, "end": 9}]},
       "topics": [
         {"id": "agents-in-production-follow-one-message-end-to-end", "title": "一条消息从进来到回答，经过哪几站"},
         {"id": "agents-in-production-where-to-keep-chats-and-runs", "title": "对话和运行记录存在哪里"},
@@ -2027,6 +2028,7 @@
       "slug": "ai-coding-tools",
       "name": "AI 编程工具",
       "field": "AI 应用",
+      "overview": {"line": "它写得快，你得知道自己要什么。", "stages": [{"name": "选好地方", "start": 1, "end": 1}, {"name": "把规矩写下来", "start": 2, "end": 3}, {"name": "动手前和做完后", "start": 4, "end": 5}, {"name": "守住权限", "start": 6, "end": 6}]},
       "topics": [
         {
           "id": "ai-coding-tools-chat-editor-or-command-line",
