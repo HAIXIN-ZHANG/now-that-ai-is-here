@@ -94,8 +94,9 @@ def main():
     repair_maps(writer)
     mark_printing(writer)
     writer.add_metadata({"/Author": "缸子太子与世界", "/Subject": "A5-R5 · Wrapped code with continuation marks"})
+    data = frozen_bytes(writer)
     with args.output.open("xb") as out:
-        out.write(frozen_bytes(writer))
+        out.write(data)
     check = PdfReader(args.output, strict=True)
     require(len(check.pages) == 293 and "A5-R5" in check.pages[1].extract_text(), "Wrong edition")
     raw = [page.extract_text() for page in check.pages]

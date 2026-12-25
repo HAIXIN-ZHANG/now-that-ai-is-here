@@ -20,6 +20,8 @@ def frozen_bytes(writer):
         raise ValueError("Unexpected cross-reference stream. Check the pypdf pin")
     body = start + head.end()
     after = body + int(head[1])
+    if not data.startswith(b"\nendstream\nendobj\n", after):
+        raise ValueError("Unexpected cross-reference stream length")
     table = zlib.decompress(data[body:after])
     rows = [table[i:i + 7] for i in range(0, len(table), 7)]
     if any(len(row) != 7 or row[5:] != b"\0\0" for row in rows):
