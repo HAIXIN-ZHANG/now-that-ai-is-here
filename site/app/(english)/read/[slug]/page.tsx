@@ -1,4 +1,4 @@
-import { VolumeOneChapter } from '../../../../components/document-layout.tsx';
+import { VolumeOneChapter } from '../../../document-layout.tsx';
 import { glossaryForChapter, volumeOneStudy } from '../../../../content/volume-one-study.ts';
 import { chapterStops } from '../../../../components/reading/study-routes.tsx';
 import { ReadingRoute, RouteStatus } from '../../../../components/reading/reading-route.tsx';
@@ -24,7 +24,7 @@ import { BookNavigation } from '../../../../components/reading/book-navigation.t
 import { OnThisPage } from '../../../../components/reading/on-this-page.tsx';
 import { ReaderLayout } from '../../../../components/reading/reader-layout.tsx';
 import { ReaderLandingHeader } from '../../../../components/reader-landing-header.tsx';
-import { hasEnglishClosingNavigation } from '../../../../components/reading/english-closing-navigation.ts';
+import { hasEnglishClosingNavigation } from '../../../../content/english-closing-navigation.ts';
 import { chapterLanguageOptions } from '../../../../components/reading/chapter-language-options.ts';
 import { ReaderFooter } from '../../../../components/reader-footer.tsx';
 import { ChapterPagination, chapterEndNext } from '../../../../components/reading/chapter-pagination.tsx';

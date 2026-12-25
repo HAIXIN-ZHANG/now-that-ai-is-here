@@ -1,17 +1,14 @@
 import { defineRecipe } from '@pandacss/dev';
+import { hairline, layer, radius, touch, uiFont } from './foundations.ts';
 
 // Practice: the index, how-to-use, project, direction and list pages in the shared page column, and a page for each topic.
-const touch = 'token(sizes.size.actionMin)';
-const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
 const serif = 'token(fonts.readingChinese)';
-const ui = (size: 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
-  `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
-const muted = { color: 'token(colors.fg.muted)', font: ui('subhead', 1.6) } as const;
+const muted = { color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) } as const;
 const card = { borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)' } as const;
 
 const marker = {
   display: 'grid', placeItems: 'center', width: '28px', height: '28px', border: '1px solid token(colors.border.control)', borderRadius: '50%',
-  color: 'token(colors.fg.link)', font: ui('footnote', 1, 600),
+  color: 'token(colors.fg.link)', font: uiFont('footnote', 1, 600),
 } as const;
 
 export const practicePage = defineRecipe({
@@ -22,7 +19,7 @@ export const practicePage = defineRecipe({
     // Low specificity: shared components inside the page keep their own type.
     '& :where(h2, h3, p, ul, ol, dl, dd)': { margin: 0 },
     '& :where(ul, ol)': { padding: 0, listStyle: 'none' },
-    '& :where(small)': { color: 'token(colors.fg.muted)', font: ui('label', 1.5) },
+    '& :where(small)': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
     '& h2': { margin: '36px 0 12px', font: '700 1.0625rem/1.53 token(fonts.ui)', letterSpacing: 0, scrollMarginBlockStart: '5rem' },
     '& code': { font: '.94em token(fonts.mono)', overflowWrap: 'anywhere' },
     '& .practice-dek': { marginTop: '8px', color: 'token(colors.fg.muted)', font: '400 1rem/1.625 token(fonts.ui)' },
@@ -56,10 +53,10 @@ export const practicePage = defineRecipe({
       display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', margin: '16px 0 18px', counterReset: 'version',
       '& li': {
         position: 'relative', display: 'grid', justifyItems: 'center', gap: '8px', counterIncrement: 'version', color: 'token(colors.fg.muted)',
-        font: ui('label', 1.43), textAlign: 'center',
+        font: uiFont('label', 1.43), textAlign: 'center',
       },
       '& li::before': {
-        ...marker, content: 'counter(version)', zIndex: 1, borderColor: 'token(colors.border.default)', background: 'token(colors.bg.canvas)',
+        ...marker, content: 'counter(version)', zIndex: layer.raised, borderColor: 'token(colors.border.default)', background: 'token(colors.bg.canvas)',
         color: 'token(colors.fg.muted)',
       },
       '& li + li::after': {
@@ -71,8 +68,8 @@ export const practicePage = defineRecipe({
       },
     },
     '& .practice-preview': {
-      display: 'grid', gap: '4px', width: '228px', padding: '20px', borderRadius: '24px', background: 'token(colors.bg.canvas)',
-      font: ui('label', 1.57), boxShadow: '0 1px 2px token(colors.glass.shade), 0 12px 30px -12px token(colors.glass.shade)',
+      display: 'grid', gap: '4px', width: '228px', padding: '20px', borderRadius: radius.large, background: 'token(colors.bg.canvas)',
+      font: uiFont('label', 1.57), boxShadow: '0 1px 2px token(colors.glass.shade), 0 12px 30px -12px token(colors.glass.shade)',
       '& strong': { font: `700 1.125rem/1.45 ${serif}` },
       '& span': { color: 'token(colors.fg.muted)' },
       '& .practice-preview-seats': { color: 'inherit', fontWeight: 500 },
@@ -82,7 +79,7 @@ export const practicePage = defineRecipe({
       },
       '& .practice-preview-action': {
         display: 'grid', placeItems: 'center', minHeight: touch, marginTop: '12px', borderRadius: '22px', background: 'token(colors.bg.subtle)',
-        color: 'token(colors.fg.link)', font: ui('subhead', 1.45, 700),
+        color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 700),
       },
     },
 
@@ -92,7 +89,7 @@ export const practicePage = defineRecipe({
       '& > div:first-child': { display: 'grid', gap: '4px', width: '100%' },
       '& h2': { margin: 0, font: `700 1.5rem/1.42 ${serif}` },
       '& p': { font: '400 1rem/1.625 token(fonts.ui)' },
-      '& p:first-child': { color: 'token(colors.fg.muted)', font: ui('label', 1.57, 500) },
+      '& p:first-child': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57, 500) },
       '& p:last-child': muted,
       '& .practice-version-look': { display: 'grid', justifyItems: 'center', gap: '12px' },
       '& .practice-version-action': { width: '100%', '&:empty': { display: 'none' } },
@@ -109,9 +106,9 @@ export const practicePage = defineRecipe({
       ...card, display: 'grid', gap: '12px', marginTop: '12px', padding: '18px',
       '& li': {
         justifySelf: 'start', maxWidth: '91%', padding: '10px 14px', border: hairline, borderRadius: '18px', background: 'token(colors.bg.canvas)',
-        font: ui('subhead', 1.6),
+        font: uiFont('subhead', 1.6),
       },
-      '& li[data-from="ai"] p:first-of-type': { marginBottom: '2px', color: 'token(colors.fg.muted)', font: ui('label', 1.57, 500) },
+      '& li[data-from="ai"] p:first-of-type': { marginBottom: '2px', color: 'token(colors.fg.muted)', font: uiFont('label', 1.57, 500) },
       '& li[data-from="reader"]': {
         justifySelf: 'end', borderColor: 'transparent', background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
       },
@@ -157,7 +154,7 @@ export const practicePage = defineRecipe({
       '& li > div': { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'baseline', gap: '2px 12px' },
       '& h3': { font: `700 1.125rem/1.45 ${serif}`, letterSpacing: 0 },
       '& p': { gridColumn: '1 / -1' },
-      '& p:last-child': { color: 'token(colors.fg.muted)', font: ui('label', 1.57) },
+      '& p:last-child': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57) },
     },
     '& .practice-copy': {
       marginBlock: '28px 20px',
@@ -169,23 +166,23 @@ export const practicePage = defineRecipe({
       '& h2': { font: `700 1.125rem/1.45 ${serif}` },
       '& .practice-opener': {
         display: 'grid', justifyItems: 'center', padding: '20px 0 28px', textAlign: 'center',
-        '& p': { color: 'token(colors.fg.muted)', font: ui('label', 1.43, 500) },
+        '& p': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.43, 500) },
         '& .practice-number': { color: 'token(colors.fg.link)', font: '400 2.875rem/1.09 token(fonts.readingEnglish)', marginBlock: '6px 10px' },
         '& h1': { margin: '0 0 10px', font: `700 1.6875rem/1.41 ${serif}`, textWrap: 'balance', '& span': { display: 'inline-block' } },
         '& > p:first-child + h1': { marginTop: '14px' },
       },
       '& .practice-line': { font: `400 1.0625rem/1.77 ${serif}` },
       '& .practice-facts': {
-        display: 'grid', gap: '8px', marginTop: '14px', font: ui('subhead', 1.6),
+        display: 'grid', gap: '8px', marginTop: '14px', font: uiFont('subhead', 1.6),
         '& > div': { display: 'grid', gridTemplateColumns: '48px minmax(0, 1fr)', gap: '16px' },
         '& dt': { color: 'token(colors.fg.muted)' },
       },
       '& .practice-cost': {
         ...card, marginTop: '24px', padding: '16px',
         '& h2': { margin: '0 0 8px' },
-        '& ul': { display: 'grid', gap: '2px', paddingInlineStart: '1.2em', listStyle: 'disc', font: ui('subhead', 1.6) },
+        '& ul': { display: 'grid', gap: '2px', paddingInlineStart: '1.2em', listStyle: 'disc', font: uiFont('subhead', 1.6) },
       },
-      '& .practice-how': { paddingInlineStart: '1.4em', listStyle: 'decimal', font: ui('subhead', 1.6) },
+      '& .practice-how': { paddingInlineStart: '1.4em', listStyle: 'decimal', font: uiFont('subhead', 1.6) },
       '& .practice-rescue': {
         marginTop: '12px',
         '& > li': { gridTemplateColumns: '60px minmax(0, 1fr) auto', gap: '12px', padding: '8px 18px' },
@@ -196,7 +193,7 @@ export const practicePage = defineRecipe({
         '& summary': { width: 'fit-content', listStyle: 'none', '&::-webkit-details-marker': { display: 'none' } },
         '& pre': {
           ...card, margin: '4px 0 0', padding: '16px 18px', maxHeight: '60vh', overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
-          font: ui('label', 1.7),
+          font: uiFont('label', 1.7),
         },
       },
       '& .practice-goal-list': { marginTop: '4px' },
@@ -223,13 +220,13 @@ export const practicePage = defineRecipe({
       borderBlock: hairline,
       '& summary': {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: touch, cursor: 'pointer', listStyle: 'none',
-        color: 'token(colors.fg.link)', font: ui('subhead', 1.45, 500), '&::-webkit-details-marker': { display: 'none' },
+        color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 500), '&::-webkit-details-marker': { display: 'none' },
       },
       '& nav': { paddingBottom: '12px' },
-      '& nav p': { margin: '14px 0 4px', color: 'token(colors.fg.muted)', font: ui('footnote', 1.54) },
+      '& nav p': { margin: '14px 0 4px', color: 'token(colors.fg.muted)', font: uiFont('footnote', 1.54) },
       '& li > :is(a, div)': {
         display: 'grid', gridTemplateColumns: '18px minmax(0, 1fr) auto', gap: '8px', minHeight: touch, padding: '11px 8px', marginInline: '-8px',
-        borderRadius: 'token(radii.shape.control)', color: 'inherit', textDecoration: 'none', font: ui('label', 1.57),
+        borderRadius: 'token(radii.shape.control)', color: 'inherit', textDecoration: 'none', font: uiFont('label', 1.57),
         '& > span:first-child': { color: 'token(colors.fg.muted)', fontVariantNumeric: 'tabular-nums' },
       },
       '& li > div': { color: 'token(colors.fg.muted)' },
@@ -268,10 +265,10 @@ export const practicePanel = defineRecipe({
     '& .practice-panel-card': {
       ...card, display: 'grid', padding: '16px 16px 8px',
       '& p': { display: 'grid', gap: '2px', margin: 0 },
-      '& small': { color: 'token(colors.fg.muted)', font: ui('label', 1.57), '& span': { display: 'inline-block' } },
+      '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57), '& span': { display: 'inline-block' } },
       '& strong': { font: `700 1.125rem/1.45 ${serif}` },
       '& div': { display: 'flex', flexWrap: 'wrap', columnGap: '22px', marginTop: '4px' },
-      '& div a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, font: ui('subhead', 1.45, 500) },
+      '& div a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, font: uiFont('subhead', 1.45, 500) },
     },
     '@media (min-width: 768px)': {
       marginTop: '52px',

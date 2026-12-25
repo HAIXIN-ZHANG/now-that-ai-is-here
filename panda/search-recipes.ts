@@ -1,8 +1,7 @@
 import { defineRecipe } from '@pandacss/dev';
 import { actionBase } from './recipes.ts';
+import { elevation, hairline, layer, radius, touch } from './foundations.ts';
 
-const touch = 'token(sizes.size.actionMin)';
-const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
 
 // The search panel inside one book. The cross-book palette below sits in the same dialog.
 export const searchDialog = defineRecipe({
@@ -10,11 +9,11 @@ export const searchDialog = defineRecipe({
   base: {
     position: 'fixed', inset: 'min(110px, 14vh) 0 auto', width: 'min(640px, calc(100% - 32px))',
     maxHeight: 'calc(100dvh - min(110px, 14vh) - 16px)', margin: '0 auto', padding: 0, overflow: 'auto',
-    borderRadius: 'token(radii.shape.panel)', boxShadow: '0 22px 50px rgb(0 0 0 / .22)',
+    borderRadius: 'token(radii.shape.panel)', boxShadow: elevation.searchDialog,
     font: '400 1rem/1.5 token(fonts.ui)',
     '& .search-toolbar': {
       display: 'flex', alignItems: 'center', gap: '4px', padding: '8px 12px', borderBottom: hairline,
-      position: 'sticky', top: 0, zIndex: 1, background: 'token(colors.bg.canvas)',
+      position: 'sticky', top: 0, zIndex: layer.raised, background: 'token(colors.bg.canvas)',
     },
     '& .search-field': {
       flex: 1, flexWrap: 'nowrap', alignItems: 'center', minWidth: 0, gap: 0, paddingInlineStart: '10px',
@@ -67,7 +66,7 @@ export const searchDialog = defineRecipe({
     // An upright tablet uses a bottom sheet for every reader panel.
     '@media (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
       '.reader-dock &': {
-        inset: 'auto 0 0', width: 'min(560px, 100%)', margin: '0 auto', borderRadius: '24px 24px 0 0',
+        inset: 'auto 0 0', width: 'min(560px, 100%)', margin: '0 auto', borderRadius: radius.sheetTop,
         paddingBottom: 'env(safe-area-inset-bottom)',
         '& button': { minInlineSize: '44px' },
         '& .search-field input': { minBlockSize: '44px' },

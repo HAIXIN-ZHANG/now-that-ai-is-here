@@ -4,8 +4,8 @@ import { centreSection, sectionTracker } from './reader-wide-contents.tsx';
 import { centreCurrentChapter } from './reader-sheet.tsx';
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
-import { withBasePath } from '../../config/deployment.ts';
 import { dismissDetails } from '../ui/dismiss-details.ts';
+import { MaskIcon } from '../ui/mask-icon.tsx';
 
 export function ReadingDisclosure({ label, compactLabel, dock = false, centreCurrent, children }: { label: string; centreCurrent?: boolean; compactLabel?: string; dock?: boolean; children: ReactNode }) {
   const details = useRef<HTMLDetailsElement>(null);
@@ -52,7 +52,7 @@ export function ReadingDisclosure({ label, compactLabel, dock = false, centreCur
       }
     }}>
     <summary ref={summary} className={dock ? 'reader-dock-action' : undefined} aria-label={label}>
-      <span className="reading-disclosure-icon" aria-hidden="true" style={{ maskImage: `url("${withBasePath('/icons/reader/section-list.svg', process.env.NEXT_PUBLIC_BASE_PATH)}")` }} />
+      <MaskIcon name="section-list" className="reading-disclosure-icon" />
       <span className="disclosure-label">{compactLabel ?? label}</span>
     </summary>
     <div className="reading-disclosure-body">{children}</div>

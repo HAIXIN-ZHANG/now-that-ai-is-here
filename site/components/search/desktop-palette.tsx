@@ -11,6 +11,7 @@ import { indexFilename } from './search-source.ts';
 import { SuggestionList, useSearchSuggestions } from './search-suggestions.tsx';
 import { Button } from '../ui/button.tsx';
 import { desktopPalette } from '../../styled-system/recipes/desktop-palette.js';
+import { MaskIcon } from '../ui/mask-icon.tsx';
 
 const path = (value: string) => withBasePath(value, process.env.NEXT_PUBLIC_BASE_PATH);
 export type PaletteIndex = { lookup: ReturnType<typeof paletteSearch> };
@@ -105,7 +106,7 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
   }}>
     <div className="search-toolbar">
       <div className="search-field">
-        <span className="search-trigger-icon" aria-hidden="true" style={{ maskImage: 'url("' + path('/icons/reader/search.svg') + '")' }} />
+        <MaskIcon name="search" className="search-trigger-icon" />
         <input ref={input} role="combobox" aria-label={m.title} aria-expanded={!!current} aria-autocomplete="list"
           aria-controls={current ? id + '-list' : undefined} aria-activedescendant={current ? option(Math.max(0, active)) : undefined}
           placeholder={m.placeholder} maxLength={160} autoComplete="off" type="search" value={query}

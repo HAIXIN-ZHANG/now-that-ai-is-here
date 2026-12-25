@@ -1,0 +1,86 @@
+import { paperTones, readerAccents } from './reader-palettes.ts';
+
+// Shared values that recipes use by name. Colours, type and spacing roles live in tokens.ts.
+// These stay plain constants because several mix in the accent or border colour: a root-level
+// CSS variable would resolve that colour before a chapter page applies its own palette.
+
+export const touch = 'token(sizes.size.actionMin)';
+export const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
+export const uiFont = (size: 'caption' | 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
+  `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
+
+const capsuleEdge = 'inset 0 1px 0 rgb(255 255 255 / .18)';
+export const elevation = {
+  capsule: `${capsuleEdge}, 0 6px 14px -8px color-mix(in srgb, token(colors.accent.default) 45%, transparent)`,
+  capsuleHover: `${capsuleEdge}, 0 12px 20px -10px color-mix(in srgb, token(colors.accent.default) 60%, transparent)`,
+  selectedOption: '0 1px 3px rgb(0 0 0 / .13)',
+  sliderThumb: '0 1px 4px rgb(0 0 0 / .25)',
+  status: '0 2px 12px rgb(0 0 0 / .1)',
+  passageMenu: '0 3px 10px rgb(0 0 0 / .17)',
+  toast: '0 5px 14px rgb(0 0 0 / .16)',
+  sectionMenu: '0 8px 22px rgb(0 0 0 / .13)',
+  dock: '0 8px 24px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
+  searchDialog: '0 22px 50px rgb(0 0 0 / .22)',
+  glossaryCard: '0 24px 60px rgb(0 0 0 / .22)',
+  readerSheet: '0 -10px 40px rgb(0 0 0 / .18)',
+  reportSheet: '0 -12px 32px rgb(0 0 0 / .12)',
+  languageSheet: '0 -12px 32px rgb(0 0 0 / .16)',
+  shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
+  homeCover: '0 15px 28px rgb(16 53 123 / .3)',
+  homeCoverCompact: '0 6px 14px rgb(16 53 123 / .2)',
+} as const;
+
+// The shade behind an open dialog.
+export const scrim = {
+  bookmarks: 'rgb(0 0 0 / .22)',
+  readerSheet: 'rgb(0 0 0 / .23)',
+  bottomSheet: 'rgb(0 0 0 / .24)',
+  figure: 'rgb(0 0 0 / var(--figure-backdrop-opacity, .6))',
+} as const;
+
+// The capsule's faint sheen and the light that follows the pointer.
+export const sheen = 'linear-gradient(rgb(255 255 255 / .08), transparent 75%)';
+export const pointerLight =
+  'radial-gradient(72px circle at var(--light-x, 50%) var(--light-y, 0px), rgb(255 255 255 / .16), transparent)';
+
+// Stacking order, lowest first. The first four order things inside one component.
+export const layer = {
+  behind: -1, raised: 1, above: 2, openMenu: 3,
+  panel: 4, chrome: 5, siteHeader: 8, skipLink: 10,
+} as const;
+
+export const radius = { large: '24px', sheetTop: '24px 24px 0 0' } as const;
+
+export const easing = {
+  // Runs a little past its target, for small things under the pointer.
+  spring: 'cubic-bezier(.34,1.56,.64,1)',
+  // The calm curve, which stops on its target.
+  settle: 'cubic-bezier(.2,.8,.2,1)',
+  // Side panels and the text column that makes room for them.
+  glide: 'cubic-bezier(.25,.78,.28,1)',
+  // Sheets and toasts, with a slight overshoot.
+  arrive: 'cubic-bezier(.18,.86,.24,1.08)',
+} as const;
+
+// Previews in reading settings. A light paper swatch and every accent swatch show the colour
+// they select. The dark paper swatches are lifted so four near-black pages can be told apart.
+export const swatch = {
+  tone: {
+    white: '#fff',
+    paper: paperTones.paper.base['bg-canvas'],
+    mist: paperTones.mist.base['bg-canvas'],
+    grey: paperTones.grey.base['bg-canvas'],
+  },
+  toneDark: { white: '#16181d', paper: '#2b251c', mist: '#1d2738', grey: '#303238' },
+  accent: readerAccents,
+  mode: { light: '#fff', dark: '#141416' },
+  toneEdge: '#797b81',
+  modeEdge: '#83858b',
+} as const;
+
+// The home cover: page edges down its side, the glint across it and the rule beside its quote.
+export const homeCover = {
+  pageEdges: '3px 0 #faf9f5, 4px 0 #bbb, 6px 0 #fff, 7px 0 #5558',
+  glint: 'radial-gradient(ellipse at var(--cover-glint, 50%) 20%, #fff4, transparent 70%)',
+  quoteRule: readerAccents.blue.base,
+} as const;

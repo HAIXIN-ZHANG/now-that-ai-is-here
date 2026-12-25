@@ -29,6 +29,32 @@ function readFile(source: string) {
   return readFileSync(file);
 }
 
+function expectedSlug(life: boolean, order: number, last: number) {
+  if (order === 0) return 'opening';
+  if (order === last) return 'closing';
+  const number = String(order).padStart(2, '0');
+  if (life) return 'essay-' + number;
+  return order === 18 ? 'incident' : order === 19 ? 'fishing' : 'chapter-' + number;
+}
+
+// The guide's last three pieces are labelled drafts; everything before them is reviewed.
+function hasExpectedStatus(row: PreviewEntry, draft: boolean) {
+  if (row.draft !== (draft ? true : undefined)) return false;
+  if (!draft) return true;
+  return row.order === 20
+    ? row.kind === 'closing' && row.number === null && row.label === '尾声' && row.part === null
+    : row.kind === 'chapter' && row.number === row.order && row.label === '第' + row.order + '章' && row.part === 3;
+}
+
+function checkEntries(entries: readonly PreviewEntry[], key: string, life: boolean) {
+  for (const [order, row] of entries.entries()) {
+    const place = key + '/' + String(order).padStart(2, '0');
+    if (!row.title || row.order !== order || row.slug !== expectedSlug(life, order, entries.length - 1) ||
+      row.source !== place + '.md' || !row.sha256) throw new Error('Invalid chapter at ' + place);
+    if (!hasExpectedStatus(row, !life && order >= 18)) throw new Error('Invalid draft status or numbering at ' + place);
+  }
+}
+
 // Read only the tracked inventory. A local drafts directory cannot affect a build.
 export function previewEditions(): PreviewEdition[] {
   const index: Index = JSON.parse(readFile('index.json').toString('utf8'));
@@ -47,19 +73,7 @@ export function previewEditions(): PreviewEdition[] {
       const note = book.bookId + '-' + book.locale + (row.slug === 'about' ? '' : '-known-issues');
       if (!row.sha256 || row.source !== 'about/' + note + '.md') throw new Error('Invalid note at ' + key);
     }
-    for (const [order, row] of entries.entries()) {
-      const draft = !life && order >= 18;
-      const n = String(order).padStart(2, '0');
-      const expected = order === 0 ? 'opening' : order === entries.length - 1 ? 'closing'
-        : life ? 'essay-' + n : order === 18 ? 'incident' : order === 19 ? 'fishing' : 'chapter-' + n;
-      if (row.draft !== (draft ? true : undefined) || (draft && (order === 20
-        ? row.kind !== 'closing' || row.number !== null || row.label !== '尾声' || row.part !== null
-        : row.kind !== 'chapter' || row.number !== order || row.label !== '第' + n + '章' || row.part !== 3))) {
-        throw new Error('Invalid draft status or numbering at ' + key + '/' + n);
-      }
-      if (!row.title || row.order !== order || row.slug !== expected ||
-        row.source !== key + '/' + n + '.md' || !row.sha256) throw new Error('Invalid chapter at ' + key + '/' + n);
-    }
+    checkEntries(entries, key, life);
     return { ...book, entries, about };
   });
 }

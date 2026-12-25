@@ -1,12 +1,8 @@
 import { defineRecipe } from '@pandacss/dev';
-import { capsule, sheen, spring } from './control-recipes.ts';
+import { capsule } from './control-recipes.ts';
+import { easing, elevation, hairline, homeCover, layer, radius, sheen, touch } from './foundations.ts';
 
 // Pages a reader passes through before a chapter: home, bookshelf, part openers and the book map.
-const touch = 'token(sizes.size.actionMin)';
-const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
-// The calm curve. The capsule's spring runs a little past its target.
-const settle = 'cubic-bezier(.2,.8,.2,1)';
-const coverShadow = '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)';
 
 export const entryPage = defineRecipe({
   className: 'entry09',
@@ -27,7 +23,7 @@ export const entryPage = defineRecipe({
       width: 'min(100% - 44px, 1008px)', marginInline: 'auto',
     },
     '& img[data-book]': {
-      display: 'block', height: 'auto', borderRadius: '3px 5px 5px 3px', boxShadow: coverShadow,
+      display: 'block', height: 'auto', borderRadius: '3px 5px 5px 3px', boxShadow: elevation.shelfCover,
     },
     '& .entry-hero': {
       display: 'grid', alignItems: 'center', paddingTop: '18px', rowGap: '24px',
@@ -57,7 +53,7 @@ export const entryPage = defineRecipe({
       textDecoration: 'none', font: '500 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)',
     },
     '& .entry-buttons a:where(:not(.resume-card))': {
-      minHeight: '48px', paddingInline: '22px', border: 'var(--hair)', borderRadius: '24px',
+      minHeight: '48px', paddingInline: '22px', border: 'var(--hair)', borderRadius: radius.large,
     },
     '& .entry-buttons .entry-primary': { ...capsule, width: '100%', fontSize: '1rem', fontWeight: 600 },
     '& .entry-list h2 a': { color: 'inherit', textDecoration: 'none' },
@@ -112,7 +108,7 @@ export const entryPage = defineRecipe({
     },
     // The book leans towards the reader who is about to open it.
     '@media (prefers-reduced-motion: no-preference) and (hover: hover)': {
-      '& :is(.entry-list li > img, .entry-cover img)': { transition: `transform 480ms ${spring}` },
+      '& :is(.entry-list li > img, .entry-cover img)': { transition: `transform 480ms ${easing.spring}` },
       '& :is(.entry-list li:has(.entry-actions a:first-child:hover) > img, .entry-hero:has(:is(.entry-primary, .resume-card):hover) .entry-cover img)': {
         transform: 'translateY(-5px) rotate(-1.5deg)',
       },
@@ -215,7 +211,7 @@ export const landingHeader = defineRecipe({
   base: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
     font: '500 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)',
-    position: 'sticky', top: 0, zIndex: 8, minHeight: '54px',
+    position: 'sticky', top: 0, zIndex: layer.siteHeader, minHeight: '54px',
     paddingInline: 'max(min(22px, 5.65vw), (100% - 1112px) / 2)', background: 'token(colors.bg.canvas)',
     borderBottom: hairline,
     '& :is(.v4-home-brand, .v4-home-language, .v4-home-practice)': {
@@ -293,9 +289,9 @@ export const homePage = defineRecipe({
     },
     '& .v4-cover': {
       display: 'block', width: 'min(220px, 100%)', height: 'auto', borderRadius: '3px 9px 9px 3px',
-      boxShadow: '0 15px 28px rgb(16 53 123 / .3)', justifySelf: 'center',
+      boxShadow: elevation.homeCover, justifySelf: 'center',
     },
-    '& .v4-cover-compact': { width: '86px', boxShadow: '0 6px 14px rgb(16 53 123 / .2)', transform: 'none' },
+    '& .v4-cover-compact': { width: '86px', boxShadow: elevation.homeCoverCompact, transform: 'none' },
     '& .v4-home-introduction': { minWidth: 0, marginBlockStart: '21px' },
     '& .v4-home-introduction h1': {
       margin: 0, font: '700 clamp(1.6rem, 8.2vw, 2rem)/1.22 var(--v4-home-reading-face)', textWrap: 'wrap',
@@ -306,7 +302,7 @@ export const homePage = defineRecipe({
       margin: '10px 0 0', color: 'token(colors.fg.muted)', font: '400 1rem/1.5 var(--v4-home-reading-face)',
     },
     '& .v4-home-quote': {
-      margin: '18px 0 0', borderInlineStart: 'token(borderWidths.stroke.focus) solid #1958cf',
+      margin: '18px 0 0', borderInlineStart: `token(borderWidths.stroke.focus) solid ${homeCover.quoteRule}`,
       paddingInlineStart: '13px', color: 'token(colors.fg.default)', font: '400 1rem/1.7 var(--v4-home-reading-face)',
     },
     '& .v4-home-reading': { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '10px', marginBlockStart: '18px', minWidth: 0 },
@@ -327,7 +323,7 @@ export const homePage = defineRecipe({
     '&:is(.v4-zh-home, .v4-en-home) .v4-home-secondary a': {
       minHeight: touch,
       border: hairline,
-      borderRadius: '24px', paddingInline: '18px', justifyContent: 'center',
+      borderRadius: radius.large, paddingInline: '18px', justifyContent: 'center',
     },
     '&:is(.v4-zh-home, .v4-en-home) .v4-home-secondary > a:first-child, & .v4-home-secondary a[data-pdf-edition="revised"]': {
       color: 'token(colors.fg.link)',
@@ -384,12 +380,12 @@ export const homePage = defineRecipe({
     },
     '@media (prefers-reduced-motion: no-preference)': {
       '& .v4-cover-plane': {
-        transition: 'transform 380ms cubic-bezier(.18,.86,.24,1.08), scale 400ms cubic-bezier(.2,.8,.2,1)',
+        transition: `transform 380ms ${easing.arrive}, scale 400ms ${easing.settle}`,
       },
       '& .v4-cover-plane::after': {
         content: '""', position: 'absolute', inset: 0, opacity: 0, borderRadius: '3px 9px 9px 3px',
-        background: 'radial-gradient(ellipse at var(--cover-glint, 50%) 20%, #fff4, transparent 70%)',
-        boxShadow: '3px 0 #faf9f5, 4px 0 #bbb, 6px 0 #fff, 7px 0 #5558', transition: 'opacity 220ms',
+        background: homeCover.glint,
+        boxShadow: homeCover.pageEdges, transition: 'opacity 220ms',
       },
       '& .v4-home-cover[data-turning] .v4-cover-plane': {
         transform: 'rotateY(calc(var(--cover-rest, -10deg) + var(--cover-yaw))) rotateX(var(--cover-pitch))',
@@ -415,7 +411,7 @@ export const bookShelf = defineRecipe({
       columnGap: '18px', minWidth: 0,
     },
     '& .v4-shelf-cover': {
-      display: 'block', width: '100%', height: 'auto', borderRadius: '3px 5px 5px 3px', boxShadow: coverShadow,
+      display: 'block', width: '100%', height: 'auto', borderRadius: '3px 5px 5px 3px', boxShadow: elevation.shelfCover,
     },
     // One link per book: the title, with its target stretched over the cover.
     '& h3 a::after': {
@@ -456,16 +452,16 @@ export const resumeCard = defineRecipe({
   className: 'resume-card',
   base: {
     position: 'relative', isolation: 'isolate', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: '12px',
-    width: '100%', minWidth: 0, padding: '16px 14px 16px 18px', border: hairline, borderRadius: '24px',
+    width: '100%', minWidth: 0, padding: '16px 14px 16px 18px', border: hairline, borderRadius: radius.large,
     background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', textDecoration: 'none',
     boxShadow: 'inset 0 1px 0 token(colors.glass.edge), 0 1px 2px token(colors.glass.shade), 0 12px 28px -12px token(colors.glass.shade)',
     // A quiet surface: one soft light by the arrow, in the reader's accent colour. On hover the light follows the pointer.
     '&::before': {
-      content: '""', position: 'absolute', inset: '-30%', zIndex: -1, opacity: .1,
+      content: '""', position: 'absolute', inset: '-30%', zIndex: layer.behind, opacity: .1,
       background: 'radial-gradient(48% 78% at 84% 60%, token(colors.accent.default), transparent 74%)',
     },
     '&::after': {
-      content: '""', position: 'absolute', inset: 0, zIndex: -1, opacity: 0,
+      content: '""', position: 'absolute', inset: 0, zIndex: layer.behind, opacity: 0,
       background: 'radial-gradient(240px circle at var(--light-x, 70%) var(--light-y, 50%), color-mix(in srgb, token(colors.accent.default) 9%, transparent), transparent 72%)',
     },
     '& img': {
@@ -502,10 +498,10 @@ export const resumeCard = defineRecipe({
       },
     },
     '@media (prefers-reduced-motion: no-preference)': {
-      transition: `transform 420ms ${settle}, box-shadow 420ms`,
-      '&::before': { transition: `transform 900ms ${settle}, opacity 420ms` },
+      transition: `transform 420ms ${easing.settle}, box-shadow 420ms`,
+      '&::before': { transition: `transform 900ms ${easing.settle}, opacity 420ms` },
       '&::after': { transition: 'opacity 300ms' },
-      '& :is(img, svg)': { transition: `transform 420ms ${spring}` },
+      '& :is(img, svg)': { transition: `transform 420ms ${easing.spring}` },
       '&:focus-visible img': { transform: 'rotate(-5deg)' },
       '@media (hover: hover)': {
         '&:hover': {
@@ -554,7 +550,7 @@ export const volumePage = defineRecipe({
       borderTop: '1px dashed token(colors.border.default)',
     },
     '& .volume-layer-tint': {
-      position: 'absolute', inset: 0, borderRadius: 'inherit', zIndex: -1, pointerEvents: 'none',
+      position: 'absolute', inset: 0, borderRadius: 'inherit', zIndex: layer.behind, pointerEvents: 'none',
       visibility: 'hidden', background: 'token(colors.bg.selected)',
     },
     '& .volume-map-layer[data-chosen] .volume-layer-tint': { visibility: 'visible' },

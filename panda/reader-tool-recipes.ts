@@ -1,8 +1,7 @@
 import { defineRecipe } from '@pandacss/dev';
+import { easing, elevation, hairline, layer, radius, scrim, swatch, touch } from './foundations.ts';
 
 // Everything around a chapter: header, dock, contents, sheets, settings, bookmarks and footer.
-const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
-const touch = 'token(sizes.size.actionMin)';
 
 export const readerHeader = defineRecipe({
   className: 'reader-header',
@@ -12,13 +11,13 @@ export const readerHeader = defineRecipe({
       '--reading-tools-height': '0px',
     },
     '&.site-header': {
-      '--reader-lift': 0, position: 'sticky', top: 0, zIndex: 5, display: 'grid',
+      '--reader-lift': 0, position: 'sticky', top: 0, zIndex: layer.chrome, display: 'grid',
       gridTemplateColumns: 'auto minmax(0, 1fr) auto auto', alignItems: 'center', justifyItems: 'start',
       gap: '.375rem', minHeight: '56px', width: '100%', padding: '4px clamp(12px, 2vw, 28px) 6px', border: 0,
       color: 'token(colors.fg.default)', background: 'transparent',
     },
     '&::before': {
-      content: '""', position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none',
+      content: '""', position: 'absolute', inset: 0, zIndex: layer.behind, pointerEvents: 'none',
       background: 'color-mix(in srgb, token(colors.bg.canvas) calc(100% * var(--reader-lift)), transparent)',
       backdropFilter: 'blur(calc(12px * var(--reader-lift)))',
     },
@@ -51,11 +50,11 @@ export const readerHeader = defineRecipe({
     },
     '& .reader-progress-track > div': { height: '100%', background: 'token(colors.accent.default)' },
     '& .reader-bookmark-toast[data-visible="true"]': {
-      position: 'fixed', zIndex: 5, inset: 'auto auto max(24px, env(safe-area-inset-bottom)) 50%', translate: '-50%',
+      position: 'fixed', zIndex: layer.chrome, inset: 'auto auto max(24px, env(safe-area-inset-bottom)) 50%', translate: '-50%',
       width: 'max-content', maxWidth: 'calc(100vw - 24px)', margin: 0, padding: '10px 14px',
       borderRadius: 'token(radii.shape.pill)', background: 'token(colors.fg.default)',
       color: 'token(colors.bg.canvas)', font: '500 token(fontSizes.ui.label)/1.3 token(fonts.ui)',
-      textAlign: 'center', boxShadow: '0 5px 14px rgb(0 0 0 / .16)', display: 'flex', gap: '6px',
+      textAlign: 'center', boxShadow: elevation.toast, display: 'flex', gap: '6px',
       alignItems: 'center',
     },
     '& .reader-bookmark-toast button': {
@@ -81,7 +80,7 @@ export const readerHeader = defineRecipe({
       '& .reader-save-bookmark[data-bookmark-effect="added"] svg': { animation: 'reader-mark-fill 460ms ease-out' },
       '& .reader-save-bookmark[data-bookmark-effect="removed"] svg': { animation: 'reader-mark-fill 200ms ease-out' },
       '& .reader-bookmark-ribbon': { animation: 'reader-ribbon 1.3s linear both' },
-      '& .reader-bookmark-toast[data-visible="true"]': { animation: 'reader-toast 400ms cubic-bezier(.18,.86,.24,1.08)' },
+      '& .reader-bookmark-toast[data-visible="true"]': { animation: `reader-toast 400ms ${easing.arrive}` },
     },
     '@media (forced-colors: active)': {
       '&.site-header': { background: 'Canvas', border: 'token(borderWidths.stroke.subtle) solid CanvasText' },
@@ -97,7 +96,7 @@ export const readerHeader = defineRecipe({
     '@media (min-width: 600px)': {
       '& [data-reader-hint]': { position: 'relative' },
       '& [data-reader-hint]:is(:hover, :focus-visible)::after': {
-        content: 'attr(data-reader-hint)', position: 'absolute', inset: 'calc(100% + 4px) 0 auto auto', zIndex: 2,
+        content: 'attr(data-reader-hint)', position: 'absolute', inset: 'calc(100% + 4px) 0 auto auto', zIndex: layer.above,
         whiteSpace: 'nowrap', borderRadius: '8px', padding: '6px 10px',
         font: '500 token(fontSizes.ui.footnote)/1.4 token(fonts.ui)', background: 'token(colors.fg.default)',
         color: 'token(colors.bg.canvas)', pointerEvents: 'none',
@@ -147,8 +146,8 @@ export const readerDock = defineRecipe({
       position: 'fixed', inset: 'auto auto calc(12px + env(safe-area-inset-bottom)) 50%', translate: '-50%',
       width: 'min(366px, calc(100% - 24px))', minHeight: '58px', padding: '5px 3px',
       background: 'color-mix(in srgb, token(colors.bg.canvas) 90%, transparent)', backdropFilter: 'blur(10px)',
-      boxShadow: '0 8px 24px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
-      borderRadius: '24px',
+      boxShadow: elevation.dock,
+      borderRadius: radius.large,
       '&:has(.reader-end-dock) .reader-dock-controls': { transition: 'opacity 160ms linear' },
       '&[data-next-mode="true"] .reader-dock-controls': { opacity: 0 },
       '& .reader-end-dock': {
@@ -157,7 +156,7 @@ export const readerDock = defineRecipe({
         borderRadius: '29px', pointerEvents: 'none',
       },
       '& .reader-end-dock::before': {
-        content: '""', position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit',
+        content: '""', position: 'absolute', inset: 0, zIndex: layer.behind, borderRadius: 'inherit',
         background: 'token(colors.accent.default)', opacity: 0, transform: 'scaleX(.14)',
         transition: 'transform 320ms cubic-bezier(.2,.8,.25,1), opacity 180ms linear',
       },
@@ -256,7 +255,7 @@ export const readerDock = defineRecipe({
       },
       '& .reader-contents .reading-disclosure-body': { display: 'block', paddingTop: 0, scrollPaddingTop: '56px' },
       '& .reader-contents-actions': {
-        position: 'sticky', top: 0, zIndex: 1, background: 'token(colors.bg.surface)', display: 'flex',
+        position: 'sticky', top: 0, zIndex: layer.raised, background: 'token(colors.bg.surface)', display: 'flex',
         justifyContent: 'space-between', alignItems: 'center',
       },
       '& .reader-contents-actions :is(.volume-map-link, button)': {
@@ -290,7 +289,7 @@ export const readerRail = defineRecipe({
   base: {
     display: 'none',
     '@media (min-width: 1024px)': {
-      display: 'flex', flexDirection: 'column', position: 'fixed', zIndex: 4,
+      display: 'flex', flexDirection: 'column', position: 'fixed', zIndex: layer.panel,
       inset: 'var(--reader-header-height, 56px) auto 0 0', width: '300px', padding: '12px 16px 0',
       borderInlineEnd: hairline,
       color: 'token(colors.fg.default)', background: 'token(colors.bg.canvas)', visibility: 'hidden',
@@ -307,8 +306,8 @@ export const readerRail = defineRecipe({
       '& .reader-wide-contents-scroll': { minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' },
     },
     '@media (min-width: 1024px) and (prefers-reduced-motion: no-preference)': {
-      transition: 'transform 460ms cubic-bezier(.25,.78,.28,1), visibility 460ms step-end',
-      '&[data-open="true"]': { transitionTimingFunction: 'cubic-bezier(.25,.78,.28,1), step-start' },
+      transition: `transform 460ms ${easing.glide}, visibility 460ms step-end`,
+      '&[data-open="true"]': { transitionTimingFunction: `${easing.glide}, step-start` },
     },
   },
 });
@@ -322,13 +321,13 @@ export const readerSheet = defineRecipe({
     },
     'html:has(&[open])': { overflow: 'hidden' },
     position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: 'none', maxHeight: 'calc(100dvh - 56px)',
-    margin: 0, padding: 0, border: 0, borderRadius: '24px 24px 0 0', overflow: 'hidden',
+    margin: 0, padding: 0, border: 0, borderRadius: radius.sheetTop, overflow: 'hidden',
     color: 'token(colors.fg.default)', background: 'token(colors.bg.surface)',
-    boxShadow: '0 -10px 40px rgb(0 0 0 / .18)', transformOrigin: 'left top',
+    boxShadow: elevation.readerSheet, transformOrigin: 'left top',
     font: 'token(fontSizes.ui.subhead)/1.45 token(fonts.ui)',
     '&[data-sheet="contents"]': { height: 'min(calc(100dvh - 56px), 86dvh)' },
     '&[data-sheet="text"]': { minHeight: 'min(37rem, calc(100dvh - 56px))' },
-    '&::backdrop': { background: 'rgb(0 0 0 / .23)' },
+    '&::backdrop': { background: scrim.readerSheet },
     '&[data-sheet="text"]::backdrop': { background: 'transparent' },
     '&[data-closing="true"]::backdrop': { opacity: 0 },
     '& .reader-v4-sheet-inner': { display: 'flex', flexDirection: 'column', maxHeight: 'inherit', height: '100%' },
@@ -394,7 +393,7 @@ export const readerSheet = defineRecipe({
     '&[data-sheet="bookmarks"]': { height: 'min(calc(100dvh - 56px), 76dvh)' },
     '@media (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
       '.reader-dock & button': { minInlineSize: touch },
-      inset: 'auto 0 0', width: 'min(560px, 100%)', margin: '0 auto', borderRadius: '24px 24px 0 0',
+      inset: 'auto 0 0', width: 'min(560px, 100%)', margin: '0 auto', borderRadius: radius.sheetTop,
       paddingBottom: 'env(safe-area-inset-bottom)',
     },
   },
@@ -467,7 +466,7 @@ export const textSettings = defineRecipe({
     '& .reader-scale-control input::-webkit-slider-thumb': {
       appearance: 'none', width: '17px', height: '17px', marginTop: '-6.5px', borderRadius: '50%',
       border: hairline,
-      background: 'token(colors.bg.surface)', boxShadow: '0 1px 4px rgb(0 0 0 / .25)',
+      background: 'token(colors.bg.surface)', boxShadow: elevation.sliderThumb,
     },
     '& .reader-scale-control input::-moz-range-track': {
       height: '4px', borderRadius: '3px', background: 'var(--reader-settings-track, token(colors.border.default))',
@@ -491,13 +490,13 @@ export const textSettings = defineRecipe({
     },
     '& .reader-tone-options input': {
       width: '100%', height: '40px',
-      border: 'token(borderWidths.stroke.subtle) solid color-mix(in srgb, token(colors.border.default), #797b81 18%)',
+      border: `token(borderWidths.stroke.subtle) solid color-mix(in srgb, token(colors.border.default), ${swatch.toneEdge} 18%)`,
       borderRadius: 'token(radii.shape.control)', background: 'var(--swatch)',
     },
-    '& [data-tone="white"]': { '--swatch': '#fff' },
-    '& [data-tone="paper"]': { '--swatch': '#f8f4eb' },
-    '& [data-tone="mist"]': { '--swatch': '#f3f6fb' },
-    '& [data-tone="grey"]': { '--swatch': '#ededee' },
+    '& [data-tone="white"]': { '--swatch': swatch.tone.white },
+    '& [data-tone="paper"]': { '--swatch': swatch.tone.paper },
+    '& [data-tone="mist"]': { '--swatch': swatch.tone.mist },
+    '& [data-tone="grey"]': { '--swatch': swatch.tone.grey },
     '& .reader-tone-options input:checked': {
       outline: 'token(borderWidths.stroke.focus) solid token(colors.accent.default)', outlineOffset: '-2px',
     },
@@ -519,7 +518,7 @@ export const textSettings = defineRecipe({
       position: 'absolute', inset: 0, width: '100%', minHeight: touch, borderRadius: '9px',
     },
     '& .reader-appearance-options input:checked': {
-      background: 'token(colors.bg.surface)', boxShadow: '0 1px 3px rgb(0 0 0 / .13)',
+      background: 'token(colors.bg.surface)', boxShadow: elevation.selectedOption,
     },
     '& .reader-appearance-options span': {
       position: 'relative', display: 'inline-flex', gap: '6px', alignItems: 'center', pointerEvents: 'none',
@@ -527,12 +526,12 @@ export const textSettings = defineRecipe({
     },
     '& .reader-appearance-options span::before': {
       content: '""', flex: 'none', width: '12px', height: '12px',
-      border: 'token(borderWidths.stroke.subtle) solid #83858b', borderRadius: '50%',
-      background: 'var(--reader-appearance-swatch, #fff)',
+      border: `token(borderWidths.stroke.subtle) solid ${swatch.modeEdge}`, borderRadius: '50%',
+      background: `var(--reader-appearance-swatch, ${swatch.mode.light})`,
     },
-    '& .reader-appearance-options [value="dark"] + span': { '--reader-appearance-swatch': '#141416' },
+    '& .reader-appearance-options [value="dark"] + span': { '--reader-appearance-swatch': swatch.mode.dark },
     '& .reader-appearance-options [value="system"] + span': {
-      '--reader-appearance-swatch': 'linear-gradient(90deg, #fff 50%, #141416 50%)',
+      '--reader-appearance-swatch': `linear-gradient(90deg, ${swatch.mode.light} 50%, ${swatch.mode.dark} 50%)`,
     },
     '@media (forced-colors: active)': {
       '& .reader-appearance-options span::before': { forcedColorAdjust: 'none' },
@@ -547,25 +546,25 @@ export const textSettings = defineRecipe({
     '& .reader-accent-options input': {
       width: '28px', height: '28px', marginInlineStart: '4px', background: 'var(--swatch)', borderRadius: '50%',
     },
-    '& .reader-accent-options [data-accent="blue"]': { '--swatch': '#1958cf' },
-    '& .reader-accent-options [data-accent="purple"]': { '--swatch': '#6a45c2' },
-    '& .reader-accent-options [data-accent="graphite"]': { '--swatch': '#4a4d56' },
+    '& .reader-accent-options [data-accent="blue"]': { '--swatch': swatch.accent.blue.base },
+    '& .reader-accent-options [data-accent="purple"]': { '--swatch': swatch.accent.purple.base },
+    '& .reader-accent-options [data-accent="graphite"]': { '--swatch': swatch.accent.graphite.base },
     // In dark appearance, show dark papers and the lighter accents. The papers are a
     // little stronger than on the page, so four small samples can be told apart.
     '[data-theme="dark"] &': {
       '--reader-settings-well': 'color-mix(in srgb, token(colors.fg.default) 8%, transparent)',
       '--reader-settings-track': 'color-mix(in srgb, token(colors.fg.default) 32%, transparent)',
     },
-    '[data-theme="dark"] & .reader-tone-options [data-tone="white"]': { '--swatch': '#16181d' },
-    '[data-theme="dark"] & .reader-tone-options [data-tone="paper"]': { '--swatch': '#2b251c' },
-    '[data-theme="dark"] & .reader-tone-options [data-tone="mist"]': { '--swatch': '#1d2738' },
-    '[data-theme="dark"] & .reader-tone-options [data-tone="grey"]': { '--swatch': '#303238' },
+    '[data-theme="dark"] & .reader-tone-options [data-tone="white"]': { '--swatch': swatch.toneDark.white },
+    '[data-theme="dark"] & .reader-tone-options [data-tone="paper"]': { '--swatch': swatch.toneDark.paper },
+    '[data-theme="dark"] & .reader-tone-options [data-tone="mist"]': { '--swatch': swatch.toneDark.mist },
+    '[data-theme="dark"] & .reader-tone-options [data-tone="grey"]': { '--swatch': swatch.toneDark.grey },
     '[data-theme="dark"] & .reader-tone-options input': {
       borderColor: 'color-mix(in srgb, token(colors.fg.default) 28%, transparent)',
     },
-    '[data-theme="dark"] & .reader-accent-options [data-accent="blue"]': { '--swatch': '#91b1ff' },
-    '[data-theme="dark"] & .reader-accent-options [data-accent="purple"]': { '--swatch': '#b9a3ff' },
-    '[data-theme="dark"] & .reader-accent-options [data-accent="graphite"]': { '--swatch': '#b9bac4' },
+    '[data-theme="dark"] & .reader-accent-options [data-accent="blue"]': { '--swatch': swatch.accent.blue._dark },
+    '[data-theme="dark"] & .reader-accent-options [data-accent="purple"]': { '--swatch': swatch.accent.purple._dark },
+    '[data-theme="dark"] & .reader-accent-options [data-accent="graphite"]': { '--swatch': swatch.accent.graphite._dark },
     '[data-theme="dark"] & .reader-appearance-options input:checked': {
       background: 'color-mix(in srgb, token(colors.fg.default) 20%, token(colors.bg.surface))',
     },
@@ -607,10 +606,10 @@ export const readerBookmarks = defineRecipe({
       font: '500 token(fontSizes.ui.label)/1.15 token(fonts.ui)', color: 'token(colors.fg.link)',
     },
     width: 'min(30rem, calc(100vw - 24px))', maxHeight: 'min(75svh, 36rem)', margin: 'auto', padding: '16px 18px',
-    border: hairline, borderRadius: '24px',
+    border: hairline, borderRadius: radius.large,
     color: 'token(colors.fg.default)', background: 'token(colors.bg.canvas)',
     font: 'token(fontSizes.ui.subhead)/1.45 token(fonts.ui)', overscrollBehavior: 'contain',
-    '&::backdrop': { background: 'rgb(0 0 0 / .22)' },
+    '&::backdrop': { background: scrim.bookmarks },
     '& .reader-bookmarks-heading': {
       display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
     },
@@ -618,7 +617,7 @@ export const readerBookmarks = defineRecipe({
     '& button:hover': { background: 'token(colors.bg.hover)' },
     '@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
       position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: 'none', margin: 0,
-      paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', borderRadius: '24px 24px 0 0',
+      paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', borderRadius: radius.sheetTop,
     },
   },
 });
@@ -668,11 +667,11 @@ export const chapterLanguage = defineRecipe({
     'html:has(& .chapter-language-dialog[open])': { overflow: 'hidden' },
     '& .chapter-language-dialog': {
       position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: 'none', maxHeight: 'calc(100dvh - 12px)',
-      margin: 0, padding: 0, border: 0, borderRadius: '24px 24px 0 0', overflow: 'auto',
+      margin: 0, padding: 0, border: 0, borderRadius: radius.sheetTop, overflow: 'auto',
       overscrollBehavior: 'contain', background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)',
-      boxShadow: '0 -12px 32px rgb(0 0 0 / .16)', font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
+      boxShadow: elevation.languageSheet, font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
     },
-    '& .chapter-language-dialog::backdrop': { background: 'rgb(0 0 0 / .24)' },
+    '& .chapter-language-dialog::backdrop': { background: scrim.bottomSheet },
     '& .chapter-language-panel': { padding: '14px 18px max(16px, env(safe-area-inset-bottom))' },
     '& .chapter-language-panel header': {
       display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px',

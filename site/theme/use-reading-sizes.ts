@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useState } from 'react';
-import { addressedTarget } from '../components/reading/reading-viewport.ts';
+import { addressedTarget } from '../reading-progress/addressed-target.ts';
 import { applySizes, parseSizes, storageKey, type ReadingSizes } from './reading-size.ts';
 
 // Prefer the destination only while its top is still at the native fragment

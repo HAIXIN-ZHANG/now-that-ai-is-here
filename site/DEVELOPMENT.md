@@ -2,6 +2,8 @@
 
 The website is a static Next.js export. The [Chinese contents](https://haixin-zhang.github.io/now-that-ai-is-here/zh/read/) and [English contents](https://haixin-zhang.github.io/now-that-ai-is-here/read/) show what readers can open. The [release record](https://haixin-zhang.github.io/now-that-ai-is-here/release.json) identifies the deployed commit and its chapter routes.
 
+The [code standards](../docs/engineering.md#code-standards) explain the layers, the design system and the limits that lint checks.
+
 ## Environment and commands
 
 Run from the repository root with Node 24 and npm 11. Use the checked-in package lock. Panda generates its styles during development, type checking and builds. The export is written to `site/out/`.

@@ -7,7 +7,7 @@ import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
 import { alternateLocalePath, getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
-import { AppearanceControl } from './ui/appearance-control.tsx';
+import { AppearanceControl } from './appearance-control.tsx';
 import { volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofs, volumeTwoProofLabel } from '../content/downloads.ts';
 import { withBasePath } from '../config/deployment.ts';
 import { usePathname } from 'next/navigation';

@@ -1,8 +1,7 @@
 import { defineRecipe } from '@pandacss/dev';
+import { easing, elevation, hairline, layer, touch } from './foundations.ts';
 
 // The chapter itself: its column, opening, text and ending.
-const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
-const touch = 'token(sizes.size.actionMin)';
 
 export const chapterLayout = defineRecipe({
   className: 'chapter-layout',
@@ -80,7 +79,7 @@ export const chapterLayout = defineRecipe({
       '&[data-wide-contents="open"]': { '--reader-contents-space': '300px' },
     },
     '@media (min-width: 1024px) and (prefers-reduced-motion: no-preference)': {
-      '&[data-enhanced="true"] .reader-body': { transition: 'padding-inline-start 460ms cubic-bezier(.25,.78,.28,1)' },
+      '&[data-enhanced="true"] .reader-body': { transition: `padding-inline-start 460ms ${easing.glide}` },
     },
   },
 });
@@ -252,8 +251,8 @@ export const chapterProse = defineRecipe({
     '& .section-heading': { position: 'relative', display: 'flow-root' },
     '& .section-heading:has(h2, h3, h4, h5, h6)': { marginBlockStart: '2.5rem' },
     '& .section-heading :is(h2, h3, h4, h5, h6)': { marginBlockStart: 0 },
-    '& .section-heading .section-actions': { position: 'absolute', inset: '0 0 auto auto', zIndex: 1, margin: 0 },
-    '& .section-heading .section-actions[open]': { zIndex: 3 },
+    '& .section-heading .section-actions': { position: 'absolute', inset: '0 0 auto auto', zIndex: layer.raised, margin: 0 },
+    '& .section-heading .section-actions[open]': { zIndex: layer.openMenu },
     '& .section-heading .section-actions > summary': {
       width: '44px', height: '44px', marginInlineStart: 'auto', padding: 0, display: 'grid', placeItems: 'center',
       borderRadius: 'token(radii.shape.control)', listStyle: 'none', opacity: 0,
@@ -270,7 +269,7 @@ export const chapterProse = defineRecipe({
       width: 'min(25rem, calc(100vw - 44px))', padding: '.75rem', maxHeight: 'min(64svh, 27rem)', overflow: 'auto',
       border: hairline,
       borderRadius: 'token(radii.shape.card)', background: 'token(colors.bg.canvas)',
-      boxShadow: '0 8px 22px rgb(0 0 0 / .13)',
+      boxShadow: elevation.sectionMenu,
     },
     '& a:not(.heading-link):not(.section-actions a)': {
       textDecorationColor: 'color-mix(in srgb, currentColor 45%, transparent)',

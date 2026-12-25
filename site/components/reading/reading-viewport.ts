@@ -1,3 +1,5 @@
+import { addressedTarget } from '../../reading-progress/addressed-target.ts';
+
 // Retain a live passage through width changes. The reader's URL and Continue record
 // still identify sections and are independent of this same-document adjustment.
 type Passage = {
@@ -6,18 +8,6 @@ type Passage = {
   point: { fraction: number; offset: number } | null;
   path: string;
 };
-
-export function addressedTarget(article: HTMLElement, includePassages = false) {
-  try {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    const target = document.getElementById(id);
-    if (!target || !article.contains(target)) return null;
-    return target.matches('h1,h2,h3,h4,h5,h6,.legacy-heading-target') ||
-      (includePassages && target.matches('p[data-passage-section]')) ? target : null;
-  } catch {
-    return null;
-  }
-}
 
 export function preserveReadingViewport(layout: HTMLElement): () => void {
   let width = window.innerWidth;

@@ -1,5 +1,5 @@
 import type { BookId } from '../config/books.ts';
-import { AppearanceControl } from './ui/appearance-control.tsx';
+import { AppearanceControl } from './appearance-control.tsx';
 import { site } from '../config/site.ts';
 import Link from 'next/link';
 import { withBasePath } from '../config/deployment.ts';
