@@ -5,6 +5,7 @@ import re
 import unicodedata
 from pathlib import Path
 
+from frozen_xref import frozen_bytes
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject
 
@@ -101,7 +102,7 @@ def main():
     repair_maps(writer)
     mark_imprint(writer.pages[1])
     with args.output.open("xb") as out:
-        writer.write(out)
+        out.write(frozen_bytes(writer))
     verify(PdfReader(args.base), PdfReader(args.output))
     print(args.output.stat().st_size, hashlib.sha256(args.output.read_bytes()).hexdigest())
 

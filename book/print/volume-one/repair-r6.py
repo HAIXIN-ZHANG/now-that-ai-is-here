@@ -5,6 +5,7 @@ import io
 from pathlib import Path
 from runpy import run_path
 
+from frozen_xref import frozen_bytes
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject, TextStringObject
 
@@ -40,18 +41,16 @@ def main():
             raise ValueError(f"Unexpected link on page {page_number}")
         link["/A"][NameObject("/URI")] = TextStringObject(target)
 
-    output = io.BytesIO()
-    writer.write(output)
-    output.seek(0)
-    doc = PdfReader(output, strict=True)
+    data = frozen_bytes(writer)
+    doc = PdfReader(io.BytesIO(data), strict=True)
     if len(doc.pages) != 293 or "A5-R6" not in doc.pages[1].extract_text():
         raise ValueError("Unexpected edition or pagination")
     text = "".join("".join(page.extract_text().split()) for page in doc.pages)
     if text.count(CORRECTION) != 1 or "把误删后的所有操作" in text:
         raise ValueError("Incorrect Chapter 40 replay example")
     with args.output.open("xb") as destination:
-        destination.write(output.getvalue())
-    print(args.output.stat().st_size, hashlib.sha256(output.getvalue()).hexdigest())
+        destination.write(data)
+    print(args.output.stat().st_size, hashlib.sha256(data).hexdigest())
 
 
 if __name__ == "__main__":
