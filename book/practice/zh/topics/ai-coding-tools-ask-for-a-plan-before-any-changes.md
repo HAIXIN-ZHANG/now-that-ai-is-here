@@ -72,7 +72,7 @@ export function cancel(name) {
 
 ### 依据
 
-[Claude Code：好用的做法](https://code.claude.com/docs/en/best-practices)、[Claude Code：权限的几种模式](https://code.claude.com/docs/en/permission-modes)、[Codex：命令行工具](https://developers.openai.com/codex/cli)
+[Claude Code：好用的做法](https://code.claude.com/docs/en/best-practices)、[Claude Code：权限的几种模式](https://code.claude.com/docs/en/permission-modes)、[Codex：命令行工具](https://learn.chatgpt.com/docs/codex/cli)、[Codex：斜杠命令](https://learn.chatgpt.com/docs/cli/slash-commands)
 
 ### 步骤
 
@@ -102,17 +102,20 @@ export function cancel(name) {
 
 **第 3 步**
 - 先讲：让它先当顾问，不当工人。
-- 必讲：Codex 和 Claude Code 都可以输入 `/plan` 进入计划的模式。没有这类工具，就在对话框里说清楚“先不要写代码，先给计划”。
+- 必讲：Codex 和 Claude Code 都可以输入 `/plan`，请它先给计划。没有这类工具，就在对话框里说清楚“先不要写代码，先给计划”。
+- 必讲：用 Claude Code 的，输入以后看状态栏是不是写着 plan mode；VS Code 里，看输入框底部写的是不是 Plan。不是，它就可能还会改文件，要换过去：终端里按 `Shift+Tab`，VS Code 里点那个模式。换不到，就换到 Manual，它要改文件时先不批准。
 - 提示：① 说清要什么，把第 1 步的答案给它。 ② 加一句：“有不清楚的先问我。” ③ 要它写“这次不做什么”。
 - 过关前问：计划很长，读不完，怎么办？
 - 参考答案：说明事情太大了。让它先拆小，只给第一步的。
 
 **第 4 步**
 - 先讲：一次一小步，错了只错一点。
+- 必讲：点批准，它可能一口气做完整份计划。先不批准，请它把计划改成只剩第一小步，再批准；做完检查过，再要下一小步的计划。
+- 必讲：用 Claude Code 的，批准时选“manually approve edits”，每处改动都会问你，不选 auto。问你批不批准的时候，别按 `Shift+Tab`；计划开在旁边一栏的，别空着输入框按回车。这两样都算批准。
 - 必讲：每步做完看 `git diff`，自己跑一次，再提交。它要是说“我发现还需要改……”，就停下来，先改计划。
 - 提示：① 第一步可以只做“满了就记进候补”。 ② 自己试：报第三个人，看名单。 ③ 改到计划外的文件，问它为什么。
 - 过关前问：同一个地方改了两次还不对，继续让它试吗？
-- 参考答案：先停。可能是一开始的想法错了，退回上一次提交，把学到的写进要求，新开对话再来。
+- 参考答案：先停。可能是一开始的想法错了。看过 `git diff`，确定都不要了，再用 `git restore 文件名` 退回上一次提交，不用 `git reset --hard`；它新建的文件不会跟着退，看过再自己删。然后把学到的写进要求，新开对话再来。
 
 **第 5 步**
 - 先讲：收尾不是问它“做完了吗”，它多半说做完了。

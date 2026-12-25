@@ -64,7 +64,7 @@ test('两个人', () => assert.equal(total(4500, 2), 9000));
 
 ### 依据
 
-[AGENTS.md](https://agents.md/)、[Claude Code：项目说明和记忆](https://code.claude.com/docs/en/memory)、[Codex：AGENTS.md](https://developers.openai.com/codex/guides/agents-md)
+[AGENTS.md](https://agents.md/)、[Claude Code：项目说明和记忆](https://code.claude.com/docs/en/memory)、[Codex：AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 
 ### 步骤
 
@@ -95,13 +95,15 @@ test('两个人', () => assert.equal(total(4500, 2), 9000));
 - 先讲：写给第一天来上班的人看。他很能干，只是不知道你们的习惯。
 - 必讲：写三类：命令、猜不到的规矩、不能碰的。写得能检查，例如“金额是整数，单位是分”，不写“代码要优雅”。密码不能放进去。
 - 提示：① 第一行：改完要跑 `npm test`。 ② 打折算出小数，往哪边取整？ ③ 能不能装新的包？报错写中文还是英文？
+- 写好先另存一份，放在这个文件夹外面。它到第 5 步才提交，中间要是被工具改了，Git 退不回来。以后自己改了它，也再存一次。
 - 过关前问：“请写高质量的代码”，这一行有用吗？
 - 参考答案：没有。它不知道要多做什么，你也没法检查。
 
 **第 3 步**
 - 先讲：改的是说明，别的都不动，才看得出是不是它起了作用。所以每次再问之前，代码都要回到第 1 步的起点。
 - 必讲：一定要新开对话，旧的还记得刚才的事。它是参考，不是锁，写了也可能漏。
-- 开口前先看 `git status`：最多只多了 `AGENTS.md`。还有它上次留下的，就照第 1 步退掉。`AGENTS.md` 要留着，只退写了名字的那两个文件，碰不到它。
+- 开口前先看 `git status`：最多只多了 `AGENTS.md`，做过第 4 步的，还有 `CLAUDE.md`。还有它上次留下的，就照第 1 步退掉。说明文件要留着，只退写了名字的那两个文件，碰不到它们。
+- 用 Claude Code 的，开口前先输入 `/memory`，看得到这个文件夹的 `AGENTS.md` 再试。看不到，先做第 4 步，放好那份一行的 `CLAUDE.md`，再回来做这一步。
 - 提示：① 同样的一句话。 ② 一行一行对。 ③ 打叉的，加上一个例子，代码退回起点，再试试。
 - 过关前问：绝对不能发生的事，只写在这里够不够？
 - 参考答案：不够。要用权限、测试或 CI 来拦。

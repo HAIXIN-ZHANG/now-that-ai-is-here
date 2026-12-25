@@ -80,8 +80,8 @@ API Gateway、自动部署、连自己的数据库。
 - 删掉函数。
 - 换到管理员窗口，先打开自动建的那个角色，记下权限那一栏里类型是“客户管理（Customer managed）”的策略，再删角色。自己加的那条内联权限，会跟着角色一起删。
 - 到 IAM 的 Policies 里，按记下的名字把那几份策略也删掉。删角色只会解开它们，不会替你删。没有这种，就跳过。
-- 还在管理员窗口，去 CloudWatch 的日志组里，删掉 `/aws/lambda/函数名` 那一组。它不会跟着函数一起删。
-- 两份临时权限都收回，练习身份上只剩 `AmazonBedrockFullAccess`。做完退出管理员身份。
+- 还在管理员窗口，打开 CloudWatch，右上角先换到 `us-east-1`，再去日志组里删掉 `/aws/lambda/函数名` 那一组。它不会跟着函数一起删。地区不对，列表会是空的，那不等于删掉了。
+- 两份临时权限都收回，练习身份上只剩 `AmazonBedrockFullAccess`。要是还有一条 `IAMUserChangePassword`，也正常，它只管改自己的密码。做完退出管理员身份。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -95,7 +95,8 @@ API Gateway、自动部署、连自己的数据库。
 **第 2 步**
 - 先讲：先看它被拦下，才知道是谁在拦。
 - 必讲：Lambda 的 Node.js 和 Python 环境里已经带了一份官方的包，练习直接用；真的项目自己装、自己定版本。
-- 提示：① 把 `ask` 搬进 `handler`，问题从 `event.question` 里拿。 ② 去掉读 `.env` 的部分，地区用 Lambda 自带的 `AWS_REGION`。 ③ 模型 ID 放进函数的环境变量，它不是秘密。
+- 提示：① 把 `ask` 搬进 `handler`，问题从 `event.question` 里拿。 ② 去掉读 `.env` 的部分，地区用 Lambda 自带的 `AWS_REGION`。 ③ 模型 ID 放进函数的环境变量，它不是秘密。 ④ 贴完先点 Deploy，再建一个测试事件，内容写 `{ "question": "周日还有位子吗" }`，用它来测。
+- 以后每次改了代码，都要再点一次 Deploy，不然跑的还是旧的那份。
 - 过关前问：报错里写的是谁、想做什么、对着什么？
 - 参考答案：谁是那个角色，做什么是 `bedrock:InvokeModel`，对着什么是那个模型。
 
@@ -103,6 +104,7 @@ API Gateway、自动部署、连自己的数据库。
 - 先讲：缺什么给什么，不多给。
 - 必讲：一条权限有四样：`Effect` 允许还是不许，`Action` 做什么，`Resource` 对着什么，外面包一个 `Statement`。Converse 用的动作是 `bedrock:InvokeModel`。
 - 提示：① 在角色页面里加一条内联权限（inline policy），选 JSON。 ② `Resource` 照这个样子写：`arn:aws:bedrock:us-east-1::foundation-model/模型ID`，中间有两个冒号连着，因为模型不属于谁的账户。 ③ 存好，等几秒再测。
+- 要是写着 timed out，那不是权限的事：先到 Configuration 里把 timeout 改到 30 秒再测，第 4 步会讲为什么。
 - 模型 ID 要是带地理前缀，例如 `us.` 开头，用的是跨地区的配置，`Resource` 要写得不一样，照官方例子查。练习时选一个能在 `us-east-1` 直接调用的更简单。
 - 通了以后，马上请他到管理员窗口，收回 `IAMFullAccess`，再往下做。
 - 过关前问：别人改了你的代码，想去调用最贵的模型，会怎样？

@@ -55,4 +55,4 @@ checked: 2026-12-25
 
 ### 依据
 
-[Claude Code：好用的做法](https://code.claude.com/docs/en/best-practices)、[AGENTS.md](https://agents.md/)、[Codex：命令行工具](https://developers.openai.com/codex/cli)
+[Claude Code：好用的做法](https://code.claude.com/docs/en/best-practices)、[AGENTS.md](https://agents.md/)、[Codex：命令行工具](https://learn.chatgpt.com/docs/codex/cli)
