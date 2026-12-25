@@ -59,7 +59,7 @@ checked: 2026-12-25
 
 ### 依据
 
-[AWS：记录每次调用](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)、[AWS：Bedrock 的用量和花费](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-management.html)、[AWS：预算](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)、[AWS：避免意外收费](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/checklistforunwantedcharges.html)、[AWS：删除知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)
+[AWS：记录每次调用](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)、[AWS：Bedrock 的用量和花费](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-management.html)、[AWS：预算](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)、[AWS：避免意外收费](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/checklistforunwantedcharges.html)、[AWS：删除角色](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html)、[AWS：删除知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)
 
 ### 步骤
 
@@ -106,7 +106,7 @@ checked: 2026-12-25
 
 **第 4 步**
 - 先讲：东西按地区放，忘掉的那个，往往在另一个地区。
-- 必讲：查这些：知识库、S3 桶、向量库、护栏、Lambda、日志组、长期密钥和它建的 IAM 用户、自动建的角色、买过的预留吞吐量。
+- 必讲：查这些：知识库、S3 桶、向量库、护栏、Lambda、日志组、长期密钥和它建的 IAM 用户、自动建的角色和它的“客户管理”策略、买过的预留吞吐量。删角色只会解开策略，不会替你删。
 - 提示：① 先查 `us-east-1`，再查自己用过的别的地区。 ② 先删会一直收钱的。 ③ 删之前看清名字，是不是自己练习的，拿不准就先不删。
 - 知识库和护栏用练习身份删，其余的用管理员身份删。先删知识库，再删它用的桶和角色。练习身份自己先留着。
 - 过关前问：哪三样最容易忘？

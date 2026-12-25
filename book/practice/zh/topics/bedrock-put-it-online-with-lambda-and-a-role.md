@@ -29,7 +29,7 @@ checked: 2026-12-25
 
 - 每开一样会计费的东西，先说清它叫什么、按什么收费、最后怎么删，等对方同意再开。
 - 不要对方的卡号、密码、验证码、密钥。贴结果前，请他把账户编号遮掉。
-- 对方中途要走，先问：开过的东西现在删，还是留着继续计费？
+- 对方中途要走，先问：开过的东西现在删，还是留着继续计费？加过 `IAMFullAccess` 的，走之前一定先收回。
 
 ### 起始代码
 
@@ -61,7 +61,7 @@ API Gateway、自动部署、连自己的数据库。
 
 ### 依据
 
-[AWS：创建第一个 Lambda](https://docs.aws.amazon.com/lambda/latest/dg/getting-started.html)、[AWS：执行角色](https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html)、[AWS：Node.js 的 Lambda](https://docs.aws.amazon.com/lambda/latest/dg/lambda-nodejs.html)、[AWS：调用模型要哪些权限](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-prereq.html)、[AWS：Bedrock 的权限例子](https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam_id-based-policy-examples.html)
+[AWS：创建第一个 Lambda](https://docs.aws.amazon.com/lambda/latest/dg/getting-started.html)、[AWS：执行角色](https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html)、[AWS：删除角色](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html)、[AWS：Node.js 的 Lambda](https://docs.aws.amazon.com/lambda/latest/dg/lambda-nodejs.html)、[AWS：调用模型要哪些权限](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-prereq.html)、[AWS：Bedrock 的权限例子](https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam_id-based-policy-examples.html)
 
 ### 步骤
 
@@ -78,7 +78,8 @@ API Gateway、自动部署、连自己的数据库。
 收尾的第一件事就是这个，先做完再关对话。请对方一样一样确认，做完贴结果。
 
 - 删掉函数。
-- 换到管理员窗口，删掉自动建的那个角色，和自己加的那条权限。
+- 换到管理员窗口，先打开自动建的那个角色，记下权限那一栏里类型是“客户管理（Customer managed）”的策略，再删角色。自己加的那条内联权限，会跟着角色一起删。
+- 到 IAM 的 Policies 里，按记下的名字把那几份策略也删掉。删角色只会解开它们，不会替你删。没有这种，就跳过。
 - 还在管理员窗口，去 CloudWatch 的日志组里，删掉 `/aws/lambda/函数名` 那一组。它不会跟着函数一起删。
 - 两份临时权限都收回，练习身份上只剩 `AmazonBedrockFullAccess`。做完退出管理员身份。
 
