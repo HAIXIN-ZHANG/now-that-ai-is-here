@@ -204,6 +204,35 @@ test('a refused copy offers the link already selected and keeps it through an ou
   await expect(dialog).toHaveCount(0);
 });
 
+test('the link to copy by hand keeps clear of the dialog edge at every width', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    document.execCommand = () => false;
+  });
+  for (const [path, width] of [[chapter, 390], [chapter, 320], [chapter, 800], ['/read/browser-foundations/', 320]] as const) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.goto(at(path));
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.locator('article p[data-passage-section] button').first().press('Enter');
+    const dialog = page.locator('dialog.passage-manual');
+    await expect(dialog.getByRole('textbox')).toBeFocused();
+    // The label is the first thing in the rounded corner, so measure its letters rather than its box.
+    const gaps = await dialog.evaluate(element => {
+      const edge = element.getBoundingClientRect();
+      const letters = document.createRange();
+      letters.selectNodeContents(element.querySelector('label')!.firstChild!);
+      const label = letters.getBoundingClientRect();
+      const field = element.querySelector('textarea')!.getBoundingClientRect();
+      const close = element.querySelector('button')!.getBoundingClientRect();
+      return { label: label.left - edge.left, top: label.top - edge.top, left: field.left - edge.left, right: edge.right - field.right,
+        bottom: edge.bottom - close.bottom, sideways: element.scrollWidth - element.clientWidth };
+    });
+    expect(gaps, `${path} at ${width}`).toMatchObject({ label: 18, left: 18, right: 18, sideways: 0 });
+    expect(gaps.top).toBeGreaterThanOrEqual(14);
+    expect(gaps.bottom).toBeGreaterThanOrEqual(15);
+  }
+});
+
 test('plain buttons never show the browser’s grey box and keep their size and focus ring', async ({ page }) => {
   const greyBoxes = () => page.locator('button').evaluateAll(buttons => buttons
     .filter(button => getComputedStyle(button).borderTopStyle === 'outset').map(button => button.textContent));
