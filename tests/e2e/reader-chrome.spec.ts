@@ -223,6 +223,8 @@ test('a tap leaves no hover fill on the reading controls, while a mouse and the 
   // Close without another tap, which would move the leftover hover, and drop the focus fill.
   await phone.keyboard.press('Escape');
   await expect(phone.locator('dialog[open]')).toHaveCount(0);
+  // Focus returns shortly after the dialog closes. Dropping it earlier would leave the keyboard fill.
+  await expect(settings).toBeFocused();
   await settings.blur();
   await expect(settings).toHaveCSS('background-color', clear);
   await save.tap();
