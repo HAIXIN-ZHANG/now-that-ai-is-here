@@ -14,6 +14,8 @@ checked: 2026-12-25
 
 ### 起始代码
 
+这是单独的小练习，先 `cd` 到平时放练习的地方，不要建在 `course-signup` 里面。
+
 要联网。请对方运行。这里故意装一个旧一点的版本：
 
 ```bash
@@ -50,7 +52,7 @@ npm install nanoid@5.0.9
 |---|---|---|
 | 1 | 找出两个文件里 `nanoid` 的版本各怎么写；再只删 `node_modules`，重新 `npm install`，看版本 | 一个写着 `^5.0.9`，一个写着 `5.0.9`；重装以后还是 5.0.9 |
 | 2 | 这次把 `node_modules` 和 `package-lock.json` 一起删掉，再 `npm install`，看版本 | 版本变成了更新的 5.1 点几；说得出为什么 `package.json` 一个字没改 |
-| 3 | 运行 `npm pkg set dependencies.nanoid='^6.0.0'`，先跑 `npm ci` 看报错，再用 `npm install` 对齐，再跑一次 `npm ci` | 看过“not in sync”这类报错；对齐以后 `npm ci` 成功 |
+| 3 | 运行 `npm pkg set dependencies.nanoid='^6.0.0'`，先跑 `npm ci` 看报错，再用 `npm install` 对齐，再跑一次 `npm ci` | 在报错里找到 `does not satisfy` 那一行，说得出谁不满足谁；对齐以后 `npm ci` 成功 |
 | 4 | 填一张小表：加一个新包、同事刚拉下代码、自动检查的服务器上，各用哪一条命令，锁文件要不要提交 | 三行都有命令和理由 |
 
 ### 每步怎么带（只给 AI 看）
@@ -72,7 +74,7 @@ npm install nanoid@5.0.9
 **第 3 步**
 - 先讲：这一步模拟有人手改了 `package.json`，忘了更新锁文件。
 - 必讲：`npm ci` 只照锁文件装。对不上就停下来，绝不自己改。它每次都先清掉 `node_modules`，从头装。
-- 提示：① 报错里说谁不满足谁？ ② `npm install` 会让两个文件重新一致。 ③ 再跑一次 `npm ci`。
+- 提示：① 报错很长，往上翻，找 `does not satisfy` 那一行。 ② `npm install` 会让两个文件重新一致。 ③ 再跑一次 `npm ci`。
 - 过关前问：它停下来，为什么是好事？
 - 参考答案：自动检查时就发现了，不会悄悄装上一套谁都没试过的版本，再送上线。
 

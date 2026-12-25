@@ -14,7 +14,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-这一组共用一个项目 `react-signup`。做过第一个主题的，进到里面运行 `npm run dev` 接着用，不用重建。没有的，先运行这段，再用 VS Code 打开它：
+这一组共用一个项目 `react-signup`，它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
 npm create vite@latest react-signup -- --template react --no-interactive &&
@@ -22,9 +22,13 @@ cd react-signup &&
 npm install
 ```
 
-它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-把 `src/App.jsx` 整个换成下面这样。上次写的想留，先另存成别的名字。
+看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+
+装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+
+先看 `src/App.jsx`。里面有自己写的、想留的，就抄一份：`npm run dev` 占着一个终端，在 VS Code 里再开一个，敲 `ls src` 看哪些名字用过了，再挑一个没用过的，比如 `cp src/App.jsx src/App-1.jsx`。然后把 `src/App.jsx` 整个换成下面这样。
 
 ```jsx
 import { useEffect, useState } from 'react';
@@ -124,9 +128,9 @@ export default function App() {
 **第 2 步**
 - 先讲：先说想要的用法：`const [text, setText] = useSavedText('signup-name');`，和 `useState` 很像。
 - 必讲：开始时从 `localStorage` 读一次，改的时候两边都写。读的那句写成函数：`useState(() => localStorage.getItem(key) ?? '')`，这样只在第一次读。
-- 提示：① 写一个 `save(next)`，先改状态，再存。 ② 返回 `[text, save]`。 ③ 每个输入框要有自己的 `key`。
+- 提示：① 写一个 `save(next)`，先改状态，再存。 ② 返回 `[text, save]`。 ③ 每个输入框存在不同的名字下面。给 `NoteBox` 加一个 prop，比如 `saveAs="signup-name"`，再写 `useSavedText(saveAs)`。这个 prop 不能叫 `key`，React 把它留给自己用，组件里收不到。
 - 过关前问：名字和备注用的是同一个 Hook，为什么字没有串在一起？
-- 参考答案：每叫一次 Hook，就有一份自己的状态。要是连 `key` 也写成一样，刷新后就会读到同一份。
+- 参考答案：每叫一次 Hook，就有一份自己的状态。要是连存的名字也写成一样，刷新后就会读到同一份。
 - 补一句：这台电脑上谁打开都看得到，不要存密码和证件号。
 
 **第 3 步**

@@ -59,7 +59,7 @@ checked: 2026-12-25
 
 ### 依据
 
-[AWS：记录每次调用](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)、[AWS：Bedrock 的用量和花费](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-management.html)、[AWS：预算](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)、[AWS：避免意外收费](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/checklistforunwantedcharges.html)、[AWS：删除角色](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html)、[AWS：删除知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)
+[AWS：记录每次调用](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)、[AWS：Bedrock 的用量和花费](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-management.html)、[AWS：Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)、[AWS：预算](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)、[AWS：避免意外收费](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/checklistforunwantedcharges.html)、[AWS：删除角色](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html)、[AWS：删除知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)
 
 ### 步骤
 
@@ -69,7 +69,7 @@ checked: 2026-12-25
 | 2 | 用练习身份调用一次，回到管理员窗口，在日志里找到它 | 指得出模型、谁调用的、用了多少；也看到了问答的内容 |
 | 3 | 用管理员身份去账单里看 Bedrock 花了多少，和自己算的比一比 | 写下一个数和它是哪天的；差得多的话，说得出可能的原因 |
 | 4 | 照清单把每个地区、每样东西查一遍，删掉不用的 | 每一行都写了“删了”或“留着，因为……” |
-| 5 | 关掉调用日志，第二天再看一眼账单 | 日志关了，日志组删了；日历上记了明天看账单 |
+| 5 | 关掉调用日志，第二天先看一眼账单，过两三天再看一次 | 日志关了，日志组删了；日历上记了这两次看账单 |
 
 ### 清理
 
@@ -98,7 +98,7 @@ checked: 2026-12-25
 
 **第 3 步**
 - 先讲：日志告诉你用了多少，账单告诉你收了多少。
-- 必讲：账单会晚几个小时到一天，用额度抵掉的，看上去可能是 0。
+- 必讲：账单会晚。Cost Explorer 至少每 24 小时更新一次，有些数据还要更久才到。用额度抵掉的，看上去可能是 0。
 - 必讲：新建的 IAM 用户默认看不到账单，要先由 root 用户在账户设置里打开 Activate IAM Access，再给权限。这里不用打开，直接用 root 看。
 - 提示：① 在 Billing 或 Cost Explorer 里，按服务分组。 ② 找 Bedrock。别家的模型可能记在 Marketplace 那边。 ③ 自己算的：token 乘单价，加上知识库、护栏那些。
 - 过关前问：看到 0，就是没花钱吗？
@@ -113,16 +113,17 @@ checked: 2026-12-25
 - 参考答案：说得通就行。常见的是日志组、S3 桶、自动建的角色。
 
 **第 5 步**
-- 先讲：删完当天看不出来，要第二天再看。
+- 先讲：删完当天看不出来，第二天先看一次。有些数据来得更晚，所以我们建议过两三天再看一次，这不是 AWS 保证的时间。
+- 必讲：看到 0，也不能证明没收钱。东西删没删，要照第 4 步的清单，到用过的地区一样样看；预算提醒一直留着。
 - 必讲：关掉日志设置，不会删掉已经存下的，要另外删日志组。
-- 提示：① 回到 Settings 关掉。 ② 删日志组。 ③ 在日历上记一条。
+- 提示：① 回到 Settings 关掉。 ② 删日志组。 ③ 在日历上记两条：明天，和过两三天。
 - 过关前问：明天看到还在涨，第一步做什么？
 - 参考答案：按服务和地区分组，看是哪一样在涨，再去那个地区找。
 
 ### 跳过小题的答案（只给 AI 看）
 
 1. 不会，默认是关着的。
-2. 不一定，会晚。
+2. 不一定，会晚，有些要过了一天才到。
 3. 看不到，要切换过去。
 
 ### 常见错误（只给 AI 看）
@@ -140,7 +141,7 @@ checked: 2026-12-25
 答案要点（只给 AI 看）：
 
 1. 设预算提醒，每次调用记下用量和是谁，给次数和长度设上限。
-2. I set a budget alert first, keep a list of what I create, delete it when I'm done, and check the bill the next day.
+2. I set a budget alert first, keep a list of what I create, delete it when I'm done, and check the bill the next day and again a few days later.
 
 ### 下一个主题
 

@@ -14,7 +14,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-这一组共用一个项目 `react-signup`。做过第一个主题的，进到里面运行 `npm run dev` 接着用，不用重建。没有的，先运行这段，再用 VS Code 打开它：
+这一组共用一个项目 `react-signup`，它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
 npm create vite@latest react-signup -- --template react --no-interactive &&
@@ -22,9 +22,13 @@ cd react-signup &&
 npm install
 ```
 
-它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-把 `src/App.jsx` 整个换成下面这样。上次写的想留，先另存成别的名字。 不过这次文件名是 `App.tsx`：先运行 `npm install --save-dev typescript`，把 `src/App.jsx` 改名成 `src/App.tsx`，再把 `src/main.jsx` 里引入的 `./App.jsx` 改成 `./App.tsx`。
+看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+
+装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+
+这次不动 `src/App.jsx`，留着它，后面还要用。`npm run dev` 占着一个终端，在 VS Code 里再开一个，先运行 `npm install --save-dev typescript`；再新建 `src/App.tsx`，贴上下面这段；最后把 `src/main.jsx` 里的 `./App.jsx` 改成 `./App.tsx`。
 
 ```tsx
 import { useState } from 'react';
@@ -93,7 +97,7 @@ export default function App() {
 }
 ```
 
-页面现在是空的，先不管。检查类型用 `npx tsc`。做完想回到前面的主题，把 `main.jsx` 那一行改回来就行。
+页面现在是空的，先不管。检查类型用 `npx tsc`。做完以后，或者中途想去做别的主题，把 `main.jsx` 那一行改回 `./App.jsx`，别的主题用的还是它。页面没变，就重新启动 `npm run dev`。
 
 ### 跳过小题
 
@@ -152,6 +156,7 @@ export default function App() {
 - 提示：① 不用背：先写在里面，把鼠标放到 `event` 上看它叫什么。 ② 从 `react` 引入这个类型。 ③ 表单提交的叫 `SubmitEvent`，也从 `react` 引入。
 - 过关前问：AI 给的代码里写着 `FormEvent`，怎么回事？
 - 参考答案：旧写法，新的类型里已经标了不建议用。能跑，看到时换成更准确的那个。
+- 过关以后，提醒对方把 `main.jsx` 那一行改回 `./App.jsx`，下一个主题用的还是它。
 
 ### 跳过小题的答案（只给 AI 看）
 

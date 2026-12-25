@@ -14,7 +14,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-这一组共用一个项目 `react-signup`。做过第一个主题的，进到里面运行 `npm run dev` 接着用，不用重建。没有的，先运行这段，再用 VS Code 打开它：
+这一组共用一个项目 `react-signup`，它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
 npm create vite@latest react-signup -- --template react --no-interactive &&
@@ -22,9 +22,13 @@ cd react-signup &&
 npm install
 ```
 
-它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-把 `src/App.jsx` 整个换成下面这样。上次写的想留，先另存成别的名字。
+看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+
+装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+
+先看 `src/App.jsx`。里面有自己写的、想留的，就抄一份：`npm run dev` 占着一个终端，在 VS Code 里再开一个，敲 `ls src` 看哪些名字用过了，再挑一个没用过的，比如 `cp src/App.jsx src/App-1.jsx`。然后把 `src/App.jsx` 整个换成下面这样。
 
 ```jsx
 const names = ['小林', '小周', '阿May'];
@@ -63,8 +67,6 @@ export default function App() {
 }
 ```
 
-开发时，组件里的打印会出现两次，这是正常的：`src/main.jsx` 里的 `StrictMode` 会故意多算一遍，帮你找错。点按钮时的打印只有一次。
-
 ### 跳过小题
 
 1. （第 1 步）React 会保证一个组件只算一次吗？
@@ -96,7 +98,7 @@ export default function App() {
 
 **第 1 步**
 - 先讲：先写下猜的答案。多数人会猜 1、2、3。
-- 必讲：开发时，`StrictMode` 让每个组件多算一遍。组件要是老实的，算两遍也一样；不老实的，马上露馅。
+- 必讲：开发时，`src/main.jsx` 里的 `StrictMode` 会故意让每个组件多算一遍，帮你找错。组件要是老实的，算两遍也一样；不老实的，马上露馅。以后在组件里写打印，每次也都会出现两遍，刚打开页面时是这样，点了按钮重新算也是这样。连着两句一样的算一次；Chrome 可能把它们并成一行，旁边标个 2。只有写在点击函数里的打印，点一次才只出现一遍。
 - 提示：① `count` 写在组件的里面还是外面？ ② 每算一次，它加几？ ③ 每个人被算了几次？
 - 过关前问：把 `StrictMode` 删掉，是不是就好了？
 - 参考答案：只是看不见了。以后页面一更新，组件再算一次，号码还是会乱。

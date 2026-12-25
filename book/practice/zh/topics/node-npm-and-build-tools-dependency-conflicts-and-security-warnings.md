@@ -14,14 +14,18 @@ checked: 2026-12-25
 
 ### 起始代码
 
+这是单独的小练习，先 `cd` 到平时放练习的地方，不要建在 `course-signup` 里面。
+
 要联网。请对方运行：
 
 ```bash
 mkdir conflict-signup &&
 cd conflict-signup &&
 npm init -y &&
-npm install react@19.0.0
+npm install --save-exact react@19.0.0
 ```
+
+`--save-exact` 的意思是只要这一版：`package.json` 里写 `19.0.0`，前面不加 `^`。
 
 再运行这一句，它会失败，这就是要练的：
 
@@ -71,12 +75,12 @@ npm install react-dom@18.3.1
 **第 2 步**
 - 先讲：合不来，就让一边动：都用 18，或者都用 19。
 - 必讲：`--force` 和 `--legacy-peer-deps` 是叫 npm 别管。装是装上了，合不来还是合不来，只是换到运行的时候再坏。
-- 提示：① 新项目，用哪个更合适？ ② 找一个配 19 的 `react-dom`。 ③ `npm install react-dom@19.0.0`，再看 `npm ls`。
+- 提示：① 新项目，用哪个更合适？ ② 留在 19，就找一个配 19.0.0 的 `react-dom`。 ③ `npm install react-dom@19.0.0`，再看 `npm ls`。只写 `@19` 会挑到更新的，又合不来。
 - 过关前问：如果合不来的是一个两年没更新的包，它只认 18 呢？
 - 参考答案：先看它有没有新版；没有，就考虑换一个，或者自己先留在 18，把原因记下来。
 
 **第 3 步**
-- 先讲：自己只装了两个，`node_modules` 里却有三个。
+- 先讲：自己只装了两个，`node_modules` 里却不止两个。
 - 必讲：`npm explain 名字` 告诉你它是谁带来的。修安全问题时，常常要先找到是谁带来的。
 - 提示：① 直接运行。 ② 看 `from` 后面。 ③ 一层一层往上，直到看见 root project。
 - 过关前问：不想要 `scheduler`，能直接删掉它吗？

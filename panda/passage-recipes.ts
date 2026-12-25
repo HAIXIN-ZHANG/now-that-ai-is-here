@@ -184,6 +184,8 @@ export const reportTrigger = defineRecipe({
   },
 });
 
+const reportPadding = '14px 18px max(15px, env(safe-area-inset-bottom))';
+
 export const readerReport = defineRecipe({
   className: 'reader-report',
   base: {
@@ -193,7 +195,7 @@ export const readerReport = defineRecipe({
     background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', boxShadow: elevation.reportSheet,
     font: uiFont('label', 1.6),
     '&::backdrop': { background: scrim.bottomSheet },
-    '& .correction-preview': { padding: '14px 18px max(15px, env(safe-area-inset-bottom))', overflowWrap: 'anywhere' },
+    '& .correction-preview': { padding: reportPadding, overflowWrap: 'anywhere' },
     '& header': { display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between' },
     '& header h2': { font: '700 1.125rem/1.4 token(fonts.ui)', margin: 0 },
     '& .reader-report-cancel': {
@@ -222,6 +224,7 @@ export const readerReport = defineRecipe({
     '& textarea': { width: '100%', color: 'inherit', background: 'token(colors.bg.subtle)' },
     // The same sheet shows a link that could not be copied automatically.
     '&.passage-manual': {
+      padding: reportPadding,
       '& button': {
         minHeight: touch, border: 0, color: 'inherit', background: 'transparent', padding: '4px 10px',
         font: uiFont('label', 1.4), cursor: 'pointer',

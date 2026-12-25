@@ -14,7 +14,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-这一组共用一个项目 `react-signup`。做过第一个主题的，进到里面运行 `npm run dev` 接着用，不用重建。没有的，先运行这段，再用 VS Code 打开它：
+这一组共用一个项目 `react-signup`，它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
 npm create vite@latest react-signup -- --template react --no-interactive &&
@@ -22,9 +22,13 @@ cd react-signup &&
 npm install
 ```
 
-它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-把 `src/App.jsx` 整个换成下面这样。上次写的想留，先另存成别的名字。
+看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+
+装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
+
+先看 `src/App.jsx`。里面有自己写的、想留的，就抄一份：`npm run dev` 占着一个终端，在 VS Code 里再开一个，敲 `ls src` 看哪些名字用过了，再挑一个没用过的，比如 `cp src/App.jsx src/App-1.jsx`。然后把 `src/App.jsx` 整个换成下面这样。
 
 ```jsx
 import { useState } from 'react';
@@ -55,7 +59,7 @@ export default function App() {
 }
 ```
 
-开发时，组件里的打印会出现两次，这是正常的：`src/main.jsx` 里的 `StrictMode` 会故意多算一遍，帮你找错。点按钮时的打印只有一次。
+开发时，组件里的打印每次都会出现两遍，刚打开页面时是这样，点了按钮重新算也是这样。这是正常的：`src/main.jsx` 里的 `StrictMode` 会故意多算一遍，帮你找错。数的时候，连着两句一样的算一次；Chrome 可能把它们并成一行，旁边标个 2。只有写在点击函数里的打印，点一次才只出现一遍。
 
 ### 跳过小题
 
@@ -80,7 +84,7 @@ export default function App() {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 清空 Console，猜点一次“报名陶艺”会打印哪几句、什么顺序，再点 | 猜的写下来了；看到 `App`、陶艺、水彩都算了 |
+| 1 | 清空 Console，猜点一次“报名陶艺”会打印哪几句、什么顺序，再点 | 猜的写下来了；看到 `App`、陶艺、水彩都算了；每句出现两遍，算一次 |
 | 2 | 在陶艺的备注里写几个字，在 Console 里存下标题，再点报名，看它们还在不在 | 备注还在，标题还是原来那一个；说得出页面真正改了哪里 |
 | 3 | 名额是 3 时点“改回 3 位”，看打印；最后画出从点击到页面变化的时间线 | 卡片没有重新算；时间线上有触发、渲染、提交三段 |
 
@@ -96,7 +100,7 @@ export default function App() {
 **第 2 步**
 - 先讲：先写备注，再在 Console 里运行 `const title = document.querySelector('h2')`，点报名，再运行 `title === document.querySelector('h2')`。
 - 必讲：算完以后，React 拿新的和上次的比，只改不一样的地方，这叫提交（commit）。这里只改了那一个数字，标题和输入框都没动。
-- 提示：① 答案是 `true`，说明什么？ ② 要是整页重画，备注还在吗？ ③ 打开 Elements 面板再点一次，看哪里闪了一下。
+- 提示：① 答案是 `true`，说明什么？ ② 要是整页重画，备注还在吗？ ③ 打开 Elements 面板再点一次，看哪个字变了。输入框那一行也可能闪一下，那是 React 顺手核对它，内容没换。
 - 过关前问：那重新算是不是白算了？
 - 参考答案：不算就不知道有没有变。算通常很快，改页面才贵。
 

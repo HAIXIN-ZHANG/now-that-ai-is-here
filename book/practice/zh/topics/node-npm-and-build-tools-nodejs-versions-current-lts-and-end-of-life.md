@@ -1,6 +1,6 @@
 ---
 name: Node.js 版本：Current、LTS 和停止维护
-line: 下载页上有两个版本，该点哪一个？
+line: 下载页上列着一长串版本，该点哪一个？
 need: 电脑上装了 Node.js
 time: 约 20 分钟
 out: 三个项目各该用哪个版本的决定，和理由
@@ -14,7 +14,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-不用写代码。版本每年都在变，**所有日期都打开官方版本页来看，不凭记忆说**。
+不用写代码。版本每年都在变，**状态和日期都打开官方页面来看，不凭记忆说**。
 
 三个项目：
 
@@ -22,7 +22,7 @@ checked: 2026-12-25
 |---|---|---|
 | 报名网站 | Node.js 20 | 每天有人报名，已经上线两年 |
 | 老师后台 | Node.js 24 | 刚开始做，三个月后上线 |
-| 周末小实验 | 官网上最新的那个 | 只有自己用 |
+| 周末小实验 | 官网上最新的 LTS，或者想试的新版本 | 只有自己用 |
 
 ### 跳过小题
 
@@ -41,13 +41,13 @@ checked: 2026-12-25
 
 ### 依据
 
-[Node.js：各版本的状态](https://nodejs.org/en/about/previous-releases)、[Node.js：从 27 开始的新安排](https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule)
+[Node.js：各版本的状态](https://nodejs.org/en/about/previous-releases)、[nodejs/Release：时间表，停止维护的日子在这里](https://github.com/nodejs/Release#release-schedule)、[Node.js：从 27 开始的新安排](https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule)
 
 ### 步骤
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 打开官方版本页，找到自己电脑上的版本，写下它的状态和停止维护的日子 | 写出三样：版本、状态、哪天停止维护 |
+| 1 | 打开官方版本页，找到自己电脑上的版本，写下它的状态；再到时间表里查停止维护的日子 | 写出三样：版本、状态、哪天停止维护 |
 | 2 | 给三个项目各做一个决定：不动、准备升级，还是现在就升级 | 三行都有决定和一句理由，日期都是从官方页抄的 |
 | 3 | 运行 `npm view vite engines`，读懂它的意思，再判断三个项目的版本能不能用它 | 说得出 `^20.19.0 \|\| >=22.12.0` 这类写法的意思，三个项目各写了能或不能 |
 
@@ -55,15 +55,15 @@ checked: 2026-12-25
 
 **第 1 步**
 - 先讲：版本号最前面的数字是大版本。每个大版本有自己的一生：刚出来、稳定维护、停止维护。
-- 必讲：Current 是刚出来的，新东西多；LTS 是长期维护的，会一直修安全问题；End-of-Life 是没人再修了。真的要给人用的，选 LTS。
-- 提示：① `v24.14.1`，大版本是 24。 ② 在表里找这一行。 ③ 看清状态那一栏，有的还分“活跃”和“维护”，两种都还在修。
-- 过关前问：下载页上写着 LTS 和 Current，工作里点哪个？
-- 参考答案：LTS。Current 留给想先试新东西的人。
+- 必讲：Alpha 最早，还没做完，只给人试；Current 是刚正式出来的，新东西多；LTS 是长期维护的，会一直修安全问题；End-of-Life（EOL）是没人再修了。真的要给人用的，选 LTS。
+- 提示：① `v24.14.1`，大版本是 24。 ② 在表里找这一行。 ③ 看清状态那一栏，LTS 都还在修；哪天停止维护，到 nodejs/Release 的时间表里查，看 End-of-life 那一栏。那里写的 Active LTS 和 Maintenance LTS，都还在修。
+- 过关前问：下载页上有 LTS，有时还有 Current 或 Alpha，工作里点哪个？
+- 参考答案：LTS。Current 和 Alpha 留给想先试新东西的人。Current 不是一直有：新的大版本大约 4 月出来，先当半年 Current，10 月转成 LTS。
 
 **第 2 步**
 - 先讲：停止维护的那天，程序照样能跑。变的是，以后发现漏洞，没人来补了。
 - 必讲：升级要时间去试，所以要在停止维护之前就安排，不是到了那天才开始。
-- 提示：① 先查 20 是哪天停止维护的，过了没有。 ② 三个月后，24 还在不在维护？ ③ 小实验出了问题，谁会受影响？
+- 提示：① 先查 20 是哪天停止维护的，过了没有。已经停止维护的，在同一页往下的 End-of-Life Releases 那张表里。 ② 三个月后，24 还在不在维护？ ③ 小实验出了问题，谁会受影响？
 - 过关前问：报名网站如果已经过了日子，你会今天晚上就直接换掉吗？
 - 参考答案：不会。先在自己的电脑上换新版本，跑一遍测试，再找一个能退回来的时间换。但要尽快排上。
 - 官方从 27 开始改了安排：每年一个大版本，每个都会成为 LTS。以前说的“双数才是 LTS”，只对 26 和更早的管用。
@@ -84,7 +84,7 @@ checked: 2026-12-25
 ### 常见错误（只给 AI 看）
 
 - AI 凭记忆说“最新的 LTS 是几”。请它给官方页的链接，自己看日期。
-- 为了用最新的，线上项目也选 Current。
+- 为了用最新的，线上项目也选 Current 或 Alpha。
 - 停止维护了还说“跑得好好的，不用动”。
 
 ### 讲清楚
@@ -95,7 +95,7 @@ checked: 2026-12-25
 答案要点（只给 AI 看）：
 
 1. 没坏是今天。停止维护以后，有人发现漏洞，没有人给我们补。趁还没出事，花几天试好再换。
-2. An LTS version that is still supported, because it keeps getting security fixes. I check the end-of-life date on the official page and plan the upgrade before it.
+2. An LTS version that is still supported, because it keeps getting security fixes. I check the end-of-life date in the official release schedule and plan the upgrade before it.
 
 ### 下一个主题
 

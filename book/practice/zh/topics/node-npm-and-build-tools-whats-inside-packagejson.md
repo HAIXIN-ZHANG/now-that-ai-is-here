@@ -14,13 +14,15 @@ checked: 2026-12-25
 
 ### 起始代码
 
+这是单独的小练习，先 `cd` 到平时放练习的地方，不要建在 `course-signup` 里面。
+
 请对方新建一个文件夹 `manifest-signup`，用 VS Code 打开，照抄两个文件。里面有一个错，先别改。
 
 `package.json`：
 
 ```text
 {
-  "name": "course-signup",
+  "name": "manifest-signup",
   "version": "0.1.0",
   "private": true,
   "type": "module",
