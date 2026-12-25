@@ -53,6 +53,10 @@ export function BookChoiceAnchor() {
       window.clearTimeout(timer);
       timer = window.setTimeout(remember, 100);
     };
+    // A link inside the site replaces this page without a pagehide, sooner than the delayed save.
+    const leaving = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('a[href]')) remember();
+    };
     const settle = () => {
       if (!returning) return;
       returning = false;
@@ -64,6 +68,8 @@ export function BookChoiceAnchor() {
     observer.observe(document.body);
     window.addEventListener('scroll', moved, { passive: true });
     window.addEventListener('pagehide', remember);
+    // Capture runs before the router handles the click.
+    window.addEventListener('click', leaving, true);
     if (returning) for (const type of inputs) window.addEventListener(type, settle, { capture: true, passive: true });
     const settled = window.setTimeout(settle, 1000);
     land();
@@ -73,6 +79,7 @@ export function BookChoiceAnchor() {
       window.clearTimeout(settled);
       window.removeEventListener('scroll', moved);
       window.removeEventListener('pagehide', remember);
+      window.removeEventListener('click', leaving, true);
       for (const type of inputs) window.removeEventListener(type, settle, true);
     };
   }, []);

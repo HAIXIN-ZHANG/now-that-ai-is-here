@@ -22,6 +22,7 @@ export function ReadingProgress({ chapter, locale, bookId }: ReaderScope & { cha
     const stops = readingStops(article);
     const controller = new AbortController();
     let gesture: { y: number; expires: number } | null = null;
+    let unclaimed: { y: number; time: number } | null = null;
     let dragging = false, failed = false, lastAttempt = -Infinity, timer = 0, frame = 0, lastScrollY = window.scrollY;
     let pending: ReadingPosition | null = null, readAt = 0;
     const overlay = () => !!document.querySelector('dialog[open], .appearance-panel:popover-open');
@@ -79,15 +80,26 @@ export function ReadingProgress({ chapter, locale, bookId }: ReaderScope & { cha
       // Compositor scrolling can precede delivery of the trusted wheel event.
       // Compare against the last observed document scroll, not that already-moved offset.
       gesture = { y: lastScrollY, expires: window.performance.now() + 500 };
+      // WebKit can even report the scroll first. The wheel then carries the earlier time.
+      if (event.type === 'wheel' && unclaimed && event.timeStamp <= unclaimed.time) {
+        gesture.y = unclaimed.y;
+        record();
+      }
+      unclaimed = null;
     };
     const key = (event: KeyboardEvent) => {
       gesture = null;
       if (!event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) arm(event);
     };
-    const scroll = () => {
+    const scroll = (event: Event) => {
+      const claimed = gesture && window.performance.now() <= gesture.expires;
+      unclaimed = claimed ? null : { y: lastScrollY, time: event.timeStamp };
+      lastScrollY = window.scrollY;
+      record();
+    };
+    const record = () => {
       const intent = gesture;
       const y = window.scrollY;
-      lastScrollY = y;
       if (!intent || window.performance.now() > intent.expires || suspended()) { gesture = null; return; }
       if (Math.abs(y - intent.y) < 1) return;
       const bounds = article.getBoundingClientRect();

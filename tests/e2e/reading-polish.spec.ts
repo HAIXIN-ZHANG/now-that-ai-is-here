@@ -2,6 +2,7 @@ import { tabKey } from './support/keyboard-input.ts';
 import { test as base, expect, type Page } from '@playwright/test';
 import { withBasePath } from '../../site/config/deployment.ts';
 import { expectVisibleKeyboardFocus } from './support/reading-assertions.ts';
+import { settleBeforeReset } from './fixture-load.ts';
 
 const at = (path: string) => withBasePath(path, process.env.NEXT_PUBLIC_BASE_PATH);
 const test = base.extend<{ health: void }>({ health: [async ({ page }, use) => {
@@ -152,6 +153,7 @@ test('series landmarks keep the skip target before the named footer on each rout
     }
     await page.locator('.skip-link').press('Enter');
     await expect(main).toBeFocused();
+    await settleBeforeReset(page);
   }
 });
 

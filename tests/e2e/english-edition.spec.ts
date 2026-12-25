@@ -11,6 +11,8 @@ import { localEntries } from '../../site/content/local-edition.ts';
 import { localEnglishPairs } from '../../site/content/local-english-pairs.ts';
 import { bookCatalog } from '../../site/config/books.ts';
 
+declare global { interface Window { __shelfDocument: boolean } }
+
 const at = (pathname: string) => withBasePath(pathname, process.env.NEXT_PUBLIC_BASE_PATH);
 const english = getMessages('en');
 const chinese = getMessages('zh');
@@ -264,6 +266,35 @@ test('reload and Back return a reader of the shelf page to the same place', asyn
   await page.locator('.v4-home-hero').evaluate(element => { element.style.paddingBottom = '90px'; });
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('Back returns a shelf reader who followed a link right after scrolling', async ({ page }) => {
+  await page.goto(at('/zh/'));
+  await setProgress(page, savedPosition);
+  await page.setViewportSize({ width: 390, height: 760 });
+  for (const move of [-300, 260]) {
+    await page.goto('about:blank');
+    await page.goto(at(bookSelectionPath('zh')));
+    await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
+    // The landing itself has been saved by now, so only the last scroll is at stake.
+    await page.waitForTimeout(300);
+    // Scroll and click inside the page: a round trip from the test would outlast the saving delay.
+    const place = await page.evaluate(async top => {
+      window.__shelfDocument = true;
+      window.scrollBy({ top, behavior: 'instant' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const y = window.scrollY;
+      document.querySelector<HTMLAnchorElement>('.v4-home-practice')!.click();
+      return y;
+    }, move);
+    await expect(page).toHaveURL(at('/zh/practice/'));
+    // Only a navigation within the same document skips pagehide.
+    expect(await page.evaluate(() => window.__shelfDocument)).toBe(true);
+    await page.goBack();
+    await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
+    await page.waitForTimeout(300);
+    expect(Math.abs(await page.evaluate(() => window.scrollY) - place), `Back after ${move}`).toBeLessThanOrEqual(2);
+  }
 });
 
 test('desktop chapter headers offer one same-language Books action and Back returns to the chapter', async ({ page }) => {
