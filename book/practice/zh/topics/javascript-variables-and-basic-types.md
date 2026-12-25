@@ -98,3 +98,7 @@ console.log(name, seats);
 
 1. 要拿它加减、比大小，存成文字容易接成 `101`。
 2. I use const by default, and let only when I need to assign a new value later.
+
+### 下一个主题
+
+条件判断，和 === 的坑。

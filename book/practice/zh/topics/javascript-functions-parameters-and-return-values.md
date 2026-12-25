@@ -97,3 +97,7 @@ console.log(paint.seats - paint.signed.length);
 
 1. 改规矩只改一处，也可以单独拿出来试。
 2. return gives a value back to the caller. console.log only prints it.
+
+### 下一个主题
+
+跟着报名页做的，下一个是“表单：输入框、标签和按钮”，回到 `course-signup` 那个页面。按 JavaScript 清单做的，下一个是“map、filter、find”。
