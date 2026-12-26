@@ -92,6 +92,8 @@ test('a page names the same shared folder as its prompt', () => {
   // Being told not to work inside a folder is not using it.
   const named = new RegExp('(?<!不要建在 `)' + name);
   const shown = new Set<string | undefined>();
+  // A few project topics give readers who skipped the project a folder of their own.
+  const ownFolder: string[] = [];
   for (const file of readdirSync('book/practice/zh/topics')) {
     const { where, prompt } = practiceTopic(file.replace(/\.md$/, ''))!;
     shown.add(where);
@@ -101,7 +103,12 @@ test('a page names the same shared folder as its prompt', () => {
     const setup = part('起始代码');
     const used = made.exec(setup) ?? named.exec(setup) ?? new RegExp('`' + name + '`').exec(part('步骤'));
     assert.equal(where, used?.[1], file);
+    const other = [...setup.matchAll(/(?:^|[ &])cd ([\w-]+)/gm)].some(([, folder]) => folder !== where);
+    if (!where || !other) continue;
+    ownFolder.push(file);
+    assert.match(practiceFolder(where), /只做这一个主题的，AI 会告诉你用哪个文件夹/, file);
   }
+  assert.deepEqual(ownFolder.sort(), ['git-05-branches.md', 'git-08-pull-request.md', 'git-readme.md']);
   for (const key of keys) assert.ok(shown.has(key), key);
   assert.ok(practiceProject.topics.every(({ id }) => practiceTopic(id)!.where));
 });
