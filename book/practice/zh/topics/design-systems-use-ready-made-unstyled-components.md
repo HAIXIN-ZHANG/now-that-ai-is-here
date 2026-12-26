@@ -127,7 +127,8 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background:
 **第 3 步**
 - 先讲：无样式，是说它不带颜色和间距，样子全由你定。
 - 必讲：用方向键走的时候，没有 `:hover`。它会在停着的那一项上写 `data-highlighted`，样式照着它写，鼠标和键盘就一样了：`.item[data-highlighted] { background: var(--hover); }`。
-- 提示：① 打开菜单，在“检查”里看那一项，按方向键，看哪个属性在跑。 ② 旧的 `.item:hover` 可以换掉。 ③ 按钮的焦点框用 `:focus-visible`，按钮和菜单的空隙用 `Positioner` 的 `sideOffset={8}`。
+- 提示：① 打开菜单，在“检查”里看那一项，按方向键，看哪个属性在跑。 ② 旧的 `.item:hover` 可以换掉。 ③ 按钮的焦点框用 `:focus-visible`，菜单的位置写在 `Positioner` 上：`sideOffset={8}` 留出空隙；它默认和按钮居中对齐，会往左边歪出去，加 `align="start"` 就和按钮左边对齐。
+- 用鼠标点开时，哪一项都没有底色，这是正常的，按一下方向键就有了。
 - 过关前问：为什么不直接用一套带样式的组件库？
 - 参考答案：也可以，做内部工具常这么做，更快。要长得像自己的牌子时，改别人的样式常常比自己写还累。
 

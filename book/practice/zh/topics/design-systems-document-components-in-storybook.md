@@ -86,14 +86,14 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #1c2
 | 1 | 装上 Storybook，打开自带的例子，在 Controls 里改几个值 | 浏览器里看得到自带的按钮，改了值它跟着变；说得出多了哪些文件 |
 | 2 | 给自己的 `Button` 写 story：三种样式、小号、停用 | 左边列表里有自己的按钮和五个样子，样式也对 |
 | 3 | 打开自动说明页，加上“什么时候用”和“什么时候别用” | 说明页上有这两段，各至少两条，是用这个网站的例子写的 |
-| 4 | 再加两个难看的：字特别长、只有一个“×”；看无障碍检查说什么 | 长字没有撑破；只有“×”的那个有名字；检查里的问题说得出是什么 |
+| 4 | 再加两个难看的：字特别长、只有一个“×”；看无障碍检查说什么 | 长字没有撑破；见过检查报“按钮没有名字”，并把它改好；说得出它漏掉了什么 |
 
 ### 每步怎么带（只给 AI 看）
 
 **第 1 步**
 - 先讲：Storybook 是组件的陈列架，和网站分开跑。每种样子单独摆出来，这叫一个 story。
-- 必讲：在另一个终端里、`react-signup` 里面运行 `npm create storybook@latest -- --features docs a11y`。中间那个 `--` 不能少，它后面的才会交给 Storybook。它会装不少东西，还会改 `package.json`，加一个 `.storybook` 文件夹和一些例子。装完会自己打开，下次用 `npm run storybook`。
-- 提示：① 问到要不要装 `create-storybook`，是官方的，回答 `y`；问到 TypeScript，这里用不着，选不装。 ② 左边点自带的 Button，下面有 Controls。 ③ 看 `src/stories/` 里名字带 `.stories.` 的文件，和左边的列表对一对。
+- 必讲：在另一个终端里、`react-signup` 里面运行 `npm create storybook@latest -- --features docs a11y`。中间那个 `--` 不能少，它后面的才会交给 Storybook。它会装不少东西，还会改 `package.json`，加一个 `.storybook` 文件夹和一些例子。装完运行 `npm run storybook`，浏览器会打开它；要是装完已经自己打开了，就不用再敲。
+- 提示：① 问到要不要装 `create-storybook`，是官方的，回答 `y`；问是不是第一次用，选哪个都行；问要不要装 TypeScript，选装：Controls 和说明页靠它读出有哪些 props，你的代码还是写 JavaScript。 ② 左边点自带的 Button，下面有 Controls。 ③ 看 `src/stories/` 里名字带 `.stories.` 的文件，和左边的列表对一对。
 - 过关前问：这些 story，会跟着网站一起发给用户吗？
 - 参考答案：不会。它是给开发的人看的，网站打包时不带上。
 - 它默认会发匿名的使用统计，不想发，可以在命令最后加 `--disable-telemetry`。选项以“依据”里的安装页为准，变了就照新的来。
@@ -126,10 +126,10 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #1c2
 **第 4 步**
 - 先讲：例子里的字都短短的，刚刚好。真的内容不会这么听话。
 - 必讲：专门写几个难看的 story，以后谁改了按钮，来这里看一眼就知道坏没坏。无障碍检查在下面的 Accessibility 里，它能查出一部分，比如没有名字、对比度不够，查不出好不好用。
-- 提示：① `LongText`：放一句二十个字以上的，把窗口拉窄看。 ② `IconOnly`：`children` 是 `×`，先不加 `aria-label` 看检查说不说，再加上 `'aria-label': '不再显示陶艺'`。 ③ 查出来的，先说清是什么问题，再决定改不改。
+- 提示：① `LongText`：放一句二十个字以上的，把窗口拉窄看。 ② `IconOnly`：`children` 是 `×`，看检查说不说；再换成 `<span aria-hidden="true">×</span>`，意思是不念这个符号，再看一次；最后加上 `'aria-label': '不再显示陶艺'`。 ③ Violations 下面写着的，先说清是什么问题，再改。
 - 过关前问：检查全绿了，能说这个按钮谁都能用了吗？
 - 参考答案：不能。它看不出“×”念出来别人懂不懂，也不会替你用键盘走一遍。
-- 有的检查对“×”不会报错，因为它也算有字。这正好说明，光靠检查不够。
+- 只写“×”时，它一条都不报，因为“×”也算有字；符号不念了，它才说按钮没有名字。两个按钮别人都听不懂，它只查出一个，所以光靠检查不够。
 
 ### 跳过小题的答案（只给 AI 看）
 

@@ -28,7 +28,7 @@ npm install
 
 装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
 
-再装测试要用的东西。做过这一组前面的主题、`src/test-setup.js` 已经在的，跳到下一段。没有的，先敲 `node -v`：写这份时，新的 jsdom 要 22.22.2、24.15 或 26 以上，旧了先从官网装新的 LTS 版，再重开终端。然后在 `react-signup` 里运行：
+再装测试要用的东西。做过这一组前面的主题、`src/test-setup.js` 已经在的，跳到下一段。没有的，在 `react-signup` 里运行下面这行。看到 `EBADENGINE`，是你的 Node 太旧，先从官网装新的 LTS 版，重开终端再来：
 
 ```bash
 npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
