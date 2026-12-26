@@ -18,14 +18,15 @@ checked: 2026-12-25
 这是一个新项目，和做报名页的 `course-signup` 是两个项目，放在两个文件夹里，互不影响。先敲 `pwd`，还在 `course-signup` 里，就用 `cd ..` 退出来。再敲 `node -v`，要 22.12 以上；没有或太旧，先从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`。然后运行这段，用 VS Code 打开 `react-signup`。后面的 React 主题都接着用它：
 
 ```bash
-npm create vite@latest react-signup -- --template react --no-interactive &&
+mkdir react-signup &&
 cd react-signup &&
+npm create vite@latest . -- --template react --no-interactive &&
 npm install
 ```
 
 它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+终端说 `File exists`，是这里已经有一个 `react-signup`。后面的命令都没跑，里面的文件没动。用 `ls react-signup` 看有什么：是上次练的，就用 VS Code 打开它接着用；不是，就换个新名字，把那段里的两处 `react-signup` 都换掉。
 
 装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
 

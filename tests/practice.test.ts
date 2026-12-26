@@ -88,7 +88,7 @@ test('a page names the same shared folder as its prompt', () => {
   const keys = Object.keys(catalogue.folders);
   // Whole names only: `scripts-signup` is not `ts-signup`.
   const name = '(?<![\\w-])(' + keys.join('|') + ')(?![\\w-])';
-  const made = new RegExp('(?:mkdir|create vite@latest) ' + name);
+  const made = new RegExp('mkdir ' + name);
   // Being told not to work inside a folder is not using it.
   const named = new RegExp('(?<!不要建在 `)' + name);
   const shown = new Set<string | undefined>();
@@ -112,9 +112,14 @@ test('setup commands stop at an existing folder and never touch the global Git i
     const text = readFileSync('book/practice/zh/topics/' + file, 'utf8');
     assert.doesNotMatch(text, /`git config --global/, file);
     for (const [, block] of text.matchAll(/```bash\n([\s\S]*?)\n```/g)) {
+      const lines = block.split('\n');
+      // create-vite cancels at an existing folder but still reports success, so it must fill one that mkdir just made.
+      if (block.includes('create vite')) {
+        assert.match(lines[0], /^mkdir /, file);
+        assert.match(block, /^npm create vite@latest \. /m, file);
+      }
       if (!/^mkdir /m.test(block)) continue;
       setups++;
-      const lines = block.split('\n');
       // One chain: when mkdir fails, nothing after it can write into someone's files.
       assert.ok(lines.slice(0, -1).every(line => line.endsWith(' &&')), file);
       if (!block.includes('git commit')) continue;
