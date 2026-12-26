@@ -4,6 +4,7 @@ line: 只是写一句备注，两百个学生的名单跟着算了一遍。
 need: 知道渲染和提交的先后，会用 props 传函数
 time: 约 40 分钟
 out: 同一页卡顿的三种治法，和自己的选择
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 重复渲染、memo 和 React Compiler
@@ -17,14 +18,15 @@ checked: 2026-12-25
 这一组共用一个项目 `react-signup`，它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
-npm create vite@latest react-signup -- --template react --no-interactive &&
+mkdir react-signup &&
 cd react-signup &&
+npm create vite@latest . -- --template react --no-interactive &&
 npm install
 ```
 
 它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+终端说 `File exists`，是这里已经有一个 `react-signup`。后面的命令都没跑，里面的文件没动。用 `ls react-signup` 看有什么：是上次练的，就用 VS Code 打开它接着用；不是，就换个新名字，把那段里的两处 `react-signup` 都换掉。
 
 装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
 
@@ -90,8 +92,8 @@ export default function App() {
 |---|---|---|
 | 1 | 在备注里连打几个字，看 Console 里多了几句“算了一次名单” | 感觉到卡；说得出打一个字，名单为什么也算 |
 | 2 | 不用新工具：把备注和它的状态搬进自己的小组件 | 再打字，一句“算了一次名单”都没有，也不卡了 |
-| 3 | 换回起始代码，改用 `memo`；再给名单传一个 `onPick` 函数，看它又怎么了，修好 | 看过 `memo` 失灵；说得出原因，修好后打字又不卡 |
-| 4 | 照官方页面装上 React Compiler，去掉 `memo` 和 `useCallback`，再试一次；装不了的，只读懂设置 | 说得出它省掉了哪些手写的代码；装了的，打字不卡 |
+| 3 | 换回起始代码，改用 `memo`；再给名单传一个 `onPick` 函数，看它又怎么了，修好 | 看过 `memo` 失灵；说得出原因，修好后再打字，一句新的“算了一次名单”都没有 |
+| 4 | 照官方页面装上 React Compiler，去掉 `memo` 和 `useCallback`，再试一次；装不了的，只读懂设置 | 说得出它省掉了哪些手写的代码；装了的，再打字，一句新的“算了一次名单”都没有 |
 
 ### 每步怎么带（只给 AI 看）
 

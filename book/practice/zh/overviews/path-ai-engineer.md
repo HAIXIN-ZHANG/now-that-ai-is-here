@@ -61,4 +61,4 @@ checked: 2026-12-25
 
 ### 依据
 
-[Anthropic：做有用的 Agent](https://www.anthropic.com/research/building-effective-agents)、[OpenAI：测评](https://developers.openai.com/api/docs/guides/evals)、[AWS：Bedrock 总览](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)。每组清单另有自己的官方出处。
+[Anthropic：做有用的 Agent](https://www.anthropic.com/research/building-effective-agents)、[OpenAI：测评的好做法](https://developers.openai.com/api/docs/guides/evaluation-best-practices)、[AWS：Bedrock 总览](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)。每组清单另有自己的官方出处。

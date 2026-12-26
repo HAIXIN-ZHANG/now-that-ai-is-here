@@ -4,6 +4,7 @@ line: 没有一行红字，总数却是 1068。
 need: 会写函数和循环，读得懂报错
 time: 约 25 分钟
 out: 一个修好的小程序，和一套找问题的顺序
+where: js-practice
 checked: 2026-12-25
 ---
 ## 主题 · 用 console.log 找问题

@@ -4,6 +4,7 @@ line: 三门课，不想写三遍打印。
 need: 会用 `if`
 time: 约 25 分钟
 out: 一段数得出几门满员的程序
+where: js-practice
 checked: 2026-12-24
 ---
 ## 主题 · 数组和循环

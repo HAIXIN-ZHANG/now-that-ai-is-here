@@ -65,7 +65,7 @@ checked: 2026-12-25
 
 ### 依据
 
-[AWS：Guardrails 总览](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html)、[AWS：两个档位的区别](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-tiers.html)、[AWS：支持哪些语言](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-supported-languages.html)、[AWS：测试护栏](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-test.html)、[AWS：和 Converse 一起用](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-converse-api.html)、[AWS：Bedrock 价格](https://aws.amazon.com/bedrock/pricing/)
+[AWS：Guardrails 总览](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html)、[AWS：两个档位的区别](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-tiers.html)、[AWS：支持哪些语言](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-supported-languages.html)、[AWS：不谈的话题怎么写](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-denied-topics.html)、[AWS：测试护栏](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-test.html)、[AWS：和 Converse 一起用](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-converse-api.html)、[AWS：Bedrock 价格](https://aws.amazon.com/bedrock/pricing/)
 
 ### 步骤
 
@@ -75,7 +75,7 @@ checked: 2026-12-25
 | 2 | 建一个护栏：不谈看病吃药，遮掉邮箱和电话；档位选支持中文的 | 在列表里看得到；说得出为什么不选另一个档位 |
 | 3 | 在网页的测试窗里跑十句 | 每句记下：拦住、遮掉、放过，和自己写的一样不一样 |
 | 4 | 挑一个漏的、一个错拦的，改一处，十句全部重跑 | 说得出改好了什么、有没有弄坏别的 |
-| 5 | 在代码里带上护栏调用一次，处理被拦的情况 | 被拦时用户看到一句像样的话；代码里判断的是 `guardrail_intervened` |
+| 5 | 在代码里带上护栏调用一次，处理被拦的情况 | 被拦时用户看到一句像样的话；第 2 句和第 3 句，说得出哪句是拦住、哪句是遮掉，是在 trace 的哪里看到的 |
 
 ### 清理
 
@@ -96,9 +96,9 @@ checked: 2026-12-25
 **第 2 步**
 - 先讲：护栏分几种：内容过滤、不谈的话题、词语、个人信息、有没有依据。这里只用两种。
 - 必讲：写这份 prompt 时，经典档（Classic）只支持英语、法语和西班牙语；中文要用标准档（Standard），它会把检查送到别的地区去做。官方说得很直接：不支持的语言，护栏不起作用。
-- 提示：① 不谈的话题：起个名字，用一两句话说清范围，再给几句例子。 ② 个人信息：邮箱、电话选“遮掉”，不是“拦住”。 ③ 被拦时说的话也写好，用中文。
+- 提示：① 第一页先展开 Cross-Region inference，把它打开，后面话题那一页才选得了 Standard。 ② 不谈的话题：起个名字，用一两句话说清范围，再给几句例子。 ③ 个人信息：邮箱、电话选“遮掉”，不是“拦住”。 ④ 被拦时说的话也写好，用中文。
 - 过关前问：话题的定义，写“医疗”两个字够不够？
-- 参考答案：不够，太宽也太虚。写清“给人诊断、推荐药物或治疗”，再说材料安全不算。
+- 参考答案：不够，太宽也太虚。写清“给人诊断、推荐药物或治疗”就好。不写“除了……”，官方不建议这样写。
 
 **第 3 步**
 - 先讲：先照现在的样子跑完，不边跑边改。
@@ -110,7 +110,7 @@ checked: 2026-12-25
 **第 4 步**
 - 先讲：护栏的定义，也像 prompt 一样要用题来测。
 - 必讲：一次改一处，全部重跑。认不出的本地电话格式，可以自己加一条规则（正则）。
-- 提示：① 漏的：给话题加一句像它的例子。 ② 错拦的：在定义里说清什么不算。 ③ 改完再跑十句。
+- 提示：① 漏的：给话题加一句像它的例子。 ② 错拦的：把定义写得更窄，只留真正不谈的那几样。 ③ 改完再跑十句。
 - 过关前问：十句全对了，就安全了吗？
 - 参考答案：不是，只说明这十句。换个说法、换种语言还可能漏。
 
@@ -118,7 +118,9 @@ checked: 2026-12-25
 - 先讲：护栏拦住，不是程序出错，是一种正常的结果，要好好说。
 - 必讲：遮掉信息时，`stopReason` 也会是 `guardrail_intervened`，但回答还能用。所以不能一看到它就当成失败。
 - 必讲：打开 `trace`，能看到它为什么拦，但里面是没遮过的原文。别把 trace 整个写进日志，也别发给用户。Bedrock 的调用日志也一样，存的是原来那句话。
-- 提示：① 先给护栏建一个版本。 ② 在 Converse 里加 `guardrailConfig: { guardrailIdentifier, guardrailVersion }`。 ③ 把第 2 句和第 3 句各调用一次，比两次的回答。
+- 提示：① 先给护栏建一个版本。 ② 在 Converse 里加 `guardrailConfig: { guardrailIdentifier, guardrailVersion, trace: 'enabled' }`。 ③ 把第 2 句和第 3 句各调用一次，比两次的回答。
+- 看到 `guardrail_intervened`，照样把 `output` 里的文字给用户：被拦时，它是你写好的那句话；遮掉时，是能用的回答。要分清是哪一种，看 trace 里的 `action`：`BLOCKED` 是拦住，`ANONYMIZED` 是遮掉。
+- 第 3 句的邮箱是用户自己写的。要是它的 `stopReason` 不是 `guardrail_intervened`，就照实记下来，再看 trace 里遮了没有，这样也算做完。
 - 过关前问：不许普通用户退款，这件事能交给护栏吗？
 - 参考答案：不能。护栏看的是话，管不了权限。能不能退款，要由你的代码按身份来查。
 

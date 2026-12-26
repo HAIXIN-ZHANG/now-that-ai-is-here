@@ -4,6 +4,7 @@ line: 先把门禁和钱包管好，再去按那个按钮。
 need: 做过“开账号”，账户开了 MFA
 time: 约 45 分钟
 out: 一个能在网页里调用 Bedrock 的练习身份，和一把会过期的钥匙
+where: bedrock-practice
 paid: aws
 checked: 2026-12-25
 ---
@@ -65,7 +66,7 @@ git commit -m "开始项目"
 
 ### 依据
 
-[AWS：Bedrock 快速开始](https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html)、[AWS：模型的使用权限](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html)、[AWS：Bedrock 的 API 密钥](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html)、[AWS：密钥泄露了怎么办](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-revoke.html)、[AWS：哪个地区有哪个模型](https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html)、[AWS：免费和付费方案](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)
+[AWS：Bedrock 快速开始](https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html)、[AWS：模型的使用权限](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html)、[AWS：Bedrock 的 API 密钥](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html)、[AWS：密钥泄露了怎么办](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-revoke.html)、[AWS：哪个地区有哪个模型](https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html)、[AWS：免费和付费方案](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)、[AWS：新账户的地区怎么定](https://docs.aws.amazon.com/accounts/latest/reference/project-regions.html)、[AWS：哪些地区有托管的知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-regions.html)
 
 ### 步骤
 
@@ -107,6 +108,7 @@ git commit -m "开始项目"
 **第 3 步**
 - 先讲：AWS 分地区，每个地区的东西各管各的。换了地区，会以为东西不见了。
 - 必讲：练习选美国东部 `us-east-1`，模型比较全。真的项目，要看用户的数据可以放在哪。
+- 用 Google、GitHub 账号登录的那种新账户，地区是 AWS 按国家定好的，在 AWS Settings 里看得到。就用它给的那个，这一组后面写 `us-east-1` 的地方，都换成它。托管的知识库不是每个地区都有，先查依据里那张表；没有你这个地区，那个主题就只看，不动手。
 - 必讲：先挑 Amazon 自家的，例如 Nova 系列里最小的。别家的模型第一次调用时，会通过 AWS Marketplace 自动订阅，要有相应的权限和有效的付款方式。
 - 提示：① 先改右上角的地区，再打开 Bedrock。 ② 进模型目录（Model catalog），点开一个，看它的价格链接和 ID。 ③ 在 playground 里问一句短的。
 - 过关前问：明天打开，发现东西都不见了，先看哪里？

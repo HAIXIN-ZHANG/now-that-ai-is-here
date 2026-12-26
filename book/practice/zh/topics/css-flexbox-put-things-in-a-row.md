@@ -4,6 +4,7 @@ line: 三张卡片，说什么也不肯站到一排。
 need: 会给元素写边框和内边距
 time: 约 30 分钟
 out: 三张会自己换行的卡片
+where: course-signup
 checked: 2026-12-25
 ---
 ## 主题 · Flexbox：排成一行

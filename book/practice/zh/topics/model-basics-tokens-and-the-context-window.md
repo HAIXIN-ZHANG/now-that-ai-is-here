@@ -15,7 +15,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-不用写代码。请对方打开 [OpenAI 的 token 计数页](https://platform.openai.com/tokenizer)，准备好这两句：
+不用写代码。请对方打开 [OpenAI 的 token 计数页](https://developers.openai.com/api/docs/tokenizer)，准备好这两句：
 
 ```text
 这个周日上午十点，还有三个位子。
@@ -39,7 +39,7 @@ There are three seats left this Sunday at 10 a.m.
 
 ### 依据
 
-[OpenAI：token 计数页](https://platform.openai.com/tokenizer)、[Claude：上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows)、[Claude：数 token](https://platform.claude.com/docs/en/build-with-claude/token-counting)、[Claude：名词表](https://platform.claude.com/docs/en/about-claude/glossary)
+[OpenAI：token 计数页](https://developers.openai.com/api/docs/tokenizer)、[Claude：上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows)、[Claude：数 token](https://platform.claude.com/docs/en/build-with-claude/token-counting)、[Claude：名词表](https://platform.claude.com/docs/en/about-claude/glossary)
 
 ### 步骤
 

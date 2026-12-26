@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
 import { firstUnknown, parsePractice } from '../site/components/practice/practice-progress.ts';
 import {
-  allPlaces, listPlaces, listState, overviewPrompt, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
+  allPlaces, listPlaces, listState, overviewPrompt, practiceFolder, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
   roughTime, stagesOf, stageTime,
 } from '../site/content/practice.ts';
 
@@ -82,17 +83,57 @@ test('the first push replaces the made-up email from the first commit', () => {
   assert.match(practiceTopic('git-07-remote')!.prompt, /\| 1 \|[^\n]*`git config user\.email`[^\n]*不是 `practice@example\.com`/);
 });
 
+test('a page names the same shared folder as its prompt', () => {
+  assert.throws(() => practiceFolder('no-such-folder'), /Unknown practice folder/);
+  const keys = Object.keys(catalogue.folders);
+  // Whole names only: `scripts-signup` is not `ts-signup`.
+  const name = '(?<![\\w-])(' + keys.join('|') + ')(?![\\w-])';
+  const made = new RegExp('mkdir ' + name);
+  // Being told not to work inside a folder is not using it.
+  const named = new RegExp('(?<!不要建在 `)' + name);
+  const shown = new Set<string | undefined>();
+  // A few project topics give readers who skipped the project a folder of their own.
+  const ownFolder: string[] = [];
+  for (const file of readdirSync('book/practice/zh/topics')) {
+    const { where, prompt } = practiceTopic(file.replace(/\.md$/, ''))!;
+    shown.add(where);
+    const part = (heading: string) => (prompt.split('\n### ' + heading + '\n')[1] ?? '').split('\n### ')[0];
+    // A setup uses the shared folder it creates. If it creates none, it names its own folder before any other.
+    // Without a setup, the steps name it.
+    const setup = part('起始代码');
+    const used = made.exec(setup) ?? named.exec(setup) ?? new RegExp('`' + name + '`').exec(part('步骤'));
+    assert.equal(where, used?.[1], file);
+    const other = [...setup.matchAll(/(?:^|[ &])cd ([\w-]+)/gm)].some(([, folder]) => folder !== where);
+    if (!where || !other) continue;
+    ownFolder.push(file);
+    assert.match(practiceFolder(where), /只做这一个主题的，AI 会告诉你用哪个文件夹/, file);
+  }
+  assert.deepEqual(ownFolder.sort(), ['git-05-branches.md', 'git-08-pull-request.md', 'git-readme.md']);
+  for (const key of keys) assert.ok(shown.has(key), key);
+  assert.ok(practiceProject.topics.every(({ id }) => practiceTopic(id)!.where));
+});
+
 test('setup commands stop at an existing folder and never touch the global Git identity', () => {
   let setups = 0;
   for (const file of readdirSync('book/practice/zh/topics')) {
     const text = readFileSync('book/practice/zh/topics/' + file, 'utf8');
     assert.doesNotMatch(text, /`git config --global/, file);
     for (const [, block] of text.matchAll(/```bash\n([\s\S]*?)\n```/g)) {
+      const lines = block.split('\n');
+      // create-vite cancels at an existing folder but still reports success, so it must fill one that mkdir just made.
+      if (block.includes('create vite')) {
+        assert.match(lines[0], /^mkdir /, file);
+        assert.match(block, /^npm create vite@latest \. /m, file);
+      }
       if (!/^mkdir /m.test(block)) continue;
       setups++;
-      const lines = block.split('\n');
       // One chain: when mkdir fails, nothing after it can write into someone's files.
       assert.ok(lines.slice(0, -1).every(line => line.endsWith(' &&')), file);
+      // The next line enters the folder just made, or the rest would land outside it.
+      for (const [index, line] of lines.entries()) {
+        const folder = /^mkdir ([\w-]+) &&$/.exec(line)?.[1];
+        if (folder) assert.ok(['cd ' + folder + ' &&', 'cd ' + folder].includes(lines[index + 1]), file);
+      }
       if (!block.includes('git commit')) continue;
       const order = ['git init', 'git config user.name', 'git config user.email', 'git commit'].map(start => lines.findIndex(line => line.startsWith(start)));
       assert.ok(order[0] >= 0 && order.every((at, index) => !index || at > order[index - 1]), file);
