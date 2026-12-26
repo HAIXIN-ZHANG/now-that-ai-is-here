@@ -129,6 +129,11 @@ test('setup commands stop at an existing folder and never touch the global Git i
       setups++;
       // One chain: when mkdir fails, nothing after it can write into someone's files.
       assert.ok(lines.slice(0, -1).every(line => line.endsWith(' &&')), file);
+      // The next line enters the folder just made, or the rest would land outside it.
+      for (const [index, line] of lines.entries()) {
+        const folder = /^mkdir ([\w-]+) &&$/.exec(line)?.[1];
+        if (folder) assert.ok(['cd ' + folder + ' &&', 'cd ' + folder].includes(lines[index + 1]), file);
+      }
       if (!block.includes('git commit')) continue;
       const order = ['git init', 'git config user.name', 'git config user.email', 'git commit'].map(start => lines.findIndex(line => line.startsWith(start)));
       assert.ok(order[0] >= 0 && order.every((at, index) => !index || at > order[index - 1]), file);
