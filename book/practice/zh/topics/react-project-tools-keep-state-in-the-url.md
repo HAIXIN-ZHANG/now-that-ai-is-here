@@ -4,6 +4,7 @@ line: 筛好了周末的课，看一眼再返回，又得重新筛。
 need: 会用 React Router 做两个页面
 time: 约 35 分钟
 out: 一份刷新、返回、发给朋友都不会变的筛选结果
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 把地址栏当状态用

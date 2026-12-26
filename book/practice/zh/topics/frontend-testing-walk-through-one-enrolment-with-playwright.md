@@ -4,6 +4,7 @@ line: 每一块都测过了，合在一起，却报不了名。
 need: 会写 React 页面，会用 npm 装东西
 time: 约 45 分钟
 out: 一条自己打开浏览器、从选课走到报上名的测试
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 用 Playwright 走完一次报名

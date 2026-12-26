@@ -4,6 +4,7 @@ line: 按钮早就做好了，新来的同事又写了一个。
 need: 会写带 props 的 React 组件，会用 npm 装东西
 time: 约 45 分钟
 out: 一页看得见、点得动，还写着什么时候别用的按钮说明
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 用 Storybook 写组件说明

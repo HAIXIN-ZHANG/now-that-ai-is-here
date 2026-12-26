@@ -4,6 +4,7 @@ line: 把白色改成深色，页面黑了，按钮上的字也看不清了。
 need: 会用 CSS 变量，会用 useState
 time: 约 45 分钟
 out: 一个能选浅色、深色和跟随系统，刷新也记得住的页面
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 语义化的 token 和深色模式

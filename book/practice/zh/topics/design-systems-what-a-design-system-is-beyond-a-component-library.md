@@ -4,6 +4,7 @@ line: 三个人做了三个报名按钮，都说自己那个是对的。
 need: 会写简单的 React 组件和 CSS
 time: 约 35 分钟
 out: 一张按钮清点表，和一份“先做哪三件”的小计划
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · Design System 是什么，和组件库有什么不同

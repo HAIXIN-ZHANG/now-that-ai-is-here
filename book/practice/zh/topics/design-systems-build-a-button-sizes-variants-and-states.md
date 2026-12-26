@@ -4,6 +4,7 @@ line: 只想先收藏，表单却交出去了。
 need: 会写 React 组件和 props，会用 CSS 变量
 time: 约 45 分钟
 out: 一个有三种样式、两种大小，状态齐全的 Button
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 做一个 Button：大小、样式和状态

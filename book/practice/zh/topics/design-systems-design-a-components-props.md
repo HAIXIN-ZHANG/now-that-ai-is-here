@@ -4,6 +4,7 @@ line: 又是主要的，又是危险的，又大又小，这到底是个什么�
 need: 会写带 props 的 React 组件，知道 `...rest` 是什么
 time: 约 40 分钟
 out: 一个不容易用错、用错了会说话的 Button
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 组件的 props 怎么设计

@@ -4,6 +4,7 @@ line: 报上了最后一位，上面还写着有两门能报。
 need: 会用 useEffect 取数据，处理过加载和失败
 time: 约 45 分钟
 out: 一页共用一份名单、报完名会自己更新的数据
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 用 TanStack Query 管服务器数据

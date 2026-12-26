@@ -4,6 +4,7 @@ line: 设计说圆角改了，开发说早就改了，两个人说的不是同�
 need: 会用 CSS 变量
 time: 约 40 分钟
 out: 一张对照表、一段改对的样式，和一份要问设计师的问题
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 从 Figma 到代码，怎么对上

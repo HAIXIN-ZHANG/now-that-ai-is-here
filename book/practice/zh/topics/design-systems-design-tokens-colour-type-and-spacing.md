@@ -4,6 +4,7 @@ line: 13、14、15、16，四种字号挤在一页，谁也说不清为什么。
 need: 会用 CSS 变量
 time: 约 35 分钟
 out: 一份 token 清单，和一个不再随手写数字的页面
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · Design token：颜色、字号和间距

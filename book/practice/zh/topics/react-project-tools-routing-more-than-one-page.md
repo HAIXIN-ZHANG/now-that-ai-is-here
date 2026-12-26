@@ -4,6 +4,7 @@ line: 正看着陶艺，一刷新，又回到了全部课程。
 need: 会用 useState 和 props，会渲染列表
 time: 约 40 分钟
 out: 每门课都有自己网址的小网站
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 路由：多个页面

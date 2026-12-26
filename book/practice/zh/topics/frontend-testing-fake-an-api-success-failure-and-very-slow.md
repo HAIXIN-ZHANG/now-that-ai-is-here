@@ -4,6 +4,7 @@ line: 服务器一出错，整页白了。平时谁也没见过。
 need: 会用 fetch 和 useEffect，会用 Testing Library 测组件
 time: 约 45 分钟
 out: 五个测试，把成功、断网、出错、很慢和空名单都走一遍
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 假装接口：成功、失败和很慢

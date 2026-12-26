@@ -4,6 +4,7 @@ line: 只改了一个变量名，二十个测试一起红了。
 need: 会写 React 表单，会用 Vitest 写测试
 time: 约 45 分钟
 out: 两个像用户一样看、点、打字的测试
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 用 Testing Library 测一个组件

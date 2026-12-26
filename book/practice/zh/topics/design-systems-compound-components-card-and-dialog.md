@@ -4,6 +4,7 @@ line: 第八个 prop 加上去，卡片还是放不下第二个按钮。
 need: 会用 children、useRef 和 context
 time: 约 45 分钟
 out: 一套能自由拼的 Card，和一个拼得错会提醒你的 Dialog
+where: react-signup
 checked: 2026-12-26
 ---
 ## 主题 · 组合式组件：Card 和 Dialog
