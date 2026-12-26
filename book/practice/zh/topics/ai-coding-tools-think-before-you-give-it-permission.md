@@ -100,7 +100,7 @@ git commit -m "first"
 
 **第 4 步**
 - 先讲：现在敢放手，是因为知道怎么回来。
-- 必讲：改坏了的，先看 `git diff`，确定都不要了，再 `git restore note.txt`。它会把这个文件里没提交的改动全丢掉，连自己写的也丢，找不回来。
+- 必讲：改坏了的，先看 `git status` 和 `git diff`，确定都不要了，再 `git restore note.txt`。它会把这个文件里还没 `add` 的改动全丢掉，连自己写的也丢，找不回来。已经 `add` 的它不退，要用 `git diff --staged` 看。
 - 必讲：没提交过的新文件，Git 从来没见过，删了就找不回来。
 - 提示：① 把 `note.txt` 的内容全删掉，存好，看过 `git diff`，再退回来。 ② 新建 `idea.txt`，写一句话，不提交，删掉它。 ③ 再试 `git restore idea.txt`，看它说什么。
 - 过关前问：Git 还管不到哪些东西？
