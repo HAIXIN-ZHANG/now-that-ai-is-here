@@ -4,6 +4,7 @@ line: 没人排队，页面上却冒出一个 0。
 need: 会用 props
 time: 约 25 分钟
 out: 一张会按情况变样的课程卡片
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 条件渲染

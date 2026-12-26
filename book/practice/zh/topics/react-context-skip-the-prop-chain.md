@@ -4,6 +4,7 @@ line: 中间两个组件都不用“大字”，却都得帮忙传。
 need: 会用 props，知道状态放在哪
 time: 约 30 分钟
 out: 一个隔着几层也拿得到的“大字”开关
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · Context：不用一层层传

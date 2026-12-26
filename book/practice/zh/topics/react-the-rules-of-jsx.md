@@ -4,6 +4,7 @@ line: 看着就是 HTML，贴进来却一片红。
 need: 会写一个 React 组件
 time: 约 25 分钟
 out: 一段从 HTML 改好、Console 里没有警告的 JSX
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · JSX 的规则

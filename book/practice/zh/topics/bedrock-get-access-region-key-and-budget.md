@@ -4,6 +4,7 @@ line: 先把门禁和钱包管好，再去按那个按钮。
 need: 做过“开账号”，账户开了 MFA
 time: 约 45 分钟
 out: 一个能在网页里调用 Bedrock 的练习身份，和一把会过期的钥匙
+where: bedrock-practice
 paid: aws
 checked: 2026-12-25
 ---

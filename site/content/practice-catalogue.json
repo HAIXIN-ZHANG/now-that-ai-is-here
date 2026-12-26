@@ -1,4 +1,11 @@
 {
+  "folders": {
+    "course-signup": "`course-signup` 文件夹。做报名页的接着用它；还没有的，AI 会告诉你怎么准备",
+    "js-practice": "`js-practice` 文件夹，专放小练习，没有就新建。做报名页的也在这里练，别放进 `course-signup`",
+    "ts-signup": "`ts-signup` 文件夹。TypeScript 这一组都用它，没有的，AI 会带你建",
+    "react-signup": "`react-signup` 文件夹。React 这一组都用它，和 `course-signup` 分开放，没有的，AI 会带你建",
+    "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock 和第一次调用都用它"
+  },
   "project": {
     "slug": "course-signup",
     "name": "课程报名系统",

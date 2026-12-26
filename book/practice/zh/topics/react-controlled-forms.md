@@ -4,6 +4,7 @@ line: 输入框点得进去，字却打不出来。
 need: 会用 useState，会响应输入
 time: 约 35 分钟
 out: 一张填好才能提交、提交完会清空的报名表
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 受控表单

@@ -4,6 +4,7 @@ line: 刚改完就打印，怎么还是旧的？
 need: 会用 useState
 time: 约 25 分钟
 out: 一次猜对了的打印结果，和一句说得清的原因
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 状态是一张快照

@@ -4,6 +4,7 @@ line: 换一个模型，只改一行。
 need: 做过 Bedrock 的开通，会用 `node` 或 Python 运行一个文件
 time: 约 40 分钟
 out: 一个能换着模型问的小程序，和一张对照表
+where: bedrock-practice
 paid: aws
 checked: 2026-12-25
 ---

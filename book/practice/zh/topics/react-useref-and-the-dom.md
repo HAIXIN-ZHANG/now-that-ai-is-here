@@ -4,6 +4,7 @@ line: 倒数开始了，按“停”没反应。
 need: 会用 useState，会响应点击
 time: 约 30 分钟
 out: 会自己跳到输入框、也停得下来的一页
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · useRef 和操作 DOM

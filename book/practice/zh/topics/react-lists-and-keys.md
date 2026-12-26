@@ -4,6 +4,7 @@ line: 给陶艺写的备注，自己跑到木工那里去了。
 need: 会用数组的 map，会用 props
 time: 约 30 分钟
 out: 一个加了新课也不会把备注弄乱的列表
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 渲染列表和 key

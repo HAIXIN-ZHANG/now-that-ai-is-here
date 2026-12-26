@@ -4,6 +4,7 @@ line: 报名失败了，按钮却永远写着“正在送”。
 need: 会用 useState，会做受控表单
 time: 约 40 分钟
 out: 一个能单独测试的 reducer，和一张不会卡住的报名表
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · useReducer：状态变复杂以后

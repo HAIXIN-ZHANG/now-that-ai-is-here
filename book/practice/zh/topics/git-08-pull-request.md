@@ -4,6 +4,7 @@ line: “我改了这些，请看一看，再合进去。”
 need: 会开分支，会推送到 GitHub
 time: 约 30 分钟
 out: 一个写得清楚的 pull request
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 开一个 pull request

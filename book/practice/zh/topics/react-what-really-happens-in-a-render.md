@@ -4,6 +4,7 @@ line: 只少了一个名额，React 动了页面上的几处？
 need: 会用 useState，会用 Console
 time: 约 30 分钟
 out: 一条从点击到页面变化的时间线
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 渲染到底发生了什么

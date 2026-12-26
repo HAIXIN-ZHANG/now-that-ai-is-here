@@ -4,6 +4,7 @@ line: 同一条规矩，不要在三个地方各写一遍。
 need: 会用对象和 `if`
 time: 约 30 分钟
 out: 两个能反复用的函数
+where: js-practice
 checked: 2026-12-24
 ---
 ## 主题 · 函数：参数和返回值

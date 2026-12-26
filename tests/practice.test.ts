@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
 import { firstUnknown, parsePractice } from '../site/components/practice/practice-progress.ts';
 import {
-  allPlaces, listPlaces, listState, overviewPrompt, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
+  allPlaces, listPlaces, listState, overviewPrompt, practiceFolder, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
   roughTime, stagesOf, stageTime,
 } from '../site/content/practice.ts';
 
@@ -80,6 +81,29 @@ test('a checklist says whether it can be followed yet', () => {
 test('the first push replaces the made-up email from the first commit', () => {
   assert.match(practiceTopic('git-01-first-commit')!.prompt, /practice@example\.com/);
   assert.match(practiceTopic('git-07-remote')!.prompt, /\| 1 \|[^\n]*`git config user\.email`[^\n]*不是 `practice@example\.com`/);
+});
+
+test('a page names the same shared folder as its prompt', () => {
+  assert.throws(() => practiceFolder('no-such-folder'), /Unknown practice folder/);
+  const keys = Object.keys(catalogue.folders);
+  // Whole names only: `scripts-signup` is not `ts-signup`.
+  const name = '(?<![\\w-])(' + keys.join('|') + ')(?![\\w-])';
+  const made = new RegExp('(?:mkdir|create vite@latest) ' + name);
+  // Being told not to work inside a folder is not using it.
+  const named = new RegExp('(?<!不要建在 `)' + name);
+  const shown = new Set<string | undefined>();
+  for (const file of readdirSync('book/practice/zh/topics')) {
+    const { where, prompt } = practiceTopic(file.replace(/\.md$/, ''))!;
+    shown.add(where);
+    const part = (heading: string) => (prompt.split('\n### ' + heading + '\n')[1] ?? '').split('\n### ')[0];
+    // A setup uses the shared folder it creates. If it creates none, it names its own folder before any other.
+    // Without a setup, the steps name it.
+    const setup = part('起始代码');
+    const used = made.exec(setup) ?? named.exec(setup) ?? new RegExp('`' + name + '`').exec(part('步骤'));
+    assert.equal(where, used?.[1], file);
+  }
+  for (const key of keys) assert.ok(shown.has(key), key);
+  assert.ok(practiceProject.topics.every(({ id }) => practiceTopic(id)!.where));
 });
 
 test('setup commands stop at an existing folder and never touch the global Git identity', () => {

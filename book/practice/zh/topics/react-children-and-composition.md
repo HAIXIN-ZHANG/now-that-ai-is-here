@@ -4,6 +4,7 @@ line: 外框一样，里面装的完全不同。
 need: 会用 props
 time: 约 25 分钟
 out: 一个什么都能装的外框组件
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · children 和组件组合

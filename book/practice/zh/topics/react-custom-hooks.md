@@ -4,6 +4,7 @@ line: 同样的十几行，两个组件里各有一份。
 need: 会用 useState 和 useEffect
 time: 约 35 分钟
 out: 两个自己写的 Hook，组件短了一大半
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 自定义 Hook

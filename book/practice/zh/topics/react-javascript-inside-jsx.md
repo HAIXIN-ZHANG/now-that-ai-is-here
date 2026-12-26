@@ -4,6 +4,7 @@ line: 课名写死在页面里，换一门课就得改代码。
 need: 知道 JSX 的规则，会用对象
 time: 约 25 分钟
 out: 一张内容全部来自数据的课程卡片
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 在 JSX 里写 JavaScript

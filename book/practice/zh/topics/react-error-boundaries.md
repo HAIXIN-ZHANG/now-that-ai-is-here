@@ -4,6 +4,7 @@ line: 一门课少了老师的名字，整页都白了。
 need: 会写组件，会用 children 和 key
 time: 约 30 分钟
 out: 坏了一张卡片，别的还照常能用的一页
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 错误边界

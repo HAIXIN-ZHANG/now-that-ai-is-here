@@ -4,6 +4,7 @@ line: 传错一个名字，保存的那一刻就告诉你。
 need: 会写 TypeScript 的类型，会用 props 和 useState
 time: 约 40 分钟
 out: 一个从八处报错改到零处的页面
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 用 TypeScript 写组件

@@ -4,6 +4,7 @@ line: 才过了一秒，它说你看了两秒。
 need: 会用 useState，知道渲染和提交的先后
 time: 约 40 分钟
 out: 三个开了会关、不多不少的 Effect
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · useEffect：和外面同步

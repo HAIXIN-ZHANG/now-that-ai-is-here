@@ -4,6 +4,7 @@ line: 什么都没点，刷新一下，确认邮件又发了一封。
 need: 会用 useEffect，会用 key
 time: 约 35 分钟
 out: 一个从三个 Effect 减到零个、还不会重复发邮件的组件
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 什么时候不需要 useEffect

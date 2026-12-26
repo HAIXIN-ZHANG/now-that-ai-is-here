@@ -27,6 +27,8 @@ export type PracticePath = { slug: string; name: string; note: string; lists: st
 export type PracticeGoal = { id: string; text: string };
 export type PracticeTopic = {
   id: string; name: string; line: string; need: string; time: string; out: string; paid?: PaidService;
+  // The folder this topic shares with others: a key of `folders` in the catalogue.
+  where?: string;
   steps: string[]; goals: PracticeGoal[]; prompt: string;
   // The same version line the prompt carries, so feedback names what the reader used.
   version: string;
@@ -62,6 +64,13 @@ export function practiceList(slug: string): PracticeList {
   const list = practiceLists.find(item => item.slug === slug);
   if (!list) throw new Error('Unknown practice list: ' + slug);
   return list;
+}
+
+/** The one sentence a page shows about a shared folder. */
+export function practiceFolder(key: string): string {
+  const line = (catalogue.folders as Record<string, string>)[key];
+  if (!line) throw new Error('Unknown practice folder: ' + key);
+  return line;
 }
 
 function readSource(file: string) {
@@ -113,8 +122,9 @@ function loadTopic(id: string): PracticeTopic | null {
   for (const key of ['name', 'line', 'need', 'time', 'out', 'checked']) {
     if (!fields[key]) throw new Error('Practice prompt ' + id + ' is missing ' + key);
   }
+  if (fields.where !== undefined) practiceFolder(fields.where);
   return { id, name: fields.name, line: fields.line, need: fields.need, time: fields.time, out: fields.out,
-    paid: fields.paid as PaidService | undefined, ...outline(body),
+    paid: fields.paid as PaidService | undefined, where: fields.where, ...outline(body),
     ...assemble(fields.name, id, fields.checked, 'instructions-topic.md', body) };
 }
 

@@ -4,6 +4,7 @@ line: 明明找的是陶艺，三秒后跳出来一个陶笛。
 need: 会用 useEffect 和清理函数，会用 async 和 await
 time: 约 40 分钟
 out: 一个四种情况都有话说、不会显示错结果的搜索框
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 取数据：加载、失败、空和竞争

@@ -4,6 +4,7 @@ line: 三张一样的课程卡片，写一遍就够。
 need: 会写 JavaScript 的函数，会在终端里运行命令
 time: 约 30 分钟
 out: 一个写一次、用三次的课程卡片
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 第一个组件

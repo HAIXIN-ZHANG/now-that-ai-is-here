@@ -4,6 +4,7 @@ line: 三张卡片都写着陶艺，怎么让它们各写各的？
 need: 会写组件，会用大括号
 time: 约 25 分钟
 out: 同一个组件显示出三门不同的课
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 用 props 传数据

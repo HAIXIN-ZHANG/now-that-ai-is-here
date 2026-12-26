@@ -4,6 +4,7 @@ line: 数字明明减了，页面上还是 3。
 need: 会响应点击
 time: 约 30 分钟
 out: 两张各记各的名额的卡片
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · useState：组件的记忆

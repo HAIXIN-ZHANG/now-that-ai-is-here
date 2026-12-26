@@ -4,6 +4,7 @@ line: 三门课都写着已满，数据里明明还有空位。
 need: 会用 props 和 useState，用过浏览器的开发者工具
 time: 约 30 分钟
 out: 不加一句打印就找到的一个错，和一处拖慢页面的组件
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 用 React Developer Tools 查问题

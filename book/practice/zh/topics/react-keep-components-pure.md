@@ -4,6 +4,7 @@ line: 明明三个人，却显示第 2、4、6 位。
 need: 会用 props，会渲染列表
 time: 约 30 分钟
 out: 两处藏着的错，和改好以后算几遍都一样的组件
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 组件要保持纯粹

@@ -4,6 +4,7 @@ line: 名字改了，页面不理你。
 need: 会用 useState，会用数组的 map 和 filter
 time: 约 35 分钟
 out: 五个按钮都管用、不改动旧数据的一页
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 更新对象和数组

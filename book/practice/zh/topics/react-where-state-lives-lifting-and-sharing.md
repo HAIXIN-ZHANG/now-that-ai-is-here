@@ -4,6 +4,7 @@ line: 两张卡片都报了名，上面还写着 0 门。
 need: 会用 useState，会用 props，会更新数组
 time: 约 35 分钟
 out: 卡片和顶上的数字永远对得上的一页
+where: react-signup
 checked: 2026-12-25
 ---
 ## 主题 · 状态放在哪：提升和共享
