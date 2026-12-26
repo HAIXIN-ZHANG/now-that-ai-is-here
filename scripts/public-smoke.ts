@@ -4,14 +4,18 @@ import { fileURLToPath } from 'node:url';
 import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata, verifyPdfBytes } from './release-metadata.ts';
 import { readSearchIndex } from '../site/content/search.ts';
 import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
+import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog, readingRoot } from '../site/config/books.ts';
+import { withBasePath } from '../site/config/deployment.ts';
+import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { bookMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
 import { site } from '../site/config/site.ts';
 
 type Release = ReturnType<typeof createReleaseMetadata>;
 type ExtraPage = NonNullable<Release['additional']>[number];
+type PracticePage = ReturnType<typeof practiceRoutes>[number];
 const editions = [
   { bookId: 'life', locale: 'en', count: 54 },
   { bookId: 'life', locale: 'zh', count: 54 },
@@ -228,6 +232,26 @@ function verifyPairedChinese(route: string, id: string, links: Links, expected: 
     attrs.hreflang === 'zh' && attrs.href === pagesBasePath + chinese.route), `${route}: missing paired Chinese route`);
 }
 
+function escapeHtml(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
+}
+
+function verifyPractice(document: string, { route, title, canonical }: PracticePage) {
+  assert.ok(document.includes(`<title>${escapeHtml(title + ' | ' + seriesMetadataName('zh'))}</title>`), `${route}: wrong practice page title`);
+  const address = new URL(withBasePath(canonical, site.publicBasePath), site.publicOrigin).href;
+  assert.deepEqual([...document.matchAll(/<link\b([^>]*)>/g)].map(([, tag]) => attributes(tag))
+    .filter(({ rel }) => rel === 'canonical').map(({ href }) => href), [address], `${route}: wrong canonical address`);
+  // Topic pages sit one level below their list. The prompt is what readers copy, so compare all of it.
+  const id = route.split('/').slice(4, -1)[0];
+  if (!id) return;
+  const topic = practiceTopic(id);
+  assert.ok(topic, `${route}: unknown topic`);
+  const prompts = [...document.matchAll(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/g)]
+    .filter(([, tag]) => attributes(tag).id === 'prompt-text').map(([, , text]) => text);
+  assert.ok(prompts.length === 1 && prompts[0] === escapeHtml(topic.prompt), `${route}: prompt differs from its source`);
+}
+
 function verifySearchIndex(index: ReturnType<typeof readSearchIndex>, allowed: readonly { id: string; route: string; sha256?: string }[],
   searchTargets: ReadonlyMap<string, ReadonlySet<string>>) {
   const byId = new Map(allowed.map(chapter => [chapter.id, chapter]));
@@ -273,7 +297,8 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   const deadline = globalThis.AbortSignal.timeout(90_000);
   const additional = new Map(expected.additional?.map(page => [page.route, page]));
   const books = checkedEditions(expected.additional ?? []);
-  const requestBudget = 70 + expected.chapters.length + expected.english.length + additional.size;
+  const practice = new Map(practiceRoutes().map(page => [page.route, page]));
+  const requestBudget = 70 + expected.chapters.length + expected.english.length + additional.size + practice.size;
   let requests = 0;
   async function request(route: string, status: number, type: RegExp) {
     const destination = new URL(`${pagesBasePath}${route}`, target.origin);
@@ -300,7 +325,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   const assets = new Set<string>();
   const translations = new Map(expected.english.map(edition => [edition.route, edition]));
   const routes = ['/', '/read/', '/zh/', '/zh/read/', ...expected.chapters.map(chapter => chapter.route),
-    ...translations.keys(), ...additional.keys()];
+    ...translations.keys(), ...additional.keys(), ...practice.keys()];
   const searchTargets = new Map<string, Set<string>>();
   async function checkPage(route: string) {
     const html = await get(route);
@@ -327,12 +352,15 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
       const headings = verifySource({ document, route, locale, links, body, page });
       if (headings) searchTargets.set(route, headings);
     } else if (translation) verifyOverview(document, route, translation.id);
+    const practicePage = practice.get(route);
+    if (practicePage) verifyPractice(document, practicePage);
     if (translation) verifyPairedChinese(route, translation.id, links, expected);
     for (const asset of assetsIn(html, route, target.origin)) assets.add(asset);
   }
-  // One GET per page, in small batches to keep the 90-second deadline across all editions.
-  for (let i = 0; i < routes.length; i += 4) {
-    const results = await Promise.allSettled(routes.slice(i, i + 4).map(checkPage));
+  // One GET per page, in small batches to keep the 90-second deadline across all editions and practice pages.
+  const batch = 8;
+  for (let i = 0; i < routes.length; i += batch) {
+    const results = await Promise.allSettled(routes.slice(i, i + batch).map(checkPage));
     for (const result of results) if (result.status === 'rejected') throw result.reason;
   }
   assert.ok(assets.size > 0 && assets.size <= 60, 'Expected a bounded set of actual site assets');

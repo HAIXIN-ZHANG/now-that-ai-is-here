@@ -7,6 +7,8 @@ import { smokePublicRelease, validatePublicTarget } from '../scripts/public-smok
 import { listeningPort } from '../scripts/static-preview.ts';
 import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { getMessages, localePath } from '../site/config/i18n.ts';
+import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
+import { site } from '../site/config/site.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
@@ -20,6 +22,9 @@ const companionTitles = { en: 'Where Does the Saved Time Go?', zh: '省下来的
 type FixtureResponse = { body: string; binary?: Buffer; type: string; status: number };
 type FixtureDocuments = Map<string, FixtureResponse>;
 type AlterFixture = (documents: FixtureDocuments) => unknown;
+
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, mark =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' })[mark]!);
 
 async function fixture(change: AlterFixture, run: (url: string) => Promise<void>) {
   const metadata = createReleaseMetadata(commit, pagesBasePath);
@@ -118,6 +123,11 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
         <footer class="series-footer">${proof(`${name}<small>${detail}</small>`)}</footer></html>`);
     }
   }
+  for (const { route, title, canonical } of practiceRoutes()) {
+    const topic = route.split('/').length === 6 ? practiceTopic(route.split('/')[4]) : null;
+    set(route, `<html lang="zh-CN"><head><title>${title} | 既然 AI 已经来了</title><link rel="canonical" href="${site.publicOrigin}${pagesBasePath}${canonical}"/></head>
+      <body>${topic ? `<pre id="prompt-text">${escapeHtml(topic.prompt)}</pre>` : ''}</body></html>`);
+  }
   set('/style.css', 'body{color:black}', 'text/css');
   set('/app.js', 'console.log("public")', 'text/javascript');
   set('/search-index/en.json', JSON.stringify({ version: 1, locale: 'en', entries: metadata.english.filter(entry => entry.kind === 'body')
@@ -153,7 +163,7 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
-    const routes = 4 + chapters.length + english.length + 150;
+    const routes = 4 + chapters.length + english.length + 150 + practiceRoutes().length;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.
     assert.equal(result.requests, routes + 13);
@@ -223,6 +233,38 @@ test('public smoke rejects incorrect release routes, assets, identities and sear
       json.entries[0].href = json.entries[0].href.replace('#heading', '#unknown');
       doc.body = JSON.stringify(json);
     }, /search heading is missing/],
+  ];
+  for (const [name, change, expected] of cases) await t.test(name, async () => {
+    await fixture(change, async url => assert.rejects(smokePublicRelease({ url, commit }), expected));
+  });
+});
+
+test('public smoke rejects missing, swapped and outdated practice pages', async t => {
+  const pages = practiceRoutes();
+  const borrowed = pages.find(page => page.canonical !== page.route)!;
+  const index = pagesBasePath + '/zh/practice/';
+  const list = pagesBasePath + '/zh/practice/git-and-github/';
+  const topic = pagesBasePath + borrowed.canonical;
+  const cases: [string, AlterFixture, RegExp][] = [
+    ['missing index', docs => docs.delete(index), /practice\/: unexpected HTTP status/],
+    ['missing topic', docs => docs.delete(topic), /unexpected HTTP status/],
+    ['list serves the index', docs => { docs.get(list)!.body = docs.get(index)!.body; }, /wrong practice page title/],
+    ['wrong language', docs => {
+      const doc = docs.get(list)!;
+      doc.body = doc.body.replace('lang="zh-CN"', 'lang="en"');
+    }, /wrong document language/],
+    ['borrowed topic claims its own address', docs => {
+      const doc = docs.get(pagesBasePath + borrowed.route)!;
+      doc.body = doc.body.replace(borrowed.canonical, borrowed.route);
+    }, /wrong canonical address/],
+    ['outdated prompt', docs => {
+      const doc = docs.get(topic)!;
+      doc.body = doc.body.replace('版本：', '旧版本：');
+    }, /prompt differs from its source/],
+    ['topic without a prompt', docs => {
+      const doc = docs.get(topic)!;
+      doc.body = doc.body.replace('id="prompt-text"', '');
+    }, /prompt differs from its source/],
   ];
   for (const [name, change, expected] of cases) await t.test(name, async () => {
     await fixture(change, async url => assert.rejects(smokePublicRelease({ url, commit }), expected));
