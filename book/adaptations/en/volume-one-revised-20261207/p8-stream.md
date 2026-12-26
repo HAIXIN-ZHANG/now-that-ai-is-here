@@ -38,7 +38,7 @@ Take three ways a reply can stop, in Table 44-1. Lin doesn’t need the names of
 
 | What happened | What the interface says | What the student can do |
 | --- | --- | --- |
-| This generation sent a normal completion signal | Answer complete | Read the whole answer again, open checked citations or ask another question |
+| The page received this generation’s normal completion signal | Answer complete | Read the whole answer again, open checked citations or ask another question |
 | The student pressed Stop | Stopped. Text received so far is kept | Read the fragment again, change the question or regenerate |
 | The connection failed before completion was confirmed | Connection interrupted. The answer may be incomplete | Read what arrived, retry or go to the notice |
 
