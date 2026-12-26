@@ -125,7 +125,7 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background:
 - 必讲：`variant` 是 `primary`、`secondary`、`danger` 三选一，`size` 是 `medium`、`small` 二选一，都有默认值。拼成类名：`` `button button-${variant} button-${size}` ``。共同的写在 `.button`，不同的各写各的。
 - 提示：① 样子是：主要的，实心蓝；次要的，白底加边框；危险的，实心红。颜色 `ui.css` 里都起好名字了。 ② `font: inherit` 让按钮的字跟着页面走。 ③ 高度用 `min-height`，不用 `height`，字多了才撑得开。
 - 过关前问：小的按钮，能不能做成 20 像素高？
-- 参考答案：太小，手指按不准。W3C 的最低要求是 24 乘 24 像素，手机上常用的按钮做到 44 更稳。
+- 参考答案：太小，手指容易按偏。W3C 有一条要求是 24 乘 24 像素，也有例外，比如旁边留够了空。这一课的目标是：平时的按钮 44 高，小的也不低于 24。
 
 **第 3 步**
 - 先讲：平时的样子只是其中一种。设计稿常常只画了它。
@@ -135,8 +135,8 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background:
 - 参考答案：没坏。`:focus-visible` 让浏览器自己判断，鼠标点按钮时一般不显示，键盘走到时才显示。
 
 **第 4 步**
-- 先讲：先用最顺手的做法：`disabled={loading}`，字换成“请稍等…”。用 Tab 走到“报名”，按回车，再去 Console 里敲 `document.activeElement`，早一点晚一点都看得到。
-- 必讲：按钮一停用，焦点就掉到了 `body` 上，提交完也不会自己回来。改用 `aria-disabled`：告诉读屏软件现在按不了，但焦点留得住。它不会真的拦住点击，要自己拦。
+- 先讲：先用最顺手的做法：`disabled={loading}`，字换成“请稍等…”。用 Tab 走到“报名”，按回车。等它变回“报名”，先别碰鼠标，看焦点框还在不在它身上，再按一次 Tab，看从哪里接着走。请他说看到了什么。
+- 必讲：按钮停用了，就可能接不住焦点。各个浏览器不完全一样，以他看到的为准；在 Chrome 里，常常是焦点框没了，提交完也不会自己回来。改用 `aria-disabled`：告诉读屏软件现在按不了，但焦点留得住。它不会真的拦住点击，要自己拦。
 - 提示：① `aria-disabled={loading || undefined}`。 ② 把 `onClick` 从 `rest` 里拿出来，自己包一层：`loading` 时 `event.preventDefault()`，然后 `return`；不是就 `onClick?.(event)`。 ③ 停用的样式也要给 `.button[aria-disabled="true"]` 一份。
 - 过关前问：为什么 `loading` 时要 `preventDefault()`，光 `return` 不行吗？
 - 参考答案：它是提交按钮。只 `return`，自己的 `onClick` 没跑，浏览器还是会把表单交出去。
@@ -146,7 +146,7 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background:
 
 1. 会提交表单，因为默认就是 `submit`。
 2. 去掉焦点框，用键盘的人就不知道自己在哪。`:focus-visible` 让键盘用户看得见，鼠标点时一般不显示。
-3. 焦点会从按钮上掉下来，回到整页。
+3. 按钮可能接不住焦点，焦点框没了，用键盘的人不知道自己在哪。
 
 ### 常见错误（只给 AI 看）
 

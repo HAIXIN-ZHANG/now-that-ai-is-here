@@ -58,7 +58,10 @@ export async function getCourse(id) {
 
 export async function signUp(id) {
   await wait(500);
-  courses.find((item) => item.id === id).left -= 1;
+  const course = courses.find((item) => item.id === id);
+  if (!course) throw new Error('没有这门课');
+  if (course.left <= 0) throw new Error('没有名额');
+  course.left -= 1;
 }
 ```
 
@@ -78,26 +81,35 @@ function Summary() {
 
 function CourseList() {
   const [courses, setCourses] = useState([]);
+  const [message, setMessage] = useState('');
   useEffect(() => {
     getCourses().then(setCourses);
   }, []);
 
   async function handleSignUp(id) {
-    await signUp(id);
+    try {
+      await signUp(id);
+      setMessage('刚才那一下，报上了。');
+    } catch {
+      setMessage('刚才那一下没报上，这门课可能已经满了。');
+    }
     setCourses(await getCourses());
   }
 
   return (
-    <ul>
-      {courses.map((course) => (
-        <li key={course.id}>
-          {course.name}，还剩 {course.left} 位
-          <button disabled={course.left === 0} onClick={() => handleSignUp(course.id)}>
-            报名
-          </button>
-        </li>
-      ))}
-    </ul>
+    <section>
+      <ul>
+        {courses.map((course) => (
+          <li key={course.id}>
+            {course.name}，还剩 {course.left} 位
+            <button disabled={course.left <= 0} onClick={() => handleSignUp(course.id)}>
+              报名
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p>{message}</p>
+    </section>
   );
 }
 
@@ -111,7 +123,7 @@ export default function App() {
 }
 ```
 
-开发时，Effect 会多运行一遍，所以一处取数据会打印两次，这是正常的。连着几句一样的，Chrome 可能把它们并成一行，旁边标个数字，那就是次数。
+项目自带的 `src/main.jsx` 里有 `<StrictMode>`，开发时它会让 Effect 多运行一遍，所以一处取数据会打印两次，这是正常的。去掉过它的，就只打印一次。连着几句一样的，Chrome 可能把它们并成一行，旁边标个数字，那就是次数。
 
 ### 跳过小题
 
@@ -136,16 +148,16 @@ export default function App() {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 刷新，数一数去服务器拿了几次；再报名摄影，看上下两处 | 说得出为什么是四次；名单里摄影是 0 位，上面却还写着 2 门 |
-| 2 | 装上 TanStack Query，两处都改用 `useQuery` | 刷新后只打印一次；等的时候有话说；点“报名”不出错，名单先不变也算对 |
+| 1 | 刷新，数一数去服务器拿了几次；再报名摄影，看上下两处 | 说得出为什么是四次（没有 `<StrictMode>` 的，是两次）；名单里摄影是 0 位，上面却还写着 2 门 |
+| 2 | 装上 TanStack Query，两处都改用 `useQuery` | 刷新后只打印一次；等的时候有话说；点摄影的“报名”，说报上了，名单先不变也算对；再点一次，说没报上 |
 | 3 | 加一块“课程详情”，在陶艺和水彩之间来回点；再试一门没有的课 | 点回陶艺，马上就有；没有的课，等上好几秒才说没拿到，说得出它在等什么 |
-| 4 | 报名改用 `useMutation`，成功后让名单作废 | 改好后刷新页面，摄影又是 1 位；报名摄影，名单变 0 位，上面也变成 1 门 |
+| 4 | 报名改用 `useMutation`，报完让名单作废；先快点两下摄影，再加上“送的时候停用”，刷新后只点一下 | 点两下：名单是 0 位，不是负数，页面说刚才那一下没报上。点一下：说报上了，名单变 0 位，上面也变成 1 门 |
 
 ### 每步怎么带（只给 AI 看）
 
 **第 1 步**
 - 先讲：先数，再点。
-- 必讲：两个组件各拿一次，开发时又各多一遍，就是四次。报名后，只有 `CourseList` 重新拿了，`Summary` 手里还是旧的。服务器上的数据，页面只是抄了一份，抄了两份，就可能对不上。
+- 必讲：两个组件各拿一次；开发时有 `<StrictMode>`，又各多一遍，就是四次。报名后，只有 `CourseList` 重新拿了，`Summary` 手里还是旧的。服务器上的数据，页面只是抄了一份，抄了两份，就可能对不上。
 - 提示：① 几个组件叫了 `getCourses`？ ② 报名后，谁又去拿了一次？ ③ `Summary` 知道有人报名吗？
 - 过关前问：把名单提升到 `App` 里，也能解决，为什么还要工具？
 - 参考答案：这一页可以。可换了页面再回来，又要重新拿；加载、失败、重试、过期，每处都得自己写。
@@ -153,9 +165,10 @@ export default function App() {
 **第 2 步**
 - 先讲：它替你保管从服务器拿来的东西，按名字存放。
 - 必讲：在另一个终端运行 `npm install @tanstack/react-query`，装好后页面还说找不到它，就重新启动 `npm run dev`。在 `src/main.jsx` 里造一个 `const queryClient = new QueryClient();`，用 `<QueryClientProvider client={queryClient}>` 包住 `<App />`，原来有的 `<BrowserRouter>` 留着。组件里写 `useQuery({ queryKey: ['courses'], queryFn: getCourses })`。`queryKey` 一样，就是同一份，同时要也只去一次。
-- 提示：① `new QueryClient()` 写在组件外面，不然每次都是新的。 ② 把那个对象写成 `listQuery`，两处都用它。 ③ 先看 `isPending`，再看 `isError`，最后才用 `data`。 ④ 名单不放在 `useState` 里了，`setCourses` 也就没有了：`handleSignUp` 里删掉那一行，先只留 `await signUp(id);`。报名还能报，名单要到第 4 步才会跟着变。
+- 提示：① `new QueryClient()` 写在组件外面，不然每次都是新的。 ② 把那个对象写成 `listQuery`，两处都用它。 ③ 先看 `isPending`，再看 `isError`，最后才用 `data`。 ④ 名单不放在 `useState` 里了，`setCourses` 也就没有了：`handleSignUp` 里只删掉那一行，`message` 和别的都留着。报名还能报，名单要到第 4 步才会跟着变。
 - 过关前问：`Summary` 里，名单还没到，`data` 是什么？
 - 参考答案：`undefined`。直接 `data.filter` 会出错，要先说一句正在拿。
+- 再点一次摄影时，名单还写着 1 位，服务器却说没报上。不是缓存坏了：页面上那份旧了，最后一个名额给不给，由服务器说了算。
 
 **第 3 步**
 - 先讲：写一个 `CourseDetail({ id })`，用 `getCourse(id)`；加几个按钮来换 `id`，其中一个是没有的 `c9`。
@@ -166,8 +179,9 @@ export default function App() {
 
 **第 4 步**
 - 先讲：拿数据用 `useQuery`，改数据用 `useMutation`。假服务器的名额记在页面里，刷新才会回到开头，每改一次都先刷新再试。
-- 必讲：成功以后说一声“名单作废了”，它就去重新拿，所有用到的地方一起更新：`onSuccess: () => queryClient.invalidateQueries({ queryKey: ['courses'] })`。
-- 提示：① `const queryClient = useQueryClient();`。 ② `mutationFn: signUp`，点的时候 `signup.mutate(course.id)`。 ③ 送的时候 `signup.isPending` 是真的，拿它停用按钮。
+- 必讲：报完以后说一声“名单作废了”，它就去重新拿，所有用到的地方一起更新：`onSettled: () => queryClient.invalidateQueries({ queryKey: ['courses'] })`。`onSettled` 是成没成都做；没报上，多半是手里的名单旧了，更该重新拿。
+- 提示：① `const queryClient = useQueryClient();`。 ② `mutationFn: signUp`，点的时候 `signup.mutate(course.id)`。 ③ `message` 换成看 `signup.isSuccess` 和 `signup.isError`，两句话照旧。先快点两下摄影，看名单和那句话。 ④ 送的时候 `signup.isPending` 是真的，再拿它停用按钮，刷新后点一下。
+- 补一句：按钮停用了，服务器还是要查名额。别人也在报，他们的按钮你停用不了。
 - 过关前问：报名以后看 Console，课程详情为什么也重新拿了？
 - 参考答案：它的名字是 `['courses', 'c1']`，开头一样，就一起作废了。
 

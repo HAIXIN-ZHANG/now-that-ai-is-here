@@ -126,7 +126,7 @@ export default function App() {
 - 网络不好、自带的例子打不开网站，不算没装好，直接做第 2 步。
 
 **第 2 步**
-- 先讲：先告诉它你的网站在哪，再教它点哪里。
+- 先讲：先告诉它你的网站在哪，再教它点哪里。动手前，关掉所有的 `npm run dev`，用浏览器打开 `http://localhost:5173`：打不开才对。还打得开，是别的项目占着，先去它的终端按 Ctrl 加 C，不然测的就是那个网站。
 - 必讲：在 `playwright.config.js` 里改两处，自带的文件里多半写好了、只是注释着，地址和命令要换成这里的。`use` 里加 `baseURL: 'http://localhost:5173'`；再加 `webServer: { command: 'npm run dev', url: 'http://localhost:5173', reuseExistingServer: !process.env.CI }`，它会自己开服务器，已经开着就接着用。
 - 新建 `e2e/signup.spec.js`，样子先给他：
   ```js
@@ -139,7 +139,7 @@ export default function App() {
 - 提示：① 先写 `await page.getByRole('button', { name: '报名' }).click();`，看它抱怨什么。 ② 先找到水彩那一行：`page.getByRole('listitem').filter({ hasText: '水彩' })`，再在它里面找按钮。 ③ 检查到了哪里：`await expect(page.getByRole('heading', { name: '报名：水彩' })).toBeVisible();`。
 - 过关前问：它为什么不干脆点第一个“报名”？
 - 参考答案：找到三个，它不替你猜，直接报错。点错了还通过，比报错更糟。
-- 自带的例子不用了，可以删掉 `e2e/example.spec.js`，那是它生成的。网站开在别的端口，两处的 5173 都要换。
+- 自带的例子不用了，可以删掉 `e2e/example.spec.js`，那是它生成的。那个项目关不掉的，把 `command` 换成 `npm run dev -- --port 5199 --strictPort`，两处的 5173 也换成 5199。
 
 **第 3 步**
 - 先讲：名单要等 0.8 秒，交上去要等 1.2 秒，可是你一句“等”都不用写。

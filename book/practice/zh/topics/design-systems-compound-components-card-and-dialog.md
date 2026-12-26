@@ -119,10 +119,10 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 
 **第 3 步**
 - 先讲：弹窗也是几块：打开的按钮、内容、标题、关闭的按钮。它们要一起知道是哪一个 `<dialog>`。
-- 必讲：`Dialog` 自己不画东西，只用 context 往下放两样：一个 `ref`，指着 `<dialog>`；一个 `useId()` 造的编号，给标题和 `aria-labelledby` 用，读屏软件打开时就会念标题。用的人不用管它们。
+- 必讲：`Dialog` 自己不画东西，只用 context 往下放两样：一个 `ref`，指着 `<dialog>`；一个 `useId()` 造的编号，给标题和 `aria-labelledby` 用，读屏软件才说得出打开的是哪个弹窗。用的人不用管它们。
 - 提示：① `const DialogContext = createContext(null);`，`Dialog` 里 `return <DialogContext value={{ ref, titleId }}>{children}</DialogContext>;`。 ② `DialogTrigger` 点了 `ref.current.showModal()`，`DialogClose` 点了 `ref.current.close()`，再调用传进来的 `onClick?.()`。 ③ `DialogContent` 是 `<dialog ref={ref} aria-labelledby={titleId}>`，把“先不取消”放在前面，焦点先落在它上面。
 - 过关前问：为什么编号用 `useId()`，不直接写 `id="title"`？
-- 参考答案：一页里有两个弹窗时，两个 `title` 就重了，读屏软件会念错。
+- 参考答案：一页里有两个弹窗时，两个 `title` 就重了，读屏软件可能念成另一个的标题。
 - 他忘了 `<dialog>` 的，提醒一句：`showModal()` 会把焦点放进去，关上时还回来，Esc 也能关，都是浏览器做的。
 
 **第 4 步**

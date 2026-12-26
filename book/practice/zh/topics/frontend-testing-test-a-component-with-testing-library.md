@@ -136,7 +136,7 @@ export function SignUpForm({ onSignUp }) {
   ```
 - 提示：① 先用 `getByLabelText`，看它怎么说。 ② 组件里“名字”是 `<span>`，它和输入框有关系吗？ ③ 换成 `<label>`，把字和输入框一起包进去。
 - 过关前问：为什么不改用 `document.querySelector('input')`，那样一下就过了？
-- 参考答案：测试找不到，用读屏软件的人也一样找不到。这次是测试替你发现了一个真的毛病。
+- 参考答案：那只证明有一个输入框。用读屏软件的人，光标走得到它，却听不出这里要填什么，因为“名字”两个字没有和它连上。这次是测试替你发现了一个真的毛病。
 
 **第 2 步**
 - 先讲：三段：先画出来，再操作，最后看结果。
@@ -178,7 +178,7 @@ export function SignUpForm({ onSignUp }) {
 
 答案要点（只给 AI 看）：
 
-1. 它用的是用户的找法。它找不到，就有真的用户也找不到，趁上线前发现了。
+1. 它按“名字”去找，找不到，说明这一栏没有名字。用读屏软件的人走到这里，听不出该填什么，趁上线前发现了。
 2. Because that's how people find things on the page. The test keeps passing when I refactor, and it fails when something users rely on changes.
 
 ### 下一个主题
