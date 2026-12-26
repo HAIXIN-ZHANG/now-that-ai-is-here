@@ -82,9 +82,10 @@ npm run release:smoke -- https://haixin-zhang.github.io/now-that-ai-is-here/ FUL
 Replace the placeholder with the actual reviewed SHA from the run. The helper
 uses cache-busting GET requests, a ten-second timeout per request, and a
 90-second deadline for the run. The multi-book candidate allows up to
-`70 + chapters.length + english.length + additional.size` requests. With 51
+`70 + chapters.length + english.length + additional.size + practice.size`
+requests. With 51
 texts per language in Volume I and 150 distinct additional routes, the
-limit is 322 requests. The 150 cover 129 texts (54 per language for
+limit is 322 requests, plus one for each practice page. The 150 cover 129 texts (54 per language for
 Volume II and 21 for the Chinese guide), eight About or Known Issues
 pages, five update logs, three directories, three home pages and two
 shelves. The helper accepts the official
@@ -103,6 +104,8 @@ It checks:
   reading routes: HTTP 200, document language, edition and source identity
   where applicable, and same-origin assets under the Pages prefix. English
   overviews link to the corresponding Chinese chapters.
+- Every Chinese practice page: HTTP 200, language, title and canonical
+  address. Each topic page must show the full prompt from its source.
 - Five search indexes in the multi-book candidate (`zh`, `en`, `life-zh`,
   `life-en` and `guide-zh`). Each covers its own full texts and checks
   source hashes, routes and heading anchors against the matching edition.
