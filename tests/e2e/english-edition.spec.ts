@@ -182,7 +182,7 @@ for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
       await expect(others.locator('a[aria-current]')).toHaveCount(0);
       await backToBooks.click();
       await expect(page).toHaveURL(new URL(at(localePath(locale, 'books/')), page.url()).href);
-      await expect(page.locator('.entry-list li')).toHaveCount(3);
+      await expect(page.locator('#books > ul > li')).toHaveCount(3);
       await page.goBack();
       await expect(page).toHaveURL(new URL(companion, page.url()).href);
       expect(await getProgress(page)).toBe(progress);

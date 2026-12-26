@@ -5,7 +5,9 @@ import { withBasePath } from '../../site/config/deployment.ts';
 const chapter = '/zh/read/browser-foundations/';
 const checks = [
   ['home', '/zh/', '#reading-routes'],
-  ['shelf', '/zh/books/', 'main'],
+  ['Chinese landing page', '/zh/books/', '#updates'],
+  ['Chinese landing page in dark', '/zh/books/', '#updates'],
+  ['English shelf', '/books/', 'main'],
   ['Volume II', '/zh/books/everyday-life/', '.entry-primary'],
   ['practice index', '/zh/practice/', '.practice-start'],
   ['practice project', '/zh/practice/course-signup/', '.practice-version'],
@@ -26,6 +28,7 @@ for (const [name, path, landmark] of checks) {
       viewport: tablet ? { width: 820, height: 1180 } : { width: 390, height: 844 },
       hasTouch: true,
       reducedMotion: 'reduce',
+      colorScheme: name.endsWith('in dark') ? 'dark' : 'light',
     });
 
     test('has no serious or critical axe findings', async ({ page }, info) => {

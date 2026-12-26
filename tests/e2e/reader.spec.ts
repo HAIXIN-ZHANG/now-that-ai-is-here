@@ -1814,7 +1814,7 @@ test('V4 directory retains real chapter routes and bilingual 404 without JavaScr
       const shelf = page.locator('.v4-home-bar .v4-home-brand');
       await expect(shelf).toHaveAttribute('href', at(locale === 'en' ? '/books/' : '/zh/books/'));
       await shelf.click();
-      const home = page.locator('[data-edition="work"] h2 a');
+      const home = page.locator('[data-edition="work"] :is(h2, h3) a');
       await expect(home).toHaveAttribute('href', at(locale === 'en' ? '/' : '/zh/'));
       await home.click();
       await expect(page.locator('#book-title')).toBeVisible();

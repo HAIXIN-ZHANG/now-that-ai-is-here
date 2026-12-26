@@ -115,14 +115,12 @@ test('edition logs and shelf show the latest release and retain language-specifi
       await expect(page.locator('.reader-adaptation-note')).toContainText('初稿 · 作者修订中');
     }
   }
-  for (const shelf of ['/zh/books/', '/books/']) {
-    await page.goto(at(shelf));
-    const latest = page.locator('.shelf-latest');
-    const chapter = shelf.replace('books/', 'read/p2-one-less-click/#');
-    await expect(latest.locator('time')).toHaveAttribute('datetime', '2026-12-23');
-    await expect(latest.locator('a').last()).toHaveAttribute('href', at(shelf + 'volume-one/updates/'));
-    await expect(latest.locator('a').first()).toHaveAttribute('href', new RegExp('^' + at(chapter)));
-  }
+  // The Chinese landing page has its own test in landing-page.spec.ts.
+  await page.goto(at('/books/'));
+  const latest = page.locator('.shelf-latest');
+  await expect(latest.locator('time')).toHaveAttribute('datetime', '2026-12-23');
+  await expect(latest.locator('a').last()).toHaveAttribute('href', at('/books/volume-one/updates/'));
+  await expect(latest.locator('a').first()).toHaveAttribute('href', new RegExp('^' + at('/read/p2-one-less-click/#')));
   await page.close();
 });
 

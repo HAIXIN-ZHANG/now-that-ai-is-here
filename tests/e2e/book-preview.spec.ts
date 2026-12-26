@@ -56,17 +56,11 @@ test('guide shelf and directory label only the last three drafts', async ({ page
   }
 });
 
-test('only the Chinese shelf offers practice between the books and the latest update', async ({ page }) => {
-  await page.goto(at('/zh/books/'));
-  await expect(page.locator('h1')).toHaveText('先读，还是先动手，都行。');
-  await expect(page.locator('h1 + p')).toHaveText('三本书，聊软件、工作和下班后的日子。');
-  const practice = page.locator('#books ~ .practice-panel').getByRole('heading', { name: '动手做' }).getByRole('link');
-  await expect(practice).toHaveAttribute('href', at('/zh/practice/'));
-  await expect(page.locator('.practice-panel ~ .shelf-latest')).toHaveCount(1);
+test('the English shelf keeps its own opening without practice', async ({ page }) => {
   await page.goto(at('/books/'));
   await expect(page.locator('h1')).toHaveText('On software, work, and everyday life.');
   await expect(page.locator('h1 + p')).toHaveCount(0);
-  await expect(page.locator('.practice-panel')).toHaveCount(0);
+  await expect(page.locator('.practice-panel, .landing-panel')).toHaveCount(0);
 });
 
 test.describe('edition isolation', () => {
@@ -299,17 +293,17 @@ async function checkSavedShelfRows(page: Page, card: Locator) {
 // Safari kept the first visit's row when saved progress arrived after the page was already painted.
 test('a returning reader on a phone gets the resume button on its own row', async ({ page }) => {
   await page.setViewportSize({ width: 402, height: 874 });
-  const root = at(readingRoot('life', 'zh'));
+  const root = at(readingRoot('life', 'en'));
   await page.goto(root + 'essay-46/');
   await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
   await page.mouse.move(180, 400);
   await page.mouse.wheel(0, 1000);
-  await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, readingKey('life', 'zh'))).toBe('essay-46');
+  await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, readingKey('life', 'en'))).toBe('essay-46');
   const row = page.locator('#books [data-edition="life"] .shelf-actions');
-  await focusBeforeRestore(page, at('/zh/books/'), root + 'opening/', row.locator('.entry-actions a').first());
-  const [resume, restart] = [/^继续阅读/, /^从头读/].map(name => row.getByRole('link', { name }));
+  await focusBeforeRestore(page, at('/books/'), root + 'opening/', row.locator('.entry-actions a').first());
+  const [resume, restart] = [/^Continue/, /^Start again/].map(name => row.getByRole('link', { name }));
   await expect(restart).toBeFocused();
-  const [first, second, contents, all] = await Promise.all([resume, restart, row.getByRole('button', { name: '目录' }), row]
+  const [first, second, contents, all] = await Promise.all([resume, restart, row.getByRole('button', { name: 'Contents' }), row]
     .map(async part => (await part.boundingBox())!));
   expect(first.width).toBeCloseTo(all.width, 0);
   expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
@@ -318,22 +312,24 @@ test('a returning reader on a phone gets the resume button on its own row', asyn
 
 if (editions.length) {
   const guideEnabled = editions.some(book => book.bookId === 'guide');
-  for (const locale of ['zh', 'en'] as const) {
-    test(locale + ' mixed shelf aligns saved and unread actions', { tag: '@local' }, async ({ page }) => {
-      const book = editions.find(item => item.bookId === 'life' && item.locale === locale)!;
-      const target = book.entries[46];
-      await page.goto(at(previewRoot(book.bookId, locale) + 'read/' + target.slug + '/'));
-      await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
-      await page.mouse.move(180, 400);
-      await page.mouse.wheel(0, 1000);
-      const key = readingKey(book.bookId, locale);
-      await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, key)).toBe(target.slug);
-      await page.locator('.reader-header-books a').press('Enter');
-      const card = page.locator('li[data-edition="life"]');
-      await expect(card.locator('.entry-actions a')).toHaveCount(2);
-      await checkSavedShelfRows(page, card);
-    });
+  test('mixed shelf aligns saved and unread actions', { tag: '@local' }, async ({ page }) => {
+    const book = editions.find(item => item.bookId === 'life' && item.locale === 'en')!;
+    const target = book.entries[46];
+    await page.goto(at(previewRoot(book.bookId, 'en') + 'read/' + target.slug + '/'));
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.mouse.move(180, 400);
+    await page.mouse.wheel(0, 1000);
+    const key = readingKey(book.bookId, 'en');
+    await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, key)).toBe(target.slug);
+    await page.locator('.reader-header-books a').press('Enter');
+    const card = page.locator('li[data-edition="life"]');
+    await expect(card.locator('.entry-actions a')).toHaveCount(2);
+    await checkSavedShelfRows(page, card);
+  });
 
+  for (const locale of ['zh', 'en'] as const) {
+    // The Chinese landing page has one main link per book. The English shelf keeps its separate Start again.
+    const main = locale === 'zh' ? '.landing-primary' : '.entry-actions a', heading = locale === 'zh' ? 'h3 a' : 'h2 a';
     test(locale + ' shelf separates home, opening, saved location and language', async ({ page, request }) => {
       const shelf = at(locale === 'zh' ? '/zh/books/' : '/books/');
       const books = editions.filter(item => item.locale === locale);
@@ -361,10 +357,10 @@ if (editions.length) {
         const card = page.locator('li[data-edition="' + bookId + '"]');
         const home = at(previewRoot(bookId, locale));
         const root = home + 'read/';
-        await expect(card.locator('h2 a')).toHaveAttribute('href', home);
-        await expect(card.locator('.entry-actions a')).toHaveAttribute('href', root + 'opening/');
-        await expect(card.locator('.entry-actions a')).toHaveAccessibleName((locale === 'zh' ? '开始阅读 · ' : 'Start reading · ') + title);
-        await card.locator('h2 a').press('Enter');
+        await expect(card.locator(heading)).toHaveAttribute('href', home);
+        await expect(card.locator(main)).toHaveAttribute('href', root + 'opening/');
+        await expect(card.locator(main)).toHaveAccessibleName((locale === 'zh' ? '开始阅读 · ' : 'Start reading · ') + title);
+        await card.locator(heading).press('Enter');
         await expect(page.locator('.entry-buttons a').first()).toHaveAttribute('href', root + 'opening/');
         await page.locator('.entry-buttons a').nth(1).press('Enter');
         await expect(page).toHaveURL(new URL(root, page.url()).href);
@@ -377,14 +373,15 @@ if (editions.length) {
         await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, key)).toBe(target.slug);
         await page.locator('.reader-header-books a').press('Enter');
         await expect(page).toHaveURL(new URL(shelf, page.url()).href);
-        const actions = card.locator('.entry-actions a');
-        await expect(actions).toHaveCount(2);
+        const actions = card.locator(main);
+        await expect(actions).toHaveCount(locale === 'zh' ? 1 : 2);
         await expect(actions.first()).toHaveAccessibleName((locale === 'zh' ? '继续阅读 · ' : 'Continue · ') + title);
-        const restartName = (locale === 'zh' ? '从头读 · ' : 'Start again · ') + title;
-        await expect(actions.last()).toHaveAccessibleName(restartName);
         expect((await actions.first().getAttribute('href'))?.split('#')[0]).toBe(root + target.slug + '/');
-        await expect(actions.last()).toHaveAttribute('href', root + 'opening/');
-        await card.locator('h2 a').press('Enter');
+        if (locale === 'en') {
+          await expect(actions.last()).toHaveAccessibleName('Start again · ' + title);
+          await expect(actions.last()).toHaveAttribute('href', root + 'opening/');
+        }
+        await card.locator(heading).press('Enter');
         await expect(page.locator('.entry-next .resume-card')).toContainText(target.title);
         if (bookId === 'life') await expect(page.locator('.entry-next .resume-card')).toContainText(locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off');
         await page.locator('.entry-next .resume-card').press('Enter');
@@ -397,17 +394,19 @@ if (editions.length) {
         await expect(opening).toBeFocused();
 
         await focusBeforeRestore(page, shelf, root + 'opening/', actions.first());
-        await expect(actions).toHaveCount(2);
-        const restart = card.getByRole('link', { name: restartName, exact: true });
-        await expect(restart).toHaveAttribute('href', root + 'opening/');
-        await expect(restart).toBeFocused();
+        // The place has arrived once the card shows it. The focused link still opens the beginning.
+        if (locale === 'zh') await expect(page.locator('.landing-opening .resume-card')).toBeVisible();
+        else await expect(actions).toHaveCount(2);
+        const start = card.getByRole('link', { name: (locale === 'zh' ? '开始阅读 · ' : 'Start again · ') + title, exact: true });
+        await expect(start).toHaveAttribute('href', root + 'opening/');
+        await expect(start).toBeFocused();
         await page.keyboard.press('Enter');
         await expect(page).toHaveURL(new URL(root + 'opening/', page.url()).href);
         await expect(page.locator('article')).toHaveAttribute('data-chapter-id', 'opening');
         await page.goto(shelf);
       }
       await page.locator('.v4-home-language').press('Enter');
-      await expect(page.locator('.entry-actions a')).toHaveCount(locale === 'en' && guideEnabled ? 3 : 2);
+      await expect(page.locator(locale === 'en' ? '.landing-primary' : '.entry-actions a')).toHaveCount(locale === 'en' && guideEnabled ? 3 : 2);
     });
 
     test(locale + ' shelf and book home keep one focused action for a stale opening', async ({ page }) => {
@@ -421,8 +420,8 @@ if (editions.length) {
       await page.goto(shelf);
       await page.evaluate(({ keys, stale }) => keys.forEach(key => localStorage.setItem(key, stale)), { keys, stale });
 
-      const work = page.locator('[data-edition="work"] .entry-actions a');
-      const life = page.locator('[data-edition="life"] .entry-actions a');
+      const work = page.locator('[data-edition="work"] ' + main);
+      const life = page.locator('[data-edition="life"] ' + main);
       await focusBeforeRestore(page, shelf, start, life.first());
       await expect(life).toHaveText([restart]);
       await expect(life).toBeFocused();
@@ -439,7 +438,7 @@ if (editions.length) {
       await expect(page.locator('.entry-buttons a')).toHaveCount(2);
       await expect(page.locator('.entry-next')).toContainText(zh ? '试读版' : 'Beta');
       await expect(page.locator('.entry-more a[href="' + home + 'about/"]')).toContainText('PDF');
-      await expect(work).toHaveText([restart]);
+      await expect(page.locator('[data-edition="work"] .entry-actions a')).toHaveText([restart]);
       expect(await page.evaluate(keys => keys.map(key => localStorage.getItem(key)), keys)).toEqual([stale, stale]);
     });
 
