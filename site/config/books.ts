@@ -73,6 +73,12 @@ export function bookScope(id: BookId, locale: 'zh' | 'en') {
     : { work: 'Volume I · 49 chapters', life: 'Volume II · 52 essays · Beta', guide: 'Guide · No English edition yet' })[id];
 }
 
+/** The short name beside a date, a place or an outline. */
+export function bookShortName(id: BookId, locale: 'zh' | 'en') {
+  return (locale === 'zh' ? { work: '第一册', life: '第二册', guide: '制作指南' }
+    : { work: 'Volume I', life: 'Volume II', guide: 'Guide' })[id];
+}
+
 export function readingRoot(bookId: BookId, locale: 'zh' | 'en') {
   if (bookId === 'guide') {
     if (locale !== 'zh') throw new Error('The guide has no English edition');

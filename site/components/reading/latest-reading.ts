@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { BookId } from '../../config/books.ts';
+import { bookShortName, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { readingStore } from '../../reading-progress/store.ts';
@@ -27,7 +27,5 @@ export function useLatestReading(items: readonly Item[], locale: Locale) {
   const guide = useShelfPosition(items, locale, 'guide');
   const latest = [work, life, guide].filter(entry => entry !== null).sort((a, b) => b.readAt - a.readAt)[0];
   if (!latest) return null;
-  const books = locale === 'zh' ? { work: '第一册', life: '第二册', guide: '制作指南' }
-    : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
-  return { ...latest, book: books[latest.id] };
+  return { ...latest, book: bookShortName(latest.id, locale) };
 }

@@ -7,6 +7,7 @@ import {
   allPlaces, listPlaces, listState, overviewPrompt, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
   roughTime, stagesOf, stageTime,
 } from '../site/content/practice.ts';
+import { practiceDirections, writtenTopicsOn } from '../site/content/practice-directions.ts';
 
 const everything = [...practicePaths, ...practiceLists];
 
@@ -149,4 +150,26 @@ test('saved practice tolerates missing, broken and unexpected data', () => {
   const empty = { last: null, known: [], checked: [] };
   for (const raw of [null, '', '{', 'null', '3', '{"last":5,"known":"x"}']) assert.deepEqual(parsePractice(raw), empty);
   assert.deepEqual(parsePractice('{"last":"a","known":["b",1],"checked":["a:0"]}'), { last: 'a', known: ['b'], checked: ['a:0'] });
+});
+
+test('the landing page directions lead to real paths and count their written topics once', () => {
+  type Catalogue = { paths: { slug: string; lists: string[] }[]; lists: { slug: string; topics: { id: string }[] }[]; project: { topics: (string | { id: string })[] } };
+  const { paths, lists, project }: Catalogue = JSON.parse(readFileSync('site/content/practice-catalogue.json', 'utf8'));
+  const written = new Set(readdirSync('book/practice/zh/topics').map(file => file.replace(/\.md$/, '')));
+  const routes = new Set(practiceRoutes().map(page => page.route));
+  const directions = practiceDirections();
+  assert.deepEqual(directions.map(({ name, href }) => [name, href]), [
+    ['还没想好', '/zh/practice/' + practiceProject.slug + '/'], ['前端', '/zh/practice/frontend/'], ['后端', '/zh/practice/backend-node/'],
+    ['全栈', '/zh/practice/full-stack/'], ['AI 应用', '/zh/practice/ai-engineer/'], ['用 AI 写代码', '/zh/practice/coding-with-ai/'],
+  ]);
+  for (const { name, href, model, count } of directions) {
+    assert.ok(routes.has(href), href);
+    for (const file of [model, model + '-frames']) assert.ok(readFileSync(`site/public/practice-models/${file}.webp`).length, file);
+    // Counted here from the catalogue and the topic files, not with the page's own functions.
+    const path = paths.find(item => item.slug === href.split('/')[3]);
+    const topics = path ? lists.filter(list => path.lists.includes(list.slug)).flatMap(list => list.topics) : project.topics;
+    const expected = new Set(topics.map(topic => typeof topic === 'string' ? topic : topic.id).filter(id => written.has(id))).size;
+    assert.equal(count, expected + (name === '后端' ? ' 个基础主题' : ' 个主题'), name);
+  }
+  assert.throws(() => writtenTopicsOn('no-such-path'), /Unknown practice path/);
 });

@@ -35,6 +35,18 @@ export const paperTones: Record<'paper' | 'mist' | 'grey', { base: Roles; _dark:
   },
 };
 
+// The landing page sets white panels on a blue-grey ground. A paper tone the reader has chosen still replaces it.
+export const landingPalette: { base: Roles; _dark: Roles } = {
+  base: {
+    'bg-canvas': '#eef2f8', 'bg-surface': '#ffffff', 'bg-subtle': '#e6ecf4',
+    'fg-default': '#1d2433', 'fg-muted': '#536075', 'border-default': '#d9e0ea',
+  },
+  _dark: {
+    'bg-canvas': '#11151c', 'bg-surface': '#1c222d', 'bg-subtle': '#171b24',
+    'fg-default': '#e8ecf4', 'fg-muted': '#a9b3c4', 'border-default': '#39424f',
+  },
+};
+
 export const readerAccents: Record<'blue' | 'purple' | 'graphite', { base: string; _dark: string }> = {
   blue: { base: '#1958cf', _dark: '#91b1ff' },
   purple: { base: '#6a45c2', _dark: '#b9a3ff' },
@@ -62,8 +74,11 @@ export const readerPaletteCss = {
     const selector = `.chapter-layout[data-reader-accent="${name}"]`;
     return [[selector, accentRoles(accent.base)], [dark(selector), accentRoles(accent._dark)]];
   })),
+  // One class, so any chosen tone above outranks it.
+  ...Object.fromEntries([['.landing-page', roles(landingPalette.base)], [dark('.landing-page'), roles(landingPalette._dark)]]),
   // Before the theme starts, or without JavaScript, the server supplies the default blue.
   '@media (prefers-color-scheme: dark)': {
+    ':root:not([data-theme]) .landing-page': roles(landingPalette._dark),
     ':root:not([data-theme]) .chapter-layout[data-reader-accent="blue"]': accentRoles(readerAccents.blue._dark),
   },
 };

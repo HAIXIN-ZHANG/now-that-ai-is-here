@@ -6,7 +6,7 @@ import { contrast } from './contrast.ts';
 // Panda has its own TS project. Read its runtime exports without importing
 // the build tool's declarations into the strict tools project.
 const panda = await import(new URL('../panda/tokens.ts', import.meta.url).href);
-const { readerPaletteCss } = await import(new URL('../panda/reader-palettes.ts', import.meta.url).href);
+const { landingPalette, readerPaletteCss } = await import(new URL('../panda/reader-palettes.ts', import.meta.url).href);
 const palette: Record<string, { value: string }> = panda.tokens.colors.palette;
 type Role = { value: { base: string; _dark: string } };
 const { fg, bg, onAccent }: {
@@ -65,6 +65,21 @@ test('reader text and controls meet 4.5:1 across all 24 tone and accent combinat
         check('glossary link', color('fg-link'), get('bg-surface'));
         check('route label', get('fg-muted'), get('bg-subtle'));
         check('next stop', color('fg-link'), get('bg-subtle'));
+      }
+    }
+  }
+});
+
+test('the Chinese landing page and its footer meet 4.5:1 with every accent, light and dark', () => {
+  for (const mode of ['base', '_dark'] as const) {
+    const colors: Record<string, string> = landingPalette[mode];
+    for (const ground of ['bg-canvas', 'bg-surface', 'bg-subtle']) {
+      const families: Record<string, { fg: { value: string }; fgDark: { value: string } }> = panda.tokens.colors.families;
+      const texts = [colors['fg-default'], colors['fg-muted'],
+        ...Object.values(families).map(accent => accent[mode === 'base' ? 'fg' : 'fgDark'].value)];
+      for (const text of texts) {
+        const ratio = contrast(text, colors[ground]);
+        assert.ok(ratio >= 4.5, [mode, ground, text, colors[ground], ratio].join(' '));
       }
     }
   }

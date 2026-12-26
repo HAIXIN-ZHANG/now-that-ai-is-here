@@ -535,6 +535,13 @@ export const semanticTokens = defineSemanticTokens({
         }
       }
     },
+    // The landing page's white panels: the lit top edge, the thin rim, the soft shadow, and the shade under a standing book.
+    "panel": {
+      "edge": { "value": { "base": "#ffffffe6", "_osDark": { "_system": "#ffffff12" }, "_dark": "#ffffff12" } },
+      "rim": { "value": { "base": "#1e325a0d", "_osDark": { "_system": "#00000000" }, "_dark": "#00000000" } },
+      "shade": { "value": { "base": "#1e325a38", "_osDark": { "_system": "#00000099" }, "_dark": "#00000099" } },
+      "bookShade": { "value": { "base": "#14203c6b", "_osDark": { "_system": "#000000b3" }, "_dark": "#000000b3" } }
+    },
     "onAccent": {
       "value": {
         "base": "{colors.palette.white}",

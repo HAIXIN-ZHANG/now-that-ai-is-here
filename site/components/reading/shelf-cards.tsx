@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { bookCatalog, bookScope, readingRoot, type BookId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
@@ -11,13 +10,14 @@ import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 import { useLatestReading } from './latest-reading.ts';
 import { followLight } from '../ui/follow-light.ts';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
-import { Button } from '../ui/button.tsx';
+import { BookOutline, OutlineButton, useBookOutline, type OutlineRow } from './book-outline.tsx';
 
-export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: { label: string; title: string; href: string; draft?: true }[] };
+export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: OutlineRow[] };
 type Props = { item: ShelfItem; locale: Locale };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
 
-function usePlace({ item, locale }: Props) {
+/** Where a book's links lead: its opening, or the place this device saved. */
+export function usePlace({ item, locale }: Props) {
   const zh = locale === 'zh';
   const saved = useLastPosition(locale, zh ? item.chapters : [], zh ? [] : item.chapters, [], item.id);
   const label = placeLabel(item, locale, saved?.chapter);
@@ -56,13 +56,20 @@ export function BookEntry({ item, locale, quote, scope }: Props & { quote: strin
   </header>;
 }
 
+/** Says when the saved place is not exactly where the reader stopped. */
+export function PlaceNotices({ locale, saved, fallback }: Pick<ReturnType<typeof usePlace>, 'saved' | 'fallback'> & { locale: Locale }) {
+  return <>
+    {saved?.nearby && <small>{locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off'}</small>}
+    {fallback && <small>{fallback}</small>}
+  </>;
+}
+
 export function EditionActions({ item, locale }: Props) {
   const { saved, last, fallback, action, start, resume, startLabel } = usePlace({ item, locale });
   const title = bookCatalog[item.id].editions[locale].title;
   return <>
     {saved && <small className="entry-place">{last}</small>}
-    {saved?.nearby && <small>{locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off'}</small>}
-    {fallback && <small>{fallback}</small>}
+    <PlaceNotices locale={locale} saved={saved} fallback={fallback} />
     <div className="entry-actions" data-resume={!!resume}>
       {/* Keep a focused start link pointing to the opening when saved progress arrives. */}
       {resume && <a href={local(resume.href)} onClick={resume.onContinue} onPointerMove={followLight} aria-label={action + ' · ' + title}>{action}</a>}
@@ -80,61 +87,32 @@ export function LatestReading({ items, locale }: { items: ShelfItem[]; locale: L
     card={{ book: id, locale, saved, place: book + ' · ' + label, cover: true }} />;
 }
 
-export function ShelfCards({ items, locale }: { items: ShelfItem[]; locale: Locale }) {
-  const zh = locale === 'zh';
-  const [expanded, setExpanded] = useState<BookId | null>(null);
-  const hints = zh ? {
-    work: '页面说「报名成功」，明天点名时，老师能找到你吗？',
-    life: '猫身上多了个小疙瘩，我怎么今年才摸到？',
-    guide: '三张首页摆在眼前，哪些事得自己拿主意？',
-  } : {
-    work: 'You clicked Enrol. Will your name be on the roll tomorrow?',
-    life: 'Why did it take me so long to notice that little bump on the cat?',
-    guide: 'When the agents hand you three homepages, who gets to choose?',
-  };
-  const books = zh ? { work: '第一册', life: '第二册', guide: '制作指南' }
-    : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
-  return <nav id="books" className="entry-list" aria-label={zh ? '三本书' : 'Three books'}>
-    <LatestReading items={items} locale={locale} />
+const hints = {
+  work: 'You clicked Enrol. Will your name be on the roll tomorrow?',
+  life: 'Why did it take me so long to notice that little bump on the cat?',
+  guide: 'When the agents hand you three homepages, who gets to choose?',
+};
+
+/** The English bookshelf. The Chinese one is the reading section of the landing page. */
+export function ShelfCards({ items }: { items: ShelfItem[] }) {
+  const outline = useBookOutline();
+  return <nav id="books" className="entry-list" aria-label="Three books">
+    <LatestReading items={items} locale="en" />
     <ul>{items.map(item => {
-      const title = bookCatalog[item.id].editions[locale].title;
-      const outline = item.outline;
-      const open = expanded === item.id;
-      const panelId = 'outline-' + item.id;
-      function close() {
-        setExpanded(null);
-        document.getElementById(panelId + '-button')?.focus();
-      }
-      return <li key={item.id} data-edition={item.id} aria-label={title} onKeyDown={event => {
-        if (open && event.key === 'Escape') close();
-      }}>
-        <ReaderBookCover book={item.id} locale={locale} />
+      const title = bookCatalog[item.id].editions.en.title;
+      const open = outline.shown === item.id;
+      return <li key={item.id} data-edition={item.id} aria-label={title} onKeyDown={outline.closeOnEscape(item.id)}>
+        <ReaderBookCover book={item.id} locale="en" />
         <div>
-          <small>{bookScope(item.id, locale)}</small>
+          <small>{bookScope(item.id, 'en')}</small>
           <h2>{item.home ? <Link prefetch={false} href={item.home}>{title}</Link> : title}</h2>
           <blockquote>{hints[item.id]}</blockquote>
           {item.home && <div className="shelf-actions">
-              <EditionActions item={item} locale={locale} />
-              {!!outline?.length && <>
-                <Button visual={null} id={panelId + '-button'} aria-expanded={open} aria-controls={panelId}
-                  onClick={() => setExpanded(open ? null : item.id)}>
-                  {zh ? '目录' : 'Contents'} <span aria-hidden="true">{open ? '−' : '+'}</span>
-                </Button>
-                <noscript><a href={local(readingRoot(item.id, locale))}>{zh ? '目录' : 'Contents'}</a></noscript>
-              </>}
-            </div>}
+            <EditionActions item={item} locale="en" />
+            {!!item.outline?.length && <OutlineButton id={item.id} locale="en" open={open} onClick={() => outline.toggle(item.id)} />}
+          </div>}
         </div>
-        {!!outline?.length && <div className="shelf-outline" id={panelId} hidden={!open}>
-          <div>
-            <small>{books[item.id]} · {item.id === 'guide' ? '序、19 章与尾声' : outline.length + (zh ? item.id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
-            <Button visual={null} onClick={close}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></Button>
-          </div>
-          <div>{outline.map(row => <Link prefetch={false} href={row.href} key={row.href}>
-            <small>{row.label}</small>{row.title}
-            {row.draft && <small className="shelf-draft">初稿</small>}
-            <span aria-hidden="true">→</span>
-          </Link>)}</div>
-        </div>}
+        {!!item.outline?.length && <BookOutline id={item.id} locale="en" rows={item.outline} open={open} onClose={() => outline.close(item.id)} />}
       </li>;
     })}</ul>
   </nav>;

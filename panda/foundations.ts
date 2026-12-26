@@ -27,6 +27,9 @@ export const elevation = {
   reportSheet: '0 -12px 32px rgb(0 0 0 / .12)',
   languageSheet: '0 -12px 32px rgb(0 0 0 / .16)',
   shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
+  panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.rim), 0 24px 60px -30px token(colors.panel.shade)',
+  standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',
+  updateCover: '0 1px 2px rgb(20 30 50 / .2), 0 10px 18px -8px rgb(20 30 50 / .45)',
   homeCover: '0 15px 28px rgb(16 53 123 / .3)',
   homeCoverCompact: '0 6px 14px rgb(16 53 123 / .2)',
 } as const;
@@ -50,7 +53,7 @@ export const layer = {
   panel: 4, chrome: 5, siteHeader: 8, skipLink: 10,
 } as const;
 
-export const radius = { large: '24px', sheetTop: '24px 24px 0 0' } as const;
+export const radius = { large: '24px', sheetTop: '24px 24px 0 0', panel: '40px', panelCompact: '30px' } as const;
 
 export const easing = {
   // Runs a little past its target, for small things under the pointer.
@@ -84,4 +87,12 @@ export const homeCover = {
   pageEdges: '3px 0 #faf9f5, 4px 0 #bbb, 6px 0 #fff, 7px 0 #5558',
   glint: 'radial-gradient(ellipse at var(--cover-glint, 50%) 20%, #fff4, transparent 70%)',
   quoteRule: readerAccents.blue.base,
+} as const;
+
+// A book standing on the landing page: the fold beside its spine, the light that crosses the cover as it turns,
+// the edges of its pages and the shade on the ground.
+export const standingBook = {
+  light: 'linear-gradient(90deg, rgb(255 255 255 / .28) 0, rgb(0 0 0 / .12) 3%, rgb(0 0 0 / .02) 5%, transparent 7%), linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .26) 48%, transparent 66%)',
+  pages: 'repeating-linear-gradient(90deg, #f4f0e6 0 1px, rgb(120 108 80 / .32) 1px 2px)',
+  shade: 'radial-gradient(50% 50% at 50% 50%, token(colors.panel.bookShade), transparent)',
 } as const;

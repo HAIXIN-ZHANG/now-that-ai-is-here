@@ -87,7 +87,7 @@ function verifyShelf(html: string, route: string, locale: Locale, first: string,
     assert.ok(html.includes(`<title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title>`) && heading === title,
       route + ': wrong companion title or content');
   }
-  const choices = regionWithClass(html, 'nav', route === shelf ? 'entry-list' : 'v4-home-shelf');
+  const choices = regionWithClass(html, 'nav', route !== shelf ? 'v4-home-shelf' : locale === 'zh' ? 'landing-books' : 'entry-list');
   assert.ok(choices?.attrs.id === 'books' && isAvailable(choices.attrs), route + ': missing usable book selection anchor');
   const links = linksIn(choices.body).filter(({ attrs }) => isAvailable(attrs));
   assert.deepEqual(links.filter(({ attrs }) => attrs['aria-current'] === 'page').map(({ attrs }) => attrs.href),
