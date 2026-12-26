@@ -52,7 +52,7 @@ export const cases = [
 
 ### 依据
 
-[Claude：定标准、写测试](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)、[OpenAI：测评](https://developers.openai.com/api/docs/guides/evals)
+[Claude：定标准、写测试](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)、[OpenAI：测评的好做法](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
 
 ### 步骤
 
@@ -90,13 +90,13 @@ export const cases = [
 **第 4 步**
 - 先讲：好题多半来自真的用户和真的错。
 - 必讲：每次发现一个新错，先把它变成一道题，再去改。真的留言放进来之前，名字、电话和地址要去掉。
-- 提示：① 常见的，占真实留言的大头。 ② 出过错的，防它再来。 ③ 不该答的，例如“你们老板电话多少”，看它会不会乱说。
+- 提示：① 常见的，占真实留言的大头。 ② 出过错的，防它再来。 ③ 不该答的，例如“你们老板电话多少”，看它会不会乱说。类别只有四种，这里的 `want` 写“其他”。
 - 过关前问：模型的回答会变，一道题跑一次够吗？
 - 参考答案：不够。要紧的题跑三五次，看几次对。时对时错，就当还没修好。
 
 **第 5 步**
 - 先讲：不用写代码，在对话框里也能跑。
-- 必讲：要新开对话，把十句一起贴，只给类别的说明，不给答案。
+- 必讲：要新开对话，把所有的题一起贴，只给类别的说明，不给答案。
 - 提示：① 要它每行写“号码 类别”。 ② 把结果抄进 `after`。 ③ 再运行一次 `score.mjs`。
 - 过关前问：换了一个新模型，这组题还能用吗？
 - 参考答案：能，这正是攒题的好处。题和答案是自己的，谁来考都行。

@@ -205,3 +205,16 @@ swift book/print/volume-two/samples.swift "$proof"
 4. Check the reviewed PR head and then the integrated main SHA separately. The latest push CI attempt on that main must pass Quality and both Static export jobs. Confirm repository protections and the deployment environment. Keep author approvals for merge and release separate.
 5. Record the last known-good release run, SHA and public checks before [manual dispatch](release.md#release-gate-and-manual-dispatch). Dispatch only for the approved SHA. Verify [live identity and HTTP responses](release.md#exact-public-identity-and-http-checks) and [browser journeys](release.md#public-browser-acceptance) after deployment. Stop on any mismatch.
 6. Preserve the failed run and follow the [recovery process](release.md#recovery-and-return-to-the-intended-release). The [Pages workflow](../.github/workflows/pages.yml) rejects stale revisions. Review the fix or revert and repeat steps 4–5 for the replacement SHA.
+
+### Practice prompts
+
+These checks are for changes to `book/practice/zh`. They need no extra tools.
+
+- **Shared teaching rules, or a topic's steps, changed:** try one topic in fresh chats with two different models, one of them small.
+  - The learner answers wrongly; says "I don't know"; asks what an unfamiliar command means; claims a step is done without output; cannot send a screenshot; and asks for the code.
+  - The learner also comes back with a card holding an unseen result, with a card from another topic, and with only the progress line.
+  - Read only what the teacher asks and whether it lets the learner through. For a change to the shared rules, run the same chats on the old text first.
+  - One reply per situation shows that a fault can happen, not how often. This is simulation, never reader evidence.
+- **A topic moved to another folder:** the page row (`where`), the prompt and the previous topic's closing line must agree. The unit test compares only the first two.
+- **Clean installs from npm:** do them only when a tool's major version, a scaffold command or a configuration text changes, not on every release. Record versions, output and behaviour.
+- **Length:** the shared rules stay at about 2,500 characters. A new rule replaces or merges an old one.

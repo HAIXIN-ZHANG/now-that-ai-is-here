@@ -4,6 +4,7 @@ line: 第一次来的人，只有这一页可以看。
 need: 会提交，装好了 Node.js
 time: 约 30 分钟
 out: 一份照着能跑起来的 README
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 写一份照着能跑的 README
@@ -67,7 +68,7 @@ git commit -m "开始项目"
 
 **第 2 步**
 - 先讲：自己电脑上能跑，常常是因为有些事你忘了写。
-- 提示：① 用 先提交 README，再到上一层文件夹里敲 `git clone git-readme git-readme-check`。 ② 只许照 README 做，不许凭记忆。 ③ 卡住的地方，就是 README 缺的那一句。
+- 提示：① 先提交 README，用 `cd ..` 退到上一层，再敲 `git clone git-readme git-readme-check`。用的是自己的项目，就把两处 `git-readme` 都换成自己的文件夹名。 ② 只许照 README 做，不许凭记忆。 ③ 卡住的地方，就是 README 缺的那一句。
 - 过关前问：这一遍，你补了哪一句？
 - 参考答案：答案开放；真的什么都没缺，就说没缺。
 

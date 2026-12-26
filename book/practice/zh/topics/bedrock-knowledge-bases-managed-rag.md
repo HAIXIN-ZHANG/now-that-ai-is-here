@@ -21,7 +21,7 @@ checked: 2026-12-25
 - 这个主题用的是对方自己的 AWS 账户，**会产生费用，账单由对方自己负责**。
 - 还没有账户，或者没设过预算提醒，先去做“开账号：免费额度、预算提醒和 MFA”。
 - 免费方案能用哪些服务会变。页面说这一项要升级方案才能用，就停下来讲清楚：升级以后，超出额度会真的扣钱。升不升级由对方决定。
-- 托管的知识库，按存进去的资料大小每月收，每查一次也收，还要加上模型写回答的 token。这个主题只放三个很小的文件，查十来次。自己管的那种要另外开一个向量库，有的放着不用也收钱，这个主题不选它。价格当场查官方价格页，不凭记忆报。
+- 托管的知识库，按存进去的资料大小每月收，每查一次也收。让它写回答更贵：一问可能在后面查好几次，自己选模型的，还要加模型的 token。这个主题只放三个很小的文件，查十来次。自己管的那种要另外开一个向量库，有的放着不用也收钱，这个主题不选它。价格当场查官方价格页，不凭记忆报。
 - **练完要清理。** 没清理产生的费用，也是对方自己承担。
 - 对方不想花钱，就只讲不做，改成看图和口头练习，照样能学会道理。
 
@@ -72,7 +72,7 @@ kiln.txt     取作品：做好的杯子要晾干再烧，大约三周后可以�
 
 ### 依据
 
-[AWS：知识库总览](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html)、[AWS：RAG 怎么运作](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)、[AWS：建托管的知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-create.html)、[AWS：查询和生成回答](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve-generate.html)、[AWS：删除知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)、[AWS：删除角色](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html)、[AWS：Bedrock 价格](https://aws.amazon.com/bedrock/pricing/)
+[AWS：知识库总览](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html)、[AWS：RAG 怎么运作](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)、[AWS：建托管的知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-create.html)、[AWS：只看找到的段落](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve.html)、[AWS：托管的知识库怎么写回答](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-agentic-retrieve.html)、[AWS：删除知识库](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)、[AWS：删除角色](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html)、[AWS：Bedrock 价格](https://aws.amazon.com/bedrock/pricing/)
 
 ### 步骤
 
@@ -88,12 +88,12 @@ kiln.txt     取作品：做好的杯子要晾干再烧，大约三周后可以�
 
 收尾的第一件事就是这个，先做完再关对话。请对方一样一样确认，做完贴结果。
 
-- 先删知识库。
+- 先删知识库。等列表里真的没有它了，再往下做。
 - 清空 S3 桶，再删桶。知识库不会替你删它。
 - 换到管理员窗口，先打开自动创建的那个服务角色，记下权限那一栏里类型是“客户管理（Customer managed）”的策略，再删角色。
 - 到 IAM 的 Policies 里，按记下的名字把那几份策略也删掉。删角色只会解开它们，不会替你删。没有这种，就跳过。
-- 两份临时权限都收回，练习身份上只剩 `AmazonBedrockFullAccess`。桶还没删掉，就先别收 S3 那份。
-- 开过日志的，把日志组也删掉。
+- 两份临时权限都收回，练习身份上只剩 `AmazonBedrockFullAccess`。要是还有一条 `IAMUserChangePassword`，也正常，它只管改自己的密码。桶还没删掉，就先别收 S3 那份。
+- 开过日志的，把日志组也删掉：在管理员窗口里打开 CloudWatch，右上角先换到 `us-east-1`。地区不对，列表会是空的，那不等于删掉了。
 - 第二天用管理员身份先看一眼账单，有些数据来得更晚，建议过两三天再看一次，确认没有还在涨的。看完就退出。
 - 账单是 0，也不能证明没收钱：上面几样，要到各自的列表里确认都不在了。预算提醒留着，别关。
 
@@ -125,7 +125,9 @@ kiln.txt     取作品：做好的杯子要晾干再烧，大约三周后可以�
 
 **第 4 步**
 - 先讲：答错有两种：没找到，或找到了没答好。所以两样分开看。
-- 必讲：先把“生成回答”关掉，只看找到的段落；再打开，选一个便宜的模型。
+- 必讲：先把“生成回答”关掉，只看找到的段落；再打开，能选模型就选一个便宜的。
+- 必讲：托管的知识库写回答，一问可能调好几次模型、查好几次，另外收费，所以五道题各问一遍就好。
+- 按钮的名字以当天的页面为准。要是找不到“生成回答”，就只看找到的段落，表里“答对没有”那一栏写“页面上没有”，这一步也算做完。
 - 提示：① 点进知识库，找测试的地方。 ② 每道题先看第一段是不是对的文件。 ③ 再看回答旁边的编号，点开和原文比。
 - 过关前问：找对了，却答成“全额退款”，该改哪里？
 - 参考答案：改写回答的那一头：说明写清楚，或换模型。不用动资料和切段。
@@ -133,7 +135,7 @@ kiln.txt     取作品：做好的杯子要晾干再烧，大约三周后可以�
 **第 5 步**
 - 先讲：托管的知识库，资料放着就按月收，虽然这里很小。
 - 必讲：照顺序删，一样一样到列表里确认。
-- 提示：① 删知识库，页面会让你打字确认。 ② 桶要先清空才能删。 ③ 换到管理员窗口，在 IAM 里按记下的名字找到那个角色，照清理单删掉它和它的策略，再收回 S3 的权限。
+- 提示：① 删知识库，页面会让你打字确认，等它从列表里消失。 ② 桶要先清空才能删。 ③ 换到管理员窗口，在 IAM 里按记下的名字找到那个角色，照清理单删掉它和它的策略，再收回 S3 的权限。
 - 过关前问：只关掉网页，会怎样？
 - 参考答案：都还在，继续计费。
 

@@ -4,6 +4,7 @@ line: 改坏之前，先留一张今天的照片。
 need: 会用命令行进出文件夹，装好了 Git
 time: 约 25 分钟
 out: 一个有两次提交的仓库
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 第一次提交

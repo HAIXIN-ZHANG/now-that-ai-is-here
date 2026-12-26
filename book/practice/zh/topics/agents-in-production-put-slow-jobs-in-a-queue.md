@@ -86,7 +86,7 @@ console.log(me, '没有活了，已发出：', db.prepare('SELECT COUNT(*) AS n 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 放四件活，开两个终端，几乎同时跑 `node worker.mjs 甲` 和 `node worker.mjs 乙` | 看到同一件被做了两次，发出的数目比 4 多 |
-| 2 | 改成一句话领取：查和改放在同一条 `UPDATE` 里 | 再来一次，四件活分着做，发出正好 4 |
+| 2 | 改成一句话领取：查和改放在同一条 `UPDATE` 里 | 再来一次，四件活分着做；后结束的那个终端，显示发出正好 4 |
 | 3 | 加上租约：领走 3 秒内没做完，别人可以再领 | 做到一半按 Ctrl + C，3 秒后另一个人把它做完了 |
 | 4 | 失败了放回去，最多 3 次，再不行就停在 `failed` | 名叫“写坏了”的那件试了 3 次就停，别的照常做完 |
 | 5 | 让同一件活做两遍也只发出一次 | 故意再领一次已经发过的，`sent` 里还是一条 |
@@ -121,13 +121,16 @@ console.log(me, '没有活了，已发出：', db.prepare('SELECT COUNT(*) AS n 
 - 提示：① 做活的那段包进 `try...catch`，文字是“写坏了”就 `throw`。 ② 看 `job.tries`。 ③ 把 `error.message` 也存下来，多加一列要重建表，练习时删掉文件就行。
 - 过关前问：三次之间，要不要隔一会儿？
 - 参考答案：要。那边可能正忙，马上再试多半还是失败。可以让下一次能领的时间往后推。
-- 断电的那种，每次也算一次。不然一件会让程序崩掉的活，会永远被领来领去。
+- 断电的那种，每次也算一次。不然一件会让程序崩掉的活，会永远被领来领去。可是断电的时候，`catch` 来不及跑，没人把它改成 `failed`。所以领活的地方要补两句。
+- 第一句，每次领之前先收拾：`UPDATE jobs SET status = 'failed' WHERE status = 'running' AND lease_until < ? AND tries >= 3`，`?` 填 `Date.now()`。少了它，试满 3 次的那件会一直写着“正在做”，没人知道该去看。
+- 第二句，挑活的条件加上 `tries < 3`，原来的两种情况用括号包起来：`WHERE tries < 3 AND (status = 'waiting' OR (status = 'running' AND lease_until < ?))`。少了它，刚收拾完才过点的那件，会被多领一次。
+- 想亲眼看：文字是“断电”的，就 `process.exit(1)`。放“断电”和“小结”两件，每次隔 3 秒多再跑。前三次都停在“断电”，第四次它成了 `failed`，“小结”才做完。`node add.mjs` 后面不写字，就只看单子。
 
 **第 5 步**
 - 先讲：发出去了，还没来得及写“做完了”就断电。再领的人不知道已经发过。
 - 必讲：所以要让做两遍和做一遍结果一样，这叫幂等（idempotent）。办法是给每件事一个号，同一个号只收一次。
 - 必讲：改了表的样子，要停掉程序，删掉 `queue.db`，再重放。`CREATE TABLE IF NOT EXISTS` 看到表已经在，就不会改它。
-- 提示：① 给 `sent` 的 `job_id` 加上 `UNIQUE`，删掉 `queue.db`。 ② 插入时用 `INSERT OR IGNORE`。 ③ 把一件做完的手动改回 `waiting`，再跑一次。
+- 提示：① 给 `sent` 的 `job_id` 加上 `UNIQUE`，删掉 `queue.db`。 ② 插入时用 `INSERT OR IGNORE`。 ③ 把一件做完的改回 `waiting`，再跑一次。可以写一个 `reset.mjs`，先 `import { db } from './queue.mjs'`，再 `db.exec("UPDATE jobs SET status = 'waiting', tries = 0 WHERE id = 1")`。
 - 过关前问：发的是真的邮件，不在自己的数据库里，怎么办？
 - 参考答案：看对方的接口收不收一个“这次的编号”，有就带上；没有，就先记下要发，再发，出了岔子由人来看。
 

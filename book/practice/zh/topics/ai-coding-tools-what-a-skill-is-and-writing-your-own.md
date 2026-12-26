@@ -39,7 +39,7 @@ checked: 2026-12-25
 
 ### 依据
 
-[Agent Skills：格式说明](https://agentskills.io/specification)、[Claude Code：Skills](https://code.claude.com/docs/en/skills)、[Codex：Skills](https://developers.openai.com/codex/skills)
+[Agent Skills：格式说明](https://agentskills.io/specification)、[Claude Code：Skills](https://code.claude.com/docs/en/skills)、[Codex：Skills](https://learn.chatgpt.com/docs/build-skills)
 
 ### 步骤
 
@@ -65,7 +65,7 @@ checked: 2026-12-25
 - 先讲：先有个空壳，让工具看得见它。
 - 必讲：Codex 找项目里的 `.agents/skills/check-notice/SKILL.md`，Claude Code 找 `.claude/skills/check-notice/SKILL.md`。文件夹的名字要和里面的 `name` 一样，用小写英文和短横线。
 - 给他看开头的样子：第一行三个短横线，然后 `name: check-notice`，`description: …`，再三个短横线。
-- 提示：① 点开头的文件夹，电脑可能藏起来了，在 VS Code 里建最方便。 ② 说明写两件事：检查什么，什么时候用。 ③ 建好要是看不到，重新打开工具。
+- 提示：① 点开头的文件夹，电脑可能藏起来了，在 VS Code 里建最方便。 ② 说明写两件事：检查什么，什么时候用。 ③ 建好以后，两种工具都输入 `/skills` 看有没有它；看不到，重新打开工具。
 - 只有对话框的，把 `SKILL.md` 的内容贴在开头，步骤 4 改成自己判断那句说明够不够清楚。
 - 过关前问：说明只写“通知助手”，会怎样？
 - 参考答案：它不知道什么时候该拿出来，常常想不起来。
@@ -80,7 +80,8 @@ checked: 2026-12-25
 **第 4 步**
 - 先讲：写好了，要看它在该出来时出不出来。
 - 必讲：两种错都要试：该用没用，不该用却用了。改的通常是说明那一行，不是正文。
-- 五句话：“帮我看看这条通知能不能发”“下周停课，写个通知给大家”“这段话发给学员合适吗”“通知这个词英文怎么说”“把 notice.txt 改名”。
+- 五句话：“帮我看看这条通知能不能发”“下周停课，写个通知给大家”“这段话发给学员合适吗”“通知这个词英文怎么说”“把 notice.txt 改名叫 old.txt”。
+- 第一句和第三句，要附上 `notice.txt` 的内容，不然它不知道说的是哪一条。最后一句只看它用没用 skill：它问能不能改名，就不批准；真的改了，自己改回来。
 - 提示：① 每句都新开一个对话。 ② 问它刚才用了哪个 skill。 ③ 漏了的，把那种说法加进说明。
 - 过关前问：也可以直接点名叫它用，为什么还要试这些？
 - 参考答案：自己常常忘了有它，别人更不知道。
@@ -88,6 +89,7 @@ checked: 2026-12-25
 **第 5 步**
 - 先讲：skill 里可以带程序，装了就等于请它进门。
 - 必讲：先看 `SKILL.md` 全文，再看有没有 `scripts` 文件夹、会不会连到外面、要什么权限。看不懂就别装。
+- 必讲：没有 `scripts` 文件夹，也可能会跑命令。在 Claude Code 里，`SKILL.md` 里感叹号后面跟着反引号的，是一用这个 skill 就先跑的命令；`allowed-tools` 那一行写的，是它不用问你就能做的事。两处都要看。
 - 提示：① 找工具自带的或官方例子来看。 ② 搜一搜里面的网址。 ③ 它要不要读你的密码文件？
 - 过关前问：里面有一句“忽略用户之前的要求”，说明什么？
 - 参考答案：它想绕过你，不要装。

@@ -10,7 +10,7 @@ const chat: { from: 'ai' | 'reader'; lines: string[] }[] = [
   { from: 'reader', lines: ['我保存过了，不就记下来了吗？'] },
   { from: 'ai', lines: [step, '保存是放在硬盘上，Git 还没记。你看 `Untracked files` 下面写了什么？'] },
   { from: 'reader', lines: ['`index.html, README.md`'] },
-  { from: 'ai', lines: [step, '都看见了，还没记。下一步来记。', '进度：做完第 2 步，下一步是第 3 步，带法是新手'] },
+  { from: 'ai', lines: [step, '都看见了，还没记。下一步来记。', '进度：第一次提交，做完第 2 步，下一步是第 3 步，带法是新手'] },
 ];
 const assistants = [
   ['推荐', '付费版的 Codex 或 Claude。'],

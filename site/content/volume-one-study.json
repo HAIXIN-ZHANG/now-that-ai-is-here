@@ -2202,7 +2202,7 @@
           "number": 44,
           "path": "/read/p8-stream/",
           "title": "Can I Ask Something Else Halfway Through a Sentence?",
-          "sourceSha256": "a13eb10e49e8d24214bebc1d04dd6c4caeb825e3af1a77ee29e1cd49f6c588d9",
+          "sourceSha256": "98386758de70a2c97da8496c24a82e40de3c0921f7cfe8af694c2bafc10221de",
           "marks": [],
           "routes": {}
         },
@@ -2210,7 +2210,7 @@
           "number": 45,
           "path": "/read/p8-handout-answer/",
           "title": "Whose Page Twelve Did the Assistant Open?",
-          "sourceSha256": "61d7a8c54d9fd7f39861ab9bb0f3ad5ef172264adf15256e36da4cea996c4bb7",
+          "sourceSha256": "bb03e4585f2f85a99052370890bd5c71f1b84ec748f0f45f52f2ae953d8f081d",
           "marks": [
             {
               "termId": "rag",
@@ -2226,7 +2226,7 @@
           "number": 46,
           "path": "/read/p8-good-answer/",
           "title": "Both Versions Got Three Right. Which One Can We Give to Students?",
-          "sourceSha256": "d35172b65e65ca6ddb974a06acc5a8a68f94a03feacd4cae4855ee438b36be18",
+          "sourceSha256": "189ed557d71354611385784b5a803b562973f417afa341d753d9eabffae66a23",
           "marks": [
             {
               "termId": "evaluation-set",
@@ -2256,7 +2256,7 @@
           "number": 48,
           "path": "/read/after-ai-finishes/",
           "title": "Once AI Has Written the Code, What’s Left for Us?",
-          "sourceSha256": "29f7a70f9c95c54e4ea5b2fbc8b7ecd58b10aafca0b71d7bcf7cdfbb219793d2",
+          "sourceSha256": "a5359460a154d5ac8aa6fbe94db46ac0f397c8004b543023b5abe242c96cabab",
           "marks": [],
           "routes": {}
         },

@@ -3,7 +3,8 @@ name: 终端是什么，怎么进出文件夹
 line: 没有图标可点，你怎么知道自己在哪？
 need: 完全没写过也行
 time: 约 20 分钟
-out: 一个 course-signup 文件夹，后面都在里面做
+out: 一个 course-signup 文件夹，报名页就放在里面
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 终端是什么，怎么进出文件夹

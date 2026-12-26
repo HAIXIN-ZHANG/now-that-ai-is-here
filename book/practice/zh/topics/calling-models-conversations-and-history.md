@@ -39,7 +39,7 @@ checked: 2026-12-25
 // 假的模型：不花钱，也不联网。它只看得到这一次传进来的消息。
 export async function askModel(messages) {
   const said = messages.filter(item => item.role === 'user').map(item => item.content);
-  const intro = said.find(text => text.startsWith('我叫'));
+  const intro = said.find(text => text.startsWith('我叫') && text !== '我叫什么');
   const last = said.at(-1);
   const text = last === '我叫什么'
     ? (intro ? `你叫${intro.slice(2)}。` : '我不知道你叫什么。')

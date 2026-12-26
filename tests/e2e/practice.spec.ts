@@ -34,11 +34,15 @@ test('the project runs from its first topic to its last without leaving it', asy
   await page.goto(url('practice/'));
   await page.getByRole('link', { name: '从第 1 版开始' }).click();
   await page.getByRole('link', { name: '从第 1 个开始' }).click();
+  const folder = page.locator('.practice-facts > div', { hasText: '在哪做' }).locator('dd');
   const titles = [];
   const total = practiceProject.topics.length;
   for (let position = 1; position <= total; position++) {
     await expect(page.locator('.practice-contents summary')).toContainText(`${position} / ${total}`);
     titles.push(await page.getByRole('heading', { level: 1 }).textContent());
+    // The folder changes for the JavaScript topics and back again, so the page itself has to say so.
+    if (position === 11) await expect(folder).toHaveText(/^js-practice 文件夹，/);
+    if (position === 16) await expect(folder).toHaveText(/^course-signup 文件夹。/);
     if (position < total) await page.locator('a[rel="next"]').click();
   }
   expect(titles).toEqual(practiceProject.topics.map(item => item.title));

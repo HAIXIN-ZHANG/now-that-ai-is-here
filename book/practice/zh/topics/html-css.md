@@ -8,7 +8,7 @@ checked: 2026-12-23
 ---
 ## 主题 · HTML 和 CSS：做出课程页
 
-项目是“课程报名系统”，后面的主题都做同一个。一场课名额有限，以后可以查看、报名、取消。
+做的是“课程报名系统”里的课程页，单独放一个新文件夹。一场课名额有限，以后可以查看、报名、取消。
 这里只做“看得见课”这一步。
 
 ### 开始前问
@@ -51,19 +51,19 @@ React、后端、数据库、部署、CSS 框架。
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 0 | 装 [Node.js](https://nodejs.org/en/download) 当前的 LTS 版。运行 `npm create vite@latest course-signup -- --template vanilla-ts`，再按屏幕提示装依赖、运行 `npm run dev` | 浏览器打开本地地址能看到页面 |
+| 0 | 装 [Node.js](https://nodejs.org/en/download) 当前的 LTS 版。运行 `npm create vite@latest course-page -- --template vanilla-ts`，再按屏幕提示装依赖、运行 `npm run dev` | 浏览器打开本地地址能看到页面 |
 | 1 | 删掉模板示例，用 HTML 手写一场课：名称、时间、地点、剩余名额 | 关掉样式后，读起来顺序仍然清楚 |
 | 2 | 加 CSS，做成卡片 | 浏览器宽度调到 360px，不出现横向滚动条 |
 | 3 | 定义 `Course` 类型，写三场课的数据，用代码生成三张卡片 | 改数据，页面跟着变；把名额写成文字，`npm run build` 会报错 |
 | 4 | 处理满员：名额为 0 的课要能看出来 | 有文字说明，不只靠颜色 |
 | 5 | 每张卡片加“查看详情”，点开显示课程介绍 | 只用 Tab 和回车能打开、能看出焦点在哪 |
-| 6 | 把代码提交到自己的 GitHub 仓库，写三行 README | 换个浏览器打开仓库页能看到代码和说明 |
+| 6 | 把代码提交到自己新建的 GitHub 仓库，写三行 README | 换个浏览器打开仓库页能看到代码和说明 |
 
 ### 每步怎么带（只给 AI 看）
 
 **第 0 步**
-- 先讲：Vite 负责在本地打开页面，改了代码马上能看到。`npm install` 下载要用的代码，放进 `node_modules/`。
-- 提示：① 先敲 `node -v`，版本太旧就装新的 LTS。② 建好后要先 `cd course-signup`。③ 终端里会打出本地地址，照着打开。
+- 先讲：Vite 负责在本地打开页面，改了代码马上能看到。`npm install` 下载要用的代码，放进 `node_modules/`。`course-page` 是新文件夹，和做报名页的 `course-signup` 分开。它说文件夹里已经有东西，就选取消，换个名字。
+- 提示：① 先敲 `node -v`，版本太旧就装新的 LTS。② 建好后要先 `cd course-page`。③ 终端里会打出本地地址，照着打开。
 - 过关前问：`npm run dev` 实际运行了什么？去 `package.json` 的 `scripts` 里找。
 
 **第 1 步**

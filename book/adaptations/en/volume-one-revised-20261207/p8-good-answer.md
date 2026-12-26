@@ -59,7 +59,7 @@ The teacher also wonders whether card two gets the same answer every time. Keep 
 
 ## Keep another pile for questions the assistant hasn’t seen
 
-Those four cards have now all been turned over. The person changing the prompt knows about lunch. The person tuning retrieval has seen the north gate. Run the cards again to check those fixes. If you want to see whether the same problem comes back with another question, set some aside before anyone tunes on them. That’s a **held-out set**. The person deciding whether to release can keep it, while the people fixing the assistant use a different set. [OpenAI’s evaluation guide on held-out samples and human calibration](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
+Those four cards have now all been turned over. The person changing the prompt knows about lunch. The person tuning retrieval has seen the north gate. Run the cards again to check those fixes. If you want to see whether the same problem comes back with another question, set some others aside in advance. Questions nobody has used to tune the prompt, the retrieval or the marking are a **held-out set**. The person deciding whether to release can keep it, while the people fixing the assistant use a different set. [OpenAI’s evaluation guide on held-out samples and human calibration](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
 
 Once someone has opened a held-out card and tuned on it, make it a regression check and give the next release a replacement. The old card still does a job. Its question is no longer new.
 

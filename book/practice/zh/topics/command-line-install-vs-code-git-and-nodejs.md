@@ -4,6 +4,7 @@ line: 装完了，敲一下，它说不认识。
 need: 会用命令行进出文件夹
 time: 约 30 分钟，下载另算
 out: 一台能写代码、能运行代码的电脑
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 装好 VS Code、Git 和 Node.js

@@ -4,6 +4,7 @@ line: 看起来一样的两张页面，有一张听不懂。
 need: 装好了 VS Code，会用浏览器
 time: 约 25 分钟
 out: 一个浏览器打得开的 index.html
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 页面的骨架和语义化标签

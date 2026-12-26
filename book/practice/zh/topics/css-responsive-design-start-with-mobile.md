@@ -4,6 +4,7 @@ line: 电脑上好好的，朋友用手机打开，要放大了才看得清。
 need: 会用 Flexbox 排成一行
 time: 约 30 分钟
 out: 一张手机和电脑上都好看的课程页
+where: course-signup
 checked: 2026-12-25
 ---
 ## 主题 · 响应式：先写手机

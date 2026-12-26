@@ -4,6 +4,7 @@ line: 有的人没留电话，程序就倒在他那一行。
 need: 会写对象类型
 time: 约 30 分钟
 out: 一个碰到空的也不会崩的名单
+where: ts-signup
 checked: 2026-12-25
 ---
 ## 主题 · 可选、null 和 undefined

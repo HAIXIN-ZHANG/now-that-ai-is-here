@@ -67,7 +67,7 @@ export const labels = [
 
 ### 依据
 
-[OpenAI：测评的好做法](https://developers.openai.com/api/docs/guides/evaluation-best-practices)、[OpenAI：评分器](https://developers.openai.com/api/docs/guides/graders)、[Claude：定标准、写测试](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
+[OpenAI：测评的好做法](https://developers.openai.com/api/docs/guides/evaluation-best-practices)、[Claude：定标准、写测试](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
 
 ### 步骤
 
@@ -119,9 +119,9 @@ export const labels = [
 - 参考答案：6 分和 7 分差在哪，人自己都说不清，也就没法核对。
 
 **第 5 步**
-- 先讲：五条，调五次。每条单独问，不要一次全贴。
+- 先讲：五条，至少调五次；每条跑两次，就是十次。每条单独问，不要一次全贴。
 - 必讲：答案、资料和标准都要给它；写回答的是哪个模型，不要告诉它。换了评委的模型或说明，要重新考。
-- 提示：① 五条里至少两条是坏的。 ② 自己的结论先写在纸上。 ③ 同一条跑两次，看结论变不变。
+- 提示：① 五条里至少两条是坏的。 ② 自己的结论先写在纸上。 ③ 愿意多花一点的，每条跑两次，看结论变不变。
 - 过关前问：核对过了，是不是就可以不用人看了？
 - 参考答案：不是。让它挑出可疑的给人看，平时再抽一些它说“好”的来查。
 

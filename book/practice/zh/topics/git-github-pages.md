@@ -4,6 +4,7 @@ line: 在你电脑上能打开，发给朋友就打不开了。
 need: 推送过一次；仓库里有一个 index.html
 time: 约 30 分钟
 out: 一个能发给别人的网址
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 用 GitHub Pages 放上网

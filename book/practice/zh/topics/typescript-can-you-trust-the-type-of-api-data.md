@@ -4,6 +4,7 @@ line: 类型写着是数字，来的却是一段文字。
 need: 会用 fetch 和 await，知道 unknown
 time: 约 40 分钟
 out: 一道检查外来数据的门，坏数据进不来
+where: ts-signup
 checked: 2026-12-25
 ---
 ## 主题 · 从接口来的数据，类型信得过吗

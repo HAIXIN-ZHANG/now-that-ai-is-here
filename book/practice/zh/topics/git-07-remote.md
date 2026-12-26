@@ -4,6 +4,7 @@ line: 你提交了，可同事还是看不到。
 need: 会提交；有自己的 GitHub 账号
 time: 约 30 分钟
 out: 一个 GitHub 上的仓库，和本地对得上
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 连上 GitHub，推上去

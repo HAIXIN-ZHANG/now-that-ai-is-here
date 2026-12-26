@@ -43,7 +43,7 @@ checked: 2026-12-25
 
 ### 依据
 
-[Claude Code：概览](https://code.claude.com/docs/en/overview)、[Codex：命令行工具](https://developers.openai.com/codex/cli)、[Codex：方案和用量](https://developers.openai.com/codex/pricing)
+[Claude Code：概览](https://code.claude.com/docs/en/overview)、[Codex：命令行工具](https://learn.chatgpt.com/docs/codex/cli)、[Codex：方案和用量](https://learn.chatgpt.com/docs/pricing)
 
 ### 步骤
 
@@ -72,8 +72,12 @@ checked: 2026-12-25
 
 **第 3 步**
 - 先讲：用自己的事试过一次，比看十篇比较都清楚。
-- 必讲：先 `git commit` 一次再让它动手，改坏了退得回来。只有对话框也能做：把问题换两种问法比。
-- 提示：① 挑十分钟能做完的，例如改一段文字、加一个检查。 ② 做完用 `git diff` 看改了哪里。 ③ 不看代码，讲一讲改了什么。
+- 必讲：它会直接动文件，动手前要留好退路。先问他用没用过 Git，下面只讲他用得上的那一种。
+- 必讲，用过 Git 的：先看 `git status`，把自己的改动用 `git add 文件名` 加上，再 `git commit -m "动手前"`。再看一次 `git status`，自己的改动都进去了，才让它动手。密码文件不加。
+- 必讲，没用过 Git 的：把整个文件夹复制一份，只在复制的那份里试，原来的不碰。
+- 必讲，改坏了怎么办：用 Git 的，先看 `git status`、`git diff`，还有 `git diff --staged`（已经 `add` 的）。一个文件里还没 `add` 的改动全都不要了，才用 `git restore 文件名`，一个一个退，丢了找不回来。已经 `add` 的它不退，也不要的话，先 `git restore --staged 文件名` 拿出来，再退。它新建的文件不会跟着退，看过再自己删。没用 Git 的，删掉复制的那份，从原来的再复制一份。
+- 只有对话框也能做：把问题换两种问法比。
+- 提示：① 挑十分钟能做完的，例如改一段文字、加一个检查。 ② 做完用 `git diff` 看改了哪里；没用 Git 的，和原来那份对着看。 ③ 不看代码，讲一讲改了什么。
 - 过关前问：快的那一种，你看懂得多还是少？
 - 参考答案：说真实的就行。常常是越快，自己看懂的越少，正在学的时候要留意这一点。
 

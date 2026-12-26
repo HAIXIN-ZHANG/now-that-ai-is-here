@@ -4,6 +4,7 @@ line: 字放大了，它就是标题了吗？
 need: 写过一个网页的骨架
 time: 约 25 分钟
 out: 一张有目录、点得动的课程页
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 标题、列表和链接

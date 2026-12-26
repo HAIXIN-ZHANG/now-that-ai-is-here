@@ -4,6 +4,7 @@ line: 想试一个主意，又不想弄乱能用的那份。
 need: 会提交，看得懂 `git log`
 time: 约 25 分钟
 out: 三条分支，和一张说得清的图
+where: course-signup
 checked: 2026-12-24
 ---
 ## 主题 · 分支：开和切

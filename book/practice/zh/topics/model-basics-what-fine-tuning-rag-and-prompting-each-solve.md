@@ -34,7 +34,7 @@ checked: 2026-12-25
 
 ### 依据
 
-[Claude：写 prompt 之前](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)、[OpenAI：怎么让模型做得更好](https://developers.openai.com/api/docs/guides/model-optimization)、[AWS：RAG 怎么运作](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)
+[Claude：写 prompt 之前](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)、[OpenAI：怎么让模型做得更好](https://developers.openai.com/api/docs/guides/model-optimization)、[OpenAI：停掉的功能和日期](https://developers.openai.com/api/docs/deprecations)、[Claude：名词表里的微调](https://platform.claude.com/docs/en/about-claude/glossary)、[AWS：RAG 怎么运作](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)
 
 ### 步骤
 
@@ -72,6 +72,7 @@ checked: 2026-12-25
 **第 4 步**
 - 先讲：从最便宜、改得最快的开始。
 - 必讲：顺序是：先把话说清楚，加例子；再补资料；最后才想微调。每走一步，都要用同一组题比一比，好了才算。
+- 必讲：微调现在不是每家都开放。OpenAI 的自助微调，2026 年 12 月 15 日已经关了；Claude 的 API 目前也不提供。真要用，先查哪家还能做。
 - 提示：① 第一个问号：“换个人只看我写的话，做得对吗？” ② 第二个：“它需要的事实，桌上有吗？” ③ 第三个：“前两样都做了，还差多少？”
 - 过关前问：为什么微调放最后？
 - 参考答案：要准备很多好例子，花时间也花钱，做完想改还得重来。

@@ -4,6 +4,7 @@ line: 零件都有了，今天把它们拼成一个能报名的页面。
 need: 会接住表单提交，会用 `localStorage` 存数据
 time: 约 60 分钟
 out: 一个能报名、刷新以后还在的页面
+where: course-signup
 checked: 2026-12-25
 ---
 ## 主题 · 合起来做：报名页

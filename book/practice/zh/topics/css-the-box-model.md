@@ -4,6 +4,7 @@ line: 说好宽 300，量出来却是 344。
 need: 写过一个有几门课的网页
 time: 约 30 分钟
 out: 三张有边框、有留白的课程卡片
+where: course-signup
 checked: 2026-12-25
 ---
 ## 主题 · 盒模型

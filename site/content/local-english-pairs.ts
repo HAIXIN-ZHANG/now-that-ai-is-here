@@ -648,7 +648,7 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p8-stream",
     "slug": "p8-stream",
     "source": "book/adaptations/en/volume-one-revised-20261207/p8-stream.md",
-    "sha256": "a13eb10e49e8d24214bebc1d04dd6c4caeb825e3af1a77ee29e1cd49f6c588d9",
+    "sha256": "98386758de70a2c97da8496c24a82e40de3c0921f7cfe8af694c2bafc10221de",
     "chineseSha256": "0384f00d781dcac779dc3d4db9e149ecadc24dfdd871baf968900c0af32fb76c",
     "figures": {},
     "overlays": [
@@ -666,7 +666,7 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p8-handout-answer",
     "slug": "p8-handout-answer",
     "source": "book/adaptations/en/volume-one-revised-20261207/p8-handout-answer.md",
-    "sha256": "61d7a8c54d9fd7f39861ab9bb0f3ad5ef172264adf15256e36da4cea996c4bb7",
+    "sha256": "bb03e4585f2f85a99052370890bd5c71f1b84ec748f0f45f52f2ae953d8f081d",
     "chineseSha256": "e5b1321b37c76cfb507f833331e9ebc7661627da0e9b37b6c54d5c64a662be1a",
     "figures": {},
     "overlays": [
@@ -688,7 +688,7 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "p8-good-answer",
     "slug": "p8-good-answer",
     "source": "book/adaptations/en/volume-one-revised-20261207/p8-good-answer.md",
-    "sha256": "d35172b65e65ca6ddb974a06acc5a8a68f94a03feacd4cae4855ee438b36be18",
+    "sha256": "189ed557d71354611385784b5a803b562973f417afa341d753d9eabffae66a23",
     "chineseSha256": "7501dbc752944c427f8a2dce73c864de9d71a54686a0e74038d537350bb80723",
     "figures": {},
     "overlays": [
@@ -732,7 +732,7 @@ export const localEnglishPairs: readonly LocalEnglishPair[] = [
     "id": "P810",
     "slug": "after-ai-finishes",
     "source": "book/adaptations/en/volume-one-revised-20261207/03-after-ai-finishes.md",
-    "sha256": "29f7a70f9c95c54e4ea5b2fbc8b7ecd58b10aafca0b71d7bcf7cdfbb219793d2",
+    "sha256": "a5359460a154d5ac8aa6fbe94db46ac0f397c8004b543023b5abe242c96cabab",
     "chineseSha256": "f2e6b280a3a45fd7e4b0a9da809b0a0ff9498611029be5b7f5ea61c6b52aa6db",
     "figures": {}
   },

@@ -109,6 +109,7 @@ console.log( signUp("小周") )
 **第 3 步**
 - 先讲：推荐的那一套只抓很可能是错的。团队想要的，可以自己加。
 - 必讲：在 `extends` 下面加一行 `rules: { 'prefer-const': 'error', eqeqeq: 'error' },`。`prefer-const` 要求不会再换的都用 `const`，`eqeqeq` 要求用三个等号。
+- 必讲：这时只报 `prefer-const`，是正常的，因为程序里没有两个等号。想看 `eqeqeq` 怎么报，就在文件最后单独加一行 `console.log(seats == 10);`，看完删掉。判断满没满的那一句不要动。
 - 提示：① 加完先不带 `--fix` 跑一次。 ② 再运行 `npx eslint . --fix`。 ③ 看文件哪里变了。
 - 过关前问：拼错的名字，它为什么不替你改？
 - 参考答案：它不知道你本来想写哪个。改了会变意思的，它都留给人。

@@ -4,6 +4,7 @@ line: 刚报上名，刷新一下，又没了。
 need: 会让页面照着数据显示名额
 time: 约 30 分钟
 out: 一个刷新以后还记得名额的页面
+where: course-signup
 checked: 2026-12-25
 ---
 ## 主题 · localStorage 能存什么，不能存什么
