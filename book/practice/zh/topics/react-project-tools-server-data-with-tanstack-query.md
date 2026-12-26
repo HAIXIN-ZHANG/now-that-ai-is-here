@@ -182,7 +182,7 @@ export default function App() {
 - 先讲：拿数据用 `useQuery`，改数据用 `useMutation`。假服务器的名额记在页面里，刷新才会回到开头，每改一次都先刷新再试。
 - 必讲：报完以后说一声“名单作废了”，它就去重新拿，所有用到的地方一起更新：`onSettled: () => queryClient.invalidateQueries({ queryKey: ['courses'] })`。`onSettled` 是成没成都做；没报上，多半是手里的名单旧了，更该重新拿。
 - 提示：① `const queryClient = useQueryClient();`。 ② `mutationFn: signUp`，点的时候 `signup.mutate(course.id)`。 ③ `message` 换成看 `signup.isSuccess` 和 `signup.isError`，两句话照旧。先快点两下摄影，看名单和那句话。 ④ 送的时候 `signup.isPending` 是真的，再拿它停用按钮，刷新后点一下。
-- 补一句：按钮停用了，服务器还是要查名额。别人也在报，他们的按钮你停用不了。
+- 必讲：点两下时，页面说“没报上”，说的是最后那一下，第一下其实已经报上了。停用按钮只是让人少点重；名额靠服务器守住，因为别人也在报，他们的按钮你停用不了。
 - 过关前问：报名以后看 Console，课程详情为什么也重新拿了？
 - 参考答案：它的名字是 `['courses', 'c1']`，开头一样，就一起作废了。
 
