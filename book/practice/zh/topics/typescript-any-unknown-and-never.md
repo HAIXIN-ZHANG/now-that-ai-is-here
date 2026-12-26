@@ -4,6 +4,7 @@ line: 一个是别查了，一个是先查再用，一个是不该走到这里�
 need: 会收窄类型
 time: 约 35 分钟
 out: 一个读坏数据也不崩的函数，和一个漏了状态就报的函数
+where: ts-signup
 checked: 2026-12-25
 ---
 ## 主题 · any、unknown 和 never

@@ -4,6 +4,7 @@ line: 给“一门课长什么样”起个名字，到处都能对照。
 need: 会看推断出来的类型
 time: 约 30 分钟
 out: 一个有名字的 Course 类型，和一门多一项的线上课
+where: ts-signup
 checked: 2026-12-25
 ---
 ## 主题 · 对象类型：type 和 interface

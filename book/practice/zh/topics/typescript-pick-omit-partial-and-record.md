@@ -4,6 +4,7 @@ line: 一份类型抄了三遍，改的时候总会漏一遍。
 need: 会写对象类型和联合类型
 time: 约 30 分钟
 out: 一份学生类型，表单和修改用的类型都从它变出来
+where: ts-signup
 checked: 2026-12-25
 ---
 ## 主题 · Pick、Omit、Partial、Record

@@ -43,7 +43,7 @@ export function routeHref(path: string, route: string) {
 
 export function volumeOneStudy(book: readonly LoadedChapter[], locale: Locale) {
   const bytes = readFileSync('site/content/volume-one-study.json');
-  if (createHash('sha256').update(bytes).digest('hex') !== '143cb33fc65fe0d65bd717ad41da8df3d2eb5333dc51f3bfb5ef99f280834eb5') {
+  if (createHash('sha256').update(bytes).digest('hex') !== '85956619959287d61708abd8556d0295f33cd4add2c496ac64031ba8bdb8d3ee') {
     throw new Error('Review the Volume I glossary and routes before changing the data.');
   }
   const edition: Edition = JSON.parse(bytes.toString('utf8')).editions[locale];

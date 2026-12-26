@@ -4,7 +4,7 @@ import { site } from '../../config/site.ts';
 import { localEntries } from '../../content/local-edition.ts';
 import { chapterNumber, chapterPath } from '../../content/manifest.ts';
 import {
-  allPlaces, howToUsePath, listPath, listPlaces, listState, overviewPrompt, placeId, practiceFields, practiceList, practiceLists,
+  allPlaces, howToUsePath, listPath, listPlaces, listState, overviewPrompt, placeId, practiceFields, practiceFolder, practiceList, practiceLists,
   practiceProject, practiceRoot, practiceTopic, roughTime, stagesOf, stageTime, topicPath, writtenTopics,
   type PaidService, type PracticeList, type PracticePath, type PracticeTopic,
 } from '../../content/practice.ts';
@@ -291,6 +291,7 @@ export function PracticeTopicPage({ list, topic }: { list: PracticeList; topic: 
       <dl className="practice-facts">
         <div><dt>适合</dt><dd>{withCode(topic.need)}</dd></div>
         <div><dt>做完有</dt><dd>{withCode(topic.out)}</dd></div>
+        {topic.where && <div><dt>在哪做</dt><dd>{withCode(practiceFolder(topic.where))}</dd></div>}
       </dl>
       {topic.paid && <CostNotice service={topic.paid} />}
       <h2>会走这几步</h2>

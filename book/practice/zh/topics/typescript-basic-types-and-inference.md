@@ -4,6 +4,7 @@ line: 你没写类型，它也猜到了。那什么时候才要写？
 need: 有 ts-signup 文件夹，知道 npx tsc 是做什么的
 time: 约 25 分钟
 out: 一张“要写、不用写”的小表
+where: ts-signup
 checked: 2026-12-25
 ---
 ## 主题 · 基本类型和类型推断

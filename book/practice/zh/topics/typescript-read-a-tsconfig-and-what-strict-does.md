@@ -4,6 +4,7 @@ line: 同一份代码，换一个设置，它就一句话都不说了。
 need: 会看类型报错，知道 undefined 会让程序崩
 time: 约 35 分钟
 out: 一份每行都写得出意思的 tsconfig
+where: ts-signup
 checked: 2026-12-25
 ---
 ## 主题 · 看懂 tsconfig 和 strict
