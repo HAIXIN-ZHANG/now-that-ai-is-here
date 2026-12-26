@@ -17,14 +17,15 @@ checked: 2026-12-26
 这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
-npm create vite@latest react-signup -- --template react --no-interactive &&
+mkdir react-signup &&
 cd react-signup &&
+npm create vite@latest . -- --template react --no-interactive &&
 npm install
 ```
 
 它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+终端说 `File exists`，是这里已经有一个 `react-signup`。后面的命令都没跑，里面的文件没动。用 `ls react-signup` 看有什么：是上次练的，就用 VS Code 打开它接着用；不是，就换个新名字，把那段里的两处 `react-signup` 都换掉。
 
 装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
 
@@ -79,7 +80,7 @@ console.log('都通过了');
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 运行 `node src/check.js`，再只看规矩那一行，写出至少七句“什么情况，该怎样” | 七句里有刚好满员、刚好开始、零个人这些边上的情况 |
+| 1 | 运行 `node src/check.js`，再只看规矩那一行，写出至少七句“什么情况，该怎样” | 三条规矩，每条至少有一句刚好在边上的 |
 | 2 | 把七句都写成检查，运行，修好 `canSignUp` | 修的过程里至少见过三句不通过；改好后印出“都通过了” |
 | 3 | 故意弄坏三处，看检查叫不叫；找出那条永远不会叫的 | 三处每次都有一句不通过；说得出哪一条没用，为什么 |
 | 4 | 给六件事各选一种办法：测函数、测组件、从头走到尾、先不写 | 每件有一句理由；从头走到尾的不超过两件 |

@@ -17,14 +17,15 @@ checked: 2026-12-25
 这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
-npm create vite@latest react-signup -- --template react --no-interactive &&
+mkdir react-signup &&
 cd react-signup &&
+npm create vite@latest . -- --template react --no-interactive &&
 npm install
 ```
 
 它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+终端说 `File exists`，是这里已经有一个 `react-signup`。后面的命令都没跑，里面的文件没动。用 `ls react-signup` 看有什么：是上次练的，就用 VS Code 打开它接着用；不是，就换个新名字，把那段里的两处 `react-signup` 都换掉。
 
 装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
 
@@ -136,7 +137,7 @@ export default function App() {
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 刷新，数一数去服务器拿了几次；再报名摄影，看上下两处 | 说得出为什么是四次；名单里摄影是 0 位，上面却还写着 2 门 |
-| 2 | 装上 TanStack Query，两处都改用 `useQuery` | 刷新后只打印一次；等的时候有话说 |
+| 2 | 装上 TanStack Query，两处都改用 `useQuery` | 刷新后只打印一次；等的时候有话说；点“报名”不出错，名单先不变也算对 |
 | 3 | 加一块“课程详情”，在陶艺和水彩之间来回点；再试一门没有的课 | 点回陶艺，马上就有；没有的课，等上好几秒才说没拿到，说得出它在等什么 |
 | 4 | 报名改用 `useMutation`，成功后让名单作废 | 改好后刷新页面，摄影又是 1 位；报名摄影，名单变 0 位，上面也变成 1 门 |
 
@@ -152,7 +153,7 @@ export default function App() {
 **第 2 步**
 - 先讲：它替你保管从服务器拿来的东西，按名字存放。
 - 必讲：在另一个终端运行 `npm install @tanstack/react-query`，装好后页面还说找不到它，就重新启动 `npm run dev`。在 `src/main.jsx` 里造一个 `const queryClient = new QueryClient();`，用 `<QueryClientProvider client={queryClient}>` 包住 `<App />`，原来有的 `<BrowserRouter>` 留着。组件里写 `useQuery({ queryKey: ['courses'], queryFn: getCourses })`。`queryKey` 一样，就是同一份，同时要也只去一次。
-- 提示：① `new QueryClient()` 写在组件外面，不然每次都是新的。 ② 把那个对象写成 `listQuery`，两处都用它。 ③ 先看 `isPending`，再看 `isError`，最后才用 `data`。
+- 提示：① `new QueryClient()` 写在组件外面，不然每次都是新的。 ② 把那个对象写成 `listQuery`，两处都用它。 ③ 先看 `isPending`，再看 `isError`，最后才用 `data`。 ④ 名单不放在 `useState` 里了，`setCourses` 也就没有了：`handleSignUp` 里删掉那一行，先只留 `await signUp(id);`。报名还能报，名单要到第 4 步才会跟着变。
 - 过关前问：`Summary` 里，名单还没到，`data` 是什么？
 - 参考答案：`undefined`。直接 `data.filter` 会出错，要先说一句正在拿。
 

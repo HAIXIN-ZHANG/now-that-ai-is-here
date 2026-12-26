@@ -17,24 +17,25 @@ checked: 2026-12-26
 这一组接着用 React 那一组的项目 `react-signup`。它和做报名页的 `course-signup` 是两个项目，互不影响。电脑上已经有 `react-signup` 的，用 VS Code 打开它，在它的终端里运行 `npm run dev` 接着用，不用重建。没有的，先敲 `node -v`，要 22.12 以上，没有或太旧就从官网装 LTS 版，装好后关掉终端重新打开，再敲一次 `node -v`；再到平时放练习的地方，不要在别的项目里，运行这段，然后用 VS Code 打开它：
 
 ```bash
-npm create vite@latest react-signup -- --template react --no-interactive &&
+mkdir react-signup &&
 cd react-signup &&
+npm create vite@latest . -- --template react --no-interactive &&
 npm install
 ```
 
 它可能会问要不要装 `create-vite`，那是 Vite 官方的，回答 `y`。
 
-看到 `Operation cancelled`，是这里已经有一个 `react-signup`：里面的文件没动，但后面两行可能还是跑了。先停下，敲 `pwd`：最后是 `react-signup`，就是已经进到里面了，用 `ls` 看有什么；不是，就用 `ls react-signup` 看。是上次的，就接着用；不是，就换个新名字再建：已经进到里面的，先用 `cd ..` 退出来，再把那段里的两处 `react-signup` 都换掉。
+终端说 `File exists`，是这里已经有一个 `react-signup`。后面的命令都没跑，里面的文件没动。用 `ls react-signup` 看有什么：是上次练的，就用 VS Code 打开它接着用；不是，就换个新名字，把那段里的两处 `react-signup` 都换掉。
 
 装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
 
-再装测试要用的东西。做过这一组前面的主题、`src/test-setup.js` 已经在的，跳到下一段。没有的，在 `react-signup` 里运行下面这行。看到 `EBADENGINE`，是你的 Node 太旧，先从官网装新的 LTS 版，重开终端再来：
+再装测试要用的东西。做过这一组前面的主题、`src/test-setup.js` 已经在的，直接跳到下面“最后新建 `src/CourseList.jsx`”那里。没有的，在 `react-signup` 里运行下面这行。看到 `EBADENGINE`，是你的 Node 太旧，先从官网装新的 LTS 版，重开终端再来：
 
 ```bash
 npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
 ```
 
-在 `package.json` 的 `scripts` 里加一行 `"test": "vitest",`。把 `vite.config.js` 改成这样，里面有自己加过的，只补 `test` 那一段：
+在 `package.json` 的 `scripts` 里，把 `"test": "vitest",` 加成第一行；已经有了就不用加。加在最后一行，多出来的逗号会让它出错。把 `vite.config.js` 改成这样，里面有自己加过的，只补 `test` 那一段：
 
 ```js
 import { defineConfig } from 'vite';
