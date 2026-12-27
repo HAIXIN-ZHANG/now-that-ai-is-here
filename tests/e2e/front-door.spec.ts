@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { bookCatalog } from '../../site/config/books.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
-import { getMessages } from '../../site/config/i18n.ts';
+import { bookSelectionPath, getMessages, localePath } from '../../site/config/i18n.ts';
 import { homeText } from '../../site/config/page-metadata.ts';
 import { site } from '../../site/config/site.ts';
 import { localEntries } from '../../site/content/local-edition.ts';
@@ -92,7 +92,7 @@ const placeIn = (key: 'vctw.reading.v1.last' | 'vctw.reading.v1.en.last', locale
 test('places, bookmarks, progress and appearance saved by the earlier version survive the move', { tag: '@smoke' }, async ({ page }) => {
   const read = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
   await page.goto(at('/zh/practice/how-to-use/'));
-  await page.evaluate(saved => { for (const [key, value] of Object.entries(saved)) localStorage.setItem(key, value); }, storage);
+  await page.evaluate(values => { for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value); }, storage);
   const chinese = placeIn('vctw.reading.v1.last', 'zh', 'F01'), english = placeIn('vctw.reading.v1.en.last', 'en', 'G01');
   const essay = at('/zh/books/everyday-life/read/essay-05/');
   const starts = (path: string) => new RegExp('^' + RegExp.escape(path) + '(?:#|$)');
@@ -131,3 +131,30 @@ test('places, bookmarks, progress and appearance saved by the earlier version su
   await page.goto(at('/zh/practice/course-signup/git-01-first-commit/'));
   await expect(page.locator('.practice-goal-list input').first()).toBeChecked();
 });
+
+// On Back, WebKit gives the page being left the history entry of the page being returned to.
+for (const [book, locale, heading] of [['work', 'zh', true], ['work', 'en', true], ['life', 'zh', false], ['life', 'en', false]] as const) {
+  test(`Back from the ${locale} project home keeps the place in a ${book} chapter opened at a passage`, async ({ page }) => {
+    const chapter = at(book === 'work' ? localePath(locale, 'read/browser-foundations/') : bookCatalog.life.editions[locale].home + 'read/essay-05/');
+    await page.goto(chapter);
+    const passage = await page.locator(heading ? 'article h2[id]' : 'article p[id^="passage-"]').nth(2).getAttribute('id');
+    await page.goto('about:blank');
+    await page.goto(chapter + '#' + encodeURIComponent(passage!));
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await expect(page.locator(`[id="${passage}"]`)).toBeInViewport();
+    const landing = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(400, 400);
+    await page.mouse.wheel(0, 900);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(landing + 800);
+    await page.waitForTimeout(300);
+    const place = await page.evaluate(() => window.scrollY);
+    await page.getByRole('link', { name: getMessages(locale).books, exact: true }).first().click();
+    await expect.poll(() => here(page)).toBe(at(bookSelectionPath(locale)));
+    // Let the home page save its own place first, as it does for anyone who looks around.
+    await page.waitForTimeout(400);
+    await page.goBack();
+    await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
+    await page.waitForTimeout(400);
+    expect(Math.abs(await page.evaluate(() => window.scrollY) - place)).toBeLessThanOrEqual(1);
+  });
+}
