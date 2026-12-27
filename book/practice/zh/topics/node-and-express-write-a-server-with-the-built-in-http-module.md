@@ -72,7 +72,7 @@ server.listen(port, '127.0.0.1', () => console.log('开了：http://localhost:' 
 
 ### 依据
 
-[Node.js：一次 HTTP 来回的全过程](https://nodejs.org/learn/http/anatomy-of-an-http-transaction)、[Node.js 24：http](https://nodejs.org/docs/latest-v24.x/api/http.html)、[Node.js 24：没人接的错误](https://nodejs.org/docs/latest-v24.x/api/process.html#event-uncaughtexception)、[MDN：404](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Status/404)
+[Node.js：一次 HTTP 来回的全过程](https://nodejs.org/learn/http/anatomy-of-an-http-transaction)、[Node.js 24：http](https://nodejs.org/docs/latest-v24.x/api/http.html)、[Node.js 24：没人接的错误](https://nodejs.org/docs/latest-v24.x/api/process.html#event-uncaughtexception)、[MDN：404](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Status/404)、[MDN：405](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Status/405)
 
 ### 步骤
 
@@ -80,7 +80,7 @@ server.listen(port, '127.0.0.1', () => console.log('开了：http://localhost:' 
 |---|---|---|
 | 1 | 用浏览器打开 `/seats`，回头看终端；停了就重新运行，用 `curl -i` 依次问 `/seats`、`/abc`、`/seats` | 前后两次 `/seats`，一次有位子，一次连不上；指得出是哪一行出的错，说得出为什么一个人敲错，别人也进不来 |
 | 2 | 不认识的地址，回 404 和 `{"error":"没有这个地址"}` | 问过 `/abc`，看到 404；再问 `/seats`，还是 200 和两个时段 |
-| 3 | 先不改，发一次 `DELETE /seats`，再问一次 `/seats?from=wechat`，记下各回了什么；再改成只认 `GET`，问号后面的不影响 | 改之前是 200 和 404；改之后倒过来，`DELETE` 是 404，带问号的是 200 |
+| 3 | 先不改，发一次 `DELETE /seats`，再问一次 `/seats?from=wechat`，记下各回了什么；再改成只认 `GET`，问号后面的不影响 | 改之前是 200 和 404；改之后，`DELETE` 是 405，头里有 `Allow: GET`，带问号的是 200，`/abc` 还是 404 |
 | 4 | 把 `() => seats` 故意写成 `() => seat`，问一次；再加一道 `try…catch`，同样再问一次 | 加之前服务器停了；加之后 `/seats` 是 500，`/health` 还是 200，真正的错误只在终端里；最后把字母改回来 |
 
 ### 每步怎么带（只给 AI 看）
@@ -103,7 +103,7 @@ server.listen(port, '127.0.0.1', () => console.log('开了：http://localhost:' 
 **第 3 步**
 - 先讲：先不改代码，把两次的回答记下来。发 `DELETE` 是 `curl -i -X DELETE 地址`。
 - 必讲：方法在 `request.method`。代码没看它，所以谁来都当成“看一眼”，`DELETE` 也说成了，其实什么都没删。`request.url` 是整条的，问号后面的也在里面。
-- 提示：① 地址里有问号，`curl` 后面整条用单引号包住，不然有的终端会先把它当成别的意思。 ② 用 `split('?')` 切开，要前面那段。 ③ 不是 `GET`，就当成没有这一页。
+- 提示：① 地址里有问号，`curl` 后面整条用单引号包住，不然有的终端会先把它当成别的意思。 ② 用 `split('?')` 切开，要前面那段。 ③ 先看有没有这个地址，没有是 404；有，可方法不是 `GET`，就写 405，再用 `setHeader` 写上 `Allow: GET`，告诉对方能用什么。
 - 过关前问：`DELETE /seats` 回 200，坏处在哪？
 - 参考答案：对方以为删掉了，不会再来看。没做的事，不能说做了。
 

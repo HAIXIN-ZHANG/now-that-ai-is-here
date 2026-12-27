@@ -30,7 +30,7 @@ npm pkg set type=module
 
 这一组的代码都用 `import`，AI 或老教程给的是 `require`，请它换掉，两种不要混着用。
 
-用 VS Code 打开这个文件夹，新建两个文件。已经有同名的，先看是不是要留的，要留就换个名字。
+用 VS Code 打开这个文件夹，新建两个文件。已经有同名的，先看是不是要留的，要留就换个名字。`counter.js` 换了名字，`two-places.js` 里写着它的四处要一起换：服务器的 `import`、网页里的 `import`、`request.url` 后面的地址、`readFileSync` 读的文件。
 
 `counter.js`，浏览器和服务器都用它：
 
