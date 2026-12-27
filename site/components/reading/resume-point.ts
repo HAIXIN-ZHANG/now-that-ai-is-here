@@ -17,7 +17,8 @@ function interval(article: HTMLElement, stops: HTMLElement[], index: number) {
   return { top, height: bottom - top };
 }
 
-export function currentPoint(article: HTMLElement, stops: HTMLElement[], line: number) {
+// How many anchors begin at or above the line.
+function stopsAbove(stops: HTMLElement[], line: number) {
   let start = 0;
   let end = stops.length;
   while (start < end) {
@@ -25,6 +26,11 @@ export function currentPoint(article: HTMLElement, stops: HTMLElement[], line: n
     if (stops[mid].getBoundingClientRect().top <= line) start = mid + 1;
     else end = mid;
   }
+  return start;
+}
+
+export function currentPoint(article: HTMLElement, stops: HTMLElement[], line: number) {
+  const start = stopsAbove(stops, line);
   if (!start) return;
   const node = stops[start - 1];
   const { top, height } = interval(article, stops, start - 1);
@@ -44,6 +50,50 @@ export function currentPoint(article: HTMLElement, stops: HTMLElement[], line: n
   }
   const point: ReadingPoint = { passageId, fraction: Math.min(1, (line - top) / height) };
   return { section: node.dataset.passageSection ?? node.id, point };
+}
+
+// A place in the page by label, not by pixels: the anchor being read, its order in the chapter and how far into it
+// the reader was. Order -1 is above the first anchor. Without a label the order is past the last one, and the
+// fraction measures what follows the text, down to the end of the page.
+export type PagePlace = { id: string | null; order: number; fraction: number };
+
+export function isPagePlace(value: unknown): value is PagePlace {
+  if (!value || typeof value !== 'object') return false;
+  const { id, order, fraction } = value as Partial<PagePlace>;
+  return (id === null || typeof id === 'string') && Number.isSafeInteger(order) && order! >= -1 &&
+    Number.isFinite(fraction) && fraction! >= 0 && fraction! <= 1;
+}
+
+const readingLine = () => (document.querySelector('.reader-header')?.getBoundingClientRect().bottom ?? 0) + 32;
+const pageLeft = () => document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+
+export function placeInPage(article: HTMLElement): PagePlace | undefined {
+  const stops = readingStops(article), line = readingLine();
+  if (!stops.length) return;
+  const order = stopsAbove(stops, line) - 1;
+  if (order < 0) return { id: null, order, fraction: 0 };
+  const past = line - article.getBoundingClientRect().bottom;
+  if (past >= 0) return { id: null, order: stops.length, fraction: Math.min(1, past / Math.max(1, past + pageLeft())) };
+  const { top, height } = interval(article, stops, order);
+  return { id: stops[order].id, order, fraction: height > 0 ? Math.min(1, (line - top) / height) : 0 };
+}
+
+export function returnToPlace(article: HTMLElement, { id, order, fraction }: PagePlace) {
+  if (order < 0) return window.scrollTo({ top: 0, behavior: 'instant' });
+  const stops = readingStops(article), line = readingLine();
+  // A rewritten paragraph has a new label. The one now in its place is the nearest.
+  const labelled = id === null ? stops.length : stops.findIndex(stop => stop.id === id);
+  const index = labelled < 0 ? order : labelled;
+  let delta: number;
+  if (index < stops.length) {
+    const { top, height } = interval(article, stops, index);
+    delta = top + height * fraction - line;
+  } else {
+    // Past the last anchor. A chapter that became shorter opens at the end of the page.
+    const past = line - article.getBoundingClientRect().bottom;
+    delta = id === null ? (past + pageLeft()) * fraction - past : pageLeft();
+  }
+  if (Math.abs(delta) > 0.5) window.scrollBy({ top: delta, behavior: 'instant' });
 }
 
 const slot = 'vctw.continue-once';

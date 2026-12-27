@@ -21,9 +21,9 @@ export function ReadingProgress({ chapter, locale, bookId }: ReaderScope & { cha
     const essay = bookId === 'life' && chapter.headings.length === 1;
     const stops = readingStops(article);
     const controller = new AbortController();
-    let gesture: { y: number; expires: number } | null = null;
+    let gesture: { y: number; expires: number; touch: boolean } | null = null;
     let unclaimed: { y: number; time: number } | null = null;
-    let dragging = false, failed = false, lastAttempt = -Infinity, timer = 0, frame = 0, lastScrollY = window.scrollY;
+    let dragging = false, failed = false, lastAttempt = -Infinity, timer = 0, frame = 0, lastScrollY = window.scrollY, width = window.innerWidth;
     let pending: ReadingPosition | null = null, readAt = 0;
     const overlay = () => !!document.querySelector('dialog[open], .appearance-panel:popover-open');
     const suspended = () => document.visibilityState !== 'visible' || overlay();
@@ -79,7 +79,7 @@ export function ReadingProgress({ chapter, locale, bookId }: ReaderScope & { cha
         event.target !== document.body && event.target !== document.documentElement) return;
       // Compositor scrolling can precede delivery of the trusted wheel event.
       // Compare against the last observed document scroll, not that already-moved offset.
-      gesture = { y: lastScrollY, expires: window.performance.now() + 500 };
+      gesture = { y: lastScrollY, expires: window.performance.now() + 500, touch: event.type === 'touchmove' };
       // WebKit can even report the scroll first. The wheel then carries the earlier time.
       if (event.type === 'wheel' && unclaimed && event.timeStamp <= unclaimed.time) {
         gesture.y = unclaimed.y;
@@ -92,7 +92,10 @@ export function ReadingProgress({ chapter, locale, bookId }: ReaderScope & { cha
       if (!event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) arm(event);
     };
     const scroll = (event: Event) => {
-      const claimed = gesture && window.performance.now() <= gesture.expires;
+      const now = window.performance.now();
+      const claimed = gesture && now <= gesture.expires;
+      // A swipe glides on after the finger lifts, with no more touch events. It is the reader's until it stops.
+      if (claimed && gesture?.touch) gesture.expires = now + 500;
       unclaimed = claimed ? null : { y: lastScrollY, time: event.timeStamp };
       lastScrollY = window.scrollY;
       record();
@@ -174,7 +177,12 @@ export function ReadingProgress({ chapter, locale, bookId }: ReaderScope & { cha
     listen('pointerup', () => { dragging = false; });
     listen('scroll', scroll); listen('click', leaving, true); listen('click', section);
     article.addEventListener(contentsHeadingLanded, contentsLanding, { signal: controller.signal });
-    for (const type of ['resize', 'focusin', 'hashchange', 'popstate'] as const) listen(type, disarm);
+    for (const type of ['focusin', 'hashchange', 'popstate'] as const) listen(type, disarm);
+    listen('resize', () => {
+      // A phone's toolbars fold away during a swipe and change only the height.
+      if (!gesture?.touch || window.innerWidth !== width) disarm();
+      width = window.innerWidth;
+    });
     listen('pagehide', cancelPending);
     document.addEventListener('visibilitychange', cancelPending, { signal: controller.signal });
     listen('beforetoggle', event => { if ((event as ToggleEvent).newState === 'open') cancelPending(); }, true);
