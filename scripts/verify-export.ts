@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { parseBasePath, withBasePath } from '../site/config/deployment.ts';
 import { bookSelectionPath, getMessages, type Locale } from '../site/config/i18n.ts';
 import { themeStorageKey } from '../site/theme/runtime.ts';
-import { bookCatalog, inCatalogue } from '../site/config/books.ts';
+import { bookCatalog, bookRoot, inCatalogue } from '../site/config/books.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { site } from '../site/config/site.ts';
 import { bookMapPath, volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
@@ -642,7 +642,7 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   const [en, zh] = locale === 'en' ? [route, '/zh' + route] : [route.slice(3), route];
   verifyFeedLink(head, page, locale === 'zh');
   const languages = refs.filter(row => row.rel === 'alternate' && row.type !== 'application/rss+xml');
-  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId === 'guide' || target || kind === 'notice' || shelf && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
+  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId === 'guide' || target || kind === 'notice' || kind === 'bookshelf' || shelf && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
     page + ': incorrect edition alternates');
   if (kind === 'chapter') {
     assert.equal(meta('vctw:chapter'), route.split('/').at(-2), page);
@@ -675,6 +675,10 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
     const required = kind === 'home' ? [basePath + route + 'read/', chapterLinks[0]] : chapterLinks;
     for (const href of required) assert.ok(links.some(link => link.href === href), page + ': missing link to ' + href);
     if (kind !== 'chapter') assert.ok(html.includes('© <!-- -->' + escapeHtml(shelf.author)) && html.includes('>' + escapeHtml(shelf.licence.name) + '<'), page + ': wrong rights');
+  } else if (kind === 'bookshelf') {
+    // Without JavaScript too, every published book is one link away.
+    for (const id of new Set(shelfEditions().map(item => item.bookId))) assert.ok(links.some(link =>
+      link.href === basePath + bookRoot(id, 'zh') || link.href === basePath + bookRoot(id, 'en')), page + ': no link to ' + id);
   } else if (kind === 'home' || kind === 'shelf') {
     assert.ok(html.includes('id="main"') && html.includes('btf-theme-bootstrap'), page + ': missing reader shell');
     const hrefs = new Set(links.map(link => link.href));

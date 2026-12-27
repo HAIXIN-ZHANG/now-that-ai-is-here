@@ -46,20 +46,37 @@ A work opens in the shared reader below `/books/`. Another address or a new sect
 
 **A book on the shelf is one folder, and needs no code change.** The folder name is its ID and its address, `/books/<id>/`, and never changes after publication. Private books live in `.local/shelf/` of the main checkout, which git ignores and every worktree shares. Only the server that `npm run shelf preview` starts reads that folder. A build never does (**checked**).
 
-1. `npm run shelf new "书名" paper-boat` makes the private folder. The address is optional, but choose it before publishing.
-2. Write one file per chapter and language: `zh/01.md`, `en/01.md`. The number is the chapter's place, and `00` is a preface. The first line is the title. A `.txt` file works too, one paragraph per line. One language is enough.
-3. Fill in `book.json`: a one-line description per language, `category`, `finished`, and the book's own `rights`. Missing rights stop the build. A cover is optional: `cover.webp`, or `cover-zh.webp` and `cover-en.webp`, below 1 MB. These are optional too:
+1. `npm run shelf new "书名" paper-boat` makes the private folder. The address is optional, but choose it before publishing. With a finished manuscript, start with `npm run shelf import ~/Desktop/story.docx "书名" paper-boat` instead. It shows how it would split the file, writes the private book after a typed yes, and never changes the file:
+   - Word (`.docx`) splits at heading styles, Markdown at `#` headings outside code blocks. The chapters are the highest level that has more than one heading, and `level=2` chooses another. A Word file without heading styles and plain text split at lines such as 第一章, 序, 番外 or Chapter 1;
+   - text before the first heading becomes the preface. Bold, italics, footnotes and tables in Word are lost, and the command counts them;
+   - it stops at an empty chapter, two chapters with one title, and any picture, because a chapter cannot hold one.
+2. Write one file per chapter and language: `zh/01.md`, `en/01.md`. The number is the chapter's address for good, and `00` is a preface. The first line is the title. A `.txt` file works too, one paragraph per line. One language is enough.
+3. Fill in `book.json`: a one-line description per language, `category`, `finished` (`true` once the last chapter is written, or `{ "zh": true, "en": false }`), and the book's own `rights`. Missing rights stop the build. A cover is optional: `cover.webp`, or `cover-zh.webp` and `cover-en.webp`, below 1 MB. These are optional too:
    - `tags`: up to six keys, such as `["mystery", "history"]`;
    - `series`: `{ "id": "harbour", "place": 2 }`;
    - `origin`: `original`, `continuation` or `translation`. The last two need a `credit` naming the source. A credit is not a permission, so settle the rights first;
-   - `note`: what a reader may want to know before starting, per language.
-4. `npm run shelf preview` shows the private books at the addresses it prints.
-5. `npm run shelf publish paper-boat 01 02` copies those chapters to [`book/shelf`](../book/shelf/) and marks the book published. Run it again for a later chapter or a correction, or with `details` instead of chapter numbers when only `book.json` or the cover changed. Once pushed, these files are public on GitHub, even before the site is released.
-6. Read the list that `npm run codegen` prints, then run `npm run check`. The list, the counts, search, sitemap and release checks all follow the folders.
+   - `note`: what a reader may want to know before starting, per language;
+   - `places`: `{ "13": 2 }` shows `13.md` as chapter 2, for a chapter written later that belongs earlier;
+   - `moved`: `{ "03": "05" }` for a published chapter whose file has another number now. Its old address, saved places and bookmarks lead to the new one.
+4. `npm run shelf preview` shows the private books at the addresses it prints. `npm run shelf:samples 12` shows the shelf at `/zh/shelf/` with that many invented books instead, to look at 1, 3, 12 or 200. They live in a temporary folder that goes when the preview stops.
+5. `npm run shelf publish paper-boat 01 02` shows everything that becomes public and what stays private, and writes to [`book/shelf`](../book/shelf/) after a typed yes. A script adds `-- --yes`. Run it again for a later chapter or a correction, or with `details` instead of chapter numbers when only `book.json` or the cover changed.
+6. Check what a push would make public, as below. Read the list that `npm run codegen` prints, then run `npm run check`. The list, the counts, search, sitemap and release checks all follow the folders.
 
 Names live once, in Chinese and English, beside the books. [`categories.json`](../book/shelf/categories.json) holds the shelf's three categories. `tags.json` and `series.json` can also have a copy in the private folder: publishing a book copies only the names it uses. An unknown key stops with the closest ones, and `npm run shelf tags` counts the books behind each. Tags marked `topic` in [`tags.json`](../book/shelf/tags.json) are the few that the shelf's filter offers, so adding one is a deliberate edit there. Every other tag is free: `npm run shelf tags moving 搬家 "Moving house"` adds one. Change a name freely; it is never part of an address, a reading place or a bookmark. Languages, chapters, length, reading time and PDFs are read from the files, so never type them.
 
-The `shelf` section in `works.ts` is still a draft, so its published books wait outside the site. The change that adds the shelf page sets it to `published`. `shelfList()` in [`shelf-books.ts`](../site/content/shelf-books.ts) gives that page its rows, and [`shelf-list.ts`](../site/content/shelf-list.ts) sorts, filters and searches them in the browser.
+**Nothing in this repository is private.** A file here can be read by anyone from the moment it is pushed, whatever the site shows, and Git keeps it after a later deletion. A check on GitHub comes too late. So before every push with a book in it:
+
+1. `git status --short book/shelf` and `git diff --staged --stat` list only files that `publish` named.
+2. `git diff --staged` shows only text, names and notes you want strangers to read. Look at each cover too.
+3. The commits not pushed yet are clean as well: `git log --stat origin/main..HEAD -- book/shelf`. Removing a file in a later commit does not remove it from an earlier one.
+
+Publishing builds and checks the whole shelf in `.artifacts/shelf/` and exchanges it at the end, so a failure changes nothing. If it is interrupted in the exchange itself, `npm run codegen` stops and `npm run shelf` puts the old shelf back. `book/shelf` refuses unknown fields and files, links, hidden notes, and covers that hold anything but a picture (**checked**). Copy nothing into it by hand. The private preview keeps copies of its pages in `site/.next/dev`. It clears them when it stops, and after a killed preview the next build or check does.
+
+A language counts as finished for readers when its last chapter is written and every chapter is out. Each language has its own dates for its first chapter, its latest new chapter and its latest correction. A published number is never given to another text (**checked**): a new chapter takes an unused number, and `places` says where it stands.
+
+**To take something back**, run `npm run shelf withdraw paper-boat 04`, with `en/04` for one language or `all` for the whole book. It removes the texts, and the PDF of that language, because a PDF holds every chapter. A whole book also loses its cover, description, search and sitemap entries. The addresses stay with a short notice, their numbers are never used again, and saved places and bookmarks lead to the notice or the book. This takes effect with the next release. It does not take back what was already pushed: the text stays in Git history and in every copy made since.
+
+The shelf opens by itself with its first published book, and closes when the last one is withdrawn. `codegen` tells browser code only yes or no, as `shelfIsOpen`. The page `/zh/shelf/` shares its [route file](<../site/app/(preview-zh)/zh/[[...section]]/page.tsx>) with the Chinese home page, because an export refuses a route without a page. `shelfList()` in [`shelf-books.ts`](../site/content/shelf-books.ts) gives it its rows, and [`shelf-list.ts`](../site/content/shelf-list.ts) sorts, filters and searches them in the browser.
 
 ### Design system
 

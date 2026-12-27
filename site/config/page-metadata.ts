@@ -5,7 +5,7 @@ import { getMessages, localePath, type Locale } from './i18n.ts';
 import { shareImage, type ShareSection } from './share-images.ts';
 import { site } from './site.ts';
 
-type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' | 'notice' }
+type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' | 'bookshelf' | 'notice' }
   | { kind: 'chapter' | 'overview'; chapterId: string };
 type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string; section?: ShareSection;
   /** A shelf book's own cover. Without one its pages share no picture, never another book's. */

@@ -1,5 +1,9 @@
 import { readdirSync, writeFileSync } from 'node:fs';
 import { publishedView, register } from '../site/config/works.ts';
+import { clearAbandonedPreview, requireShelf, work } from './shelf-state.ts';
+
+requireShelf('book/shelf', work);
+clearAbandonedPreview();
 
 const view = publishedView(register);
 

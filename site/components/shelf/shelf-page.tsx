@@ -1,6 +1,6 @@
 import { getMessages, localePath } from '../../config/i18n.ts';
-import { readingMetadata, seriesMetadataName } from '../../config/page-metadata.ts';
-import { shelfName, shelfPath } from '../../config/shelf-section.ts';
+import { readingMetadata } from '../../config/page-metadata.ts';
+import { shelfName, shelfPath, shelfTitle } from '../../config/shelf-section.ts';
 import { coverTitle } from '../../content/cover-title.ts';
 import { readingLocator } from '../../content/reading-locator.ts';
 import { editionChapters, shelfEdition, shelfList } from '../../content/shelf-books.ts';
@@ -18,8 +18,7 @@ const lines = {
   some: '省下来的时间，有一些拿去写这些了。我随便写写，你随便看看。',
 };
 
-export const shelfMetadata = () => readingMetadata('zh', 'series', { kind: 'shelf', route: shelfPath,
-  title: `${shelfName.zh} | ${seriesMetadataName('zh')}`, description: lines.some });
+export const shelfMetadata = () => readingMetadata('zh', 'series', { kind: 'bookshelf', route: shelfPath, title: shelfTitle, description: lines.some });
 
 /** Splitting a title into words needs the server's dictionary and the font file, so a page gets the finished lines. */
 export function coverTitles(books: readonly ShelfRow[]): CoverTitles {

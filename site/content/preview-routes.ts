@@ -2,6 +2,7 @@ import { publishedLog } from './published-log.ts';
 import { bookCatalog, bookRoot, type BookId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
 import { homeText } from '../config/page-metadata.ts';
+import { shelfPath, shelfTitle } from '../config/shelf-section.ts';
 import { previewEditions, previewRoot, workKnownIssues, readPreviewFile } from './preview-books.ts';
 import { noticeTitle } from './shelf-notice-text.ts';
 import { shelfEditions, shelfNotices } from './shelf-books.ts';
@@ -11,7 +12,7 @@ import { shelfEditions, shelfNotices } from './shelf-books.ts';
 type RecordPage = {
   bookId: BookId | 'series';
   locale: Locale;
-  kind: 'directory' | 'chapter' | 'companion' | 'home' | 'shelf' | 'notice';
+  kind: 'directory' | 'chapter' | 'companion' | 'home' | 'shelf' | 'bookshelf' | 'notice';
   route: string;
   /** The complete title a browser tab shows. */
   title: string;
@@ -24,7 +25,10 @@ type RecordPage = {
 export const listedRoutes = () => previewRoutes().filter(({ kind, canonical }) => kind !== 'notice' && !canonical);
 
 export function previewRoutes(): RecordPage[] {
-  return [...cataloguePages(), ...shelfEditions().flatMap(({ bookId, locale, title: book, entries }): RecordPage[] => {
+  const editions = shelfEditions();
+  // The page 随便写 is there exactly while it has a published book.
+  const shelf: RecordPage[] = editions.length ? [{ bookId: 'series', locale: 'zh', kind: 'bookshelf', route: shelfPath, title: shelfTitle }] : [];
+  return [...cataloguePages(), ...shelf, ...editions.flatMap(({ bookId, locale, title: book, entries }): RecordPage[] => {
     const home = bookRoot(bookId, locale);
     return [
       { bookId, locale, kind: 'home', route: home, title: book },

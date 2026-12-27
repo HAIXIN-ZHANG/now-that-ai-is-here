@@ -26,7 +26,7 @@ test('release metadata exposes only exact public identities, canonical routes an
   const keys = ['version', 'commit', 'basePath', 'pdfs', 'english', 'chapters'];
   keys.push('additional');
   // The three books and the home pages have fixed counts. Shelf books come and go with their folders.
-  const pages = metadata.additional.filter(page => page.bookId === 'series' || inCatalogue(page.bookId));
+  const pages = metadata.additional.filter(page => page.kind !== 'bookshelf' && (page.bookId === 'series' || inCatalogue(page.bookId)));
   assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
   assert.equal(pages.length, 154);
   assert.deepEqual(pages.filter(page => page.route.endsWith('/updates/')).map(page => page.route).sort(), [
