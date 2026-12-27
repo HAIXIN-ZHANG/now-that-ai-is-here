@@ -342,6 +342,33 @@ export const shelfBook = defineRecipe({
   },
 });
 
+// The newest books on the front page, Figma 1256:4362. One ledge carries them all. On a phone they slide along it.
+export const homeShelf = defineRecipe({
+  className: 'home-shelf',
+  base: {
+    '--ledge': '8px', '--out': '24px', position: 'relative', marginInline: 'calc(var(--out) * -1)', [phone]: { '--ledge': '6px', '--out': '20px' },
+    '&::after': {
+      content: '""', position: 'absolute', inset: 'auto 0 0', height: 'var(--ledge)', borderRadius: '3px', background: shelfCover.ledge, [phone]: { insetInline: '6px' },
+      '@media (forced-colors: active)': { borderTop: '2px solid CanvasText' },
+    },
+    // The attribute makes this stronger than the page's own reset of lists.
+    '& > ul[data-books]': {
+      display: 'flex', justifyContent: 'center', gap: '36px', paddingInline: 'var(--out)', paddingBlock: '12px var(--ledge)', [tablet]: { gap: '20px' },
+      // The first book starts at the page's edge, and the next one shows that there are more.
+      [phone]: { gap: '18px', '&:not([data-books="1"])': { justifyContent: 'flex-start', overflowX: 'auto', overscrollBehaviorX: 'contain', scrollSnapType: 'x proximity', scrollPaddingInline: 'var(--out)', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } } },
+    },
+    '& li': { flex: '0 1 184px', minWidth: 0, [phone]: { flex: '0 0 min(232px, 72vw)', scrollSnapAlign: 'start' } },
+    '& [data-books="1"] li': { flexBasis: '264px', [phone]: { flexBasis: '226px' } },
+    '& a': { ...ring, position: 'relative', display: 'block', borderRadius: '5px' },
+    '& .book-cover': { boxShadow: shelfCover.contact },
+    [motion]: {
+      '& .book-cover': { transition: `transform 420ms ${easing.settle}, box-shadow 420ms ${easing.settle}`, transformOrigin: 'bottom' },
+      '& a:active .book-cover': { transform: 'scale(.985)', transitionDuration: '120ms' },
+      '@media (hover: hover)': { '& a:hover:not(:active) .book-cover': { transform: 'translateY(-7px)', boxShadow: elevation.standingBook } },
+    },
+  },
+});
+
 // The filters of a phone, from the lower edge.
 export const shelfSheet = defineRecipe({
   className: 'shelf-sheet',

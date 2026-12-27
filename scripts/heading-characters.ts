@@ -96,7 +96,8 @@ export function landingHeadings(html: string): string[] {
     .map(([, , title, day]) => (day ?? title).replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'")
       .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'));
   // The opening, three sections, three books, six directions, and a day and a title for each of three updates.
-  assert.equal(headings.length, 19, landingPage + ': unexpected number of headings');
+  // While the shelf has a book, its section has a title too. The drawn covers there are pictures.
+  assert.equal(headings.length, 19 + Number(html.includes('id="shelf-title"')), landingPage + ': unexpected number of headings');
   assert.ok(headings.every(text => text.trim()), landingPage + ': empty heading');
   return headings;
 }

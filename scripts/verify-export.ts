@@ -34,6 +34,7 @@ import { practiceRoutes } from '../site/content/practice.ts';
 import { listedRoutes, previewRoutes } from '../site/content/preview-routes.ts';
 import { shelfOpen } from '../site/config/published.ts';
 import { editionChapters, readerEditions, shelfEdition, shelfEditions, shelfNotices } from '../site/content/shelf-books.ts';
+import { shelfPath } from '../site/config/shelf-section.ts';
 
 const additional = previewRoutes();
 const output = fileURLToPath(new URL('../site/out/', import.meta.url));
@@ -681,6 +682,7 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   } else if (kind === 'home' || kind === 'shelf') {
     assert.ok(html.includes('id="main"') && html.includes('btf-theme-bootstrap'), page + ': missing reader shell');
     const hrefs = new Set(links.map(link => link.href));
+    if (kind === 'shelf') assert.equal(hrefs.has(basePath + shelfPath), shelfEditions().length > 0, page + ': the way to the shelf must be there exactly while it has a book');
     for (const book of Object.values(bookCatalog)) {
       const landing = book.id === 'work' ? book.editions[locale].home
         : additional.find(item => item.kind === 'home' && item.bookId === book.id && item.locale === locale)?.route;

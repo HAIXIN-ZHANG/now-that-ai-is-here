@@ -1,6 +1,6 @@
 import { getMessages, localePath } from '../../config/i18n.ts';
 import { readingMetadata } from '../../config/page-metadata.ts';
-import { shelfName, shelfPath, shelfTitle } from '../../config/shelf-section.ts';
+import { shelfLine, shelfName, shelfPath, shelfTitle } from '../../config/shelf-section.ts';
 import { readingLocator } from '../../content/reading-locator.ts';
 import { editionChapters, shelfEdition, shelfList } from '../../content/shelf-books.ts';
 import { rowEdition, type ShelfRow } from '../../content/shelf-list.ts';
@@ -13,12 +13,9 @@ import { ShelfBrowser } from './shelf-browser-later.tsx';
 import { ShelfTitleFont } from './shelf-title-font.tsx';
 import { coverTitles } from './cover-titles.ts';
 
-const lines = {
-  one: '书架刚搭好，先放一本。',
-  some: '省下来的时间，有一些拿去写这些了。我随便写写，你随便看看。',
-};
+const onlyLine = '书架刚搭好，先放一本。';
 
-export const shelfMetadata = () => readingMetadata('zh', 'series', { kind: 'bookshelf', route: shelfPath, title: shelfTitle, description: lines.some });
+export const shelfMetadata = () => readingMetadata('zh', 'series', { kind: 'bookshelf', route: shelfPath, title: shelfTitle, description: shelfLine });
 
 function wayInto(row: ShelfRow) {
   const edition = shelfEdition(row.id, rowEdition(row, 'zh').language)!;
@@ -36,7 +33,7 @@ export function ShelfPage() {
     <div className="shelf-body">
       <section className="shelf-opening">
         <h1>{shelfName.zh}</h1>
-        <p>{lines[only ? 'one' : 'some'].split(/(?<=[，。])/).map(part => <span key={part}>{part}</span>)}</p>
+        <p>{(only ? onlyLine : shelfLine).split(/(?<=[，。])/).map(part => <span key={part}>{part}</span>)}</p>
       </section>
       <ShelfBrowser list={list} titles={coverTitles(list.books)} only={only ? wayInto(list.books[0]) : undefined} />
     </div>

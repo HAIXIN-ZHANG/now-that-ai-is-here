@@ -4,6 +4,8 @@ import { publishedLog } from '../content/published-log.ts';
 import { booksIn, bookScope, bookShortName, hasEdition, openEdition, type CatalogueId } from '../config/books.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { homeText, readingMetadata } from '../config/page-metadata.ts';
+import { shelfIsOpen } from '../config/shelf-open.ts';
+import { shelfName, shelfPath } from '../config/shelf-section.ts';
 import { nodeText } from '../content/markdown.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
 import { openingText } from '../content/page-descriptions.ts';
@@ -74,6 +76,7 @@ export async function EnglishShelfPage() {
       <h1>On software, work, and everyday life.</h1>
       <ShelfCards items={await shelfItems('en')} />
       <LatestUpdate />
+      {shelfIsOpen && <Link className="entry-to-shelf" prefetch={false} href={shelfPath} hrefLang="zh">{shelfName.en} · 中文 <span aria-hidden="true">›</span></Link>}
     </section>
   </SeriesPage>;
 }

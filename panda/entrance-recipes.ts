@@ -141,6 +141,11 @@ export const entryPage = defineRecipe({
     '& .shelf-latest': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', columnGap: '20px', marginBlock: '20px 40px', padding: '14px 16px 6px', borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
     },
+    // The one way from the English page to the Chinese shelf. It is there while the shelf has a book.
+    '& .entry-to-shelf': {
+      display: 'flex', width: 'fit-content', alignItems: 'center', gap: '.3em', minHeight: touch, marginBlock: '-28px 28px', textDecoration: 'none',
+      font: '600 token(fontSizes.ui.label)/1.4 token(fonts.ui)', '&:hover': { textDecoration: 'underline' },
+    },
     '& .shelf-latest > div': { color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.5 token(fonts.ui)' },
     '& .shelf-latest :is(h2, small)': { display: 'inline', margin: 0, font: 'inherit' },
     '& .shelf-latest a': {
