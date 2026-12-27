@@ -3,7 +3,7 @@ import { buildPaletteIndex, buildSearchIndex } from '../../../content/build-sear
 import { buildSearchSuggestions } from '../../../content/search-suggestions.ts';
 import { indexFilename, suggestionsFilename } from '../../../components/search/search-source.ts';
 import type { ReaderScope } from '../../../config/reader-scope.ts';
-
+import { inCatalogue } from '../../../config/books.ts';
 import { editionChapters, readerEditions } from '../../../content/shelf-books.ts';
 
 export const dynamic = 'force-static';
@@ -22,7 +22,8 @@ const locales = ['en', 'zh'] as const;
 export function generateStaticParams() {
   return [...locales.map(locale => ({ locale: suggestionsFilename(locale) })), ...editions().flatMap(({ bookId, locale }) => {
     const filename = indexFilename(bookId, locale);
-    return [{ locale: filename }, { locale: 'palette-' + filename }];
+    // The quick search across books covers the three books only. A shelf book is searched from its own pages.
+    return [{ locale: filename }, ...(inCatalogue(bookId) ? [{ locale: 'palette-' + filename }] : [])];
   })];
 }
 
