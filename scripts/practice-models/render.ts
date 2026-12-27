@@ -2,15 +2,15 @@
 // It is not part of the build. Run it only after changing models.glsl, then look at every frame:
 //   node scripts/practice-models/render.ts                      all six, as published (needs a GPU, about a minute)
 //   node scripts/practice-models/render.ts <folder> 4 24 chip   a quick look: 4 frames, 24 samples, one model
-// Each model gives <name>.webp, the closed still, and <name>-frames.webp, a sheet from closed to open.
-// The page expects 16 frames of 560 by 504 pixels. See site/components/landing/use-opening-model.ts.
+// Each model gives <name>.webp, the closed still, <name>-frames.webp, a sheet from closed to open, and the same sheet
+// for phones, <name>-frames-phone.webp. The page expects 16 frames, 560 by 504 pixels each, or 360 by 324 for phones. See site/components/landing/use-opening-model.ts.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from '@playwright/test';
 
 const published = fileURLToPath(new URL('../../site/public/practice-models', import.meta.url));
 const [folder = published, frames = '16', samples = '128', only] = process.argv.slice(2);
-const size = { width: 560, height: 504 };
+const size = { width: 560, height: 504 }, phone = { width: 360, height: 324 };
 // In the order of SCENE in models.glsl. The second value centres the model in its frame.
 const models = [['compass', 0.72], ['web-page', 0.70], ['database', 1.02], ['layers', 1.02], ['chip', 0.78], ['laptop', 0.86]] as const;
 
@@ -31,9 +31,10 @@ void main(){
   s*=smoothstep(0.,.16,s);s=floor(s*160.+.5)/160.;
   c.a=c.a>.985?1.:c.a;s*=1.-c.a;o=vec4(clamp(k,0.,1.)*c.a+vec3(.075,.14,.32)*s,c.a+s);}`;
 
-/** Runs in the browser page. Returns the still and the sheet as WebP data URLs. */
-async function drawModel({ light, wholeCanvas, develop, frames, samples, width, height }: {
+/** Runs in the browser page. Returns the still and both sheets as WebP data URLs. */
+async function drawModel({ light, wholeCanvas, develop, frames, samples, width, height, phone }: {
   light: string; wholeCanvas: string; develop: string; frames: number; samples: number; width: number; height: number;
+  phone: { width: number; height: number };
 }) {
   const canvas = document.createElement('canvas');
   Object.assign(canvas, { width, height });
@@ -66,9 +67,13 @@ async function drawModel({ light, wholeCanvas, develop, frames, samples, width, 
   gl.viewport(0, 0, width, height);
   gl.blendFunc(gl.ONE, gl.ONE);
 
-  const sheet = document.createElement('canvas');
-  Object.assign(sheet, { width, height: height * frames });
-  const pen = sheet.getContext('2d')!;
+  const [sheet, phoneSheet] = [{ width, height }, phone].map(frame => {
+    const sheet = document.createElement('canvas');
+    Object.assign(sheet, { width: frame.width, height: frame.height * frames });
+    return sheet;
+  });
+  const pen = sheet.getContext('2d')!, phonePen = phoneSheet.getContext('2d')!;
+  phonePen.imageSmoothingQuality = 'high';
   let still = '';
   for (let frame = 0; frame < frames; frame++) {
     gl.enable(gl.BLEND);
@@ -100,11 +105,12 @@ async function drawModel({ light, wholeCanvas, develop, frames, samples, width, 
     gl.uniform2f(finish.at('RES'), width, height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     pen.drawImage(canvas, 0, frame * height);
+    phonePen.drawImage(canvas, 0, frame * phone.height, phone.width, phone.height);
     const middle = pen.getImageData(width * 0.3, (frame + 0.4) * height, width * 0.4, height * 0.3).data;
     if (gl.isContextLost() || middle.every(value => value === 0)) throw new Error('Blank frame ' + frame);
     if (!frame) still = canvas.toDataURL('image/webp', 0.86);
   }
-  return { still, sheet: sheet.toDataURL('image/webp', 0.74) };
+  return { still, sheet: sheet.toDataURL('image/webp', 0.74), phoneSheet: phoneSheet.toDataURL('image/webp', 0.8) };
 }
 
 async function render(page: Page) {
@@ -112,8 +118,8 @@ async function render(page: Page) {
   for (const [scene, [name, centre]] of models.entries()) {
     if (only && only !== name) continue;
     const light = source.replace('precision highp float;', `precision highp float;\n#define SCENE ${scene}\n#define CY ${centre.toFixed(2)}`);
-    const images = await page.evaluate(drawModel, { light, wholeCanvas, develop, frames: Number(frames), samples: Number(samples), ...size });
-    for (const [file, url] of [[name, images.still], [name + '-frames', images.sheet]]) {
+    const images = await page.evaluate(drawModel, { light, wholeCanvas, develop, frames: Number(frames), samples: Number(samples), ...size, phone });
+    for (const [file, url] of [[name, images.still], [name + '-frames', images.sheet], [name + '-frames-phone', images.phoneSheet]]) {
       const bytes = Buffer.from(url.split(',')[1], 'base64');
       writeFileSync(`${folder}/${file}.webp`, bytes);
       console.log(file, Math.round(bytes.length / 1024) + ' KB');

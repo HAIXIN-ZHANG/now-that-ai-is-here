@@ -205,7 +205,7 @@ test('the landing page directions lead to real paths and count their written top
   ]);
   for (const { name, href, model, count } of directions) {
     assert.ok(routes.has(href), href);
-    for (const file of [model, model + '-frames']) assert.ok(readFileSync(`site/public/practice-models/${file}.webp`).length, file);
+    for (const file of [model, model + '-frames', model + '-frames-phone']) assert.ok(readFileSync(`site/public/practice-models/${file}.webp`).length, file);
     // Counted here from the catalogue and the topic files, not with the page's own functions.
     const path = paths.find(item => item.slug === href.split('/')[3]);
     const topics = path ? lists.filter(list => path.lists.includes(list.slug)).flatMap(list => list.topics) : project.topics;
