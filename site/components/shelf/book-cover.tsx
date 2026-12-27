@@ -3,7 +3,7 @@ import { coverArt, coverSize, columnMiddle, titleTop, type CoverTitle } from '..
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { bookCover } from '../../styled-system/recipes/book-cover.js';
 
-export type CoverBook = { id: string; category: string | null; author: string; cover: string | null };
+export type CoverBook = { id: string; author: string; cover: string | null };
 
 // The middle of a line of Chinese lies this far above its baseline, and of a line of English a little less.
 const chineseMiddle = .38, englishMiddle = .33;
@@ -31,7 +31,7 @@ function TitleLines({ title: { place, size, leading, lines, readingFont } }: { t
  */
 export function BookCover({ book, title, eager, children }: { book: CoverBook; title: CoverTitle | null; eager?: boolean; children?: ReactNode }) {
   if (book.cover || !title) return <span className={bookCover()}>{book.cover && <ReaderBookCover src={book.cover} eager={eager} />}{children}</span>;
-  const { ground, ink, shapes } = coverArt(book.id, book.category, title);
+  const { ground, ink, shapes } = coverArt(book.id, title);
   return <span className={bookCover()}>
     <svg viewBox={`0 0 ${coverSize.width} ${coverSize.height}`} aria-hidden="true" fill={ink}>
       <path d={`M0 0h${coverSize.width}v${coverSize.height}H0z`} fill={ground} />

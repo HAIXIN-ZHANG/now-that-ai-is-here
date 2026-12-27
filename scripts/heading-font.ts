@@ -46,12 +46,11 @@ export function chooseTitles(base: ReadonlySet<string>, titles: readonly string[
 
 function sourceFont(given?: string) {
   if (given) return given;
-  // Where the author's computer already keeps it: git ignores this folder and every worktree shares it.
+  // Its one place on the author's computer: git ignores this folder and every worktree shares it.
   const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
-  const kept = ['fonts', 'fifth-plan-20261215/dev/font'].map(folder => path.join(path.dirname(common), '.local', folder, 'SourceHanSerifCN-Bold.otf'));
-  const found = kept.find(existsSync);
-  if (!found) throw new Error(`Name the source font: npm run heading-font SourceHanSerifCN-Bold.otf (SHA-256 ${sourceSha256}). Looked for ${kept[0]}`);
-  return found;
+  const kept = path.join(path.dirname(common), '.local', 'fonts', 'SourceHanSerifCN-Bold.otf');
+  if (!existsSync(kept)) throw new Error(`Name the source font: npm run heading-font SourceHanSerifCN-Bold.otf (SHA-256 ${sourceSha256}). Looked for ${kept}`);
+  return kept;
 }
 
 const missing = (titles: readonly string[], font: ReadonlySet<string>) => titles.filter(title => [...title].some(character => !font.has(character)));

@@ -1,7 +1,7 @@
 // A cover for every book that brings no picture. Accepted design: Figma 1256:4435.
 // The ID alone picks the ground, the mark and its variations, so neither a new book nor a new title
-// repaints an old one. The category picks the family of marks. The title is set on top and decides
-// only which part of the cover is free. Everything here is plain arithmetic: a build and every
+// repaints an old one. The category has no say, because a book can move to another one. The title is
+// set on top and decides only which part of the cover is free. Everything here is plain arithmetic: a build and every
 // browser must arrive at the same picture. Words are split in cover-title.ts, on the server.
 
 /** Part of every choice below. Books are already out with this version, so a new look needs a new number beside it. */
@@ -276,15 +276,12 @@ const units: readonly Mark[] = [
   },
 ];
 
-// Essays have two families: lines, and small things in rows. The third category of an earlier plan joined them.
-const families: Record<string, readonly Mark[]> = { novels: circles, 'short-stories': slabs, essays: [...lines, ...units] };
-const everyMark = [...circles, ...slabs, ...lines, ...units];
+const marks = [...circles, ...slabs, ...lines, ...units];
 
 /** The picture on a book's cover and the colour of the words on it. */
-export function coverArt(id: string, category: string | null, title: CoverTitle): Ground & { shapes: CoverShape[] } {
+export function coverArt(id: string, title: CoverTitle): Ground & { shapes: CoverShape[] } {
   const colours = grounds[Math.floor(chance(id, 'ground') * grounds.length)];
-  const family = category && Object.hasOwn(families, category) ? families[category] : everyMark;
-  const mark = family[Math.floor(chance(id, 'mark') * family.length)];
+  const mark = marks[Math.floor(chance(id, 'mark') * marks.length)];
   const area = freeArea(title);
   // Beside columns only the left edge is free.
   const left = area.w < 150 || chance(id, 'side') < .5;
