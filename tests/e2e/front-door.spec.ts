@@ -81,7 +81,7 @@ test('a page without a translation says that its language link opens a home page
     ['/zh/practice/', '/', 'EN · 打开英文首页', 'English · 打开英文首页'],
     ['/zh/practice/course-signup/git-01-first-commit/', '/', 'EN · 打开英文首页', 'English · 打开英文首页'],
     ['/zh/nowhere/', '/', 'EN · 打开英文首页', 'English · 打开英文首页'],
-    ['/nowhere/', '/zh/', '中文 · Open the Chinese home page', '中文 · Open the Chinese home page'],
+    ['/books/nowhere/', '/zh/', '中文 · Open the Chinese home page', '中文 · Open the Chinese home page'],
   ] as const) {
     await page.goto(at(route));
     const control = page.locator('.v4-home-bar a[hreflang]');
