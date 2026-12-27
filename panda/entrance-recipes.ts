@@ -204,7 +204,7 @@ export const landingHeader = defineRecipe({
   base: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
     font: '500 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)',
-    position: 'sticky', top: 0, zIndex: layer.siteHeader, minHeight: '54px',
+    position: 'sticky', top: 0, zIndex: layer.siteHeader, minHeight: '54px', container: 'home-bar / inline-size',
     paddingInline: 'max(min(22px, 5.65vw), (100% - var(--page-line, 1112px)) / 2)', background: 'token(colors.bg.canvas)',
     borderBottom: hairline,
     '& :is(.v4-home-brand, .v4-home-language, .v4-home-practice)': {
@@ -218,12 +218,21 @@ export const landingHeader = defineRecipe({
       '& path + path': { opacity: .62 },
     },
     '& .v4-home-tools': { display: 'flex', alignItems: 'center' },
-    '& .v4-home-language': { justifyContent: 'center', minWidth: touch },
+    '& .v4-home-language': { justifyContent: 'center', minWidth: touch, whiteSpace: 'nowrap' },
     '& .v4-home-practice': { paddingInline: '6px', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } },
     '& .v4-home-practice[aria-current]': { color: 'token(colors.fg.link)' },
     // The name needs more room than a small phone has beside the section link.
     '@media (max-width: 374px)': {
       '&:has(.v4-home-practice) .v4-home-brand': { width: touch, fontSize: 0, gap: 0 },
+    },
+    // With enlarged text the name shows only where it fits on one line beside its mark. Otherwise it wraps below the
+    // box and is clipped, so no font can make this header cover the page. No phone is this narrow at ordinary sizes.
+    '@container home-bar (width < 17rem)': {
+      '& .v4-home-brand': {
+        flexWrap: 'wrap', alignContent: 'flex-start', minWidth: touch, height: `max(${touch}, 1.4em)`, overflow: 'clip', whiteSpace: 'nowrap',
+      },
+      // The drawing stays centred in its taller box, which fills the first line.
+      '& .v4-home-mark': { height: '100%' },
     },
     // Both triggers get their whole appearance here, not from the action recipe.
     '& :is(.search-trigger, .appearance-trigger)': {
