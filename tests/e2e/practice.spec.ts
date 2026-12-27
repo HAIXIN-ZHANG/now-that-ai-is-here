@@ -223,6 +223,35 @@ test('pages fit narrow phones and keep contents beside a wide topic', async ({ p
   expect(contents.x + contents.width).toBeLessThan((await page.locator('.practice-page > article').boundingBox())!.x);
 });
 
+test('contents numbers stay on one line and titles stay aligned', async ({ page }) => {
+  const list = practiceList('git-and-github')!;
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const position of [6, 10, 11]) {
+      await page.goto(url(`practice/${list.slug}/${list.topics[position - 1]!.id}/`));
+      const contents = page.locator('.practice-contents');
+      if (width === 390) await contents.locator('summary').click();
+      await expect(contents).toHaveAttribute('open');
+      await expect(contents.locator('a[aria-current]')).toHaveText(new RegExp('^' + position + '\\D'));
+      for (const textSize of ['100%', '200%']) {
+        await page.evaluate(size => { document.documentElement.style.fontSize = size; }, textSize);
+        const rows = await contents.locator('li > :is(a, div)').evaluateAll(items => items.map(item => {
+          const [number, title] = [...item.children].map(child => {
+            const range = document.createRange();
+            range.selectNodeContents(child);
+            return [...range.getClientRects()];
+          });
+          return { lines: new Set(number!.map(rect => rect.top)).size, numberEnd: number![0]!.right, titleStart: title![0]!.left };
+        }));
+        const at = `topic ${position} at ${width}px, ${textSize} text`;
+        expect.soft(rows.map(row => row.lines), at).toEqual(rows.map(() => 1));
+        expect.soft(new Set(rows.map(row => Math.round(row.titleStart))).size, at).toBe(1);
+        expect.soft(Math.min(...rows.map(row => row.titleStart - row.numberEnd)), at).toBeGreaterThanOrEqual(4);
+      }
+    }
+  }
+});
+
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
   test('the full prompt is still readable', async ({ page }) => {
