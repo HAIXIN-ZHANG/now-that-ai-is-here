@@ -42,14 +42,16 @@ test('each book opens from the home page, and its cover page opens the first tex
 });
 
 test('a link to a part of the home page shows its title, also with large text', async ({ page }) => {
-  for (const [size, percent] of [[phone, 100], [phone, 200], [computer, 100]] as const) {
+  // Every machine draws the site's name in its own font. A wide one once made the header cover the title.
+  for (const [size, percent, spacing] of [[phone, 100, 'normal'], [phone, 200, 'normal'], [phone, 200, '.4em'], [computer, 100, 'normal']] as const) {
     await page.setViewportSize(size);
     for (const id of ['read', 'practice', 'updates']) {
       await page.goto('about:blank');
       await open(page, '/zh/');
       await largeText(page, percent);
+      await page.locator('.v4-home-brand').evaluate((name: HTMLElement, spacing) => { name.style.letterSpacing = spacing; }, spacing);
       await page.evaluate(id => { location.hash = id; }, id);
-      await expectReadable(page.locator(`#${id} h2`), `${id} at ${size.width}px and ${percent}%`);
+      await expectReadable(page.locator(`#${id} h2`), `${id} at ${size.width}px and ${percent}%, name spacing ${spacing}`);
     }
   }
 });

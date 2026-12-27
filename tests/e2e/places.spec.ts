@@ -54,7 +54,8 @@ test.describe('Continue reading', () => {
   });
 
   test('returns to the paragraph reached by scrolling', { tag: '@safari' }, async ({ page }) => {
-    for (const [root, contents] of [[essay, '/zh/books/everyday-life/read/'], ['/books/everyday-life/read/essay-05/', '/books/everyday-life/read/']] as const) {
+    // Essays have no sections. In a chapter the paragraph is kept inside its section.
+    for (const [root, contents] of [[browser, '/zh/read/'], [essay, '/zh/books/everyday-life/read/'], ['/books/everyday-life/read/essay-05/', '/books/everyday-life/read/']] as const) {
       await open(page, root);
       const paragraph = await readOn(page, 2500);
       await open(page, contents);

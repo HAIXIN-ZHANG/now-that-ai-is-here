@@ -33,6 +33,23 @@ test('contents on a phone go to a section and to another chapter', { tag: ['@smo
   await expectReadable(page.locator('article h1'));
 });
 
+test('contents opened before the page is ready stay open', async ({ page }) => {
+  await page.setViewportSize(phone);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/_next/static/**/*.js', async route => { await held; await route.continue(); });
+  await page.goto(at(browser), { waitUntil: 'commit' });
+  const menu = page.locator('.reader-contents details'), chapter = menu.getByRole('navigation', { name: '本章目录', exact: true });
+  await menu.locator('summary').press('Enter');
+  await expect(chapter).toBeVisible();
+  release();
+  await ready(page);
+  await expect(chapter).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(chapter).toBeHidden();
+  await expect(menu.locator('summary')).toBeFocused();
+});
+
 test('contents on a computer show the open chapter among the others and go to a section', { tag: '@smoke' }, async ({ page }) => {
   await open(page, '/zh/books/everyday-life/read/essay-46/');
   const trigger = page.locator('[data-wide-contents-trigger]'), panel = page.locator('.reader-wide-contents');

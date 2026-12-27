@@ -94,6 +94,27 @@ for (const size of [phone, computer]) {
   });
 }
 
+test.describe('by touch', () => {
+  test.use({ hasTouch: true, viewport: phone });
+  test('a panel shows no keyboard ring until the reader uses a key', { tag: '@safari' }, async ({ page }) => {
+    await open(page, chapter);
+    const ring = () => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle !== 'none');
+    const close = page.locator('dialog[open] button', { hasText: /^(完成|关闭)$/ });
+    for (const opener of [page.locator('.chapter-language-trigger'), page.locator('.reader-dock .reader-contents .reader-dock-action')]) {
+      await opener.tap();
+      // Focus still moves into the panel, for screen readers and keyboards.
+      await expect(close).toBeFocused();
+      expect(await ring()).toBe(false);
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      expect(await ring()).toBe(true);
+      await close.tap();
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      expect(await ring()).toBe(false);
+    }
+  });
+});
+
 test('with reduced motion nothing slides or fades', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const moving = () => page.evaluate(() => document.getAnimations().filter(animation => {
