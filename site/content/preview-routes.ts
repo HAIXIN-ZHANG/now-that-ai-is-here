@@ -3,14 +3,15 @@ import { bookCatalog, bookRoot, type BookId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
 import { homeText } from '../config/page-metadata.ts';
 import { previewEditions, previewRoot, workKnownIssues, readPreviewFile } from './preview-books.ts';
-import { shelfEditions } from './shelf-books.ts';
+import { noticeTitle } from './shelf-notice-text.ts';
+import { shelfEditions, shelfNotices } from './shelf-books.ts';
 
 // Both the sitemap and the release record use the same set of admitted URLs.
 // Project fields explicitly. A manuscript path must never enter the public JSON.
 type RecordPage = {
   bookId: BookId | 'series';
   locale: Locale;
-  kind: 'directory' | 'chapter' | 'companion' | 'home' | 'shelf';
+  kind: 'directory' | 'chapter' | 'companion' | 'home' | 'shelf' | 'notice';
   route: string;
   /** The complete title a browser tab shows. */
   title: string;
@@ -18,6 +19,9 @@ type RecordPage = {
   /** Set on an old address that still opens. It shows this page and stays out of the sitemap. */
   canonical?: string;
 };
+
+/** Pages that a search engine may list. An old address and a notice about a moved or withdrawn text are not among them. */
+export const listedRoutes = () => previewRoutes().filter(({ kind, canonical }) => kind !== 'notice' && !canonical);
 
 export function previewRoutes(): RecordPage[] {
   return [...cataloguePages(), ...shelfEditions().flatMap(({ bookId, locale, title: book, entries }): RecordPage[] => {
@@ -28,7 +32,8 @@ export function previewRoutes(): RecordPage[] {
       ...entries.map(({ slug, title, sha256 }): RecordPage =>
         ({ bookId, locale, kind: 'chapter', route: home + 'read/' + slug + '/', title: title + ' | ' + book, sha256: sha256! })),
     ];
-  })];
+  }), ...shelfNotices().map(notice => ({ bookId: notice.bookId, locale: notice.locale, kind: 'notice' as const,
+    route: notice.route, title: noticeTitle(notice) }))];
 }
 
 function cataloguePages() {

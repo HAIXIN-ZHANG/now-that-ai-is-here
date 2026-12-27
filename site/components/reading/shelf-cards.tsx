@@ -4,15 +4,15 @@ import Link from 'next/link';
 import { bookCatalog, bookScope, inCatalogue, readingRoot, type BookId, type CatalogueId, type ShelfFacts } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
-import type { ReadingLocator } from '../../reading-progress/model.ts';
+import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
-import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
+import { RecoveredSectionLink, useLastPosition, WithdrawnPlace } from './continue-reading.tsx';
 import { useLatestReading } from './latest-reading.ts';
 import { followLight } from '../ui/follow-light.ts';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
 import { BookOutline, OutlineButton, useBookOutline, type OutlineRow } from './book-outline.tsx';
 
-type Item = { id: BookId; home?: string | null; chapters: ReadingLocator[] };
+type Item = { id: BookId; home?: string | null; chapters: ReadingLocator[]; former?: FormerChapters };
 export type ShelfItem = { id: CatalogueId; home: string | null; chapters: ReadingLocator[]; outline?: OutlineRow[] };
 type Props = { item: ShelfItem; locale: Locale };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
@@ -20,7 +20,7 @@ const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_
 /** Where a book's links lead: its opening, or the place this device saved. */
 export function usePlace({ item, locale }: { item: Item; locale: Locale }) {
   const zh = locale === 'zh';
-  const saved = useLastPosition(locale, zh ? item.chapters : [], zh ? [] : item.chapters, [], item.id);
+  const saved = useLastPosition(locale, zh ? item.chapters : [], zh ? [] : item.chapters, [], item.id, item.former);
   const label = placeLabel(item, locale, saved?.chapter);
   const last = (zh ? '上次读到 · ' : 'Last read · ') + label;
   const copy = getMessages(locale).continueReading;
@@ -55,6 +55,7 @@ export function BookEntry({ item, locale, quote, scope, shelf }: {
         {resume && <ReadingLink key="opening" locale={locale} href={local(start)} label={startLabel} />}
       </div>
       <RecoveredSectionLink locale={locale} result={saved} />
+      {item.former && <WithdrawnPlace bookId={item.id} locale={locale} former={item.former} />}
       <small>{scope}</small>
     </div>
   </header>;

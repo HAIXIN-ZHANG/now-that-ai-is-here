@@ -6,7 +6,8 @@ import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { changeBookmark, loadBookmarks, sameBookmark, subscribeBookmarks } from './bookmark-store.ts';
 import type { Bookmark } from './passage-model.ts';
-import { passageUrl } from './passage-model.ts';
+import { bookmarkPlace, passageUrl } from './passage-model.ts';
+import type { FormerChapters } from '../../reading-progress/model.ts';
 import { ReaderSheet } from './reader-sheet.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
 import { Button } from '../ui/button.tsx';
@@ -113,8 +114,8 @@ export function useChapterBookmarks(layout: RefObject<HTMLElement | null>, chapt
 }
 type BookmarkApi = ReturnType<typeof useChapterBookmarks>;
 
-export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = false }: {
-  locale: Locale; bookmarks: BookmarkApi; continuation: ReactNode; sheet?: boolean;
+export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = false, former }: {
+  locale: Locale; former?: FormerChapters; bookmarks: BookmarkApi; continuation: ReactNode; sheet?: boolean;
 }) {
   const zh = locale === 'zh';
   const id = useId();
@@ -138,9 +139,10 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
         : <ul className="reader-bookmarks-list">{bookmarks.marks.map(mark => {
           const pathname = new URL(mark.href, window.location.origin).pathname;
           const original = /\/read\/original-[^/]+\/$/.test(pathname);
+          const { href, withdrawn } = bookmarkPlace(mark, former, window.location.origin);
           return <li key={mark.href}>
-            <a href={mark.href} hrefLang={locale}>
-              <span>{mark.label}</span><small>{mark.title}{original && (zh ? ' · 初版' : ' · First edition')}</small>
+            <a href={href} hrefLang={locale}>
+              <span>{mark.label}</span><small>{mark.title}{original && (zh ? ' · 初版' : ' · First edition')}{withdrawn && (zh ? ' · 本章已撤下' : ' · No longer available')}</small>
             </a>
             {editing && <Button visual={null} onClick={() => bookmarks.mutate(mark, false)}>{zh ? '移除' : 'Remove'}</Button>}
           </li>;

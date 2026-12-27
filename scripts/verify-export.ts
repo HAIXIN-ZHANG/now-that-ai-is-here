@@ -31,8 +31,9 @@ import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { readSearchIndex } from '../site/content/search.ts';
 
 import { practiceRoutes } from '../site/content/practice.ts';
-import { previewRoutes } from '../site/content/preview-routes.ts';
-import { editionChapters, readerEditions, shelfEdition } from '../site/content/shelf-books.ts';
+import { listedRoutes, previewRoutes } from '../site/content/preview-routes.ts';
+import { shelfOpen } from '../site/config/published.ts';
+import { editionChapters, readerEditions, shelfEdition, shelfEditions, shelfNotices } from '../site/content/shelf-books.ts';
 
 const additional = previewRoutes();
 const output = fileURLToPath(new URL('../site/out/', import.meta.url));
@@ -605,13 +606,15 @@ for (const route of practicePages) {
 assert.ok(borrowed.size >= 7, 'The project must keep its first seven borrowed topics');
 const sitemap = await readFile(path.join(output, 'sitemap.xml'), 'utf8');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-assert.deepEqual(locations.sort(), [...new Set([...expectedRoutes.filter(route => !borrowed.has(route)), ...additional.filter(item => !item.canonical).map(item => item.route)])].map(canonicalUrl).sort(),
+assert.deepEqual(locations.sort(), [...new Set([...expectedRoutes.filter(route => !borrowed.has(route)), ...listedRoutes().map(item => item.route)])].map(canonicalUrl).sort(),
   'Sitemap must match every indexable page exactly once, excluding archives, old addresses, borrowed practice topics, 404s and reserved slots');
 
 // A shelf book is checked against its own folder, so adding one changes nothing here.
-const additionalRoutes = new Set(additional.map(item => item.route));
+assert.equal(shelfOpen, shelfEditions().length > 0, 'The browser must be told that the shelf is open exactly when it has a book');
+const notices = new Map(shelfNotices().map(({ route, to }) => [route, to.route]));
+const additionalRoutes = new Set(additional.filter(item => item.kind !== 'notice').map(item => item.route));
 for (const { route, bookId, locale, title: expected, kind, sha256, canonical: target } of additional) {
-  const shelf = bookId !== 'series' && !inCatalogue(bookId) ? shelfEdition(bookId, locale)?.shelf : undefined;
+  const shelf = kind !== 'notice' && bookId !== 'series' && !inCatalogue(bookId) ? shelfEdition(bookId, locale)?.shelf : undefined;
   const page = route.slice(1) + 'index.html';
   const html = await readFile(path.join(output, page), 'utf8');
   const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
@@ -628,7 +631,7 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   assert.equal(meta('vctw:book'), bookId, page);
   assert.equal(meta('vctw:edition'), locale, page);
   assert.equal(meta('vctw:surface'), kind, page);
-  assert.ok(!meta('robots')?.includes('noindex'), page);
+  assert.equal(meta('robots')?.includes('noindex') ?? false, kind === 'notice', page);
   assert.ok(meta('description')?.trim(), page + ': missing description');
   for (const platform of ['og', 'twitter']) {
     assert.equal(meta(platform + ':title'), escapeHtml(expected).replaceAll('&amp;', '&'), page);
@@ -639,7 +642,7 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   const [en, zh] = locale === 'en' ? [route, '/zh' + route] : [route.slice(3), route];
   verifyFeedLink(head, page, locale === 'zh');
   const languages = refs.filter(row => row.rel === 'alternate' && row.type !== 'application/rss+xml');
-  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId === 'guide' || target || shelf && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
+  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId === 'guide' || target || kind === 'notice' || shelf && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
     page + ': incorrect edition alternates');
   if (kind === 'chapter') {
     assert.equal(meta('vctw:chapter'), route.split('/').at(-2), page);
@@ -662,7 +665,9 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
       assert.ok(Object.hasOwn(attrs, 'download'), page + ': missing proof download behavior');
     }
   }
-  if (shelf) {
+  // An old address says where the reader can go, and holds no text of the book.
+  if (kind === 'notice') assert.ok(links.some(link => link.href === basePath + notices.get(route)) && !html.includes('data-source-sha256'), page + ': a notice must only lead on');
+  else if (shelf) {
     const other = locale === 'en' ? zh : en;
     assert.equal(links.some(link => link.hreflang === (locale === 'en' ? 'zh' : 'en')), additionalRoutes.has(other), page + ': wrong language link');
     const chapterLinks = kind === 'chapter' ? [] : additional
