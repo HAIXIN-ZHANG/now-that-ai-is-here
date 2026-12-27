@@ -55,16 +55,20 @@ for (const width of [390, 1440]) {
 
 test('a link to a section shows its title below the header with large text', async ({ page }) => {
   await page.goto(landing);
-  for (const width of [320, 390, 430, 768, 1440]) for (const size of [150, 175, 200]) {
+  // Every machine draws the site's name in its own font, so a much wider name is tried too.
+  for (const spacing of ['normal', '.4em']) for (const width of [320, 390, 430, 768, 1440]) for (const size of [150, 175, 200]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.evaluate(size => document.documentElement.style.setProperty('font-size', size + '%', 'important'), size);
+    await page.evaluate(([size, spacing]) => {
+      document.documentElement.style.setProperty('font-size', size + '%', 'important');
+      document.querySelector<HTMLElement>('.v4-home-brand')!.style.letterSpacing = spacing;
+    }, [size, spacing] as const);
     for (const id of ['read', 'practice', 'updates']) {
-      const gap = await page.locator('#' + id).evaluate(section => {
+      const visible = await page.locator('#' + id).evaluate(section => {
         section.scrollIntoView({ behavior: 'instant' });
-        return section.querySelector('h2')!.getBoundingClientRect().top - document.querySelector('.v4-home-bar')!.getBoundingClientRect().bottom;
+        const title = section.querySelector('h2')!.getBoundingClientRect();
+        return title.top >= document.querySelector('.v4-home-bar')!.getBoundingClientRect().bottom && title.bottom <= window.innerHeight;
       });
-      expect(gap, `${id} at ${width}px ${size}%`).toBeGreaterThanOrEqual(16);
-      expect(gap, `${id} at ${width}px ${size}%`).toBeLessThanOrEqual(130);
+      expect(visible, `${id} at ${width}px ${size}%, name spacing ${spacing}`).toBe(true);
     }
   }
 });

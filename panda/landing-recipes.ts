@@ -46,11 +46,6 @@ const opening = {
 } as const;
 
 const panel = {
-  // The page already keeps 70px free for the header. On phones that show the site's name, large text makes the header
-  // several lines tall, so a section needs more room there. At ordinary sizes this is zero.
-  '@media (min-width: 375px) and (max-width: 599px)': {
-    '& .landing-panel': { scrollMarginTop: 'max(0px, (1rem - 22px) * 10)' },
-  },
   '& .landing-panel': {
     marginBottom: '24px', padding: '96px 64px 88px', overflow: 'clip', borderRadius: radius.panel, background: 'token(colors.bg.surface)',
     boxShadow: elevation.panel,
