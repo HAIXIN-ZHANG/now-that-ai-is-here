@@ -1,9 +1,9 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { bookRoot } from '../../site/config/books.ts';
+import { bookRoot, type ShelfId } from '../../site/config/books.ts';
 import { bookmarkStorageKey } from '../../site/config/reader-scope.ts';
 import { editionChapters, shelfEdition, shelfNotices } from '../../site/content/shelf-books.ts';
 import { readingKey } from '../../site/reading-progress/store.ts';
-import { at, expect, open, phone, place, prefix, store, stored, test } from './reader.ts';
+import { at, expect, open, phone, place, prefix, readOn, ready, savedPlace, store, stored, test } from './reader.ts';
 
 // Runs on whatever the shelf holds: each test waits for a book with a chapter that moved or was withdrawn.
 const chapters = shelfNotices().filter(({ chapter, to }) => chapter !== null && (to.kind === 'chapter' || to.kind === 'book'));
@@ -56,7 +56,7 @@ for (const [kind, name] of [['book', 'a withdrawn'], ['chapter', 'a renumbered']
 
 // The shelf page needs books, so this journey opens the sample shelf on a server of its own.
 test.describe('the sample shelf', { tag: '@local' }, () => {
-  const port = 4402, shelf = `http://127.0.0.1:${port}${prefix}/zh/shelf/`;
+  const port = 4402, origin = `http://127.0.0.1:${port}`, shelf = origin + at('/zh/shelf/');
   let samples: ChildProcess;
   test.beforeAll(async () => {
     samples = spawn(process.execPath, ['scripts/shelf-samples.ts', '60', String(port)], { stdio: 'ignore' });
@@ -114,5 +114,37 @@ test.describe('the sample shelf', { tag: '@local' }, () => {
     await expect(books).toHaveCount(48);
     await expect(books.nth(40)).toBeFocused();
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(place - 200);
+  });
+
+  test('a reader finds a book from the front page, reads on where they stopped, and always gets back to the shelf', async ({ page }) => {
+    const id = 'sample-007' as ShelfId, book = origin + at(bookRoot(id, 'zh'));
+    await page.goto(origin + at('/zh/'));
+    await expect(page.locator('#shelf li')).toHaveCount(5);
+    await expect(page.locator('.series-credits')).toContainText('三本书：CC BY-SA 4.0');
+    await page.getByRole('link', { name: '去书架看看' }).click();
+    await page.waitForURL(shelf);
+
+    // Its own rights, how far it is written, and the closest books first. No book is in two lists.
+    await page.goto(book);
+    await expect(page.locator('.series-credits')).toContainText('保留所有权利');
+    await expect(page.locator('.shelf-state')).toHaveText('写到第 5 章');
+    await expect(page.locator('.shelf-beside h2').first()).toHaveText('晚点的飞船');
+    const beside = await page.locator('.shelf-beside [data-book]').evaluateAll(links => links.map(link => link.getAttribute('data-book')));
+    expect(new Set([...beside, id]).size).toBe(beside.length + 1);
+
+    await page.locator('.shelf-chapters a').nth(1).click();
+    await page.waitForURL(/read\/02\/$/);
+    await ready(page);
+    await readOn(page);
+    expect((await savedPlace(page, id))?.chapterId).toBe('02');
+    await expect(page.locator('.reader-header-books a')).toHaveAttribute('href', at('/zh/shelf/'));
+    await page.goto(book);
+    await expect(page.locator('.shelf-actions .resume-card')).toContainText('第 2 章');
+    await expect(page.locator('.shelf-state')).toHaveText('写到第 5 章 · 上次读到第 2 章');
+
+    // The shelf is Chinese. An English book says so on its way there, and names the source of a translation.
+    await page.goto(origin + at('/books/sample-012/'));
+    await expect(page.getByText('Translated from a sample book that does not exist')).toBeVisible();
+    await expect(page.locator('.shelf-back a')).toHaveText([/Books/, /Fiction & Essays · 中文/]);
   });
 });
