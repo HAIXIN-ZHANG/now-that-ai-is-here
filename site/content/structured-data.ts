@@ -2,6 +2,7 @@ import { bookCatalog, bookRoot, booksIn, inCatalogue, openEdition, type BookId }
 import { penName } from '../config/rights.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { publicUrl, searchLanguage } from '../config/page-metadata.ts';
+import { shelfName, shelfPath } from '../config/shelf-section.ts';
 import { site } from '../config/site.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { chapterNumber } from './manifest.ts';
@@ -102,11 +103,15 @@ export function chapterData(chapter: Chapter, route: string, locale: Locale, dra
 }
 
 const practiceStep: Step = { name: '动手做', route: practiceRoot };
-const practiceCollection = (name: string, route: string): Node =>
+const collection = (name: string, route: string): Node =>
   ({ '@type': 'CollectionPage', '@id': publicUrl(route), name, url: publicUrl(route), inLanguage: searchLanguage.zh });
 
+/** The shelf states only itself. Every book's own page has the facts about that book. */
+export const shelfData = (): Node[] =>
+  [{ ...collection(shelfName.zh, shelfPath), author: author('zh') }, breadcrumbs('zh', [{ name: shelfName.zh, route: shelfPath }])];
+
 export const practiceIndexData = (): Node[] =>
-  [{ ...practiceCollection(practiceStep.name, practiceRoot), author: author('zh') }, breadcrumbs('zh', [practiceStep])];
+  [{ ...collection(practiceStep.name, practiceRoot), author: author('zh') }, breadcrumbs('zh', [practiceStep])];
 
 export const practicePageData = (page: Step): Node[] => [breadcrumbs('zh', [practiceStep, page])];
 
@@ -115,8 +120,8 @@ export function practiceListData(item: PracticeList | PracticePath, lists: reado
   const route = listPath(item.slug);
   const parts = 'topics' in item
     ? listPlaces(item).filter(place => item.topics.some(topic => topic.id === place.topic)).map(place => ({ '@type': 'LearningResource', name: place.title, url: publicUrl(canonicalTopicPath(item, place.topic)) }))
-    : lists.map(list => practiceCollection(list.name, listPath(list.slug)));
-  return [{ ...practiceCollection(item.name, route), author: author('zh'), ...(parts.length ? { hasPart: parts } : {}) },
+    : lists.map(list => collection(list.name, listPath(list.slug)));
+  return [{ ...collection(item.name, route), author: author('zh'), ...(parts.length ? { hasPart: parts } : {}) },
     ...practicePageData({ name: item.name, route })];
 }
 
@@ -131,7 +136,7 @@ export function practiceTopicData(from: PracticeList, topic: PracticeTopic): Nod
     '@type': 'LearningResource', '@id': reference(route, 'topic'), name: topic.name, url: publicUrl(route), description: plain(topic.line),
     inLanguage: searchLanguage.zh, author: author('zh'), teaches: topic.goals.map(goal => plain(goal.text)),
     ...(minutes ? { timeRequired: `PT${minutes}M` } : {}),
-    isPartOf: practiceCollection(list.name, listPath(list.slug)),
+    isPartOf: collection(list.name, listPath(list.slug)),
   }, breadcrumbs('zh', [practiceStep, { name: list.name, route: listPath(list.slug) }, { name: topic.name, route }])];
 }
 

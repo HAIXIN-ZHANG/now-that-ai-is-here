@@ -19,9 +19,15 @@ export function closeDockPanels(trigger: HTMLElement | null) {
   return active instanceof HTMLElement && active !== document.body ? active : trigger;
 }
 
+const searchWords = 'search-chapters';
+/** Opens the page's own search with these words already in it. */
+export function searchChapters(query: string) {
+  window.dispatchEvent(new CustomEvent(searchWords, { detail: query }));
+}
+
 type Openers = {
   dock: boolean; series: boolean; locale: Locale; browse: string;
-  hasVisibleTrigger: () => boolean; open: (acrossBooks?: boolean) => void; openWith: (query: string) => void;
+  hasVisibleTrigger: () => boolean; open: (acrossBooks?: boolean) => void; openWith: (query: string, acrossBooks?: boolean) => void;
 };
 
 // Besides its button, search opens from a pending query, a contents-page link and the keyboard.
@@ -46,6 +52,12 @@ export function useSearchOpeners({ dock, series, locale, browse, hasVisibleTrigg
     });
     return () => cancelAnimationFrame(frame);
   }, [browse, dock, locale, openWith]);
+  useEffect(() => {
+    if (dock) return;
+    const words = (event: Event) => openWith((event as CustomEvent<string>).detail, series);
+    window.addEventListener(searchWords, words);
+    return () => window.removeEventListener(searchWords, words);
+  }, [dock, openWith, series]);
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;

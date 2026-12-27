@@ -26,6 +26,7 @@
     "release:smoke": "node scripts/published-works.ts && node scripts/public-smoke.ts",
     "typecheck": "npm run codegen && NEXT_TELEMETRY_DISABLED=1 next typegen site && tsc --project site/tsconfig.json --noEmit && tsc --project tsconfig.panda.json --noEmit && tsc --project tsconfig.tools.json --noEmit",
     "shelf": "node scripts/published-works.ts > /dev/null && node scripts/shelf.ts",
+    "shelf:samples": "node scripts/published-works.ts > /dev/null && node scripts/shelf-samples.ts",
     "heading-font": "node scripts/published-works.ts > /dev/null && node scripts/heading-font.ts",
     "codegen": "node scripts/published-works.ts && panda codegen",
     "prepare": "npm run codegen"

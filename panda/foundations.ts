@@ -28,6 +28,11 @@ export const elevation = {
   languageSheet: '0 -12px 32px rgb(0 0 0 / .16)',
   shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
   panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.rim), 0 24px 60px -30px token(colors.panel.shade)',
+  groove: 'inset 0 1px 2px token(colors.panel.rim), 0 0 0 1px token(colors.panel.rim)',
+  raisedOption: '0 6px 14px -6px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
+  searchField: 'inset 0 1px 3px token(colors.panel.rim), 0 0 0 1px color-mix(in srgb, token(colors.border.control) 30%, transparent), 0 6px 14px -8px token(colors.panel.lift)',
+  lightCapsule: '0 12px 28px -10px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
+  choiceMenu: '0 18px 40px -14px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 80%, transparent)',
   standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',
   updateCover: '0 1px 2px rgb(20 30 50 / .2), 0 10px 18px -8px rgb(20 30 50 / .45)',
   homeCover: '0 15px 28px rgb(16 53 123 / .3)',
@@ -98,8 +103,11 @@ export const standingBook = {
 } as const;
 
 // The front of a shelf book: the fold beside its spine and a fine paper grain, one small tile that the browser draws once.
+// `ledge` is the board it stands on.
 const grain = "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 .07'/></filter><rect width='160' height='160' filter='url(#g)'/></svg>";
 export const shelfCover = {
   spine: 'linear-gradient(90deg, rgb(0 0 0 / .1), rgb(255 255 255 / .16) 1.8%, rgb(0 0 0 / .15) 3.6%, rgb(0 0 0 / .03) 5.6%, transparent 7.2%)',
+  contact: '0 0 0 1px rgb(20 30 50 / .06), 0 1px 3px rgb(20 30 50 / .16)',
+  ledge: 'linear-gradient(token(colors.panel.ledge), token(colors.panel.ledgeFront))',
   grain: `url("data:image/svg+xml,${encodeURIComponent(grain)}")`,
 } as const;

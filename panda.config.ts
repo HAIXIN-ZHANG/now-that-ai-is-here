@@ -18,7 +18,7 @@ import {
   bookShelf, entryPage, homePage, landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
 import { landingPage } from './panda/landing-recipes.ts';
-import { bookCover } from './panda/shelf-recipes.ts';
+import { bookCover, shelfPage, shelfSheet } from './panda/shelf-recipes.ts';
 
 import {
   adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
@@ -60,6 +60,7 @@ export default defineConfig({
           '48%, 62%': { transform: 'translateY(10px) scale(.9) rotate(9deg)' },
           '100%': { transform: 'none' },
         },
+        'shelf-menu': { from: { opacity: '0', transform: 'translateY(-6px) scale(.98)' }, to: { opacity: '1', transform: 'none' } },
         'passage-arrival': {
           '75%': { background: 'token(colors.bg.selected)' },
           to: { background: 'transparent' },
@@ -84,7 +85,7 @@ export default defineConfig({
       recipes: {
         action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
-        bookCover, bookShelf, entryPage, homePage, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
+        bookCover, shelfPage, shelfSheet, bookShelf, entryPage, homePage, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
         desktopPalette, searchDialog, readingNavigation, practicePage, practicePanel,

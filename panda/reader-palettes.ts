@@ -62,6 +62,9 @@ const roles = (values: Record<string, string>) =>
 const accentRoles = (value: string) => roles({ 'accent-default': value, 'fg-link': value });
 const dark = (selector: string) => '[data-theme="dark"] ' + selector;
 
+// The pages whose content stands on white panels: the Chinese landing page and the shelf.
+const panelPages = ':is(.landing-page, .shelf-page)';
+
 export const readerPaletteCss = {
   // Reader and series pages share one paper palette, including cross-tab changes.
   [onPaper('').join(', ')]: { background: 'token(colors.bg.canvas)' },
@@ -75,10 +78,10 @@ export const readerPaletteCss = {
     return [[selector, accentRoles(accent.base)], [dark(selector), accentRoles(accent._dark)]];
   })),
   // One class, so any chosen tone above outranks it.
-  ...Object.fromEntries([['.landing-page', roles(landingPalette.base)], [dark('.landing-page'), roles(landingPalette._dark)]]),
+  ...Object.fromEntries([[panelPages, roles(landingPalette.base)], [dark(panelPages), roles(landingPalette._dark)]]),
   // Before the theme starts, or without JavaScript, the server supplies the default blue.
   '@media (prefers-color-scheme: dark)': {
-    ':root:not([data-theme]) .landing-page': roles(landingPalette._dark),
+    ':root:not([data-theme]) :is(.landing-page, .shelf-page)': roles(landingPalette._dark),
     ':root:not([data-theme]) .chapter-layout[data-reader-accent="blue"]': accentRoles(readerAccents.blue._dark),
   },
 };

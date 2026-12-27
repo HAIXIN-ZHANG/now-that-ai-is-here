@@ -540,7 +540,13 @@ export const semanticTokens = defineSemanticTokens({
       "edge": { "value": { "base": "#ffffffe6", "_osDark": { "_system": "#ffffff12" }, "_dark": "#ffffff12" } },
       "rim": { "value": { "base": "#1e325a0d", "_osDark": { "_system": "#00000000" }, "_dark": "#00000000" } },
       "shade": { "value": { "base": "#1e325a38", "_osDark": { "_system": "#00000099" }, "_dark": "#00000099" } },
-      "bookShade": { "value": { "base": "#14203c6b", "_osDark": { "_system": "#000000b3" }, "_dark": "#000000b3" } }
+      "bookShade": { "value": { "base": "#14203c6b", "_osDark": { "_system": "#000000b3" }, "_dark": "#000000b3" } },
+      // The shelf's ledge from its lit edge down, the groove that choices slide in, and the shade of what stands above it.
+      "ledge": { "value": { "base": "#edf1f7", "_osDark": { "_system": "#3a4454" }, "_dark": "#3a4454" } },
+      "ledgeFront": { "value": { "base": "#cdd6e3", "_osDark": { "_system": "#262d38" }, "_dark": "#262d38" } },
+      "groove": { "value": { "base": "#dee6f1", "_osDark": { "_system": "#0c0f14" }, "_dark": "#0c0f14" } },
+      "raised": { "value": { "base": "#ffffff", "_osDark": { "_system": "#323b49" }, "_dark": "#323b49" } },
+      "lift": { "value": { "base": "#18306447", "_osDark": { "_system": "#00000099" }, "_dark": "#00000099" } }
     },
     "onAccent": {
       "value": {

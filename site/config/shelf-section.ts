@@ -1,0 +1,7 @@
+import type { Locale } from './i18n.ts';
+
+/** The section's name, once for each language. */
+export const shelfName: Record<Locale, string> = { zh: '随便写', en: 'Fiction & Essays' };
+
+/** The shelf's one page. It is Chinese and shows the books of both languages. */
+export const shelfPath = '/zh/shelf/';

@@ -65,10 +65,10 @@ function EditionSearch({ locale, bookId, dock, landing, series }: Required<Searc
     dialog.current.showModal(); input.current?.focus({ preventScroll: true });
     if (!acrossBooks && status === 'idle') void loadIndex();
   }, [loadIndex, status]);
-  const openWith = useCallback((term: string) => {
+  const openWith = useCallback((term: string, acrossBooks = false) => {
     setExpanded(false);
     setQuery(term);
-    open();
+    open(acrossBooks);
   }, [open]);
   const hasVisibleTrigger = useCallback(() => Boolean(dialog.current?.previousElementSibling?.getClientRects().length), []);
   useSearchOpeners({ dock, series, locale, browse, hasVisibleTrigger, open, openWith });
