@@ -13,9 +13,15 @@ const movedAnchors = ['reading-routes', 'reading-routes-heading', 'book-title', 
  */
 export function MovedAnchor({ locale }: { locale: Locale }) {
   useLayoutEffect(() => {
-    const { hash } = window.location;
-    if (!movedAnchors.includes(hash.slice(1))) return;
-    window.location.replace(withBasePath(bookCatalog.work.editions[locale].home, process.env.NEXT_PUBLIC_BASE_PATH) + hash);
+    const pass = () => {
+      const { hash, search } = window.location;
+      if (!movedAnchors.includes(hash.slice(1))) return;
+      window.location.replace(withBasePath(bookCatalog.work.editions[locale].home, process.env.NEXT_PUBLIC_BASE_PATH) + search + hash);
+    };
+    pass();
+    // An address edited in an open tab changes only the fragment and loads nothing.
+    window.addEventListener('hashchange', pass);
+    return () => window.removeEventListener('hashchange', pass);
   }, [locale]);
   return null;
 }

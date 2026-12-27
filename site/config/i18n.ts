@@ -33,6 +33,8 @@ type Messages = {
   missingDescription: string;
   back: string;
   switchLabel: string;
+  /** For a page without a translation: the switch opens the other home page instead. */
+  switchHomeLabel: string;
   switchText: string;
   appearance: string;
   accentColor: string;
@@ -81,6 +83,7 @@ const messages = {
     missingDescription: 'The link may be old, or the chapter may have moved. The book and its contents are still here.',
     back: 'Back to home',
     switchLabel: '中文 · Switch to Simplified Chinese',
+    switchHomeLabel: 'Open the Chinese home page',
     switchText: 'Simplified Chinese',
     appearance: 'Appearance',
     accentColor: 'Accent colour',
@@ -143,6 +146,7 @@ const messages = {
     missingDescription: '链接可能是旧的，或者章节换了位置。书还在，目录也在。',
     back: '返回首页',
     switchLabel: 'EN · 切换至英语',
+    switchHomeLabel: '打开英文首页',
     switchText: '英语',
     appearance: '外观',
     accentColor: '强调色',
@@ -201,7 +205,7 @@ export function languageSwitchTarget(pathname: string, locale: Locale, basePath:
   }
   // The practice section has no English edition yet.
   if (locale === 'zh' && /^\/zh\/practice(?:\/|$)/.test(path)) {
-    return { href: '/', text: messages.switchText, ariaLabel: messages.switchLabel };
+    return { href: '/', text: messages.switchText, ariaLabel: messages.switchHomeLabel };
   }
   // The old bookshelf address shows the home page.
   if (/^\/(?:zh\/)?books\/?$/.test(path)) {

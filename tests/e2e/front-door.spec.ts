@@ -63,6 +63,50 @@ test('links saved from the earlier home pages still land on what they named', as
   await expect(page).toHaveURL('about:blank');
 });
 
+test('an address edited in an open tab, or carrying a query, still reaches the section it names', async ({ page }) => {
+  for (const locale of ['zh', 'en'] as const) {
+    await page.goto(at(front[locale]) + '?from=friend');
+    await expect(page.locator('#books')).toBeVisible();
+    await page.evaluate(() => { location.hash = '#books'; });
+    await expect(page.locator('#books')).toBeInViewport();
+    expect(page.url()).toContain(at(front[locale]) + '?from=friend#books');
+    await page.evaluate(() => { location.hash = '#reading-routes'; });
+    await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === at(work[locale]) + '?from=friend#reading-routes');
+    await expect(page.locator('#reading-routes')).toBeInViewport();
+  }
+});
+
+test('a page without a translation says that its language link opens a home page', async ({ page }) => {
+  for (const [route, home, header, footer] of [
+    ['/zh/practice/', '/', 'EN · 打开英文首页', 'English · 打开英文首页'],
+    ['/zh/practice/course-signup/git-01-first-commit/', '/', 'EN · 打开英文首页', 'English · 打开英文首页'],
+    ['/zh/nowhere/', '/', 'EN · 打开英文首页', 'English · 打开英文首页'],
+    ['/nowhere/', '/zh/', '中文 · Open the Chinese home page', '中文 · Open the Chinese home page'],
+  ] as const) {
+    await page.goto(at(route));
+    const control = page.locator('.v4-home-bar a[hreflang]');
+    await expect(control, route).toHaveAccessibleName(header);
+    await expect(control, route).toHaveAttribute('href', at(home));
+    const link = page.locator('footer a[hreflang]');
+    await expect(link, route).toHaveAttribute('aria-label', footer);
+    await expect(link, route).toHaveAttribute('href', at(home));
+  }
+  // A page with a translation keeps the plain name.
+  await page.goto(at('/zh/'));
+  await expect(page.locator('.v4-home-bar a[hreflang]')).toHaveAccessibleName(getMessages('zh').switchLabel);
+});
+
+test('a direction says how many topics it has and how many can be opened, as the home page does', async ({ page }) => {
+  await page.goto(at('/zh/'));
+  const count = await page.locator('#practice a[href$="/practice/backend-node/"]').innerText();
+  const open = /(\d+) 个基础主题/.exec(count)![1];
+  await page.goto(at('/zh/practice/backend-node/'));
+  await expect(page.locator('.practice-note').first()).toContainText(new RegExp(`\\d+ 个主题，写好了 ${open} 个。`));
+  // A finished direction has nothing to add.
+  await page.goto(at('/zh/practice/frontend/'));
+  await expect(page.locator('.practice-note').first()).toContainText(/\d+ 个主题。/);
+});
+
 test('a missing page and practice lead back to the project home', async ({ page }) => {
   for (const [missing, locale] of [['/zh/nowhere/', 'zh'], ['/zh/books/nowhere/', 'zh'], ['/books/nowhere/', 'en'], ['/read/nowhere/', 'en']] as const) {
     expect((await page.goto(at(missing)))?.status(), missing).toBe(404);
@@ -142,12 +186,16 @@ for (const [book, locale, heading] of [['work', 'zh', true], ['work', 'en', true
     await page.goto(chapter + '#' + encodeURIComponent(passage!));
     await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
     await expect(page.locator(`[id="${passage}"]`)).toBeInViewport();
-    const landing = await page.evaluate(() => window.scrollY);
+    const read = () => page.evaluate(() => {
+      const top = document.querySelector('.reader-header')!.getBoundingClientRect().bottom + 16;
+      return [...document.querySelectorAll('article > p')].findIndex(element => element.getBoundingClientRect().bottom > top);
+    });
+    const landing = await read();
     await page.mouse.move(400, 400);
     await page.mouse.wheel(0, 900);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(landing + 800);
+    await expect.poll(read).toBeGreaterThan(landing + 1);
     await page.waitForTimeout(300);
-    const place = await page.evaluate(() => window.scrollY);
+    const paragraph = await read();
     await page.getByRole('link', { name: getMessages(locale).books, exact: true }).first().click();
     await expect.poll(() => here(page)).toBe(at(bookSelectionPath(locale)));
     // Let the home page save its own place first, as it does for anyone who looks around.
@@ -155,6 +203,6 @@ for (const [book, locale, heading] of [['work', 'zh', true], ['work', 'en', true
     await page.goBack();
     await expect(page.locator('.chapter-layout')).toHaveAttribute('data-enhanced', 'true');
     await page.waitForTimeout(400);
-    expect(Math.abs(await page.evaluate(() => window.scrollY) - place)).toBeLessThanOrEqual(1);
+    expect(await read()).toBe(paragraph);
   });
 }

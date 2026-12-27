@@ -4,7 +4,7 @@ import { useReaderTone } from '../theme/use-reader-tone.ts';
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
-import { alternateLocalePath, bookSelectionPath, getMessages, localePath, type Locale } from '../config/i18n.ts';
+import { bookSelectionPath, getMessages, languageSwitchTarget, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { AppearanceControl } from './appearance-control.tsx';
@@ -35,7 +35,10 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
   const proof = volumeTwoProofDownload(locale);
   const messages = getMessages(locale);
   const pathname = usePathname();
-  const alternate = recovery ? localePath(zh ? 'en' : 'zh') : alternateLocalePath(pathname ?? localePath(locale), locale, basePath);
+  const target = languageSwitchTarget(pathname ?? localePath(locale), locale, basePath);
+  const alternate = recovery ? localePath(zh ? 'en' : 'zh') : target.href;
+  const languageName = zh ? 'English' : '中文';
+  const opensHome = recovery || target.ariaLabel === messages.switchHomeLabel;
   const root = localePath(locale, 'books/') + { work: 'volume-one', life: 'everyday-life', guide: 'production-guide' }[bookId] + '/';
   const editions = [bookCatalog.work.editions[locale], bookCatalog.life.editions[locale],
     ...(zh ? [bookCatalog.guide.editions.zh] : [])];
@@ -63,7 +66,8 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
       <AppearanceControl locale={locale} footer />
       <a href={site.repository}>GitHub <span aria-hidden="true">↗</span></a>
       {bookId !== 'guide' && <a href={withBasePath(alternate, basePath)}
-        hrefLang={zh ? 'en' : 'zh'} lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '中文'}</a>}
+        hrefLang={zh ? 'en' : 'zh'} lang={zh ? 'en' : 'zh-CN'}
+        aria-label={opensHome ? `${languageName} · ${messages.switchHomeLabel}` : undefined}>{languageName}</a>}
     </> },
   ];
   return <footer className={seriesFooter()} data-reader-tone={tone}>
