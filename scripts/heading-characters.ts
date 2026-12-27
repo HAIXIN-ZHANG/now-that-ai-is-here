@@ -12,7 +12,7 @@ import { chapterNumber, chapterPath } from '../site/content/manifest.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { readingPartTitle } from '../site/content/reading-parts.ts';
 
-const landingPage = 'zh/books/index.html';
+const landingPage = 'zh/index.html';
 type Opening = {
   locale: Locale;
   title: string;
