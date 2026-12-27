@@ -115,8 +115,7 @@ export const entryPage = defineRecipe({
     '& .entry-list:has(.resume-card) li:first-child': { borderTop: 'none' },
     '& .entry-list li img': { width: '100%' },
     '& .entry-list h2': { marginBlock: '7px 6px', font: '700 1.0625rem/1.42 var(--face)', textWrap: 'pretty' },
-    '& .entry-list blockquote': { font: '400 token(fontSizes.ui.subhead)/1.72 var(--face)', marginBottom: '10px' },
-    '& .entry-list blockquote:lang(en)': { fontSize: '1.0625rem', lineHeight: '1.4' },
+    '& .entry-list blockquote': { font: '400 1.0625rem/1.4 var(--face)', marginBottom: '10px' },
     '& .entry-list .shelf-actions': { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 14px' },
     '& .entry-list .shelf-actions > :is(small,a)': { flexBasis: '100%' },
     // Give the opening, resume and contents controls a single line-wrapping context.
@@ -182,10 +181,8 @@ export const entryPage = defineRecipe({
       '& .shelf-latest a:last-child': { gridArea: '1 / 2 / 3', alignSelf: 'center' },
       '& .entry-list h2': { fontSize: '1.375rem', textWrap: 'balance' },
       '& .entry-list blockquote': {
-        minHeight: '2lh', fontSize: '1rem', lineHeight: '1.65', marginBottom: '14px', maxInlineSize: '14em',
-        textWrap: 'balance',
+        minHeight: '2lh', fontSize: '1.125rem', marginBottom: '14px', maxInlineSize: '18em', textWrap: 'balance',
       },
-      '& .entry-list blockquote:lang(en)': { fontSize: '1.125rem', maxInlineSize: '18em' },
       '& .entry-list .shelf-actions': {
         justifySelf: 'stretch', alignSelf: 'end', justifyContent: 'center', gap: '8px 28px',
       },
