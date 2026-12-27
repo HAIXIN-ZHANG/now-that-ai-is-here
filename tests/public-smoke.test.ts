@@ -10,6 +10,7 @@ import { getMessages, localePath } from '../site/config/i18n.ts';
 import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
 import { site } from '../site/config/site.ts';
 import { bookRoot } from '../site/config/books.ts';
+import { shelfPath } from '../site/config/shelf-section.ts';
 import { shelfEditions } from '../site/content/shelf-books.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
@@ -130,7 +131,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const home = bookRoot(bookId, locale), html = `<html lang="${getMessages(locale).lang}">`;
     const routes = entries.map(row => home + 'read/' + row.slug + '/');
     const link = (route: string, attrs = '') => `<a${attrs} href="${pagesBasePath}${route}">Read</a>`;
-    set(home, `${html}<title>${escapeHtml(title)}</title>${link(home + 'read/')}${link(routes[0])}</html>`);
+    set(home, `${html}<title>${escapeHtml(title)}</title>${link(home + 'read/')}${routes.map(route => link(route)).join('')}</html>`);
     set(home + 'read/', html + routes.map(route => link(route)).join('') + '</html>');
     for (const [i, { slug, sha256 }] of entries.entries()) set(routes[i], `${html}<article data-chapter-id="${slug}" data-source-sha256="${sha256}">
       <h1 id="heading">Title</h1></article>${i ? link(routes[i - 1], ' rel="prev"') : ''}${routes[i + 1] ? link(routes[i + 1], ' rel="next"') : ''}</html>`);
@@ -138,6 +139,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       chapterId: row.slug, chapterTitle: 'Title', headingId: 'heading', headingTitle: 'Title', locale, sourceHash: row.sha256, href: routes[i] + '#heading', text: 'Text',
     })) }), 'application/json');
   }
+  if (shelfEditions().length) set(shelfPath, `<html lang="zh-CN">${shelfEditions().map(({ bookId, locale }) => `<a href="${pagesBasePath}${bookRoot(bookId, locale)}">Read</a>`).join('')}</html>`);
   for (const { route, title, canonical } of practiceRoutes()) {
     const topic = route.split('/').length === 6 ? practiceTopic(route.split('/')[4]) : null;
     set(route, `<html lang="zh-CN"><head><title>${title} | 既然 AI 已经来了</title><link rel="canonical" href="${site.publicOrigin}${pagesBasePath}${canonical}"/></head>
@@ -178,9 +180,9 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
-    // Each shelf edition adds its home, its contents, and its first and last chapter.
+    // A shelf with books adds its own page. Each edition adds its home, its contents, and its first and last chapter.
     const shelf = shelfEditions();
-    const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), 0);
+    const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), shelf.length ? 1 : 0);
     const routes = 2 + chapters.length + english.length + 154 + practiceRoutes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.

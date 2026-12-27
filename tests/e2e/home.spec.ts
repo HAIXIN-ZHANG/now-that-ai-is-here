@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { shelfOpen } from '../../site/config/published.ts';
 import { practiceDirections } from '../../site/content/practice-directions.ts';
 import { at, computer, expect, expectReadable, largeText, open, phone, test } from './reader.ts';
 
@@ -6,8 +7,8 @@ const book = (page: Page, id: string) => page.locator(`#books [data-edition="${i
 
 test('the Chinese home page leads to reading and to practice', { tag: '@smoke' }, async ({ page }) => {
   await open(page, '/zh/');
-  await expect(page.locator('.landing-panel h2')).toHaveText(['慢慢读', '动手做', '最近更新']);
-  for (const [word, id] of [['慢慢读', 'read'], ['动手做', 'practice']]) {
+  await expect(page.locator('.landing-panel h2')).toHaveText(['慢慢读', '动手做', ...shelfOpen ? ['随便写'] : [], '最近更新']);
+  for (const [word, id] of [['慢慢读', 'read'], ['动手做', 'practice'], ...shelfOpen ? [['随便写', 'shelf']] : []]) {
     await page.locator('h1').getByRole('link', { name: word }).click();
     await expect(page).toHaveURL(at('/zh/#' + id));
     await expectReadable(page.locator(`#${id} h2`));

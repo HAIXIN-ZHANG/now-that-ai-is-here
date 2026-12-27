@@ -19,7 +19,8 @@ export function ShelfPanel() {
     <ShelfTitleFont />
     <div className={homeShelf()} data-arrive="">
       <ul data-books={books.length}>{shown.map(({ id, edition }) => <li key={id}>
-        <Link prefetch={false} href={edition.home} hrefLang={edition.language} aria-label={edition.title}>
+        <Link prefetch={false} href={edition.home} hrefLang={edition.language}>
+          <span className="visually-hidden">{edition.title}</span>
           <BookCover book={{ id, author: edition.author, cover: edition.cover }} title={titles[id]?.[edition.language] ?? null} />
         </Link>
       </li>)}</ul>

@@ -1,14 +1,16 @@
+import { shelfOpen } from '../../site/config/published.ts';
 import { at, computer, expect, expectReadable, open, pathOf, phone, test } from './reader.ts';
 
 const kinds = {
   'Chinese reading pages': [
-    ['/zh/', '既然 AI 已经来了，慢慢读，动手做。'], ['/zh/books/ai-wrote-it/', 'AI 写完了，能跑，然后呢？'],
+    ['/zh/', `既然 AI 已经来了，慢慢读，动手做${shelfOpen ? '，随便写' : ''}。`], ['/zh/books/ai-wrote-it/', 'AI 写完了，能跑，然后呢？'],
     ['/zh/books/everyday-life/', '省下来的时间，去哪儿了？'], ['/zh/books/production-guide/', '活交给 AI，我去钓会儿鱼'],
     ['/zh/read/', '目录'], ['/zh/books/everyday-life/read/', '目录'], ['/zh/read/map/', '全书地图'], ['/zh/read/parts/1/', '一个页面连着什么'],
     ['/zh/read/browser-foundations/', '页面出现之前，浏览器在忙什么？'], ['/zh/read/original-browser-foundations/', '页面出现之前，浏览器在忙什么？'],
     ['/zh/books/everyday-life/read/essay-05/', '对方三分钟就回了，我怎么又等了两个星期？'],
     ['/zh/books/production-guide/read/chapter-01/', '改完以后，能不能顺手别把它弄坏？'],
     ['/zh/books/volume-one/updates/', '这一版改了什么'], ['/zh/books/volume-one/known-issues/', '已知问题'], ['/zh/books/everyday-life/about/', '关于这一版'],
+    ...shelfOpen ? [['/zh/shelf/', '随便写']] : [],
   ],
   'practice pages': [
     ['/zh/practice/', '动手做'], ['/zh/practice/how-to-use/', '怎么用'], ['/zh/practice/course-signup/', '课程报名系统'], ['/zh/practice/frontend/', '前端'],

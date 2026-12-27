@@ -9,6 +9,7 @@ import { previewEditions } from '../site/content/preview-books.ts';
 import { shelfEditions } from '../site/content/shelf-books.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog, bookRoot, inCatalogue, readingRoot, type BookId } from '../site/config/books.ts';
+import { shelfPath } from '../site/config/shelf-section.ts';
 import { withBasePath } from '../site/config/deployment.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { bookMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
@@ -43,9 +44,19 @@ function verifyShelfHome(document: string, links: Links, { title, home, chapters
   for (const { route } of chapters) assert.ok(available.includes(pagesBasePath + route), home + ': missing ' + route);
 }
 
+// The shelf's own page leads to every book on it, in one language or the other.
+function verifyShelfPage(links: Links) {
+  const available = new Set(links.filter(({ attrs }) => isAvailable(attrs)).map(({ attrs }) => attrs.href));
+  for (const { bookId } of shelfEditions()) {
+    assert.ok((['zh', 'en'] as const).some(locale => available.has(pagesBasePath + bookRoot(bookId, locale))), shelfPath + ': no link to ' + bookId);
+  }
+}
+
 // An accidentally empty release projection must not turn the new checks off.
 function checkedEditions(additional: ExtraPage[]) {
-  const pages = additional.filter(row => row.bookId === 'series' || inCatalogue(row.bookId));
+  // The shelf's page is there exactly while the shelf has a book. The other pages have a fixed list.
+  assert.deepEqual(additional.filter(row => row.kind === 'bookshelf').map(row => row.route), shelfEditions().length ? [shelfPath] : [], 'Wrong shelf page');
+  const pages = additional.filter(row => row.kind !== 'bookshelf' && (row.bookId === 'series' || inCatalogue(row.bookId)));
   const inventory = previewEditions();
   const books = editions.map(({ bookId, locale, count }) => {
     const directory = readingRoot(bookId, locale);
@@ -370,6 +381,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     if (page?.bookId === 'life' && route.endsWith('/about/')) verifyProofLinks(document, route, locale);
     const shelved = shelf.find(book => book.home === route);
     if (shelved) verifyShelfHome(document, links, shelved);
+    else if (page?.kind === 'bookshelf') verifyShelfPage(links);
     else if (page?.kind === 'home' || page?.kind === 'shelf') {
       verifyHome(document, page, locale, links, expected, books);
     }

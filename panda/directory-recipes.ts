@@ -79,6 +79,8 @@ export const directoryLayout = defineRecipe({
 export const notePage = defineRecipe({
   className: 'note-page',
   base: {
+    // A notice has no link back above its heading, and keeps that space free.
+    '& > article:first-child': { marginTop: touch },
     '& article': {
       font: '400 token(fontSizes.reading.chinese)/1.88 token(fonts.readingChinese)',
       '&:lang(en)': { font: '400 token(fontSizes.reading.english)/1.67 token(fonts.readingEnglish)' },

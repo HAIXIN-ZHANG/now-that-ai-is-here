@@ -333,7 +333,7 @@ export const shelfBook = defineRecipe({
       },
       '& .shelf-actions': {
         justifyContent: 'start', marginTop: '14px', '& > .primary-action': { minWidth: '124px', [phone]: { width: '100%' } },
-        '& > .resume-card': { maxWidth: '30rem' }, '& > :is(.withdrawn-place, .reading-restart)': { flexBasis: '100%', margin: 0 },
+        '& > .resume-card': { maxWidth: '30rem' }, '& > :is(.withdrawn-place, .reading-restart)': { flexBasis: '100%', margin: 0 }, '& > .withdrawn-place': { padding: '12px' },
       },
       '& h2': { marginTop: '44px', font: `700 1.625rem/1.54 ${heading}`, [phone]: { marginTop: '36px', fontSize: '1.375rem' } },
       '& .shelf-chapters': { width: '100%', marginTop: '10px' },

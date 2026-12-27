@@ -24,6 +24,12 @@ export function StartBook({ item, locale }: { item: StartingBook; locale: Locale
   </>;
 }
 
+// Always with the year: a serial can rest for longer than one. Chinese has the spaces of the rest of the site: 2026 年 12 月 28 日.
+function longDate(day: string, locale: Locale) {
+  const date = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(day));
+  return locale === 'zh' ? date.replace(/\d+/g, ' $& ').trim() : date;
+}
+
 /** How far a book is written. A device with a saved place adds it, so a reader sees whether there is more. */
 export function BookState({ item, locale, finished, chapters, updated }: {
   item: StartingBook; locale: Locale; finished: boolean; chapters: number; /** The day of the latest new chapter. A private book has none. */ updated: string | null;
@@ -31,13 +37,10 @@ export function BookState({ item, locale, finished, chapters, updated }: {
   const { saved } = usePlace({ item, locale });
   const zh = locale === 'zh', last = item.chapters.at(-1)!;
   if (finished) return <p className="shelf-state">{zh ? `已完结，共 ${chapters} 章` : `Finished, ${chapters} chapters`}</p>;
-  // Always with the year: a serial can rest for longer than one.
-  const date = updated && new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-    .format(Date.parse(updated)).replace(/(\d+)(?=[年月日])|(?<=[年月])(?=\d)/g, '$& ').trim();
   const latest = saved?.chapter.chapterId === last.chapterId;
   return <p className="shelf-state">
     {last.number ? zh ? `写到第 ${last.number} 章` : `Up to chapter ${last.number}` : zh ? '写到序' : 'The preface is out'}
-    {date && <> · <time dateTime={updated}>{zh ? `${date}更新` : `Updated ${date}`}</time></>}
+    {updated && <> · <time dateTime={updated}>{zh ? `${longDate(updated, locale)}更新` : `Updated ${longDate(updated, locale)}`}</time></>}
     {saved && ' · ' + (zh ? '上次读到' : 'Last read: ') + (latest ? zh ? '最新一章' : 'the latest chapter' : placeLabel(item, locale, saved.chapter))}
   </p>;
 }
