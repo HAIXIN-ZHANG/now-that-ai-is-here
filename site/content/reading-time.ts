@@ -20,11 +20,19 @@ function readingText(node: Nodes): string {
   }
 }
 
-export function readingTimeMinutes(tree: Root): number {
+export type ReadingLength = { characters: number; words: number };
+
+export function readingLength(tree: Root): ReadingLength {
   const text = readingText(tree);
   const han = /\p{Script=Han}/gu;
   const characters = text.match(han)?.length ?? 0;
   const words = text.replace(han, ' ').match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu)?.length ?? 0;
+  return { characters, words };
+}
+
+export function minutesToRead({ characters, words }: ReadingLength): number {
   // Round once using a common denominator for 300 characters and 200 words per minute.
   return Math.max(1, Math.ceil((2 * characters + 3 * words) / 600));
 }
+
+export const readingTimeMinutes = (tree: Root) => minutesToRead(readingLength(tree));

@@ -48,12 +48,18 @@ A work opens in the shared reader below `/books/`. Another address or a new sect
 
 1. `npm run shelf new "书名" paper-boat` makes the private folder. The address is optional, but choose it before publishing.
 2. Write one file per chapter and language: `zh/01.md`, `en/01.md`. The number is the chapter's place, and `00` is a preface. The first line is the title. A `.txt` file works too, one paragraph per line. One language is enough.
-3. Fill in `book.json`: a one-line description per language, a `category` from `categories.json` or `null`, `finished`, and the book's own `rights`. Missing rights stop the build. A cover is optional: `cover.webp`, or `cover-zh.webp` and `cover-en.webp`, below 1 MB.
+3. Fill in `book.json`: a one-line description per language, `category`, `finished`, and the book's own `rights`. Missing rights stop the build. A cover is optional: `cover.webp`, or `cover-zh.webp` and `cover-en.webp`, below 1 MB. These are optional too:
+   - `tags`: up to six keys, such as `["mystery", "history"]`;
+   - `series`: `{ "id": "harbour", "place": 2 }`;
+   - `origin`: `original`, `continuation` or `translation`. The last two need a `credit` naming the source. A credit is not a permission, so settle the rights first;
+   - `note`: what a reader may want to know before starting, per language.
 4. `npm run shelf preview` shows the private books at the addresses it prints.
-5. `npm run shelf publish paper-boat 01 02` copies those chapters to [`book/shelf`](../book/shelf/) and marks the book published. Run it again for a later chapter or a correction. Once pushed, these files are public on GitHub, even before the site is released.
+5. `npm run shelf publish paper-boat 01 02` copies those chapters to [`book/shelf`](../book/shelf/) and marks the book published. Run it again for a later chapter or a correction, or with `details` instead of chapter numbers when only `book.json` or the cover changed. Once pushed, these files are public on GitHub, even before the site is released.
 6. Read the list that `npm run codegen` prints, then run `npm run check`. The list, the counts, search, sitemap and release checks all follow the folders.
 
-The `shelf` section in `works.ts` is still a draft, so its published books wait outside the site. The change that adds the shelf page sets it to `published`; `shelfByCategory()` in [`shelf-books.ts`](../site/content/shelf-books.ts) gives that page its books, newest first.
+Names live once, in Chinese and English, beside the books. [`categories.json`](../book/shelf/categories.json) holds the shelf's three categories. `tags.json` and `series.json` can also have a copy in the private folder: publishing a book copies only the names it uses. An unknown key stops with the closest ones, and `npm run shelf tags` counts the books behind each. Change a name freely; it is never part of an address, a reading place or a bookmark. Languages, chapters, length, reading time and PDFs are read from the files, so never type them.
+
+The `shelf` section in `works.ts` is still a draft, so its published books wait outside the site. The change that adds the shelf page sets it to `published`. `shelfList()` in [`shelf-books.ts`](../site/content/shelf-books.ts) gives that page its rows, and [`shelf-list.ts`](../site/content/shelf-list.ts) sorts, filters and searches them in the browser.
 
 ### Design system
 

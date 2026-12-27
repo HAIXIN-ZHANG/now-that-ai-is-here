@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { penName } from '../site/config/rights.ts';
-import { locales, readShelf, shelfDirectory, shelfIdProblem, type BookFile, type ShelfBook } from '../site/content/shelf-books.ts';
+import { locales, readShelf, shelfDirectory, shelfIdProblem, type BookFile, type ShelfBook, type ShelfNames } from '../site/content/shelf-books.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -32,6 +32,12 @@ function freeId(title: string, used: (id: string) => boolean) {
   }
 }
 
+/** Only a title that says what it is gives a category away. The author chooses the others. */
+function obviousCategory(title: string) {
+  return /长篇|\ba novel\b/i.test(title) ? 'novels' : /短篇|\bshort stor(?:y|ies)\b/i.test(title) ? 'short-stories'
+    : /随笔|散文|\bessays?\b/i.test(title) ? 'essays' : null;
+}
+
 export function newBook(drafts: string, shelf: string, title: string | undefined, wanted?: string) {
   if (!title?.trim()) return stop('Give the book a title: npm run shelf new "书名" paper-boat');
   const used = (id: string) => [drafts, shelf].some(directory => existsSync(path.join(directory, id)));
@@ -43,7 +49,7 @@ export function newBook(drafts: string, shelf: string, title: string | undefined
   const folder = path.join(drafts, id);
   mkdirSync(path.join(folder, original), { recursive: true });
   const file: BookFile = {
-    visibility: 'draft', category: null, original, title: { [original]: title.trim() }, line: { [original]: '' }, finished: false,
+    visibility: 'draft', category: obviousCategory(title), tags: [], series: null, origin: 'original', original, title: { [original]: title.trim() }, line: { [original]: '' }, finished: false,
     rights: { licence: 'all-rights-reserved', author: { ...penName }, year: Number(today().slice(0, 4)) },
   };
   writeFileSync(path.join(folder, 'book.json'), json(file), { flag: 'wx' });
@@ -54,7 +60,8 @@ export function newBook(drafts: string, shelf: string, title: string | undefined
 
 /** `01` is a chapter in the book's own language, `en/01` one in English, `all` every chapter of the original. */
 function chosenTexts(book: ShelfBook, wanted: readonly string[]) {
-  if (!wanted.length) stop(`Say which chapters: npm run shelf publish ${book.id} 01 02, or all`);
+  if (!wanted.length) stop(`Say which chapters: npm run shelf publish ${book.id} 01 02, or all. For new tags or another category, say details`);
+  if (wanted.join() === 'details') return [];
   const chosen = wanted.flatMap(word => {
     const [, language = book.original, chapter] = word.match(/^(?:(zh|en)\/)?(\d{1,4}|all)$/) ?? stop(`${word} is not a chapter`);
     const edition = book.editions[language as Locale];
@@ -66,10 +73,15 @@ function chosenTexts(book: ShelfBook, wanted: readonly string[]) {
 
 /** Copies the chosen texts into the repository's shelf. Whatever is not chosen stays private. */
 export function publishBook(drafts: string, shelf: string, id: string | undefined, wanted: readonly string[], date = today()) {
-  const { books, categories } = readShelf(drafts, { strict: false, names: readShelf(shelf).categories });
+  const { books, ...names } = readShelf(drafts, { strict: false, names: readShelf(shelf) });
   const book = books.find(item => item.id === id) ?? stop(`No book ${id ?? ''} in ${drafts}`);
   const chosen = chosenTexts(book, wanted);
   const target = path.join(shelf, book.id);
+  if (!chosen.length && !existsSync(target)) stop(`${book.id} is not published yet. Say which chapters to publish`);
+  if (!book.category) {
+    stop(`Choose a category first. Write one of these in ${path.join(drafts, book.id, 'book.json')}:\n` +
+      Object.entries(names.categories).map(([key, { zh, en }]) => `  "category": "${key}"   ${zh} / ${en}`).join('\n'));
+  }
   const file: BookFile = JSON.parse(readFileSync(path.join(drafts, book.id, 'book.json'), 'utf8'));
   const record = path.join(target, 'book.json');
   const before: Partial<BookFile> = existsSync(record) ? JSON.parse(readFileSync(record, 'utf8')) : {};
@@ -98,12 +110,16 @@ export function publishBook(drafts: string, shelf: string, id: string | undefine
   }
   const only = (names: BookFile['title'] = {}) => Object.fromEntries(languages.flatMap(locale => names[locale]?.trim() ? [[locale, names[locale]]] : []));
   writeFileSync(record, json({
-    ...file, title: only(file.title), line: only(file.line),
+    ...file, title: only(file.title), line: only(file.line), ...file.note && { note: only(file.note) },
+    // The source is named even when it was only written in a language that stays private.
+    ...file.credit && { credit: Object.keys(only(file.credit)).length ? only(file.credit) : file.credit },
     visibility: 'published', published: before.published ?? date, revised: changed.length || !before.revised ? date : before.revised,
   } satisfies BookFile));
-  if (book.category) {
-    const list = path.join(shelf, 'categories.json');
-    writeFileSync(list, json({ ...JSON.parse(existsSync(list) ? readFileSync(list, 'utf8') : '{}'), [book.category]: categories[book.category] }));
+  // Only the names this book uses go along. Those of private books stay private.
+  for (const [list, keys] of [['tags', book.tags], ['series', book.series ? [book.series.id] : []]] as const) {
+    const shared = path.join(shelf, list + '.json');
+    const used = Object.fromEntries(keys.map(key => [key, names[list][key]]));
+    if (keys.length) writeFileSync(shared, json({ ...JSON.parse(existsSync(shared) ? readFileSync(shared, 'utf8') : '{}'), ...used }));
   }
   const after = readShelf(shelf).books.find(item => item.id === book.id)!;
   return { book: after, changed };
@@ -118,7 +134,7 @@ function list(books: readonly ShelfBook[], empty: string) {
 
 function preview(drafts: string, port = '4400') {
   if (!/^\d{4,5}$/.test(port)) stop('The port is a number: npm run shelf preview 4400');
-  const { books } = readShelf(drafts, { strict: false, names: readShelf(shelfDirectory).categories });
+  const { books } = readShelf(drafts, { strict: false, names: readShelf(shelfDirectory) });
   if (!books.length) stop('No private books yet. Start one: npm run shelf new "书名"');
   execFileSync('npm', ['run', 'codegen'], { cwd: root, stdio: 'inherit' });
   console.log(`\nPrivate books, on this computer only, from ${drafts}`);
@@ -140,6 +156,19 @@ function preview(drafts: string, port = '4400') {
   });
 }
 
+/** Every tag, category and series with the number of books that use it, private books included. */
+export function countNames(drafts: string, shelf: string) {
+  const open = readShelf(shelf);
+  const { books: own, ...names } = readShelf(drafts, { strict: false, names: open });
+  const books = [...own, ...open.books.filter(book => !own.some(({ id }) => id === book.id))];
+  const count = (list: keyof ShelfNames, uses: (book: ShelfBook, key: string) => boolean) => Object.entries(names[list])
+    .map(([key, { zh, en }]) => ({ key, zh, en, books: books.filter(book => uses(book, key)).length }));
+  return {
+    tags: count('tags', (book, key) => book.tags.includes(key)).sort((a, b) => b.books - a.books),
+    categories: count('categories', (book, key) => book.category === key), series: count('series', (book, key) => book.series?.id === key),
+  };
+}
+
 function main([command, ...words]: string[]) {
   const drafts = draftsDirectory();
   if (command === 'new') {
@@ -149,18 +178,26 @@ function main([command, ...words]: string[]) {
       `  Its address will be ${bookRoot(id as ShelfBook['id'], original)} Rename the folder before you publish to change that, not after.\n` +
       '  book.json says all rights reserved. Change it there if you want another licence.\n  See it: npm run shelf preview');
   } else if (command === 'preview') preview(drafts, words[0]);
-  else if (command === 'publish') {
+  else if (command === 'tags') {
+    for (const [list, rows] of Object.entries(countNames(drafts, shelfDirectory))) {
+      console.log(list + (rows.length ? '' : ': none yet'));
+      for (const { key, zh, en, books } of rows) console.log(`  ${String(books).padStart(3)}  ${key}  ${zh} / ${en}`);
+    }
+    console.log(`Add a private tag or series in ${drafts}/tags.json or series.json: "key": { "zh": "…", "en": "…" }`);
+  } else if (command === 'publish') {
     const { book, changed } = publishBook(drafts, shelfDirectory, words[0], words.slice(1));
-    console.log(changed.length ? `Copied to ${path.join(shelfDirectory, book.id)}: ${changed.join(', ')}` : 'These texts were already there.');
+    console.log(changed.length ? `Copied to ${path.join(shelfDirectory, book.id)}: ${changed.join(', ')}` : 'No text or cover changed.');
     console.log('The book as published now:');
     list([book], '');
     console.log('Nothing is online yet. Once these files are pushed, anyone can read them on GitHub.');
   } else {
     console.log('npm run shelf new "书名" [address]           start a private book\n' +
       'npm run shelf preview [port]                 read the private books in a browser on this computer\n' +
-      'npm run shelf publish <book> 01 02 | all     copy those chapters into the repository; en/01 is an English one\n');
+      'npm run shelf publish <book> 01 02 | all     copy those chapters into the repository; en/01 is an English one\n' +
+      'npm run shelf publish <book> details         update only its description, category, tags and cover\n' +
+      'npm run shelf tags                           count the books behind each tag, category and series\n');
     console.log('Private, in ' + drafts);
-    list(readShelf(drafts, { strict: false, names: readShelf(shelfDirectory).categories }).books, 'none');
+    list(readShelf(drafts, { strict: false, names: readShelf(shelfDirectory) }).books, 'none');
     console.log('Published, in ' + shelfDirectory);
     list(readShelf(shelfDirectory).books, 'none');
   }
