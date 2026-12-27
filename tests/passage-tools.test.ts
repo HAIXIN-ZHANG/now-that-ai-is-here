@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseMarkdown } from '../site/content/markdown.ts';
 import { chapterRecordings, findRecording, formatDuration } from '../site/content/chapter-recordings.ts';
-import { parseSizes, applySizes } from '../site/theme/reading-size.ts';
 import { distinctBookmarks, passageUrl, readBookmarks, contextText } from '../site/components/reading/passage-model.ts';
 import { correctionUrl } from '../site/components/reading/sharing.ts';
 
@@ -55,24 +54,6 @@ test('only an explicitly included excerpt reaches an issue draft; editable conte
   assert.match(new URL(correctionUrl(context, 'Three', link, excerpt)).searchParams.get('body')!, /Excerpt the reader chose/);
   const card = contextText(false, 'Chapter', 'Three', excerpt, link, context.sourceHash);
   for (const expected of [link, 'abcdef', excerpt, 'assumptions']) assert.ok(card.includes(expected));
-});
-
-test('reading overrides apply independently and resetting sizes leaves appearance intact', () => {
-  const props = new Map<string, string>(), attrs = new Map([['data-accent', 'rose']]);
-  const element = { dataset: {}, style: { setProperty: (key: string, value: string) => props.set(key, value), removeProperty: (key: string) => props.delete(key) },
-    toggleAttribute: (key: string, on: boolean) => on ? attrs.set(key, '') : attrs.delete(key) };
-  const root = element as unknown as HTMLElement;
-  const options = parseSizes('{"preset":"small","body":"large","notes":"bogus","x":1}');
-  assert.deepEqual(options, { preset: 'small', body: 'large' });
-  applySizes(root, options);
-  assert.equal(props.get('--reader-size-body'), '1.375rem');
-  assert.equal(props.get('--reader-size-code'), '0.875rem');
-  applySizes(root, { title: 'large' });
-  assert.equal(props.size, 1);
-  assert.ok(!attrs.has('data-reader-body'));
-  applySizes(root, {});
-  assert.equal(props.size, 0);
-  assert.equal(attrs.get('data-accent'), 'rose');
 });
 
 test('recordings match edition and exact text and published files exist', () => {

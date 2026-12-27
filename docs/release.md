@@ -21,9 +21,9 @@ CI runs lint, type checks, unit tests, both static builds and both export verifi
 | Push to main | Smoke | Core | Yes |
 | Manual **CI** run | All | All | No |
 
-The [engineering guide](engineering.md#reproduce-a-failure) lists the commands and explains the tiers. Run local diagnostics when changing the corresponding design or behavior. Pull requests run core so a blocking regression is caught before merge. CI runs the local diagnostics only when someone starts **CI → Run workflow** on a branch. A manual CI run never publishes or qualifies a commit for release.
+The [engineering guide](engineering.md#run-the-tests) lists the commands and explains the tags. Core is every test except the one tagged `@local`. CI includes that one only when someone starts **CI → Run workflow** on a branch. A manual CI run never publishes or qualifies a commit for release.
 
-On macOS or Linux, optionally compare WebKit after a local build with `npm run test:e2e:install:webkit` and `npm run test:e2e:webkit`. Repeat the install after `npm ci` replaces `node_modules`. Use the same `NEXT_PUBLIC_BASE_PATH` as the build. This local check does not gate releases or replace testing Safari on an iPhone.
+Before a release, also do the [short Safari run](engineering.md#run-the-tests) on macOS or Linux. It is local and does not replace testing Safari on an iPhone.
 
 A pull request skips the browser tests only when every changed file is documentation: `docs/`, `book/planning/` or one of the root guides listed in [`ci-browser-scope.mjs`](../scripts/ci-browser-scope.mjs). Any other file, or a change that cannot be read, runs them. Pushes to main always run the browser checks, including documentation-only changes.
 

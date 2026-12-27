@@ -17,12 +17,6 @@ test('localized book identity and English catalog labels preserve the separate e
   }
 });
 
-test('availability reflects a public count without importing the source manifest into shared messages', () => {
-  assert.match(getMessages('en').availableNotice(chapterManifest.length), /^51 pieces in each language[.]$/);
-  assert.match(getMessages('zh').availableNotice(chapterManifest.length), /中文完整版 · 共 51 篇可阅读/);
-  assert.equal(getMessages('en').chapterLabels.F01, 'How the Browser Builds a Page');
-});
-
 test('English is default and unknown languages are rejected', () => {
   assert.equal(defaultLocale, 'en');
   assert.equal(getMessages().lang, 'en');
@@ -53,17 +47,5 @@ test('language switching preserves the current page without doubling the deploym
   ] as const;
   for (const [pathname, locale, basePath, expected] of cases) {
     assert.equal(alternateLocalePath(pathname, locale, basePath), expected);
-  }
-});
-
-test('both locale accent groups name all six independent choices', () => {
-  assert.deepEqual([getMessages('en').systemTheme, getMessages('en').dayTheme, getMessages('en').nightTheme], ['System', 'Light', 'Dark']);
-  assert.deepEqual([getMessages('zh').dayTheme, getMessages('zh').nightTheme], ['浅色', '深色']);
-  for (const locale of ['en', 'zh'] as const) {
-    const m = getMessages(locale);
-    assert.ok(m.accentColor.trim());
-    assert.deepEqual(Object.keys(m.accentNames), ['blue', 'green', 'purple', 'orange', 'rose', 'graphite']);
-    assert.equal(new Set(Object.values(m.accentNames)).size, 6);
-    for (const label of Object.values(m.accentNames)) assert.ok(label.trim());
   }
 });

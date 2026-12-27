@@ -37,32 +37,21 @@ See the [developer guide's setup](site/DEVELOPMENT.md#environment-and-commands) 
 
 ## Validate a website change
 
-Run the quality checks, then build and verify the root-path export:
+Run the quality checks, then build the export for the GitHub Pages address, check it and run the browser tests in Chromium:
 
 ```sh
 npm run check
-NEXT_PUBLIC_BASE_PATH='' npm run build
-NEXT_PUBLIC_BASE_PATH='' npm run verify:export
-```
-
-`check` runs lint, strict application/tooling TypeScript checks and Node tests. To check rendered behavior, install the project's Chromium browser if needed, then test the export just built:
-
-```sh
-npm run test:e2e:install
-NEXT_PUBLIC_BASE_PATH='' npm run test:e2e
-```
-
-Also verify the GitHub Pages project path before proposing a website change:
-
-```sh
 npm run build:pages
 NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
+npm run test:e2e:install
 NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e
 ```
 
+`check` runs lint, strict application/tooling TypeScript checks and Node tests. While working, run only the affected browser tests. The [engineering guide](docs/engineering.md#run-the-tests) lists the commands, the tags and the checks before a release.
+
 Browser tests use the local static export in `site/out/`, start their own server at `127.0.0.1:4179` and do not build automatically. Keep the base path identical for each build, verifier and browser run; each build replaces the previous export. The [browser verification guide](site/DEVELOPMENT.md#maintained-browser-verification) covers Linux browser prerequisites and failure traces. Generated output, local notes and browser artifacts do not belong in commits.
 
-In a pull request, describe the problem, the change and the checks actually performed, including anything untested. The [CI workflow](.github/workflows/ci.yml) runs quality checks and both export/browser configurations. For a documentation-only correction, check the affected wording, links and command references; distinguish source inspection from commands you actually ran.
+In a pull request, describe the problem, the change and the checks actually performed, including anything untested. The [CI workflow](.github/workflows/ci.yml) runs the quality checks, both exports and the browser tests. For a documentation-only correction, check the affected wording, links and command references; distinguish source inspection from commands you actually ran.
 
 ## Release and recovery
 
