@@ -162,7 +162,7 @@ Each build replaces `site/out/`, and the browser tests use the export that is th
 | --- | --- |
 | `@safari` | Depends on the browser: Back, reload, saved places, search, menus and touch. The short Safari run. |
 | `@smoke` | The essential journeys. CI also runs them at the root address. |
-| `@local` | Left out of CI for pull requests and `main`. Only the computer sweep with 200% text. |
+| `@local` | Left out of CI for pull requests and `main`. The computer sweep with 200% text, and the shelf page with sample books, which starts a development server on 4402. |
 
 Add a test when a reader would notice the fault and no other test would. Use one phone size and one computer size from the [shared helpers](../tests/e2e/reader.ts), and one book and language, unless the case is truly different. Prefer the export check or a unit test when no browser is needed.
 

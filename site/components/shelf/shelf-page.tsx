@@ -10,7 +10,7 @@ import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { StructuredData } from '../structured-data.tsx';
 import { shelfPage } from '../../styled-system/recipes/shelf-page.js';
-import { ShelfBrowser } from './shelf-browser.tsx';
+import { ShelfBrowser } from './shelf-browser-later.tsx';
 import type { CoverTitles } from './shelf-book.tsx';
 
 const lines = {
