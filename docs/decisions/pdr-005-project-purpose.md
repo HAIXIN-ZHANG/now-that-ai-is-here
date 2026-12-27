@@ -4,6 +4,29 @@ Status: **Accepted.** On 27 November 2026 the author confirmed the purpose, the 
 
 Execution happens later, in one coordinated pass (see [Adoption sequence](#adoption-sequence)). This record does not itself change the roadmap, the PRD or the board.
 
+## One line and one front door · 27 December 2026
+
+The project has grown from one book to three books and a practice section. The author decided that it stands on one line:
+
+> 看懂它，用起来，然后把省下来的时间，拿去做自己想做的事。
+>
+> Understand it, put it to use, then spend the time you save on something you want to do.
+
+What this decides:
+
+- **随便写, the author's own fiction and other writing, stays in this project.** Nothing is published yet. The site, its search information and the README must not present it as if it exists.
+- **The main address opens the project's home page, not Volume I.**
+
+The addresses that follow from the second decision:
+
+| Address | Opens |
+| --- | --- |
+| `/` and `/zh/` | The project's home page in English and Chinese |
+| `/books/ai-wrote-it/` and `/zh/books/ai-wrote-it/` | Volume I's introduction, which used to be at `/` and `/zh/` |
+| `/books/` and `/zh/books/` | The same home pages, so old links work. They name `/` and `/zh/` as canonical and stay out of the sitemap |
+
+Every chapter, map, part, PDF, feed and practice address stays as it was, and so do the storage keys for saved places, bookmarks and settings. This replaces the 24 December scope of “three books and a practice section”. The readers, order and upkeep set that day still apply. How far 动手做 grows, who writes the fiction and how it is licensed are not decided here.
+
 ## Widened direction · 24 December 2026
 
 The author asked for the project's description and direction to be updated. It began as a book. It is now something to maintain, and it also helps people get started quickly. That is a current direction of development.

@@ -8,6 +8,8 @@ On 18 December 2026 the author chose **Now That AI Is Here** as the series name,
 
 This supersedes the November deferral of a series name, the restriction to the author page and the instruction to keep the old repository name and Pages prefix. The repository becomes `HAIXIN-ZHANG/now-that-ai-is-here` and the Pages base becomes `/now-that-ai-is-here/`. Keep all routes below that prefix, including chapter slugs, passage IDs and download filenames. Preserve historical records and the original 209-page PDF unchanged. In the 293-page revised PDF, update only the two link destinations. Keep the text and layout intact. The [release runbook](../release.md) governs the switch and public checks.
 
+On 27 December 2026 the author set [one line for the project and new home page addresses](pdr-005-project-purpose.md#one-line-and-one-front-door--27-december-2026). The series name, tagline and all addresses below the books stay the same.
+
 ## Context
 
 Three things were unclear before this decision:

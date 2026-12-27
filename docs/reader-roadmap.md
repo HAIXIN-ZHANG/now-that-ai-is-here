@@ -4,7 +4,7 @@
 
 *On software, work, and everyday life.*
 
-[English bookshelf](https://haixin-zhang.github.io/now-that-ai-is-here/books/) · [中文书架](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/)
+[English home](https://haixin-zhang.github.io/now-that-ai-is-here/) · [中文首页](https://haixin-zhang.github.io/now-that-ai-is-here/zh/)
 
 ## Read now
 

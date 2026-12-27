@@ -1,8 +1,10 @@
 # Now That AI Is Here
 
-*On software, work, and everyday life.*
+**Understand it, put it to use, then spend the time you save on something you want to do.**
 
-[Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/books/) · [中文书架](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/) · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/) · [PDF downloads / 下载](docs/reader-roadmap.md#downloads)
+**看懂它，用起来，然后把省下来的时间，拿去做自己想做的事。**
+
+[Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/) · [中文首页](https://haixin-zhang.github.io/now-that-ai-is-here/zh/) · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/) · [PDF downloads / 下载](docs/reader-roadmap.md#downloads)
 
 I wanted to know what happened after AI wrote the code. Then I wanted to know what happened to all the time it was supposed to save me. Some of it, it turns out, went into building this website.
 

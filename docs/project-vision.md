@@ -1,18 +1,26 @@
 # Project vision
 
-Updated 24 December 2026. This page covers who the project is for, what it tries to do, and what kind of place the site is. The [roadmap](roadmap.md) holds the order of work; decisions and their reasons are in the [decision records](decisions/README.md). The earlier, longer vision is [archived](archive/project-vision-2026-11-27.md).
+Updated 27 December 2026. This page covers who the project is for, what it tries to do, and what kind of place the site is. The [roadmap](roadmap.md) holds the order of work; decisions and their reasons are in the [decision records](decisions/README.md). The earlier, longer vision is [archived](archive/project-vision-2026-11-27.md).
 
 ## In one sentence
 
-**Now That AI Is Here** helps people understand what AI builds, learn the basics by building something themselves, and think about how to live with it.
+**Understand it, put it to use, then spend the time you save on something you want to do.**
 
-中文：AI 已经来了。看懂它做的东西，自己动手做一遍，再想想日子怎么过。
+中文：看懂它，用起来，然后把省下来的时间，拿去做自己想做的事。
+
+The author set this line on 27 December 2026 ([PDR-005](decisions/pdr-005-project-purpose.md#one-line-and-one-front-door--27-december-2026)). The parts line up with it like this:
+
+| The line | The part | Where it stands |
+| --- | --- | --- |
+| Understand it · 看懂它 | The three books | Published in the editions each book lists |
+| Put it to use · 用起来 | 动手做, for people starting out | Published in Chinese. Topics without a prompt are marked 还没写. |
+| Something you want to do · 做自己想做的事 | 随便写, the author's fiction and other writing | Planned and unpublished. The site does not mention it. |
 
 ## From three books to a place to learn
 
 The project began as one book, then became three and a website to read them on. On 24 December 2026 the author widened it: the project is now also there to help people get started quickly, and to be looked after over time rather than finished once ([PDR-005](decisions/pdr-005-project-purpose.md#widened-direction--24-december-2026)). The author reports that the first readers are mostly new graduates, job seekers and junior engineers. They need the basics, and reading alone does not give them a first piece of work to show.
 
-The books stay the core. The practice section, 动手做, stands beside them. It is not an extra for later.
+The books stay the core. The practice section, 动手做, stands beside them as the place to put them to use.
 
 ## The premise
 
@@ -24,10 +32,10 @@ The author writes from his own reading, projects and recent working life. The to
 
 | Part | For | What a reader gets |
 | --- | --- | --- |
-| **动手做** (practice section, Chinese for now) | People starting out: new graduates, job seekers and junior engineers | Small jobs done with the reader's own AI, in an order that ends with something they can open and show |
 | **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | People who can build with AI but cannot yet explain why it works or breaks: engineers strong in one layer, career changers, newer developers | One course-enrolment story, followed through the page, API, data, background work, release, incidents and AI inside the product, explained precisely enough to check |
 | **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Engineers, tech leads and hiring managers weighing how to work with AI | A short, honest account of this project: vibe coding, role-playing agents, then two AIs checking each other, with the rework left in |
 | **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Everyday readers; no coding needed | Conversational pieces on how AI changes work, home and free time, each with a small practice to take away |
+| **动手做** (practice section, Chinese for now) | People starting out: new graduates, job seekers and junior engineers | Small jobs done with the reader's own AI, in an order that ends with something they can open and show |
 
 **One example runs through both halves.** Volume I follows a course enrolment to explain the system behind it. In the practice section the reader builds a course sign-up, one version at a time. Someone stuck on a step can read why it works. Someone who has read why can go and make it.
 
