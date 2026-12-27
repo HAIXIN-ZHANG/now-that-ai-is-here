@@ -44,6 +44,17 @@ A layer may import from the ones above it in this table, never from the ones bel
 
 A work opens in the shared reader below `/books/`. Another address or a new section page needs its own route and an accepted design first.
 
+**A book on the shelf is one folder, and needs no code change.** The folder name is its ID and its address, `/books/<id>/`, and never changes after publication. Private books live in `.local/shelf/` of the main checkout, which git ignores and every worktree shares. Only the server that `npm run shelf preview` starts reads that folder. A build never does (**checked**).
+
+1. `npm run shelf new "书名" paper-boat` makes the private folder. The address is optional, but choose it before publishing.
+2. Write one file per chapter and language: `zh/01.md`, `en/01.md`. The number is the chapter's place, and `00` is a preface. The first line is the title. A `.txt` file works too, one paragraph per line. One language is enough.
+3. Fill in `book.json`: a one-line description per language, a `category` from `categories.json` or `null`, `finished`, and the book's own `rights`. Missing rights stop the build. A cover is optional: `cover.webp`, or `cover-zh.webp` and `cover-en.webp`, below 1 MB.
+4. `npm run shelf preview` shows the private books at the addresses it prints.
+5. `npm run shelf publish paper-boat 01 02` copies those chapters to [`book/shelf`](../book/shelf/) and marks the book published. Run it again for a later chapter or a correction. Once pushed, these files are public on GitHub, even before the site is released.
+6. Read the list that `npm run codegen` prints, then run `npm run check`. The list, the counts, search, sitemap and release checks all follow the folders.
+
+The `shelf` section in `works.ts` is still a draft, so its published books wait outside the site. The change that adds the shelf page sets it to `published`; `shelfByCategory()` in [`shelf-books.ts`](../site/content/shelf-books.ts) gives that page its books, newest first.
+
 ### Design system
 
 [Figma](decisions/pdr-011-figma-first.md) decides how something looks. Code gives each decision one name.
