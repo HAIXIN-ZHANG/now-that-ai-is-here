@@ -10,6 +10,7 @@ import { notFound } from 'next/navigation';
 import { cache, Fragment } from 'react';
 import { bookCatalog, hasEdition, inCatalogue, openEdition, readingRoot, type BookId } from '../config/books.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../config/i18n.ts';
+import { shelfName, shelfPath } from '../config/shelf-section.ts';
 import { readingMetadata, updatesText } from '../config/page-metadata.ts';
 import { chapterOpening } from '../content/chapter-display.ts';
 import { openingText } from '../content/page-descriptions.ts';
@@ -20,7 +21,8 @@ import { chapterData, contentsData, pageData } from '../content/structured-data.
 import { StructuredData } from './structured-data.tsx';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ShelfNoticePage, shelfNoticeMetadata } from './shelf-notice.tsx';
-import { PreviewEntryPage, ShelfEntryPage, entryMetadata } from './preview-entry.tsx';
+import { PreviewEntryPage, entryMetadata } from './preview-entry.tsx';
+import { ShelfBookPage } from './shelf/shelf-book-page.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { ChapterNavigation, type ChapterNavigationGroup } from './reading/chapter-navigation.tsx';
 import { ChapterOpener } from './reading/chapter-opener.tsx';
@@ -142,7 +144,9 @@ function Footer({ page }: { page: PreviewPage }) {
       {edition && notes && <Link href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
       {notes && <Link href={root + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>}
       {other && <Link href={other} hrefLang={zh ? 'en' : 'zh'}>{zh ? 'English' : '中文'}</Link>}
-      <Link href={bookSelectionPath(locale)}>{messages.books}</Link>
+      {/* A shelf reader goes back to the shelf. It is a Chinese page, so an English reader keeps the home page too. */}
+      {(notes || !zh) && <Link href={bookSelectionPath(locale)}>{messages.books}</Link>}
+      {!notes && <Link href={shelfPath} hrefLang="zh">{zh ? shelfName.zh : shelfName.en + ' · 中文'}</Link>}
     </nav>
   </footer>;
 }
@@ -184,7 +188,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const { finished, moves } = shelfState(edition);
   if (isEntrance(page) && edition) {
     if (!isShelfEdition(edition)) return <PreviewEntryPage locale={locale} current={edition.bookId} />;
-    return <ShelfEntryPage edition={edition} alternate={other} />;
+    return <ShelfBookPage edition={edition} alternate={other} />;
   }
   const log = page.route.endsWith('/updates/');
   const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}

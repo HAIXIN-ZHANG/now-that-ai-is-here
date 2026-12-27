@@ -132,6 +132,6 @@ export function ShelfBrowser({ list, titles, only }: Props) {
         })}</ul></noscript>
       </div>}
     </section>
-    {!!found.length && <BooksBeside id="shelf-near" title="类似的书" books={near.map(({ book }) => book)} names={list} titles={titles} />}
+    {!!found.length && <BooksBeside id="shelf-near" title="类似的书" books={near.map(({ book }) => ({ book }))} names={list} titles={titles} />}
   </div>;
 }

@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { penName } from '../site/config/rights.ts';
-import { readShelf, shelfDirectory, type ShelfBook } from '../site/content/shelf-books.ts';
+import { readShelf, shelfDirectory, shelfHeadings, type ShelfBook } from '../site/content/shelf-books.ts';
 import { locales, shelfIdProblem, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
 import { describeImport, readManuscript, writeImport } from './shelf-import.ts';
-import { json, planPublish, planWithdraw, publicTitles, today, type Places } from './shelf-change.ts';
+import { json, planPublish, planWithdraw, today, type Places } from './shelf-change.ts';
 import { confirmChange, describePublish, describeWithdraw, printNotTaken, typedYes } from './shelf-report.ts';
 import { previewFont, titleFont } from './shelf-font.ts';
 import { clearPreviewCache, root, notePreview, stop, work } from './shelf-state.ts';
@@ -68,7 +68,7 @@ function list(books: readonly ShelfBook[], empty: string) {
 
 function preview(drafts: string, port = '4400') {
   if (!/^\d{4,5}$/.test(port)) stop('The port is a number: npm run shelf preview 4400');
-  const { books } = readShelf(drafts, { open: false, names: readShelf(shelfDirectory) });
+  const { books, ...names } = readShelf(drafts, { open: false, names: readShelf(shelfDirectory) });
   if (!books.length) stop('No private books yet. Start one: npm run shelf new "书名"');
   execFileSync('npm', ['run', 'codegen'], { cwd: root, stdio: 'inherit' });
   console.log(`\nPrivate books, on this computer only, from ${drafts}`);
@@ -81,7 +81,7 @@ function preview(drafts: string, port = '4400') {
   // and their generated types would also stop the next type check.
   // A preview that is killed cannot clear it. The note it leaves makes the next build do that.
   clearPreviewCache();
-  const font = previewFont([...publicTitles(readShelf(shelfDirectory)), ...publicTitles({ books })]);
+  const font = previewFont([...shelfHeadings(readShelf(shelfDirectory)), ...shelfHeadings({ ...names, books })]);
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', 'site', '--hostname', '127.0.0.1', '--port', port], {
     cwd: root, stdio: 'inherit', detached: true, env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, ...font, NEXT_PUBLIC_SHELF_PREVIEW: 'yes' },
   });

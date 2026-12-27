@@ -672,8 +672,7 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
     assert.equal(links.some(link => link.hreflang === (locale === 'en' ? 'zh' : 'en')), additionalRoutes.has(other), page + ': wrong language link');
     const chapterLinks = kind === 'chapter' ? [] : additional
       .filter(item => item.kind === 'chapter' && item.bookId === bookId && item.locale === locale).map(item => basePath + item.route);
-    const required = kind === 'home' ? [basePath + route + 'read/', chapterLinks[0]] : chapterLinks;
-    for (const href of required) assert.ok(links.some(link => link.href === href), page + ': missing link to ' + href);
+    for (const href of chapterLinks) assert.ok(links.some(link => link.href === href), page + ': missing link to ' + href);
     if (kind !== 'chapter') assert.ok(html.includes('© <!-- -->' + escapeHtml(shelf.author)) && html.includes('>' + escapeHtml(shelf.licence.name) + '<'), page + ': wrong rights');
   } else if (kind === 'bookshelf') {
     // Without JavaScript too, every published book is one link away.

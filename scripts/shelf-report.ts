@@ -6,7 +6,7 @@ import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { readableBooks, readShelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { locales, type BookFile } from '../site/content/shelf-file.ts';
-import { changedFiles, discardChange, applyChange, publicTitles, type Change } from './shelf-change.ts';
+import { changedFiles, discardChange, applyChange, type Change } from './shelf-change.ts';
 import { titlesWithoutFont, withoutFont } from './shelf-font.ts';
 
 const zhOrEn = { zh: 'Chinese', en: 'English' };
@@ -110,7 +110,7 @@ export function describePublish(change: Change, draft: ShelfBook) {
     ...names,
     kept.length ? 'Stays private: ' + kept.join('; ') : ignored.length ? 'No other chapter stays private.' : 'Nothing else is in the private folder of this book.',
     ...ignored.length ? ['Not taken:', ...ignored.map(line => '  ' + line)] : [],
-    ...withoutFont(titlesWithoutFont(publicTitles({ books: [book] }), candidate)),
+    ...withoutFont(titlesWithoutFont(Object.values(book.editions).map(({ title }) => title), candidate)),
     files.length ? 'Files: ' + files.join('  ') : 'Nothing changes.',
   ].join('\n');
 }

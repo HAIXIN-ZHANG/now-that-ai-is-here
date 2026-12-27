@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { bookRoot, type ShelfFacts, type ShelfId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
-import { licences, type Rights } from '../config/rights.ts';
+import { licenceIn, licences, type Rights } from '../config/rights.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { fontCharacters, shelfFontFile } from './heading-font.ts';
 import { parseMarkdown } from './markdown.ts';
@@ -155,7 +155,7 @@ function readEdition(book: Folder, locale: Locale): ShelfEdition | undefined {
     bookId: id, locale, title, author, notice: '', entries, about: [], line: file.line?.[locale]?.trim() || null, directory, coverFile, length, pdf,
     chapters, finished, former: formerChapters(file, record, entries),
     published: record?.published ?? null, latestChapter: record?.latestChapter ?? null, corrected: record?.corrected ?? null,
-    shelf: { title, author, licence: licences[file.rights.licence], cover: coverFile && `/shelf-files/${id}-${locale}${path.extname(coverFile)}` },
+    shelf: { title, author, licence: licenceIn(file.rights.licence, locale), cover: coverFile && `/shelf-files/${id}-${locale}${path.extname(coverFile)}` },
   };
 }
 
@@ -201,6 +201,13 @@ function readNames(directory: string, list: keyof ShelfNames, before?: SharedNam
   return names;
 }
 
+/** Everything about the shelf that a page sets in the heading font: the titles, and the names above a list of books. */
+export function shelfHeadings({ books, tags, series }: Pick<Shelf, 'books' | 'tags' | 'series'>) {
+  if (!books.length) return [];
+  const names = [...Object.values(series), ...Object.values(tags).filter(({ topic }) => topic)].flatMap(({ zh, en }) => [zh, en]);
+  return [...books.flatMap(({ editions }) => Object.values(editions).map(({ title }) => title)), ...names];
+}
+
 /** Reads and checks every book in a folder, or `only` one. `open` is the repository's own folder, where nothing else may lie around. */
 export function readShelf(directory: string, { open = true, names: before, only }: { open?: boolean; names?: ShelfNames; only?: string } = {}): Shelf {
   // The private folder may add tags and series. The categories are the shelf's own and few.
@@ -232,7 +239,7 @@ export function readShelf(directory: string, { open = true, names: before, only 
   // A character of a private title would show in the public file, so it may hold nothing else.
   const font = path.join(directory, path.basename(shelfFontFile));
   if (open && existsSync(font)) {
-    const known = new Set(books.flatMap(({ file }) => Object.values(file.title).join('')).join(''));
+    const known = new Set([...shelfHeadings({ ...names, books }), ...books.flatMap(({ file }) => Object.values(file.title))].join(''));
     const others = [...fontCharacters(readFileSync(font), Infinity)].filter(character => !known.has(character));
     if (others.length) throw new Error(`Shelf: titles.woff2 holds characters that no published title has: ${others.join('')}. Build it again: npm run heading-font`);
   }

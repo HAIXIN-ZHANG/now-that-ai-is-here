@@ -37,10 +37,10 @@ function shelfSample() {
 type Book = Pick<ReturnType<typeof checkedEditions>[number], 'home' | 'directory' | 'outline'> &
   { bookId: BookId; locale: Locale; chapters: { id: string; route: string; sha256?: string }[] };
 
-function verifyShelfHome(document: string, links: Links, { title, home, directory, chapters }: ReturnType<typeof shelfSample>[number]) {
+function verifyShelfHome(document: string, links: Links, { title, home, chapters }: ReturnType<typeof shelfSample>[number]) {
   assert.ok(document.includes(`<title>${escapeHtml(title)}</title>`), home + ': wrong shelf book title');
   const available = links.filter(({ attrs }) => isAvailable(attrs)).map(({ attrs }) => attrs.href);
-  for (const path of [directory, chapters[0].route]) assert.ok(available.includes(pagesBasePath + path), home + ': missing ' + path);
+  for (const { route } of chapters) assert.ok(available.includes(pagesBasePath + route), home + ': missing ' + route);
 }
 
 // An accidentally empty release projection must not turn the new checks off.

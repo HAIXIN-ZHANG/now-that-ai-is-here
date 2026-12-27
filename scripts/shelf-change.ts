@@ -3,7 +3,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
-import { readCover, readShelf, readText, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
+import { readCover, readShelf, readText, shelfHeadings, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { locales, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
@@ -15,7 +15,7 @@ export const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 export type Places = {
   /** The private folder, the repository's shelf, and an ignored folder on the same disk for the copy that is checked. */
   drafts: string; shelf: string; work: string;
-  /** Draws the characters that only these titles need, or says null for none. Without it the present file stays. */
+  /** Draws the characters that only these titles and names need, or says null for none. Without it the present file stays. */
   titleFont?: (titles: readonly string[]) => Buffer | null;
 };
 type Files = Map<string, Buffer>;
@@ -36,13 +36,11 @@ export const changedFiles = ({ before, after }: Pick<Change, 'before' | 'after'>
   ...[...before.keys()].filter(name => !after.has(name)).map(name => '- ' + name),
 ].sort((a, b) => a.slice(2).localeCompare(b.slice(2)));
 
-export const publicTitles = (shelf: Pick<Shelf, 'books'>) => shelf.books.flatMap(({ editions }) => Object.values(editions).map(({ title }) => title));
-
-/** Built from the public titles alone and from nothing before, so a title that was taken back leaves no character. */
+/** Built from the public titles and names alone and from nothing before, so a title that was taken back leaves no character. */
 export function writeTitleFont(shelf: string, draw: NonNullable<Places['titleFont']>) {
   const file = path.join(shelf, path.basename(shelfFontFile));
   rmSync(file, { force: true });
-  const bytes = draw(publicTitles(readShelf(shelf)));
+  const bytes = draw(shelfHeadings(readShelf(shelf)));
   if (bytes) writeFileSync(file, bytes);
 }
 

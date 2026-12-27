@@ -76,24 +76,28 @@ export function StandingBook({ line = false, eager, ...props }: BookProps & { li
 }
 
 /** Books to go on with: a small cover beside the title and the book's line. */
-export function BooksBeside({ id, title, books, level = 'h3', more, ...rest }: {
-  id: string; title: string; books: readonly ShelfRow[]; more?: ReactNode; names: ShelfNames; titles: CoverTitles; level?: 'h2' | 'h3';
+export function BooksBeside({ id, title, readingFont, books, level = 'h3', more, ...rest }: {
+  id: string; title: string; /** The heading font lacks a character of this title. */ readingFont?: boolean; more?: ReactNode;
+  names: ShelfNames; titles: CoverTitles; level?: 'h2' | 'h3';
+  /** `mark` is why the book is here: its place in the series, or the tags in common. */
+  books: readonly { book: ShelfRow; mark?: string }[];
 }) {
   if (!books.length) return null;
   const { names, titles } = rest;
-  return <section className="shelf-beside" aria-labelledby={id}>
-    <div className="shelf-beside-opening"><h2 id={id}>{title}</h2>{more}</div>
-    <ul>{books.map(row => {
+  return <section className="shelf-beside" aria-labelledby={id} data-books={books.length}>
+    <div className="shelf-beside-opening"><h2 id={id} data-reading-font={readingFont}>{title}</h2>{more}</div>
+    <ul>{books.map(({ book: row, mark }) => {
       const edition = rowEdition(row, names.locale);
-      const foreign = edition.language !== names.locale;
+      const foreign = edition.language !== names.locale, language = foreign && languageMark(row, edition, names.locale);
       return <li key={row.id}>
         <span className="shelf-small-cover"><BookCover book={{ id: row.id, author: edition.author, cover: edition.cover }} title={titles[row.id]?.[edition.language] ?? null} /></span>
         <div>
           <BookTitle row={row} level={level} {...rest} />
-          {(foreign || !edition.finished) && <p className="shelf-facts"><span>
-            {!edition.finished && <b className="shelf-ongoing">{shelfStatus[names.locale].ongoing}</b>}</span>
-            {foreign && <span className="shelf-language"><span aria-hidden="true">{languageMark(row, edition, names.locale)?.mark}</span>
-              <span className="visually-hidden">{languageMark(row, edition, names.locale)?.name}</span></span>}</p>}
+          {(mark || language || !edition.finished) && <p className="shelf-facts">
+            {!edition.finished && <b className="shelf-ongoing">{shelfStatus[names.locale].ongoing}</b>}
+            {mark && <span>{mark}</span>}
+            {language && <span className="shelf-language"><span aria-hidden="true">{language.mark}</span><span className="visually-hidden">{language.name}</span></span>}
+          </p>}
           {edition.line && <p className="shelf-line" lang={foreign ? edition.language : undefined}>{edition.line}</p>}
         </div>
       </li>;

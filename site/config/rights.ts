@@ -18,3 +18,6 @@ export const licences: Readonly<Record<string, Rights['licence']>> = {
   'cc-by-sa-4.0': ccBySa,
   'all-rights-reserved': { name: 'All rights reserved', url: null },
 };
+/** A licence keeps its own name. Reserved rights are only a sentence, so a Chinese page says it in Chinese. */
+export const licenceIn = (id: string, locale: Locale): Rights['licence'] =>
+  id === 'all-rights-reserved' && locale === 'zh' ? { ...licences[id], name: '保留所有权利' } : licences[id];

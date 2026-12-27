@@ -46,7 +46,7 @@ const choices = {
     },
     [phone]: { display: 'flex', '& button': { minWidth: 0, paddingInline: '4px' } },
   },
-  '& .shelf-text-button': { ...plainButton, ...ring, minHeight: touch, color: link, font: '500 1rem/1.5 token(fonts.ui)', textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } },
+  '& .shelf-text-button': { ...plainButton, ...ring, minHeight: touch, color: link, font: '500 1rem/1.5 token(fonts.ui)', textDecoration: 'none', whiteSpace: 'nowrap', '&:is(a)': { display: 'inline-flex', alignItems: 'center', gap: '6px' }, '&:hover': { textDecoration: 'underline' } },
   '& :is(.shelf-chip, .shelf-sheet-opening button) svg': { ...drawn, flex: 'none' },
 } as const;
 
@@ -213,7 +213,7 @@ const ledges = {
     [pointer]: { '&:hover': { background: 'token(colors.bg.subtle)' } },
     [motion]: { transition: `transform 380ms ${easing.spring}, background-color 200ms`, '@media (hover: hover)': { '&:hover': { transform: 'translateY(-2px)' } }, '&:active': { transform: 'scale(.96)', transitionDuration: '100ms' } },
   },
-  '& .shelf-near > h2, & .shelf-beside h2': { font: `700 1.375rem/1.45 ${heading}` },
+  '& .shelf-near > h2, & .shelf-beside h2': { font: `700 1.375rem/1.45 ${heading}`, '&[data-reading-font]': { fontFamily: reading } },
   '& .shelf-near > h2': { marginBottom: '16px' },
 } as const;
 
@@ -273,7 +273,7 @@ const beside = {
     '& a::after': { content: '""', position: 'absolute', inset: 0, zIndex: layer.raised }, '& a:hover': { color: link },
     '& a:focus-visible': { outline: 'none', '&::after': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '4px' } },
   },
-  '& .shelf-beside .shelf-facts': { justifyContent: 'start', gridTemplateColumns: 'auto auto', marginTop: '4px' },
+  '& .shelf-beside .shelf-facts': { display: 'flex', flexWrap: 'wrap', columnGap: '8px', marginTop: '4px', fontSize: '.875rem', '& .shelf-ongoing': { marginInlineEnd: 0 } },
   '& .shelf-beside .shelf-line': { ...clamp(3), marginTop: '4px', fontSize: '.875rem', lineHeight: 1.5, textWrap: 'balance' },
 } as const;
 
@@ -284,6 +284,61 @@ export const shelfPage = defineRecipe({
     ...choices, ...opening, ...toolbar, ...facts, ...ledges, ...beside,
     // The two layouts below have their own rules at the same widths, so they stay in a block of their own.
     '&': few,
+  },
+});
+
+// A shelf book's own page, Figma 1255:3155 and 1266:5312. It shares the lines and small cards of the shelf.
+export const shelfBook = defineRecipe({
+  className: 'shelf-book',
+  base: {
+    // Two classes, because the shelf's own page has other measures for the same parts.
+    '&.shelf-page': {
+      background: 'token(colors.bg.surface)',
+      '& .shelf-body': { maxWidth: '1048px', [tablet]: { paddingInline: '32px' }, [phone]: { paddingInline: 'max(20px, env(safe-area-inset-left))', paddingBottom: '40px' } },
+      '& .shelf-beside': { marginTop: '64px', paddingInline: 0, [phone]: { marginTop: '44px' } },
+      '& .shelf-beside .shelf-small-cover': { [phone]: { width: '96px' } },
+      // Short lists after the first one share a row, so three books do not take three screens.
+      '@media (min-width: 1101px)': {
+        '& .shelf-groups': { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: '24px' },
+        '& .shelf-groups > *': { gridColumn: '1 / -1' },
+        '& .shelf-groups > * + [data-books="1"]': { gridColumn: 'span 1', '& ul': { gridTemplateColumns: 'minmax(0, 1fr)' } },
+        '& .shelf-groups > * + [data-books="2"]': { gridColumn: 'span 2', '& ul': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } },
+      },
+    },
+    '& .shelf-back': {
+      display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: '24px', paddingBlock: '18px 14px', [phone]: { paddingBlock: '8px' },
+      '& a': { ...ring, display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: touch, color: link, font: '500 1rem/1.5 token(fonts.ui)', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+    },
+    '& .shelf-book-hero': {
+      display: 'grid', gridTemplateColumns: '300px minmax(0, 1fr)', columnGap: '80px', alignItems: 'start', [tablet]: { gridTemplateColumns: 'minmax(0, 220px) minmax(0, 1fr)', columnGap: '44px' },
+      [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '28px' },
+    },
+    '& .shelf-book-cover': {
+      '& .book-cover': { boxShadow: elevation.standingBook },
+      // A tall window keeps the cover beside a long table of contents.
+      [wide]: { '@media (min-height: 640px)': { position: 'sticky', top: '84px' } },
+      [phone]: { width: 'min(220px, 100%)', marginInline: 'auto' },
+    },
+    '& .shelf-book-intro': {
+      minWidth: 0, [wide]: { paddingTop: '28px' },
+      '& > .shelf-facts': { fontSize: '.875rem' },
+      '& h1': { marginTop: '10px', font: `700 2.875rem/1.26 ${heading}`, textWrap: 'balance', '&[data-reading-font]': { fontFamily: reading }, [tablet]: { fontSize: '2.375rem' }, [phone]: { fontSize: '2rem', lineHeight: 1.32 } },
+      '& blockquote': { margin: '20px 0 0', paddingInlineStart: '16px', borderInlineStart: '2px solid token(colors.accent.default)', font: `400 1.1875rem/1.7 ${reading}`, textWrap: 'balance', [phone]: { marginTop: '16px', fontSize: '1.125rem' } },
+      '&:lang(en) blockquote': { fontFamily: 'token(fonts.readingEnglish)' },
+      '& .shelf-credit': { marginTop: '14px', color: muted, font: '400 .9375rem/1.6 token(fonts.ui)' },
+      '& .shelf-tags': {
+        display: 'flex', flexWrap: 'wrap', columnGap: '4px', marginTop: '10px', font: '400 .9375rem/1.6 token(fonts.ui)', color: muted,
+        '& li': { display: 'flex', alignItems: 'center', minHeight: touch, '&:not(:has(a))': { minHeight: '32px', paddingInlineEnd: '14px' } },
+        '& a': { ...ring, display: 'inline-flex', alignItems: 'center', minHeight: touch, minWidth: touch, paddingInlineEnd: '14px', color: 'inherit', textDecorationColor: 'token(colors.border.default)', textUnderlineOffset: '5px', '&:hover': { color: link } },
+      },
+      '& .shelf-actions': {
+        justifyContent: 'start', marginTop: '14px', '& > .primary-action': { minWidth: '124px', [phone]: { width: '100%' } },
+        '& > .resume-card': { maxWidth: '30rem' }, '& > :is(.withdrawn-place, .reading-restart)': { flexBasis: '100%', margin: 0 },
+      },
+      '& h2': { marginTop: '44px', font: `700 1.625rem/1.54 ${heading}`, [phone]: { marginTop: '36px', fontSize: '1.375rem' } },
+      '& .shelf-chapters': { width: '100%', marginTop: '10px' },
+      '& .shelf-state': { marginTop: '14px', color: muted, font: '400 .9375rem/1.6 token(fonts.ui)', textWrap: 'balance' },
+    },
   },
 });
 

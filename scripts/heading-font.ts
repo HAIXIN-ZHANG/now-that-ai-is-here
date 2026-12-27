@@ -7,10 +7,10 @@ import { bookCatalog, booksIn } from '../site/config/books.ts';
 import { fontCharacters, headingFontFile, headingFontLimit, shelfFontFile } from '../site/content/heading-font.ts';
 import { practiceDirections } from '../site/content/practice-directions.ts';
 import { publishedLog } from '../site/content/published-log.ts';
-import { readShelf, shelfDirectory } from '../site/content/shelf-books.ts';
+import { readShelf, shelfDirectory, shelfHeadings } from '../site/content/shelf-books.ts';
 import { sourceSha256 } from './font-subset.ts';
 import { headingPages } from './heading-characters.ts';
-import { publicTitles, writeTitleFont } from './shelf-change.ts';
+import { writeTitleFont } from './shelf-change.ts';
 import { drawFont, sourceFont, titleFont, titlesWithoutFont, withoutFont } from './shelf-font.ts';
 
 // Always there, so that an English title or a new sentence of our own rarely waits for a new font.
@@ -42,7 +42,7 @@ async function main(argument?: string) {
     writeTitleFont(shelfDirectory, titleFont(source)!);
     if (existsSync(shelfFontFile)) console.log(`${shelfFontFile}: ${readFileSync(shelfFontFile).length} bytes`);
   }
-  const waiting = titlesWithoutFont(publicTitles(readShelf(shelfDirectory)), shelfDirectory);
+  const waiting = titlesWithoutFont(shelfHeadings(readShelf(shelfDirectory)), shelfDirectory);
   console.log(withoutFont(waiting)[0] ?? 'Every shelf title is in the heading font.');
 }
 

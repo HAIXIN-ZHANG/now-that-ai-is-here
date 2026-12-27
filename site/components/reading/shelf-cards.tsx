@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { bookCatalog, bookScope, inCatalogue, readingRoot, type BookId, type CatalogueId, type ShelfFacts } from '../../config/books.ts';
+import { bookCatalog, bookScope, readingRoot, type BookId, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
 import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
-import { RecoveredSectionLink, useLastPosition, WithdrawnPlace } from './continue-reading.tsx';
+import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 import { useLatestReading } from './latest-reading.ts';
 import { followLight } from '../ui/follow-light.ts';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
@@ -32,18 +32,15 @@ export function usePlace({ item, locale }: { item: Item; locale: Locale }) {
   return { saved, label, last, fallback: saved?.stale ? copy.fallback : null, action, start, resume, startLabel };
 }
 
-export function BookEntry({ item, locale, quote, scope, shelf }: {
-  item: Item; locale: Locale; quote: string; scope: string; shelf?: ShelfFacts;
-}) {
+export function BookEntry({ item, locale, quote, scope }: { item: ShelfItem; locale: Locale; quote: string; scope: string }) {
   const { saved, label, action, start, resume, startLabel } = usePlace({ item, locale });
   const zh = locale === 'zh';
   const card = saved && { book: item.id, locale, saved, place: label, note: resumeNote(saved, locale) };
-  const title = inCatalogue(item.id) ? bookCatalog[item.id].editions[locale].title : shelf!.title;
+  const title = bookCatalog[item.id].editions[locale].title;
   return <header className="entry-hero" data-resume={!!saved}>
-    {inCatalogue(item.id) ? <div className="entry-cover"><ReaderBookCover book={item.id} locale={locale} eager alt={title} /></div>
-      : shelf!.cover && <div className="entry-cover"><ReaderBookCover src={shelf!.cover} eager alt={title} /></div>}
+    <div className="entry-cover"><ReaderBookCover book={item.id} locale={locale} eager alt={title} /></div>
     <div className="entry-intro">
-      <small>{shelf ? shelf.author : item.id === 'guide' ? '制作指南 · 中文' : zh ? '第二册 · 十辑' : 'Volume II · Ten parts'}</small>
+      <small>{item.id === 'guide' ? '制作指南 · 中文' : zh ? '第二册 · 十辑' : 'Volume II · Ten parts'}</small>
       <h1>{item.id === 'life' && zh ? title.split(/(?<=，)/).map(part => <span key={part}>{part}</span>) : title}</h1>
     </div>
     <div className="entry-next">
@@ -55,7 +52,6 @@ export function BookEntry({ item, locale, quote, scope, shelf }: {
         {resume && <ReadingLink key="opening" locale={locale} href={local(start)} label={startLabel} />}
       </div>
       <RecoveredSectionLink locale={locale} result={saved} />
-      {item.former && <WithdrawnPlace bookId={item.id} locale={locale} former={item.former} />}
       <small>{scope}</small>
     </div>
   </header>;

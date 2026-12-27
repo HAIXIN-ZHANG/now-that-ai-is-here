@@ -12,6 +12,7 @@ import { parseReadingPosition, resolveReadingPosition, withdrawnChapter } from '
 import { getServerReadingSnapshot, readingStore } from '../../reading-progress/store.ts';
 import { action } from '../../styled-system/recipes/action.js';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
+import { adaptationNote } from '../../styled-system/recipes/adaptation-note.js';
 import { readingRestart } from '../../styled-system/recipes/reading-restart.js';
 
 type ReadingProps = { bookId?: BookId; locale: Locale; chapters: readonly ReadingLocator[]; english?: readonly ReadingLocator[] };
@@ -40,7 +41,7 @@ export function WithdrawnPlace({ bookId, locale, former, home }: { bookId: BookI
   if (!chapter) return null;
   const zh = locale === 'zh', number = Number(chapter);
   const text = zh ? `上次读到的${number ? `第 ${number} 章` : '序'}已经撤下。` : `The ${number ? 'chapter' : 'preface'} you last read${number ? ', ' + number + ',' : ''} is no longer available.`;
-  return <p className="withdrawn-place" role="note">{text}{home && <> <a href={withBasePath(home, process.env.NEXT_PUBLIC_BASE_PATH)}>{zh ? '回到这本书' : 'Go to the book'}</a></>}</p>;
+  return <p className={'withdrawn-place ' + adaptationNote()} role="note">{text}{home && <> <a href={withBasePath(home, process.env.NEXT_PUBLIC_BASE_PATH)}>{zh ? '回到这本书' : 'Go to the book'}</a></>}</p>;
 }
 
 export function RecoveredSectionLink({ locale, result }: {

@@ -7,7 +7,6 @@ import { homeText, readingMetadata } from '../config/page-metadata.ts';
 import { nodeText } from '../content/markdown.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
 import { openingText } from '../content/page-descriptions.ts';
-import { editionChapters, type ShelfEdition } from '../content/shelf-books.ts';
 import { bookData, homeData } from '../content/structured-data.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
@@ -61,24 +60,6 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
       <Link prefetch={false} href={home + 'updates/'}>{zh ? '更新记录' : 'Updates'}</Link>
       <Link prefetch={false} href={home + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
     </nav>
-  </SeriesPage>;
-}
-
-/** A shelf book's own entrance. The shelf leads to it, so it does not list other books. */
-export function ShelfEntryPage({ edition, alternate }: { edition: ShelfEdition; alternate?: string }) {
-  const { bookId, locale, shelf, chapters, finished, former } = edition;
-  const zh = locale === 'zh';
-  const texts = editionChapters(edition);
-  const quote = texts[0].tree.children.find(node => node.type === 'paragraph');
-  const one = chapters === 1;
-  const count = one && finished ? zh ? '一篇' : 'One piece' : zh ? `${chapters} 章` : one ? '1 chapter' : `${chapters} chapters`;
-  const state = finished ? zh ? '完结' : 'Complete' : zh ? '连载中' : 'In progress';
-  return <SeriesPage className={entryPage()} locale={locale} bookId={bookId} shelf={{ ...shelf, alternate }}>
-    <StructuredData data={bookData(bookId, locale)} />
-    <ReaderLandingHeader locale={locale} bookId={bookId}
-      language={alternate ? { href: alternate, label: getMessages(locale).switchLabel } : undefined} />
-    <BookEntry item={{ id: bookId, chapters: texts.map(readingLocator), ...(Object.keys(former).length ? { former } : {}) }} locale={locale} shelf={shelf}
-      quote={edition.line ?? (quote ? nodeText(quote) : '')} scope={count + ' · ' + state} />
   </SeriesPage>;
 }
 
