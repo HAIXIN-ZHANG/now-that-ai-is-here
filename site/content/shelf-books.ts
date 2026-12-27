@@ -6,6 +6,7 @@ import { localePath, type Locale } from '../config/i18n.ts';
 import { licences, type Rights } from '../config/rights.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { parseMarkdown } from './markdown.ts';
+import { pictureProblem } from './picture-file.ts';
 import { minutesToRead, readingLength, type ReadingLength } from './reading-time.ts';
 import {
   checkFile, checkNames, locales, shelfIdProblem, writtenToTheEnd,
@@ -165,6 +166,12 @@ function readShelfBook(directory: string, id: ShelfId, names: ShelfNames, open: 
   checkFile(file, names, open, fail);
   // A note beside a published book would go public with it. A private folder can hold anything.
   if (open) for (const item of readdirSync(folder, { withFileTypes: true })) {
+    const file = path.join(folder, item.name), extension = path.extname(item.name);
+    if (item.isFile() && item.name.startsWith('cover')) {
+      const wrong = pictureProblem(readFileSync(file), extension);
+      if (wrong) fail(`${item.name} ${wrong}. Copy covers here with npm run shelf publish, which takes everything but the picture out`);
+    }
+    if (extension === '.pdf' && item.isFile() && readFileSync(file).toString('latin1', 0, 5) !== '%PDF-') fail(`${item.name} is not a PDF`);
     if (!fromFinder(item) && !/^(?:book\.json|zh|en|cover(?:-zh|-en)?\.(?:webp|jpg|png)|book-(?:zh|en)\.pdf)$/.test(item.name) || item.isSymbolicLink()) fail(`${item.name} does not belong here`);
   }
   const { rights: { licence, author, year }, category = null, tags = [], series = null, origin = 'original' } = file;
@@ -192,16 +199,21 @@ function readNames(directory: string, list: keyof ShelfNames, before?: SharedNam
   return names;
 }
 
-/** Reads and checks every book in a folder. `open` is the repository's own folder, where nothing else may lie around. */
-export function readShelf(directory: string, { open = true, names: before }: { open?: boolean; names?: ShelfNames } = {}): Shelf {
+/** Reads and checks every book in a folder, or `only` one. `open` is the repository's own folder, where nothing else may lie around. */
+export function readShelf(directory: string, { open = true, names: before, only }: { open?: boolean; names?: ShelfNames; only?: string } = {}): Shelf {
   // The private folder may add tags and series. The categories are the shelf's own and few.
   const names: ShelfNames = {
     categories: before?.categories ?? readNames(directory, 'categories'),
     tags: readNames(directory, 'tags', before?.tags), series: readNames(directory, 'series', before?.series),
   };
   if (!existsSync(directory)) return { ...names, books: [] };
+  if (open) for (const item of readdirSync(directory, { withFileTypes: true })) {
+    if (!fromFinder(item) && !(item.isDirectory() ? shelfIdProblem(item.name) === null : item.isFile() && /^(?:categories|tags|series)\.json$/.test(item.name))) {
+      throw new Error(`Shelf: ${item.name} does not belong in book/shelf. Everything there is public once it is pushed`);
+    }
+  }
   const books = readdirSync(directory, { withFileTypes: true })
-    .filter(item => item.isDirectory() && !item.name.startsWith('.'))
+    .filter(item => item.isDirectory() && !item.name.startsWith('.') && (only === undefined || item.name === only))
     .map(item => readShelfBook(directory, item.name as ShelfId, names, open));
   for (const locale of locales) {
     const titles = books.flatMap(book => book.editions[locale]?.title ?? []);

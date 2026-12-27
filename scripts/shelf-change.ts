@@ -2,15 +2,14 @@
 // of its own, and only then takes the place of the old one. Until that moment book/shelf is not touched.
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { Locale } from '../site/config/i18n.ts';
 import { readCover, readShelf, readText, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { locales, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
+import { onlyPicture } from '../site/content/picture-file.ts';
+import { lockShelf, oldShelf, recoverShelf, stop, unlockShelf } from './shelf-state.ts';
 
-export const root = fileURLToPath(new URL('../', import.meta.url));
 export const today = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
 export const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
-export const stop = (message: string): never => { throw new Error(message); };
 
 export type Places = {
   /** The private folder, the repository's shelf, and an ignored folder on the same disk for the copy that is checked. */
@@ -34,48 +33,44 @@ export const changedFiles = ({ before, after }: Pick<Change, 'before' | 'after'>
   ...[...before.keys()].filter(name => !after.has(name)).map(name => '- ' + name),
 ].sort((a, b) => a.slice(2).localeCompare(b.slice(2)));
 
-const oldShelf = (work: string) => path.join(work, 'shelf-before');
-
-/** A command that was killed between the two renames below left the old shelf here. Put it back. */
-export function recoverShelf({ shelf, work }: Places) {
-  if (!existsSync(shelf) && existsSync(oldShelf(work))) renameSync(oldShelf(work), shelf);
-}
-
-/** Builds and checks the shelf as it would be. Nothing outside `work` changes. */
+/** Builds and checks the shelf as it would be. Nothing outside `work` changes. The lock stays until the change is applied or discarded. */
 export function planChange(places: Places, id: string, edit: (folder: string, shelf: string) => void): Change {
   const { shelf, work } = places;
-  recoverShelf(places);
+  lockShelf(work);
   const candidate = path.join(work, 'shelf-candidate');
-  rmSync(candidate, { recursive: true, force: true });
-  mkdirSync(work, { recursive: true });
-  const before = filesOf(shelf);
-  cpSync(shelf, candidate, { recursive: true, filter: file => path.basename(file) !== '.DS_Store' });
   try {
+    rmSync(candidate, { recursive: true, force: true });
+    const before = filesOf(shelf);
+    cpSync(shelf, candidate, { recursive: true, filter: file => path.basename(file) !== '.DS_Store' });
     edit(path.join(candidate, id), candidate);
     const book = readShelf(candidate).books.find(item => item.id === id)!;
     return { places, id, before, after: filesOf(candidate), book, candidate };
   } catch (error) {
     rmSync(candidate, { recursive: true, force: true });
+    unlockShelf(work);
     throw error;
   }
 }
 
-export function discardChange({ candidate }: Change) {
+export function discardChange({ candidate, places }: Pick<Change, 'candidate' | 'places'>) {
   rmSync(candidate, { recursive: true, force: true });
+  unlockShelf(places.work);
 }
 
 /** Puts the checked shelf in place. If that fails, the old one goes back as it was. */
 export function applyChange(change: Change) {
   const { places: { shelf, work }, before, after, candidate } = change;
-  if (!same(filesOf(shelf), before) || !same(filesOf(candidate), after)) stop('book/shelf changed in the meantime. Nothing was written. Run the command again');
   const old = oldShelf(work);
-  rmSync(old, { recursive: true, force: true });
-  renameSync(shelf, old);
-  try { renameSync(candidate, shelf); } catch (error) {
-    renameSync(old, shelf);
-    throw error;
-  }
-  rmSync(old, { recursive: true, force: true });
+  try {
+    if (!same(filesOf(shelf), before) || !same(filesOf(candidate), after)) stop('book/shelf changed in the meantime. Nothing was written. Run the command again');
+    rmSync(old, { recursive: true, force: true });
+    renameSync(shelf, old);
+    try { renameSync(candidate, shelf); } catch (error) {
+      renameSync(old, shelf);
+      throw error;
+    }
+    rmSync(old, { recursive: true, force: true });
+  } finally { discardChange(change); }
 }
 
 const pick = (names: Names = {}, languages: readonly Locale[]): Names =>
@@ -163,12 +158,12 @@ function details({ title, line, note, credit, category, tags, series, origin, ri
 const chapters = (edition: ShelfEdition | undefined) => edition?.entries.map(row => row.slug) ?? [];
 
 /** The checked result of copying the chosen texts into the repository's shelf. Whatever is not chosen stays private. */
-export function planPublish(places: Places, id: string | undefined, wanted: readonly string[], date = today()): Change {
-  const { drafts, shelf } = places;
-  recoverShelf(places);
+export function planPublish(places: Places, id: string | undefined, wanted: readonly string[], date = today()): Change & { draft: ShelfBook } {
+  const { drafts, shelf, work } = places;
+  recoverShelf(shelf, work);
   const openShelf = readShelf(shelf);
-  const { books, ...names } = readShelf(drafts, { open: false, names: openShelf });
-  const draft = books.find(item => item.id === id) ?? stop(`No book ${id ?? ''} in ${drafts}`);
+  // Only this one. Another private book may be unfinished in any way without holding it up.
+  const { books: [draft = stop(`No book ${id ?? ''} in ${drafts}`)], ...names } = readShelf(drafts, { open: false, names: openShelf, only: id ?? '' });
   const open = openShelf.books.find(item => item.id === draft.id);
   const chosen = chosenTexts(draft, wanted);
   if (!chosen.length && !(open && Object.keys(open.editions).length)) stop(`${draft.id} is not published yet. Say which chapters to publish`);
@@ -178,7 +173,7 @@ export function planPublish(places: Places, id: string | undefined, wanted: read
   }
   const moved = checkAddresses(drafts, shelf, draft, open, chosen);
 
-  return planChange(places, draft.id, (folder, candidate) => {
+  const change = planChange(places, draft.id, (folder, candidate) => {
     const drop = (edition: ShelfEdition | undefined, slug: string) => {
       const row = edition?.entries.find(item => item.slug === slug);
       if (row) rmSync(path.join(candidate, row.source!));
@@ -217,7 +212,7 @@ export function planPublish(places: Places, id: string | undefined, wanted: read
     };
     const coversBefore = new Map(readable.map(locale => [locale, cover(folder, locale)]));
     for (const file of readdirSync(folder)) if (file.startsWith('cover') && !covers.has(file)) rmSync(path.join(folder, file));
-    for (const [name, file] of covers) copyFileSync(file, path.join(folder, name));
+    for (const [name, file] of covers) writeFileSync(path.join(folder, name), onlyPicture(readFileSync(file)));
 
     const isPublic = (chapter: string) => languages.some(locale => existsSync(path.join(folder, locale, chapter + '.md')) || existsSync(path.join(folder, locale, chapter + '.txt')));
     const file = publicFile(draft.file, languages, editions, isPublic, moved);
@@ -234,4 +229,5 @@ export function planPublish(places: Places, id: string | undefined, wanted: read
       if (Object.keys(added).length) writeFileSync(path.join(candidate, list + '.json'), json({ ...openShelf[list], ...added } satisfies ShelfNames['tags']));
     }
   });
+  return { ...change, draft };
 }

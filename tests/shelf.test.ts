@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { addTag, countNames, newBook } from '../scripts/shelf.ts';
-import { applyChange, changedFiles, planPublish } from '../scripts/shelf-change.ts';
+import { applyChange, changedFiles, discardChange, planPublish } from '../scripts/shelf-change.ts';
+import { describePublish } from '../scripts/shelf-report.ts';
+import { recoverShelf, requireShelf } from '../scripts/shelf-state.ts';
 import { plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
 import {
   booksPerBatch, filterOptions, filterShelf, moreOfTopics, readShelfAddress, rowEdition, searchShelf, seriesBooks, shelfAddress, shelfOrders,
@@ -26,12 +28,16 @@ function folders(t: TestContext) {
     const file = id + '/book.json';
     write(file, JSON.stringify({ ...JSON.parse(readFileSync(path.join(drafts, file), 'utf8')), ...fields }));
   };
+  const places = { drafts, shelf, work: path.join(root, 'work') };
   const publish = (id: string, wanted: string[], date?: string) => {
-    const change = planPublish({ drafts, shelf, work: path.join(root, 'work') }, id, wanted, date);
+    const change = planPublish(places, id, wanted, date);
     applyChange(change);
     return { ...change, files: changedFiles(change) };
   };
-  return { root, drafts, shelf, write, change, publish };
+  /** Every byte of the public folder. */
+  const bytes = () => readdirSync(shelf, { recursive: true, encoding: 'utf8' }).sort()
+    .map(name => name + ' ' + (statSync(path.join(shelf, name)).isFile() ? readFileSync(path.join(shelf, name), 'base64') : '')).join('\n');
+  return { places, drafts, shelf, write, change, publish, bytes };
 }
 
 test('a title starts a private book, and publishing copies only the chosen chapters', t => {
@@ -88,7 +94,7 @@ test('each language has its own dates, and is finished only when written to the 
   write('lake/zh/03.md', '# 三\n\n丙。\n');
   publish('lake', ['details']);
   assert.deepEqual([edition('zh')[1], edition('en')[1]], [false, true]);
-  writeFileSync(path.join(shelf, 'lake/book-zh.pdf'), '');
+  writeFileSync(path.join(shelf, 'lake/book-zh.pdf'), '%PDF-1.7');
   assert.throws(() => readShelf(shelf), /only a finished zh edition can have a PDF/);
 });
 
@@ -123,6 +129,90 @@ test('a chapter address is never given to another text, and an old one leads to 
   const chapters = [{ chapterId: '07', title: 'Morning', href: '/books/boat/read/07/', sourceHash: 'a'.repeat(64), headings: [{ id: 'morning', title: 'Morning' }] }];
   assert.equal(resolveReadingPosition(place, chapters, undefined, { '03': '07' })!.href, '/books/boat/read/07/#morning');
   assert.deepEqual([resolveReadingPosition(place, chapters, undefined, { '03': null }), withdrawnChapter(place, { '03': null })], [null, '03']);
+});
+
+// A small invented picture: a real PNG head, a remark that a drawing program could leave, and the end.
+const chunk = (name: string, body: string) => {
+  const size = Buffer.alloc(4);
+  size.writeUInt32BE(body.length);
+  return Buffer.concat([size, Buffer.from(name + body, 'latin1'), Buffer.alloc(4)]);
+};
+const png = (...parts: Buffer[]) => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', 'x'.repeat(13)), ...parts, chunk('IDAT', 'x'), chunk('IEND', '')]);
+
+test('publishing says what becomes public, takes nothing else along, and changes nothing when it fails', t => {
+  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
+  newBook(drafts, shelf, '虚构的船', 'boat');
+  mkdirSync(path.join(drafts, 'boat/en'));
+  write('boat/zh/01.md', '# 开船\n\n甲。\n');
+  write('boat/zh/02.md', '# 还没写好\n\n乙。\n');
+  write('boat/en/01.md', '# Sailing\n\nA.\n');
+  write('boat/ideas.md', 'A private idea.');
+  writeFileSync(path.join(drafts, 'boat/cover.png'), png(chunk('tEXt', 'Author\0Somebody Private')));
+  const title = { zh: '虚构的船', en: 'Unready Boat' };
+  change('boat', { category: 'tales', title, line: { zh: '一条虚构的船。' } });
+  const plan = planPublish(places, 'boat', ['01'], '2026-01-01');
+  const report = describePublish(plan, plan.draft);
+  for (const line of [/address {2}\/zh\/books\/boat\//, /new {6}zh\/01.md {2}第 1 章 · 开船/, /title: zh “虚构的船”\n/, /line: zh “一条虚构的船。”/, /all-rights-reserved/, /cover.png/]) assert.match(report, line);
+  assert.match(report, /Stays private: zh\/02 还没写好; en title “Unready Boat”; en\/01 Sailing/);
+  // Two commands cannot prepare one shelf. A lock whose process is gone holds nobody up.
+  const lock = path.join(places.work, 'lock');
+  writeFileSync(lock, String(process.ppid));
+  assert.throws(() => publish('boat', ['01']), /Another shelf command is running, process \d+/);
+  writeFileSync(lock, '999999');
+  discardChange(plan);
+  assert.ok(!existsSync(path.join(shelf, 'boat')) && !existsSync(plan.candidate), 'without a yes nothing is written');
+  publish('boat', ['01'], '2026-01-01');
+  assert.doesNotMatch(readFileSync(path.join(shelf, 'boat/cover.png'), 'latin1'), /Private/);
+  assert.doesNotMatch(readFileSync(path.join(shelf, 'boat/book.json'), 'utf8'), /Unready/);
+  assert.deepEqual(readdirSync(path.join(shelf, 'boat')).sort(), ['book.json', 'cover.png', 'zh']);
+
+  // Each of these fails late or early, and the public folder stays byte for byte what it was.
+  const before = bytes();
+  const fails = (what: () => unknown, message: RegExp) => { assert.throws(what, message); assert.equal(bytes(), before); };
+  newBook(drafts, shelf, '另一条船', 'lamp');
+  change('lamp', { category: 'tales', title: { zh: '虚构的船' } });
+  change('boat', { title: { ...title, zh: '改过名字的船' } });
+  fails(() => publish('lamp', ['01']), /two books have the same zh title/);
+  rmSync(path.join(drafts, 'lamp'), { recursive: true });
+  const rights = { licence: 'all-rights-reserved', author: { zh: '虚构作者', en: 'Nobody Real' }, year: 2026 };
+  for (const [fields, message] of [
+    [{ internal: 'x' }, /unknown field "internal" in book.json/], [{ internal: undefined, rights: { ...rights, contract: 'x' } }, /unknown field "contract" in rights/],
+    [{ rights: { ...rights, author: { ...rights.author, realName: 'x' } } }, /unknown field "realName" in rights.author/], [{ rights, line: { zh: '', fr: 'x' } }, /unknown field "fr" in line/],
+  ] as const) {
+    change('boat', fields);
+    fails(() => publish('boat', ['02']), message);
+  }
+  change('boat', { line: {} });
+  // A command that is killed in the middle leaves the old shelf aside. A build stops, and the next command puts it back.
+  renameSync(shelf, path.join(places.work, 'shelf-before'));
+  assert.throws(() => requireShelf(shelf, places.work), /was interrupted. Its last good copy is safe/);
+  assert.ok(recoverShelf(shelf, places.work));
+  assert.equal(bytes(), before);
+});
+
+test('the public folder refuses notes, hidden files, links and pictures that carry more than a picture', t => {
+  const { drafts, shelf, change, publish } = folders(t);
+  newBook(drafts, shelf, 'Invented Boat', 'boat');
+  change('boat', { category: 'tales' });
+  publish('boat', ['01']);
+  const refused = (name: string, content: string | Buffer | null, message: RegExp) => {
+    const file = path.join(shelf, name);
+    if (content === null) symlinkSync(path.join(drafts, 'boat/book.json'), file); else writeFileSync(file, content);
+    assert.throws(() => readShelf(shelf), message, name);
+    rmSync(file);
+  };
+  refused('ideas.md', 'x', /ideas.md does not belong in book.shelf/);
+  refused('.ideas', 'x', /.ideas does not belong/);
+  refused('boat/.note', 'x', /.note does not belong here/);
+  refused('boat/en/.02.md.swp', 'x', /is not a chapter/);
+  refused('boat/en/02.md', null, /is not a chapter/);
+  refused('boat/en/02.md', '# Two\n\n<!-- remember to change this -->\n', /Unsupported or unsafe Markdown/);
+  refused('boat/cover.png', 'A private note.', /not a complete webp, jpg or png picture/);
+  refused('boat/cover.webp', png(), /is a png picture under another name/);
+  refused('boat/cover.png', png(chunk('eXIf', 'x')), /carries more than its picture: eXIf/);
+  refused('boat/cover.png', Buffer.concat([png(), Buffer.from('hidden')]), /data after the picture/);
+  writeFileSync(path.join(shelf, 'boat/cover.png'), png());
+  assert.equal(readShelf(shelf).books.length, 1);
 });
 
 test('the shelf opens with its first public book and closes with its last', t => {

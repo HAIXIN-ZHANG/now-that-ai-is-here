@@ -2,7 +2,7 @@
 // Unpublished books live in .local/shelf/ of the main checkout, which git ignores and every worktree
 // shares. SHELF_DRAFTS can name another folder. Nothing here pushes or releases anything.
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bookRoot } from '../site/config/books.ts';
@@ -10,7 +10,9 @@ import type { Locale } from '../site/config/i18n.ts';
 import { penName } from '../site/config/rights.ts';
 import { readShelf, shelfDirectory, type ShelfBook } from '../site/content/shelf-books.ts';
 import { locales, shelfIdProblem, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
-import { applyChange, changedFiles, json, planPublish, root, stop, today, type Places } from './shelf-change.ts';
+import { json, planPublish, today, type Places } from './shelf-change.ts';
+import { confirmChange, describePublish } from './shelf-report.ts';
+import { clearPreviewCache, root, notePreview, stop, work } from './shelf-state.ts';
 
 export function draftsDirectory() {
   if (process.env.SHELF_DRAFTS) return path.resolve(process.env.SHELF_DRAFTS);
@@ -73,14 +75,15 @@ function preview(drafts: string, port = '4400') {
   console.log('Edit a chapter and reload its page. A new chapter can need a second reload. Press Ctrl+C to stop.\n');
   // The development server keeps copies of the pages it showed. Private text must not stay in them,
   // and their generated types would also stop the next type check.
-  const cache = path.join(root, 'site', '.next', 'dev');
-  rmSync(cache, { recursive: true, force: true });
+  // A preview that is killed cannot clear it. The note it leaves makes the next build do that.
+  clearPreviewCache();
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', 'site', '--hostname', '127.0.0.1', '--port', port], {
-    cwd: root, stdio: 'inherit', env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, NEXT_PUBLIC_SHELF_PREVIEW: 'yes' },
+    cwd: root, stdio: 'inherit', detached: true, env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, NEXT_PUBLIC_SHELF_PREVIEW: 'yes' },
   });
-  for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => server.kill(signal));
+  notePreview(server.pid!);
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.kill(-server.pid!, signal));
   server.on('exit', code => {
-    rmSync(cache, { recursive: true, force: true });
+    clearPreviewCache();
     process.exitCode = code ?? 0;
   });
 }
@@ -110,9 +113,10 @@ export function countNames(drafts: string, shelf: string) {
   };
 }
 
-function main([command, ...words]: string[]) {
+async function main([command, ...given]: string[]) {
+  const yes = given.includes('--yes'), words = given.filter(word => word !== '--yes');
   const drafts = draftsDirectory();
-  const places: Places = { drafts, shelf: shelfDirectory, work: path.join('.artifacts', 'shelf') };
+  const places: Places = { drafts, shelf: shelfDirectory, work };
   if (command === 'new') {
     const { id, folder, original } = newBook(drafts, shelfDirectory, words[0], words[1]);
     console.log(`Started ${id}. Only this computer has it.\n  ${folder}\n` +
@@ -129,15 +133,14 @@ function main([command, ...words]: string[]) {
     console.log(`Private names are in ${drafts}/tags.json and series.json. Filters offer only the topics, which book/shelf/tags.json marks.`);
   } else if (command === 'publish') {
     const change = planPublish(places, words[0], words.slice(1));
-    applyChange(change);
-    console.log(changedFiles(change).join('\n') || 'Nothing changed.');
-    console.log('The book as published now:');
-    list([change.book], '');
-    console.log('Nothing is online yet. Once these files are pushed, anyone can read them on GitHub.');
+    if (await confirmChange(change, describePublish(change, change.draft), yes)) {
+      console.log(`Written to ${path.join(shelfDirectory, change.id)}. Nothing is online yet. Once these files are pushed, anyone can read them on GitHub.`);
+    }
   } else {
     console.log('npm run shelf new "书名" [address]           start a private book\n' +
       'npm run shelf preview [port]                 read the private books in a browser on this computer\n' +
-      'npm run shelf publish <book> 01 02 | all     copy those chapters into the repository; en/01 is an English one\n' +
+      'npm run shelf publish <book> 01 02 | all     copy those chapters into the repository; en/01 is an English one.\n' +
+      '                                             It shows what becomes public and waits for a typed yes; --yes is for scripts\n' +
       'npm run shelf publish <book> details         update only its description, category, tags and cover\n' +
       'npm run shelf tags                           count the books behind each tag, category and series\n' +
       'npm run shelf tags moving 搬家 "Moving house"  add a free tag\n');
@@ -150,5 +153,5 @@ function main([command, ...words]: string[]) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.chdir(root);
-  try { main(process.argv.slice(2)); } catch (error) { console.error((error as Error).message); process.exitCode = 1; }
+  try { await main(process.argv.slice(2)); } catch (error) { console.error((error as Error).message); process.exitCode = 1; }
 }
