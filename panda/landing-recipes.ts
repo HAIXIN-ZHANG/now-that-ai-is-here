@@ -119,7 +119,9 @@ const books = {
   '& .shelf-outline button': outlineButton,
   '& .shelf-outline button:hover': { textDecoration: 'underline' },
   '& .shelf-outline > div:last-child': {
-    ...bookOutline['& .shelf-outline > div:last-child'], '@media (min-width: 768px)': { maxHeight: '22rem' },
+    ...bookOutline['& .shelf-outline > div:last-child'],
+    // About four and a half rows on phones and eight and a half on wide screens. The outline then measures its own rows.
+    '--limit': 'max(200px, 12.5rem)', maxHeight: 'var(--outline-height, var(--limit))', '@media (min-width: 768px)': { '--limit': '23.5rem' },
   },
   '& .shelf-outline': { gridColumn: '1 / -1', marginTop: '24px', '@media (min-width: 768px)': { gridRow: 2, marginTop: '40px' } },
 

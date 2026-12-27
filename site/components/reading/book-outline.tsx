@@ -2,7 +2,7 @@
 
 import { useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { bookShortName, readingRoot, type BookId } from '../../config/books.ts';
+import { bookCatalog, bookShortName, readingRoot, type BookId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { Button } from '../ui/button.tsx';
@@ -25,14 +25,39 @@ export function useBookOutline() {
   };
 }
 
+/**
+ * Ends the visible part of a long outline in the middle of a line of text, so that it is plain that the list goes on.
+ * Titles wrap differently in every book, width and text size, so the rows are measured. The style sheet's own height is the starting point.
+ */
+function cutThroughRow(list: HTMLDivElement | null) {
+  if (!list) return;
+  const observer = new ResizeObserver(() => {
+    list.style.removeProperty('--outline-height');
+    const limit = parseFloat(getComputedStyle(list).maxHeight);
+    if (list.scrollHeight <= limit) return;
+    let height = 0;
+    for (const row of list.children) {
+      const size = row.getBoundingClientRect().height, line = parseFloat(getComputedStyle(row).lineHeight);
+      if (height + size > limit) {
+        list.style.setProperty('--outline-height', height + (size - Math.floor(size / line) * line + line) / 2 + 'px');
+        return;
+      }
+      height += size;
+    }
+  });
+  for (const row of list.children) observer.observe(row);
+  return () => observer.disconnect();
+}
+
 /** Without JavaScript the same place links to the book's own contents page. */
 export function OutlineButton({ id, locale, open, onClick }: { id: BookId; locale: Locale; open: boolean; onClick: () => void }) {
   const label = locale === 'zh' ? '目录' : 'Contents';
+  const name = label + ' · ' + bookCatalog[id].editions[locale]!.title;
   return <>
-    <Button visual={null} id={buttonId(id)} aria-expanded={open} aria-controls={panelId(id)} onClick={onClick}>
+    <Button visual={null} id={buttonId(id)} aria-expanded={open} aria-controls={panelId(id)} aria-label={name} onClick={onClick}>
       {label} <span aria-hidden="true">{open ? '−' : '+'}</span>
     </Button>
-    <noscript><a href={withBasePath(readingRoot(id, locale), process.env.NEXT_PUBLIC_BASE_PATH)}>{label}</a></noscript>
+    <noscript><a href={withBasePath(readingRoot(id, locale), process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={name}>{label}</a></noscript>
   </>;
 }
 
@@ -45,7 +70,7 @@ export function BookOutline({ id, locale, rows, open, onClose }: {
       <small>{bookShortName(id, locale)} · {id === 'guide' ? '序、19 章与尾声' : rows.length + (zh ? id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
       <Button visual={null} onClick={onClose}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></Button>
     </div>
-    <div>{rows.map(row => <Link prefetch={false} href={row.href} key={row.href}>
+    <div ref={cutThroughRow}>{rows.map(row => <Link prefetch={false} href={row.href} key={row.href}>
       <small>{row.label}</small>{row.title}
       {row.draft && <small className="shelf-draft">初稿</small>}
       <span aria-hidden="true">→</span>

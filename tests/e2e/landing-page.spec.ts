@@ -120,6 +120,32 @@ for (const width of [390, 1440]) {
   });
 }
 
+for (const [width, size] of [[320, 100], [390, 100], [390, 150], [390, 200], [1440, 100]]) {
+  test(`a long outline shows part of its next row at ${width}px and ${size}% text`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(landing);
+    await page.addStyleTag({ content: `html { font-size: ${size}% !important; }` });
+    const names = new Set<string | null>();
+    for (const id of ['work', 'life', 'guide'] as const) {
+      const toggle = book(page, id).getByRole('button', { name: '目录 · ' + bookCatalog[id].editions.zh.title, exact: true });
+      names.add(await toggle.getAttribute('aria-label'));
+      await toggle.click();
+      // The end of the box crosses the first line of a row, unless the whole outline fits.
+      await expect.poll(() => book(page, id).locator('.shelf-outline > div:last-child').evaluate(list => {
+        if (list.scrollHeight <= list.clientHeight) return true;
+        const end = list.getBoundingClientRect().bottom;
+        const row = [...list.children].find(child => child.getBoundingClientRect().bottom > end + .5)!;
+        const text = document.createRange();
+        text.selectNodeContents([...row.childNodes].find(node => node.nodeType === Node.TEXT_NODE)!);
+        const line = text.getClientRects()[0];
+        const seen = (end - line.top) / line.height;
+        return seen > .25 && seen < .75;
+      })).toBe(true);
+    }
+    expect(names.size).toBe(3);
+  });
+}
+
 test('each book has one update row, newest first, and its own log', async ({ page }) => {
   await page.goto(landing);
   const logs = (['work', 'life', 'guide'] as const).map(bookId => publishedLog({ bookId, locale: 'zh' }));
