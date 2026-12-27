@@ -28,9 +28,8 @@ async function siteTitles() {
 
 /** The titles on the shelf's own pages, the earliest book first. A chapter's page uses the reading font. */
 export function shelfTitles(directory = shelfDirectory) {
-  return readShelf(directory).books.filter(book => book.visibility === 'published')
-    .sort((a, b) => (a.published ?? '').localeCompare(b.published ?? '') || a.id.localeCompare(b.id))
-    .flatMap(({ editions }) => Object.values(editions).map(({ title }) => title));
+  return readShelf(directory).books.flatMap(({ editions }) => Object.values(editions))
+    .sort((a, b) => (a.published ?? '').localeCompare(b.published ?? '') || a.bookId.localeCompare(b.bookId)).map(({ title }) => title);
 }
 
 /** Adds whole titles in order while the file stays small enough, so no title is ever half in the font. */

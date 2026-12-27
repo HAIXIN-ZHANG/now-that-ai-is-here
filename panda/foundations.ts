@@ -98,7 +98,7 @@ export const standingBook = {
 } as const;
 
 // The front of a shelf book: the fold beside its spine and a fine paper grain, one small tile that the browser draws once.
-const grain = "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 .13'/></filter></svg>";
+const grain = "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 .07'/></filter><rect width='160' height='160' filter='url(#g)'/></svg>";
 export const shelfCover = {
   spine: 'linear-gradient(90deg, rgb(0 0 0 / .1), rgb(255 255 255 / .16) 1.8%, rgb(0 0 0 / .15) 3.6%, rgb(0 0 0 / .03) 5.6%, transparent 7.2%)',
   grain: `url("data:image/svg+xml,${encodeURIComponent(grain)}")`,
