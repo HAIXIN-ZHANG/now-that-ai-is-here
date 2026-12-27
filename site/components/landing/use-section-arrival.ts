@@ -15,7 +15,8 @@ export function useSectionArrival(sections: RefObject<HTMLElement | null>) {
         (target as HTMLElement).dataset.arrive = 'arrived';
         observer.unobserve(target);
       }
-    }, { rootMargin: '0px 0px -8% 0px' });
+      // Parts above the window count as reached, so a jump past them leaves nothing waiting.
+    }, { rootMargin: '100000px 0px -8% 0px' });
     for (const part of waiting) {
       part.dataset.arrive = 'waiting';
       observer.observe(part);

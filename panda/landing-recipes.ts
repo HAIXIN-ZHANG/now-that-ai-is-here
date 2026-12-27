@@ -33,8 +33,8 @@ const opening = {
     },
     '& h1 > span': { display: 'block' },
     '& h1 a': {
-      // The padding widens the target on small screens without moving the line.
-      paddingBlock: '.12em', color: 'inherit', textDecoration: 'underline', textDecorationColor: 'token(colors.accent.soft)',
+      // The padding makes the target at least 44px high without moving the line. The letters' own box is about 1.4em.
+      paddingBlock: 'max(.12em, (44px - 1.35em) / 2)', color: 'inherit', textDecoration: 'underline', textDecorationColor: 'token(colors.accent.soft)',
       textDecorationThickness: '3px', textUnderlineOffset: '.32em', borderRadius: 'token(radii.sm)',
       [pointer]: { '&:hover': { color: link, textDecorationColor: 'currentColor' } },
       [motion]: { transition: 'color 200ms, text-decoration-color 200ms' },
@@ -46,8 +46,6 @@ const opening = {
 } as const;
 
 const panel = {
-  // The sticky header covers the top of the window when a link leads here.
-  '& :is(.landing-panel, #books)': { scrollMarginTop: '5rem' },
   '& .landing-panel': {
     marginBottom: '24px', padding: '96px 64px 88px', overflow: 'clip', borderRadius: radius.panel, background: 'token(colors.bg.surface)',
     boxShadow: elevation.panel,
@@ -202,14 +200,18 @@ const updates = {
     maxWidth: '980px', marginInline: 'auto',
     '& li + li': { borderTop: '1px solid token(colors.border.default)' },
     '& a': {
-      display: 'grid', gridTemplateColumns: '112px 60px minmax(0, 1fr) 32px', columnGap: '36px', alignItems: 'center', padding: '30px 24px',
+      display: 'grid', gridTemplateColumns: 'minmax(112px, max-content) 60px minmax(0, 1fr) 32px', columnGap: '36px', alignItems: 'center', padding: '30px 24px',
       borderRadius: radius.large, color: 'token(colors.fg.default)', textDecoration: 'none',
-      [tablet]: { gridTemplateColumns: '88px 60px minmax(0, 1fr) 24px', columnGap: '24px', padding: '26px 8px' },
-      [phone]: { gridTemplateColumns: '64px minmax(0, 1fr)', columnGap: '18px', alignItems: 'start', padding: '24px 0' },
+      [tablet]: { gridTemplateColumns: 'minmax(88px, max-content) 60px minmax(0, 1fr) 24px', columnGap: '24px', padding: '26px 8px' },
+      [phone]: { gridTemplateColumns: 'minmax(64px, max-content) minmax(0, 1fr)', columnGap: '18px', alignItems: 'start', padding: '24px 0' },
     },
     '& time': {
       display: 'flex', flexDirection: 'column-reverse', gap: '6px', color: muted, font: '400 1rem/1.4 token(fonts.ui)', textAlign: 'center',
-      '& b': { color: 'token(colors.fg.default)', font: `700 3.75rem/1 ${heading}`, letterSpacing: '-.02em', [phone]: { fontSize: '2.75rem' } },
+      // Two digits stay on one line, and one digit takes the same room, so the titles line up.
+      '& span': { whiteSpace: 'nowrap' },
+      '& b': {
+        minWidth: '2ch', whiteSpace: 'nowrap', color: 'token(colors.fg.default)', font: `700 3.75rem/1 ${heading}`, letterSpacing: '-.02em', [phone]: { fontSize: '2.75rem' },
+      },
     },
     '& img': { display: 'block', width: '60px', height: 'auto', borderRadius: '3px', boxShadow: elevation.updateCover },
     '& :is(img, .landing-arrow)': { [phone]: { display: 'none' } },
