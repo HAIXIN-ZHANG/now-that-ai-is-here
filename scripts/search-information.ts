@@ -112,8 +112,10 @@ export function verifySearchPages(all: readonly SearchPage[]) {
   const own = all.filter(isCanonical);
   const pages = new Map(own.map(page => [page.canonical, page]));
   const titles = new Map<string, string>();
-  for (const { file, title, description } of own) {
-    assert.ok(title.trim() && description.trim(), `${file}: missing title or description`);
+  for (const { file, title, description } of own) assert.ok(title.trim() && description.trim(), `${file}: missing title or description`);
+  // An archived first edition is not indexed, but its tab must not read like the current chapter's.
+  // Only a page that names another address as the original may share that page's title.
+  for (const { file, title } of all.filter(page => page.canonical === addressOf(page.file))) {
     assert.ok(!titles.has(title), `${file}: same title as ${titles.get(title)}: ${title}`);
     titles.set(title, file);
   }

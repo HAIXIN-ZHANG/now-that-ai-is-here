@@ -56,6 +56,14 @@ test('the export check accepts matching pages and rejects mistakes search engine
   });
 });
 
+test('an archived page may not share a title with the current one, but a second address may', () => {
+  const again = (file: string, address: string, head: string) =>
+    verify(files().set(file, page('en', address, 'Volume I', head, trail('Volume I', address))));
+  const hidden = '<meta name="robots" content="noindex"/>';
+  assert.throws(() => again('read/original/index.html', root + 'read/original/', hidden), /same title as/);
+  assert.doesNotThrow(() => again('books/index.html', english, ''));
+});
+
 test('both home pages use the agreed titles and descriptions', () => {
   assert.deepEqual(homeText, {
     zh: { title: '既然 AI 已经来了：慢慢读，动手做',
