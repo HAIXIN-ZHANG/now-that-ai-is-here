@@ -4,12 +4,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
+import { penName } from '../site/config/rights.ts';
 import { readShelf } from '../site/content/shelf-books.ts';
 import { newBook } from './shelf.ts';
 import { stop } from './shelf-state.ts';
 
 /** A heading has a level from 1. Everything else is body text, level 0: a paragraph, or a line of Markdown as it stands. */
-type Piece = { level: number; text: string };
+type Piece = { level: number; text: string; title?: boolean };
 type Manuscript = { pieces: Piece[]; markdown: boolean; warnings: string[] };
 type Chapter = { file: string; title: string; content: string; characters: number };
 export type Import = { drafts: string; shelf: string; title: string; address?: string; chapters: Chapter[]; warnings: string[] };
@@ -86,19 +87,22 @@ function readWord(file: string): Manuscript {
     const outline = attribute(xml, 'outlineLvl'), byName = attribute(xml, 'name')?.match(/^heading (\d)$/i)?.[1];
     return outline !== undefined ? (Number(outline) + 1) % 10 : byName ? Number(byName) : styleLevel(attribute(xml, 'basedOn'), depth + 1);
   }
+  // Word calls these two styles by their English names in every language. One that is used again and again is no book title.
+  const titleStyle = [...styles].filter(([id, xml]) => /^(?:sub)?title$/i.test(attribute(xml, 'name') ?? '') && document.split(`<w:pStyle w:val="${id}"`).length === 2).map(([id]) => id);
   let styled = 0, hidden = 0;
   const pieces = [...current.matchAll(/<w:p(?:\s[^>]*)?(?<!\/)>([\s\S]*?)<\/w:p>/g)].flatMap(([, xml]): Piece[] => {
     const properties = xml.match(/<w:pPr>[\s\S]*?<\/w:pPr>/)?.[0] ?? '', own = attribute(properties, 'outlineLvl');
-    const level = own !== undefined ? (Number(own) + 1) % 10 : styleLevel(attribute(properties, 'pStyle'));
+    const style = attribute(properties, 'pStyle'), title = style !== undefined && titleStyle.includes(style);
+    const level = title ? 0 : own !== undefined ? (Number(own) + 1) % 10 : styleLevel(style);
     const text = [...xml.matchAll(/<w:r(?:\s[^>]*)?>([\s\S]*?)<\/w:r>/g)].map(([, run]) => {
       const look = run.match(/<w:rPr>[\s\S]*?<\/w:rPr>/)?.[0] ?? '';
       if (isOn(look, 'vanish')) { hidden++; return ''; }
       const words = [...run.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:(tab|br|cr|noBreakHyphen)\b[^>]*\/>/g)]
         .map(([, letters, mark]) => letters !== undefined ? plain(letters) : mark === 'tab' ? ' ' : mark === 'noBreakHyphen' ? '-' : '\n').join('');
-      if (!level && words.trim() && (isOn(look, 'b') || isOn(look, 'i') || isOn(look, 'u'))) styled++;
+      if (!level && !title && words.trim() && (isOn(look, 'b') || isOn(look, 'i') || isOn(look, 'u'))) styled++;
       return words;
     }).join('');
-    return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => ({ level, text: line }));
+    return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => ({ level, text: line, title }));
   });
   const count = (tag: string) => document.match(new RegExp(`<w:${tag}[\\s/>]`, 'g'))?.length ?? 0;
   const left: [number, string][] = [
@@ -139,10 +143,33 @@ function chapterLevel(pieces: readonly Piece[], wanted?: number) {
 // Markdown marks in a story are letters like any other. Only the ones that could change the text need a backslash.
 const literal = (line: string) => line.replace(/[\\`*_[\]<>&|~]/g, '\\$&').replace(/^([#+=-]|\d+(?=[.)]))/, (mark, start) => /\d/.test(start) ? start + '\\' : '\\' + mark);
 
-export function readManuscript(file: string, level?: number) {
-  const { pieces, markdown, warnings } = file.endsWith('.docx') ? readWord(file)
+const bare = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/** The line names the author: a pen name of this site, 作者：某某, 文/某某, 某某 著, or By Some One. */
+function isByline(line: string) {
+  if (Object.values(penName).some(name => bare(line).replace(/^(?:作者|文|著|by|author)/, '').replace(/著$/, '') === bare(name))) return true;
+  return line.length <= 40 && !/[。！？!?，,；;]/.test(line) && (/^(?:作者|author)\s*[:：]\s*\S|^文\s*[/／:：]\s*\S|^\S{1,12}\s+著$/i.test(line) || /^by(?:\s+\p{Lu}[\p{L}.'’-]*){1,4}$/iu.test(line) && !line.endsWith('.'));
+}
+
+/** Takes the book's title and author off the top. The site shows both by itself, so they are no preface. */
+function withoutTitleLines(pieces: readonly Piece[], title: string, warnings: string[]) {
+  const filled = pieces.filter(piece => piece.text.trim()), names: string[] = [];
+  for (const [index, piece] of filled.entries()) {
+    const line = piece.text.replace(/^[\s*_]+|[\s*_]+$/g, ''), next = filled[index + 1];
+    // A story can start with its own title as a heading. It only names the book when another heading of its kind follows at once.
+    const isName: boolean | undefined = piece.title || (bare(line) === bare(title) || isByline(line)) && (!piece.level || next?.level === piece.level);
+    if (!isName) break;
+    names.push(line);
+  }
+  if (!names.length) return pieces;
+  warnings.push(`Left out: ${names.join(' / ')}, which only names the book or its author`);
+  return pieces.slice(pieces.indexOf(filled[names.length - 1]) + 1);
+}
+
+export function readManuscript(file: string, bookTitle: string, level?: number) {
+  const { pieces: all, markdown, warnings } = file.endsWith('.docx') ? readWord(file)
     : /\.(?:md|markdown)$/.test(file) ? readMarkdown(readFileSync(file)) : file.endsWith('.txt') ? readText(readFileSync(file)) : stop('Give a .docx, .md or .txt file');
-  const top = chapterLevel(pieces, level);
+  const pieces = withoutTitleLines(all, bookTitle, warnings), top = chapterLevel(pieces, level);
   const parts: { heading: string | null; body: Piece[] }[] = [{ heading: null, body: [] }];
   let above: string | null = null;
   for (const piece of pieces) {

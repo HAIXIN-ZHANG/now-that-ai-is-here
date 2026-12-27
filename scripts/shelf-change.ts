@@ -119,18 +119,25 @@ function isRevision(titles: readonly [string, string], files: readonly [string, 
   return [...before].filter(text => after.has(text)).length * 5 >= Math.min(before.size, after.size);
 }
 
-function checkAddresses(drafts: string, shelf: string, draft: ShelfBook, open: ShelfBook | undefined, chosen: ReturnType<typeof chosenTexts>) {
+type Row = ShelfEdition['entries'][number];
+const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => Object.hasOwn(open?.file.editions?.[locale]?.withdrawn ?? {}, slug);
+
+function checkAddresses(drafts: string, shelf: string, draft: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[], restore: boolean) {
   const { id, file } = draft;
   for (const row of chosen) {
     const { locale, slug, title, source } = row, name = locale + '/' + slug;
     const edition = open?.editions[locale];
-    if (Object.hasOwn(open?.file.moved ?? {}, slug) || Object.hasOwn(open?.file.editions?.[locale]?.withdrawn ?? {}, slug)) {
-      stop(`${name} was moved or withdrawn, and readers have saved places there. Give this text a number that was never used`);
+    const now = open?.file.moved?.[slug];
+    if (now) stop(`${name} was moved to ${now}, and readers have saved places there. Give this text a number that was never used`);
+    if (!restore && wasWithdrawn(open, row)) {
+      stop(`${name} was withdrawn, and readers have saved places there. Give another text a number that was never used.\n` +
+        `To bring the same text back to its address: npm run shelf publish ${id} ${name} restore`);
     }
-    const now = edition?.entries.find(other => Number(other.slug) === Number(slug));
-    if (now && now.slug !== slug) stop(`${name} is published as ${locale}/${now.slug}. Name the private file ${now.slug} too, because that is its address`);
-    if (now && !isRevision([now.title, title], [path.join(shelf, now.source!), path.join(drafts, source!)])) {
-      stop(`${name} is already the address of another text, "${now.title}". Give the new text a number that was never used, and use places in book.json to show it here.\n` +
+    if (restore && !wasWithdrawn(open, row)) stop(`${name} was not withdrawn, so there is nothing to restore. Publish it without the word restore`);
+    const old = edition?.entries.find(other => Number(other.slug) === Number(slug));
+    if (old && old.slug !== slug) stop(`${name} is published as ${locale}/${old.slug}. Name the private file ${old.slug} too, because that is its address`);
+    if (old && !isRevision([old.title, title], [path.join(shelf, old.source!), path.join(drafts, source!)])) {
+      stop(`${name} is already the address of another text, "${old.title}". Give the new text a number that was never used, and use places in book.json to show it here.\n` +
         `If the published text only has a new number, say so with moved. If this is the same chapter rewritten, publish its new title first.`);
     }
   }
@@ -168,20 +175,23 @@ function replaceCovers(folder: string, files: readonly string[]) {
 }
 
 /** The checked result of copying the chosen texts into the repository's shelf. Whatever is not chosen stays private. */
-export function planPublish(places: Places, id: string | undefined, wanted: readonly string[], date = today()): Change & { draft: ShelfBook } {
+export function planPublish(places: Places, id: string | undefined, words: readonly string[], date = today()): Change & { draft: ShelfBook } {
   const { drafts, shelf, work } = places;
   recoverShelf(shelf, work);
   const openShelf = readShelf(shelf);
   // Only this one. Another private book may be unfinished in any way without holding it up.
   const { books: [draft = stop(`No book ${id ?? ''} in ${drafts}`)], ...names } = readShelf(drafts, { open: false, names: openShelf, only: id ?? '' });
   const open = openShelf.books.find(item => item.id === draft.id);
-  const chosen = chosenTexts(draft, wanted);
+  const restore = words.includes('restore'), wanted = words.filter(word => word !== 'restore');
+  // With `restore`, `all` means every chapter that was withdrawn.
+  const chosen = chosenTexts(draft, wanted).filter(row => !restore || wasWithdrawn(open, row) || !wanted.some(word => word.endsWith('all')));
+  if (restore && !chosen.length) stop(`${draft.id} has no withdrawn chapter to restore there`);
   if (!chosen.length && !(open && Object.keys(open.editions).length)) stop(`${draft.id} is not published yet. Say which chapters to publish`);
   if (!draft.category) {
     stop(`Choose a category first. Write one of these in ${path.join(drafts, draft.id, 'book.json')}:\n` +
       Object.entries(names.categories).map(([key, { zh, en }]) => `  "category": "${key}"   ${zh} / ${en}`).join('\n'));
   }
-  const moved = checkAddresses(drafts, shelf, draft, open, chosen);
+  const moved = checkAddresses(drafts, shelf, draft, open, chosen, restore);
 
   const change = planChange(places, draft.id, (folder, candidate) => {
     const drop = (edition: ShelfEdition | undefined, slug: string) => {
@@ -201,15 +211,16 @@ export function planPublish(places: Places, id: string | undefined, wanted: read
       }
       const known = chapters(edition), out = new Set([...known.filter(slug => !wasMoved.includes(slug)), ...rows.map(row => row.slug)]);
       if (!out.size && !record) continue;
-      const isNew = rows.some(({ slug }) => !known.includes(slug) && !wasMoved.some(old => moved![old] === slug && known.includes(old)));
-      const isChanged = wasMoved.some(old => known.includes(old)) ||
+      const withdrawn = pickKeys(record?.withdrawn, slug => !out.has(slug));
+      const isNew = !restore && rows.some(({ slug }) => !known.includes(slug) && !wasMoved.some(old => moved![old] === slug && known.includes(old)));
+      const isChanged = restore && rows.length > 0 || wasMoved.some(old => known.includes(old)) ||
         rows.some(({ slug, sha256 }) => known.includes(slug) && edition!.entries.find(row => row.slug === slug)!.sha256 !== sha256);
-      const written = chapters(draft.editions[locale]).filter(slug => !Object.hasOwn(record?.withdrawn ?? {}, slug));
+      const written = chapters(draft.editions[locale]).filter(slug => !Object.hasOwn(withdrawn ?? {}, slug));
       editions[locale] = {
         complete: written.length ? written.every(slug => out.has(slug)) : record?.complete ?? false,
         published: record?.published ?? date, latestChapter: isNew || !record ? date : record.latestChapter,
         ...isChanged ? { corrected: date } : record?.corrected ? { corrected: record.corrected } : {},
-        ...record?.withdrawn ? { withdrawn: record.withdrawn } : {},
+        ...withdrawn ? { withdrawn } : {},
       } satisfies EditionRecord;
     }
     const languages = locales.filter(locale => editions[locale]);
