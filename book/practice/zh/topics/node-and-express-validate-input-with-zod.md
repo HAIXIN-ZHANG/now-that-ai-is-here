@@ -146,6 +146,7 @@ Zod 的全部写法、把前后端的检查合成一份、统一的错误返回�
 - 先讲：只说“不对”，对方要猜。先打印 `result.error.issues`，看看里面有什么。
 - 必讲：每一条 issue 有 `path`，说是哪一项，还有 `message`，说怎么不对。话可以自己写：`z.int('页数要是整数').min(1, '至少 1 页')`。
 - 提示：① 用 `map`，每条只拿两样。 ② `path` 是数组，用 `join('.')` 连起来。 ③ `name` 根本没交，和交了空的，是两种不对，两处都要写话。
+- 什么都没交，或者漏了 `Content-Type`，`req.body` 是 `undefined`：只有一条 issue，`path` 是空的，话还是英文 `Invalid input: expected object, received undefined`。他试到了，就告诉他，给整个对象的话写在 `z.object` 的第二个位置：`z.object({ … }, '请用 JSON 交一份报名')`。
 - 过关前问：把 `issues` 原样寄出去，有什么不好？
 - 参考答案：那是 Zod 自己的样子，前端会照着它写。哪天换了工具，两边都要改。
 
