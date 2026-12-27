@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
-import { countNames, newBook, publishBook } from '../scripts/shelf.ts';
+import { addTag, countNames, newBook, publishBook } from '../scripts/shelf.ts';
 import { plainTextToMarkdown, readShelf, shelfByCategory, shelfDirectory, shelfList } from '../site/content/shelf-books.ts';
 import { filterOptions, filterShelf, readShelfAddress, searchShelf, shelfAddress, similarBooks, sortShelf, type ShelfRow } from '../site/content/shelf-list.ts';
 
@@ -43,6 +43,10 @@ test('a title starts a private book, and publishing copies only the chosen chapt
   // Later chapters join one at a time. The first day stays, and the unpublished one stays private.
   const { book } = publishBook(drafts, shelf, id, ['02'], '2026-01-08');
   assert.deepEqual([book.visibility, book.published, book.revised, book.finished, book.category], ['published', '2026-01-01', '2026-01-08', false, 'tales']);
+  // A correction is not a new chapter.
+  write(id + '/en/01.md', '# Invented one\n\nFirst, corrected.\n');
+  const { book: corrected } = publishBook(drafts, shelf, id, ['01'], '2026-01-09');
+  assert.deepEqual([corrected.revised, corrected.latestChapter], ['2026-01-09', '2026-01-08']);
   assert.deepEqual(book.editions.en!.entries.map(row => [row.slug, row.number]), [['01', 1], ['02', 2]]);
   assert.ok(!existsSync(path.join(shelf, id, 'en/03.md')) && !existsSync(path.join(shelf, 'book-001')));
   assert.throws(() => publishBook(drafts, shelf, id, []), /Say which chapters/);
@@ -111,7 +115,11 @@ test('tags, series and origin come from shared lists, and publishing takes along
   }
   const text = { zh: '秘密说明', en: 'Quiet storms' };
   change('invented-boat', { category: 'tales', tags: ['pirates'], series: { id: 'harbour', place: 2 }, origin: 'continuation', credit: { zh: '接着虚构的作者写' }, note: text });
-  assert.deepEqual(countNames(drafts, shelf).tags.map(({ key, books }) => [key, books]), [['pirates', 1], ['secret-idea', 1]]);
+  // Topics are marked in the shelf's own list, and publishing a book does not unmark one.
+  assert.throws(() => addTag(drafts, shelf, ['raiders', '海盗', 'Raiders']), /already a tag pirates/);
+  addTag(drafts, shelf, ['moving', '搬家', 'Moving house']);
+  assert.deepEqual(countNames(drafts, shelf).tags.map(({ key, books, topic }) => [key, books, topic]), [['pirates', 1, false], ['secret-idea', 1, false], ['moving', 0, false]]);
+  writeFileSync(path.join(shelf, 'tags.json'), '{ "pirates": { "zh": "海盗", "en": "Pirates", "topic": true } }');
   publishBook(drafts, shelf, 'invented-boat', ['01'], '2026-01-01');
   const everything = ['tags.json', 'series.json', 'invented-boat/book.json'].map(file => readFileSync(path.join(shelf, file), 'utf8')).join();
   assert.match(everything, /海盗[^]*虚构港[^]*接着虚构的作者写[^]*Quiet storms/);
@@ -124,7 +132,10 @@ test('tags, series and origin come from shared lists, and publishing takes along
   const [row] = shelfList('zh', readShelf(shelf)).books;
   assert.deepEqual([changed, row.tags, row.category, row.chapters, row.published, row.revised], [[], ['ghosts', 'pirates'], 'essays', 1, '2026-01-01', '2026-01-01']);
   assert.deepEqual(row, { ...row, credit: '接着虚构的作者写', note: null, language: 'en', languages: ['en'], finished: false, pdf: false, minutes: 1 });
-  assert.equal(shelfList('en', readShelf(shelf)).tags.pirates, 'At sea');
+  const { tags, topics } = shelfList('en', readShelf(shelf));
+  assert.deepEqual([tags, topics], [{ pirates: 'At sea', ghosts: 'Ghosts' }, ['pirates']]);
+  write('tags.json', '{ "ghosts": { "zh": "鬼怪", "en": "Ghosts", "topic": true } }');
+  assert.throws(() => readShelf(drafts, { names: readShelf(shelf) }), /Mark topics in book.shelf.tags.json only/);
 
   writeFileSync(path.join(shelf, 'invented-boat/book-en.pdf'), '');
   assert.throws(() => readShelf(shelf), /only a finished book can have a PDF/);
@@ -150,10 +161,10 @@ test('a new category, tag or name moves no address, reading place or bookmark', 
   }
 });
 
-const names = { categories: { novels: '长篇', essays: '随笔' }, tags: { space: '科幻', sea: '海盗故事', home: '日常' }, series: { stars: '虚构星路' } };
+const names = { categories: { novels: '长篇', essays: '随笔' }, tags: { space: '科幻', sea: '海盗故事', home: '日常' }, series: { stars: '虚构星路' }, topics: ['space', 'home'] };
 const row = (id: string, title: string, fields: Partial<ShelfRow> = {}) => ({
   id, title, otherTitle: null, line: null, author: '虚构作者', origin: 'original', credit: null, note: null, cover: null, category: 'novels', tags: [], series: null,
-  language: 'zh', languages: ['zh'], home: `/zh/books/${id}/`, chapters: 1, length: 10, minutes: 1, finished: false, pdf: false, published: '2026-01-01', revised: '2026-01-01', ...fields,
+  language: 'zh', languages: ['zh'], home: `/zh/books/${id}/`, chapters: 1, length: 10, minutes: 1, finished: false, pdf: false, published: '2026-01-01', revised: '2026-01-01', latestChapter: '2026-01-01', ...fields,
 }) as ShelfRow;
 const list = { ...names, books: [
   row('ship', '飞船晚点四十年', { tags: ['space'], series: { id: 'stars', place: 2 }, published: '2026-01-05', revised: '2026-01-05' }),
@@ -174,6 +185,10 @@ test('the shelf sorts and filters together, never offers an empty choice, and ke
     category: [{ id: 'novels', books: 2 }, { id: 'essays', books: 2 }], status: [{ id: 'ongoing', books: 2 }],
     tag: [{ id: 'home', books: 1 }], language: [{ id: 'zh', books: 2 }, { id: 'en', books: 1 }],
   });
+  // A free tag is never offered, and still works in an address.
+  const free = { ...list, topics: ['space'] };
+  assert.deepEqual(filterOptions(free, {}).tag, [{ id: 'space', books: 2 }]);
+  assert.deepEqual(readShelfAddress('?tag=home', free).filter, { tag: 'home' });
   const filter = { category: 'novels', status: 'finished', tag: 'space', language: 'zh' } as const;
   const address = shelfAddress(filter, 'newest');
   assert.equal(address, '?category=novels&status=finished&tag=space&language=zh&order=newest');
@@ -182,13 +197,14 @@ test('the shelf sorts and filters together, never offers an empty choice, and ke
   assert.deepEqual(readShelfAddress('?tag=gone&category=essays&status=&order=best&language=fr&toString=1', list), { filter: { category: 'essays' }, order: 'updated' });
 });
 
-test('similar books share tags first, then a series, then a category', () => {
+test('similar books share free tags first, then topics, a series and a category', () => {
   const [ship, moon, soup, walk] = list.books;
-  assert.deepEqual(ids(similarBooks(moon, list.books)), ['ship', 'soup']);
-  assert.deepEqual(ids(similarBooks(ship, list.books)), ['moon']);
-  assert.deepEqual(ids(similarBooks(walk, list.books)), ['soup']);
-  assert.deepEqual(similarBooks({ ...soup, tags: [], category: null }, list.books), []);
-  assert.deepEqual(ids(similarBooks(walk, [...list.books, row('new', '新', { category: 'essays', published: '2026-02-01' })], 1)), ['new']);
+  assert.deepEqual(ids(similarBooks(moon, list)), ['ship', 'soup']);
+  assert.deepEqual(ids(similarBooks(moon, { ...list, topics: ['space'] })), ['soup', 'ship'], 'a free tag says more than a topic');
+  assert.deepEqual(ids(similarBooks(ship, list)), ['moon']);
+  assert.deepEqual(ids(similarBooks(walk, list)), ['soup']);
+  assert.deepEqual(similarBooks({ ...soup, tags: [], category: null }, list), []);
+  assert.deepEqual(ids(similarBooks(walk, { ...list, books: [...list.books, row('new', '新', { category: 'essays', published: '2026-02-01' })] }, 1)), ['new']);
 });
 
 test('a search that finds no title looks for books that share a part of it, and says which part', () => {

@@ -30,13 +30,22 @@ export type ShelfRow = ShelfGroups & {
   language: Locale; languages: Locale[]; home: string;
   chapters: number;
   /** Characters in Chinese and words in English. */
-  length: number; minutes: number;
+  length: number;
+  /** The whole book, for a list to show beside a book in one piece. */
+  minutes: number;
   finished: boolean; pdf: boolean;
   /** The first day and the day of the latest text. A private book in a preview has neither. */
   published: string | null; revised: string | null;
+  /** The day of the latest new chapter. A correction moves `revised` and not this one. */
+  latestChapter: string | null;
 };
 type NamesInOneLanguage = Record<string, string>;
-export type ShelfList = { categories: NamesInOneLanguage; tags: NamesInOneLanguage; series: NamesInOneLanguage; books: ShelfRow[] };
+export type ShelfList = {
+  categories: NamesInOneLanguage; tags: NamesInOneLanguage; series: NamesInOneLanguage;
+  /** The tags that a filter offers, so that it stays short. The others are free: a link or an address can still use them. */
+  topics: string[];
+  books: ShelfRow[];
+};
 
 const orders = ['updated', 'newest'] as const;
 /** `updated` puts the latest text first and is the usual order. `newest` puts the latest arrival first. */
@@ -67,14 +76,14 @@ export function filterShelf(books: readonly ShelfRow[], { category, status, tag,
 }
 
 /** What each filter can offer beside the other chosen ones, with the number of books. Nothing here is ever empty. */
-export function filterOptions({ books, categories, tags }: ShelfList, filter: ShelfFilter) {
+export function filterOptions({ books, categories, topics }: ShelfList, filter: ShelfFilter) {
   function options<Kind extends 'category' | 'status' | 'tag' | 'language'>(kind: Kind, values: readonly NonNullable<ShelfFilter[Kind]>[]) {
     const others = filterShelf(books, { ...filter, [kind]: undefined });
     return values.map(id => ({ id, books: filterShelf(others, { [kind]: id }).length })).filter(option => option.books);
   }
   return {
     category: options('category', Object.keys(categories)), status: options('status', statuses),
-    tag: options('tag', Object.keys(tags)), language: options('language', languages),
+    tag: options('tag', topics), language: options('language', languages),
   };
 }
 
@@ -96,17 +105,21 @@ export function shelfAddress({ category, status, tag, language, series }: ShelfF
   return search.size ? '?' + search : '';
 }
 
-/** Related books: the most shared tags first, then the same series, then the same category, then the newest. */
-export function similarBooks(book: ShelfGroups & { id: string }, books: readonly ShelfRow[], limit = 3): ShelfRow[] {
+/**
+ * Related books: the most shared free tags first, then shared topics, which many books have, then the same
+ * series, the same category and the newest.
+ */
+export function similarBooks(book: ShelfGroups & { id: string }, { books, topics }: Pick<ShelfList, 'books' | 'topics'>, limit = 3): ShelfRow[] {
+  const shared = (other: ShelfRow, topic: boolean) => other.tags.filter(tag => book.tags.includes(tag) && topics.includes(tag) === topic).length;
   return books.filter(other => other.id !== book.id).map(other => ({
     other,
     ties: [
-      other.tags.filter(tag => book.tags.includes(tag)).length,
+      shared(other, false), shared(other, true),
       Number(book.series !== null && other.series?.id === book.series.id),
       Number(book.category !== null && other.category === book.category),
     ],
   })).filter(({ ties }) => ties.some(Boolean))
-    .sort((a, b) => b.ties[0] - a.ties[0] || b.ties[1] - a.ties[1] || b.ties[2] - a.ties[2] || newestFirst(a.other, b.other))
+    .sort((a, b) => b.ties.map((tie, index) => tie - a.ties[index]).find(Boolean) || newestFirst(a.other, b.other))
     .slice(0, limit).map(({ other }) => other);
 }
 

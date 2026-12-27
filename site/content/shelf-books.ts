@@ -24,7 +24,8 @@ import { checkSourceLinks, previewChapters, previewEditions, type CatalogueEditi
 /** The published books. The private ones stay outside the repository: see scripts/shelf.ts. */
 export const shelfDirectory = path.join('book', 'shelf');
 export const locales = ['zh', 'en'] as const;
-type SharedNames = Record<string, Record<Locale, string>>;
+/** `topic` marks the few tags that a filter offers. Only the repository's own tags.json sets it. */
+type SharedNames = Record<string, Record<Locale, string> & { topic?: boolean }>;
 /** The names behind the keys that books use. Renaming one changes neither a book nor an address. */
 export type ShelfNames = Record<'categories' | 'tags' | 'series', SharedNames>;
 type Names = Partial<Record<Locale, string>>;
@@ -32,9 +33,10 @@ type Names = Partial<Record<Locale, string>>;
 /** book.json, as written in the file. */
 export type BookFile = {
   visibility: 'draft' | 'published';
-  /** The day it first went up and the day of the latest text. `npm run shelf publish` writes both. */
+  /** The day it first went up, the day of the latest change to a text and the day of the latest new chapter. `npm run shelf publish` writes them. */
   published?: string;
   revised?: string;
+  latestChapter?: string;
   /** A key of categories.json. A private book can wait for one. */
   category?: string | null;
   /** Up to six keys of tags.json. */
@@ -65,7 +67,7 @@ export type ShelfBook = Omit<BookFile, 'title' | 'line' | 'rights' | keyof Shelf
 };
 export type Shelf = ShelfNames & { books: ShelfBook[] };
 
-const known = ['visibility', 'published', 'revised', 'category', 'tags', 'series', 'origin', 'credit', 'note', 'original', 'title', 'line', 'finished', 'rights'];
+const known = ['visibility', 'published', 'revised', 'latestChapter', 'category', 'tags', 'series', 'origin', 'credit', 'note', 'original', 'title', 'line', 'finished', 'rights'];
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const taken = new Set(['series', ...Object.values(bookCatalog).flatMap(({ id, path: address, editions }) =>
   [id, address, ...Object.values(editions).flatMap(edition => 'home' in edition ? [edition.home] : [])].map(text => text.split('/').filter(Boolean).at(-1)!))]);
@@ -127,6 +129,7 @@ function checkFile(file: Partial<BookFile>, names: ShelfNames, fail: (problem: s
   if (visibility === 'published' && !(realDate(file.published) && realDate(file.revised) && file.published <= file.revised)) {
     fail('a published book needs its published and revised dates');
   }
+  if (file.latestChapter !== undefined && !realDate(file.latestChapter)) fail('latestChapter must be a date');
   if (original !== 'zh' && original !== 'en') fail('original must be zh or en');
   if (typeof finished !== 'boolean') fail('finished must be true or false');
   for (const texts of [title, file.line ?? {}, file.credit ?? {}, file.note ?? {}]) {
@@ -236,10 +239,15 @@ function readShelfBook(directory: string, id: ShelfId, names: ShelfNames, strict
 }
 
 /** One shared list. Two keys with one name would be the same idea spelled twice. */
-function readNames(directory: string, list: keyof ShelfNames, before: SharedNames = {}): SharedNames {
+function readNames(directory: string, list: keyof ShelfNames, before?: SharedNames): SharedNames {
   const fail = (problem: string): never => { throw new Error('Shelf: ' + problem); };
   const file = path.join(directory, list + '.json');
-  const names: SharedNames = { ...before, ...(existsSync(file) ? readJson(file, fail) : {}) };
+  const own: SharedNames = existsSync(file) ? readJson(file, fail) : {};
+  const names: SharedNames = { ...before };
+  for (const [id, name] of Object.entries(own)) {
+    if (before && name?.topic && !before[id]?.topic) fail(`${list}.json: "${id}" is a topic. Mark topics in book/shelf/tags.json only`);
+    names[id] = { ...before?.[id], ...name };
+  }
   const seen = new Map<string, string>();
   for (const [id, name] of Object.entries(names)) {
     if (!slug.test(id) || !name?.zh || !name.en) fail(`${list}.json: "${id}" needs a zh and an en name, and a key in lower-case letters, digits and hyphens`);
@@ -315,7 +323,7 @@ const inLanguage = (texts: Names | undefined, locale: Locale) => texts?.[locale]
  */
 export function shelfList(locale: Locale, shelf: Shelf = siteShelf()): ShelfList {
   const books = sortShelf(shelf.books.flatMap((book): ShelfRow[] => {
-    const { id, category, tags, series, origin, credit, note, editions, finished, published: added, revised } = book;
+    const { id, category, tags, series, origin, credit, note, editions, finished, published: added, revised, latestChapter } = book;
     const edition = editions[locale] ?? editions.zh ?? editions.en;
     if (!edition) return [];
     const { characters, words } = edition.length;
@@ -326,13 +334,14 @@ export function shelfList(locale: Locale, shelf: Shelf = siteShelf()): ShelfList
       credit: inLanguage(credit, locale) ?? inLanguage(credit, 'zh') ?? inLanguage(credit, 'en'), note: inLanguage(note, locale),
       cover: edition.shelf.cover, language: edition.locale, languages: locales.filter(item => editions[item]), home: bookRoot(id, edition.locale),
       chapters: edition.entries.length, length: characters + words, minutes: minutesToRead(edition.length),
-      finished, pdf: edition.pdf, published: added ?? null, revised: revised ?? null,
+      finished, pdf: edition.pdf, published: added ?? null, revised: revised ?? null, latestChapter: latestChapter ?? added ?? null,
     }];
   }));
   const used = (names: SharedNames, keys: readonly (string | null | undefined)[]) =>
     Object.fromEntries(Object.entries(names).flatMap(([id, name]) => keys.includes(id) ? [[id, name[locale]]] : []));
+  const tags = used(shelf.tags, books.flatMap(row => row.tags));
   return {
-    categories: used(shelf.categories, books.map(row => row.category)), tags: used(shelf.tags, books.flatMap(row => row.tags)),
+    categories: used(shelf.categories, books.map(row => row.category)), tags, topics: Object.keys(tags).filter(id => shelf.tags[id].topic),
     series: used(shelf.series, books.map(row => row.series?.id)), books,
   };
 }
