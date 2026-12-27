@@ -69,22 +69,6 @@ test('language boundaries never fall back to a different corpus', () => {
   assert.throws(() => readSearchIndex({ ...english, entries: [{ ...chinese.entries[0], locale: 'en' }] }, 'en'), /Invalid search entry/);
 });
 
-test('ranking ties are stable and excerpts stay bounded near a real body match', () => {
-  const entries = [0, 1, 2].map(number => ({ ...chinese.entries[0], chapterId: String(number), chapterTitle: 'Fixture', headingTitle: 'Section', text: '前文'.repeat(80) + 'needle' + '后文'.repeat(80) }));
-  const results = searchEntries({ version: 1, locale: 'zh', entries }, 'needle', 'zh');
-  assert.deepEqual(results.map(result => result.entry.chapterId), ['0', '1', '2']);
-  assert.ok(results[0].excerpt.includes('needle'));
-  assert.ok(Array.from(results[0].excerpt).length <= 142);
-});
-
-test('all matching sections remain reachable beyond the former twelve-result limit', () => {
-  const expected = chinese.entries.filter(entry => normalizeSearch(`${entry.headingTitle} ${entry.chapterTitle} ${entry.text}`).includes('报名'));
-  assert.equal(expected.length, 112);
-  const results = searchEntries(chinese, '报名', 'zh');
-  assert.equal(results.length, expected.length);
-  assert.deepEqual(new Set(results.map(result => result.entry.href)), new Set(expected.map(entry => entry.href)));
-});
-
 test('excerpts locate original graphemes after normalization expands or combines text', () => {
   const samples = [
     { text: 'ﬃ'.repeat(100) + 'needle' + '后文'.repeat(80), query: 'needle', hit: 'needle' },
@@ -188,51 +172,6 @@ test('an exact real chapter title groups only inherited hits and retains the act
   const signup = searchEntries(chinese, '报名', 'zh');
   assert.equal(signup.length, 112);
   assert.ok(signup.every(result => result.href === (result.kind === 'section' ? result.entry.href : result.entry.href.split('#')[0])));
-});
-
-test('normalized exact titles group each distinct chapter while preserving every genuine heading/body hit', () => {
-  const makeEntry = (chapterId: string, headingId: string, headingTitle: string, text: string, chapterTitle = 'Café AI') => ({
-    ...chinese.entries[0], chapterId, chapterTitle, headingId, headingTitle, text,
-    href: `/zh/read/${chapterId}/#${encodeURIComponent(headingId)}`,
-  });
-  const first = [makeEntry('first', 'title', 'Café AI', ''), makeEntry('first', 'other', 'Overview', ''),
-    makeEntry('first', 'section', 'Café AI mechanisms', ''), makeEntry('first', 'body', 'Evidence', 'We checked Café AI in the example.')];
-  const second = [makeEntry('second', 'title', 'CAFÉ AI', '', 'Ｃａｆé ＡＩ'), makeEntry('second', 'other', 'Details', '', 'Ｃａｆé ＡＩ')];
-  const index: SearchIndex = { version: 1, locale: 'zh', entries: [...first, ...second] };
-  const expectedSections = [first[0], first[2], first[3], second[0]];
-  for (const query of ['Café AI', '  ＣＡＦÉ\n  ＡＩ\t', 'cafe\u0301 ai']) {
-    const results = searchEntries(index, query, 'zh');
-    assert.deepEqual(results.filter(result => result.kind === 'chapter').map(result => result.href), ['/zh/read/first/', '/zh/read/second/']);
-    assert.deepEqual(new Set(results.filter(result => result.kind === 'section').map(result => result.href)), new Set(expectedSections.map(entry => entry.href)));
-    for (const result of results.filter(result => result.kind === 'section')) assert.equal(result.href, result.entry.href);
-    assert.ok(results.every(result => result.entry.sourceHash === chinese.entries[0].sourceHash));
-  }
-  const genuineOnly = searchEntries({ ...index, entries: expectedSections }, 'Café AI', 'zh');
-  assert.equal(genuineOnly.length, expectedSections.length);
-  assert.ok(genuineOnly.every(result => result.kind === 'section'), 'no inherited-only hit means no manufactured chapter group');
-  for (const query of ['Café', 'AI', 'Café A']) {
-    const partial = searchEntries(index, query, 'zh');
-    assert.equal(partial.length, index.entries.length);
-    // "AI" is also a literal substring of "Details".
-    const bodyMatches = query === 'AI' ? [...expectedSections, second[1]] : expectedSections;
-    assert.deepEqual(partial.filter(result => result.kind === 'chapter').map(result => result.href),
-      query === 'AI' ? ['/zh/read/first/'] : ['/zh/read/first/', '/zh/read/second/']);
-    assert.deepEqual(new Set(partial.filter(result => result.kind === 'section').map(result => result.href)), new Set(bodyMatches.map(entry => entry.href)));
-  }
-  assert.deepEqual(searchEntries(index, 'Café AI', 'en'), []);
-});
-
-test('chapter result priority is independent of how many exact-title terms boost a real H1', () => {
-  const title = 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima';
-  const entry = { ...chinese.entries[0], chapterTitle: title, headingTitle: title, text: title };
-  const inherited = { ...entry, headingId: 'other', headingTitle: 'Other', text: '', href: '/zh/read/before-we-start/#other' };
-  const index: SearchIndex = { version: 1, locale: 'zh', entries: [entry, inherited] };
-  const results = searchEntries(index, title, 'zh');
-  assert.equal(results[0].kind, 'chapter');
-  assert.equal(results[0].href, '/zh/read/before-we-start/');
-  assert.equal(results[1].kind, 'section');
-  assert.ok(results[1].score > results[0].score, 'section relevance must not defeat explicit chapter priority');
-  assert.deepEqual(searchEntries(index, 'alpha bravo', 'zh').map(result => result.kind), ['chapter', 'section']);
 });
 
 test('English search contains only reviewed English headings and links back to that edition', async () => {

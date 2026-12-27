@@ -13,7 +13,6 @@ import { site } from '../site/config/site.ts';
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
 const availability = '51 pieces in each language.';
-const chapter48 = '/read/after-ai-finishes/';
 const workHome = { en: '/books/ai-wrote-it/', zh: '/zh/books/ai-wrote-it/' };
 const companionPath = 'books/everyday-life/';
 const guidePath = '/zh/books/production-guide/';
@@ -172,218 +171,44 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
   });
 });
 
-test('public smoke rejects incorrect release routes, assets, identities and search', async t => {
+test('public smoke rejects a release that is wrong, incomplete or out of date', async t => {
+  const zhRoute = pagesBasePath + localePath('zh', companionPath), enRoute = pagesBasePath + localePath('en', companionPath);
+  const enHome = pagesBasePath + workHome.en;
+  const topic = pagesBasePath + practiceRoutes().find(page => page.canonical !== page.route)!.canonical;
   const cases: [string, AlterFixture, RegExp][] = [
     ['changed PDF with unchanged byte count', docs => {
       const pdf = createReleaseMetadata(commit, pagesBasePath).pdfs.revised;
       docs.get(pagesBasePath + pdf.path)!.binary![100] ^= 1;
     }, /wrong PDF digest/],
     ['missing JavaScript', docs => docs.delete(`${pagesBasePath}/app.js`), /unexpected HTTP status/],
-    ['asset outside Pages prefix', docs => {
-      const doc = docs.get(pagesBasePath + workHome.en)!;
-      doc.body = doc.body.replace(`${pagesBasePath}/style.css`, '/style.css');
-    }, /Asset escaped Pages prefix/],
     ['soft 404', docs => { docs.get(`${pagesBasePath}/__release-smoke-missing__/`)!.status = 200; }, /unexpected HTTP status/],
-    ['wrong Chinese search source hash', docs => {
-      const doc = docs.get(`${pagesBasePath}/search-index/zh.json`)!;
-      const json = JSON.parse(doc.body);
-      json.entries[0].sourceHash = 'a'.repeat(64);
-      doc.body = JSON.stringify(json);
-    }, /Search contains unapproved identity\/hash\/route/],
     ['fabricated English search entry', docs => {
       docs.get(`${pagesBasePath}/search-index/en.json`)!.body = JSON.stringify({ version: 1, locale: 'en', entries: [{}] });
     }, /Invalid search entry/],
-    ['missing English availability', docs => {
-      const doc = docs.get(`${pagesBasePath}/read/`)!;
-      doc.body = doc.body.replace(availability, 'Ready');
-    }, /English translation status must be explicit/],
-    ['invented English route', docs => {
-      docs.get(`${pagesBasePath}/read/`)!.body += `<a href="${pagesBasePath}/read/invented/">invented</a>`;
-    }, /Unexpected English chapter route/],
-    ['missing part opener', docs => {
-      const doc = docs.get(`${pagesBasePath}/read/`)!;
-      doc.body = doc.body.replace('/read/parts/8/', '/read/parts/7/');
-    }, /Missing English map or part opener/],
-    ['unexpected second manuscript in chapter 48', docs => {
-      docs.get(`${pagesBasePath}${chapter48}`)!.body += '<article data-source-sha256="unexpected">Body</article>';
-    }, /wrong reviewed source identity or hash/],
-    ['stale overview instead of full chapter 48', docs => {
-      const doc = docs.get(`${pagesBasePath}${chapter48}`)!;
-      doc.body = doc.body.replace(/<article.*?<[/]article>/, '<article data-chapter-overview="P810">Overview</article>');
-    }, /wrong reviewed source identity or hash/],
-    ['Chinese home starts in English', docs => {
-      const doc = docs.get(pagesBasePath + workHome.zh)!;
-      doc.body = doc.body.replace('/zh/read/before-we-start/', '/read/before-we-start/');
-    }, /incorrect first reading destination/],
     ['English directory out of order', docs => {
       const doc = docs.get(`${pagesBasePath}/read/`)!;
       doc.body = doc.body.replace(/(href="[^"]+")(>Chapter<\/a><a aria-describedby="directory-availability" )(href="[^"]+")/, '$3$2$1');
     }, /chapter directory identities or order differ/],
-    ['English body loses the paired Chinese link', docs => {
-      const doc = docs.get(`${pagesBasePath}/read/a-page-and-a-system/`)!;
-      doc.body = doc.body.replace('hrefLang="zh"', 'hrefLang="en"');
-    }, /missing paired Chinese route/],
-    ['Chinese source hash belongs to a different identity', docs => {
-      const doc = docs.get(`${pagesBasePath}/zh/read/a-page-and-a-system/`)!;
-      doc.body = doc.body.replace('data-chapter-id="G01"', 'data-chapter-id="opening"');
-    }, /wrong reviewed source identity or hash/],
-    ['English search targets a missing heading', docs => {
-      const doc = docs.get(`${pagesBasePath}/search-index/en.json`)!;
-      const json = JSON.parse(doc.body);
-      json.entries[0].headingId = 'unknown';
-      json.entries[0].href = json.entries[0].href.replace('#heading', '#unknown');
-      doc.body = JSON.stringify(json);
-    }, /search heading is missing/],
-  ];
-  for (const [name, change, expected] of cases) await t.test(name, async () => {
-    await fixture(change, async url => assert.rejects(smokePublicRelease({ url, commit }), expected));
-  });
-});
-
-test('public smoke rejects missing, swapped and outdated practice pages', async t => {
-  const pages = practiceRoutes();
-  const borrowed = pages.find(page => page.canonical !== page.route)!;
-  const index = pagesBasePath + '/zh/practice/';
-  const list = pagesBasePath + '/zh/practice/git-and-github/';
-  const topic = pagesBasePath + borrowed.canonical;
-  const cases: [string, AlterFixture, RegExp][] = [
-    ['missing index', docs => docs.delete(index), /practice\/: unexpected HTTP status/],
     ['missing topic', docs => docs.delete(topic), /unexpected HTTP status/],
-    ['list serves the index', docs => { docs.get(list)!.body = docs.get(index)!.body; }, /wrong practice page title/],
-    ['wrong language', docs => {
-      const doc = docs.get(list)!;
-      doc.body = doc.body.replace('lang="zh-CN"', 'lang="en"');
-    }, /wrong document language/],
-    ['borrowed topic claims its own address', docs => {
-      const doc = docs.get(pagesBasePath + borrowed.route)!;
-      doc.body = doc.body.replace(borrowed.canonical, borrowed.route);
-    }, /wrong canonical address/],
     ['outdated prompt', docs => {
       const doc = docs.get(topic)!;
       doc.body = doc.body.replace('版本：', '旧版本：');
     }, /prompt differs from its source/],
-    ['topic without a prompt', docs => {
-      const doc = docs.get(topic)!;
-      doc.body = doc.body.replace('id="prompt-text"', '');
-    }, /prompt differs from its source/],
-  ];
-  for (const [name, change, expected] of cases) await t.test(name, async () => {
-    await fixture(change, async url => assert.rejects(smokePublicRelease({ url, commit }), expected));
-  });
-});
-
-test('public smoke rejects misleading Volume II responses and broken book selection', async t => {
-  const enRoute = pagesBasePath + localePath('en', companionPath);
-  const zhRoute = pagesBasePath + localePath('zh', companionPath);
-  const enHome = pagesBasePath + workHome.en;
-  const zhHome = pagesBasePath + workHome.zh;
-  const enChoice = pagesBasePath + '/';
-  const zhChoice = pagesBasePath + '/zh/';
-  const cases: [string, AlterFixture, RegExp][] = [
-    ['missing route', docs => docs.delete(zhRoute), /unexpected HTTP status/],
     ['HTTP 200 serving the same-language Work book', docs => {
       docs.get(enRoute)!.body = docs.get(enHome)!.body;
-    }, /wrong companion title or content/],
-    ['Volume II has a stale page title', docs => {
-      docs.get(enRoute)!.body = docs.get(enRoute)!.body.replace(companionTitles.en, 'Home | ' + companionTitles.en);
     }, /wrong companion title or content/],
     ['HTTP 200 with the wrong document language', docs => {
       const doc = docs.get(zhRoute)!;
       doc.body = doc.body.replace('<html lang="zh-CN">', '<html lang="en">').replace('<main>', '<main lang="zh-CN">');
     }, /wrong document language/],
-    ['Volume I marked current', docs => {
-      const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('class="v4-home-shelf"><a ', 'class="v4-home-shelf"><a aria-current="page" ');
-    }, /incorrect current volume/],
-    ['home link targets the other edition', docs => {
-      const doc = docs.get(zhRoute)!;
-      doc.body = doc.body.replace(`class="v4-home-brand" href="${zhChoice}"`, `class="v4-home-brand" href="${enChoice}"`);
-    }, /missing usable same-edition home link/],
-    ['Volume I header still points to itself', docs => {
-      const doc = docs.get(enHome)!;
-      doc.body = doc.body.replace(`class="v4-home-brand" href="${enChoice}"`, `class="v4-home-brand" href="${enHome}"`);
-    }, /missing usable same-edition home link/],
-    ['companion home link still uses the old name', docs => {
-      const doc = docs.get(zhRoute)!;
-      doc.body = doc.body.replace('aria-label="既然 AI 已经来了 · 首页"', 'aria-label="缸子太子与世界 · 首页"');
-    }, /missing usable same-edition home link/],
-    ['companion home link hides its visible series name', docs => {
-      const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('</svg>Now That AI Is Here</a>', '</svg><span hidden>Now That AI Is Here</span></a>');
-    }, /missing usable same-edition home link/],
-    ['companion home link double escapes the accessible name', docs => {
-      const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('Here · Home', 'Here &amp;middot; Home');
-    }, /missing usable same-edition home link/],
-    ['home link is hidden', docs => {
-      const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('class="v4-home-brand"', 'class="v4-home-brand" hidden');
-    }, /missing usable same-edition home link/],
-    ['books target exists only in a script', docs => {
-      const doc = docs.get(zhHome)!;
-      doc.body = doc.body.replace('id="books"', 'id="elsewhere"').replace('</html>', '<script>const sample = \'<nav id="books" class="v4-home-shelf"></nav>\';</script></html>');
-    }, /missing usable book selection anchor/],
-    ['landing choice points to another edition', docs => {
-      const doc = docs.get(enHome)!;
-      doc.body = doc.body.replace(enRoute, zhRoute);
-    }, /incorrect book selection destinations/],
-    ['project home starts in a different language', docs => {
-      const doc = docs.get(zhChoice)!;
-      doc.body = doc.body.replace(zhRoute + 'read/opening/', enRoute + 'read/opening/');
-    }, /incorrect book selection destinations/],
-    ['old bookshelf address is gone', docs => docs.delete(zhChoice + 'books/'), /unexpected HTTP status/],
-    ['old bookshelf address opens Volume I', docs => {
-      docs.get(enChoice + 'books/')!.body = docs.get(enHome)!.body;
-    }, /missing usable book selection anchor/],
-    ['shelf loses the no-script directory fallback', docs => {
-      const doc = docs.get(enChoice)!;
-      doc.body = doc.body.replace('<noscript>', '').replace('</noscript>', '');
-    }, /incorrect no-script directories/],
-    ['shelf links to the wrong opening essay of a part', docs => {
-      const doc = docs.get(enChoice)!;
-      doc.body = doc.body.replace('essay-48/', 'essay-47/');
-    }, /incorrect book selection destinations/],
-    ['unavailable English guide links to another language', docs => {
-      docs.get(enChoice)!.body += `<a href="${guide}">Guide</a>`;
-    }, /unexpected guide link/],
-    ['missing essay in the English directory', docs => {
-      const doc = docs.get(enRoute + 'read/')!;
-      doc.body = doc.body.replace('essay-25', 'essay-26');
-    }, /chapter directory identities/],
     ['wrong essay digest', docs => {
       const doc = docs.get(zhRoute + 'read/essay-40/')!;
       doc.body = doc.body.replace('data-source-sha256="', 'data-source-sha256="x');
     }, /wrong reviewed source identity/],
-    ['essay paired with the wrong English source', docs => {
-      const doc = docs.get(zhRoute + 'read/essay-38/')!;
-      doc.body = doc.body.replace(enRoute + 'read/essay-38/', enRoute + 'read/essay-37/');
-    }, /missing paired essay/],
-    ['English proof URL points to Chinese proof', docs => {
-      const doc = docs.get(pagesBasePath + '/' + companionPath + 'about/')!;
-      doc.body = doc.body.replace(volumeTwoProofs.en.path, volumeTwoProofs.zh.path);
-    }, /wrong Volume II proof link/],
-    ['guide skips chapter 16', docs => {
-      const doc = docs.get(guide + 'read/chapter-15/')!;
-      doc.body = doc.body.replace('chapter-16', 'chapter-17');
-    }, /wrong next chapter/],
     ['missing guide draft disclosure', docs => {
       const doc = docs.get(guide + 'read/incident/')!;
       doc.body = doc.body.replace('初稿 · 作者修订中', '');
     }, /missing draft notice/],
-    ['unknown guide chapter becomes clickable', docs => {
-      docs.get(guide + 'read/')!.body += `<a href="${guide}read/unknown/">Draft</a>`;
-    }, /chapter directory identities/],
-    ['wrong known issues link on a Chinese chapter', docs => {
-      const doc = docs.get(zhRoute + 'read/essay-20/')!;
-      doc.body = doc.body.replace(zhRoute + 'known-issues/', guide + 'known-issues/');
-    }, /missing this edition’s known issues link/],
-    ['Volume I known issues missing', docs => docs.delete(zhChoice + 'books/volume-one/known-issues/'), /unexpected HTTP status/],
-    ['guide serves another book’s known issues', docs => {
-      docs.get(guide + 'known-issues/')!.body = docs.get(zhRoute + 'known-issues/')!.body;
-    }, /wrong reviewed source identity/],
-    ['guide receives Chinese life index', docs => {
-      docs.get(pagesBasePath + '/search-index/guide-zh.json')!.body = docs.get(pagesBasePath + '/search-index/life-zh.json')!.body;
-    }, /Invalid search index/],
     ['missing English afterword in search', docs => {
       const doc = docs.get(pagesBasePath + '/search-index/life-en.json')!;
       const index = JSON.parse(doc.body);

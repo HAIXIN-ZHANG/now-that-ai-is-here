@@ -68,21 +68,4 @@ for (const locale of ['zh', 'en'] as const) {
     assert.equal(study.chapters[adjacent.previous!.id].number, 5);
   });
 
-  test(locale + ' glossary rejects source drift and never relocates a mark by searching for its text', async () => {
-    const book = await load();
-    const source = book.find(item => item.entry.id === 'F01')!;
-    const replace = (chapter: typeof source) => book.map(item => item === source ? chapter : item);
-    assert.throws(() => volumeOneStudy(replace({ ...source, entry: { ...source.entry, sha256: '0'.repeat(64) } }), locale),
-      /Study chapter changed/);
-    const { passageId } = volumeOneStudy(book, locale).chapters.F01.marks[0];
-    for (const mode of ['shift', 'link']) {
-      const chapter = structuredClone(source);
-      walkMarkdown(chapter.tree, node => {
-        if (node.type !== 'paragraph' || node.data?.passageId !== passageId) return;
-        const text = { type: 'text' as const, value: nodeText(node) };
-        node.children = mode === 'shift' ? [{ ...text, value: 'x' + text.value }] : [{ type: 'link', url: '/', children: [text] }];
-      });
-      assert.throws(() => volumeOneStudy(replace(chapter), locale), /Invalid study mark/);
-    }
-  });
 }

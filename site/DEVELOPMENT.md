@@ -12,18 +12,12 @@ Run from the repository root with Node 24 and npm 11. Use the checked-in package
 npm ci
 npm run dev
 npm run check
-npm run build
-npm run verify:export
-npm run test:e2e:smoke
-```
-
-Playwright needs its matching Chromium browser. On a new development machine the dedicated setup command is `npm run test:e2e:install`. The project also supports a subpath deployment. Rebuild before checking it so every generated asset and navigation link has the same prefix.
-
-```sh
 npm run build:pages
 NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:core -- --workers=2
+NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e
 ```
+
+Playwright needs its matching Chromium browser. On a new development machine the dedicated setup command is `npm run test:e2e:install`. The site is published under the `/now-that-ai-is-here` prefix, and `npm run build` makes the same site for a root address. Rebuild before changing the prefix, so that every asset and link has the same one.
 
 ## Source-to-page reader
 
@@ -41,7 +35,7 @@ Reading settings live on the device. Appearance and text size have independent r
 
 ## Maintained browser verification
 
-Use `npm run test:e2e:smoke` for essential journeys, `npm run test:e2e:core` for blocking regressions, `npm run test:e2e:local` for diagnostics or `npm run test:e2e` for all cases. Match the freshly built deployment prefix. The [release guide](../docs/release.md#browser-checks-while-the-design-evolves) says which tests CI runs and when. The suite exercises navigation, actual search results, stored reading positions, passage tools and movement between books. Resize from each starting width. Inspect the diagram, the paragraph beside it and the keyboard target after closing an overlay. Device emulation can check responsive behaviour. Record physical-device or assistive-technology observations separately.
+The [engineering guide](../docs/engineering.md#run-the-tests) says which tests to run while working and before a release. The [release guide](../docs/release.md#browser-checks-while-the-design-evolves) says which tests CI runs and when. The suite exercises navigation, actual search results, stored reading positions, passage tools and movement between books. Device emulation can check responsive behaviour. Record physical-device or assistive-technology observations separately.
 
 ### Design stability and release verification gates
 

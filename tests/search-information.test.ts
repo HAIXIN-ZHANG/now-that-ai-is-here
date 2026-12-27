@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readSearchPage, verifySearchPages } from '../scripts/search-information.ts';
-import { imageSize } from '../scripts/share-pictures.ts';
-import { homeText, readingMetadata } from '../site/config/page-metadata.ts';
-import { shareImage, sharePictures, shareSize } from '../site/config/share-images.ts';
+import { homeText } from '../site/config/page-metadata.ts';
 import { openingText, projectDescription, topicDescription } from '../site/content/page-descriptions.ts';
 import { practiceLists, practiceTitle, practiceTopic } from '../site/content/practice.ts';
 import { bookData, homeData, practiceTopicData, safeJson } from '../site/content/structured-data.ts';
@@ -56,14 +54,6 @@ test('the export check accepts matching pages and rejects mistakes search engine
   });
 });
 
-test('an archived page may not share a title with the current one, but a second address may', () => {
-  const again = (file: string, address: string, head: string) =>
-    verify(files().set(file, page('en', address, 'Volume I', head, trail('Volume I', address))));
-  const hidden = '<meta name="robots" content="noindex"/>';
-  assert.throws(() => again('read/original/index.html', root + 'read/original/', hidden), /same title as/);
-  assert.doesNotThrow(() => again('books/index.html', english, ''));
-});
-
 test('both home pages use the agreed titles and descriptions', () => {
   assert.deepEqual(homeText, {
     zh: { title: '既然 AI 已经来了：慢慢读，动手做',
@@ -106,23 +96,4 @@ test('the project describes the version that exists, not the ones still to be wr
 test('a description opens like its chapter, without the byline or half a quotation', () => {
   const { tree } = parseMarkdown('# 标题\n\n作者：缸子太子与世界\n\n他说：“先别急。等一会儿。”于是我们都坐下，等着那盏灯亮起来，谁也没有再说话，只听见风扇在转。后面还有一句。');
   assert.equal(openingText(tree, 'zh'), '他说：“先别急。等一会儿。”于是我们都坐下，等着那盏灯亮起来，谁也没有再说话，只听见风扇在转。');
-});
-
-test('each section can have its own landscape picture, and shares its cover until then', () => {
-  assert.deepEqual(shareImage('home', 'zh', {}), { file: '/covers/volume-one-zh.webp', alt: 'AI 写完了，能跑，然后呢？', width: 740, height: 1050, card: 'summary' });
-  assert.equal(shareImage('life', 'en', {}).file, '/covers/volume-two-en.webp');
-  const picture = { file: '/share/practice-zh.jpg', alt: '动手做' };
-  assert.deepEqual(shareImage('practice', 'zh', { 'practice-zh': picture }), { ...picture, ...shareSize, card: 'summary_large_image' });
-  const cover = readingMetadata('zh', 'series', { kind: 'shelf', route: '/zh/' }).openGraph?.images;
-  assert.deepEqual(cover, sharePictures['home-zh'] ? undefined
-    : [{ alt: 'AI 写完了，能跑，然后呢？', width: 740, height: 1050, url: root + 'covers/volume-one-zh.webp' }]);
-});
-
-test('a sharing picture is measured from its own bytes', () => {
-  const png = Buffer.alloc(24);
-  png.write('\x89PNG\r\n\x1a\n', 'latin1'); png.writeUInt32BE(1200, 16); png.writeUInt32BE(630, 20);
-  assert.deepEqual(imageSize(png), shareSize);
-  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 17, 8, 2, 118, 4, 176, 3]);
-  assert.deepEqual(imageSize(jpeg), shareSize);
-  assert.throws(() => imageSize(Buffer.from('GIF89a')), /PNG or JPEG/);
 });

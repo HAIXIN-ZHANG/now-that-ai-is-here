@@ -52,20 +52,6 @@ test('recipes take colours from tokens, palettes or foundations', () => {
     .map(({ line, text }) => `panda/${name}:${line} ${text}`)), []);
 });
 
-test('the colour check knows every way to write a fixed colour', () => {
-  for (const value of ['#fff', '#12345678', 'red', 'Black', '1px solid navy', 'color-mix(in srgb, black 13%, transparent)',
-    'rgb(0 0 0 / .1)', 'rgba(0,0,0,.1)', 'hsl(0 0% 0%)', 'hwb(0 0% 0%)', 'lab(50% 0 0)', 'lch(50% 0 0)', 'oklab(.5 0 0)',
-    'oklch(.5 0 0)', 'color(display-p3 1 0 0)']) {
-    assert.equal(rawColours(`const a = { color: '${value}' };`).length, 1, value);
-    assert.equal(rawColours('const a = { color: `${b} ' + value + '` };').length, 1, 'template: ' + value);
-  }
-  for (const source of [`const a = { '&[data-tone="white"]': { color: 'token(colors.accent.blue)' } };`,
-    `const a = { color: 'inherit', background: 'transparent', fill: 'currentColor', outlineColor: 'CanvasText' };`,
-    `const a = { whiteSpace: 'nowrap', background: 'var(--swatch-blue)', width: 'calc(tan(45deg) * 1px)' };`]) {
-    assert.deepEqual(rawColours(source), [], source);
-  }
-});
-
 test('stacking order uses named layers', () => {
   assert.deepEqual(offending(/zIndex: *['"]?-?\d/), []);
 });

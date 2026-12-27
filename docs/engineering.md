@@ -75,41 +75,52 @@ Move a control into `ui` when a second feature needs it, not before. It takes pl
 
 ### Checking a change that should not be visible
 
-Build the base revision and the change with the same prefix. Compare the compiled CSS and every exported page after removing build hashes. Then run both browser suites. Differences need an explanation, not a new baseline.
+Build the base revision and the change with the same prefix. Compare the compiled CSS and every exported page after removing build hashes. Then run the whole browser suite once in Chromium. Differences need an explanation, not a new baseline.
 
 ## Reader checks
 
-Start with the failure a reader would notice. The [release guide](release.md) owns production checks, dispatch and recovery. The [task queue](tasks/README.md) tracks T-023. Use a check from an open draft on its own branch until it lands.
+Test what each area should show and what each function should do. Do not test exact pixels, animation frames or timings, because screens and fonts differ (author, 27 December 2026). Name a place by the paragraph being read, and check that a heading is on the screen and not covered. The [release guide](release.md) owns production checks, dispatch and recovery.
 
-### Reproduce a failure
+### Run the tests
 
-Run from a clean task worktree with Node 24, npm 11 and the [locked dependencies](../package-lock.json). Confirm the branch, revision and dirty files first. A fresh worktree may pick up an incomplete parent `node_modules`. If setup is needed, obtain approval before `npm ci` or browser installation. Use `npm run test:e2e:install` for Chromium and `npm run test:e2e:install:webkit` for local WebKit on macOS or Linux. Recheck WebKit after replacing dependencies.
+Run from a clean task worktree with Node 24, npm 11 and the [locked dependencies](../package-lock.json). A fresh worktree may pick up an incomplete parent `node_modules`. If setup is needed, obtain approval before `npm ci` or browser installation. Use `npm run test:e2e:install` for Chromium and `npm run test:e2e:install:webkit` for WebKit, Safari's engine. Repeat the WebKit install after replacing dependencies.
 
-Each build writes `site/out/`. Keep root and Pages exports separate. Run one browser command at a time. [Playwright](../playwright.config.ts) starts its own loopback server on 4179. Preserve failure traces before the next run.
+**While working,** build once and run only the affected tests in Chromium:
 
 ```sh
-git status --short --branch
-git rev-parse HEAD
-unset NEXT_PUBLIC_BASE_PATH E2E_BROWSER
+export NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here
+npm run build:pages
+npm run test:e2e -- tests/e2e/search.spec.ts
+npm run test:e2e -- --grep 'part of the test title'
+```
+
+**Before a release,** run the whole suite once in Chromium at the Pages address, then the short Safari run. The root address gets only a build and its export check:
+
+```sh
 npm run check
 python3 scripts/generate.py --check
 
-# Root export and Chromium smoke
-npm run build
-npm run verify:export
-npm run test:e2e:smoke
+NEXT_PUBLIC_BASE_PATH= npm run build
+NEXT_PUBLIC_BASE_PATH= npm run verify:export
 
-# Pages export and core Chromium, then optional local diagnostics
+export NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here
 npm run build:pages
-NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run verify:export
-NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:core -- --workers=2 --retries=0
-NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:local
-NEXT_PUBLIC_BASE_PATH=/now-that-ai-is-here npm run test:e2e:webkit -- --workers=2 --retries=0
+npm run verify:export
+npm run test:e2e -- --workers=2
+npm run test:e2e:webkit -- --grep @safari --workers=2
 ```
 
-Cases tagged `@smoke` are the essential journeys and cases tagged `@local` are local diagnostics. Core runs everything except `@local`, including smoke. Run `npm run test:e2e` for all cases, or `npx playwright test --list` for the current count. For root coverage run the chosen command without the prefix before building Pages. Use separate clean worktrees if changing prefixes causes a cache conflict. Discovery with `--list` checks imports and selection only. Keep the [archived bilingual preview](../scripts/verify-export.ts) separate from current chapters.
+Each build replaces `site/out/`, and the browser tests use the export that is there. Keep the prefix the same for the build, its check and the tests. Run one browser command at a time: [Playwright](../playwright.config.ts) starts its own server on 4179.
 
-Keep blocking reader failures in core, including lost progress, obscured targets and broken keyboard navigation. Reserve precise alignment, motion traces, font swap measurements and extended visual matrices for local runs. When a case mixes these risks, retain the user journey in CI and separate the measurements.
+| Tag | Meaning |
+| --- | --- |
+| `@safari` | Depends on the browser: Back, reload, saved places, search, menus and touch. The short Safari run. |
+| `@smoke` | The essential journeys. CI also runs them at the root address. |
+| `@local` | Left out of CI for pull requests and `main`. Only the computer sweep with 200% text. |
+
+Add a test when a reader would notice the fault and no other test would. Use one phone size and one computer size from the [shared helpers](../tests/e2e/reader.ts), and one book and language, unless the case is truly different. Prefer the export check or a unit test when no browser is needed.
+
+### Reproduce a failure
 
 | Symptom | First check | Evidence to keep |
 | --- | --- | --- |
@@ -117,22 +128,19 @@ Keep blocking reader failures in core, including lost progress, obscured targets
 | Links break only on Pages | Match the prefix used by the build, verifier and browser. Inspect the exported href and fragment. | Requested path, redirect, target ID and HTTP status. |
 | Returning opens the wrong place | Save a bookmark in one edition. Visit another and return. Repeat with storage denied. | Edition, local test key and resulting URL. Keep personal storage out of reports. |
 | Text disappears on paper | Test both system preferences with light, dark and automatic site appearance. Measure computed text against the actual background. | OS preference, appearance, tone, accent, RGB pair and ratio. |
-| Reading jumps on load | Measure a cold 390 × 844 Chapter 2 load. Check the heading font request, first paragraph displacement and CLS. | Prefix, locale, font status, elapsed time and transfer delta. |
 | A control cannot be used | Inspect its visible label, accessible name, landmark and focus return. Confirm with a keyboard and screen reader. | Trigger, result, browser and failing rule. |
 
-To narrow a browser failure append `--grep 'part of the test title'` after the npm argument separator. Start with the first failure and its trace in `.artifacts/playwright/`. Reproduce on the same prefix and viewport. Preserve the failing case before fixing it. Keep retries at zero.
+Start with the first failure and its trace in `.artifacts/playwright/`, and keep the trace before the next run. Reproduce with the same prefix and screen size. Keep retries at zero.
 
 ### Coverage and limits
 
-- Follow the [browser matrix](release.md#browser-checks-while-the-design-evolves). Check all three jobs in the same attempt.
-- T-023 covers colour pairs, rendered paper contrast, heading measurements, initial response sizes, cross-book state and targeted axe checks. A size increase over 10% is a warning. Decoded bytes include prefetch and differ from compressed network transfer. Investigate serious and critical axe findings. Record moderate findings separately.
+- CI follows the [browser matrix](release.md#browser-checks-while-the-design-evolves). Check all three jobs in the same attempt.
+- Nothing automatic measures page weight, font loading, layout shift or animation. When a change could affect them, check it by hand. Colour contrast is checked from the tokens and by the automatic accessibility scan. Investigate its serious and critical findings.
 - `verify:export` checks that the heading font has every character of the chapter openers, part openers and Chinese landing page headings. If a new title needs more, rebuild the subset from Source Han Serif CN Bold with the present characters plus the missing ones, or reword the title. Existing outlines, widths and layout rules must come out unchanged. Keep the internal name “Vibe Heading Serif” and the OFL text verbatim, and stay under 150,000 bytes.
 - `verify:export` also reads what search engines and chat apps read, from the exported HTML alone ([check](../scripts/search-information.ts)). Every canonical page needs its own title and a description. Language links must point both ways. Structured data must be valid, escaped, linked to published pages and visible on the page. It must never claim ratings, dates, prices, ISBNs or a course.
 - A section can have its own 1200 × 630 sharing picture in PNG or JPEG. Put it in `site/public/share/` and name it in [`share-images.ts`](../site/config/share-images.ts). Until then the section shares its book cover.
-- Playwright WebKit runs locally, outside CI.
-  - [Reading position](../tests/e2e/passage-preferences.spec.ts) covers immediate reload at 145% text size and a scroll before hydration. On the local WebKit build, the reader corrected a stale position only for the same history entry and URL, with no query or fragment and unchanged viewport and page height. Reader input takes priority. Without the Navigation API or access to `sessionStorage`, the browser restores the position itself and can lose a recent scroll.
-  - [Edition switching](../tests/e2e/english-edition.spec.ts) checks full document navigation from home, contents and Volume II. In a separate local WebKit check with prefetch delayed by 160 ms, three forced reloads at a chapter end cancelled two prefetch requests in total. No page errors or HTTP failures occurred, and the next-chapter clicks succeeded.
-- These local results do not verify Safari on a real device. The iPhone walkthrough and VoiceOver checks still need separate evidence. With VoiceOver check home, contents, a chapter, reading settings and search. Record announced titles, controls, focus movement and where focus returns on close. Keep these observations separate from automated scans.
+- The Safari run is local, outside CI. The places that need it are in [`places.spec.ts`](../tests/e2e/places.spec.ts). After a reload or Back, the reader corrects a stale position only for the same history entry and URL. What the reader does first takes priority. Without the Navigation API or access to `sessionStorage`, the browser restores the position itself and can lose a recent scroll.
+- These results do not verify Safari on a real device. The iPhone walkthrough and VoiceOver checks still need separate evidence. With VoiceOver check home, contents, a chapter, reading settings and search. Record announced titles, controls, focus movement and where focus returns on close. Keep these observations separate from automated scans.
 
 ## Preview a build
 
@@ -191,7 +199,7 @@ swift book/print/volume-two/samples.swift "$proof"
 
 ## Before release
 
-1. Compare the full candidate to its target, including generated output. Verify [published section proofs](release.md#reader-and-pdf-release-checklist) and all four [PDF downloads](../site/content/downloads.ts). Test both prefixes above. Record gaps, including real-device checks.
+1. Compare the full candidate to its target, including generated output. Verify [published section proofs](release.md#reader-and-pdf-release-checklist) and all four [PDF downloads](../site/content/downloads.ts). Run the [release checks](#run-the-tests) above. Record gaps, including real-device checks.
 2. To rehearse locally, start with a **fresh, unstamped** Pages build of the clean candidate. Run the first block after the browser suite exits. In a second terminal at the same revision, run the second block. The [metadata writer](../scripts/release-metadata.ts) refuses an existing `release.json`.
 
    ```sh

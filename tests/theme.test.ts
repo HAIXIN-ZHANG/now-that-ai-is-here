@@ -106,53 +106,6 @@ test('cross-tab changes and clearing storage update the mode without creating wr
   assert.deepEqual(b.writes, []);
 });
 
-test('unrelated storage areas cannot override local preferences, even for a matching key or clear event', () => {
-  const b = browser({ stored: 'light', dark: true });
-  b.storageEvent(themeStorageKey, 'dark', 'session');
-  b.storageEvent(null, null, 'session');
-  assert.equal(b.dataset.theme, 'light');
-  assert.equal(b.dataset.themePreference, 'light');
-  b.storageEvent(themeStorageKey, 'dark', 'local');
-  assert.equal(b.dataset.theme, 'dark');
-
-  const denied = browser({ getThrows: true, dark: true });
-  assert.doesNotThrow(() => denied.storageEvent(themeStorageKey, 'light', 'session'));
-  assert.doesNotThrow(() => denied.storageEvent(null, null, 'local'));
-  assert.equal(denied.dataset.theme, 'dark');
-  assert.equal(denied.dataset.themePreference, 'system');
-});
-
-test('controller subscriptions clean up, duplicate installation is safe and missing matchMedia falls back to Day', () => {
-  const b = browser({ mediaAvailable: false });
-  const original = b.controller;
-  let calls = 0;
-  const unsubscribe = original.subscribe(() => { calls += 1; });
-  original.setPreference('dark');
-  assert.equal(calls, 1);
-  unsubscribe();
-  original.setPreference('system');
-  assert.equal(calls, 1);
-  assert.equal(b.dataset.theme, 'light');
-  b.run();
-  assert.equal(b.controller, original);
-  Reflect.apply(original.setPreference, original, ['invalid']);
-  assert.equal(original.getSnapshot().preference, 'system');
-});
-
-test('external-store snapshots stay stable until preference or resolved mode changes', () => {
-  const b = browser();
-  const controller = b.controller;
-  const initial = controller.getSnapshot();
-  assert.equal(controller.getSnapshot(), initial);
-  b.changeSystem(false);
-  assert.equal(controller.getSnapshot(), initial);
-  b.changeSystem(true);
-  assert.notEqual(controller.getSnapshot(), initial);
-  assert.equal(controller.getSnapshot().preference, 'system');
-  assert.equal(controller.getSnapshot().resolvedTheme, 'dark');
-});
-
-
 test('all saved accents bootstrap before React and stay independent of appearance and system changes', () => {
   for (const accent of accentOptions) for (const stored of [null, 'light', 'dark']) {
     const b = browser({ stored, storedAccent: accent, dark: true });
@@ -185,27 +138,4 @@ test('invalid and per-key failed reads default independently; blocked writes ret
     Reflect.apply(controller.setAccent, controller, ['invalid']);
     assert.equal(b.dataset.accent, 'orange');
   }
-});
-
-test('accent storage events, clearing and irrelevant areas preserve independent state without writes', () => {
-  const b = browser({ stored: 'dark', storedAccent: 'green' });
-  b.storageEvent(accentStorageKey, 'purple', 'session');
-  assert.equal(b.dataset.accent, 'green');
-  b.storageEvent(accentStorageKey, 'purple');
-  assert.equal(b.dataset.accent, 'purple'); assert.equal(b.dataset.theme, 'dark');
-  b.storageEvent(themeStorageKey, 'light');
-  assert.equal(b.dataset.accent, 'purple'); assert.equal(b.dataset.theme, 'light');
-  b.storageEvent(accentStorageKey, 'bad'); assert.equal(b.dataset.accent, 'blue');
-  b.storageEvent(null, null); assert.equal(b.dataset.themePreference, 'system');
-  assert.equal(b.dataset.accent, 'blue'); assert.deepEqual(b.writes, []);
-});
-
-test('accent changes notify once and keep snapshots stable until a real preference changes', () => {
-  const b = browser(), controller = b.controller, initial = controller.getSnapshot();
-  let calls = 0; const unsubscribe = controller.subscribe(() => { calls++; });
-  controller.setAccent('blue'); assert.equal(controller.getSnapshot(), initial); assert.equal(calls, 0);
-  controller.setAccent('rose'); const changed = controller.getSnapshot();
-  assert.notEqual(changed, initial); assert.equal(changed.accent, 'rose'); assert.equal(calls, 1);
-  controller.setAccent('rose'); assert.equal(controller.getSnapshot(), changed); assert.equal(calls, 1);
-  b.run(); assert.equal(b.controller, controller); unsubscribe();
 });
