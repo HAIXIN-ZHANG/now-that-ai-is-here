@@ -1,11 +1,15 @@
 import { getMessages, localePath } from '../../config/i18n.ts';
 import { allPlaces, howToUsePath } from '../../content/practice.ts';
 import { practiceDirections } from '../../content/practice-directions.ts';
+import { homeData } from '../../content/structured-data.ts';
 import { landingPage } from '../../styled-system/recipes/landing-page.js';
+import { BookChoiceAnchor } from '../book-choice-anchor.tsx';
+import { MovedAnchor } from '../moved-anchor.tsx';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { LatestReading } from '../reading/shelf-cards.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { shelfItems } from '../shelf-items.ts';
+import { StructuredData } from '../structured-data.tsx';
 import { ArrivingSections } from './arriving-sections.tsx';
 import { DirectionLink } from './direction-link.tsx';
 import { LandingPanel } from './landing-panel.tsx';
@@ -17,7 +21,10 @@ import { ReadingShelf } from './reading-shelf.tsx';
 export async function LandingPage() {
   const books = await shelfItems('zh');
   return <SeriesPage className={landingPage()} locale="zh">
-    <ReaderLandingHeader locale="zh" shelf language={{ href: localePath('en', 'books/'), label: getMessages('zh').switchLabel }} />
+    <StructuredData data={homeData('zh')} />
+    <MovedAnchor locale="zh" />
+    <BookChoiceAnchor />
+    <ReaderLandingHeader locale="zh" shelf language={{ href: localePath('en'), label: getMessages('zh').switchLabel }} />
     <div className="landing-body">
       <section className="landing-opening">
         <h1><span>既然 AI 已经来了，</span><span><a href="#read">慢慢读</a>，<a href="#practice">动手做</a>。</span></h1>

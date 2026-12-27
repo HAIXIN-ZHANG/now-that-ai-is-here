@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { withBasePath } from '../../config/deployment.ts';
-import { localePath, type Locale } from '../../config/i18n.ts';
+import { bookCatalog } from '../../config/books.ts';
+import type { Locale } from '../../config/i18n.ts';
 import type { chapterStops } from './study-routes.tsx';
 import { Button } from '../ui/button.tsx';
 import { routeStatus } from '../../styled-system/recipes/route-status.js';
@@ -82,7 +83,7 @@ export function RouteNext({ locale, children }: { locale: Locale; children: Reac
   const { next } = route.stop;
   const zh = locale === 'zh';
   if (!next) return <a className="chapter-next study-route-next"
-    href={withBasePath(localePath(locale) + '#reading-routes', process.env.NEXT_PUBLIC_BASE_PATH)}>
+    href={withBasePath(bookCatalog.work.editions[locale].home + '#reading-routes', process.env.NEXT_PUBLIC_BASE_PATH)}>
     <span className="chapter-next-label">{zh ? '已到路线终点' : 'End of this route'}</span>
     <strong className="chapter-next-title">{zh ? '返回阅读路线' : 'Back to reading routes'}</strong>
   </a>;

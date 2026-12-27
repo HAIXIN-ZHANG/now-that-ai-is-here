@@ -27,7 +27,7 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
   const alternatePath = language?.href ?? localePath(alternate, directory ? 'read/' : '');
   const languageLabel = language?.label ?? (directory && locale === 'zh' ? 'English contents' : messages.switchLabel);
   return <header className={landingHeader()}>
-    <Link prefetch={false} href={localePath(locale, 'books/')} aria-label={site.name[locale] + ' · ' + messages.books} className="v4-home-brand">
+    <Link prefetch={false} href={localePath(locale)} aria-label={site.name[locale] + ' · ' + messages.home} className="v4-home-brand">
       <SiteMark />{site.name[locale]}
     </Link>
     <div className="v4-home-tools">

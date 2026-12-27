@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { bookCatalog, bookScope, type BookId } from '../config/books.ts';
-import type { Locale } from '../config/i18n.ts';
+import { bookSelectionPath, type Locale } from '../config/i18n.ts';
 import { EditionActions } from './reading/shelf-cards.tsx';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
 import { readingLocator } from '../content/reading-locator.ts';
@@ -9,14 +9,14 @@ import { BookChoiceAnchor } from './book-choice-anchor.tsx';
 import { ReaderBookCover } from './reader-book-cover.tsx';
 import { bookShelf } from '../styled-system/recipes/book-shelf.js';
 
-// The home page shows all three books. A book's own entrance shows the other two, as rows.
+// Volume I's introduction shows all three books. A book's own entrance shows the other two, as rows.
 export async function BookShelf({ locale, current = 'work' }: { locale: Locale; current?: BookId }) {
   const editions = previewEditions().filter(item => item.locale === locale);
   const work = (await (locale === 'zh' ? getRevisedBook() : getReaderEnglishBook())).map(readingLocator);
   const books = Object.values(bookCatalog).filter(book => current === 'work' || book.id !== current);
   return <nav className={bookShelf()} data-layout={current === 'work' ? 'columns' : 'rows'} id="books" aria-labelledby="v4-books-title">
     <BookChoiceAnchor />
-    <h2 id="v4-books-title"><Link prefetch={false} href={locale === 'zh' ? '/zh/books/' : '/books/'}>{locale === 'zh' ? '三本书' : 'Three books'} <span aria-hidden="true">›</span></Link></h2>
+    <h2 id="v4-books-title"><Link prefetch={false} href={bookSelectionPath(locale)}>{locale === 'zh' ? '三本书' : 'Three books'} <span aria-hidden="true">›</span></Link></h2>
     <ul>
       {books.map(book => {
         const edition = editions.find(item => item.bookId === book.id);

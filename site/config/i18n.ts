@@ -11,6 +11,7 @@ type Messages = {
   title: string;
   description: string;
   home: string;
+  bookHome: string;
   contents: string;
   books: string;
   editionLabel: string;
@@ -60,6 +61,7 @@ const messages = {
     title: bookCatalog.work.editions.en.title,
     description: bookCatalog.work.editions.en.description,
     home: 'Home',
+    bookHome: 'Book home',
     contents: 'Chapters',
     books: 'Books', editionLabel: completeEnglishEdition ? 'Complete editions in English and Chinese' : 'Chinese edition with selected chapters in English', chineseEdition: 'Chinese edition',
     navigation: 'Main navigation',
@@ -121,6 +123,7 @@ const messages = {
     title: bookCatalog.work.editions.zh.title,
     description: bookCatalog.work.editions.zh.description,
     home: '首页',
+    bookHome: '本书首页',
     contents: '章节目录',
     books: '选书', editionLabel: '中文完整版', chineseEdition: '中文 · 完整版',
     navigation: '主导航',
@@ -183,8 +186,9 @@ export function localePath(locale: Locale, suffix: string = ''): string {
   return `${locale === 'zh' ? '/zh' : ''}/${suffix}`;
 }
 
+/** The shelf on the project's home page. */
 export function bookSelectionPath(locale: Locale): string {
-  return `${bookCatalog.work.editions[locale].home}#books`;
+  return localePath(locale) + '#books';
 }
 
 export function languageSwitchTarget(pathname: string, locale: Locale, basePath: string = '') {
@@ -198,6 +202,10 @@ export function languageSwitchTarget(pathname: string, locale: Locale, basePath:
   // The practice section has no English edition yet.
   if (locale === 'zh' && /^\/zh\/practice(?:\/|$)/.test(path)) {
     return { href: '/', text: messages.switchText, ariaLabel: messages.switchLabel };
+  }
+  // The old bookshelf address shows the home page.
+  if (/^\/(?:zh\/)?books\/?$/.test(path)) {
+    return { href: localePath(locale === 'zh' ? 'en' : 'zh'), text: messages.switchText, ariaLabel: messages.switchLabel };
   }
   const match = /^\/(?:zh\/)?read\/([^/]+)\/?$/.exec(path);
   if (match) {

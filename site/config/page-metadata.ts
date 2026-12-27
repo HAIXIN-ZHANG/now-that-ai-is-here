@@ -2,42 +2,61 @@ import type { Metadata } from 'next';
 import { bookCatalog, type BookId } from './books.ts';
 import { withBasePath } from './deployment.ts';
 import { getMessages, localePath, type Locale } from './i18n.ts';
+import { shareImage, type ShareSection } from './share-images.ts';
 import { site } from './site.ts';
 
 type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' }
   | { kind: 'chapter' | 'overview'; chapterId: string };
-type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string };
+type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string; section?: ShareSection };
 
 export function seriesMetadataName(locale: Locale): string {
   return site.name[locale];
 }
 
 // A local mount and a rehearsal prefix do not claim a different public canonical URL.
-const url = (route: string) => new URL(withBasePath(route, site.publicBasePath), site.publicOrigin);
+export const publicUrl = (route: string) => new URL(withBasePath(route, site.publicBasePath), site.publicOrigin).href;
 
-export function shareCover(locale: Locale, bookId: BookId = 'work') {
-  const edition = bookCatalog[bookId].editions[locale];
-  return { url: url(edition.readerCover), alt: edition.title, width: 740, height: 1050 };
+/** The Chinese edition is written in Simplified Chinese, for readers in any country. */
+export const searchLanguage = { en: 'en', zh: 'zh-Hans' } as const;
+
+// Only pages with a real counterpart name each other. Readers of any other language get the English one.
+function languageLinks(locale: Locale, route: string, alternate: string) {
+  const en = publicUrl(locale === 'en' ? route : alternate);
+  return { en, [searchLanguage.zh]: publicUrl(locale === 'zh' ? route : alternate), 'x-default': en };
 }
+
+/** What the update log and the feed hold. */
+export const updatesText = { zh: '书稿修订与出版公告', en: 'Book revisions and publication notes' };
+
+export const homeText = {
+  zh: {
+    title: '既然 AI 已经来了：慢慢读，动手做',
+    description: '三本写 AI 和日子的书，一套从零开始的动手清单。慢慢读，或者挑个方向，让你的 AI 带着你做。网站免费，不用注册。',
+  },
+  en: {
+    title: 'Now That AI Is Here: books on software, work and everyday life',
+    description: 'What happens after AI writes the code, and where does the saved time go? Two books to read in English, free and without an account.',
+  },
+};
 
 export function readingMetadata(locale: Locale, bookId: BookId | 'series', page: PageIdentity): Metadata {
   const edition = bookId === 'series' ? { title: seriesMetadataName(locale) } : bookCatalog[bookId].editions[locale];
   const title = page.title ?? edition.title;
   const description = page.description ?? ('description' in edition ? edition.description : edition.title);
-  const cover = shareCover(locale, bookId === 'series' ? 'work' : bookId);
+  const { file, card, ...picture } = shareImage(page.section ?? (bookId === 'series' ? 'home' : bookId), locale);
+  const image = { ...picture, url: publicUrl(file) };
   return {
     title: { absolute: title }, description,
-    alternates: { canonical: url(page.route).href,
+    alternates: { canonical: publicUrl(page.route),
       ...feedAlternates(locale),
-      ...(page.alternate ? { languages: { en: url(locale === 'en' ? page.route : page.alternate).href,
-        'zh-CN': url(locale === 'zh' ? page.route : page.alternate).href } } : {}),
+      ...(page.alternate ? { languages: languageLinks(locale, page.route, page.alternate) } : {}),
     },
     openGraph: {
       type: page.kind === 'chapter' ? 'article' : 'website',
       siteName: seriesMetadataName(locale), locale: locale === 'zh' ? 'zh_CN' : 'en_AU',
-      title, description, url: url(page.route), images: [cover],
+      title, description, url: publicUrl(page.route), images: [image],
     },
-    twitter: { card: 'summary', title, description, images: [cover] },
+    twitter: { card, title, description, images: [image] },
     other: {
       'vctw:series': site.id, 'vctw:book': bookId, 'vctw:edition': locale, 'vctw:surface': page.kind,
       ...('chapterId' in page ? { 'vctw:chapter': page.chapterId } : {}),
@@ -58,7 +77,5 @@ export function missingMetadata(): Metadata {
 }
 
 export function feedAlternates(locale: Locale) {
-  const route = localePath(locale, 'updates/feed.xml');
-  const href = new URL(withBasePath(route, site.publicBasePath), site.publicOrigin).href;
-  return { types: { 'application/rss+xml': href } };
+  return { types: { 'application/rss+xml': publicUrl(localePath(locale, 'updates/feed.xml')) } };
 }

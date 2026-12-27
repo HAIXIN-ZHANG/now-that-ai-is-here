@@ -1,32 +1,37 @@
 import { SeriesPage } from './series-page.tsx';
 import Link from 'next/link';
 import { publishedLog } from '../content/published-log.ts';
-import { bookCatalog, bookShortName, type BookId } from '../config/books.ts';
+import { bookCatalog, bookScope, bookShortName, type BookId } from '../config/books.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
-import { readingMetadata, seriesMetadataName } from '../config/page-metadata.ts';
+import { homeText, readingMetadata } from '../config/page-metadata.ts';
 import { nodeText } from '../content/markdown.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
+import { openingText } from '../content/page-descriptions.ts';
+import { bookData, homeData } from '../content/structured-data.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
+import { BookChoiceAnchor } from './book-choice-anchor.tsx';
 import { BookShelf } from './book-shelf.tsx';
+import { MovedAnchor } from './moved-anchor.tsx';
 import { BookEntry, ShelfCards } from './reading/shelf-cards.tsx';
 import { shelfItems } from './shelf-items.ts';
+import { StructuredData } from './structured-data.tsx';
 import { entryPage } from '../styled-system/recipes/entry-page.js';
 
 type Current = Exclude<BookId, 'work'>;
-const shelf = (locale: Locale) => localePath(locale, 'books/');
 
-export function entryMetadata(locale: Locale, id: Current | 'series') {
-  const other = locale === 'zh' ? 'en' : 'zh';
-  const subtitle = locale === 'zh' ? '三本书' : 'Three books';
-  return readingMetadata(locale, id, id === 'series'
-    ? { kind: 'shelf', route: shelf(locale), alternate: shelf(other),
-      title: subtitle + ' | ' + seriesMetadataName(locale),
-      description: locale === 'zh'
-        ? `${getMessages(locale).authorName}的三本中文作品，聊软件、工作和日常生活。制作指南收录序、19 章与尾声，末三篇为初稿。`
-        : `On software, work, and everyday life. Read two books by ${getMessages(locale).authorName} in English. The production guide is available in Chinese only.` }
-    : { kind: 'home', route: previewRoot(id, locale), alternate: id === 'life' ? previewRoot(id, other) : undefined,
-      title: (locale === 'zh' ? '首页' : 'Home') + ' | ' + bookCatalog[id].editions[locale].title });
+/** The project's home page. Its old address, /books/, shows the same page and points here. */
+export function homeMetadata(locale: Locale, oldAddress = false) {
+  return readingMetadata(locale, 'series', { kind: 'shelf', route: localePath(locale), ...homeText[locale],
+    alternate: oldAddress ? undefined : localePath(locale === 'zh' ? 'en' : 'zh') });
+}
+
+export function entryMetadata(locale: Locale, id: Current) {
+  // The guide has no description of its own, so its preface speaks for it.
+  const guide = id === 'guide' ? previewEditions().find(edition => edition.bookId === id) : undefined;
+  const description = guide && `${bookScope(id, locale)}。${openingText(previewChapters(guide)[0].tree, locale)}`;
+  return readingMetadata(locale, id, { kind: 'home', route: previewRoot(id, locale), description,
+    alternate: id === 'life' ? previewRoot(id, locale === 'zh' ? 'en' : 'zh') : undefined });
 }
 
 /** A companion book's own entrance: its cover, one way in and the other two books. */
@@ -39,6 +44,7 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
   const quote = texts[0].tree.children.filter(node => node.type === 'paragraph')
     .slice(0, current === 'guide' ? 2 : 1).map(nodeText).join('');
   return <SeriesPage className={entryPage()} locale={locale} bookId={current}>
+    <StructuredData data={bookData(current, locale)} />
     <ReaderLandingHeader locale={locale} bookId={current}
       language={{ href: previewRoot(current, zh ? 'en' : 'zh'), label: getMessages(locale).switchLabel }} />
     <BookEntry item={{ id: current, home, chapters: texts.map(readingLocator) }} locale={locale} quote={quote}
@@ -54,10 +60,13 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
   </SeriesPage>;
 }
 
-/** The English bookshelf. Chinese readers get the landing page instead. */
+/** The English home page. Chinese readers get the landing page instead. */
 export async function EnglishShelfPage() {
   return <SeriesPage className={entryPage()} locale="en">
-    <ReaderLandingHeader locale="en" shelf language={{ href: shelf('zh'), label: getMessages('en').switchLabel }} />
+    <StructuredData data={homeData('en')} />
+    <MovedAnchor locale="en" />
+    <BookChoiceAnchor />
+    <ReaderLandingHeader locale="en" shelf language={{ href: localePath('zh'), label: getMessages('en').switchLabel }} />
     <section className="entry-shelf">
       <h1>On software, work, and everyday life.</h1>
       <ShelfCards items={await shelfItems('en')} />

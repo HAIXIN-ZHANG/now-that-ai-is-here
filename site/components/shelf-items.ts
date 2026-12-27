@@ -1,5 +1,5 @@
-import { readingRoot } from '../config/books.ts';
-import { localePath, type Locale } from '../config/i18n.ts';
+import { bookCatalog, readingRoot } from '../config/books.ts';
+import type { Locale } from '../config/i18n.ts';
 import { volumePartPath, volumeParts } from '../config/volume-map-paths.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
@@ -11,7 +11,7 @@ import type { ShelfItem } from './reading/shelf-cards.tsx';
 // Titles and numbers come from the selected edition, never the mock reader.
 export async function shelfItems(locale: Locale): Promise<ShelfItem[]> {
   const work = await (locale === 'zh' ? getRevisedBook() : getReaderEnglishBook());
-  const cards: ShelfItem[] = [{ id: 'work', home: localePath(locale), chapters: work.map(readingLocator),
+  const cards: ShelfItem[] = [{ id: 'work', home: bookCatalog.work.editions[locale].home, chapters: work.map(readingLocator),
     outline: volumeParts.map(part => ({
       label: String(part).padStart(2, '0'), title: readingPartTitle(part, locale).split(' · ')[1], href: volumePartPath(part, locale),
     })) }];

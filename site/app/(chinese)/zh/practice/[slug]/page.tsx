@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PracticeListPage, PracticePathPage, PracticeProjectPage } from '../../../../../components/practice/practice-pages.tsx';
+import { listDescription, pathDescription } from '../../../../../content/page-descriptions.ts';
 import { practiceMetadata } from '../../../../../content/practice-metadata.ts';
-import { listPath, practiceLists, practicePaths, practiceProject } from '../../../../../content/practice.ts';
+import { practiceListData } from '../../../../../content/structured-data.ts';
+import { StructuredData } from '../../../../../components/structured-data.tsx';
+import { listPath, practiceList, practiceLists, practicePaths, practiceProject } from '../../../../../content/practice.ts';
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -15,16 +18,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const item = [...practicePaths, ...practiceLists].find(entry => entry.slug === slug);
   if (!item) notFound();
-  const count = 'topics' in item ? `${item.topics.length} 个主题` : `${item.lists.length} 份清单`;
-  return practiceMetadata(listPath(slug), `${item.name} · 动手做`, `${item.name}：${count}，和能直接贴给 AI 的 prompt。`);
+  return practiceMetadata(listPath(slug), `${item.name} · 动手做`, 'topics' in item ? listDescription(item) : pathDescription(item));
 }
 
 export default async function PracticeChecklist({ params }: Props) {
   const { slug } = await params;
-  if (slug === practiceProject.slug) return <PracticeProjectPage />;
+  if (slug === practiceProject.slug) return <><StructuredData data={practiceListData(practiceProject)} /><PracticeProjectPage /></>;
   const path = practicePaths.find(entry => entry.slug === slug);
-  if (path) return <PracticePathPage path={path} />;
+  if (path) return <><StructuredData data={practiceListData(path, path.lists.map(practiceList))} /><PracticePathPage path={path} /></>;
   const list = practiceLists.find(entry => entry.slug === slug);
   if (!list) notFound();
-  return <PracticeListPage list={list} />;
+  return <><StructuredData data={practiceListData(list)} /><PracticeListPage list={list} /></>;
 }

@@ -9,11 +9,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, Fragment } from 'react';
 import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
-import { getMessages, localePath, type Locale } from '../config/i18n.ts';
-import { readingMetadata } from '../config/page-metadata.ts';
-import { chapterOpening, firstChapterSentence } from '../content/chapter-display.ts';
+import { bookSelectionPath, getMessages, localePath, type Locale } from '../config/i18n.ts';
+import { readingMetadata, updatesText } from '../config/page-metadata.ts';
+import { chapterOpening } from '../content/chapter-display.ts';
+import { openingText } from '../content/page-descriptions.ts';
 import { previewChapters, previewEditions, previewRoot, workKnownIssues, readPreviewFile, type PreviewEdition, type PreviewEntry } from '../content/preview-books.ts';
 import { chapterNumber } from '../content/manifest.ts';
+import { chapterData, contentsData, pageData } from '../content/structured-data.ts';
+import { StructuredData } from './structured-data.tsx';
 import { readingLocator } from '../content/reading-locator.ts';
 import { PreviewEntryPage, entryMetadata } from './preview-entry.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
@@ -86,12 +89,12 @@ export function previewMetadata(locale: Locale, reading: string[]) {
   const chapter = row && edition?.entries.includes(row);
   const book = bookCatalog[bookId].editions[locale].title;
   if (route.endsWith('/updates/')) return readingMetadata(locale, bookId, {
-    kind: 'companion', route, title: publishedLog(page).title + ' | ' + book, alternate: alternate(page),
+    kind: 'companion', route, title: publishedLog(page).title + ' | ' + book, description: book + ' · ' + updatesText[locale], alternate: alternate(page),
   });
   const directory = edition && !row;
   const text = directory ? undefined : chapter ? previewChapters(edition!).find(item => item.entry.slug === row.slug)! : about(page);
   const title = text?.title ?? (locale === 'zh' ? '目录' : 'Contents');
-  const description = text ? firstChapterSentence(text.tree, locale) ?? title
+  const description = text ? openingText(text.tree, locale) ?? title
     : book + (locale === 'zh' ? ' · 目录与篇目' : ' · Contents and essays');
   return readingMetadata(locale, bookId, {
     route, title: title + ' | ' + book, description, alternate: alternate(page),
@@ -112,7 +115,7 @@ function Footer({ page }: { page: PreviewPage }) {
       {edition && <Link href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
       <Link href={root + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
       {other && <Link href={other} hrefLang={zh ? 'en' : 'zh'}>{zh ? 'English' : '中文'}</Link>}
-      <Link href={localePath(locale, 'books/')}>{messages.books}</Link>
+      <Link href={bookSelectionPath(locale)}>{messages.books}</Link>
     </nav>
   </footer>;
 }
@@ -143,11 +146,12 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const zh = locale === 'zh';
   const other = alternate(page);
   if (bookId === 'guide' && !row && page.route === previewRoot('guide', locale)) return <PreviewEntryPage locale={locale} current="guide" />;
-  const bookHome = bookId === 'work' ? localePath(locale) : previewRoot(bookId, locale);
+  const bookHome = bookId === 'work' ? bookCatalog.work.editions[locale].home : previewRoot(bookId, locale);
   const log = page.route.endsWith('/updates/');
   const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}
     language={other ? { href: other, label: zh ? 'English' : '中文' } : undefined} />;
   if (log) return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>
+    <StructuredData data={pageData(bookId, locale, { name: publishedLog({ bookId, locale }).title, route: page.route })} />
     {header}<UpdateLog bookId={bookId} locale={locale} />
   </SeriesPage>;
   const contents = zh ? '目录' : 'Contents';
@@ -155,7 +159,9 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
     const note = about(page);
     const sharing = { chapterId: row?.slug ?? 'known-issues', bookId, locale, chapterTitle: note.title,
       sourceHash: note.sha256, publicPath: page.route };
-    return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>{header}
+    return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>
+      <StructuredData data={pageData(bookId, locale, { name: note.title, route: page.route })} />
+      {header}
       <div className={pageColumn() + ' ' + notePage()}>
         <BackLink href={bookHome}>{bookCatalog[bookId].editions[locale].title}</BackLink>
         <article className={chapterProse()} data-source-sha256={note.sha256}>
@@ -174,6 +180,8 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
     chapters={zh ? locators : []} english={zh ? [] : locators} compact={!!row} />;
   const navigation = groups(edition, row?.slug);
   if (!row) return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>
+    <StructuredData data={contentsData(bookId, locale, { name: contents, route: page.route },
+      book.map(chapter => ({ ...chapter, route: page.route + chapter.entry.slug + '/' })))} />
     {header}
     <div className={directoryLayout() + ' ' + pageColumn()} data-edition={locale}>
       <section className="reading-index" aria-labelledby="contents-title">
@@ -205,7 +213,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const opening = chapterOpening(chapter);
   const sharing = { chapterId: row.slug, bookId, locale, chapterNumber: chapterNumber(chapter.entry), chapterTitle: row.title,
     sourceHash: chapter.entry.sha256, publicPath: page.route };
-  return <main className="shell main" id="main" tabIndex={-1}><ReaderLayout locale={locale} chapter={{ bookId, title: row.title, sourceHash: chapter.entry.sha256,
+  return <main className="shell main" id="main" tabIndex={-1}><StructuredData data={chapterData(chapter, page.route, locale, row.draft)} /><ReaderLayout locale={locale} chapter={{ bookId, title: row.title, sourceHash: chapter.entry.sha256,
     language: other ? { href: other, english: 'full' } : undefined,
     next: chapterEndNext(locale, chapter.entry, chapters, book) }}
     continuation={continuation} footer={<Footer page={page} />}

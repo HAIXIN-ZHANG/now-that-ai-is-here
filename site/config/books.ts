@@ -8,7 +8,7 @@ export const bookCatalog = {
       en: {
         title: 'AI Wrote It. It Runs. Then What?',
         description: "Stories from the system behind the code you didn't write",
-        home: '/', entry: '/read/',
+        home: '/books/ai-wrote-it/', entry: '/read/',
         readerCover: '/covers/volume-one-en.webp',
         availability: (count: number) => completeEnglishEdition
           ? `${count} pieces in each language.`
@@ -17,7 +17,7 @@ export const bookCatalog = {
       zh: {
         title: 'AI 写完了，能跑，然后呢？',
         description: 'AI 写的代码背后，那套系统的故事',
-        home: '/zh/', entry: '/zh/read/',
+        home: '/zh/books/ai-wrote-it/', entry: '/zh/read/',
         readerCover: '/covers/volume-one-zh.webp',
         availability: (count: number) => `中文完整版 · 共 ${count} 篇可阅读。`,
       },

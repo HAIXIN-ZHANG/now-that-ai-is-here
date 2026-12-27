@@ -1,0 +1,128 @@
+import { bookCatalog, type BookId } from '../config/books.ts';
+import { getMessages, localePath, type Locale } from '../config/i18n.ts';
+import { publicUrl, searchLanguage } from '../config/page-metadata.ts';
+import { site } from '../config/site.ts';
+import type { LoadedChapter } from './load-book.ts';
+import { chapterNumber } from './manifest.ts';
+import { canonicalTopicPath, listPath, listPlaces, practiceHome, practiceRoot, type PracticeList, type PracticePath, type PracticeTopic } from './practice.ts';
+
+// Facts for search engines, in schema.org terms. Each one is also visible on its page.
+// Leave out anything the site does not say: ratings, dates, prices, ISBNs and real names.
+type Node = Record<string, unknown> & { '@type': string };
+type Step = { name: string; route: string };
+type Chapter = Pick<LoadedChapter, 'entry' | 'title'>;
+
+const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
+const reference = (route: string, name: string) => publicUrl(route) + '#' + name;
+
+function author(locale: Locale): Node {
+  return { '@type': 'Person', '@id': reference('/', 'author'), name: getMessages(locale).authorName };
+}
+
+/** The same project in both languages, so both home pages describe one site. */
+function website(): Node {
+  return {
+    '@type': 'WebSite', '@id': reference('/', 'website'), url: publicUrl('/'),
+    name: site.name.en, alternateName: site.name.zh, inLanguage: [searchLanguage.en, searchLanguage.zh],
+  };
+}
+
+const bookHome = (bookId: BookId, locale: Locale) => {
+  const edition = bookCatalog[bookId].editions[locale];
+  if (!('home' in edition)) throw new Error(`No ${locale} home for ${bookId}`);
+  return edition.home;
+};
+
+const bookReference = (bookId: BookId, locale: Locale): Node => ({
+  '@type': 'Book', '@id': reference(bookHome(bookId, locale), 'book'),
+  name: bookCatalog[bookId].editions[locale].title, url: publicUrl(bookHome(bookId, locale)),
+});
+
+/** A book as its own page or a shelf shows it. `status` is the trial label beside it, when there is one. */
+const book = (bookId: BookId, locale: Locale, status?: string): Node => ({
+  ...bookReference(bookId, locale), author: author(locale), inLanguage: searchLanguage[locale], license,
+  image: publicUrl(bookCatalog[bookId].editions[locale].readerCover),
+  ...(status ? { creativeWorkStatus: status } : {}),
+});
+const trial = { zh: '试读版', en: 'Beta' } as const;
+
+function breadcrumbs(locale: Locale, steps: readonly Step[]): Node {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: getMessages(locale).home, route: localePath(locale) }, ...steps].map(({ name, route }, index) => ({
+      '@type': 'ListItem', position: index + 1, name, item: publicUrl(route),
+    })),
+  };
+}
+
+const bookStep = (bookId: BookId, locale: Locale): Step => ({ name: bookCatalog[bookId].editions[locale].title, route: bookHome(bookId, locale) });
+
+export const homeData = (locale: Locale): Node[] =>
+  [website(), book('work', locale), book('life', locale, trial[locale]), ...(locale === 'zh' ? [book('guide', locale)] : [])];
+
+export function bookData(bookId: BookId, locale: Locale): Node[] {
+  const status = { work: undefined, life: trial[locale], guide: '中文 beta' }[bookId];
+  return [book(bookId, locale, status), breadcrumbs(locale, [bookStep(bookId, locale)])];
+}
+
+export const pageData = (bookId: BookId, locale: Locale, page: Step): Node[] =>
+  [breadcrumbs(locale, [bookStep(bookId, locale), page])];
+
+const chapterReference = ({ entry, title }: Chapter, route: string): Node => {
+  const position = chapterNumber(entry);
+  return { '@type': 'Chapter', '@id': reference(route, 'chapter'), name: title, url: publicUrl(route), ...(position === undefined ? {} : { position }) };
+};
+
+/** A book's contents page: the book and every piece the page lists. */
+export const contentsData = (bookId: BookId, locale: Locale, page: Step, chapters: readonly (Chapter & { route: string })[]): Node[] => [
+  { ...bookReference(bookId, locale), author: author(locale), inLanguage: searchLanguage[locale], license, hasPart: chapters.map(chapter => chapterReference(chapter, chapter.route)) },
+  ...pageData(bookId, locale, page),
+];
+
+export function chapterData(chapter: Chapter, route: string, locale: Locale, draft = false): Node[] {
+  const { bookId } = chapter.entry;
+  return [{
+    ...chapterReference(chapter, route), isPartOf: bookReference(bookId, locale), author: author(locale),
+    inLanguage: searchLanguage[locale], license,
+    ...(draft ? { creativeWorkStatus: '初稿 · 作者修订中' } : {}),
+  }, ...pageData(bookId, locale, { name: chapter.title, route })];
+}
+
+const practiceStep: Step = { name: '动手做', route: practiceRoot };
+const practiceCollection = (name: string, route: string): Node =>
+  ({ '@type': 'CollectionPage', '@id': publicUrl(route), name, url: publicUrl(route), inLanguage: searchLanguage.zh });
+
+export const practiceIndexData = (): Node[] =>
+  [{ ...practiceCollection(practiceStep.name, practiceRoot), author: author('zh') }, breadcrumbs('zh', [practiceStep])];
+
+export const practicePageData = (page: Step): Node[] => [breadcrumbs('zh', [practiceStep, page])];
+
+/** A checklist, a direction or the project, with the pages it lists and can open today. */
+export function practiceListData(item: PracticeList | PracticePath, lists: readonly PracticeList[] = []): Node[] {
+  const route = listPath(item.slug);
+  const parts = 'topics' in item
+    ? listPlaces(item).filter(place => item.topics.some(topic => topic.id === place.topic)).map(place => ({ '@type': 'LearningResource', name: place.title, url: publicUrl(canonicalTopicPath(item, place.topic)) }))
+    : lists.map(list => practiceCollection(list.name, listPath(list.slug)));
+  return [{ ...practiceCollection(item.name, route), author: author('zh'), ...(parts.length ? { hasPart: parts } : {}) },
+    ...practicePageData({ name: item.name, route })];
+}
+
+/** One exercise. It is a prompt a reader follows with their own AI, not a course anyone teaches. */
+export function practiceTopicData(from: PracticeList, topic: PracticeTopic): Node[] {
+  const list = practiceHome(from, topic.id);
+  const route = canonicalTopicPath(from, topic.id);
+  // Ranges and "download not included" are not one duration, so they stay in the text alone.
+  const minutes = /^约 (\d+) 分钟$/.exec(topic.time)?.[1];
+  const plain = (text: string) => text.replaceAll('`', '');
+  return [{
+    '@type': 'LearningResource', '@id': reference(route, 'topic'), name: topic.name, url: publicUrl(route), description: plain(topic.line),
+    inLanguage: searchLanguage.zh, author: author('zh'), teaches: topic.goals.map(goal => plain(goal.text)),
+    ...(minutes ? { timeRequired: `PT${minutes}M` } : {}),
+    isPartOf: practiceCollection(list.name, listPath(list.slug)),
+  }, breadcrumbs('zh', [practiceStep, { name: list.name, route: listPath(list.slug) }, { name: topic.name, route }])];
+}
+
+/** JSON that cannot close its script element or start another one. */
+export function safeJson(value: unknown): string {
+  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, mark => '\\u' + mark.charCodeAt(0).toString(16).padStart(4, '0'));
+}

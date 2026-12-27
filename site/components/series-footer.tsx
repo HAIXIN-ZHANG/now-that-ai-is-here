@@ -4,7 +4,7 @@ import { useReaderTone } from '../theme/use-reader-tone.ts';
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
-import { alternateLocalePath, getMessages, localePath, type Locale } from '../config/i18n.ts';
+import { alternateLocalePath, bookSelectionPath, getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { AppearanceControl } from './appearance-control.tsx';
@@ -36,19 +36,17 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
   const messages = getMessages(locale);
   const pathname = usePathname();
   const alternate = recovery ? localePath(zh ? 'en' : 'zh') : alternateLocalePath(pathname ?? localePath(locale), locale, basePath);
-  const home = localePath(locale);
-  const books = localePath(locale, 'books/');
-  const root = books + { work: 'volume-one', life: 'everyday-life', guide: 'production-guide' }[bookId] + '/';
+  const root = localePath(locale, 'books/') + { work: 'volume-one', life: 'everyday-life', guide: 'production-guide' }[bookId] + '/';
   const editions = [bookCatalog.work.editions[locale], bookCatalog.life.editions[locale],
     ...(zh ? [bookCatalog.guide.editions.zh] : [])];
   const groups = [
     { title: zh ? '三本书' : 'Books in English', links: <>
       {editions.map(({ title, home }) => <Link key={home} prefetch={false} href={home}>{title}</Link>)}
-      <Link prefetch={false} href={books}>{zh ? '选书' : 'Bookshelf'}</Link>
+      <Link prefetch={false} href={bookSelectionPath(locale)}>{zh ? '选书' : 'Bookshelf'}</Link>
     </> },
     { title: zh ? '阅读 · 第一册' : 'Read Volume I', links: <>
       <Link prefetch={false} href={readingRoot('work', locale)}>{messages.contents}</Link>
-      <Link prefetch={false} href={home + '#reading-routes'}>{zh ? '阅读路线' : 'Reading routes'}</Link>
+      <Link prefetch={false} href={bookCatalog.work.editions[locale].home + '#reading-routes'}>{zh ? '阅读路线' : 'Reading routes'}</Link>
       <Link prefetch={false} href={bookMapPath(locale)}>{zh ? '全书地图' : 'A map of the book'}</Link>
     </> },
     { title: zh ? '下载 PDF' : 'PDF downloads', links: <>

@@ -6,6 +6,7 @@ import { SeriesPage } from '../series-page.tsx';
 import Link from 'next/link';
 import { BackLink } from '../ui/back-link.tsx';
 import { useEffect, useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react';
+import { bookCatalog } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { volumePart, volumePartPath, type VolumePart } from '../../config/volume-map-paths.ts';
 import { useReaderTone } from '../../theme/use-reader-tone.ts';
@@ -126,7 +127,7 @@ export function VolumeBookMap({ source, chapters, locale = 'zh' }: {
         const previous = document.referrer && new URL(document.referrer);
         if (!previous || previous.origin !== window.location.origin || window.history.length < 2) return;
         const prefix = process.env.NEXT_PUBLIC_BASE_PATH;
-        const allowed = returnPath ? [back] : [localePath(locale), contents].map(path => withBasePath(path, prefix));
+        const allowed = returnPath ? [back] : [bookCatalog.work.editions[locale].home, contents].map(path => withBasePath(path, prefix));
         if (allowed.includes(previous.pathname)) {
           event.preventDefault();
           window.history.back();
