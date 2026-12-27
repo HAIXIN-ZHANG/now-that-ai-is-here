@@ -430,6 +430,11 @@ test.describe('saved links and earlier versions', () => {
       await expect(page, saved).toHaveURL(at(opens));
       await expect(page.locator('#' + opens.split('#')[1]), saved).toBeInViewport();
     }
+    await page.setViewportSize(phone);
+    await page.goto('about:blank');
+    await page.goto(at('/zh/#start-reading'));
+    await expect(page).toHaveURL(at(work + '#start-reading'));
+    await expectReadable(page.locator('#start-reading').getByRole('link', { name: '开始阅读' }));
     // The home page passed the reader on, so Back leaves both pages.
     await page.goBack();
     await expect(page).toHaveURL('about:blank');

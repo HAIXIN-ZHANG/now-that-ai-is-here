@@ -28,7 +28,7 @@ export function ChineseHomeHero({ title, description, chapters, routes, actions 
       <p>{description}</p>
       {!saved && <blockquote className="v4-home-quote">页面说报名成功，为什么名单里没有你？</blockquote>}
     </div>
-    <div className="v4-home-reading">
+    <div className="v4-home-reading" id="start-reading">
       {resuming && <ReadingLink key="resume" locale="zh" onClick={saved.onContinue}
         href={withBasePath(saved.href, process.env.NEXT_PUBLIC_BASE_PATH)} card={card} />}
       <ReadingLink key="opening" locale="zh" className={resuming ? readingRestart() : 'v4-home-primary'}
