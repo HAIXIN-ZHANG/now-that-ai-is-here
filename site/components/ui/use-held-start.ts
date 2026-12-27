@@ -1,24 +1,20 @@
 import { useState, useSyncExternalStore } from 'react';
 
-type Destination = { href: string; label: string; onClick?: (event: React.SyntheticEvent) => void };
-
 function onFocusChange(update: () => void) {
-  document.addEventListener('focusin', update);
-  document.addEventListener('focusout', update);
-  return () => {
-    document.removeEventListener('focusin', update);
-    document.removeEventListener('focusout', update);
-  };
+  const events = new AbortController(), { signal } = events;
+  for (const type of ['focusin', 'focusout']) document.addEventListener(type, update, { signal });
+  for (const type of ['focus', 'blur']) window.addEventListener(type, update, { signal });
+  return () => events.abort();
 }
 
 /**
  * A saved place can arrive after the reader has already reached the link with the keyboard.
- * The link then keeps the destination they heard, and takes the new one once focus moves on.
+ * While this is true, show the link and the text around it as they were before the place arrived.
+ * It ends when focus moves on or the reader leaves the window. From then on the link always follows the newest place.
  */
-export function useSteadyLink(id: string, next: Destination): Destination {
-  const focused = useSyncExternalStore(onFocusChange, () => document.activeElement?.id === id, () => false);
-  const [shown, show] = useState({ href: next.href, label: next.label });
-  if (focused && shown.href !== next.href) return shown;
-  if (shown.href !== next.href || shown.label !== next.label) show({ href: next.href, label: next.label });
-  return next;
+export function useHeldStart(id: string, saved: boolean) {
+  const focused = useSyncExternalStore(onFocusChange, () => document.activeElement?.id === id && document.hasFocus(), () => false);
+  const [shown, show] = useState(false);
+  if (saved && !focused && !shown) show(true);
+  return saved && focused && !shown;
 }

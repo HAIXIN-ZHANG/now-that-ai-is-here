@@ -8,7 +8,7 @@ import { BookOutline, OutlineButton, useBookOutline } from '../reading/book-outl
 import { RecoveredSectionLink } from '../reading/continue-reading.tsx';
 import { PlaceNotices, usePlace, type ShelfItem } from '../reading/shelf-cards.tsx';
 import { followLight } from '../ui/follow-light.ts';
-import { useSteadyLink } from '../ui/use-steady-link.ts';
+import { useHeldStart } from '../ui/use-held-start.ts';
 
 const hooks: Record<BookId, [string, string]> = {
   work: ['页面说「报名成功」，', '明天点名时，老师能找到你吗？'],
@@ -18,14 +18,15 @@ const hooks: Record<BookId, [string, string]> = {
 
 /** One strong link per book: its opening, or the saved place. */
 function StartReading({ item, title }: { item: ShelfItem; title: string }) {
-  const { saved, fallback, action, start } = usePlace({ item, locale: 'zh' });
+  const { saved: place, fallback, action, start } = usePlace({ item, locale: 'zh' });
   const id = 'start-' + item.id;
-  const { href, label, onClick } = useSteadyLink(id, { href: saved?.href ?? start, label: action, onClick: saved?.onContinue });
+  const held = useHeldStart(id, !!place);
+  const saved = held ? null : place, label = held ? '开始阅读' : action;
   return <>
-    <PlaceNotices locale="zh" saved={saved} fallback={fallback} />
+    <PlaceNotices locale="zh" saved={saved} fallback={held ? null : fallback} />
     <RecoveredSectionLink locale="zh" result={saved} />
-    <a id={id} className="landing-primary" href={withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="zh"
-      onClick={onClick} onPointerMove={followLight} aria-label={label + ' · ' + title}>{label}</a>
+    <a id={id} className="landing-primary" href={withBasePath(saved?.href ?? start, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="zh"
+      onClick={saved?.onContinue} onPointerMove={followLight} aria-label={label + ' · ' + title}>{label}</a>
   </>;
 }
 
