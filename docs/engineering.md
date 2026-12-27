@@ -32,6 +32,18 @@ A layer may import from the ones above it in this table, never from the ones bel
 | Features | `site/components` | Reading, search, practice and page parts |
 | Pages | `site/app` | Routes, metadata and the document frame |
 
+### Add a work
+
+[`works.ts`](../site/config/works.ts) registers every section and every work except Volumes I and II, which [`books.ts`](../site/config/books.ts) still describes. `npm run codegen` checks it and writes the published part to `published.ts`. The site imports only that part (**checked**), so a draft cannot reach a page or a browser script.
+
+1. Add the record to `works`. Its key is the stable ID. The ID and `path` never change after publication, because links, reading places and bookmarks use them. Title, order and section can change.
+2. Declare the work's own `rights`: licence, author and year. Without them the build stops, for a draft too. Nothing inherits the books' licence.
+3. Put the texts in `book/editions/<id>/<language>/` and the two notes in `book/editions/about/`, and list them all in [`index.json`](../book/editions/index.json) with their SHA-256.
+4. Keep `visibility: 'draft'`. This hides a work from the site, not from GitHub: this repository is public, so text that must stay private does not belong here. Keep a draft's cover out of `site/public`, which is copied whole. The build stops if it finds one there.
+5. To publish, move the cover into `site/public/covers/`, change the word to `published` and run `npm run check`. The type check names the home page lists that need a line about the work. Then update the counts and lists of published books in the tests, `verify-export.ts` and `public-smoke.ts`. They are fixed on purpose, so that nothing is published by accident.
+
+A work opens in the shared reader below `/books/`. Another address or a new section page needs its own route and an accepted design first.
+
 ### Design system
 
 [Figma](decisions/pdr-011-figma-first.md) decides how something looks. Code gives each decision one name.

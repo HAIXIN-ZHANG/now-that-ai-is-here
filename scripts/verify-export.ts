@@ -665,7 +665,9 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
         assert.ok(!links.some(link => link.href?.includes('/books/production-guide/')), page + ': unadmitted guide link');
         continue;
       }
-      const first = book.id === 'work' ? chapterPath(chapters[0].entry, locale) : landing + 'read/opening/';
+      const first = book.id === 'work' ? chapterPath(chapters[0].entry, locale)
+        : additional.find(item => item.kind === 'chapter' && item.bookId === book.id && item.locale === locale)?.route;
+      assert.ok(first, page + ': no first text for ' + book.id);
       assert.ok(hrefs.has(basePath + landing) && hrefs.has(basePath + first), page + ': missing home or first text for ' + book.id);
     }
     if (bookId === 'work') verifyIntroduction(html, page, locale);
