@@ -221,7 +221,12 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await place(4);
     const before = await scrolled();
     // Count the steps on the way: a gentle move has several, a reduced one has none.
-    await page.evaluate(() => { const tops = new Set<number>(); Object.assign(window, { tops }); addEventListener('scroll', () => tops.add(window.scrollY)); });
+    // The event of the move above can still be on its way, so leave out the starting place.
+    await page.evaluate(before => {
+      const tops = new Set<number>();
+      Object.assign(window, { tops });
+      addEventListener('scroll', () => { if (window.scrollY !== before) tops.add(window.scrollY); });
+    }, before);
     await toggle.click();
     await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().bottom <= window.innerHeight + 1)).toBe(true);
     expect(await scrolled()).toBeGreaterThan(before);
