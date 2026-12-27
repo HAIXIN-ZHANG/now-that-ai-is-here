@@ -65,19 +65,19 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
 }
 
 /** A shelf book's own entrance. The shelf leads to it, so it does not list other books. */
-export function ShelfEntryPage({ edition, finished, alternate }: { edition: ShelfEdition; finished: boolean; alternate?: string }) {
-  const { bookId, locale, shelf } = edition;
+export function ShelfEntryPage({ edition, alternate }: { edition: ShelfEdition; alternate?: string }) {
+  const { bookId, locale, shelf, chapters, finished, former } = edition;
   const zh = locale === 'zh';
   const texts = editionChapters(edition);
   const quote = texts[0].tree.children.find(node => node.type === 'paragraph');
-  const one = texts.length === 1;
-  const count = one && finished ? zh ? '一篇' : 'One piece' : zh ? `${texts.length} 章` : one ? '1 chapter' : `${texts.length} chapters`;
+  const one = chapters === 1;
+  const count = one && finished ? zh ? '一篇' : 'One piece' : zh ? `${chapters} 章` : one ? '1 chapter' : `${chapters} chapters`;
   const state = finished ? zh ? '完结' : 'Complete' : zh ? '连载中' : 'In progress';
   return <SeriesPage className={entryPage()} locale={locale} bookId={bookId} shelf={{ ...shelf, alternate }}>
     <StructuredData data={bookData(bookId, locale)} />
     <ReaderLandingHeader locale={locale} bookId={bookId}
       language={alternate ? { href: alternate, label: getMessages(locale).switchLabel } : undefined} />
-    <BookEntry item={{ id: bookId, chapters: texts.map(readingLocator) }} locale={locale} shelf={shelf}
+    <BookEntry item={{ id: bookId, chapters: texts.map(readingLocator), ...(Object.keys(former).length ? { former } : {}) }} locale={locale} shelf={shelf}
       quote={edition.line ?? (quote ? nodeText(quote) : '')} scope={count + ' · ' + state} />
   </SeriesPage>;
 }

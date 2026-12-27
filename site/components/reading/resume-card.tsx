@@ -12,11 +12,10 @@ import { PlaceCardBody } from '../ui/place-card.tsx';
 
 type Saved = { chapter: ReadingLocator; heading?: { title: string }; stale: boolean; nearby: boolean; recovered?: unknown };
 
-// A shelf chapter is addressed by its number, and the last one published need not be the end.
-function shelfPlace(chapters: readonly ReadingLocator[], locale: Locale, { chapterId } = chapters[0]) {
+// A shelf chapter states its own number, and the last one published need not be the end.
+function shelfPlace(chapters: readonly ReadingLocator[], locale: Locale, { chapterId, number } = chapters[0]) {
   const zh = locale === 'zh';
-  const number = Number(chapterId);
-  return !number ? zh ? '序' : 'Preface' : chapters.length === 1 ? zh ? '正文' : 'Text' : zh ? `第 ${number} 章` : `Chapter ${number}`;
+  return number ? zh ? `第 ${number} 章` : `Chapter ${number}` : Number(chapterId) ? zh ? '正文' : 'Text' : zh ? '序' : 'Preface';
 }
 
 export function placeLabel(item: { id: BookId; chapters: readonly ReadingLocator[] }, locale: Locale, chapter?: ReadingLocator) {

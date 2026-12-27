@@ -3,12 +3,12 @@
 import { englishStatus } from '../../content/english-edition.ts';
 import { prepareContinue } from './resume-point.ts';
 import { useSyncExternalStore, type SyntheticEvent } from 'react';
-import type { BookId } from '../../config/books.ts';
+import { bookRoot, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { alternateLocalePath, getMessages } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
-import type { ReadingLocator } from '../../reading-progress/model.ts';
-import { parseReadingPosition, resolveReadingPosition } from '../../reading-progress/model.ts';
+import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
+import { parseReadingPosition, resolveReadingPosition, withdrawnChapter } from '../../reading-progress/model.ts';
 import { getServerReadingSnapshot, readingStore } from '../../reading-progress/store.ts';
 import { action } from '../../styled-system/recipes/action.js';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
@@ -18,17 +18,29 @@ type ReadingProps = { bookId?: BookId; locale: Locale; chapters: readonly Readin
 
 export function useLastPosition(
   locale: Locale, chapters: readonly ReadingLocator[], english: readonly ReadingLocator[] = [], trial: readonly ReadingLocator[] = [], bookId: BookId = 'work',
+  former?: FormerChapters,
 ) {
   const store = readingStore(bookId, locale);
   const raw = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerReadingSnapshot);
   const position = locale === 'zh' && trial.length ? parseReadingPosition(raw) : null;
   const exactTrial = position && trial.find(chapter => chapter.chapterId === position.chapterId && chapter.sourceHash === position.sourceHash);
   const edition = locale === 'en' ? english : exactTrial ? [exactTrial] : chapters;
-  const result = resolveReadingPosition(raw, edition, { bookId, locale });
+  const result = resolveReadingPosition(raw, edition, { bookId, locale }, former);
   if (!result) return null;
   const onContinue = !result.stale && raw && parseReadingPosition(raw)?.point
     ? (event: SyntheticEvent) => prepareContinue(event, raw) : undefined;
   return { ...result, onContinue };
+}
+
+/** Says that the chapter of a saved place was withdrawn. `home` links to the book from its other pages. */
+export function WithdrawnPlace({ bookId, locale, former, home }: { bookId: BookId; locale: Locale; former?: FormerChapters; home?: string }) {
+  const store = readingStore(bookId, locale);
+  const raw = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerReadingSnapshot);
+  const chapter = withdrawnChapter(raw, former);
+  if (!chapter) return null;
+  const zh = locale === 'zh', number = Number(chapter);
+  const text = zh ? `上次读到的${number ? `第 ${number} 章` : '序'}已经撤下。` : `The ${number ? 'chapter' : 'preface'} you last read${number ? ', ' + number + ',' : ''} is no longer available.`;
+  return <p className="withdrawn-place" role="note">{text}{home && <> <a href={withBasePath(home, process.env.NEXT_PUBLIC_BASE_PATH)}>{zh ? '回到这本书' : 'Go to the book'}</a></>}</p>;
 }
 
 export function RecoveredSectionLink({ locale, result }: {
@@ -57,9 +69,9 @@ export function HomeReadingAction({ locale, chapters, english, firstLabel }: Omi
   </div>;
 }
 
-export function ContinueReading({ locale, chapters, english, bookId = 'work', compact = false }: ReadingProps & { compact?: boolean }) {
-  const result = useLastPosition(locale, chapters, english, [], bookId), messages = getMessages(locale), m = messages.continueReading;
-  if (!result) return null;
+export function ContinueReading({ locale, chapters, english, bookId = 'work', compact = false, former }: ReadingProps & { compact?: boolean; former?: FormerChapters }) {
+  const result = useLastPosition(locale, chapters, english, [], bookId, former), messages = getMessages(locale), m = messages.continueReading;
+  if (!result) return former ? <WithdrawnPlace bookId={bookId} locale={locale} former={former} home={bookRoot(bookId, locale)} /> : null;
   const fallback = result.recovered ? (locale === 'zh' ? '本章已更新。' : 'This chapter has been revised.') : m.fallback;
   const nearby = locale === 'zh' ? '回到上次读到的附近' : 'Resume near where you left off';
   if (compact) return <section className="reader-bookmarks-continue" aria-label={locale === 'zh' ? '上次读到' : 'Last read'}>

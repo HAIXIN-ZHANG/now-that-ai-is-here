@@ -1,4 +1,5 @@
 import { ownsChapter, type ReaderScope } from '../../config/reader-scope.ts';
+import type { FormerChapters } from '../../reading-progress/model.ts';
 import { sectionUrl } from './sharing.ts';
 
 export function passageUrl(location: string, headingId: string, passageId: string, version: string) {
@@ -17,6 +18,18 @@ export function bookmarkKey(mark: Pick<Bookmark, 'href'>, origin: string) {
   const url = new URL(mark.href, origin);
   url.searchParams.delete('v');
   return url.href;
+}
+
+/**
+ * Where a stored bookmark leads now. A renumbered chapter keeps its passage. A withdrawn one has nothing to
+ * open, so the link goes to the book's own page. The stored record is never changed.
+ */
+export function bookmarkPlace({ href }: Pick<Bookmark, 'href'>, former: FormerChapters | undefined, origin: string) {
+  const url = new URL(href, origin);
+  const [, book, chapter] = url.pathname.match(/^(.*\/)read\/([^/]+)\/$/) ?? [];
+  if (!former || !chapter || !Object.hasOwn(former, chapter)) return { href, withdrawn: false };
+  const now = former[chapter];
+  return now === null ? { href: book, withdrawn: true } : { href: `${book}read/${now}/${url.search}${url.hash}`, withdrawn: false };
 }
 
 export function distinctBookmarks(items: Bookmark[], origin: string) {
