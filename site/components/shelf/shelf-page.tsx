@@ -1,4 +1,3 @@
-import { getMessages, localePath } from '../../config/i18n.ts';
 import { readingMetadata } from '../../config/page-metadata.ts';
 import { shelfLine, shelfName, shelfPath, shelfTitle } from '../../config/shelf-section.ts';
 import { readingLocator } from '../../content/reading-locator.ts';
@@ -29,7 +28,7 @@ export function ShelfPage() {
   return <SeriesPage className={shelfPage()} locale="zh" besideShelf>
     <ShelfTitleFont />
     <StructuredData data={shelfData()} />
-    <ReaderLandingHeader locale="zh" shelf language={{ href: localePath('en'), label: getMessages('zh').switchLabel }} />
+    <ReaderLandingHeader locale="zh" shelf />
     <div className="shelf-body">
       <section className="shelf-opening">
         <h1>{shelfName.zh}</h1>

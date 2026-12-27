@@ -204,8 +204,8 @@ export function languageSwitchTarget(pathname: string, locale: Locale, basePath:
   if (locale === 'zh' && /^\/zh\/read\/(?:parts\/[1-8]|map)\/?$/.test(path)) {
     return { href: path.slice(3), text: 'English', ariaLabel: '打开对应英文页面' };
   }
-  // The practice section has no English edition yet.
-  if (locale === 'zh' && /^\/zh\/practice(?:\/|$)/.test(path)) {
+  // The practice section and the shelf's own page have no English edition.
+  if (locale === 'zh' && /^\/zh\/(?:practice(?:\/|$)|shelf\/?$)/.test(path)) {
     return { href: '/', text: messages.switchText, ariaLabel: messages.switchHomeLabel };
   }
   // The old bookshelf address shows the home page.
