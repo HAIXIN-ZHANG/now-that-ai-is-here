@@ -119,8 +119,9 @@ export function takeContinue(layout: HTMLElement, scope: ReaderScope, target: HT
         raw !== readingStore(scope.bookId, scope.locale).getSnapshot()) return;
     const saved = parseReadingPosition(raw);
     const article = target.closest<HTMLElement>('article.chapter-prose');
+    // The digest names the text. A shelf chapter can have another number since the place was saved.
     if (!saved?.point || saved.headingId !== target.id || !article || !layout.contains(article) ||
-        article.dataset.chapterId !== saved.chapterId || article.dataset.sourceSha256 !== saved.sourceHash) return;
+        article.dataset.sourceSha256 !== saved.sourceHash) return;
     const { passageId, fraction } = saved.point;
     const node = passageId ? document.getElementById(passageId) : target;
     if (!node || (node !== target && node.dataset.passageSection !== target.id)) return;
