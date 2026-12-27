@@ -179,7 +179,7 @@ test('publishing says what becomes public, takes nothing else along, and changes
   newBook(drafts, shelf, '另一条船', 'lamp');
   change('lamp', { category: 'tales', title: { zh: '虚构的船' } });
   change('boat', { title: { ...title, zh: '改过名字的船' } });
-  fails(() => publish('lamp', ['01']), /two books have the same zh title/);
+  fails(() => publish('lamp', ['01']), /two books have the same zh title, .+[\\/]\S+ and .+[\\/]lamp$/m);
   rmSync(path.join(drafts, 'lamp'), { recursive: true });
   const rights = { licence: 'all-rights-reserved', author: { zh: '虚构作者', en: 'Nobody Real' }, year: 2026 };
   for (const [fields, message] of [

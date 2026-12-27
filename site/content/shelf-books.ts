@@ -215,14 +215,19 @@ export function readShelf(directory: string, { open = true, names: before, only 
   const books = readdirSync(directory, { withFileTypes: true })
     .filter(item => item.isDirectory() && !item.name.startsWith('.') && (only === undefined || item.name === only))
     .map(item => readShelfBook(directory, item.name as ShelfId, names, open));
-  for (const locale of locales) {
-    const titles = books.flatMap(book => book.editions[locale]?.title ?? []);
-    const twice = titles.findIndex((title, index) => titles.indexOf(title) !== index);
-    if (twice >= 0) throw new Error(`Shelf: two books have the same ${locale} title`);
-  }
-  const places = books.flatMap(({ series }) => series ? [series.id + ' ' + series.place] : []);
-  const shared = places.find((place, index) => places.indexOf(place) !== index);
-  if (shared) throw new Error(`Shelf: two books have the same place in a series: ${shared}`);
+  // Name both folders, because the shelf may hold hundreds.
+  const unique = (what: string, value: (book: ShelfBook) => string | undefined) => {
+    const seen = new Map<string, ShelfId>();
+    for (const book of books) {
+      const own = value(book);
+      if (own === undefined) continue;
+      const other = seen.get(own);
+      if (other) throw new Error(`Shelf: two books have the same ${what}, ${own}: ${path.join(directory, other)} and ${path.join(directory, book.id)}`);
+      seen.set(own, book.id);
+    }
+  };
+  for (const locale of locales) unique(locale + ' title', book => book.editions[locale]?.title);
+  unique('place in a series', ({ series }) => series ? series.id + ' ' + series.place : undefined);
   return { ...names, books };
 }
 
