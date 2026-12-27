@@ -4,7 +4,7 @@ import { readSearchPage, verifySearchPages } from '../scripts/search-information
 import { imageSize } from '../scripts/share-pictures.ts';
 import { homeText, readingMetadata } from '../site/config/page-metadata.ts';
 import { shareImage, sharePictures, shareSize } from '../site/config/share-images.ts';
-import { openingText, topicDescription } from '../site/content/page-descriptions.ts';
+import { openingText, projectDescription, topicDescription } from '../site/content/page-descriptions.ts';
 import { practiceLists, practiceTitle, practiceTopic } from '../site/content/practice.ts';
 import { bookData, homeData, practiceTopicData, safeJson } from '../site/content/structured-data.ts';
 import { parseMarkdown } from '../site/content/markdown.ts';
@@ -88,6 +88,11 @@ test('a practice topic says what it is about, using its own data', () => {
   assert.equal(topicDescription(list, { ...topic, line: 'Git 和 GitHub 里的后悔药。' }).split('Git 和 GitHub').length, 2, 'never names the list twice');
   assert.equal(practiceTopicData(list, topic)[0].timeRequired, 'PT25M');
   assert.equal(practiceTopicData(list, { ...topic, time: '约 25 到 40 分钟' })[0].timeRequired, undefined, 'a range is not one duration');
+});
+
+test('the project describes the version that exists, not the ones still to be written', () => {
+  assert.match(projectDescription(), /第 1 版，\d+ 个主题：终端/);
+  assert.doesNotMatch(projectDescription(), /五版/);
 });
 
 test('a description opens like its chapter, without the byline or half a quotation', () => {

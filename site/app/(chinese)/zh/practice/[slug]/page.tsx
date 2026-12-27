@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PracticeListPage, PracticePathPage, PracticeProjectPage } from '../../../../../components/practice/practice-pages.tsx';
-import { listDescription, pathDescription } from '../../../../../content/page-descriptions.ts';
+import { listDescription, pathDescription, projectDescription } from '../../../../../content/page-descriptions.ts';
 import { practiceMetadata } from '../../../../../content/practice-metadata.ts';
 import { practiceListData } from '../../../../../content/structured-data.ts';
 import { StructuredData } from '../../../../../components/structured-data.tsx';
@@ -14,7 +14,7 @@ export function generateStaticParams() { return [practiceProject, ...practicePat
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   if (slug === practiceProject.slug) {
-    return practiceMetadata(listPath(slug), `${practiceProject.name} · 动手做`, '从一个能打开的网页，做到出了错也靠得住。一共五版。');
+    return practiceMetadata(listPath(slug), `${practiceProject.name} · 动手做`, projectDescription());
   }
   const item = [...practicePaths, ...practiceLists].find(entry => entry.slug === slug);
   if (!item) notFound();
