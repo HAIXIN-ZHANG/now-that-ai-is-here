@@ -53,6 +53,22 @@ for (const width of [390, 1440]) {
   });
 }
 
+test('a link to a section shows its title below the header with large text', async ({ page }) => {
+  await page.goto(landing);
+  for (const width of [320, 390, 430, 768, 1440]) for (const size of [150, 175, 200]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(size => document.documentElement.style.setProperty('font-size', size + '%', 'important'), size);
+    for (const id of ['read', 'practice', 'updates']) {
+      const gap = await page.locator('#' + id).evaluate(section => {
+        section.scrollIntoView({ behavior: 'instant' });
+        return section.querySelector('h2')!.getBoundingClientRect().top - document.querySelector('.v4-home-bar')!.getBoundingClientRect().bottom;
+      });
+      expect(gap, `${id} at ${width}px ${size}%`).toBeGreaterThanOrEqual(16);
+      expect(gap, `${id} at ${width}px ${size}%`).toBeLessThanOrEqual(130);
+    }
+  }
+});
+
 test('the two words in the title are full-size targets on small phones', async ({ page }) => {
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
