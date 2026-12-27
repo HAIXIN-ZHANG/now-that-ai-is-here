@@ -21,6 +21,17 @@ const same = async (page: Page, paragraph: string) => {
   await page.waitForTimeout(300);
   expect(await reading(page), 'the paragraph being read, a moment later').toBe(paragraph);
 };
+/** Scrolls into one paragraph, so its first line is above the reading line, and returns its label. */
+async function stopAt(page: Page, index: number) {
+  const paragraph = page.locator('article p[data-passage-section]').nth(index);
+  await paragraph.evaluate(text => {
+    const header = document.querySelector('.reader-header')!.getBoundingClientRect().bottom;
+    window.scrollBy({ top: text.getBoundingClientRect().top - header, behavior: 'instant' });
+  });
+  await settled(page);
+  expect(await reading(page)).toBe(await paragraph.getAttribute('id'));
+  return (await reading(page))!;
+}
 async function chooseSection(page: Page, index: number) {
   await page.locator('.reader-dock .reader-contents .reader-dock-action').press('Enter');
   const link = page.locator('dialog[data-sheet="contents"] .reader-outline a').nth(index);
@@ -63,6 +74,38 @@ test.describe('Continue reading', () => {
       await ready(page);
       await same(page, paragraph);
     }
+  });
+
+  test.describe('with a finger', () => {
+    test.use({ hasTouch: true });
+    test('returns to the paragraph where a swipe stopped gliding', async ({ page }) => {
+      await open(page, essay);
+      // Only Chromium's own protocol can send real touches.
+      const touch = await page.context().newCDPSession(page);
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 600 }] });
+      for (const y of [560, 500, 440]) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y }] });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      const lifted = await reading(page);
+      await page.evaluate(async () => {
+        // The browser's toolbars fold away as the page glides on.
+        window.dispatchEvent(new Event('resize'));
+        for (const start = performance.now(); performance.now() < start + 1500;) {
+          window.scrollBy({ top: 20, behavior: 'instant' });
+          await new Promise(requestAnimationFrame);
+        }
+      });
+      await settled(page);
+      const paragraph = (await reading(page))!;
+      expect(paragraph).not.toBe(lifted);
+      // Once it has stopped, a jump the reader did not make is not reading.
+      await page.waitForTimeout(600);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await settled(page);
+      await open(page, '/zh/');
+      await resume(page).click();
+      await ready(page);
+      await same(page, paragraph);
+    });
   });
 
   test('keeps a separate place for each book and language', async ({ page }) => {
@@ -207,6 +250,36 @@ test.describe('Back and reload', () => {
       await same(page, paragraph);
     });
   }
+
+  test('Back keeps the paragraph after the phone is turned and the text enlarged', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(phone);
+    await open(page, browser);
+    const paragraph = await stopAt(page, 40);
+    await page.locator('.reader-header-books a').click();
+    await expect(page.locator('#books')).toBeInViewport();
+    await page.setViewportSize({ width: phone.height, height: phone.width });
+    await store(page, { [textSizeKey]: JSON.stringify({ scale: 1.45 }) });
+    await page.goBack();
+    await ready(page);
+    await expect(page.locator('html')).toHaveAttribute('data-reader-scale', '1.45');
+    await same(page, paragraph);
+  });
+
+  test('Back opens the paragraph now in the place of one that was rewritten', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(phone);
+    await open(page, browser);
+    const paragraph = await stopAt(page, 40), rewritten = 'passage-' + '0'.repeat(24);
+    await page.locator('.volume-map-link').first().evaluate(link => (link as HTMLAnchorElement).click());
+    await expect(page.locator('article.chapter-prose')).toHaveCount(0);
+    await page.route('**' + at(browser), async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replaceAll(paragraph, rewritten) });
+    });
+    await page.setViewportSize({ width: phone.height, height: phone.width });
+    await page.goBack();
+    await ready(page);
+    await same(page, rewritten);
+  });
 
   test('a reload and Back keep the paragraph at the largest text size', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(phone);

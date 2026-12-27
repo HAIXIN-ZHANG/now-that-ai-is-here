@@ -5,7 +5,7 @@ import type { Locale } from '../../config/i18n.ts';
 import { clearBookReturn, takeBookReturn } from './book-return.ts';
 import { preserveReadingViewport } from './reading-viewport.ts';
 import { rememberReloadPosition, takeReloadPosition } from './reload-position.ts';
-import { takeContinue } from './resume-point.ts';
+import { returnToPlace, takeContinue } from './resume-point.ts';
 
 // Lands a reader where they meant to go: a shared section, a saved place, a reload, or the
 // chapter they came back to. Reports when the section named in the link no longer exists.
@@ -20,6 +20,10 @@ export function useReadingArrival(root: RefObject<HTMLElement | null>, ready: bo
     const returnPlace = takeBookReturn();
     const reload = takeReloadPosition();
     let chapterReturn = returnPlace?.focus === 'chapter';
+    const article = layout.querySelector<HTMLElement>('article.chapter-prose');
+    const place = returnPlace?.place;
+    // Until the reader acts, a late font or the browser's own old offset must not move the paragraph away.
+    let restorePlace = article && place ? () => returnToPlace(article, place) : undefined;
     let pendingHash = returnPlace === undefined ? window.location.hash : '';
     let resume: ReturnType<typeof takeContinue>;
     let frame = 0;
@@ -34,6 +38,7 @@ export function useReadingArrival(root: RefObject<HTMLElement | null>, ready: bo
     };
     const correctFragment = () => {
       frame = 0;
+      if (restorePlace) { restorePlace(); return; }
       if (!pendingHash || pendingHash !== window.location.hash) return;
       let target: HTMLElement | null = null;
       try { target = document.getElementById(decodeURIComponent(pendingHash.slice(1))); }
@@ -64,10 +69,10 @@ export function useReadingArrival(root: RefObject<HTMLElement | null>, ready: bo
       const clearance = Number.parseFloat(getComputedStyle(target).scrollMarginTop);
       if (Math.abs(target.getBoundingClientRect().top - clearance) > 1) target.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
-    const schedule = () => { if (!frame && pendingHash) frame = window.requestAnimationFrame(correctFragment); };
+    const schedule = () => { if (!frame && (pendingHash || restorePlace)) frame = window.requestAnimationFrame(correctFragment); };
     const navigate = () => {
       resume = undefined;
-      if (!returnFrame) { setMovedSection(false); pendingHash = window.location.hash; schedule(); }
+      if (!returnFrame) { restorePlace = undefined; setMovedSection(false); pendingHash = window.location.hash; schedule(); }
     };
     const repeatFragment = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
@@ -90,6 +95,7 @@ export function useReadingArrival(root: RefObject<HTMLElement | null>, ready: bo
     const relinquish = () => {
       cancelReload();
       resume = undefined;
+      restorePlace = undefined;
       pendingHash = '';
       if (chapterReturn) { clearBookReturn(); chapterReturn = false; }
       window.cancelAnimationFrame(returnFrame);
@@ -102,6 +108,7 @@ export function useReadingArrival(root: RefObject<HTMLElement | null>, ready: bo
     const intents = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const;
     for (const type of intents) window.addEventListener(type, relinquish, { capture: true, passive: true });
     window.addEventListener('pagehide', rememberReloadPosition);
+    if (restorePlace) window.addEventListener('pageshow', schedule, { once: true });
     if (reload && !returnPlace) {
       if (document.readyState === 'complete') restoreReload();
       else window.addEventListener('pageshow', restoreReload, { once: true });
@@ -109,7 +116,8 @@ export function useReadingArrival(root: RefObject<HTMLElement | null>, ready: bo
     if (returnPlace === undefined) schedule();
     else returnFrame = window.requestAnimationFrame(() => {
       returnFrame = 0;
-      window.scrollTo({ top: returnPlace.top, behavior: 'instant' });
+      if (restorePlace) restorePlace();
+      else window.scrollTo({ top: returnPlace.top, behavior: 'instant' });
       if (returnPlace.focus === 'chapter') {
         const link = Array.from(layout.querySelectorAll<HTMLAnchorElement>('a[data-chapter-link]'))
           .find(item => item.dataset.chapterLink === returnPlace.link && item.getClientRects().length && !item.closest('[inert]'));
@@ -126,6 +134,7 @@ export function useReadingArrival(root: RefObject<HTMLElement | null>, ready: bo
       releaseViewport();
       cancelReload();
       window.removeEventListener('pagehide', rememberReloadPosition);
+      window.removeEventListener('pageshow', schedule);
       window.cancelAnimationFrame(frame); window.cancelAnimationFrame(returnFrame); observer.disconnect(); window.removeEventListener('hashchange', navigate);
       window.removeEventListener('click', repeatFragment);
       for (const type of intents) window.removeEventListener(type, relinquish, true);
