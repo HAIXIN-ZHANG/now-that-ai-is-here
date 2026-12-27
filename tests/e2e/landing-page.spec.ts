@@ -14,7 +14,7 @@ const practiceKey = 'vctw.practice.v1';
 const life = previewEditions().find(book => book.bookId === 'life' && book.locale === 'zh')!;
 const essay = life.entries.find(entry => entry.slug === 'essay-46')!;
 const saved = JSON.stringify({ version: 1, chapterId: essay.slug, headingId: null, sourceHash: essay.sha256 });
-const sheets = '-frames.webp';
+const sheets = '-frames*.webp';
 
 const book = (page: Page, id: string) => page.locator(`#books [data-edition="${id}"]`);
 async function openWith(page: Page, storage: Record<string, string>) {
@@ -36,10 +36,52 @@ test('the opening leads to reading and practice, and stories stay unannounced', 
     await page.locator('h1').getByRole('link', { name }).click();
     await expect(page).toHaveURL(new RegExp('#' + id + '$'));
     await expect(page.locator(`#${id} h2`)).toBeInViewport();
-    // The sticky header leaves the heading in view.
-    const [heading, header] = await Promise.all([page.locator(`#${id} h2`), page.locator('.v4-home-bar')].map(part => part.boundingBox()));
-    expect(heading!.y).toBeGreaterThan(header!.y + header!.height);
   }
+});
+
+for (const width of [390, 1440]) {
+  test(`a link to a section stops just below the header at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const id of ['read', 'practice', 'updates']) {
+      await page.goto('about:blank');
+      await page.goto(landing + '#' + id);
+      const gap = () => page.locator('#' + id).evaluate(section =>
+        section.getBoundingClientRect().top - document.querySelector('.v4-home-bar')!.getBoundingClientRect().bottom);
+      await expect.poll(gap, id).toBeLessThanOrEqual(20);
+      expect(await gap(), id).toBeGreaterThanOrEqual(0);
+    }
+  });
+}
+
+test('the two words in the title are full-size targets on small phones', async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(landing);
+    for (const word of await page.locator('h1 a').all()) expect((await word.boundingBox())!.height, String(width)).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('every part arrives as the reader scrolls, and after a jump to the end', async ({ page }) => {
+  const waiting = page.locator('[data-arrive="waiting"]');
+  const arrived = async () => {
+    await expect(waiting).toHaveCount(0);
+    await expect.poll(() => page.locator('[data-arrive]').evaluateAll(parts => parts.every(part => getComputedStyle(part).opacity === '1'))).toBe(true);
+  };
+  await page.goto(landing);
+  await expect(waiting).not.toHaveCount(0);
+  for (let end = false; !end;) {
+    end = await page.evaluate(() => {
+      window.scrollBy({ top: window.innerHeight / 2, behavior: 'instant' });
+      return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    });
+    await page.waitForTimeout(50);
+  }
+  await arrived();
+  await page.goto('about:blank');
+  await page.goto(landing);
+  await expect(waiting).not.toHaveCount(0);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await arrived();
 });
 
 test('six directions show the counts of the build and link to their lists', async ({ page }) => {
@@ -91,6 +133,127 @@ test('a returning learner goes on with the next topic and can still see every li
   await expect(section.locator('.landing-place small')).toHaveText('接下来 · ' + place(second.id).place);
   await expect(next).toHaveAttribute('href', at(place(second.id).href));
   expect(place(second.id).href.startsWith(listPath('git-and-github'))).toBe(true);
+});
+
+// The saved place, as the link and the text beside it give it.
+const [chapterFive, chapterNine] = [4, 8].map(i => life.entries[i]);
+const [topicOne, topicTwo] = practiceList('git-and-github').topics.map(topic => allPlaces().find(place => place.id === topic.id)!);
+const chapterPlace = ({ slug, sha256 }: typeof chapterFive) => JSON.stringify({ version: 1, chapterId: slug, headingId: null, sourceHash: sha256 });
+const chapterHref = ({ slug }: { slug: string }) => at(readingRoot('life', 'zh') + slug + '/');
+const topicPlace = (last: string) => JSON.stringify({ last, known: [], checked: [] });
+const savedLinks = [
+  {
+    name: 'a book', key: readingKey('life', 'zh'), link: '#start-life', around: '#books [data-edition="life"] .landing-actions', start: '开始阅读', next: '继续阅读',
+    startHref: chapterHref(life.entries[0]), first: chapterPlace(chapterFive), second: chapterPlace(chapterNine),
+    hrefs: [chapterFive, chapterNine].map(chapterHref), names: [life, life].map(() => '继续阅读 · ' + bookCatalog.life.editions.zh.title), texts: null,
+  },
+  {
+    name: 'practice', key: practiceKey, link: '#practice-next', around: '#practice .landing-place', start: '先看怎么用', next: '接着来',
+    startHref: at(howToUsePath), first: topicPlace(topicOne.id), second: topicPlace(topicTwo.id),
+    hrefs: [topicOne, topicTwo].map(place => at(place.href)), names: [topicOne, topicTwo].map(place => '接着来 · ' + place.title), texts: [topicOne.title, topicTwo.title],
+  },
+];
+
+for (const { name, key, link, around, start, next, startHref, first, second, hrefs, names, texts } of savedLinks) {
+  const agrees = async (page: Page, i: number) => {
+    await expect(page.locator(link)).toHaveText(next);
+    await expect(page.locator(link)).toHaveAccessibleName(names[i]);
+    await expect(page.locator(link)).toHaveAttribute('href', hrefs[i]);
+    if (texts) await expect(page.locator(around)).toContainText(texts[i]);
+  };
+
+  test(`${name}: a focused link follows the place saved in another tab`, async ({ page, context }) => {
+    await page.goto(landing);
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [key, first]);
+    await page.reload();
+    await agrees(page, 0);
+    await page.locator(link).focus();
+    const other = await context.newPage();
+    await other.goto(at('/zh/'));
+    await other.evaluate(([key, value]) => localStorage.setItem(key, value), [key, second]);
+    await agrees(page, 1);
+    await expect(page.locator(link)).toBeFocused();
+  });
+
+  test(`${name}: a link reached before the saved place arrives stays as it was read out`, async ({ page }) => {
+    await page.goto(landing);
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [key, first]);
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/*.js', async route => { await held; await route.continue(); });
+    await page.reload({ waitUntil: 'commit' });
+    await page.locator(link).focus();
+    release();
+    // The parts below the window wait only once the page has its scripts.
+    await expect(page.locator('[data-arrive="waiting"]')).not.toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(page.locator(link)).toBeFocused();
+    await expect(page.locator(link)).toHaveText(start);
+    await expect(page.locator(link)).toHaveAttribute('href', startHref);
+    if (texts) await expect(page.locator(around)).toHaveCount(0);
+    await page.locator(link).evaluate(element => (element as HTMLElement).blur());
+    await agrees(page, 0);
+    // The place has been shown once, so focus no longer holds anything back.
+    await page.locator(link).focus();
+    await agrees(page, 0);
+  });
+}
+
+test('an outline opened with the pointer closes on Escape', async ({ page }) => {
+  await page.goto(landing);
+  const toggle = page.locator('#outline-work-button');
+  await toggle.click();
+  await expect(page.locator('#outline-work')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#outline-work')).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`an outline that opens below a phone window comes into view, motion ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(landing);
+    const toggle = page.locator('#outline-work-button'), panel = page.locator('#outline-work');
+    const place = (bottom: number) => toggle.evaluate((button, bottom) =>
+      window.scrollBy({ top: button.getBoundingClientRect().bottom - window.innerHeight + bottom, behavior: 'instant' }), bottom);
+    const scrolled = () => page.evaluate(() => window.scrollY);
+    await place(4);
+    const before = await scrolled();
+    // Count the steps on the way: a gentle move has several, a reduced one has none.
+    await page.evaluate(() => { const tops = new Set<number>(); Object.assign(window, { tops }); addEventListener('scroll', () => tops.add(window.scrollY)); });
+    await toggle.click();
+    await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().bottom <= window.innerHeight + 1)).toBe(true);
+    expect(await scrolled()).toBeGreaterThan(before);
+    await expect(toggle).toBeInViewport();
+    const steps = await page.evaluate(() => (window as unknown as { tops: Set<number> }).tops.size);
+    if (reducedMotion === 'reduce') expect(steps).toBe(1); else expect(steps).toBeGreaterThan(2);
+    // With its start already in view, nothing moves.
+    await toggle.click();
+    await place(300);
+    const settled = await scrolled();
+    await toggle.click();
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await scrolled()).toBe(settled);
+  });
+}
+
+test('the day of an update stays on one line with large text', async ({ page }) => {
+  await page.goto(landing);
+  for (const width of [320, 390, 768, 1024, 1440]) for (const size of [100, 175, 200]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(size => document.documentElement.style.setProperty('font-size', size + '%', 'important'), size);
+    const days = await page.locator('.landing-updates time').evaluateAll(times => times.map(time => {
+      const day = time.querySelector('b')!, digits = document.createRange();
+      digits.selectNodeContents(day);
+      const text = time.parentElement!.querySelector('h3')!.getBoundingClientRect(), box = digits.getBoundingClientRect();
+      return { lines: digits.getClientRects().length, fits: box.right <= text.left && box.left >= 0, title: Math.round(text.left) };
+    }));
+    expect(days.map(day => day.lines), `${width}px ${size}%`).toEqual([1, 1, 1]);
+    expect(days.every(day => day.fits), `${width}px ${size}%`).toBe(true);
+    expect(new Set(days.map(day => day.title)).size, `${width}px ${size}%`).toBe(1);
+  }
 });
 
 for (const width of [390, 1440]) {
@@ -184,7 +347,7 @@ test.describe('models', () => {
   };
 
   test('sheets load near the section, settle closed, and open for mouse and keyboard', async ({ page }) => {
-    const sheet = requested(page, sheets);
+    const sheet = requested(page, '-frames');
     await page.goto(landing);
     await page.waitForLoadState('networkidle');
     expect(sheet).toEqual([]);
@@ -205,6 +368,28 @@ test.describe('models', () => {
     await page.keyboard.press(tabKey(page));
     await expect(link).toBeFocused();
     await expect.poll(() => opening()).toBeGreaterThan(1000);
+    // Focus moves on while the pointer stays: the model stays open.
+    await link.hover();
+    await page.keyboard.press(tabKey(page));
+    await expect(link).not.toBeFocused();
+    await page.waitForTimeout(700);
+    expect(await opening()).toBeGreaterThan(1000);
+    // Closed and at rest, the sharper still takes over.
+    await page.mouse.move(2, 2);
+    await expect(model(page)).not.toHaveAttribute('data-playing', '');
+    expect(sheet.every(url => !url.includes('-phone'))).toBe(true);
+  });
+
+  test('a phone loads the small sheets and settles on the still', async ({ page }) => {
+    const sheet = requested(page, '-frames');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(landing);
+    await page.locator('#practice').scrollIntoViewIfNeeded();
+    for (const link of await page.locator('.landing-directions a').all()) await link.scrollIntoViewIfNeeded();
+    await expect.poll(() => sheet.length).toBe(practiceDirections().length);
+    expect(sheet.every(url => url.endsWith('-frames-phone.webp'))).toBe(true);
+    await expect(model(page)).not.toHaveAttribute('data-playing', '');
+    await expect(model(page).locator('img')).toHaveCSS('opacity', '1');
   });
 
   test('a missing sheet leaves the still image', async ({ page }) => {
@@ -219,7 +404,7 @@ test.describe('models', () => {
 
   for (const quiet of ['reduced motion', 'Save-Data']) {
     test(`${quiet} keeps the stills and never asks for a sheet`, async ({ page }) => {
-      const sheet = requested(page, sheets), still = requested(page, 'practice-models/web-page.webp');
+      const sheet = requested(page, '-frames'), still = requested(page, 'practice-models/web-page.webp');
       if (quiet === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' });
       else await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
       await page.goto(landing);
