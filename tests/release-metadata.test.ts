@@ -3,6 +3,7 @@ import test from 'node:test';
 import { copyFile, mkdir, mkdtemp, writeFile, readFile, symlink, link, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { inCatalogue } from '../site/config/books.ts';
 import { chapterManifest, chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
 import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
@@ -24,7 +25,8 @@ test('release metadata exposes only exact public identities, canonical routes an
   const metadata = createReleaseMetadata(commit, pagesBasePath);
   const keys = ['version', 'commit', 'basePath', 'pdfs', 'english', 'chapters'];
   keys.push('additional');
-  const pages = metadata.additional;
+  // The three books and the home pages have fixed counts. Shelf books come and go with their folders.
+  const pages = metadata.additional.filter(page => page.bookId === 'series' || inCatalogue(page.bookId));
   assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
   assert.equal(pages.length, 154);
   assert.deepEqual(pages.filter(page => page.route.endsWith('/updates/')).map(page => page.route).sort(), [
@@ -39,7 +41,7 @@ test('release metadata exposes only exact public identities, canonical routes an
     ['incident', 'fishing', 'closing'].map(slug => '/zh/books/production-guide/read/' + slug + '/'));
   assert.ok(pages.some(page => page.bookId === 'guide' && page.route === '/zh/books/production-guide/read/chapter-16/'));
   assert.ok(!pages.some(page => 'source' in page || 'title' in page));
-  assert.throws(() => verifyReleaseMetadata({ ...metadata, additional: pages.slice(1) }, commit));
+  assert.throws(() => verifyReleaseMetadata({ ...metadata, additional: metadata.additional.slice(1) }, commit));
   assert.deepEqual(Object.keys(metadata), keys);
   assert.equal(metadata.pdfs.revised.editionCode, 'A5-R6');
   assert.equal(metadata.pdfs.revised.pages, 293);

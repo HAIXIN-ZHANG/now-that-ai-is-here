@@ -18,8 +18,7 @@ const words = /paper-boat|纸船|Paper Boat|虚构|Nobody Real/;
 test('a draft leaves the published view exactly as it was, and publishing it is one word', () => {
   assert.deepEqual(publishedView(having({ visibility: 'draft' })), publishedView(register));
   assert.match(JSON.stringify(publishedView(having({}))), words);
-  const { books, practice } = register.sections;
-  const hidden = { sections: { books, practice, stories: { ...books, visibility: 'draft' as const } }, works: register.works };
+  const hidden = { sections: { ...register.sections, stories: { ...register.sections.books, visibility: 'draft' as const } }, works: register.works };
   assert.deepEqual(publishedView(hidden), publishedView(register));
   assert.throws(() => publishedView({ ...hidden, works: { boat: { ...story, section: 'stories' } } }), /section is not published/);
 });

@@ -25,7 +25,7 @@
     "release:metadata": "node scripts/release-metadata.ts",
     "release:smoke": "node scripts/published-works.ts && node scripts/public-smoke.ts",
     "typecheck": "npm run codegen && NEXT_TELEMETRY_DISABLED=1 next typegen site && tsc --project site/tsconfig.json --noEmit && tsc --project tsconfig.panda.json --noEmit && tsc --project tsconfig.tools.json --noEmit",
-    "shelf": "node scripts/shelf.ts",
+    "shelf": "node scripts/published-works.ts > /dev/null && node scripts/shelf.ts",
     "codegen": "node scripts/published-works.ts && panda codegen",
     "prepare": "npm run codegen"
   },

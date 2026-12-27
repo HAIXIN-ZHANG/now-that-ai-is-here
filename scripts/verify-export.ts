@@ -154,11 +154,14 @@ const actualPages = (await readdir(output, { recursive: true })).filter(file => 
 // Volume I's introduction is checked both as a page of the volume and as a release record.
 assert.deepEqual(actualPages.sort(), [...new Set([...pages.map(([page]) => page), ...additional.map(item => item.route.slice(1) + 'index.html')]), ...frameworkPages, ...trialPages.map(page => 'beta/' + page)].sort(),
   'Unexpected public page inventory');
+// A shelf book without a cover shares no picture. Showing another book's would mislead.
+const coverless = new Set(additional.filter(({ bookId, locale }) => bookId !== 'series' && !inCatalogue(bookId) &&
+  !shelfEdition(bookId, locale)?.shelf.cover).map(item => item.route.slice(1) + 'index.html'));
 // The trial has its own "Archived preview" label. Chapters also discuss
 // document previews. Only private release markers are invalid on public pages.
 for (const file of actualPages) {
   const html = await readFile(path.join(output, file), 'utf8');
-  if (file !== '404.html' && !frameworkPages.includes(file) && !file.startsWith('beta/')) {
+  if (file !== '404.html' && !frameworkPages.includes(file) && !file.startsWith('beta/') && !coverless.has(file)) {
     const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
     const image = [...head.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag))
       .find(meta => meta.property === 'og:image')?.content;

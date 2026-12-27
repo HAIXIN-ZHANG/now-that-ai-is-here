@@ -198,25 +198,27 @@ export function readShelf(directory: string, { strict = true, names = {} }: { st
 
 const isLive = process.env.NODE_ENV === 'development';
 
-// Private texts have one way in: `npm run shelf preview` names their folder to its own development
-// server. A build runs as production and every check runs without this mode, so neither looks there.
+// Private texts have one way in: `npm run shelf preview` names their folder to the development server
+// it starts. A build refuses it even in an environment that sets both values.
 function privateShelf(names: Categories): Shelf {
-  const directory = isLive && process.env.SHELF_DRAFTS;
+  const directory = isLive && process.env.NEXT_PHASE !== 'phase-production-build' && !process.env.CI && process.env.SHELF_PREVIEW_FOLDER;
   return directory ? readShelf(directory, { strict: false, names }) : { categories: names, books: [] };
+}
+
+/** What a build may publish: a book marked published, once the shelf's own page is open. */
+export function publishedBooks({ books }: Shelf) {
+  return Object.hasOwn(published.sections, 'shelf') ? books.filter(book => book.visibility === 'published') : [];
 }
 
 let built: Shelf | undefined;
 
-/** The books this site shows: published, in a published section. A preview adds the private ones. */
+/** The books this site shows. A preview adds the private ones. */
 export function siteShelf(): Shelf {
   if (built && !isLive) return built;
-  const { categories, books } = readShelf(shelfDirectory);
-  const open = Object.hasOwn(published.sections, 'shelf');
-  const drafts = privateShelf(categories);
+  const shelf = readShelf(shelfDirectory);
+  const drafts = privateShelf(shelf.categories);
   const own = new Set(drafts.books.map(book => book.id));
-  return built = { categories: drafts.categories, books: [
-    ...books.filter(book => open && book.visibility === 'published' && !own.has(book.id)), ...drafts.books,
-  ] };
+  return built = { categories: drafts.categories, books: [...publishedBooks(shelf).filter(book => !own.has(book.id)), ...drafts.books] };
 }
 
 export function shelfEditions(): ShelfEdition[] {

@@ -20,9 +20,10 @@ writeFileSync(new URL('../site/config/published.ts', import.meta.url),
 
 // The shelf's books are folders. Reading them all here checks every text before a build starts.
 // The import waits for the file written above, which the shelf reads its section from.
-const { readShelf, shelfDirectory, siteShelf } = await import('../site/content/shelf-books.ts');
-const all = readShelf(shelfDirectory).books;
-const live = siteShelf().books;
+const { publishedBooks, readShelf, shelfDirectory } = await import('../site/content/shelf-books.ts');
+const shelf = readShelf(shelfDirectory);
+const all = shelf.books;
+const live = publishedBooks(shelf);
 
 // One list of everything this build publishes. Drafts are counted and never named: build logs are public.
 const texts = (rows: readonly { slug: string }[]) => rows.length === 1 ? rows[0].slug : `${rows[0].slug}-${rows.at(-1)!.slug}, ${rows.length} texts`;
