@@ -7,7 +7,7 @@ import test, { type TestContext } from 'node:test';
 import { addTag, countNames, newBook } from '../scripts/shelf.ts';
 import { describeImport, readManuscript, writeImport } from '../scripts/shelf-import.ts';
 import { applyChange, changedFiles, discardChange, planPublish, planWithdraw } from '../scripts/shelf-change.ts';
-import { describePublish, describeWithdraw } from '../scripts/shelf-report.ts';
+import { describePublish, describeWithdraw, notTaken } from '../scripts/shelf-report.ts';
 import { recoverShelf, requireShelf } from '../scripts/shelf-state.ts';
 import { plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
 import {
@@ -124,7 +124,7 @@ test('a chapter address is never given to another text, and an old one leads to 
   text('09', 'Another', 'New words.');
   renameSync(path.join(drafts, 'boat/en/09.md'), path.join(drafts, 'boat/en/03.md'));
   change('boat', { moved: {}, places: { '04': 2, '02': 3, '07': 4, '03': 5 } });
-  assert.throws(() => publish('boat', ['03']), /en\/03 was moved or withdrawn/);
+  assert.throws(() => publish('boat', ['03']), /en\/03 was moved to 07/);
 
   const place = JSON.stringify({ version: 1, chapterId: '03', headingId: 'morning', sourceHash: 'a'.repeat(64) });
   const chapters = [{ chapterId: '07', title: 'Morning', href: '/books/boat/read/07/', sourceHash: 'a'.repeat(64), headings: [{ id: 'morning', title: 'Morning' }] }];
@@ -155,6 +155,12 @@ test('publishing says what becomes public, takes nothing else along, and changes
   const report = describePublish(plan, plan.draft);
   for (const line of [/address {2}\/zh\/books\/boat\//, /new {6}zh\/01.md {2}第 1 章 · 开船/, /title: zh “虚构的船”\n/, /line: zh “一条虚构的船。”/, /all-rights-reserved/, /cover.png/]) assert.match(report, line);
   assert.match(report, /Stays private: zh\/02 还没写好; en title “Unready Boat”; en\/01 Sailing/);
+  assert.match(report, /Not taken:\n {2}boat\/ideas.md\n/);
+  // A chapter whose name does not count is said, and with the name that would.
+  for (const file of ['zh/1.md', 'zh/３ 靠岸.TXT', '04.md', 'Cover.webp']) write('boat/' + file, 'x');
+  assert.deepEqual(notTaken(drafts), ['boat/04.md: a chapter belongs in boat/zh or boat/en', 'boat/Cover.webp: the name of a cover is cover.webp, .jpg or .png, or cover-zh and cover-en', 'boat/ideas.md',
+    'boat/zh/1.md: the name of a chapter is 01.md. 01.md already is chapter 1, so keep one of them or use a free number', 'boat/zh/３ 靠岸.TXT: the name of a chapter is 03.txt']);
+  for (const file of ['zh/1.md', 'zh/３ 靠岸.TXT', '04.md', 'Cover.webp']) rmSync(path.join(drafts, 'boat', file));
   // Two commands cannot prepare one shelf. A lock whose process is gone holds nobody up.
   const lock = path.join(places.work, 'lock');
   writeFileSync(lock, String(process.ppid));
@@ -220,9 +226,9 @@ test('one manuscript file becomes a private book, split at its headings', t => {
   const { places: { drafts, shelf, work } } = folders(t);
   const inbox = path.join(work, 'inbox');
   mkdirSync(path.join(inbox, 'word'), { recursive: true });
-  const read = (name: string, content: string | Buffer, level?: number) => {
+  const read = (name: string, content: string | Buffer) => {
     writeFileSync(path.join(inbox, name), content);
-    return readManuscript(path.join(inbox, name), level);
+    return readManuscript(path.join(inbox, name), '虚构的雾');
   };
   const split = ({ chapters }: ReturnType<typeof readManuscript>) => chapters.map(({ file, title }) => file + ' ' + title);
 
@@ -251,15 +257,23 @@ test('one manuscript file becomes a private book, split at its headings', t => {
   const paragraph = (words: string, style = '') => `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr><w:r><w:t>${words}</w:t></w:r></w:p>`;
   const word = (body: string) => {
     writeFileSync(path.join(inbox, 'word/document.xml'), `<w:document><w:body>${body}</w:body></w:document>`);
-    writeFileSync(path.join(inbox, 'word/styles.xml'), '<w:styles><w:style w:type="paragraph" w:styleId="a1"><w:name w:val="标题 一"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>');
+    writeFileSync(path.join(inbox, 'word/styles.xml'), '<w:styles><w:style w:type="paragraph" w:styleId="a1"><w:name w:val="标题 一"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="a3"><w:name w:val="Title"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>');
     rmSync(path.join(inbox, 'd.docx'), { force: true });
     execFileSync('zip', ['-qr', 'd.docx', 'word'], { cwd: inbox });
-    return readManuscript(path.join(inbox, 'd.docx'));
+    return readManuscript(path.join(inbox, 'd.docx'), '虚构的雾');
   };
   const styled = word(paragraph('起雾', 'a1') + paragraph('甲 &amp; 乙。') + '<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>别给人看</w:t></w:r></w:p>' + paragraph('靠岸', 'a1') + paragraph('丙。'));
   assert.deepEqual(styled.chapters.map(({ content }) => content), ['起雾\n甲 & 乙。\n', '靠岸\n丙。\n']);
   assert.match(styled.warnings.join(), /1 pieces of hidden text/);
   assert.deepEqual(split(word(paragraph('第一章') + paragraph('甲。') + paragraph('第二章') + paragraph('乙。'))), ['01.txt 第一章', '02.txt 第二章']);
+  // The title and the author of the book are no preface, in the Title style or as plain lines. Any other words there are.
+  const titled = word(paragraph('另一个书名', 'a3') + paragraph('作者：虚构作者') + paragraph('起雾', 'a1') + paragraph('甲。') + paragraph('靠岸', 'a1') + paragraph('乙。'));
+  assert.deepEqual([split(titled), titled.warnings], [['01.txt 起雾', '02.txt 靠岸'], ['Left out: 另一个书名 / 作者：虚构作者, which only names the book or its author']]);
+  assert.deepEqual(split(word(paragraph('第一章', 'a3') + paragraph('甲。') + paragraph('第二章', 'a3') + paragraph('乙。'))), ['01.txt 第一章', '02.txt 第二章'], 'a style used twice is no book title');
+  assert.deepEqual(split(read('e.txt', '《虚构的雾》\n虚构作者 著\n第一章 起雾\n甲。\n')), ['01.txt 起雾']);
+  assert.match(read('e.txt', '虚构的雾\n文章从这里说起。\n第一章 起雾\n甲。\n').chapters[0].content, /^序\n文章从这里说起。\n$/);
+  assert.deepEqual(split(read('e.md', '# 虚构的雾\n\n甲。\n')), ['01.md 虚构的雾'], 'a story keeps its own title');
   assert.throws(() => word(paragraph('起雾', 'a1') + '<w:p><w:r><w:drawing/></w:r></w:p>'), /holds pictures/);
 });
 
@@ -275,7 +289,7 @@ test('withdrawing takes the text back, keeps the number, and says what Git still
   change('fog', { moved: { '01': '03' }, places: { '03': 1 } });
   renameSync(path.join(drafts, 'fog/zh/01.md'), path.join(drafts, 'fog/zh/03.md'));
   renameSync(path.join(drafts, 'fog/en/01.md'), path.join(drafts, 'fog/en/03.md'));
-  publish('fog', ['zh/03', 'en/03'], '2026-01-02');
+  const published = publish('fog', ['zh/03', 'en/03'], '2026-01-02').book.editions.zh!;
 
   assert.throws(() => planWithdraw(places, 'fog', []), /Say what/);
   assert.throws(() => planWithdraw(places, 'fog', ['09']), /no published 09/);
@@ -288,7 +302,16 @@ test('withdrawing takes the text back, keeps the number, and says what Git still
   assert.match(withdraw('zh/03'), /removed {2}zh\/03.md[^]*stays in the Git history of a public repository, and in every copy/);
   const [book] = readShelf(shelf).books;
   assert.deepEqual([book.editions.zh!.entries.map(row => row.slug), book.editions.zh!.former], [['02'], { '01': null, '03': null }]);
-  assert.throws(() => publish('fog', ['zh/03']), /was moved or withdrawn/);
+  // The same text comes back only when the author says so. Its old links and saved places then work again.
+  assert.throws(() => publish('fog', ['zh/03']), /was withdrawn[^]*publish fog zh\/03 restore/);
+  assert.throws(() => publish('fog', ['zh/02', 'restore']), /zh\/02 was not withdrawn/);
+  const plan = planPublish(places, 'fog', ['all', 'restore'], '2026-02-03');
+  assert.match(describePublish(plan, plan.draft), /returns {2}zh\/03.md[^]*only you can tell/);
+  applyChange(plan);
+  const back = plan.book.editions.zh!;
+  assert.deepEqual([back.entries.map(row => [row.slug, row.sha256]), back.former], [published.entries.map(row => [row.slug, row.sha256]), { '01': '03' }]);
+  assert.deepEqual([plan.book.file.editions!.zh!.withdrawn, back.published, back.latestChapter, back.corrected], [undefined, published.published, published.latestChapter, '2026-02-03']);
+  withdraw('zh/03');
   assert.doesNotMatch(withdraw('en/03'), /the shelf closes/);
   assert.deepEqual(readdirSync(path.join(shelf, 'fog')).sort(), ['book.json', 'cover.png', 'zh']);
 

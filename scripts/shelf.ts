@@ -12,7 +12,7 @@ import { readShelf, shelfDirectory, type ShelfBook } from '../site/content/shelf
 import { locales, shelfIdProblem, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
 import { describeImport, readManuscript, writeImport } from './shelf-import.ts';
 import { json, planPublish, planWithdraw, today, type Places } from './shelf-change.ts';
-import { confirmChange, describePublish, describeWithdraw, typedYes } from './shelf-report.ts';
+import { confirmChange, describePublish, describeWithdraw, printNotTaken, typedYes } from './shelf-report.ts';
 import { clearPreviewCache, root, notePreview, stop, work } from './shelf-state.ts';
 
 export function draftsDirectory() {
@@ -71,6 +71,7 @@ function preview(drafts: string, port = '4400') {
   if (!books.length) stop('No private books yet. Start one: npm run shelf new "书名"');
   execFileSync('npm', ['run', 'codegen'], { cwd: root, stdio: 'inherit' });
   console.log(`\nPrivate books, on this computer only, from ${drafts}`);
+  printNotTaken(drafts);
   for (const book of books) for (const locale of locales) if (book.editions[locale]) {
     console.log(`  ${book.editions[locale].title}: http://127.0.0.1:${port}${bookRoot(book.id, locale)}`);
   }
@@ -116,7 +117,7 @@ export function countNames(drafts: string, shelf: string) {
 }
 
 async function main([command, ...given]: string[]) {
-  const yes = given.includes('--yes'), words = given.filter(word => word !== '--yes');
+  const yes = given.includes('--yes'), words = given.filter(word => word !== '--yes').map(word => word === '--restore' ? 'restore' : word);
   const drafts = draftsDirectory();
   const places: Places = { drafts, shelf: shelfDirectory, work };
   if (command === 'new') {
@@ -128,11 +129,12 @@ async function main([command, ...given]: string[]) {
   } else if (command === 'import') {
     const level = words.find(word => /^level=\d$/.test(word)), [file, title, address] = words.filter(word => word !== level);
     if (!file || !title) stop('Give a file and a title: npm run shelf import ~/Desktop/story.docx "书名" paper-boat');
-    const book = { drafts, shelf: shelfDirectory, title, address, ...readManuscript(path.resolve(process.env.INIT_CWD ?? root, file), level ? Number(level.slice(-1)) : undefined) };
+    const book = { drafts, shelf: shelfDirectory, title, address, ...readManuscript(path.resolve(process.env.INIT_CWD ?? root, file), title, level ? Number(level.slice(-1)) : undefined) };
     console.log(describeImport(book));
     if (await typedYes('This goes to the private folder only. The file itself stays as it is.', yes)) {
       const { id, folder } = writeImport(book);
       console.log(`Started ${id}. Only this computer has it.\n  ${folder}\n  See it: npm run shelf preview`);
+      printNotTaken(drafts);
     }
   } else if (command === 'withdraw') {
     const change = planWithdraw(places, words[0], words.slice(1));
@@ -146,7 +148,12 @@ async function main([command, ...given]: string[]) {
     }
     console.log(`Private names are in ${drafts}/tags.json and series.json. Filters offer only the topics, which book/shelf/tags.json marks.`);
   } else if (command === 'publish') {
-    const change = planPublish(places, words[0], words.slice(1));
+    let change;
+    try { change = planPublish(places, words[0], words.slice(1)); } catch (error) {
+      // The reason may be a chapter whose name does not count.
+      if (words[0]) printNotTaken(drafts, words[0]);
+      throw error;
+    }
     if (await confirmChange(change, describePublish(change, change.draft), yes)) {
       console.log(`Written to ${path.join(shelfDirectory, change.id)}. Nothing is online yet. Once these files are pushed, anyone can read them on GitHub.`);
     }
@@ -156,11 +163,13 @@ async function main([command, ...given]: string[]) {
       'npm run shelf preview [port]                 read the private books in a browser on this computer\n' +
       'npm run shelf publish <book> 01 02 | all     copy those chapters into the repository; en/01 is an English one.\n' +
       '                                             It shows what becomes public and waits for a typed yes; --yes is for scripts\n' +
+      'npm run shelf publish <book> 04 restore      bring a withdrawn chapter back to its own address; all restore brings back every one\n' +
       'npm run shelf publish <book> details         update only its description, category, tags and cover\n' +
       'npm run shelf withdraw <book> 04 | en/04 | all  take a chapter or the whole book off the site; the address keeps a short notice\n' +
       'npm run shelf tags                           count the books behind each tag, category and series\n' +
       'npm run shelf tags moving 搬家 "Moving house"  add a free tag\n');
     console.log('Private, in ' + drafts);
+    printNotTaken(drafts);
     list(readShelf(drafts, { open: false, names: readShelf(shelfDirectory) }).books, 'none');
     console.log('Published, in ' + shelfDirectory);
     list(readShelf(shelfDirectory).books, 'none');

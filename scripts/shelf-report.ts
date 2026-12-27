@@ -1,5 +1,6 @@
 // What the author reads before a change to book/shelf is written: everything that becomes public, and what does not.
 import path from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
@@ -30,12 +31,51 @@ function facts(file: BookFile, before: BookFile | undefined, shelf: ReturnType<t
   });
 }
 
-function texts(edition: ShelfEdition | undefined, { before, after }: Change) {
-  return edition?.entries.map(({ source, title, label }) => {
+function texts(edition: ShelfEdition | undefined, { id, before, after }: Change) {
+  const book = before.get(path.join(id, 'book.json')), withdrawn = book && edition && (JSON.parse(book.toString()) as BookFile).editions?.[edition.locale]?.withdrawn;
+  return edition?.entries.map(({ source, slug, title, label }) => {
     const bytes = after.get(path.normalize(source!))!, old = before.get(path.normalize(source!));
-    return `  ${old?.equals(bytes) ? '       ' : old ? 'changed' : 'new    '}  ${source!.split('/').slice(1).join('/')}  ${label} · ${title} (${size(bytes)})`;
+    return `  ${old?.equals(bytes) ? '       ' : old ? 'changed' : withdrawn?.[slug] ? 'returns' : 'new    '}  ${source!.split('/').slice(1).join('/')}  ${label} · ${title} (${size(bytes)})`;
   }) ?? [];
 }
+
+const chapterFile = /^\d{2,4}\.(?:md|txt)$/;
+
+/** What a name that is not a chapter was probably meant to be. */
+function meantChapter(name: string, chapters: readonly string[]) {
+  const digits = name.normalize('NFKC').match(/\d{1,4}/)?.[0], extension = name.match(/\.(md|markdown|txt)$/i)?.[1].toLowerCase();
+  if (!extension) return /\.docx$/i.test(name) ? 'a Word file comes in with npm run shelf import' : '';
+  const expected = `${digits ? digits.padStart(2, '0') : 'a number, such as 02'}.${extension === 'txt' ? 'txt' : 'md'}`;
+  const taken = digits && chapters.find(chapter => Number.parseInt(chapter) === Number(digits));
+  return `the name of a chapter is ${expected}` + (taken ? `. ${taken} already is chapter ${Number(digits)}, so keep one of them or use a free number` : '');
+}
+
+/** Every file of the private folder, or of one book there, that no command reads, with the name it needs to count. */
+export function notTaken(drafts: string, only?: string) {
+  const items = (...folders: string[]) => {
+    const folder = path.join(drafts, ...folders);
+    return existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter(({ name }) => name !== '.DS_Store').sort((a, b) => a.name.localeCompare(b.name)) : [];
+  };
+  const line = (where: string, why: string) => why ? `${where}: ${why}` : where;
+  const loose = only === undefined ? items().filter(item => !item.isDirectory() && !['tags.json', 'series.json'].includes(item.name))
+    .map(({ name }) => line(name, name === 'categories.json' ? 'the categories are in book/shelf' : 'a chapter belongs in <book>/zh or <book>/en')) : [];
+  const books = only === undefined ? items().filter(item => item.isDirectory() && !item.name.startsWith('.')).map(({ name }) => name) : [only];
+  return [...loose, ...books.flatMap(id => items(id).flatMap(item => {
+    const { name } = item, where = id + '/' + name;
+    if (item.isDirectory() && (locales as readonly string[]).includes(name)) {
+      const files = items(id, name), chapters = files.filter(file => file.isFile() && chapterFile.test(file.name)).map(file => file.name);
+      return files.filter(file => !chapters.includes(file.name)).map(file => line(where + '/' + file.name, meantChapter(file.name, chapters)));
+    }
+    if (item.isDirectory()) return [line(where, 'chapters belong in zh or en')];
+    if (item.isFile() && /^(?:book\.json|cover(?:-zh|-en)?\.(?:webp|jpg|png))$/.test(name)) return [];
+    return [line(where, /^cover/i.test(name) ? 'the name of a cover is cover.webp, .jpg or .png, or cover-zh and cover-en'
+      : /\.pdf$/i.test(name) ? 'publishing does not take a PDF yet' : /^\d+\.(?:md|txt)$/.test(name) ? `a chapter belongs in ${id}/zh or ${id}/en` : '')];
+  }))];
+}
+export const printNotTaken = (drafts: string, only?: string) => {
+  const lines = notTaken(drafts, only);
+  if (lines.length) console.log(['Not taken:', ...lines.map(text => '  ' + text)].join('\n'));
+};
 
 /** Everything in the private folder that this change leaves there. */
 function privateParts(draft: ShelfBook, { book }: Change) {
@@ -56,16 +96,19 @@ export function describePublish(change: Change, draft: ShelfBook) {
     const file = before.get(list + '.json'), known = file ? Object.keys(JSON.parse(file.toString())) : [];
     return Object.entries(readShelf(candidate)[list]).filter(([key]) => !known.includes(key)).map(([key, { zh, en }]) => `  new      ${list}.json: ${key}, ${zh} / ${en}`);
   });
-  const files = changedFiles(change), kept = privateParts(draft, change);
+  const files = changedFiles(change), kept = privateParts(draft, change), rows = locales.flatMap(locale => texts(book.editions[locale], change));
+  const ignored = notTaken(change.places.drafts, id);
   return [
     `Everything about ${id} that is public after this, first in ${shelf} and on GitHub once it is pushed:`,
     ...locales.flatMap(locale => book.editions[locale] ? [`  address  ${bookRoot(book.id, locale)}`] : []),
-    ...locales.flatMap(locale => texts(book.editions[locale], change)),
+    ...rows,
+    ...rows.some(row => row.startsWith('  returns')) ? ['  A returned chapter opens at its old links, saved places and bookmarks again. The withdrawn text is gone, so only you can tell that this is the same one.'] : [],
     ...[...before.keys()].filter(name => name.startsWith(id + path.sep) && !after.has(name)).map(name => `  removed  ${path.relative(id, name)}`),
     ...facts(book.file, old && JSON.parse(old.toString()), readShelf(candidate)),
     ...pictures.map(([name, bytes]) => `  ${before.get(name)?.equals(bytes) ? '       ' : before.has(name) ? 'changed' : 'new    '}  ${path.basename(name)} (${size(bytes)}), without any camera or program data`),
     ...names,
-    kept.length ? 'Stays private: ' + kept.join('; ') : 'Nothing else is in the private folder of this book.',
+    kept.length ? 'Stays private: ' + kept.join('; ') : ignored.length ? 'No other chapter stays private.' : 'Nothing else is in the private folder of this book.',
+    ...ignored.length ? ['Not taken:', ...ignored.map(line => '  ' + line)] : [],
     files.length ? 'Files: ' + files.join('  ') : 'Nothing changes.',
   ].join('\n');
 }
