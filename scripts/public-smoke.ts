@@ -6,7 +6,7 @@ import { readSearchIndex } from '../site/content/search.ts';
 import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
-import { getMessages, localePath, type Locale } from '../site/config/i18n.ts';
+import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog, readingRoot } from '../site/config/books.ts';
 import { withBasePath } from '../site/config/deployment.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
@@ -48,7 +48,7 @@ function checkedEditions(pages: ExtraPage[]) {
   const routes = books.flatMap(book => [book.home, book.directory, book.home + 'about/', book.home + 'known-issues/', book.home + 'updates/',
     ...book.chapters.map(row => row.route)]);
   for (const locale of ['en', 'zh'] as const) {
-    routes.push(localePath(locale, 'books/'), localePath(locale, 'books/volume-one/known-issues/'),
+    routes.push(localePath(locale), localePath(locale, 'books/'), bookCatalog.work.editions[locale].home, localePath(locale, 'books/volume-one/known-issues/'),
       localePath(locale, 'books/volume-one/updates/'));
   }
   assert.deepEqual(pages.map(row => row.route).sort(), routes.sort(), 'Incomplete or unapproved book routes');
@@ -77,25 +77,26 @@ function regionWithClass(html: string, tagName: 'nav' | 'header', className: str
     .find(({ attrs }) => attrs.class?.split(/\s+/).includes(className));
 }
 
-function verifyShelf(html: string, route: string, locale: Locale, first: string, books: ReturnType<typeof checkedEditions>) {
-  const work = localePath(locale);
-  const shelf = localePath(locale, 'books/');
+function verifyShelf(html: string, { route, kind }: ExtraPage, locale: Locale, first: string, books: ReturnType<typeof checkedEditions>) {
+  const work = bookCatalog.work.editions[locale].home;
+  const front = localePath(locale);
+  const shelf = kind === 'shelf';
   const home = books.find(book => book.home === route);
   if (home) {
     const title = bookCatalog[home.bookId].editions[locale].title;
     const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
-    assert.ok(html.includes(`<title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title>`) && heading === title,
+    assert.ok(html.includes(`<title>${title}</title>`) && heading === title,
       route + ': wrong companion title or content');
   }
-  const choices = regionWithClass(html, 'nav', route === shelf ? 'entry-list' : 'v4-home-shelf');
+  const choices = regionWithClass(html, 'nav', !shelf ? 'v4-home-shelf' : locale === 'zh' ? 'landing-books' : 'entry-list');
   assert.ok(choices?.attrs.id === 'books' && isAvailable(choices.attrs), route + ': missing usable book selection anchor');
   const links = linksIn(choices.body).filter(({ attrs }) => isAvailable(attrs));
   assert.deepEqual(links.filter(({ attrs }) => attrs['aria-current'] === 'page').map(({ attrs }) => attrs.href),
     route === work ? [pagesBasePath + route] : [], route + ': incorrect current volume');
-  const destinations = route === shelf ? [] : [shelf];
+  const destinations = shelf ? [] : [bookSelectionPath(locale)];
   destinations.push(work, first);
   const inLanguage = books.filter(book => book.locale === locale);
-  if (route === shelf) {
+  if (shelf) {
     const fallbacks = [...choices.body.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
       .flatMap(([, body]) => linksIn(body).filter(({ attrs }) => isAvailable(attrs)).map(({ attrs }) => attrs.href));
     assert.deepEqual(fallbacks, [readingRoot('work', locale), ...inLanguage.map(book => book.directory)]
@@ -105,7 +106,7 @@ function verifyShelf(html: string, route: string, locale: Locale, first: string,
   // A companion entrance offers the other books, never itself.
   for (const book of inLanguage.filter(book => book !== home)) {
     destinations.push(book.home, book.chapters[0].route);
-    if (route === shelf) destinations.push(book.directory, ...book.outline);
+    if (shelf) destinations.push(book.directory, ...book.outline);
   }
   assert.deepEqual(links.map(({ attrs }) => attrs.href), destinations.map(path => pagesBasePath + path),
     route + ': incorrect book selection destinations');
@@ -113,13 +114,13 @@ function verifyShelf(html: string, route: string, locale: Locale, first: string,
   // Volume I also emits a hidden legacy header. Only the visible series bar qualifies.
   const header = regionWithClass(html, 'header', 'v4-home-bar');
   const name = site.name[locale];
-  const label = name + ' · ' + getMessages(locale).books;
+  const label = name + ' · ' + getMessages(locale).home;
   const brands = linksIn(header?.body ?? '').filter(({ attrs }) => attrs.class?.split(/\s+/).includes('v4-home-brand'));
   const brand = brands[0];
   assert.ok(header && isAvailable(header.attrs) && brands.length === 1 && isAvailable(brand.attrs) &&
-    brand.attrs.href === pagesBasePath + shelf && brand.attrs['aria-label'] === label &&
+    brand.attrs.href === pagesBasePath + front && brand.attrs['aria-label'] === label &&
     brand.text.replace(/^<svg\b[^>]*>[\s\S]*?<\/svg>/, '').trim() === name,
-  route + ': missing usable same-edition Books link');
+  route + ': missing usable same-edition home link');
   if (!home) return;
 
   const all = linksIn(html).filter(({ attrs }) => isAvailable(attrs));
@@ -216,14 +217,15 @@ function verifyOverview(document: string, route: string, id: string) {
   assert.ok(!document.includes('data-source-sha256'), `${route}: overview contains an unexpected manuscript`);
 }
 
-function verifyHome(document: string, route: string, locale: Locale, links: Links, expected: Release,
+function verifyHome(document: string, page: ExtraPage, locale: Locale, links: Links, expected: Release,
   books: ReturnType<typeof checkedEditions>) {
   const first = locale === 'en' ? expected.english[0] : expected.chapters[0];
-  if (route === '/' || route === '/zh/') {
+  const { route } = page;
+  if (page.bookId === 'work') {
     const starts = links.filter(({ attrs }) => attrs.class?.split(/\s+/).includes('v4-home-primary') && isAvailable(attrs));
     assert.deepEqual(starts.map(({ attrs }) => attrs.href), [pagesBasePath + first.route], `${route}: incorrect first reading destination`);
   }
-  verifyShelf(document, route, locale, first.route, books);
+  verifyShelf(document, page, locale, first.route, books);
 }
 
 function verifyPairedChinese(route: string, id: string, links: Links, expected: Release) {
@@ -324,7 +326,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   }
   const assets = new Set<string>();
   const translations = new Map(expected.english.map(edition => [edition.route, edition]));
-  const routes = ['/', '/read/', '/zh/', '/zh/read/', ...expected.chapters.map(chapter => chapter.route),
+  const routes = ['/read/', '/zh/read/', ...expected.chapters.map(chapter => chapter.route),
     ...translations.keys(), ...additional.keys(), ...practice.keys()];
   const searchTargets = new Map<string, Set<string>>();
   async function checkPage(route: string) {
@@ -338,8 +340,8 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     assert.equal(attributes(root).lang, getMessages(locale).lang, `${route}: wrong document language`);
     const links = linksIn(document);
     if (page?.bookId === 'life' && route.endsWith('/about/')) verifyProofLinks(document, route, locale);
-    if (route === '/' || route === '/zh/' || page?.kind === 'home' || page?.kind === 'shelf') {
-      verifyHome(document, route, locale, links, expected, books);
+    if (page?.kind === 'home' || page?.kind === 'shelf') {
+      verifyHome(document, page, locale, links, expected, books);
     }
     if (page?.kind === 'directory' || page?.kind === 'chapter') verifyReadingLinks(page, links, books);
     if (locale === 'en') {

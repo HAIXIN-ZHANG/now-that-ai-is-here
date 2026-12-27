@@ -1,6 +1,6 @@
 {
   "root": {
-    "/": {
+    "/books/ai-wrote-it/": {
       "html": 179316,
       "total": 1269733
     },
@@ -16,7 +16,7 @@
       "html": 151349,
       "total": 1211978
     },
-    "/zh/": {
+    "/zh/books/ai-wrote-it/": {
       "html": 152625,
       "total": 1250112
     },
@@ -38,7 +38,7 @@
     }
   },
   "pages": {
-    "/": {
+    "/books/ai-wrote-it/": {
       "html": 182365,
       "total": 1275872
     },
@@ -54,7 +54,7 @@
       "html": 154319,
       "total": 1216164
     },
-    "/zh/": {
+    "/zh/books/ai-wrote-it/": {
       "html": 155744,
       "total": 1256321
     },

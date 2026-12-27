@@ -25,9 +25,11 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
   // Avoid speculative HEAD and RSC requests on these navigation-heavy pages.
   // Switching editions crosses root layouts and needs a document navigation anyway.
   const alternatePath = language?.href ?? localePath(alternate, directory ? 'read/' : '');
-  const languageLabel = language?.label ?? (directory && locale === 'zh' ? 'English contents' : messages.switchLabel);
+  // Without a counterpart or a directory, as in practice and on a missing page, the link opens the other home page.
+  const languageLabel = language?.label ?? (!directory ? (locale === 'zh' ? '' : '中文 · ') + messages.switchHomeLabel
+    : locale === 'zh' ? 'English contents' : messages.switchLabel);
   return <header className={landingHeader()}>
-    <Link prefetch={false} href={localePath(locale, 'books/')} aria-label={site.name[locale] + ' · ' + messages.books} className="v4-home-brand">
+    <Link prefetch={false} href={localePath(locale)} aria-label={site.name[locale] + ' · ' + messages.home} className="v4-home-brand">
       <SiteMark />{site.name[locale]}
     </Link>
     <div className="v4-home-tools">

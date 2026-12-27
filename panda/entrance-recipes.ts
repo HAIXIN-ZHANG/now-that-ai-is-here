@@ -4,6 +4,29 @@ import { easing, elevation, hairline, homeCover, layer, radius, sheen, touch } f
 
 // Pages a reader passes through before a chapter: home, bookshelf, part openers and the book map.
 
+// A book's outline opens in place on both bookshelves.
+export const outlineButton = {
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+  minHeight: touch, minWidth: 'min(72px,100%)', border: 'none', background: 'transparent',
+  padding: 0, gap: '7px', color: 'token(colors.fg.link)',
+  font: '600 token(fontSizes.ui.label)/1.4 token(fonts.ui)', cursor: 'pointer',
+} as const;
+export const bookOutline = {
+  '& .shelf-outline': { gridColumn: '1 / -1' },
+  '& .shelf-outline > div:first-child': { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  '& .shelf-outline > div:last-child': {
+    maxHeight: 'max(176px,11rem)', overflow: 'auto', overscrollBehavior: 'contain', scrollbarWidth: 'thin',
+  },
+  '& .shelf-outline a': {
+    display: 'grid', gridTemplateColumns: '1.75rem 1fr auto', alignItems: 'center', gap: '10px',
+    minHeight: touch, color: 'inherit',
+    font: '400 token(fontSizes.ui.subhead)/1.6 var(--face)', borderTop: 'var(--hair)', textDecoration: 'none',
+  },
+  '& .shelf-outline a:has(.shelf-draft)': { gridTemplateColumns: '1.75rem 1fr auto auto' },
+  '& .shelf-outline a:focus-visible': { outlineOffset: '-2px' },
+  '& .shelf-outline a span, & .shelf-outline a:hover': { color: 'token(colors.fg.link)' },
+} as const;
+
 export const entryPage = defineRecipe({
   className: 'entry09',
   base: {
@@ -83,11 +106,6 @@ export const entryPage = defineRecipe({
     },
     '& .entry-shelf': { width: 'min(100% - 44px, 1112px)', marginInline: 'auto' },
     '& .entry-shelf h1:lang(en)': { paddingBlock: '24px', font: 'italic 400 1.125rem/1.75 var(--face)', textWrap: 'pretty' },
-    '& .entry-shelf h1:lang(zh)': { paddingBlock: '24px 8px', fontSize: '1.375rem' },
-    // A margin, so it absorbs the small one above a resume card.
-    '& .entry-shelf > p': { marginBottom: '22px', color: 'token(colors.fg.muted)', font: '400 .875rem/1.6 var(--face)', textWrap: 'pretty' },
-    // With the padding under the last book, 40px from its button to the heading, and 40px again below the card.
-    '& .practice-panel': { marginBlock: '22px 40px' },
     '& .entry-list ul': { listStyle: 'none', display: 'grid' },
     '& .entry-list li': {
       display: 'grid', alignItems: 'start', gridTemplateColumns: 'min(100px, 30%) minmax(0, 1fr)', gap: '10px 20px',
@@ -97,8 +115,7 @@ export const entryPage = defineRecipe({
     '& .entry-list:has(.resume-card) li:first-child': { borderTop: 'none' },
     '& .entry-list li img': { width: '100%' },
     '& .entry-list h2': { marginBlock: '7px 6px', font: '700 1.0625rem/1.42 var(--face)', textWrap: 'pretty' },
-    '& .entry-list blockquote': { font: '400 token(fontSizes.ui.subhead)/1.72 var(--face)', marginBottom: '10px' },
-    '& .entry-list blockquote:lang(en)': { fontSize: '1.0625rem', lineHeight: '1.4' },
+    '& .entry-list blockquote': { font: '400 1.0625rem/1.4 var(--face)', marginBottom: '10px' },
     '& .entry-list .shelf-actions': { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 14px' },
     '& .entry-list .shelf-actions > :is(small,a)': { flexBasis: '100%' },
     // Give the opening, resume and contents controls a single line-wrapping context.
@@ -113,29 +130,12 @@ export const entryPage = defineRecipe({
         transform: 'translateY(-5px) rotate(-1.5deg)',
       },
     },
-    '& .entry-list button': {
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      minHeight: touch, minWidth: 'min(72px,100%)', border: 'none', background: 'transparent',
-      padding: 0, gap: '7px', color: 'token(colors.fg.link)',
-      font: '600 token(fontSizes.ui.label)/1.4 token(fonts.ui)', cursor: 'pointer',
-    },
+    '& .entry-list button': outlineButton,
     '& .entry-list button:hover': { textDecoration: 'underline' },
     '@media (scripting: none)': {
       '& .entry-list button': { display: 'none' },
     },
-    '& .shelf-outline': { gridColumn: '1 / -1' },
-    '& .shelf-outline > div:first-child': { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-    '& .shelf-outline > div:last-child': {
-      maxHeight: 'max(176px,11rem)', overflow: 'auto', overscrollBehavior: 'contain', scrollbarWidth: 'thin',
-    },
-    '& .shelf-outline a': {
-      display: 'grid', gridTemplateColumns: '1.75rem 1fr auto', alignItems: 'center', gap: '10px',
-      minHeight: touch, color: 'inherit',
-      font: '400 token(fontSizes.ui.subhead)/1.6 var(--face)', borderTop: 'var(--hair)', textDecoration: 'none',
-    },
-    '& .shelf-outline a:has(.shelf-draft)': { gridTemplateColumns: '1.75rem 1fr auto auto' },
-    '& .shelf-outline a:focus-visible': { outlineOffset: '-2px' },
-    '& .shelf-outline a span, & .shelf-outline a:hover': { color: 'token(colors.fg.link)' },
+    ...bookOutline,
     '& .shelf-latest': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', columnGap: '20px', marginBlock: '20px 40px', padding: '14px 16px 6px', borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
     },
@@ -161,17 +161,12 @@ export const entryPage = defineRecipe({
     },
     '@media (min-width: 600px) and (max-width: 1023px)': {
       '& .entry-shelf': { width: 'calc(100% - 64px)' },
-      '& .entry-shelf h1:lang(zh)': { fontSize: '1.5rem' },
-      '& .entry-shelf > p': { fontSize: '.9375rem' },
       '& .entry-list li': { gridTemplateColumns: '130px minmax(0, 1fr)' },
       '& .entry-list h2': { fontSize: '1.375rem' },
     },
     '@media (min-width: 1024px)': {
-      '& .entry-shelf :is(h1, h1 + p)': { textAlign: 'center' },
+      '& .entry-shelf h1': { textAlign: 'center' },
       '& .entry-shelf h1:lang(en)': { fontSize: '1.375rem', paddingBlock: '22px' },
-      '& .entry-shelf h1:lang(zh)': { fontSize: '1.6875rem', paddingBlock: '28px 8px' },
-      '& .entry-shelf > p': { marginBottom: '30px', fontSize: '1rem' },
-      '& .practice-panel': { marginBlock: '28px 52px' },
       '& .entry-list ul': {
         gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '40px', borderTop: 'var(--hair)', rowGap: 0,
       },
@@ -186,10 +181,8 @@ export const entryPage = defineRecipe({
       '& .shelf-latest a:last-child': { gridArea: '1 / 2 / 3', alignSelf: 'center' },
       '& .entry-list h2': { fontSize: '1.375rem', textWrap: 'balance' },
       '& .entry-list blockquote': {
-        minHeight: '2lh', fontSize: '1rem', lineHeight: '1.65', marginBottom: '14px', maxInlineSize: '14em',
-        textWrap: 'balance',
+        minHeight: '2lh', fontSize: '1.125rem', marginBottom: '14px', maxInlineSize: '18em', textWrap: 'balance',
       },
-      '& .entry-list blockquote:lang(en)': { fontSize: '1.125rem', maxInlineSize: '18em' },
       '& .entry-list .shelf-actions': {
         justifySelf: 'stretch', alignSelf: 'end', justifyContent: 'center', gap: '8px 28px',
       },
@@ -205,14 +198,14 @@ export const entryPage = defineRecipe({
   },
 });
 
-// Shelf, home and book-map pages share one sticky header.
+// Shelf, home and book-map pages share one sticky header. --page-line is the width its content lines up with.
 export const landingHeader = defineRecipe({
   className: 'v4-home-bar',
   base: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
     font: '500 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)',
-    position: 'sticky', top: 0, zIndex: layer.siteHeader, minHeight: '54px',
-    paddingInline: 'max(min(22px, 5.65vw), (100% - 1112px) / 2)', background: 'token(colors.bg.canvas)',
+    position: 'sticky', top: 0, zIndex: layer.siteHeader, minHeight: '54px', container: 'home-bar / inline-size',
+    paddingInline: 'max(min(22px, 5.65vw), (100% - var(--page-line, 1112px)) / 2)', background: 'token(colors.bg.canvas)',
     borderBottom: hairline,
     '& :is(.v4-home-brand, .v4-home-language, .v4-home-practice)': {
       display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'inherit',
@@ -225,12 +218,21 @@ export const landingHeader = defineRecipe({
       '& path + path': { opacity: .62 },
     },
     '& .v4-home-tools': { display: 'flex', alignItems: 'center' },
-    '& .v4-home-language': { justifyContent: 'center', minWidth: touch },
+    '& .v4-home-language': { justifyContent: 'center', minWidth: touch, whiteSpace: 'nowrap' },
     '& .v4-home-practice': { paddingInline: '6px', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } },
     '& .v4-home-practice[aria-current]': { color: 'token(colors.fg.link)' },
     // The name needs more room than a small phone has beside the section link.
     '@media (max-width: 374px)': {
       '&:has(.v4-home-practice) .v4-home-brand': { width: touch, fontSize: 0, gap: 0 },
+    },
+    // With enlarged text the name shows only where it fits on one line beside its mark. Otherwise it wraps below the
+    // box and is clipped, so no font can make this header cover the page. No phone is this narrow at ordinary sizes.
+    '@container home-bar (width < 17rem)': {
+      '& .v4-home-brand': {
+        flexWrap: 'wrap', alignContent: 'flex-start', minWidth: touch, height: `max(${touch}, 1.4em)`, overflow: 'clip', whiteSpace: 'nowrap',
+      },
+      // The drawing stays centred in its taller box, which fills the first line.
+      '& .v4-home-mark': { height: '100%' },
     },
     // Both triggers get their whole appearance here, not from the action recipe.
     '& :is(.search-trigger, .appearance-trigger)': {

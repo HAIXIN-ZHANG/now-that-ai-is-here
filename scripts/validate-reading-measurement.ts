@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { bookCatalog } from '../site/config/books.ts';
 import { parseBasePath } from '../site/config/deployment.ts';
 import { createLocalReadingPreview } from './local-reading-preview.ts';
 import { summarizeReading, type ReadingSession } from './reading-measurement.ts';
@@ -11,8 +12,10 @@ const server = await createLocalReadingPreview({ directory, basePath, port: 0 })
 const plain = await createStaticPreview({ directory, basePath, port: 0 });
 const origin = 'http://127.0.0.1:' + listeningPort(server);
 const reportPath = basePath + '/__reader-measurement/report/';
-const zh = basePath + '/zh/';
-const chapters = zh + 'read/';
+// The measured entry is Volume I's introduction, not the project's home page.
+const { zh: { home: zhHome }, en: { home: enHome } } = bookCatalog.work.editions;
+const zh = basePath + zhHome;
+const chapters = basePath + '/zh/read/';
 const ai = chapters + 'after-ai-finishes/';
 let browser: Browser | undefined;
 const sessions = new Map<string, ReadingSession | null>();
@@ -100,7 +103,7 @@ try {
     await page.keyboard.press('PageDown');
   });
   await session('untranslated', async page => {
-    await page.goto(basePath + '/'); await settled(page);
+    await page.goto(basePath + enHome); await settled(page);
     await page.locator('.home-chapters a').last().click();
     await expect(page.locator('[data-chapter-overview="P810"]')).toBeVisible(); await settled(page);
   });

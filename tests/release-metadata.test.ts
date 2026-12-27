@@ -26,14 +26,14 @@ test('release metadata exposes only exact public identities, canonical routes an
   keys.push('additional');
   const pages = metadata.additional;
   assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
-  assert.equal(pages.length, 150);
+  assert.equal(pages.length, 154);
   assert.deepEqual(pages.filter(page => page.route.endsWith('/updates/')).map(page => page.route).sort(), [
     '/books/everyday-life/updates/', '/books/volume-one/updates/', '/zh/books/everyday-life/updates/',
     '/zh/books/production-guide/updates/', '/zh/books/volume-one/updates/',
   ]);
   assert.equal(pages.filter(page => page.kind === 'chapter').length, 129);
-  assert.equal(pages.filter(page => page.kind === 'home').length, 3);
-  assert.deepEqual(pages.filter(page => page.kind === 'shelf').map(page => page.route), ['/zh/books/', '/books/']);
+  assert.equal(pages.filter(page => page.kind === 'home').length, 5);
+  assert.deepEqual(pages.filter(page => page.kind === 'shelf').map(page => page.route), ['/zh/', '/zh/books/', '/', '/books/']);
   assert.ok(!pages.some(page => page.bookId === 'guide' && page.locale !== 'zh'));
   assert.deepEqual(pages.filter(page => page.bookId === 'guide' && page.kind === 'chapter').slice(-3).map(page => page.route),
     ['incident', 'fishing', 'closing'].map(slug => '/zh/books/production-guide/read/' + slug + '/'));
@@ -123,7 +123,7 @@ test('release writer requires a complete ordinary export and never overwrites ex
       await copyFile(new URL(`../site/public${pdf.path}`, import.meta.url), path.join(directory, pdf.path));
     }
     const written = await writeReleaseMetadata(directory, commit, pagesBasePath);
-    assert.deepEqual(written.files, ['404.html', ...pdfs.map(pdf => pdf.path.slice(1)), 'index.html', 'release.json', ...extra].sort());
+    assert.deepEqual(written.files, ['404.html', ...pdfs.map(pdf => pdf.path.slice(1)), 'release.json', ...extra].sort());
     verifyReleaseMetadata(JSON.parse(await readFile(path.join(directory, 'release.json'), 'utf8')), commit);
     await assert.rejects(writeReleaseMetadata(directory, commit, pagesBasePath), /EEXIST/);
     await symlink(path.join(directory, 'index.html'), path.join(directory, 'leak.html'));

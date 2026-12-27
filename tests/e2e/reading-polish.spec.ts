@@ -135,7 +135,7 @@ test('reading actions retain forced-color focus and usable visible icons', async
 });
 
 test('series landmarks keep the skip target before the named footer on each route family', async ({ page }) => {
-  for (const path of ['/', '/zh/read/', '/read/map/', '/zh/read/parts/1/', '/books/', '/zh/books/everyday-life/',
+  for (const path of ['/books/ai-wrote-it/', '/zh/read/', '/read/map/', '/zh/read/parts/1/', '/', '/zh/books/everyday-life/',
     '/books/everyday-life/about/', '/zh/books/volume-one/updates/', '/zh/books/production-guide/read/']) {
     await page.goto(at(path));
     const main = page.getByRole('main');
@@ -181,9 +181,9 @@ test('Back restores each directory after skipping to main and opening a chapter'
 test('localized series footer keeps book titles and feedback above the signed credits', { tag: '@local' }, async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const routes = [
-    { path:'/', locale:'en', title:'AI Wrote It. It Runs. Then What?', byline:'Jar & Prince Explore the World', feedback:'Questions & corrections' },
+    { path:'/books/ai-wrote-it/', locale:'en', title:'AI Wrote It. It Runs. Then What?', byline:'Jar & Prince Explore the World', feedback:'Questions & corrections' },
     { path:'/read/', locale:'en', title:'AI Wrote It. It Runs. Then What?', byline:'Jar & Prince Explore the World', feedback:'Questions & corrections' },
-    ...['/zh/','/zh/read/'].map(path => ({ path, locale:'zh', title:'AI 写完了，能跑，然后呢？', byline:'缸子太子与世界', feedback:'提问与纠错' })),
+    ...['/zh/books/ai-wrote-it/','/zh/read/'].map(path => ({ path, locale:'zh', title:'AI 写完了，能跑，然后呢？', byline:'缸子太子与世界', feedback:'提问与纠错' })),
   ];
   const observations = [];
   for (const {width,theme} of [{width:320,theme:'light'},{width:390,theme:'dark'},{width:1261,theme:'light'}] as const) for (const [index, route] of routes.entries()) {

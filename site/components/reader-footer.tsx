@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { bookCatalog } from '../config/books.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { VolumeOneDownload } from './volume-one-download.tsx';
@@ -11,7 +12,7 @@ export function ReaderFooter({ locale, prefetch, languageHref, mapLink, volumeOn
   const messages = getMessages(locale);
   const zh = locale === 'zh';
   const other = zh ? 'en' : 'zh';
-  const title = <Link prefetch={prefetch} href={localePath(locale)}>{messages.title}</Link>;
+  const title = <Link prefetch={prefetch} href={bookCatalog.work.editions[locale].home}>{messages.title}</Link>;
   const licence = <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>;
   const source = <a href={site.repository}>{zh ? '源文件在 GitHub' : 'Source on GitHub'}</a>;
   return <footer className={readerFooter()} aria-label={zh ? '关于本书' : 'About the book'}>
@@ -25,7 +26,7 @@ export function ReaderFooter({ locale, prefetch, languageHref, mapLink, volumeOn
       <Link prefetch={prefetch} href={localePath(locale, 'read/')}>{messages.contents}</Link>
       {mapLink}
       {!volumeOneChapter && <VolumeOneDownload locale={locale} />}
-      {showLanguage && <Link prefetch={prefetch} href={languageHref ?? localePath(other)} hrefLang={other} lang={zh ? 'en' : 'zh-CN'}>
+      {showLanguage && <Link prefetch={prefetch} href={languageHref ?? bookCatalog.work.editions[other].home} hrefLang={other} lang={zh ? 'en' : 'zh-CN'}>
         {zh ? languageHref === '/read/' ? 'English contents' : 'English' : '中文'}
       </Link>}
       {volumeOneChapter && <VolumeOneDownload locale={locale} compact />}

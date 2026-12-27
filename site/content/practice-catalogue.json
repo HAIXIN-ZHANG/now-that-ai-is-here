@@ -4,6 +4,8 @@
     "js-practice": "`js-practice` 文件夹，专放小练习，没有就新建。做报名页的也在这里练，别放进 `course-signup`",
     "ts-signup": "`ts-signup` 文件夹。TypeScript 这一组都用它，没有的，AI 会带你建",
     "react-signup": "`react-signup` 文件夹。React、React 项目常用的东西、Design System 和前端测试这四组都用它，和 `course-signup` 分开放，没有的，AI 会带你建",
+    "signup-api": "`signup-api` 文件夹。Node.js 和 Express 这一组都用它，每个主题新建自己的文件，没有的，AI 会带你建",
+    "signup-db": "`signup-db` 文件夹。SQL 和 Postgres 这一组都用它，放写好的 SQL，没有的，AI 会带你建",
     "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock 和第一次调用都用它"
   },
   "project": {
@@ -1339,6 +1341,31 @@
       "slug": "node-and-express",
       "name": "Node.js 和 Express",
       "field": "后端",
+      "overview": {
+        "line": "网页关了就没了，它得一直开着，谁来都要答。",
+        "stages": [
+          {
+            "name": "它怎么活着",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "听懂来的人",
+            "start": 4,
+            "end": 7
+          },
+          {
+            "name": "把规矩理清楚",
+            "start": 8,
+            "end": 11
+          },
+          {
+            "name": "天天开着也放心",
+            "start": 12,
+            "end": 15
+          }
+        ]
+      },
       "topics": [
         {
           "id": "node-and-express-nodejs-and-browser-javascript-whats-different",

@@ -173,7 +173,7 @@ export const seriesPage = defineRecipe({
 export const seriesFooter = defineRecipe({
   className: 'series-footer',
   base: {
-    marginTop: 'auto', background: 'token(colors.bg.subtle)', padding: '16px max(22px, (100% - 1112px) / 2) 0',
+    marginTop: 'auto', background: 'token(colors.bg.subtle)', padding: '16px max(22px, (100% - var(--page-line, 1112px)) / 2) 0',
     font: uiFont('subhead', 1.45, 500), color: 'token(colors.fg.default)', overflowWrap: 'anywhere',
     'body:has(&) > .site-footer': { display: 'none' },
     '& nav > details': { borderBottom: hairline },

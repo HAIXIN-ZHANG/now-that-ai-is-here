@@ -1,7 +1,8 @@
-import { entryMetadata, PreviewEntryPage } from '../../../components/preview-entry.tsx';
+import { EnglishShelfPage, homeMetadata } from '../../../components/preview-entry.tsx';
 
-export const metadata = entryMetadata('en', 'series');
+// The home page's old address. It shows the same page and names the home page as canonical.
+export const metadata = homeMetadata('en', true);
 
 export default function Books() {
-  return <PreviewEntryPage locale="en" />;
+  return <EnglishShelfPage />;
 }

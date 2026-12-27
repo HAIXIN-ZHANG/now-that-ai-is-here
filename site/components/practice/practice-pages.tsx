@@ -8,6 +8,7 @@ import {
   practiceProject, practiceRoot, practiceTopic, roughTime, stagesOf, stageTime, topicPath, writtenTopics,
   type PaidService, type PracticeList, type PracticePath, type PracticeTopic,
 } from '../../content/practice.ts';
+import { writtenTopicsOn } from '../../content/practice-directions.ts';
 import { pageColumn } from '../../styled-system/recipes/page-column.js';
 import { practicePage } from '../../styled-system/recipes/practice-page.js';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
@@ -211,10 +212,11 @@ function TopicRows({ list, start, end }: { list: PracticeList; start: number; en
 export function PracticePathPage({ path }: { path: PracticePath }) {
   const lists = path.lists.map(practiceList);
   const ids = lists.flatMap(list => list.topics.map(topic => topic.id));
+  const open = writtenTopicsOn(path.slug);
   return <PracticeFrame back={{ href: practiceRoot, label: '动手做' }}>
     <h1>{path.name}</h1>
     <p className="practice-dek">{path.note}。</p>
-    <p className="practice-note">{lists.length} 份清单，{ids.length} 个主题。<KnownCount ids={ids} />会的跳过，不用全做。</p>
+    <p className="practice-note">{lists.length} 份清单，{ids.length} 个主题{open < ids.length && `，写好了 ${open} 个`}。<KnownCount ids={ids} />会的跳过，不用全做。</p>
     {path.overview && <section aria-labelledby="overview">
       <h2 id="overview">先看全貌</h2>
       <p className="practice-note">贴给 AI，聊 20–30 分钟，先知道这些东西怎么连在一起。</p>

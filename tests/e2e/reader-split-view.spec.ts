@@ -44,7 +44,7 @@ async function expectReadable(diagram: Locator, label: string) {
 for (const [from, to] of [[1194, 375], [375, 1194]]) {
   test(`split view ${from}→${to} keeps the diagram in view and reading controls usable`, { tag: from > to ? '@smoke' : [] }, async ({ page }) => {
     await page.setViewportSize({ width: from, height });
-    await page.goto(at('/zh/'));
+    await page.goto(at('/zh/books/ai-wrote-it/'));
     await page.locator('.v4-home-secondary').getByRole('link', { name: '目录 · 51 篇' }).click();
     await page.getByRole('link', {
       name: '第 2 章 · 页面出现之前，浏览器在忙什么？', exact: true,

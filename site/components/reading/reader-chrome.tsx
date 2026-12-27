@@ -6,7 +6,7 @@ import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { bookCatalog, readingRoot, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
-import { getMessages, localePath } from '../../config/i18n.ts';
+import { getMessages } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { site } from '../../config/site.ts';
 import { BooksLink } from '../books-link.tsx';
@@ -66,7 +66,7 @@ function HeaderTitle({ locale, chapter }: { locale: Locale; chapter: ReaderChapt
   const title = bookCatalog[chapter.bookId].editions[locale].title;
   const route = useReadingRoute();
   const routeTitle = route && (route.left ? chromeMessages(locale).chapter(route.stop.number) : route.stop.progress);
-  return <Link prefetch={work ? false : undefined} className="reader-header-title" href={work ? localePath(locale) : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.home : messages.contents}`}>
+  return <Link prefetch={work ? false : undefined} className="reader-header-title" href={work ? bookCatalog.work.editions[locale].home : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.bookHome : messages.contents}`}>
     {routeTitle ? <span className={routeProgress()} data-left={route?.left}>{routeTitle}</span> : <>
       <span className="reader-book-title">{title}</span>
       <span className="reader-current-title" aria-hidden="true">{chapter.title}</span>
@@ -202,7 +202,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const folded = collapsed && !showNext;
   const progressInDock = phone && contentsMode === 'sheet' && progress > 0 && !showNext;
   return <header ref={header} className={'site-header ' + readerHeader()}>
-    <div className="reader-header-books"><BooksLink prefetch={work ? false : undefined} locale={locale} href={work ? undefined : localePath(locale, 'books/')}>
+    <div className="reader-header-books"><BooksLink prefetch={work ? false : undefined} locale={locale}>
       <ReaderIcon name="back" /><span>{getMessages(locale).books}</span>
     </BooksLink></div>
     <HeaderTitle locale={locale} chapter={chapter} />

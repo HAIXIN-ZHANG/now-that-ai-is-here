@@ -1,16 +1,18 @@
 # Now That AI Is Here
 
-*On software, work, and everyday life.*
+**Understand it, put it to use, then spend the time you save on something you want to do.**
 
-[Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/books/) · [中文书架](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/) · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/) · [PDF downloads / 下载](docs/reader-roadmap.md#downloads)
+**看懂它，用起来，然后把省下来的时间，拿去做自己想做的事。**
+
+[Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/) · [中文首页](https://haixin-zhang.github.io/now-that-ai-is-here/zh/) · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/) · [PDF downloads / 下载](docs/reader-roadmap.md#downloads)
 
 I wanted to know what happened after AI wrote the code. Then I wanted to know what happened to all the time it was supposed to save me. Some of it, it turns out, went into building this website.
 
 我本来想弄明白，AI 写完代码以后，系统里到底发生了什么。写着写着，又想弄明白，AI 替我省下来的时间都去哪儿了。现在至少有一部分查到了。拿来做这个网站了。
 
-The books came first. Many of the first readers are only just starting out, though, and reading about code will only take you so far. So there’s now a place to try things for yourself, one small job at a time.
+The books came first. If you’re only just starting out, though, reading about code will only take you so far. So there’s now a place to try things for yourself, one small job at a time.
 
-一开始只想写书。可最早来看的人里，有不少刚入门，光看书总差点意思。于是又添了一块“动手做”：一次做一件小事，做完有东西能打开给人看。
+一开始只想写书。可如果你刚入门，光看书总差点意思。于是又添了一块“动手做”：一次做一件小事，做完有东西能打开给人看。
 
 ## Where to start · 从哪儿开始
 

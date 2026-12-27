@@ -48,7 +48,7 @@ export function KnownMark({ id }: { id: string }) {
 }
 
 /** The last place, and the one to go on with: the same topic, or the next unknown one in its list. None once the list is done. */
-function useResume(places: readonly PracticePlace[]) {
+export function useResume(places: readonly PracticePlace[]) {
   const { last: id, known } = usePractice();
   const last = places.find(place => place.id === id);
   if (!last) return {};

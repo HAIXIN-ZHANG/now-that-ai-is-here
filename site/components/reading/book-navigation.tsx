@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { bookCatalog } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages, localePath } from '../../config/i18n.ts';
 import type { ChapterEntry } from '../../content/manifest.ts';
@@ -51,7 +52,7 @@ export function BookNavigation({ chapters, currentId, locale, outline }: {
     })),
   }));
   return <>
-    <Link className="book-overview" href={localePath(locale)}>本书首页</Link>
+    <Link className="book-overview" href={bookCatalog.work.editions[locale].home}>{messages.bookHome}</Link>
     <ChapterNavigation label="全书导航" groups={groups} showAvailability={false} currentOutline={outline} />
   </>;
 }

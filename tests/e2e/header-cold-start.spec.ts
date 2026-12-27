@@ -57,7 +57,7 @@ async function delayScripts(page: Page) {
 
 for (const width of [320, 390]) {
   test(`cold header, title and prose keep their initial geometry at ${width}px`, { tag: '@local' }, async ({ browser, baseURL }, testInfo) => {
-    for (const route of ['/', '/zh/', chapterPath(browserChapter!), '/zh/read/a-page-and-a-system/', '/read/browser-foundations/']) {
+    for (const route of ['/books/ai-wrote-it/', '/zh/books/ai-wrote-it/', chapterPath(browserChapter!), '/zh/read/a-page-and-a-system/', '/read/browser-foundations/']) {
       const context = await browser.newContext({ baseURL, viewport: { width, height: 760 } });
       try {
         const page = await context.newPage();
@@ -120,7 +120,7 @@ test('a shared fragment and a deliberate Continue keep the real section readable
 
   const record = JSON.stringify({ version: 1, chapterId: browserChapter!.id, headingId: sectionId, sourceHash: browserChapter!.sha256 });
   await page.evaluate(({ key, record }) => window.localStorage.setItem(key, record), { key: readingStorageKey, record });
-  await page.goto(at('/zh/'));
+  await page.goto(at('/zh/books/ai-wrote-it/'));
   const continueLink = page.locator('.v4-home-reading .resume-card');
   await expect(continueLink).toHaveAttribute('href', at(sectionPath));
   await continueLink.press('Enter');
@@ -186,7 +186,7 @@ test('script-free headers retain the real language and chapter links', async ({ 
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 760 } });
   try {
     const page = await context.newPage();
-    for (const [route, directory] of [['/', '/read/'], ['/zh/', '/zh/read/']]) {
+    for (const [route, directory] of [['/books/ai-wrote-it/', '/read/'], ['/zh/books/ai-wrote-it/', '/zh/read/']]) {
       await page.goto(at(route));
       await expect(page.locator('.v4-home-bar a[hreflang]')).toBeVisible();
       await page.locator(`.v4-home-secondary a[href="${at(directory)}"]`).click();

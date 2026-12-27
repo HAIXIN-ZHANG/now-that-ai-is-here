@@ -4,12 +4,14 @@ import { listPlaces, listState, practiceList, practiceLists, practiceProject, pr
 
 const url = (path: string) => withBasePath('/zh/' + path, process.env.NEXT_PUBLIC_BASE_PATH ?? '');
 const topic = 'practice/git-and-github/git-04-undo/';
+// The panel on Volume I's introduction. landing-page.spec.ts covers the project home.
+const volumeOne = 'books/ai-wrote-it/';
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('a reader finds a checklist, copies a prompt and returns from the home page', async ({ page, context, browserName }) => {
+test('a reader finds a checklist, copies a prompt and returns from Volume I', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Reading the clipboard back needs Chromium.');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   await page.getByRole('link', { name: '挑一份清单' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '动手做' })).toBeVisible();
   await expect(page.locator('.v4-home-practice')).toHaveAttribute('aria-current', 'page');
@@ -21,7 +23,7 @@ test('a reader finds a checklist, copies a prompt and returns from the home page
   await expect(page.getByRole('button', { name: '已复制，去贴给 AI' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(practiceTopic('git-04-undo')!.prompt);
 
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   const panel = page.locator('.practice-panel');
   await expect(panel).toContainText('上次做到 · Git 和 GitHub · 第 6 个');
   await panel.getByRole('link', { name: /接着来/ }).click();
@@ -102,15 +104,15 @@ test('the project goes on from a topic reached through its checklist', async ({ 
   await expect(page).toHaveURL(/course-signup\/git-07-remote\/$/);
 });
 
-test('the home page, the practice page and the project agree on where to go on', async ({ page }) => {
+test('Volume I, the practice page and the project agree on where to go on', async ({ page }) => {
   await page.goto(url('practice/course-signup/git-01-first-commit/'));
   await page.locator('.practice-goal-list label').first().click();
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   await expect(page.locator('.practice-panel')).toContainText('上次做到 · 课程报名系统 · 第 5 个');
   await page.goto(url('practice/course-signup/git-01-first-commit/'));
   await page.getByText('这个我会了').click();
 
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   await expect(page.locator('.practice-panel')).toContainText('接下来 · 课程报名系统 · 第 6 个');
   await page.goto(url('practice/course-signup/'));
   await expect(page.getByRole('link', { name: '接着做第 6 个' })).toBeVisible();
@@ -144,7 +146,7 @@ test('a finished list offers nothing to go on with', async ({ page }) => {
   await expect(project).toBeVisible();
   // Nothing is left to do in it, so it no longer stands out.
   expect(await project.getAttribute('class')).not.toBe(strong);
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   await expect(page.getByRole('link', { name: '挑一份清单' })).toBeVisible();
 });
 
@@ -219,6 +221,35 @@ test('pages fit narrow phones and keep contents beside a wide topic', async ({ p
   await expect(page.locator('.practice-contents')).toHaveAttribute('open');
   const contents = (await page.locator('.practice-contents').boundingBox())!;
   expect(contents.x + contents.width).toBeLessThan((await page.locator('.practice-page > article').boundingBox())!.x);
+});
+
+test('contents numbers stay on one line and titles stay aligned', async ({ page }) => {
+  const list = practiceList('git-and-github')!;
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const position of [6, 10, 11]) {
+      await page.goto(url(`practice/${list.slug}/${list.topics[position - 1]!.id}/`));
+      const contents = page.locator('.practice-contents');
+      if (width === 390) await contents.locator('summary').click();
+      await expect(contents).toHaveAttribute('open');
+      await expect(contents.locator('a[aria-current]')).toHaveText(new RegExp('^' + position + '\\D'));
+      for (const textSize of ['100%', '200%']) {
+        await page.evaluate(size => { document.documentElement.style.fontSize = size; }, textSize);
+        const rows = await contents.locator('li > :is(a, div)').evaluateAll(items => items.map(item => {
+          const [number, title] = [...item.children].map(child => {
+            const range = document.createRange();
+            range.selectNodeContents(child);
+            return [...range.getClientRects()];
+          });
+          return { lines: new Set(number!.map(rect => rect.top)).size, numberEnd: number![0]!.right, titleStart: title![0]!.left };
+        }));
+        const at = `topic ${position} at ${width}px, ${textSize} text`;
+        expect.soft(rows.map(row => row.lines), at).toEqual(rows.map(() => 1));
+        expect.soft(new Set(rows.map(row => Math.round(row.titleStart))).size, at).toBe(1);
+        expect.soft(Math.min(...rows.map(row => row.titleStart - row.numberEnd)), at).toBeGreaterThanOrEqual(4);
+      }
+    }
+  }
 });
 
 test.describe('without scripts', () => {

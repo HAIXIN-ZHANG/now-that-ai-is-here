@@ -225,9 +225,10 @@ export const practicePage = defineRecipe({
       '& nav': { paddingBottom: '12px' },
       '& nav p': { margin: '14px 0 4px', color: 'token(colors.fg.muted)', font: uiFont('footnote', 1.54) },
       '& li > :is(a, div)': {
-        display: 'grid', gridTemplateColumns: '18px minmax(0, 1fr) auto', gap: '8px', minHeight: touch, padding: '11px 8px', marginInline: '-8px',
+        // The number column holds two bold digits. Sized in em, it grows with large text and is the same for every row.
+        display: 'grid', gridTemplateColumns: '1.5em minmax(0, 1fr) auto', gap: '8px', minHeight: touch, padding: '11px 8px', marginInline: '-8px',
         borderRadius: 'token(radii.shape.control)', color: 'inherit', textDecoration: 'none', font: uiFont('label', 1.57),
-        '& > span:first-child': { color: 'token(colors.fg.muted)', fontVariantNumeric: 'tabular-nums' },
+        '& > span:first-child': { color: 'token(colors.fg.muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
       },
       '& li > div': { color: 'token(colors.fg.muted)' },
       '& li > a:hover': { background: 'token(colors.bg.hover)' },

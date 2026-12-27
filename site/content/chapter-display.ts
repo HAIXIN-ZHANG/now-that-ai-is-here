@@ -12,6 +12,19 @@ function openingParagraph(tree: Root): Paragraph | undefined {
   return tree.children.find(block => block.type === 'paragraph');
 }
 
+/** Whole sentences, never cut inside a quotation. */
+export function wholeSentences(text: string, locale: Locale): string[] {
+  const whole: string[] = [];
+  let open = '';
+  for (const { segment } of sentences[locale].segment(text)) {
+    open += segment;
+    if (open.split('“').length > open.split('”').length) continue;
+    if (open.trim()) whole.push(open.trim());
+    open = '';
+  }
+  return open.trim() ? [...whole, open.trim()] : whole;
+}
+
 export function firstChapterSentence(tree: Root, locale: Locale): string | undefined {
   const paragraph = openingParagraph(tree);
   if (paragraph) {

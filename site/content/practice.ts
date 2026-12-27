@@ -38,6 +38,7 @@ export type PracticePlace = { id: string; list: string; title: string; place: st
 
 const source = path.join(process.cwd(), 'book/practice/zh');
 export const practiceRoot = '/zh/practice/';
+export const practiceTitle = '动手做：让 AI 带着你学编程';
 export const { lists: practiceLists, paths: practicePaths } = catalogue as { lists: PracticeList[]; paths: PracticePath[] };
 const listed = new Map(practiceLists.flatMap(list => list.topics.map(topic => [topic.id, { list, topic }] as const)));
 export const practiceProject: PracticeProject = {
@@ -55,10 +56,11 @@ export const practiceFields = [...new Set(practiceLists.map(list => list.field))
 export const listPath = (slug: string) => practiceRoot + slug + '/';
 export const topicPath = (list: PracticeList, id: string) => listPath(list.slug) + id + '/';
 
+/** The checklist a topic belongs to. A project borrows topics from several. */
+export const practiceHome = (list: PracticeList, id: string): PracticeList => listed.get(id)?.list ?? list;
+
 /** A project borrows topics. Their address under a checklist stays the public one. */
-export function canonicalTopicPath(list: PracticeList, id: string) {
-  return topicPath(listed.get(id)?.list ?? list, id);
-}
+export const canonicalTopicPath = (list: PracticeList, id: string) => topicPath(practiceHome(list, id), id);
 
 export function practiceList(slug: string): PracticeList {
   const list = practiceLists.find(item => item.slug === slug);
@@ -170,7 +172,7 @@ export const allPlaces = (): PracticePlace[] => [practiceProject, ...practiceLis
 
 /** Every practice page, for the export check. The sitemap keeps only pages that are their own canonical address. */
 export function practiceRoutes(): { route: string; title: string; canonical: string }[] {
-  const page = (route: string, name?: string, canonical = route) => ({ route, canonical, title: name ? name + ' · 动手做' : '动手做' });
+  const page = (route: string, name?: string, canonical = route) => ({ route, canonical, title: name ? name + ' · 动手做' : practiceTitle });
   return [
     page(practiceRoot), page(howToUsePath, '怎么用'),
     ...[practiceProject, ...practicePaths, ...practiceLists].map(item => page(listPath(item.slug), item.name)),

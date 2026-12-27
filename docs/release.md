@@ -84,11 +84,11 @@ uses cache-busting GET requests, a ten-second timeout per request, and a
 90-second deadline for the run. The multi-book candidate allows up to
 `70 + chapters.length + english.length + additional.size + practice.size`
 requests. With 51
-texts per language in Volume I and 150 distinct additional routes, the
-limit is 322 requests, plus one for each practice page. The 150 cover 129 texts (54 per language for
+texts per language in Volume I and 154 distinct additional routes, the
+limit is 326 requests, plus one for each practice page. The 154 cover 129 texts (54 per language for
 Volume II and 21 for the Chinese guide), eight About or Known Issues
-pages, five update logs, three directories, three home pages and two
-shelves. The helper accepts the official
+pages, five update logs, three directories, five book introductions, two
+home pages and the two old bookshelf addresses. The helper accepts the official
 Pages origin or explicit IPv4 loopback on the exact Pages prefix and rejects
 credentials, redirects and other prefixes. Its default target is IPv4 loopback.
 It checks:
@@ -117,7 +117,7 @@ The helper does not submit issues, follow external correction links, execute Jav
 
 After HTTP identity checks pass, the release operator uses the actual public site in a browser. Record the observed URL/SHA, viewport, actions/results and relevant evidence separately from local and CI results. Check the chapter set and interface belonging to the expected release SHA; a feature merged on newer main is not automatically part of an older deployment or recovery target.
 
-- Open both Volume I directories from their home pages. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and follow the English links from Chapter 21 to 22 and from Chapter 48 through 49 to the closing. On an earlier release where Chapter 48 is an overview, check its link to the full Chinese chapter instead. Check these paths against the edition range of the dispatched revision.
+- Open `/` and `/zh/`, enter Volume I from each and open its directory. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and follow the English links from Chapter 21 to 22 and from Chapter 48 through 49 to the closing. On an earlier release where Chapter 48 is an overview, check its link to the full Chinese chapter instead. Check these paths against the edition range of the dispatched revision.
 - For a release containing both betas, enter through each language's shelf.
   In Volume II, switch languages on the same essay and follow 52 → closing
   in both languages. Open each Volume II proof from About and the series

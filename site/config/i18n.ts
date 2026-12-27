@@ -11,6 +11,7 @@ type Messages = {
   title: string;
   description: string;
   home: string;
+  bookHome: string;
   contents: string;
   books: string;
   editionLabel: string;
@@ -32,6 +33,8 @@ type Messages = {
   missingDescription: string;
   back: string;
   switchLabel: string;
+  /** For a page without a translation: the switch opens the other home page instead. */
+  switchHomeLabel: string;
   switchText: string;
   appearance: string;
   accentColor: string;
@@ -60,6 +63,7 @@ const messages = {
     title: bookCatalog.work.editions.en.title,
     description: bookCatalog.work.editions.en.description,
     home: 'Home',
+    bookHome: 'Book home',
     contents: 'Chapters',
     books: 'Books', editionLabel: completeEnglishEdition ? 'Complete editions in English and Chinese' : 'Chinese edition with selected chapters in English', chineseEdition: 'Chinese edition',
     navigation: 'Main navigation',
@@ -79,6 +83,7 @@ const messages = {
     missingDescription: 'The link may be old, or the chapter may have moved. The book and its contents are still here.',
     back: 'Back to home',
     switchLabel: '中文 · Switch to Simplified Chinese',
+    switchHomeLabel: 'Open the Chinese home page',
     switchText: 'Simplified Chinese',
     appearance: 'Appearance',
     accentColor: 'Accent colour',
@@ -121,6 +126,7 @@ const messages = {
     title: bookCatalog.work.editions.zh.title,
     description: bookCatalog.work.editions.zh.description,
     home: '首页',
+    bookHome: '本书首页',
     contents: '章节目录',
     books: '选书', editionLabel: '中文完整版', chineseEdition: '中文 · 完整版',
     navigation: '主导航',
@@ -140,6 +146,7 @@ const messages = {
     missingDescription: '链接可能是旧的，或者章节换了位置。书还在，目录也在。',
     back: '返回首页',
     switchLabel: 'EN · 切换至英语',
+    switchHomeLabel: '打开英文首页',
     switchText: '英语',
     appearance: '外观',
     accentColor: '强调色',
@@ -183,8 +190,9 @@ export function localePath(locale: Locale, suffix: string = ''): string {
   return `${locale === 'zh' ? '/zh' : ''}/${suffix}`;
 }
 
+/** The shelf on the project's home page. */
 export function bookSelectionPath(locale: Locale): string {
-  return `${bookCatalog.work.editions[locale].home}#books`;
+  return localePath(locale) + '#books';
 }
 
 export function languageSwitchTarget(pathname: string, locale: Locale, basePath: string = '') {
@@ -197,7 +205,11 @@ export function languageSwitchTarget(pathname: string, locale: Locale, basePath:
   }
   // The practice section has no English edition yet.
   if (locale === 'zh' && /^\/zh\/practice(?:\/|$)/.test(path)) {
-    return { href: '/', text: messages.switchText, ariaLabel: messages.switchLabel };
+    return { href: '/', text: messages.switchText, ariaLabel: messages.switchHomeLabel };
+  }
+  // The old bookshelf address shows the home page.
+  if (/^\/(?:zh\/)?books\/?$/.test(path)) {
+    return { href: localePath(locale === 'zh' ? 'en' : 'zh'), text: messages.switchText, ariaLabel: messages.switchLabel };
   }
   const match = /^\/(?:zh\/)?read\/([^/]+)\/?$/.exec(path);
   if (match) {

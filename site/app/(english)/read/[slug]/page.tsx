@@ -34,6 +34,9 @@ import { authoredCaption } from '../../../../components/reading/authored-caption
 import { getMessages, localePath } from '../../../../config/i18n.ts';
 import { chapterManifest, chapterNumber, chapterPath, chaptersForBook } from '../../../../content/manifest.ts';
 import { readingMetadata } from '../../../../config/page-metadata.ts';
+import { StructuredData } from '../../../../components/structured-data.tsx';
+import { volumeOneDescription } from '../../../../content/page-descriptions.ts';
+import { chapterData } from '../../../../content/structured-data.ts';
 import { chapterProse } from '../../../../styled-system/recipes/chapter-prose.js';
 import { adaptationNote } from '../../../../styled-system/recipes/adaptation-note.js';
 
@@ -61,11 +64,12 @@ async function getChapter(params: OverviewProps['params']) {
 export async function generateMetadata({ params }: OverviewProps): Promise<Metadata> {
   const { chapter, comparison, route } = await getChapter(params);
   const proof = comparison ? undefined : revisedEnglish(chapter.id);
+  const body = (await (comparison ? getEnglishBook() : getReaderEnglishBook())).find(item => item.entry.id === chapter.id);
   return {
     ...readingMetadata('en', chapter.bookId, { kind: englishAvailability(chapter.id, comparison) === 'overview' ? 'overview' : 'chapter',
-      chapterId: chapter.id, route, title: `${proof ? proof.title : messages.chapterLabels[chapter.id]} | ${messages.title}`,
+      chapterId: chapter.id, route, title: `${proof ? proof.title : messages.chapterLabels[chapter.id]}${comparison ? ' · Original edition' : ''} | ${messages.title}`,
       alternate: comparison ? undefined : chapterPath(chapter, 'zh'),
-      description: `${messages.chapterBenefits[chapter.id] ?? proof?.title ?? chapter.title} ${englishStatus(chapter.id, comparison)}.` }),
+      description: body ? volumeOneDescription(body, 'en') : `${messages.chapterBenefits[chapter.id]} ${englishStatus(chapter.id, comparison)}.` }),
     ...(comparison ? { robots: { index: false, follow: true } } : {}),
   };
 }
@@ -98,7 +102,7 @@ async function ChapterOverview({ params }: OverviewProps) {
     const study = comparison ? undefined : volumeOneStudy(english, 'en');
     const glossary = study && glossaryForChapter(study, body);
     const stops = study ? chapterStops(study, body.entry.id, 'en') : [];
-    return <ReadingRoute stops={stops} key={body.entry.sha256}><ReaderLayout locale="en" chapter={{ bookId: chapter.bookId, title: body.title, sourceHash: body.entry.sha256, language,
+    return <ReadingRoute stops={stops} key={body.entry.sha256}>{!comparison && <StructuredData data={chapterData(body, route, 'en')} />}<ReaderLayout locale="en" chapter={{ bookId: chapter.bookId, title: body.title, sourceHash: body.entry.sha256, language,
       next: chapterEndNext('en', chapter, chapters, english) }}
       continuation={<ContinueReading bookId={chapter.bookId} locale="en" chapters={[]} english={english.map(readingLocator)} compact />}
       navigation={<BookNavigation chapters={chapters} currentId={chapter.id} locale="en" outline={outline} />}

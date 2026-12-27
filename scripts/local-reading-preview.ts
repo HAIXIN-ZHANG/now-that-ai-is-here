@@ -40,7 +40,7 @@ export async function createLocalReadingPreview({ directory, basePath, port = 43
     <h1>Local reading report</h1><p>Counts for this browser tab during this opt-in loopback preview. Open this page in the same tab after reading.</p>
     <p>Chapter body page views are full reading pages in either language. Chapter overview page views are English previews. An overview never counts as a body-open session. PDF link clicks count reader actions, not completed downloads.</p>
     <p>Reports from the automated validation command use synthetic sessions. Unknown sources stay unknown.</p>
-    <p><a href="${prefix}/">English home</a> · <a href="${prefix}/zh/">中文首页</a></p>
+    <p><a href="${prefix}${bookCatalog.work.editions.en.home}">Volume I in English</a> · <a href="${prefix}${bookCatalog.work.editions.zh.home}">第一册中文首页</a></p>
     <pre id="local-reading-report" aria-live="polite">Loading local report…</pre>${scriptTag}</html>`;
   const pdfPaths = volumeOneDownloadLinks('zh').map(({ path }) => prefix + path);
   const js = 'text/javascript; charset=utf-8';

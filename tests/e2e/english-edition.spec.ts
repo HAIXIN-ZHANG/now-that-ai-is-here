@@ -1,6 +1,6 @@
 import { site } from '../../site/config/site.ts';
-import { englishEditions, englishStatus, hasEnglishEdition, originalEnglishPath, revisedEnglish } from '../../site/content/english-edition.ts';
-import { test, expect, type Page } from '@playwright/test';
+import { englishEditions, hasEnglishEdition, originalEnglishPath, revisedEnglish } from '../../site/content/english-edition.ts';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { bookSelectionPath, getMessages, localePath } from '../../site/config/i18n.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
@@ -32,7 +32,7 @@ test('fresh English reading stays in the edition through every ordered chapter a
   expect(englishChapters.map(chapter => chapterNumber(chapter) ?? chapter.id))
     .toEqual(['opening', ...Array.from({ length: 49 }, (_, index) => index + 1), 'closing']);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(at('/'));
+  await page.goto(at('/books/ai-wrote-it/'));
   await page.locator('.v4-home-primary').click();
   for (const [index, chapter] of englishChapters.entries()) {
     const edition = localEnglishPairs.find(pair => pair.id === chapter.id);
@@ -43,7 +43,7 @@ test('fresh English reading stays in the edition through every ordered chapter a
     await expect(page).toHaveURL(new URL(at(chapterPath(chapter, 'en')), page.url()).href);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page).toHaveTitle(`${title} | ${english.title}`);
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', `${(english.chapterBenefits[chapter.id] ?? revised?.title ?? chapter.title)} ${englishStatus(chapter.id)}.`);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', english.chapterBenefits[chapter.id] ?? (chapterNumber(chapter) ? new RegExp(`^Chapter ${chapterNumber(chapter)}\\. .{40,}`) : /.{60,}/));
     await expect(article.getByRole('heading', { level: 1 })).toHaveText(title);
     expect(edition).toBeDefined();
     await expect(article).toHaveAttribute('data-chapter-id', chapter.id);
@@ -127,40 +127,29 @@ test('counterpart and stale English resume start at the chapter top while retain
 async function expectBookChoices(page: Page, locale: 'en' | 'zh') {
   await expect(page).toHaveURL(new URL(at(bookSelectionPath(locale)), page.url()).href);
   await page.evaluate(() => new Promise<number>(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve))));
-  const shelf = page.locator('#books');
-  const cards = shelf.getByRole('listitem');
+  // The Books link opens the shelf of the project home, whatever saved progress adds above it.
+  const zh = locale === 'zh';
+  const cards = page.locator('#books > ul > li');
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toHaveAttribute('data-book-state', 'readable');
-  const beta = locale === 'zh';
-  await expect(cards.nth(1)).toHaveAttribute('data-book-state', 'readable');
-  await expect(cards.nth(2)).toHaveAttribute('data-book-state', beta ? 'readable' : 'not-yet-readable');
-  await expect(shelf.locator('h3 a')).toHaveCount(beta ? 3 : 2);
-  await expect(shelf.locator('.entry-actions')).toHaveCount(beta ? 3 : 2);
-  const work = cards.nth(0);
-  const life = cards.nth(1);
-  const guide = cards.nth(2);
-  const scope = 'small:not(.entry-place)';
-  await expect(work.locator('h3 a')).toHaveAttribute('aria-current', 'page');
-  await expect(work.locator('h3 a')).toHaveAttribute('href', at(localePath(locale)));
-  await expect(work.locator('h3')).toHaveText(bookCatalog.work.editions[locale].title);
-  await expect(work.locator(scope)).toHaveText(locale === 'en' ? 'Volume I · 49 chapters' : '第一册 · 全本 49 章');
-  await expect(life.locator('h3 a')).toHaveAttribute('href', at(localePath(locale, 'books/everyday-life/')));
-  await expect(life.locator('h3')).toHaveText(bookCatalog.life.editions[locale].title);
-  await expect(life.locator(scope)).toHaveText(locale === 'en' ? 'Volume II · 52 essays · Beta' : '第二册 · 试读版 52 篇');
-  await expect(guide.locator('h3')).toHaveText(locale === 'en'
-    ? 'Leave It to the Agents. I’m Going Fishing.' : '活交给 AI，我去钓会儿鱼');
-  await expect(guide.locator(scope)).toHaveText(beta ? '制作指南 · 序、19 章与尾声' : 'Guide · No English edition yet');
-  await expect(guide.getByRole('link')).toHaveCount(beta ? 2 : 0);
-  for (const card of [work, life, guide]) {
-    await expect(card).toBeInViewport({ ratio: 1 });
-    await expect(card.locator('h3')).toBeInViewport({ ratio: 1 });
-    await expect(card.locator(scope)).toBeInViewport({ ratio: 1 });
-  }
+  const heading = zh ? 'h3' : 'h2';
+  const [work, life, guide] = [cards.nth(0), cards.nth(1), cards.nth(2)];
+  const scope = (card: Locator) => card.locator('small:not(.entry-place)').first();
+  await expect(work.locator(heading + ' a')).toHaveAttribute('href', at(bookCatalog.work.editions[locale].home));
+  await expect(work.locator(heading)).toHaveText(bookCatalog.work.editions[locale].title);
+  await expect(scope(work)).toHaveText(zh ? '第一册 · 全本 49 章' : 'Volume I · 49 chapters');
+  await expect(life.locator(heading + ' a')).toHaveAttribute('href', at(localePath(locale, 'books/everyday-life/')));
+  await expect(life.locator(heading)).toHaveText(bookCatalog.life.editions[locale].title);
+  await expect(scope(life)).toHaveText(zh ? '第二册 · 试读版 52 篇' : 'Volume II · 52 essays · Beta');
+  await expect(guide.locator(heading)).toHaveText(bookCatalog.guide.editions[locale].title);
+  await expect(scope(guide)).toHaveText(zh ? '制作指南 · 序、19 章与尾声' : 'Guide · No English edition yet');
+  await expect(guide.locator(heading + ' a')).toHaveCount(zh ? 1 : 0);
+  await expect(work.locator(heading)).toBeInViewport({ ratio: 1 });
+  await expect(scope(work)).toBeInViewport({ ratio: 1 });
   return { life };
 }
 
 for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
-  test(`first Books click exposes all three titles and statuses at ${width}px in ${locale}, with and without progress`, { tag: width === 390 ? '@local' : [] }, async ({ page }, testInfo) => {
+  test(`first Books click opens the shelf with all three titles and statuses at ${width}px in ${locale}, with and without progress`, { tag: width === 390 ? '@local' : [] }, async ({ page }, testInfo) => {
     const messages = getMessages(locale);
     const companion = at(localePath(locale, 'books/everyday-life/'));
     const chapter = at(locale === 'en' ? chapterPath(browserChapter, 'en') : aiSection);
@@ -171,18 +160,18 @@ for (const locale of ['en', 'zh'] as const) for (const width of [320, 390]) {
       await page.goto(at(bookSelectionPath(locale)));
       await setProgress(page, progress);
       const { life } = await expectBookChoices(page, locale);
-      await life.locator('h3 a').click();
+      await life.locator(locale === 'zh' ? 'h3 a' : 'h2 a').click();
       await expect(page).toHaveURL(new URL(companion, page.url()).href);
       await expect(page.getByRole('link', { name: messages.switchLabel, exact: true })).toHaveAttribute('href',
         at(localePath(locale === 'en' ? 'zh' : 'en', 'books/everyday-life/')));
-      const backToBooks = page.getByRole('link', { name: `${site.name[locale]} · ${messages.books}`, exact: true });
+      const backToBooks = page.getByRole('link', { name: `${site.name[locale]} · ${messages.home}`, exact: true });
       await expect(backToBooks).toBeInViewport();
       const others = page.locator('#books');
       expect(await others.locator('li').evaluateAll(items => items.map(item => item.getAttribute('data-edition')))).toEqual(['work', 'guide']);
       await expect(others.locator('a[aria-current]')).toHaveCount(0);
       await backToBooks.click();
-      await expect(page).toHaveURL(new URL(at(localePath(locale, 'books/')), page.url()).href);
-      await expect(page.locator('.entry-list li')).toHaveCount(3);
+      await expect(page).toHaveURL(new URL(at(localePath(locale)), page.url()).href);
+      await expect(page.locator('#books > ul > li')).toHaveCount(3);
       await page.goBack();
       await expect(page).toHaveURL(new URL(companion, page.url()).href);
       expect(await getProgress(page)).toBe(progress);
@@ -218,15 +207,15 @@ test('a returning reader who opens the shelf directly sees its title and first b
     await page.setViewportSize({ width, height });
     await page.goto('about:blank');
     await page.goto(at(bookSelectionPath('zh')));
-    // Saved progress replaces the first-visit introduction with a shorter one after the page lands.
-    await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
-    const shelf = page.locator('#books');
-    await expect(shelf.getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
-    await expect(shelf.getByRole('listitem').first()).toBeInViewport({ ratio: 1 });
+    // Saved progress adds a card above the shelf after the page lands.
+    await expect(page.locator('.landing-opening .resume-card')).toBeVisible();
+    await expect(page.locator('#books h3').first()).toBeInViewport({ ratio: 1 });
+    const inset = () => page.locator('#books').evaluate(shelf => shelf.getBoundingClientRect().top - document.querySelector('.v4-home-bar')!.getBoundingClientRect().bottom);
+    expect(await inset()).toBeGreaterThanOrEqual(0);
     // A later change above the shelf must not pull back a reader who has moved on.
     await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }));
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    await page.locator('.v4-home-hero').evaluate(element => { element.style.paddingBottom = '90px'; });
+    await page.locator('.landing-opening').evaluate(element => { element.style.paddingBottom = '90px'; });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(await page.evaluate(() => window.scrollY)).toBe(200);
   }
@@ -239,7 +228,7 @@ test('reload and Back return a reader of the shelf page to the same place', asyn
   const shelf = page.locator('#books');
   const fromTop = async () => Math.round((await shelf.boundingBox())!.y);
   const settled = async () => {
-    await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
+    await expect(page.locator('.landing-opening .resume-card')).toBeVisible();
     // Long enough to outlast the late restoration in WebKit and the saved-place delay.
     await page.waitForTimeout(300);
   };
@@ -260,21 +249,23 @@ test('reload and Back return a reader of the shelf page to the same place', asyn
   }
   // A reader who acts at once is not held in the old place.
   await page.reload();
-  await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
+  await expect(page.locator('.landing-opening .resume-card')).toBeVisible();
   await page.keyboard.press('Home');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  await page.locator('.v4-home-hero').evaluate(element => { element.style.paddingBottom = '90px'; });
+  await page.locator('.landing-opening').evaluate(element => { element.style.paddingBottom = '90px'; });
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test('Back returns a shelf reader who followed a link right after scrolling', async ({ page }) => {
-  await page.goto(at('/zh/'));
+  // Practice shares a document with Volume I's introduction, so this link leaves without a pagehide.
+  const introduction = at(bookCatalog.work.editions.zh.home);
+  await page.goto(introduction);
   await setProgress(page, savedPosition);
   await page.setViewportSize({ width: 390, height: 760 });
   for (const move of [-300, 260]) {
     await page.goto('about:blank');
-    await page.goto(at(bookSelectionPath('zh')));
+    await page.goto(introduction + '#books');
     await expect(page.locator('.v4-home-hero')).toHaveAttribute('data-returning', 'true');
     // The landing itself has been saved by now, so only the last scroll is at stake.
     await page.waitForTimeout(300);
@@ -361,7 +352,7 @@ test('landing pages switch editions by direct document navigation without racing
     if (url.searchParams.has('_rsc') || request.method() === 'HEAD') speculative.push(url.pathname);
   });
 
-  for (const path of ['/', '/read/', '/books/everyday-life/']) {
+  for (const path of ['/books/ai-wrote-it/', '/read/', '/books/everyday-life/']) {
     const chinese = at('/zh' + path), english = at(path);
     await page.goto(chinese);
     for (const [lang, target] of [['en', english], ['zh', chinese]] as const) {

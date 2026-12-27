@@ -113,7 +113,7 @@ test('Continue starts absent, records a deliberate section and returns only by e
     await settleBeforeReset(page);
   }
   await testInfo.attach('native-reload-position', { body: JSON.stringify(reloads, null, 2), contentType: 'application/json' });
-  for (const route of ['/', '/zh/']) {
+  for (const route of ['/books/ai-wrote-it/', '/zh/books/ai-wrote-it/']) {
     await page.goto(at(route), fixtureLoad(page));
     await expect(panel(page)).toHaveCount(0);
   }
@@ -322,7 +322,7 @@ test('a saved public pre-R2 heading resumes at the chapter start and the old sha
 
 test('Chinese homepage offers the deliberate saved position and restarts a stale chapter', { tag: '@smoke' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(at('/zh/'), fixtureLoad(page));
+  await page.goto(at('/zh/books/ai-wrote-it/'), fixtureLoad(page));
   const start = page.locator('.v4-home-primary'), link = page.locator('.v4-home-reading .resume-card');
   await expect(start).toHaveAccessibleName('开始阅读');
   await expect(start).toHaveAttribute('href', at(opening.href));
@@ -331,19 +331,19 @@ test('Chinese homepage offers the deliberate saved position and restarts a stale
   await ready(page);
   const heading = await section(page, 2);
   await expect.poll(() => snapshot(page)).toBe(raw(saved(chapter, heading.id)));
-  await page.goto(at('/zh/'), fixtureLoad(page));
+  await page.goto(at('/zh/books/ai-wrote-it/'), fixtureLoad(page));
   await expect(start).toHaveCount(0);
   await expect(link).toHaveAccessibleName(new RegExp('^接着读 · 第 \\d+ 章 ' + RegExp.escape(chapter.title + ' ' + heading.title) + ' · 只保存在这台设备上$'));
   await link.press('Enter');
   await expect(page.locator(`[id="${heading.id}"]`)).toBeFocused();
   await settleBeforeReset(page);
-  await page.goto(at('/zh/'), fixtureLoad(page));
+  await page.goto(at('/zh/books/ai-wrote-it/'), fixtureLoad(page));
   await seed(page, raw({ ...saved(chapter, heading.id), sourceHash: 'a'.repeat(64) }));
   await page.reload(fixtureLoad(page));
   await expect(link).toHaveAccessibleName(/^从本章开头读起 · /);
   await expect(link).toHaveAttribute('href', at(chapter.href));
   await expect(link).toHaveAccessibleName(/从章节开头/);
-  await page.goto(at('/'), fixtureLoad(page));
+  await page.goto(at('/books/ai-wrote-it/'), fixtureLoad(page));
   await expect(start).toHaveAttribute('href', at(opening.href.replace('/zh/', '/')));
   await seed(page, englishPosition, englishReadingKey);
   await page.reload(fixtureLoad(page));
@@ -381,7 +381,7 @@ test('a real read outranks chapter opens while a revision is pending, including 
   const visit = ['vctw.chapter-visit.v1', process.env.NEXT_PUBLIC_BASE_PATH ?? '', 'life', 'zh', 'essay-50'].join(':');
   const essay = at('/zh/books/everyday-life/read/essay-50/');
   const old = '1735689600000';
-  await page.goto(at('/zh/'), fixtureLoad(page));
+  await page.goto(at('/zh/books/ai-wrote-it/'), fixtureLoad(page));
   await seed(page, raw(saved(opening)));
   await seed(page, old, visit);
   await page.goto(essay, fixtureLoad(page));
@@ -398,7 +398,7 @@ test('a real read outranks chapter opens while a revision is pending, including 
   await expect(page.locator('.update-notice')).toBeAttached();
   expect(await clock()).toBe(before);
   await settleBeforeReset(page);
-  for (const [path, link] of [['/zh/', '[data-edition="life"] .entry-actions a'], ['/zh/books/', '.resume-card']]) {
+  for (const [path, link] of [['/zh/books/ai-wrote-it/', '[data-edition="life"] .entry-actions a'], ['/zh/', '.resume-card']]) {
     await page.goto(at(path), fixtureLoad(page));
     const resume = page.locator(link).first();
     await expect(resume).toHaveAttribute('href', new RegExp(essay + '#passage-'));
@@ -416,7 +416,7 @@ test('one glass card resumes from the shelf, the home and the contents', async (
   const heading = chapter.headings[1];
   await seed(page, raw(saved()));
   const href = `${at(chapter.href)}#${encodeURIComponent(heading.id)}`;
-  for (const path of ['/zh/books/', '/zh/', '/zh/read/']) {
+  for (const path of ['/zh/', '/zh/books/ai-wrote-it/', '/zh/read/']) {
     await page.goto(at(path), fixtureLoad(page));
     const card = page.locator('.resume-card');
     await expect(card).toHaveCount(1);
@@ -435,10 +435,10 @@ test('one glass card resumes from the shelf, the home and the contents', async (
     expect(violations.filter(item => item.impact === 'critical' || item.impact === 'serious').map(item => item.id)).toEqual([]);
   }
   // The longest English labels wrap at twice the text size instead of widening the page.
-  await page.goto(at('/'), fixtureLoad(page));
+  await page.goto(at('/books/ai-wrote-it/'), fixtureLoad(page));
   await seed(page, englishPosition, englishReadingKey);
   await page.setViewportSize({ width: 320, height: 844 });
-  for (const path of ['/', '/books/', '/read/']) {
+  for (const path of ['/books/ai-wrote-it/', '/', '/read/']) {
     await page.goto(at(path), fixtureLoad(page));
     await expect(page.locator('.resume-card')).toBeVisible();
     await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'));

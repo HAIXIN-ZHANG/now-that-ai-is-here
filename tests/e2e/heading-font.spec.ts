@@ -4,8 +4,13 @@ import { withBasePath } from '../../site/config/deployment.ts';
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH;
 const family = 'Vibe Heading Serif';
 
-for (const language of ['zh', 'en']) {
-  test(`${language} chapter headings swap without a disruptive layout shift`, { tag: '@local' }, async ({ page }) => {
+const chapterBody = '.chapter-prose p[id^="passage-"]:not(.chapter-opening-passage)';
+for (const [name, url, heading, prose] of [
+  ['zh chapter', '/zh/read/browser-foundations/', '.chapter-opener h1', chapterBody],
+  ['en chapter', '/read/browser-foundations/', '.chapter-opener h1', chapterBody],
+  ['Chinese landing page', '/zh/', '.landing-opening h1', '.landing-panel-opening p'],
+]) {
+  test(`${name} headings swap without a disruptive layout shift`, { tag: '@local' }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     // Capture the maximum CLS session window before any user interaction.
     await page.addInitScript(() => {
@@ -37,8 +42,7 @@ for (const language of ['zh', 'en']) {
       await route.continue();
     });
     const requested = page.waitForRequest(request => new URL(request.url()).pathname === font);
-    const url = (language === 'zh' ? '/zh' : '') + '/read/browser-foundations/';
-    const body = page.locator('.chapter-prose p[id^="passage-"]:not(.chapter-opening-passage)').first();
+    const body = page.locator(prose).first();
     const position = () => body.evaluate(async element => {
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       return element.getBoundingClientRect().top;
@@ -56,11 +60,11 @@ for (const language of ['zh', 'en']) {
       return [...fonts].some(face => face.family.includes(name) && face.status === 'loaded');
     }, family);
     expect(loaded).toBe(true);
-    await expect(page.locator('.chapter-opener h1')).toHaveCSS('font-family', new RegExp(family));
+    await expect(page.locator(heading)).toHaveCSS('font-family', new RegExp(family));
     await expect(body).not.toHaveCSS('font-family', new RegExp(family));
     const displacement = Math.abs(await position() - before);
     const cls = await page.evaluate(() => (window as Window & { __openingCLS?: number }).__openingCLS);
-    console.log(language, 'opening CLS', cls ?? 'unavailable', 'body shift (px)', displacement);
+    console.log(name, 'opening CLS', cls ?? 'unavailable', 'body shift (px)', displacement);
     if (cls !== undefined) expect(cls).toBeLessThanOrEqual(0.1);
     expect(displacement).toBeLessThan(2);
   });

@@ -8,7 +8,7 @@ export const bookCatalog = {
       en: {
         title: 'AI Wrote It. It Runs. Then What?',
         description: "Stories from the system behind the code you didn't write",
-        home: '/', entry: '/read/',
+        home: '/books/ai-wrote-it/', entry: '/read/',
         readerCover: '/covers/volume-one-en.webp',
         availability: (count: number) => completeEnglishEdition
           ? `${count} pieces in each language.`
@@ -17,7 +17,7 @@ export const bookCatalog = {
       zh: {
         title: 'AI 写完了，能跑，然后呢？',
         description: 'AI 写的代码背后，那套系统的故事',
-        home: '/zh/', entry: '/zh/read/',
+        home: '/zh/books/ai-wrote-it/', entry: '/zh/read/',
         readerCover: '/covers/volume-one-zh.webp',
         availability: (count: number) => `中文完整版 · 共 ${count} 篇可阅读。`,
       },
@@ -71,6 +71,12 @@ export function bookScope(id: BookId, locale: 'zh' | 'en') {
   return (locale === 'zh'
     ? { work: '第一册 · 全本 49 章', life: '第二册 · 试读版 52 篇', guide: '制作指南 · 序、19 章与尾声' }
     : { work: 'Volume I · 49 chapters', life: 'Volume II · 52 essays · Beta', guide: 'Guide · No English edition yet' })[id];
+}
+
+/** The short name beside a date, a place or an outline. */
+export function bookShortName(id: BookId, locale: 'zh' | 'en') {
+  return (locale === 'zh' ? { work: '第一册', life: '第二册', guide: '制作指南' }
+    : { work: 'Volume I', life: 'Volume II', guide: 'Guide' })[id];
 }
 
 export function readingRoot(bookId: BookId, locale: 'zh' | 'en') {

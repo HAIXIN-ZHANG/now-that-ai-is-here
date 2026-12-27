@@ -11,7 +11,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   const reduced = reducedMotion === 'reduce';
   test(`cover, chapter tools and map still respond with motion ${reducedMotion}`, { tag: reduced ? [] : '@local' }, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion });
-    await page.goto(at('/zh/'));
+    await page.goto(at('/zh/books/ai-wrote-it/'));
     const cover = page.locator('.v4-home-cover');
     await expect(cover).toBeVisible();
     const plane = cover.locator('.v4-cover-plane');

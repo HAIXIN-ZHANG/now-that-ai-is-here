@@ -162,7 +162,7 @@ test('mobile outline stays nearby without shifting position on opening or hiding
 
 test('both home editions preserve the reviewed reading order and mark the complete texts', async ({ page }) => {
   for (const locale of ['en', 'zh'] as const) {
-    await page.goto(at(locale === 'en' ? '/' : '/zh/'));
+    await page.goto(at(locale === 'en' ? '/books/ai-wrote-it/' : '/zh/books/ai-wrote-it/'));
     const entries = readableEdition(locale);
     await expect(page.locator('.v4-home-primary')).toHaveAttribute('href', at(chapterPath(entries[0], locale)));
     const contents = page.locator(`.v4-home-secondary a[href="${at(locale === 'en' ? '/read/' : '/zh/read/')}"]`);
@@ -189,7 +189,8 @@ test('localized chrome and matching page roles remain coherent across languages 
     await page.setViewportSize({ width, height: 900 });
     for (const locale of ['en', 'zh'] as const) for (const kind of ['home', 'index'] as const) {
       const directory = kind === 'index';
-      const route = `${locale === 'zh' ? '/zh' : ''}/${directory ? 'read/' : ''}`;
+      const path = directory ? 'read/' : 'books/ai-wrote-it/';
+      const route = `${locale === 'zh' ? '/zh' : ''}/${path}`;
       const messages = getMessages(locale);
       await page.goto(at(route));
       await expect(page.locator('html')).toHaveAttribute('lang', messages.lang);
@@ -203,7 +204,7 @@ test('localized chrome and matching page roles remain coherent across languages 
       await expect(search).toBeVisible();
       const switchLink = header.locator('a[hreflang]').filter({ visible: true }).first();
       await expect(header.locator('a[hreflang]')).toHaveCount(1);
-      await expect(switchLink).toHaveAttribute('href', at(`${locale === 'en' ? '/zh' : ''}/${directory ? 'read/' : ''}`));
+      await expect(switchLink).toHaveAttribute('href', at(`${locale === 'en' ? '/zh' : ''}/${path}`));
       await expect(switchLink).toBeVisible();
       const geometry = await search.evaluate(element => {
         const bounds = element.getBoundingClientRect();
@@ -296,7 +297,7 @@ test('approved browser chapter renders illustrative source safely and every inde
 test('enlarged header text wraps controls instead of overlapping intact book-title phrases', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   for (const locale of ['en', 'zh'] as const) {
-    await page.goto(at(locale === 'zh' ? '/zh/' : '/'));
+    await page.goto(at(locale === 'zh' ? '/zh/books/ai-wrote-it/' : '/books/ai-wrote-it/'));
     // Explicit computed-text enlargement is a text stress test, not native browser zoom.
     await page.locator('.v4-home-bar').evaluate(header => {
       const samples = [...header.querySelectorAll<HTMLElement>('*')].map(element => {
@@ -333,7 +334,7 @@ test('enlarged header text wraps controls instead of overlapping intact book-tit
 
 test('entry, truthful availability, approved chapters, previous/next and static 404', { tag: '@smoke' }, async ({ page, request }) => {
   const [opening, g01, browserChapter] = localEntries;
-  await page.goto(at('/'));
+  await page.goto(at('/books/ai-wrote-it/'));
   await expect(page).toHaveTitle(getMessages('en').title);
   await page.locator('.v4-home-secondary a[href="' + at('/read/') + '"]').click();
   await expect(page).toHaveURL(new RegExp(`${at('/read/')}$`));
@@ -391,7 +392,7 @@ test('404 footer lists the books and bookshelf for the requested language', asyn
     health.allowHttpFailure(url, 404);
     const expected = [
       bookCatalog.work.editions[locale].home, bookCatalog.life.editions[locale].home,
-      ...(zh ? [bookCatalog.guide.editions.zh.home] : []), zh ? '/zh/books/' : '/books/',
+      ...(zh ? [bookCatalog.guide.editions.zh.home] : []), zh ? '/zh/#books' : '/#books',
     ].map(at);
     for (const width of [390, 1440]) {
       await setFixtureViewport(page, { width, height: width === 390 ? 844 : 900 });
@@ -914,7 +915,7 @@ test('V2 accent bootstrap, refresh, OS, cross-tab and quota failures preserve in
   await page.evaluate(() => window.__btfTheme!.setPreference('dark'));
   await page.emulateMedia({ colorScheme: 'light' }); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const other = await context.newPage();
-  await other.goto(at('/'));
+  await other.goto(at('/books/ai-wrote-it/'));
   await other.evaluate(() => { window.localStorage.setItem('btf.accent', 'rose'); });
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'rose');
   await other.evaluate(() => { window.sessionStorage.setItem('btf.accent', 'blue'); });
@@ -1054,7 +1055,7 @@ for (const javaScriptEnabled of [true, false]) test(`reviewed source identity an
     }
     for (const locale of ['en', 'zh'] as const) {
       const messages = getMessages(locale);
-      await page.goto(`${at(locale === 'en' ? '/' : '/zh/')}`);
+      await page.goto(`${at(locale === 'en' ? '/books/ai-wrote-it/' : '/zh/books/ai-wrote-it/')}`);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', messages.description);
       await expect(page.locator('h1')).toHaveText(messages.title);
     }
@@ -1297,7 +1298,7 @@ test('V4 home uses the local cover and real localized reading links across viewp
     const m = getMessages(locale);
     const contents = locale === 'en' ? '/read/' : '/zh/read/';
     await setFixtureViewport(page, { width, height: 1000 });
-    await page.goto(at(locale === 'en' ? '/' : '/zh/'), fixtureLoad(page));
+    await page.goto(at(locale === 'en' ? '/books/ai-wrote-it/' : '/zh/books/ai-wrote-it/'), fixtureLoad(page));
     await page.evaluate(mode => { window.__btfTheme!.setPreference(mode); window.__btfTheme!.setAccent(mode === 'light' ? 'green' : 'purple'); }, mode);
     await page.reload(fixtureLoad(page));
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
@@ -1313,7 +1314,7 @@ test('V4 home uses the local cover and real localized reading links across viewp
     const shelf = page.locator('#books');
     await expect(shelf.getByRole('listitem')).toHaveCount(3);
     await expect(shelf.getByRole('link')).toHaveCount(locale === 'zh' ? 7 : 5);
-    await expect(shelf.locator('[aria-current="page"]')).toHaveAttribute('href', at(locale === 'en' ? '/' : '/zh/'));
+    await expect(shelf.locator('[aria-current="page"]')).toHaveAttribute('href', at(locale === 'en' ? '/books/ai-wrote-it/' : '/zh/books/ai-wrote-it/'));
     const second = bookCatalog.life.editions[locale];
     await expect(shelf.getByRole('link', { name: second.title, exact: true }))
       .toHaveAttribute('href', at(locale === 'en' ? '/books/everyday-life/' : '/zh/books/everyday-life/'));
@@ -1390,7 +1391,7 @@ test('V4 home keyboard navigation, real search, language switch and enlarged tex
   const { localEnglishPairs } = await import('../../site/content/local-english-pairs.ts');
   const { searchEntries } = await import('../../site/content/search.ts');
   for (const locale of ['en', 'zh'] as const) {
-    const m = getMessages(locale), home = at(locale === 'en' ? '/' : '/zh/');
+    const m = getMessages(locale), home = at(locale === 'en' ? '/books/ai-wrote-it/' : '/zh/books/ai-wrote-it/');
     await setFixtureViewport(page, { width: 1440, height: 1000 });
     await page.goto(home, fixtureLoad(page));
     const contents = page.locator('.v4-home-secondary').getByRole('link', { name: locale === 'en' ? 'Contents · 51' : '目录 · 51 篇', exact: true });
@@ -1435,13 +1436,13 @@ test('V4 home keyboard navigation, real search, language switch and enlarged tex
     await switchLink.focus();
     await expect(switchLink).toBeFocused();
     await switchLink.press('Enter');
-    await expect(page).toHaveURL(new URL(at(targetLocale === 'zh' ? '/zh/' : '/'), page.url()).href);
+    await expect(page).toHaveURL(new URL(at(targetLocale === 'zh' ? '/zh/books/ai-wrote-it/' : '/books/ai-wrote-it/'), page.url()).href);
     await expect(page.locator('html')).toHaveAttribute('lang', targetMessages.lang);
     await expect(page.locator('#book-title')).toBeVisible();
     await expect(page.locator('#book-title')).toHaveText(targetMessages.title);
     await settleBeforeReset(page);
   }
-  await page.goto(at('/zh/'), fixtureLoad(page));
+  await page.goto(at('/zh/books/ai-wrote-it/'), fixtureLoad(page));
   await page.evaluate(() => {
     const elements = [...window.document.querySelectorAll<HTMLElement>(
       '.v4-home-bar a, .v4-home-bar button, .v4-home-introduction h1, .v4-home-introduction p, .v4-home-reading a, .v4-home-shelf h3 a, .v4-home-shelf small')];
@@ -1462,7 +1463,7 @@ test('V4 homepage keeps local cover, chapter links and native desktop disclosure
   const page = await context.newPage();
   try {
     for (const locale of ['en', 'zh'] as const) {
-      const home = at(locale === 'en' ? '/' : '/zh/'), directory = at(locale === 'en' ? '/read/' : '/zh/read/');
+      const home = at(locale === 'en' ? '/books/ai-wrote-it/' : '/zh/books/ai-wrote-it/'), directory = at(locale === 'en' ? '/read/' : '/zh/read/');
       const companion = at(locale === 'en' ? '/books/everyday-life/' : '/zh/books/everyday-life/');
       const entries = readableEdition(locale);
       await page.setViewportSize({ width: 390, height: 844 });
@@ -1614,7 +1615,7 @@ test('Chinese and English homes and contents share one layout', async ({ page })
   };
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [kind, routes] of [['home', ['/zh/', '/']], ['contents', ['/zh/read/', '/read/']]] as const) {
+    for (const [kind, routes] of [['home', ['/zh/books/ai-wrote-it/', '/books/ai-wrote-it/']], ['contents', ['/zh/read/', '/read/']]] as const) {
       const layouts = [];
       for (const route of routes) {
         await page.goto(at(route));
@@ -1689,10 +1690,10 @@ test('V4 directory shows real localized reading rows across viewports and appear
       await expect(openers).toHaveCount(8);
       expect(await openers.evaluateAll(links => links.map(link => link.getAttribute('href'))))
         .toEqual(Array.from({ length: 8 }, (_, i) => at('/read/parts/' + (i + 1) + '/')));
-      await expect(page.locator('.v4-home-bar .v4-home-brand')).toHaveAttribute('href', at('/books/'));
+      await expect(page.locator('.v4-home-bar .v4-home-brand')).toHaveAttribute('href', at('/'));
     } else {
       await expect(page.locator('.reading-index').getByRole('link', { name: '全书地图', exact: true })).toHaveAttribute('href', at('/zh/read/map/'));
-      await expect(page.locator('.v4-home-bar .v4-home-brand')).toHaveAttribute('href', at('/zh/books/'));
+      await expect(page.locator('.v4-home-bar .v4-home-brand')).toHaveAttribute('href', at('/zh/'));
     }
     const geometry = await page.locator('.reading-index').evaluate(element => {
       const rect = element.getBoundingClientRect(), style = window.getComputedStyle(element);
@@ -1812,10 +1813,10 @@ test('V4 directory retains real chapter routes and bilingual 404 without JavaScr
       await page.setViewportSize({ width: 1440, height: 950 });
       await page.goto(at(locale === 'en' ? '/read/' : '/zh/read/'));
       const shelf = page.locator('.v4-home-bar .v4-home-brand');
-      await expect(shelf).toHaveAttribute('href', at(locale === 'en' ? '/books/' : '/zh/books/'));
+      await expect(shelf).toHaveAttribute('href', at(locale === 'en' ? '/' : '/zh/'));
       await shelf.click();
-      const home = page.locator('[data-edition="work"] h2 a');
-      await expect(home).toHaveAttribute('href', at(locale === 'en' ? '/' : '/zh/'));
+      const home = page.locator('[data-edition="work"] :is(h2, h3) a');
+      await expect(home).toHaveAttribute('href', at(locale === 'en' ? '/books/ai-wrote-it/' : '/zh/books/ai-wrote-it/'));
       await home.click();
       await expect(page.locator('#book-title')).toBeVisible();
       await page.setViewportSize({ width: 320, height: 844 });
