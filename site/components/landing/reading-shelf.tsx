@@ -45,7 +45,7 @@ export function ReadingShelf({ items }: { items: ShelfItem[] }) {
           <p>{hooks[id].map(line => <span key={line}>{line}</span>)}</p>
           <div className="landing-actions">
             <StartReading item={item} title={title} />
-            <OutlineButton id={id} locale="zh" open={open} onClick={() => outline.toggle(id)} />
+            <OutlineButton id={id} locale="zh" open={open} onClick={outline.toggle(id)} />
           </div>
         </div>
         <BookOutline id={id} locale="zh" rows={rows} open={open} onClose={() => outline.close(id)} />

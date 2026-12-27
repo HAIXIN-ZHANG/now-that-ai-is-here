@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { bookCatalog, bookShortName, readingRoot, type BookId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
@@ -14,13 +14,24 @@ const buttonId = (id: BookId) => panelId(id) + '-button';
 /** Shows one book's outline at a time. Closing it, or pressing Escape inside its book, returns focus to the button that opened it. */
 export function useBookOutline() {
   const [shown, show] = useState<BookId | null>(null);
+  useEffect(() => {
+    const panel = shown && document.getElementById(panelId(shown));
+    // On a phone the outline can open below the window. Bring in just enough of the page to show it.
+    if (!panel || panel.firstElementChild!.getBoundingClientRect().bottom <= window.innerHeight) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panel.scrollIntoView({ block: 'nearest', behavior: calm ? 'instant' : 'smooth' });
+  }, [shown]);
   function close(id: BookId) {
     show(null);
     document.getElementById(buttonId(id))?.focus();
   }
   return {
     shown, close,
-    toggle: (id: BookId) => show(shown === id ? null : id),
+    toggle: (id: BookId) => (event: MouseEvent<HTMLElement>) => {
+      // Safari does not focus a button that is clicked, and Escape would then not reach this book.
+      event.currentTarget.focus({ preventScroll: true });
+      show(shown === id ? null : id);
+    },
     closeOnEscape: (id: BookId) => (event: KeyboardEvent) => { if (shown === id && event.key === 'Escape') close(id); },
   };
 }
@@ -50,7 +61,7 @@ function cutThroughRow(list: HTMLDivElement | null) {
 }
 
 /** Without JavaScript the same place links to the book's own contents page. */
-export function OutlineButton({ id, locale, open, onClick }: { id: BookId; locale: Locale; open: boolean; onClick: () => void }) {
+export function OutlineButton({ id, locale, open, onClick }: { id: BookId; locale: Locale; open: boolean; onClick: (event: MouseEvent<HTMLElement>) => void }) {
   const label = locale === 'zh' ? '目录' : 'Contents';
   const name = label + ' · ' + bookCatalog[id].editions[locale]!.title;
   return <>

@@ -109,7 +109,7 @@ export function ShelfCards({ items }: { items: ShelfItem[] }) {
           <blockquote>{hints[item.id]}</blockquote>
           {item.home && <div className="shelf-actions">
             <EditionActions item={item} locale="en" />
-            {!!item.outline?.length && <OutlineButton id={item.id} locale="en" open={open} onClick={() => outline.toggle(item.id)} />}
+            {!!item.outline?.length && <OutlineButton id={item.id} locale="en" open={open} onClick={outline.toggle(item.id)} />}
           </div>}
         </div>
         {!!item.outline?.length && <BookOutline id={item.id} locale="en" rows={item.outline} open={open} onClose={() => outline.close(item.id)} />}
