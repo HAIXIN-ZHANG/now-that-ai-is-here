@@ -2,7 +2,9 @@ import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { localEntries } from '../../site/content/local-edition.ts';
 import { readingKey } from '../../site/reading-progress/store.ts';
-import { computer, expect, expectNoSidewaysScroll, expectReadable, largeText, open, phone, place, store, tabKey, test } from './reader.ts';
+import {
+  byId, computer, expect, expectNoSidewaysScroll, expectReadable, largeText, open, phone, place, readOn, ready, store, tabKey, test,
+} from './reader.ts';
 
 const chapter = '/zh/read/browser-foundations/';
 const pageKinds = ['/zh/', '/', '/zh/books/ai-wrote-it/', '/zh/books/everyday-life/', '/zh/read/', '/zh/read/map/', chapter, '/zh/books/volume-one/updates/',
@@ -94,23 +96,38 @@ for (const size of [phone, computer]) {
   });
 }
 
+const ring = (page: Page) => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle !== 'none');
+
 test.describe('by touch', () => {
   test.use({ hasTouch: true, viewport: phone });
+  for (const [act, shown] of [['tap', false], ['click', false], ['press', true]] as const) {
+    test(`Continue opened with a ${act} ${shown ? 'shows' : 'hides'} the ring on the paragraph`, { tag: '@safari' }, async ({ page }) => {
+      await open(page, chapter);
+      const paragraph = await readOn(page, 2500);
+      await open(page, '/zh/');
+      const card = page.locator('.resume-card');
+      await (act === 'press' ? card.press('Enter') : card[act]());
+      await ready(page);
+      // Focus moves there each time, so a screen reader or the next Tab starts from the right place.
+      await expect(byId(page, paragraph)).toBeFocused();
+      expect(await ring(page)).toBe(shown);
+    });
+  }
+
   test('a panel shows no keyboard ring until the reader uses a key', { tag: '@safari' }, async ({ page }) => {
     await open(page, chapter);
-    const ring = () => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle !== 'none');
     const close = page.locator('dialog[open] button', { hasText: /^(完成|关闭)$/ });
     for (const opener of [page.locator('.chapter-language-trigger'), page.locator('.reader-dock .reader-contents .reader-dock-action')]) {
       await opener.tap();
       // Focus still moves into the panel, for screen readers and keyboards.
       await expect(close).toBeFocused();
-      expect(await ring()).toBe(false);
+      expect(await ring(page)).toBe(false);
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Tab');
-      expect(await ring()).toBe(true);
+      expect(await ring(page)).toBe(true);
       await close.tap();
       await expect(page.locator('dialog[open]')).toHaveCount(0);
-      expect(await ring()).toBe(false);
+      expect(await ring(page)).toBe(false);
     }
   });
 });
