@@ -35,7 +35,7 @@ test('guide shelf and directory label only the last three drafts', async ({ page
   const drafts = ['incident', 'fishing', 'closing'].map(slug => directory + slug + '/');
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(at('/zh/books/'));
+    await page.goto(at('/zh/'));
     const guide = page.locator('#books [data-edition="guide"]');
     await expect(guide.locator('small').first()).toHaveText('制作指南 · 序、19 章与尾声');
     await guide.locator('button[aria-controls]').click();
@@ -57,7 +57,7 @@ test('guide shelf and directory label only the last three drafts', async ({ page
 });
 
 test('the English shelf keeps its own opening without practice', async ({ page }) => {
-  await page.goto(at('/books/'));
+  await page.goto(at('/'));
   await expect(page.locator('h1')).toHaveText('On software, work, and everyday life.');
   await expect(page.locator('h1 + p')).toHaveCount(0);
   await expect(page.locator('.practice-panel, .landing-panel')).toHaveCount(0);
@@ -300,7 +300,7 @@ test('a returning reader on a phone gets the resume button on its own row', asyn
   await page.mouse.wheel(0, 1000);
   await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, readingKey('life', 'en'))).toBe('essay-46');
   const row = page.locator('#books [data-edition="life"] .shelf-actions');
-  await focusBeforeRestore(page, at('/books/'), root + 'opening/', row.locator('.entry-actions a').first());
+  await focusBeforeRestore(page, at('/'), root + 'opening/', row.locator('.entry-actions a').first());
   const [resume, restart] = [/^Continue/, /^Start again/].map(name => row.getByRole('link', { name }));
   await expect(restart).toBeFocused();
   const [first, second, contents, all] = await Promise.all([resume, restart, row.getByRole('button', { name: 'Contents' }), row]
@@ -331,7 +331,7 @@ if (editions.length) {
     // The Chinese landing page has one main link per book. The English shelf keeps its separate Start again.
     const main = locale === 'zh' ? '.landing-primary' : '.entry-actions a', heading = locale === 'zh' ? 'h3 a' : 'h2 a';
     test(locale + ' shelf separates home, opening, saved location and language', async ({ page, request }) => {
-      const shelf = at(locale === 'zh' ? '/zh/books/' : '/books/');
+      const shelf = at(locale === 'zh' ? '/zh/' : '/');
       const books = editions.filter(item => item.locale === locale);
       await page.goto(shelf);
       const rows = page.locator('#books li');
@@ -372,7 +372,7 @@ if (editions.length) {
         const key = readingKey(bookId, locale);
         await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? '{}').chapterId, key)).toBe(target.slug);
         await page.locator('.reader-header-books a').press('Enter');
-        await expect(page).toHaveURL(new URL(shelf, page.url()).href);
+        await expect(page).toHaveURL(new URL(shelf + '#books', page.url()).href);
         const actions = card.locator(main);
         await expect(actions).toHaveCount(locale === 'zh' ? 1 : 2);
         await expect(actions.first()).toHaveAccessibleName((locale === 'zh' ? '继续阅读 · ' : 'Continue · ') + title);
@@ -411,7 +411,7 @@ if (editions.length) {
 
     test(locale + ' shelf and book home keep one focused action for a stale opening', async ({ page }) => {
       const zh = locale === 'zh';
-      const shelf = at(zh ? '/zh/books/' : '/books/');
+      const shelf = at(zh ? '/zh/' : '/');
       const home = at(previewRoot('life', locale));
       const start = home + 'read/opening/';
       const restart = zh ? '从本章开头读起' : 'Open chapter start';
@@ -469,7 +469,7 @@ if (editions.length) {
     try {
       for (const { bookId, locale } of editions) {
         const route = at(previewRoot(bookId, locale));
-        for (const url of [at(locale === 'zh' ? '/zh/books/' : '/books/'), route]) {
+        for (const url of [at(locale === 'zh' ? '/zh/' : '/'), route]) {
           await page.goto(url);
           await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'));
           for (const width of [320, 390, 768, 1280]) {

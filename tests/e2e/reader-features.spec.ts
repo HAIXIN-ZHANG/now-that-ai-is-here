@@ -74,7 +74,7 @@ for (const input of ['mouse', 'touch'] as const) {
 test('edition logs and shelf show the latest release and retain language-specific section links without JS', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   for (const [home, label, count] of [
-    ['/zh/', '更新记录', 23], ['/', 'Updates', 18], ['/zh/books/everyday-life/', '更新记录', 2],
+    ['/zh/books/ai-wrote-it/', '更新记录', 23], ['/books/ai-wrote-it/', 'Updates', 18], ['/zh/books/everyday-life/', '更新记录', 2],
     ['/books/everyday-life/', 'Updates', 2], ['/zh/books/production-guide/', '更新记录', 1],
   ] as const) {
     await page.goto(at(home));
@@ -85,12 +85,12 @@ test('edition logs and shelf show the latest release and retain language-specifi
     const dates = page.locator('.update-log time');
     await expect(links).toHaveCount(count);
     await expect(page.locator('.update-empty')).toHaveCount(0);
-    if (home === '/zh/' || home === '/') {
-      const zh = home === '/zh/';
+    if (home === '/zh/books/ai-wrote-it/' || home === '/books/ai-wrote-it/') {
+      const zh = home === '/zh/books/ai-wrote-it/';
       const first = links.first();
       await expect(dates.first()).toHaveAttribute('datetime', '2026-12-23');
       await expect(first).toContainText(zh ? '第 5 章' : 'Chapter 5');
-      await expect(first).toHaveAttribute('href', new RegExp('^' + at(home + 'read/p2-one-less-click/#')));
+      await expect(first).toHaveAttribute('href', new RegExp('^' + at((zh ? '/zh' : '') + '/read/p2-one-less-click/#')));
       await first.click();
       await expect(page.locator(':target')).toBeInViewport();
     } else if (home.endsWith('/everyday-life/')) {
@@ -116,7 +116,7 @@ test('edition logs and shelf show the latest release and retain language-specifi
     }
   }
   // The Chinese landing page has its own test in landing-page.spec.ts.
-  await page.goto(at('/books/'));
+  await page.goto(at('/'));
   const latest = page.locator('.shelf-latest');
   await expect(latest.locator('time')).toHaveAttribute('datetime', '2026-12-23');
   await expect(latest.locator('a').last()).toHaveAttribute('href', at('/books/volume-one/updates/'));
@@ -212,7 +212,7 @@ test('empty search offers a saved place, routes and revisions by keyboard', asyn
     const box = search.getByRole('combobox');
     const groups = search.getByRole('group');
     const options = search.getByRole('option');
-    await page.goto(at(prefix + '/books/'));
+    await page.goto(at(prefix + '/'));
     await page.locator('.search-trigger:visible').click();
     // Nothing is saved yet, so search starts with the routes.
     await expect(groups).toHaveCount(2);
@@ -229,7 +229,7 @@ test('empty search offers a saved place, routes and revisions by keyboard', asyn
     const saved = 'vctw.reading.v1.life.' + (prefix ? 'zh' : 'en') + '.last.point';
     await expect.poll(() => page.evaluate(key => localStorage.getItem(key), saved)).toContain('"point"');
     const place = await page.evaluate(() => window.scrollY);
-    await page.goto(at(prefix + '/books/'));
+    await page.goto(at(prefix + '/'));
     await page.locator('.search-trigger:visible').click();
     await expect(groups).toHaveCount(3);
     for (const [i, label] of labels.entries()) await expect(groups.nth(i)).toHaveAccessibleName(label);
@@ -255,7 +255,7 @@ test('empty search offers a saved place, routes and revisions by keyboard', asyn
 
 test('phone search opens a suggested route by touch and keeps results working without suggestions', async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 375, height: 667 } });
-  await page.goto(at('/zh/books/'));
+  await page.goto(at('/zh/'));
   await page.locator('.search-trigger:visible').tap();
   const search = page.locator('.desktop-palette');
   const route = search.getByRole('option').filter({ hasText: '后端路线' });
@@ -269,7 +269,7 @@ test('phone search opens a suggested route by touch and keeps results working wi
   await route.tap();
   await expect(page).toHaveURL(at('/zh/read/p3-request/?route=backend'));
   await page.route('**/suggestions-zh.json', route => route.abort());
-  await page.goto(at('/zh/books/'));
+  await page.goto(at('/zh/'));
   await page.locator('.search-trigger:visible').tap();
   await expect(search.locator('.palette-empty')).toHaveText('搜索已提供的章节');
   await search.getByRole('combobox').fill('浏览器');

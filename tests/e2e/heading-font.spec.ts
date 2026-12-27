@@ -8,7 +8,7 @@ const chapterBody = '.chapter-prose p[id^="passage-"]:not(.chapter-opening-passa
 for (const [name, url, heading, prose] of [
   ['zh chapter', '/zh/read/browser-foundations/', '.chapter-opener h1', chapterBody],
   ['en chapter', '/read/browser-foundations/', '.chapter-opener h1', chapterBody],
-  ['Chinese landing page', '/zh/books/', '.landing-opening h1', '.landing-panel-opening p'],
+  ['Chinese landing page', '/zh/', '.landing-opening h1', '.landing-panel-opening p'],
 ]) {
   test(`${name} headings swap without a disruptive layout shift`, { tag: '@local' }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

@@ -16,7 +16,7 @@ test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 test('route parameters and visit notices respect each book and language', async ({ page }) => {
   const keys = editions.map(([id, locale, chapter]) => ['vctw.chapter-visit.v1', base, id, locale, chapter].join(':'));
   const old = '1735689600000';
-  await page.goto(at('/'));
+  await page.goto(at('/books/ai-wrote-it/'));
   await page.evaluate(({ keys, old }) => keys.forEach(key => localStorage.setItem(key, old)), { keys, old });
 
   for (const [index, [id, , chapter, root, book]] of editions.entries()) {
@@ -78,7 +78,7 @@ test('opening old mixed bookmarks deduplicates revisions without rewriting the l
     original, { ...original, href: path, label: '同一位置' },
     { title: 'Chapter 2', label: 'English bookmark', href: at('/read/browser-foundations/') },
   ]);
-  await page.goto(at('/zh/'));
+  await page.goto(at('/zh/books/ai-wrote-it/'));
   await page.evaluate(({ key, saved }) => localStorage.setItem(key, saved), { key, saved });
   for (const [url, button, label] of [
     [at('/zh/books/everyday-life/read/essay-01/'), '书签', null],

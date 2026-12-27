@@ -9,7 +9,7 @@ import { publishedLog } from '../../site/content/published-log.ts';
 import { readingKey } from '../../site/reading-progress/store.ts';
 
 const at = (path: string) => withBasePath(path, process.env.NEXT_PUBLIC_BASE_PATH ?? '');
-const landing = at('/zh/books/');
+const landing = at('/zh/');
 const practiceKey = 'vctw.practice.v1';
 const life = previewEditions().find(book => book.bookId === 'life' && book.locale === 'zh')!;
 const essay = life.entries.find(entry => entry.slug === 'essay-46')!;
@@ -185,7 +185,7 @@ for (const { name, key, link, around, start, next, startHref, first, second, hre
     await agrees(page, 0);
     await page.locator(link).focus();
     const other = await context.newPage();
-    await other.goto(at('/zh/'));
+    await other.goto(at('/zh/books/ai-wrote-it/'));
     await other.evaluate(([key, value]) => localStorage.setItem(key, value), [key, second]);
     await agrees(page, 1);
     await expect(page.locator(link)).toBeFocused();

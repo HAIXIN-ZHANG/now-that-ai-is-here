@@ -1,5 +1,6 @@
 import { test, expect as assertions } from '@playwright/test';
 import { revisedPdfReference } from '../../site/content/downloads.ts';
+import { readingRoot } from '../../site/config/books.ts';
 import { withBasePath } from '../../site/config/deployment.ts';
 
 const expect = assertions.configure({ timeout: 3000 });
@@ -181,8 +182,8 @@ test('the next-chapter button stays through an iPhone bounce until the reader re
 
 for (const locale of ['zh', 'en'] as const) {
   test(`${locale} reading routes need a choice and leave ordinary chapter order intact`, async ({ page }) => {
-    const home = at(locale === 'zh' ? '/zh/' : '/');
-    const read = home + 'read/';
+    const home = at(locale === 'zh' ? '/zh/books/ai-wrote-it/' : '/books/ai-wrote-it/');
+    const read = at(readingRoot('work', locale));
     const six = read + '05-enrolment-controls/';
     const next = page.locator('.chapter-end a[rel="next"]');
     const progress = page.locator('.study-route-progress');

@@ -4,12 +4,14 @@ import { listPlaces, listState, practiceList, practiceLists, practiceProject, pr
 
 const url = (path: string) => withBasePath('/zh/' + path, process.env.NEXT_PUBLIC_BASE_PATH ?? '');
 const topic = 'practice/git-and-github/git-04-undo/';
+// The panel on Volume I's introduction. landing-page.spec.ts covers the project home.
+const volumeOne = 'books/ai-wrote-it/';
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('a reader finds a checklist, copies a prompt and returns from the home page', async ({ page, context, browserName }) => {
+test('a reader finds a checklist, copies a prompt and returns from Volume I', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Reading the clipboard back needs Chromium.');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   await page.getByRole('link', { name: '挑一份清单' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '动手做' })).toBeVisible();
   await expect(page.locator('.v4-home-practice')).toHaveAttribute('aria-current', 'page');
@@ -21,7 +23,7 @@ test('a reader finds a checklist, copies a prompt and returns from the home page
   await expect(page.getByRole('button', { name: '已复制，去贴给 AI' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(practiceTopic('git-04-undo')!.prompt);
 
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   const panel = page.locator('.practice-panel');
   await expect(panel).toContainText('上次做到 · Git 和 GitHub · 第 6 个');
   await panel.getByRole('link', { name: /接着来/ }).click();
@@ -102,15 +104,15 @@ test('the project goes on from a topic reached through its checklist', async ({ 
   await expect(page).toHaveURL(/course-signup\/git-07-remote\/$/);
 });
 
-test('the home page, the practice page and the project agree on where to go on', async ({ page }) => {
+test('Volume I, the practice page and the project agree on where to go on', async ({ page }) => {
   await page.goto(url('practice/course-signup/git-01-first-commit/'));
   await page.locator('.practice-goal-list label').first().click();
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   await expect(page.locator('.practice-panel')).toContainText('上次做到 · 课程报名系统 · 第 5 个');
   await page.goto(url('practice/course-signup/git-01-first-commit/'));
   await page.getByText('这个我会了').click();
 
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   await expect(page.locator('.practice-panel')).toContainText('接下来 · 课程报名系统 · 第 6 个');
   await page.goto(url('practice/course-signup/'));
   await expect(page.getByRole('link', { name: '接着做第 6 个' })).toBeVisible();
@@ -144,7 +146,7 @@ test('a finished list offers nothing to go on with', async ({ page }) => {
   await expect(project).toBeVisible();
   // Nothing is left to do in it, so it no longer stands out.
   expect(await project.getAttribute('class')).not.toBe(strong);
-  await page.goto(url(''));
+  await page.goto(url(volumeOne));
   await expect(page.getByRole('link', { name: '挑一份清单' })).toBeVisible();
 });
 

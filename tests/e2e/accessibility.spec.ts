@@ -4,10 +4,10 @@ import { withBasePath } from '../../site/config/deployment.ts';
 
 const chapter = '/zh/read/browser-foundations/';
 const checks = [
-  ['home', '/zh/', '#reading-routes'],
-  ['Chinese landing page', '/zh/books/', '#updates'],
-  ['Chinese landing page in dark', '/zh/books/', '#updates'],
-  ['English shelf', '/books/', 'main'],
+  ['home', '/zh/books/ai-wrote-it/', '#reading-routes'],
+  ['Chinese landing page', '/zh/', '#updates'],
+  ['Chinese landing page in dark', '/zh/', '#updates'],
+  ['English shelf', '/', 'main'],
   ['Volume II', '/zh/books/everyday-life/', '.entry-primary'],
   ['practice index', '/zh/practice/', '.practice-start'],
   ['practice project', '/zh/practice/course-signup/', '.practice-version'],

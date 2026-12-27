@@ -153,7 +153,7 @@ test('same-page missing and malformed headings recover at the chapter start and 
 });
 
 test('a new page with an invalid heading preserves its query and current Chinese and English progress', async ({ page, context }) => {
-  await page.goto(at('/zh/'));
+  await page.goto(at('/zh/books/ai-wrote-it/'));
   const chinese = JSON.stringify({ version: 1, chapterId: savedChapter!.id, headingId: null, sourceHash: savedChapter!.sha256 });
   const english = JSON.stringify({ version: 1, chapterId: 'F01', headingId: null, sourceHash: englishEditions.F01.sha256 });
   await page.evaluate(({ chineseKey, englishKey, chinese, english }) => {

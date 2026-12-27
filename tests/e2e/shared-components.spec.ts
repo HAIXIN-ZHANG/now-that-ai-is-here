@@ -64,7 +64,7 @@ test('the older copy keeps the selected passage and its menu', async ({ page }) 
 
 test('every back link names its destination and goes up one level', async ({ page }) => {
   const links: [path: string, name: string, destination: string][] = [
-    ['/zh/read/', 'AI 写完了，能跑，然后呢？', '/zh/'],
+    ['/zh/read/', 'AI 写完了，能跑，然后呢？', '/zh/books/ai-wrote-it/'],
     ['/books/everyday-life/read/', 'Where Does the Saved Time Go?', '/books/everyday-life/'],
     ['/zh/books/production-guide/known-issues/', '活交给 AI，我去钓会儿鱼', '/zh/books/production-guide/'],
     ['/read/parts/1/', 'Back to contents', '/read/'],
@@ -243,7 +243,7 @@ test('plain buttons never show the browser’s grey box and keep their size and 
     await expect(button).toHaveCSS('outline-style', 'solid');
   };
 
-  await page.goto(at('/zh/'));
+  await page.goto(at('/zh/books/ai-wrote-it/'));
   await page.locator('.v4-home-bar .appearance-trigger').press('Enter');
   await usable(page.locator('.v4-home-bar').getByRole('button', { name: '恢复默认字号', exact: true }));
   expect(await greyBoxes()).toEqual([]);
