@@ -669,7 +669,7 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
       .filter(item => item.kind === 'chapter' && item.bookId === bookId && item.locale === locale).map(item => basePath + item.route);
     const required = kind === 'home' ? [basePath + route + 'read/', chapterLinks[0]] : chapterLinks;
     for (const href of required) assert.ok(links.some(link => link.href === href), page + ': missing link to ' + href);
-    if (kind !== 'chapter') assert.ok(html.includes('© ' + escapeHtml(shelf.author)) && html.includes('>' + escapeHtml(shelf.licence.name) + '<'), page + ': wrong rights');
+    if (kind !== 'chapter') assert.ok(html.includes('© <!-- -->' + escapeHtml(shelf.author)) && html.includes('>' + escapeHtml(shelf.licence.name) + '<'), page + ': wrong rights');
   } else if (kind === 'home' || kind === 'shelf') {
     assert.ok(html.includes('id="main"') && html.includes('btf-theme-bootstrap'), page + ': missing reader shell');
     const hrefs = new Set(links.map(link => link.href));
