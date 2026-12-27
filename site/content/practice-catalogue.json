@@ -1341,6 +1341,31 @@
       "slug": "node-and-express",
       "name": "Node.js 和 Express",
       "field": "后端",
+      "overview": {
+        "line": "网页关了就没了，它得一直开着，谁来都要答。",
+        "stages": [
+          {
+            "name": "它怎么活着",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "听懂来的人",
+            "start": 4,
+            "end": 7
+          },
+          {
+            "name": "把规矩理清楚",
+            "start": 8,
+            "end": 11
+          },
+          {
+            "name": "天天开着也放心",
+            "start": 12,
+            "end": 15
+          }
+        ]
+      },
       "topics": [
         {
           "id": "node-and-express-nodejs-and-browser-javascript-whats-different",
