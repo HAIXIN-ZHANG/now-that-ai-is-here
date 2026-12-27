@@ -46,7 +46,10 @@ A work opens in the shared reader below `/books/`. Another address or a new sect
 
 **A book on the shelf is one folder, and needs no code change.** The folder name is its ID and its address, `/books/<id>/`, and never changes after publication. Private books live in `.local/shelf/` of the main checkout, which git ignores and every worktree shares. Only the server that `npm run shelf preview` starts reads that folder. A build never does (**checked**).
 
-1. `npm run shelf new "书名" paper-boat` makes the private folder. The address is optional, but choose it before publishing.
+1. `npm run shelf new "书名" paper-boat` makes the private folder. The address is optional, but choose it before publishing. With a finished manuscript, start with `npm run shelf import ~/Desktop/story.docx "书名" paper-boat` instead. It shows how it would split the file, writes the private book after a typed yes, and never changes the file:
+   - Word (`.docx`) splits at heading styles, Markdown at `#` headings outside code blocks. The chapters are the highest level that has more than one heading, and `level=2` chooses another. A Word file without heading styles and plain text split at lines such as 第一章, 序, 番外 or Chapter 1;
+   - text before the first heading becomes the preface. Bold, italics, footnotes and tables in Word are lost, and the command counts them;
+   - it stops at an empty chapter, two chapters with one title, and any picture, because a chapter cannot hold one.
 2. Write one file per chapter and language: `zh/01.md`, `en/01.md`. The number is the chapter's address for good, and `00` is a preface. The first line is the title. A `.txt` file works too, one paragraph per line. One language is enough.
 3. Fill in `book.json`: a one-line description per language, `category`, `finished` (`true` once the last chapter is written, or `{ "zh": true, "en": false }`), and the book's own `rights`. Missing rights stop the build. A cover is optional: `cover.webp`, or `cover-zh.webp` and `cover-en.webp`, below 1 MB. These are optional too:
    - `tags`: up to six keys, such as `["mystery", "history"]`;
@@ -71,7 +74,9 @@ Publishing builds and checks the whole shelf in `.artifacts/shelf/` and exchange
 
 A language counts as finished for readers when its last chapter is written and every chapter is out. Each language has its own dates for its first chapter, its latest new chapter and its latest correction. A published number is never given to another text (**checked**): a new chapter takes an unused number, and `places` says where it stands.
 
-The shelf opens by itself with its first published book. `codegen` tells browser code only yes or no, as `shelfIsOpen`. `shelfList()` in [`shelf-books.ts`](../site/content/shelf-books.ts) gives that page its rows, and [`shelf-list.ts`](../site/content/shelf-list.ts) sorts, filters and searches them in the browser.
+**To take something back**, run `npm run shelf withdraw paper-boat 04`, with `en/04` for one language or `all` for the whole book. It removes the texts, and the PDF of that language, because a PDF holds every chapter. A whole book also loses its cover, description, search and sitemap entries. The addresses stay with a short notice, their numbers are never used again, and saved places and bookmarks lead to the notice or the book. This takes effect with the next release. It does not take back what was already pushed: the text stays in Git history and in every copy made since.
+
+The shelf opens by itself with its first published book, and closes when the last one is withdrawn. `codegen` tells browser code only yes or no, as `shelfIsOpen`. `shelfList()` in [`shelf-books.ts`](../site/content/shelf-books.ts) gives that page its rows, and [`shelf-list.ts`](../site/content/shelf-list.ts) sorts, filters and searches them in the browser.
 
 ### Design system
 

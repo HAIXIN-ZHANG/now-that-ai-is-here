@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
-import { readShelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
+import { readableBooks, readShelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { locales, type BookFile } from '../site/content/shelf-file.ts';
 import { changedFiles, discardChange, applyChange, type Change } from './shelf-change.ts';
 
@@ -70,24 +70,48 @@ export function describePublish(change: Change, draft: ShelfBook) {
   ].join('\n');
 }
 
+export function describeWithdraw(change: Change) {
+  const { id, book, before, after, candidate } = change;
+  const old = JSON.parse(before.get(path.join(id, 'book.json'))!.toString()) as BookFile;
+  const gone = [...before.keys()].filter(name => name.startsWith(id + path.sep) && !after.has(name)).map(name => path.relative(id, name));
+  const recorded = locales.flatMap(locale => Object.keys(book.file.editions?.[locale]?.withdrawn ?? {})
+    .filter(slug => !old.editions?.[locale]?.withdrawn?.[slug]).map(slug => `${locale}/${slug}`));
+  const closed = locales.filter(locale => old.editions?.[locale] && !book.editions[locale]);
+  return [
+    `Taken back from ${id}: ${recorded.join(', ')}`,
+    `  removed  ${gone.join(', ')}`,
+    ...closed.length ? [`  no edition is left in ${closed.map(locale => zhOrEn[locale]).join(' or ')}`] : [],
+    '  From the next release on, the lists, the search and the sitemap no longer have it.',
+    '  Each address keeps a short notice without the text. Its number is never used again, and saved places and bookmarks stay.',
+    ...readableBooks(readShelf(candidate)).length ? [] : ['  This was the last book, so the shelf closes.'],
+    'What this cannot do: if it was ever pushed, the text stays in the Git history of a public repository, and in every copy that a reader,',
+    '  a search engine or an archive already made. Removing it from the history is a separate step on GitHub.',
+    'The private copy on this computer is not touched.',
+  ].join('\n');
+}
+
+export async function typedYes(remark: string, yes: boolean) {
+  if (yes) return true;
+  let answer = '';
+  if (process.stdin.isTTY) {
+    const prompt = createInterface({ input: process.stdin, output: process.stdout });
+    const closed = new Promise<string>(resolve => prompt.once('close', () => resolve('')));
+    answer = await Promise.race([prompt.question(`\n${remark && remark + ' '}Type yes to write this: `), closed]);
+    prompt.close();
+  } else console.log('\nThis needs a typed yes. A script can add: -- --yes');
+  if (answer.trim().toLowerCase() === 'yes') return true;
+  console.log('Nothing was written.');
+  return false;
+}
+
 /** Writes the change after a typed yes, or with --yes for a script. Anything else leaves everything as it was. */
 export async function confirmChange(change: Change, description: string, yes: boolean) {
   console.log(description);
   if (!changedFiles(change).length) { discardChange(change); return false; }
-  if (!yes) {
-    let answer = '';
-    if (process.stdin.isTTY) {
-      const prompt = createInterface({ input: process.stdin, output: process.stdout });
-      const closed = new Promise<string>(resolve => prompt.once('close', () => resolve('')));
-      answer = await Promise.race([prompt.question('\nType yes to write this: '), closed]);
-      prompt.close();
-    } else console.log('\nThis needs a typed yes. A script can add --yes.');
-    if (answer.trim().toLowerCase() !== 'yes') {
-      discardChange(change);
-      console.log('Nothing was written.');
-      return false;
-    }
+  if (await typedYes('', yes)) {
+    applyChange(change);
+    return true;
   }
-  applyChange(change);
-  return true;
+  discardChange(change);
+  return false;
 }

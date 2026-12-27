@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { addTag, countNames, newBook } from '../scripts/shelf.ts';
-import { applyChange, changedFiles, discardChange, planPublish } from '../scripts/shelf-change.ts';
-import { describePublish } from '../scripts/shelf-report.ts';
+import { describeImport, readManuscript, writeImport } from '../scripts/shelf-import.ts';
+import { applyChange, changedFiles, discardChange, planPublish, planWithdraw } from '../scripts/shelf-change.ts';
+import { describePublish, describeWithdraw } from '../scripts/shelf-report.ts';
 import { recoverShelf, requireShelf } from '../scripts/shelf-state.ts';
 import { plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
 import {
@@ -213,6 +214,90 @@ test('the public folder refuses notes, hidden files, links and pictures that car
   refused('boat/cover.png', Buffer.concat([png(), Buffer.from('hidden')]), /data after the picture/);
   writeFileSync(path.join(shelf, 'boat/cover.png'), png());
   assert.equal(readShelf(shelf).books.length, 1);
+});
+
+test('one manuscript file becomes a private book, split at its headings', t => {
+  const { places: { drafts, shelf, work } } = folders(t);
+  const inbox = path.join(work, 'inbox');
+  mkdirSync(path.join(inbox, 'word'), { recursive: true });
+  const read = (name: string, content: string | Buffer, level?: number) => {
+    writeFileSync(path.join(inbox, name), content);
+    return readManuscript(path.join(inbox, name), level);
+  };
+  const split = ({ chapters }: ReturnType<typeof readManuscript>) => chapters.map(({ file, title }) => file + ' ' + title);
+
+  const text = read('a.txt', '写在前面。\r\n第一章 起雾\r\n　　雾来了 *真的*。\r\n第一章的事以后再说。\r\n第二十章：靠岸\r\n船到了。\r\n番外\r\n灯。\r\n');
+  assert.deepEqual(split(text), ['00.txt 序', '01.txt 起雾', '02.txt 靠岸', '03.txt 番外']);
+  assert.match(text.warnings.join(), /before the first heading becomes the preface[^]*第二十章：靠岸 becomes chapter 2/);
+  const book = { drafts, shelf, title: '虚构的雾', address: 'fog', ...text };
+  assert.match(describeImport(book), /01.txt {2}起雾 {2}\d+ characters {2}雾来了/);
+  assert.ok(!existsSync(drafts), 'showing the split writes nothing');
+  writeImport(book);
+  assert.match(readFileSync(path.join(drafts, 'fog/zh/01.txt'), 'utf8'), /雾来了 \*真的\*。\n第一章的事以后再说。/);
+  assert.throws(() => writeImport(book), /already exists/);
+  assert.deepEqual(readdirSync(drafts), ['fog']);
+
+  const markdown = '# Invented Fog\n\n## Chapter 1: Mist\n\nIt *came*.\n\n```\n## Not a chapter\n```\n\n### At night\n\nLight.\n\n## Chapter 2: Shore\n\nLand.\n';
+  const chapters = read('b.md', markdown);
+  assert.deepEqual(split(chapters), ['01.md Mist', '02.md Shore']);
+  assert.match(chapters.chapters[0].content, /^# Mist\n\nIt \*came\*[^]*## Not a chapter[^]*\n## At night\n/);
+  for (const [content, message] of [
+    ['# One\n\nA.\n\n# One\n\nB.\n', /Two chapters have the title One/], ['# One\n\n# Two\n\nB.\n', /One has no text/], ['Only words.\n', /No heading was found/],
+    ['# One\n\n![](here.png)\n', /Line 3 shows the picture here.png/], ['# One\n\n![x](https://example.com/a.png)\n', /Line 3 shows the picture https/],
+    ['# One\n\n```\n# Two\n', /never closed/], ['# One\n\nTwo\n---\n', /Line 4 underlines/],
+  ] as const) assert.throws(() => read('c.md', content), message);
+
+  // Word names its heading styles differently in every language, so the level comes from the style itself.
+  const paragraph = (words: string, style = '') => `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr><w:r><w:t>${words}</w:t></w:r></w:p>`;
+  const word = (body: string) => {
+    writeFileSync(path.join(inbox, 'word/document.xml'), `<w:document><w:body>${body}</w:body></w:document>`);
+    writeFileSync(path.join(inbox, 'word/styles.xml'), '<w:styles><w:style w:type="paragraph" w:styleId="a1"><w:name w:val="标题 一"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>');
+    rmSync(path.join(inbox, 'd.docx'), { force: true });
+    execFileSync('zip', ['-qr', 'd.docx', 'word'], { cwd: inbox });
+    return readManuscript(path.join(inbox, 'd.docx'));
+  };
+  const styled = word(paragraph('起雾', 'a1') + paragraph('甲 &amp; 乙。') + '<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>别给人看</w:t></w:r></w:p>' + paragraph('靠岸', 'a1') + paragraph('丙。'));
+  assert.deepEqual(styled.chapters.map(({ content }) => content), ['起雾\n甲 & 乙。\n', '靠岸\n丙。\n']);
+  assert.match(styled.warnings.join(), /1 pieces of hidden text/);
+  assert.deepEqual(split(word(paragraph('第一章') + paragraph('甲。') + paragraph('第二章') + paragraph('乙。'))), ['01.txt 第一章', '02.txt 第二章']);
+  assert.throws(() => word(paragraph('起雾', 'a1') + '<w:p><w:r><w:drawing/></w:r></w:p>'), /holds pictures/);
+});
+
+test('withdrawing takes the text back, keeps the number, and says what Git still holds', t => {
+  const { places, drafts, shelf, write, change, publish } = folders(t);
+  newBook(drafts, shelf, '虚构的雾', 'fog');
+  mkdirSync(path.join(drafts, 'fog/en'));
+  for (const chapter of ['01', '02']) write(`fog/zh/${chapter}.md`, `# 第 ${chapter} 篇\n\n暗号 ${chapter}。\n`);
+  write('fog/en/01.md', '# One\n\nA.\n');
+  writeFileSync(path.join(drafts, 'fog/cover.png'), png());
+  change('fog', { category: 'tales', title: { zh: '虚构的雾', en: 'Invented Fog' }, line: { zh: '一句话。', en: 'A line.' } });
+  publish('fog', ['all', 'en/01'], '2026-01-01');
+  change('fog', { moved: { '01': '03' }, places: { '03': 1 } });
+  renameSync(path.join(drafts, 'fog/zh/01.md'), path.join(drafts, 'fog/zh/03.md'));
+  renameSync(path.join(drafts, 'fog/en/01.md'), path.join(drafts, 'fog/en/03.md'));
+  publish('fog', ['zh/03', 'en/03'], '2026-01-02');
+
+  assert.throws(() => planWithdraw(places, 'fog', []), /Say what/);
+  assert.throws(() => planWithdraw(places, 'fog', ['09']), /no published 09/);
+  const withdraw = (...wanted: string[]) => {
+    const plan = planWithdraw(places, 'fog', wanted, '2026-02-01'), report = describeWithdraw(plan);
+    applyChange(plan);
+    return report;
+  };
+  // A moved address leads to the withdrawn chapter's notice, and the number stays taken.
+  assert.match(withdraw('zh/03'), /removed {2}zh\/03.md[^]*stays in the Git history of a public repository, and in every copy/);
+  const [book] = readShelf(shelf).books;
+  assert.deepEqual([book.editions.zh!.entries.map(row => row.slug), book.editions.zh!.former], [['02'], { '01': null, '03': null }]);
+  assert.throws(() => publish('fog', ['zh/03']), /was moved or withdrawn/);
+  assert.doesNotMatch(withdraw('en/03'), /the shelf closes/);
+  assert.deepEqual(readdirSync(path.join(shelf, 'fog')).sort(), ['book.json', 'cover.png', 'zh']);
+
+  assert.match(withdraw('all'), /last book, so the shelf closes/);
+  const left = readShelf(shelf);
+  assert.deepEqual([readdirSync(path.join(shelf, 'fog')), readableBooks(left), shelfList('zh', left).books], [['book.json'], [], []]);
+  assert.doesNotMatch(readFileSync(path.join(shelf, 'fog/book.json'), 'utf8'), /一句话|A line|暗号/);
+  assert.deepEqual(new Set(shelfNotices(left).map(({ locale, book: { title } }) => locale + ' ' + title)), new Set(['zh 虚构的雾', 'en Invented Fog']));
+  assert.ok(existsSync(path.join(drafts, 'fog/zh/03.md')), 'the private copy stays');
 });
 
 test('the shelf opens with its first public book and closes with its last', t => {

@@ -10,8 +10,9 @@ import type { Locale } from '../site/config/i18n.ts';
 import { penName } from '../site/config/rights.ts';
 import { readShelf, shelfDirectory, type ShelfBook } from '../site/content/shelf-books.ts';
 import { locales, shelfIdProblem, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
-import { json, planPublish, today, type Places } from './shelf-change.ts';
-import { confirmChange, describePublish } from './shelf-report.ts';
+import { describeImport, readManuscript, writeImport } from './shelf-import.ts';
+import { json, planPublish, planWithdraw, today, type Places } from './shelf-change.ts';
+import { confirmChange, describePublish, describeWithdraw, typedYes } from './shelf-report.ts';
 import { clearPreviewCache, root, notePreview, stop, work } from './shelf-state.ts';
 
 export function draftsDirectory() {
@@ -36,9 +37,10 @@ function obviousCategory(title: string) {
     : /随笔|散文|\bessays?\b/i.test(title) ? 'essays' : null;
 }
 
-export function newBook(drafts: string, shelf: string, title: string | undefined, wanted?: string) {
+/** `others` is the private folder when the book is prepared in another one. */
+export function newBook(drafts: string, shelf: string, title: string | undefined, wanted?: string, others = drafts) {
   if (!title?.trim()) return stop('Give the book a title: npm run shelf new "书名" paper-boat');
-  const used = (id: string) => [drafts, shelf].some(directory => existsSync(path.join(directory, id)));
+  const used = (id: string) => [drafts, others, shelf].some(directory => existsSync(path.join(directory, id)));
   const id = wanted ?? freeId(title, used);
   const problem = shelfIdProblem(id);
   if (problem) stop(`${id}: ${problem}`);
@@ -123,6 +125,18 @@ async function main([command, ...given]: string[]) {
       `  Write ${original}/01.md, then 02.md and so on. Plain text works too: 01.txt, with the title on the first line.\n` +
       `  Its address will be ${bookRoot(id as ShelfBook['id'], original)} Rename the folder before you publish to change that, not after.\n` +
       '  book.json says all rights reserved. Change it there if you want another licence.\n  See it: npm run shelf preview');
+  } else if (command === 'import') {
+    const level = words.find(word => /^level=\d$/.test(word)), [file, title, address] = words.filter(word => word !== level);
+    if (!file || !title) stop('Give a file and a title: npm run shelf import ~/Desktop/story.docx "书名" paper-boat');
+    const book = { drafts, shelf: shelfDirectory, title, address, ...readManuscript(path.resolve(process.env.INIT_CWD ?? root, file), level ? Number(level.slice(-1)) : undefined) };
+    console.log(describeImport(book));
+    if (await typedYes('This goes to the private folder only. The file itself stays as it is.', yes)) {
+      const { id, folder } = writeImport(book);
+      console.log(`Started ${id}. Only this computer has it.\n  ${folder}\n  See it: npm run shelf preview`);
+    }
+  } else if (command === 'withdraw') {
+    const change = planWithdraw(places, words[0], words.slice(1));
+    if (await confirmChange(change, describeWithdraw(change), yes)) console.log('Taken out of the site from its next release on. Git history still holds it.');
   } else if (command === 'preview') preview(drafts, words[0]);
   else if (command === 'tags') {
     if (words.length) addTag(drafts, shelfDirectory, words);
@@ -138,10 +152,12 @@ async function main([command, ...given]: string[]) {
     }
   } else {
     console.log('npm run shelf new "书名" [address]           start a private book\n' +
+      'npm run shelf import <file> "书名" [address]  split a .docx, .md or .txt file into a private book; level=2 splits at another heading level\n' +
       'npm run shelf preview [port]                 read the private books in a browser on this computer\n' +
       'npm run shelf publish <book> 01 02 | all     copy those chapters into the repository; en/01 is an English one.\n' +
       '                                             It shows what becomes public and waits for a typed yes; --yes is for scripts\n' +
       'npm run shelf publish <book> details         update only its description, category, tags and cover\n' +
+      'npm run shelf withdraw <book> 04 | en/04 | all  take a chapter or the whole book off the site; the address keeps a short notice\n' +
       'npm run shelf tags                           count the books behind each tag, category and series\n' +
       'npm run shelf tags moving 搬家 "Moving house"  add a free tag\n');
     console.log('Private, in ' + drafts);

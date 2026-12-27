@@ -157,6 +157,16 @@ function details({ title, line, note, credit, category, tags, series, origin, ri
 
 const chapters = (edition: ShelfEdition | undefined) => edition?.entries.map(row => row.slug) ?? [];
 
+const coverBytes = (folder: string, locale: Locale) => {
+  const file = readCover(folder, locale);
+  return file && readFileSync(file).toString('base64');
+};
+
+function replaceCovers(folder: string, files: readonly string[]) {
+  for (const name of readdirSync(folder)) if (name.startsWith('cover')) rmSync(path.join(folder, name));
+  for (const file of files) writeFileSync(path.join(folder, path.basename(file)), onlyPicture(readFileSync(file)));
+}
+
 /** The checked result of copying the chosen texts into the repository's shelf. Whatever is not chosen stays private. */
 export function planPublish(places: Places, id: string | undefined, wanted: readonly string[], date = today()): Change & { draft: ShelfBook } {
   const { drafts, shelf, work } = places;
@@ -205,20 +215,16 @@ export function planPublish(places: Places, id: string | undefined, wanted: read
     const languages = locales.filter(locale => editions[locale]);
     const readable = languages.filter(locale => existsSync(path.join(folder, locale)) && readdirSync(path.join(folder, locale)).length);
     // The covers of the private book replace the public ones, so an old one cannot win over a new one.
-    const covers = new Map(readable.flatMap(locale => draft.editions[locale]?.coverFile ?? []).map(file => [path.basename(file), file]));
-    const cover = (directory: string, locale: Locale) => {
-      const file = readCover(directory, locale);
-      return file && readFileSync(file).toString('base64');
-    };
-    const coversBefore = new Map(readable.map(locale => [locale, cover(folder, locale)]));
-    for (const file of readdirSync(folder)) if (file.startsWith('cover') && !covers.has(file)) rmSync(path.join(folder, file));
-    for (const [name, file] of covers) writeFileSync(path.join(folder, name), onlyPicture(readFileSync(file)));
+    const coversBefore = new Map(readable.map(locale => [locale, coverBytes(folder, locale)]));
+    replaceCovers(folder, readable.flatMap(locale => draft.editions[locale]?.coverFile ?? []));
 
     const isPublic = (chapter: string) => languages.some(locale => existsSync(path.join(folder, locale, chapter + '.md')) || existsSync(path.join(folder, locale, chapter + '.txt')));
     const file = publicFile(draft.file, languages, editions, isPublic, moved);
+    // A language that was withdrawn keeps the title its notice shows.
+    file.title = { ...pick(open?.file.title, languages), ...file.title };
     for (const locale of readable) {
       const edition = open?.editions[locale];
-      if (edition && (details(open.file, edition) !== details(file, edition) || coversBefore.get(locale) !== cover(folder, locale))) {
+      if (edition && (details(open.file, edition) !== details(file, edition) || coversBefore.get(locale) !== coverBytes(folder, locale))) {
         editions[locale]!.corrected = date;
       }
     }
@@ -230,4 +236,50 @@ export function planPublish(places: Places, id: string | undefined, wanted: read
     }
   });
   return { ...change, draft };
+}
+
+function removeUnusedCovers(folder: string, languages: readonly Locale[]) {
+  const used = languages.map(locale => path.basename(readCover(folder, locale) ?? ''));
+  for (const name of readdirSync(folder)) if (name.startsWith('cover') && !used.includes(name)) rmSync(path.join(folder, name));
+}
+
+/** Nothing is left to describe, so only the title, the author, the category and the numbers stay. */
+function forgetDescription(file: BookFile) {
+  Object.assign(file, { tags: [], series: null, origin: 'original' } satisfies Partial<BookFile>);
+  for (const field of ['line', 'note', 'credit'] as const) delete file[field];
+}
+
+/** The checked result of taking chapters, or with `all` the whole book, off the shelf. The numbers stay, without a word of the text. */
+export function planWithdraw(places: Places, id: string | undefined, wanted: readonly string[], date = today()): Change {
+  const { shelf, work } = places;
+  recoverShelf(shelf, work);
+  const open = readShelf(shelf).books.find(book => book.id === id) ?? stop(`No published book ${id ?? ''}. Only a published one can be withdrawn`);
+  if (!wanted.length) stop(`Say what: npm run shelf withdraw ${open.id} 04 for a chapter in every language, en/04 for one language, or all for the whole book`);
+  const entries = locales.flatMap(locale => open.editions[locale]?.entries ?? []);
+  const gone = new Set(wanted.flatMap(word => {
+    const [, language, chapter] = word.match(/^(?:(zh|en)\/)?(\d{1,4}|all)$/) ?? stop(`${word} is not a chapter`);
+    const rows = entries.filter(row => (!language || row.locale === language) && (chapter === 'all' || Number(row.slug) === Number(chapter)));
+    return rows.length ? rows : stop(`${open.id} has no published ${word}`);
+  }));
+  return planChange(places, open.id, (folder, candidate) => {
+    const file = structuredClone(open.file);
+    for (const row of gone) {
+      rmSync(path.join(candidate, row.source!));
+      const record = file.editions![row.locale]!;
+      record.withdrawn = { ...record.withdrawn, [row.slug]: date };
+      record.corrected = date;
+      // A PDF holds the whole edition, and so this chapter too.
+      rmSync(path.join(folder, `book-${row.locale}.pdf`), { force: true });
+    }
+    const left = entries.filter(row => !gone.has(row)), languages = locales.filter(locale => left.some(row => row.locale === locale));
+    for (const locale of locales) if (!languages.includes(locale)) {
+      rmSync(path.join(folder, locale), { recursive: true, force: true });
+      for (const field of ['line', 'note'] as const) delete file[field]?.[locale];
+    }
+    removeUnusedCovers(folder, languages);
+    file.places = pickKeys(file.places, slug => left.some(row => row.slug === slug));
+    if (!file.places) delete file.places;
+    if (!languages.length) forgetDescription(file);
+    writeFileSync(path.join(folder, 'book.json'), json(file));
+  });
 }

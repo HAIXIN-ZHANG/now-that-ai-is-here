@@ -78,7 +78,7 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
   const length: ReadingLength = { characters: 0, words: 0 };
   const folder = path.join(directory, id, locale);
   if (!existsSync(folder)) return { entries: [], length };
-  const { places = {}, moved = {}, editions } = file;
+  const { places = {}, moved = {}, editions } = file, withdrawn = editions?.[locale]?.withdrawn ?? {};
   const files = readdirSync(folder, { withFileTypes: true }).filter(item => {
     if (item.isFile() && /^\d{2,4}\.(?:md|txt)$/.test(item.name)) return true;
     return open && !fromFinder(item) ? fail(`${locale}/${item.name} is not a chapter. Name chapters 01.md or 01.txt`) : false;
@@ -90,7 +90,7 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
     seen.add(number);
     if (order === texts[index - 1]?.order) fail(`${locale} shows two chapters as number ${order}. Correct places in book.json`);
     // An address keeps its text, or a saved place would open a stranger.
-    if (Object.hasOwn(moved, slug) || Object.hasOwn(editions?.[locale]?.withdrawn ?? {}, slug)) {
+    if (Object.hasOwn(moved, slug) || Object.hasOwn(withdrawn, slug)) {
       fail(`${locale}/${slug} was moved or withdrawn. A used number never gets another text`);
     }
   });
@@ -104,8 +104,8 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
     const { characters, words } = readingLength(text.tree);
     length.characters += characters;
     length.words += words;
-    // A preface and a finished story in one piece have no number to show.
-    const number = order === 0 || finished && texts.length === 1 ? null : order;
+    // A preface and a finished story in one piece have no number to show. What is left of a longer book is not its full text.
+    const number = order === 0 || finished && texts.length === 1 && !Object.keys(withdrawn).length ? null : order;
     const zh = locale === 'zh';
     return {
       bookId: id, locale, order, number, part: number === null ? 0 : 1, partTitle: null, kind: 'chapter',
