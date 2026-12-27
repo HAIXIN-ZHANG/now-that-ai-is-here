@@ -11,7 +11,7 @@ const id = 'practice-next';
 /** Under the six directions: how it works for a newcomer, or the topic a returning reader goes on with. */
 export function PracticeNextStep({ places, guide }: { places: readonly PracticePlace[]; guide: string }) {
   const { last, next } = useResume(places);
-  const place = useHeldStart(id, !!next) ? undefined : next;
+  const place = useHeldStart(id, guide, next) ? undefined : next;
   return <>
     {place && <p className="landing-place">
       <small>{place === last ? '上次做到' : '接下来'} · {place.place}</small><strong>{place.title}</strong>

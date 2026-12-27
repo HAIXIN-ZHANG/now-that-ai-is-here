@@ -20,7 +20,7 @@ const hooks: Record<BookId, [string, string]> = {
 function StartReading({ item, title }: { item: ShelfItem; title: string }) {
   const { saved: place, fallback, action, start } = usePlace({ item, locale: 'zh' });
   const id = 'start-' + item.id;
-  const held = useHeldStart(id, !!place);
+  const held = useHeldStart(id, start, place);
   const saved = held ? null : place, label = held ? '开始阅读' : action;
   return <>
     <PlaceNotices locale="zh" saved={saved} fallback={held ? null : fallback} />
