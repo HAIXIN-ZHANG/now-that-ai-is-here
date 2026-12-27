@@ -1,7 +1,7 @@
 import { SeriesPage } from './series-page.tsx';
 import Link from 'next/link';
 import { publishedLog } from '../content/published-log.ts';
-import { bookCatalog, bookScope, bookShortName, type BookId } from '../config/books.ts';
+import { booksIn, bookScope, bookShortName, hasEdition, openEdition, type BookId } from '../config/books.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { homeText, readingMetadata } from '../config/page-metadata.ts';
 import { nodeText } from '../content/markdown.ts';
@@ -27,11 +27,13 @@ export function homeMetadata(locale: Locale, oldAddress = false) {
 }
 
 export function entryMetadata(locale: Locale, id: Current) {
-  // The guide has no description of its own, so its preface speaks for it.
-  const guide = id === 'guide' ? previewEditions().find(edition => edition.bookId === id) : undefined;
-  const description = guide && `${bookScope(id, locale)}。${openingText(previewChapters(guide)[0].tree, locale)}`;
+  // A book without a description of its own lets its first text speak for it.
+  const book = 'description' in openEdition(id, locale) ? undefined
+    : previewEditions().find(edition => edition.bookId === id && edition.locale === locale);
+  const description = book && bookScope(id, locale) + (locale === 'zh' ? '。' : '. ') + openingText(previewChapters(book)[0].tree, locale);
+  const other = locale === 'zh' ? 'en' : 'zh';
   return readingMetadata(locale, id, { kind: 'home', route: previewRoot(id, locale), description,
-    alternate: id === 'life' ? previewRoot(id, locale === 'zh' ? 'en' : 'zh') : undefined });
+    alternate: hasEdition(id, other) ? previewRoot(id, other) : undefined });
 }
 
 /** A companion book's own entrance: its cover, one way in and the other two books. */
@@ -40,6 +42,7 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
   const book = previewEditions().find(edition => edition.locale === locale && edition.bookId === current);
   if (!book) throw new Error(`No ${locale} edition of ${current}`);
   const texts = previewChapters(book);
+  const edition = openEdition(current, locale);
   const home = previewRoot(current, locale);
   const quote = texts[0].tree.children.filter(node => node.type === 'paragraph')
     .slice(0, current === 'guide' ? 2 : 1).map(nodeText).join('');
@@ -48,7 +51,7 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
     <ReaderLandingHeader locale={locale} bookId={current}
       language={{ href: previewRoot(current, zh ? 'en' : 'zh'), label: getMessages(locale).switchLabel }} />
     <BookEntry item={{ id: current, home, chapters: texts.map(readingLocator) }} locale={locale} quote={quote}
-      scope={current === 'life' ? bookCatalog.life.editions[locale].status + (zh ? ' · 试读版' : ' · Beta') : bookCatalog.guide.editions.zh.status} />
+      scope={'status' in edition ? edition.status : bookScope(current, locale)} />
     <BookShelf locale={locale} current={current} />
     <nav className="entry-more" aria-label={zh ? '关于本书' : 'About this book'}>
       <Link prefetch={false} href={home + 'about/'}>
@@ -76,7 +79,7 @@ export async function EnglishShelfPage() {
 }
 
 function LatestUpdate() {
-  const latest = (['work', 'life'] as const).flatMap(bookId => {
+  const latest = booksIn('en').flatMap(({ id: bookId }) => {
     const { route, days } = publishedLog({ bookId, locale: 'en' });
     return days.length ? [{ route, date: days[0].date, update: days[0].updates[0] }] : [];
   }).sort((a, b) => Date.parse(b.update.changedAt) - Date.parse(a.update.changedAt))[0];

@@ -1,18 +1,17 @@
-import { bookCatalog, type BookId } from '../../config/books.ts';
+import { bookCatalog, hasEdition, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { requestedChapter } from '../../content/search-chapters.ts';
 import type { buildPaletteIndex } from '../../content/build-search-index.ts';
 import { highlightSearch, normalizeSearch, readSearchIndex, searchEntries } from '../../content/search.ts';
 
 type Index = ReturnType<typeof buildPaletteIndex>;
-const books = ['work', 'life', 'guide'] as const;
 
 // Bind the source and validate its routes once, before accepting a query.
-// No English guide request or fallback to another language.
+// A book without this language is named, never fetched or replaced by another language.
 export function paletteSearch(locale: Locale, indexes: Partial<Record<BookId, Index>>) {
-  const groups = books.map(bookId => {
+  const groups = (Object.keys(bookCatalog) as BookId[]).map(bookId => {
     const title = bookCatalog[bookId].editions[locale].title;
-    if (locale === 'en' && bookId === 'guide') return { bookId, title, unavailable: 'Chinese only' };
+    if (!hasEdition(bookId, locale)) return { bookId, title, unavailable: 'Chinese only' };
     const index = indexes[bookId];
     if (!index) throw new Error('Missing palette index for ' + bookId);
     readSearchIndex(index, locale, bookId);

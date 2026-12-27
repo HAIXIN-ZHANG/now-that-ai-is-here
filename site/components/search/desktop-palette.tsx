@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Locale } from '../../config/i18n.ts';
-import type { BookId } from '../../config/books.ts';
+import { booksIn, bookShortName, type BookId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { numberedChapters } from '../../content/search-chapters.ts';
 import { paletteCommand, paletteSearch } from './palette.ts';
@@ -39,7 +39,6 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
   const [failed, setFailed] = useState(false);
   const zh = locale === 'zh';
   const m = searchMessages(locale);
-  const labels = zh ? { work: '第一册', life: '第二册', guide: '制作指南' } : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
   useEffect(() => {
     const width = matchMedia('(min-width: 1024px)');
     const switchBack = () => { if (!width.matches) collapse(query); };
@@ -52,9 +51,8 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
   useEffect(() => {
     if (index) return;
     const controller = new AbortController();
-    const books: BookId[] = locale === 'en' ? ['work', 'life'] : ['work', 'life', 'guide'];
     async function prepare() {
-      const entries = await Promise.all(books.map(async book => {
+      const entries = await Promise.all(booksIn(locale).map(async ({ id: book }) => {
         const url = path('/search-index/palette-' + indexFilename(book, locale));
         const response = await fetch(url, { signal: controller.signal });
         if (!response.ok) throw new Error('Missing palette index');
@@ -117,8 +115,8 @@ export function DesktopPalette({ locale, id, initial, close, visit, collapse, in
     </div>
     {selected ? <div className="palette-body">
       <div ref={results} className="palette-list" role="listbox" aria-label={m.title} id={id + '-list'}>
-        {groups.map(group => <div role="group" key={group.bookId} aria-label={labels[group.bookId]}>
-          <p>{labels[group.bookId]}</p>
+        {groups.map(group => <div role="group" key={group.bookId} aria-label={bookShortName(group.bookId, locale)}>
+          <p>{bookShortName(group.bookId, locale)}</p>
           {group.unavailable && <p>{group.unavailable}</p>}
           {group.results.map(result => {
             const i = indexes.get(result)!;

@@ -23,9 +23,9 @@
     "check": "npm run lint && npm run typecheck && npm test",
     "verify:export": "node scripts/verify-export.ts",
     "release:metadata": "node scripts/release-metadata.ts",
-    "release:smoke": "node scripts/public-smoke.ts",
+    "release:smoke": "node scripts/published-works.ts && node scripts/public-smoke.ts",
     "typecheck": "npm run codegen && NEXT_TELEMETRY_DISABLED=1 next typegen site && tsc --project site/tsconfig.json --noEmit && tsc --project tsconfig.panda.json --noEmit && tsc --project tsconfig.tools.json --noEmit",
-    "codegen": "panda codegen",
+    "codegen": "node scripts/published-works.ts && panda codegen",
     "prepare": "npm run codegen"
   },
   "dependencies": {

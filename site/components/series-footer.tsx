@@ -3,7 +3,9 @@
 import { useReaderTone } from '../theme/use-reader-tone.ts';
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
+import { bookCatalog, bookRoot, booksIn, hasEdition, readingRoot, type BookId } from '../config/books.ts';
+import { published } from '../config/published.ts';
+import type { Rights } from '../config/rights.ts';
 import { bookSelectionPath, getMessages, languageSwitchTarget, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
@@ -39,12 +41,12 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
   const alternate = recovery ? localePath(zh ? 'en' : 'zh') : target.href;
   const languageName = zh ? 'English' : '中文';
   const opensHome = recovery || target.ariaLabel === messages.switchHomeLabel;
-  const root = localePath(locale, 'books/') + { work: 'volume-one', life: 'everyday-life', guide: 'production-guide' }[bookId] + '/';
-  const editions = [bookCatalog.work.editions[locale], bookCatalog.life.editions[locale],
-    ...(zh ? [bookCatalog.guide.editions.zh] : [])];
+  const root = bookRoot(bookId, locale);
+  const { practice } = published.sections;
+  const { author, licence }: Rights = bookCatalog[bookId].rights;
   const groups = [
     { title: zh ? '三本书' : 'Books in English', links: <>
-      {editions.map(({ title, home }) => <Link key={home} prefetch={false} href={home}>{title}</Link>)}
+      {booksIn(locale).map(({ title, home }) => <Link key={home} prefetch={false} href={home}>{title}</Link>)}
       <Link prefetch={false} href={bookSelectionPath(locale)}>{zh ? '选书' : 'Bookshelf'}</Link>
     </> },
     { title: zh ? '阅读 · 第一册' : 'Read Volume I', links: <>
@@ -58,14 +60,14 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
       <a className="series-download" data-volume-two-proof={locale} download href={withBasePath(proof.path, basePath)}>{proof.name}<small>{proof.detail}</small></a>
     </> },
     { title: zh ? '项目与帮助' : 'Project and help', links: <>
-      {zh && <Link prefetch={false} href="/zh/practice/">动手做</Link>}
+      {zh && <Link prefetch={false} href={practice.home.zh}>{practice.name.zh}</Link>}
       {bookId !== 'work' && <Link prefetch={false} href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
       <Link prefetch={false} href={root + 'updates/'}>{zh ? '更新记录' : 'Updates'}</Link>
       <Link prefetch={false} href={root + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
       <a href={site.issues}>{messages.feedback} <span aria-hidden="true">↗</span></a>
       <AppearanceControl locale={locale} footer />
       <a href={site.repository}>GitHub <span aria-hidden="true">↗</span></a>
-      {bookId !== 'guide' && <a href={withBasePath(alternate, basePath)}
+      {hasEdition(bookId, zh ? 'en' : 'zh') && <a href={withBasePath(alternate, basePath)}
         hrefLang={zh ? 'en' : 'zh'} lang={zh ? 'en' : 'zh-CN'}
         aria-label={opensHome ? `${languageName} · ${messages.switchHomeLabel}` : undefined}>{languageName}</a>}
     </> },
@@ -78,8 +80,8 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
       </details>)}
     </nav>
     <div className="series-credits">
-      <span>© {messages.authorName}</span>
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>
+      <span>© {author[locale]}</span>
+      {licence.url ? <a href={licence.url} rel="license">{licence.name}</a> : <span>{licence.name}</span>}
     </div>
   </footer>;
 }

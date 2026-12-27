@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { bookShortName } from '../../config/books.ts';
+import { booksIn, bookShortName } from '../../config/books.ts';
 import { publishedLog } from '../../content/published-log.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 
 /** The newest entry of each book's own log, newest first. There is no page that joins the three logs. */
 export function LatestUpdates() {
-  const logs = (['work', 'life', 'guide'] as const).map(bookId => {
+  const logs = booksIn('zh').map(({ id: bookId }) => {
     const { route, days } = publishedLog({ bookId, locale: 'zh' });
     if (!days.length) throw new Error('No published update for ' + bookId);
     return { bookId, route, name: bookShortName(bookId, 'zh'), date: days[0].date, update: days[0].updates[0] };

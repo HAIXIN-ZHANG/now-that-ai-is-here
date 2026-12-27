@@ -1,4 +1,5 @@
-import type { BookId } from '../config/books.ts';
+import { hasEdition, type BookId } from '../config/books.ts';
+import { published } from '../config/published.ts';
 import { AppearanceControl } from './appearance-control.tsx';
 import { site } from '../config/site.ts';
 import Link from 'next/link';
@@ -15,6 +16,8 @@ function SiteMark() {
     <path d="M26 8.2c-3.6-.6-6.8.2-9.1 2.3v14.6c2.3-2 5.5-2.7 9.1-2.1Z" />
   </svg>;
 }
+
+const practiceSection = published.sections.practice;
 
 export function ReaderLandingHeader({ locale, directory = false, language, bookId = 'work', shelf = false, practice }: {
   bookId?: BookId; locale: Locale; shelf?: boolean; directory?: boolean; language?: { href: string; label: string };
@@ -34,10 +37,10 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
     </Link>
     <div className="v4-home-tools">
       {/* Chinese only until English checklists exist. */}
-      {locale === 'zh' && <Link prefetch={false} href="/zh/practice/" className="v4-home-practice"
-        aria-current={practice === 'page' ? 'page' : practice ? 'true' : undefined}>动手做</Link>}
+      {locale === 'zh' && <Link prefetch={false} href={practiceSection.home.zh} className="v4-home-practice"
+        aria-current={practice === 'page' ? 'page' : practice ? 'true' : undefined}>{practiceSection.name.zh}</Link>}
       <SearchControl locale={locale} bookId={bookId} series={shelf} landing />
-      {bookId !== 'guide' && <a className="v4-home-language" href={withBasePath(alternatePath, process.env.NEXT_PUBLIC_BASE_PATH)}
+      {hasEdition(bookId, alternate) && <a className="v4-home-language" href={withBasePath(alternatePath, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang={alternate} lang={locale === 'zh' ? 'en' : 'zh-CN'}
         aria-label={locale === 'zh' && !languageLabel.startsWith('EN ') ? 'EN · ' + languageLabel : languageLabel}>
         {locale === 'zh' ? 'EN' : '中文'}

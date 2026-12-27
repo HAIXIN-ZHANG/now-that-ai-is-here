@@ -13,7 +13,8 @@ export function ReaderFooter({ locale, prefetch, languageHref, mapLink, volumeOn
   const zh = locale === 'zh';
   const other = zh ? 'en' : 'zh';
   const title = <Link prefetch={prefetch} href={bookCatalog.work.editions[locale].home}>{messages.title}</Link>;
-  const licence = <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>;
+  const { url, name } = bookCatalog.work.rights.licence;
+  const licence = <a href={url} rel="license">{name}</a>;
   const source = <a href={site.repository}>{zh ? '源文件在 GitHub' : 'Source on GitHub'}</a>;
   return <footer className={readerFooter()} aria-label={zh ? '关于本书' : 'About the book'}>
     <div>

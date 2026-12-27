@@ -8,7 +8,7 @@ import { VolumeTwoDownload } from './series-footer.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, Fragment } from 'react';
-import { bookCatalog, readingRoot, type BookId } from '../config/books.ts';
+import { bookCatalog, hasEdition, openEdition, readingRoot, type BookId } from '../config/books.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { readingMetadata, updatesText } from '../config/page-metadata.ts';
 import { chapterOpening } from '../content/chapter-display.ts';
@@ -43,7 +43,8 @@ const pages = cache((locale: Locale) => {
   for (const edition of previewEditions().filter(item => item.locale === locale)) {
     const { bookId } = edition;
     const root = readingRoot(bookId, locale);
-    if (bookId === 'guide') all.push({ locale, bookId, edition, route: previewRoot(bookId, locale) });
+    // Volume II's entrance has a route file of its own.
+    if (bookId !== 'life') all.push({ locale, bookId, edition, route: previewRoot(bookId, locale) });
     all.push({ locale, bookId, edition, route: root });
     for (const row of edition.entries) if (row.source) {
       all.push({ locale, bookId, edition, row, route: root + row.slug + '/' });
@@ -69,8 +70,10 @@ function findPage(locale: Locale, reading: string[]) {
   return page;
 }
 
+const isEntrance = ({ bookId, locale, route }: PreviewPage) => route === previewRoot(bookId, locale);
+
 function alternate({ bookId, locale, route }: PreviewPage) {
-  if (bookId === 'guide') return;
+  if (!hasEdition(bookId, locale === 'zh' ? 'en' : 'zh')) return;
   return locale === 'zh' ? route.slice(3) : '/zh' + route;
 }
 
@@ -85,7 +88,7 @@ function about({ row, locale }: PreviewPage) {
 export function previewMetadata(locale: Locale, reading: string[]) {
   const page = findPage(locale, reading);
   const { route, bookId, row, edition } = page;
-  if (bookId === 'guide' && !row && route === previewRoot('guide', locale)) return entryMetadata(locale, bookId);
+  if (bookId !== 'work' && isEntrance(page)) return entryMetadata(locale, bookId);
   const chapter = row && edition?.entries.includes(row);
   const book = bookCatalog[bookId].editions[locale].title;
   if (route.endsWith('/updates/')) return readingMetadata(locale, bookId, {
@@ -109,7 +112,7 @@ function Footer({ page }: { page: PreviewPage }) {
   const root = previewRoot(bookId, locale);
   const messages = getMessages(locale);
   return <footer className={readerFooter()} aria-label={zh ? '关于本书' : 'About the book'}>
-    <p>{bookCatalog[bookId].editions[locale].title} · {messages.authorName}</p>
+    <p>{bookCatalog[bookId].editions[locale].title} · {bookCatalog[bookId].rights.author[locale]}</p>
     <nav aria-label={zh ? '页尾链接' : 'Footer links'}>
       <Link href={readingRoot(bookId, locale)}>{bookId === 'work' ? messages.contents : zh ? '目录' : 'Contents'}</Link>
       {edition && <Link href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
@@ -145,8 +148,8 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const { bookId, edition, row } = page;
   const zh = locale === 'zh';
   const other = alternate(page);
-  if (bookId === 'guide' && !row && page.route === previewRoot('guide', locale)) return <PreviewEntryPage locale={locale} current="guide" />;
-  const bookHome = bookId === 'work' ? bookCatalog.work.editions[locale].home : previewRoot(bookId, locale);
+  if (bookId !== 'work' && isEntrance(page)) return <PreviewEntryPage locale={locale} current={bookId} />;
+  const bookHome = openEdition(bookId, locale).home;
   const log = page.route.endsWith('/updates/');
   const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}
     language={other ? { href: other, label: zh ? 'English' : '中文' } : undefined} />;

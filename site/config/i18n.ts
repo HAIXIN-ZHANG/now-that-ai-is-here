@@ -1,6 +1,7 @@
 import { completeEnglishEdition, englishChapterForSlug, englishOverviewStatus, originalEnglishPath } from '../content/english-edition.ts';
 import type { AccentPreference } from '../theme/runtime.ts';
 import { bookCatalog } from './books.ts';
+import { penName } from './rights.ts';
 
 export const defaultLocale = 'en';
 
@@ -70,7 +71,7 @@ const messages = {
     skip: 'Skip to content',
     feedback: 'Questions & corrections',
     authorLabel: 'Author: ',
-    authorName: 'Jar & Prince Explore the World',
+    authorName: penName.en,
     authorCaption: 'Author',
     bookInformation: 'Book information',
     browse: 'Browse chapters',
@@ -133,7 +134,7 @@ const messages = {
     skip: '跳到正文',
     feedback: '提问与纠错',
     authorLabel: '作者：',
-    authorName: '缸子太子与世界',
+    authorName: penName.zh,
     authorCaption: '作者',
     bookInformation: '本书信息',
     browse: '查看章节目录',

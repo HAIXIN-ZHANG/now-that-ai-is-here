@@ -1,0 +1,14 @@
+import type { Locale } from './i18n.ts';
+
+export type Rights = {
+  /** `url` is null when a work keeps all rights and has no licence page to link to. */
+  licence: { name: string; url: string | null };
+  author: Record<Locale, string>;
+  /** The year of first publication. */
+  year: number;
+};
+
+export const penName = { en: 'Jar & Prince Explore the World', zh: '缸子太子与世界' } as const;
+
+/** The books' licence. Another kind of work names its own and never falls back to this one. */
+export const ccBySa = { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' } as const;

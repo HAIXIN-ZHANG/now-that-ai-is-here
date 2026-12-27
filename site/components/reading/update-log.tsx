@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { bookShortName } from '../../config/books.ts';
 import type { ReaderScope } from '../../config/reader-scope.ts';
 import { publishedLog } from '../../content/published-log.ts';
 import { updateLog } from '../../styled-system/recipes/update-log.js';
@@ -6,11 +7,10 @@ import { updateLog } from '../../styled-system/recipes/update-log.js';
 export function UpdateLog({ bookId, locale }: ReaderScope) {
   const { days, title, sha256 } = publishedLog({ bookId, locale });
   const zh = locale === 'zh';
-  const book = { work: zh ? '第一册' : 'Volume I', life: zh ? '第二册' : 'Volume II', guide: '制作指南' };
   const unit = bookId === 'life' ? (zh ? '篇' : 'Essay') : (zh ? '章' : 'Chapter');
   const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
   return <article className={updateLog()} data-source-sha256={sha256}>
-    <p>{book[bookId]}</p>
+    <p>{bookShortName(bookId, locale)}</p>
     <h1>{title}</h1>
     {!days.length && <p className="update-empty">{zh ? '还没有更新' : 'No updates yet'}</p>}
     {days.map(({ date, updates }) => {

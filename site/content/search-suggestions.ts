@@ -1,4 +1,4 @@
-import type { BookId } from '../config/books.ts';
+import { bookShortName, type BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import type { ReadingLocator } from '../reading-progress/model.ts';
 import { getReaderEnglishBook, getRevisedBook } from './book.ts';
@@ -21,14 +21,13 @@ export async function buildSearchSuggestions(locale: Locale): Promise<SearchSugg
   const zh = locale === 'zh';
   const work = await (zh ? getRevisedBook() : getReaderEnglishBook());
   const study = volumeOneStudy(work, locale);
-  const names = zh ? { work: '第一册', life: '第二册', guide: '制作指南' } : { work: 'Volume I', life: 'Volume II', guide: 'Guide' };
   const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: zh ? 'numeric' : 'short', timeZone: 'Australia/Perth' });
   const revised = new Map<string, Suggestion>();
   for (const { bookId, chapterId, number, title, href, changedAt } of seriesUpdates(locale)) {
     if (!chapterId || revised.has(bookId + '/' + chapterId)) continue;
     const parts = Object.fromEntries(day.formatToParts(Date.parse(changedAt)).map(part => [part.type, part.value]));
     const unit = bookId === 'life' ? (zh ? '篇' : 'Essay') : (zh ? '章' : 'Chapter');
-    const meta = [names[bookId], number && (zh ? `第 ${number} ${unit}` : `${unit} ${number}`),
+    const meta = [bookShortName(bookId, locale), number && (zh ? `第 ${number} ${unit}` : `${unit} ${number}`),
       zh ? `${parts.month} 月 ${parts.day} 日` : `${parts.day} ${parts.month}`];
     revised.set(bookId + '/' + chapterId, { title, meta: meta.filter(Boolean).join(' · '), href });
     if (revised.size === 2) break;
