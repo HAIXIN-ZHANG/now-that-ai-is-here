@@ -670,7 +670,8 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   if (kind === 'notice') assert.ok(links.some(link => link.href === basePath + notices.get(route)) && !html.includes('data-source-sha256'), page + ': a notice must only lead on');
   else if (shelf) {
     const other = locale === 'en' ? zh : en;
-    assert.equal(links.some(link => link.hreflang === (locale === 'en' ? 'zh' : 'en')), additionalRoutes.has(other), page + ': wrong language link');
+    // The books beside this one can be in the other language, so only a link to this book's own other edition counts.
+    assert.equal(links.some(link => link.hreflang === (locale === 'en' ? 'zh' : 'en') && link.href === basePath + other), additionalRoutes.has(other), page + ': wrong language link');
     const chapterLinks = kind === 'chapter' ? [] : additional
       .filter(item => item.kind === 'chapter' && item.bookId === bookId && item.locale === locale).map(item => basePath + item.route);
     for (const href of chapterLinks) assert.ok(links.some(link => link.href === href), page + ': missing link to ' + href);
