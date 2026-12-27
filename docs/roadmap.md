@@ -312,6 +312,7 @@ The 27 big-picture prompts have no test record. Also untested: real learners, a 
 | Topic filters | Enough reviewed chapters and readers asking to browse by question |
 | End-of-chapter pull and swipe gestures | Real-device reading shows a need the visible next-chapter control does not meet |
 | More AI question cards, side-by-side bilingual reading, a concept map, quizzes | Observed reader requests |
+| A 热门 (popular) list and reader ratings for the 随便写 shelf | Set aside by the author on 28 December 2026 until the site has traffic. A list needs a way to count visits, and ratings need somewhere to store them and a guard against abuse. Both need a privacy plan and the author's approval of any service or cost. Until then the shelf suggests similar books and never calls one popular. |
 | Accounts and sync, hosted AI chat, comments | Paused by the author on 28 November; reconsider only with a clear reader need and a privacy plan |
 
 **Stopped:**
