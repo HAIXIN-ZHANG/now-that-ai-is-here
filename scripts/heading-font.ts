@@ -1,18 +1,17 @@
-// npm run heading-font [source.otf]   build the heading font again from every public title
+// npm run heading-font [source.otf]   build both files of the heading font again from every public title
 // npm run heading-font -- --check     only list the shelf titles that the present font cannot set
-// The source stays outside the repository. A new book needs no run of this: until then its title is set
-// whole in the reading font.
-import { execFileSync } from 'node:child_process';
+// The source stays outside the repository. A new shelf book needs no run of this: `shelf publish` does its part.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bookCatalog, booksIn } from '../site/config/books.ts';
-import { fontCharacters, headingFontFile, headingFontLimit } from '../site/content/heading-font.ts';
+import { fontCharacters, headingFontFile, headingFontLimit, shelfFontFile } from '../site/content/heading-font.ts';
 import { practiceDirections } from '../site/content/practice-directions.ts';
 import { publishedLog } from '../site/content/published-log.ts';
 import { readShelf, shelfDirectory } from '../site/content/shelf-books.ts';
-import { sourceSha256, subsetFont } from './font-subset.ts';
+import { sourceSha256 } from './font-subset.ts';
 import { headingPages } from './heading-characters.ts';
+import { publicTitles, writeTitleFont } from './shelf-change.ts';
+import { drawFont, sourceFont, titleFont, titlesWithoutFont, withoutFont } from './shelf-font.ts';
 
 // Always there, so that an English title or a new sentence of our own rarely waits for a new font.
 const latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
@@ -26,53 +25,25 @@ async function siteTitles() {
   return [...ownWords, ...openings, ...books, ...practiceDirections().map(({ name }) => name), ...updates];
 }
 
-/** The titles on the shelf's own pages, the earliest book first. A chapter's page uses the reading font. */
-export function shelfTitles(directory = shelfDirectory) {
-  return readShelf(directory).books.flatMap(({ editions }) => Object.values(editions))
-    .sort((a, b) => (a.published ?? '').localeCompare(b.published ?? '') || a.bookId.localeCompare(b.bookId)).map(({ title }) => title);
-}
-
-/** Adds whole titles in order while the file stays small enough, so no title is ever half in the font. */
-export function chooseTitles(base: ReadonlySet<string>, titles: readonly string[], size: (characters: Iterable<string>) => number) {
-  const withTitles = (count: number) => new Set([...base, ...titles.slice(0, count).join('')]);
-  if (size(withTitles(0)) > headingFontLimit) throw new Error(`The site's own titles need more than ${headingFontLimit} bytes`);
-  let fits = 0, over = titles.length + 1;
-  while (over - fits > 1) {
-    const middle = fits + over >> 1;
-    if (size(withTitles(middle)) <= headingFontLimit) fits = middle; else over = middle;
-  }
-  return withTitles(fits);
-}
-
-function sourceFont(given?: string) {
-  if (given) return given;
-  // Its one place on the author's computer: git ignores this folder and every worktree shares it.
-  const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
-  const kept = path.join(path.dirname(common), '.local', 'fonts', 'SourceHanSerifCN-Bold.otf');
-  if (!existsSync(kept)) throw new Error(`Name the source font: npm run heading-font SourceHanSerifCN-Bold.otf (SHA-256 ${sourceSha256}). Looked for ${kept}`);
-  return kept;
-}
-
 const missing = (titles: readonly string[], font: ReadonlySet<string>) => titles.filter(title => [...title].some(character => !font.has(character)));
 
 async function main(argument?: string) {
-  const present = fontCharacters(readFileSync(headingFontFile)), shelf = shelfTitles();
+  const present = fontCharacters(readFileSync(headingFontFile));
   if (argument !== '--check') {
-    const source = readFileSync(sourceFont(argument));
-    const licence = readFileSync(path.join(path.dirname(headingFontFile), 'VibeHeadingSerif-LICENSE.txt'), 'utf8');
-    const build = (characters: Iterable<string>) => subsetFont(source, characters,
-      { family: 'Vibe Heading Serif', file: 'VibeHeadingSerif-Bold', version: '1.2', licence });
+    const source = argument ?? sourceFont().file;
+    if (!existsSync(source)) throw new Error(`Name the source font: npm run heading-font SourceHanSerifCN-Bold.otf (SHA-256 ${sourceSha256}). Looked for ${source}`);
     const site = await siteTitles();
-    // A character that is there today stays, so an old title can come back and nothing on the site changes.
-    const characters = chooseTitles(new Set([...present, ...site.join('')]), shelf, wanted => build(wanted).length);
-    const bytes = build(characters), font = fontCharacters(bytes);
+    // A character that is there today stays, so nothing on the site changes when a title comes back.
+    const bytes = drawFont(readFileSync(source), [...present, ...site.join('')]), font = fontCharacters(bytes);
     const lost = missing([[...present].join(''), ...site], font);
     if (lost.length) throw new Error('The source font cannot set: ' + lost.join(' / '));
     writeFileSync(headingFontFile, bytes);
     console.log(`${headingFontFile}: ${font.size} characters (${font.size - present.size} new), ${bytes.length} of ${headingFontLimit} bytes`);
+    writeTitleFont(shelfDirectory, titleFont(source)!);
+    if (existsSync(shelfFontFile)) console.log(`${shelfFontFile}: ${readFileSync(shelfFontFile).length} bytes`);
   }
-  const waiting = missing(shelf, fontCharacters(readFileSync(headingFontFile)));
-  console.log(waiting.length ? `Set whole in the reading font: ${waiting.join(' / ')}` : 'Every shelf title is in the heading font.');
+  const waiting = titlesWithoutFont(publicTitles(readShelf(shelfDirectory)), shelfDirectory);
+  console.log(withoutFont(waiting)[0] ?? 'Every shelf title is in the heading font.');
 }
 
 if (import.meta.main) {

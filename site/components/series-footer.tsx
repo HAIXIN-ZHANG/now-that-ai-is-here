@@ -29,14 +29,19 @@ export function VolumeTwoDownload({ locale }: { locale: Locale }) {
 }
 
 /** Who wrote the book on this page and how it may be used. A shelf book states its own. */
-function credits(bookId: BookId, locale: Locale, shelf?: ShelfFacts): Pick<ShelfFacts, 'author' | 'licence'> {
-  if (!inCatalogue(bookId)) return shelf!;
-  const { author, licence } = bookCatalog[bookId].rights;
-  return { author: author[locale], licence };
+function Credits({ bookId, locale, shelf, besideShelf }: { bookId: BookId; locale: Locale; shelf?: ShelfFacts; besideShelf: boolean }) {
+  const { author, licence } = inCatalogue(bookId)
+    ? { author: bookCatalog[bookId].rights.author[locale], licence: bookCatalog[bookId].rights.licence } : shelf!;
+  return <div className="series-credits">
+    <span>© {author}</span>
+    <span>{besideShelf && '三本书：'}{licence.url ? <a href={licence.url} rel="license">{licence.name}</a> : licence.name}</span>
+  </div>;
 }
 
-export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf }: {
+export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf, besideShelf = false }: {
   locale: Locale; bookId?: BookId; recovery?: boolean; shelf?: ShelfFacts & { alternate?: string };
+  /** A Chinese page that also shows shelf books, which this licence does not cover. */
+  besideShelf?: boolean;
 }) {
   const { tone } = useReaderTone();
   const columns = useSyncExternalStore(subscribe, () => wide().matches, () => false);
@@ -51,7 +56,6 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
   const opensHome = recovery || target.ariaLabel === messages.switchHomeLabel;
   const root = bookRoot(bookId, locale);
   const { practice } = published.sections;
-  const { author, licence } = credits(bookId, locale, shelf);
   const translated = inCatalogue(bookId) ? hasEdition(bookId, zh ? 'en' : 'zh') : shelf?.alternate;
   const groups = [
     { title: zh ? '三本书' : 'Books in English', links: <>
@@ -88,9 +92,6 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
         <div>{links}</div>
       </details>)}
     </nav>
-    <div className="series-credits">
-      <span>© {author}</span>
-      {licence.url ? <a href={licence.url} rel="license">{licence.name}</a> : <span>{licence.name}</span>}
-    </div>
+    <Credits bookId={bookId} locale={locale} shelf={shelf} besideShelf={besideShelf} />
   </footer>;
 }

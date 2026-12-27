@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { assertDrawable, headingPages, landingHeadings } from '../scripts/heading-characters.ts';
-import { chooseTitles } from '../scripts/heading-font.ts';
-import { fontCharacters, headingFontLimit, inHeadingFont } from '../site/content/heading-font.ts';
+import { fontCharacters, inHeadingFont } from '../site/content/heading-font.ts';
 
 test('the active reader includes five editions and both sets of part openers', async () => {
   const pages = await headingPages();
@@ -34,11 +33,6 @@ test('the published heading subset fits the file limit and ships with its licenc
 
 test('a title is in the heading font as a whole or not at all', () => {
   assert.ok(inHeadingFont('随便写') && !inHeadingFont('随便写鑫淼'));
-  // Three characters fit beside the base. The second title would need two more, so none of it goes in.
-  const size = (characters: Iterable<string>) => headingFontLimit + [...characters].length - 4;
-  assert.equal([...chooseTitles(new Set('写'), ['虚构', '虚构的灯', '虚写'], size)].join(''), '写虚构');
-  assert.equal([...chooseTitles(new Set('写'), ['虚构', '虚构灯', '的'], size)].join(''), '写虚构灯');
-  assert.throws(() => chooseTitles(new Set('写虚构的灯'), [], size), /own titles need more/);
 });
 
 test('the landing page gives every title and date to the heading font check', () => {

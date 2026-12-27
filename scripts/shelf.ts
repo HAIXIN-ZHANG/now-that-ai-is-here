@@ -11,8 +11,9 @@ import { penName } from '../site/config/rights.ts';
 import { readShelf, shelfDirectory, type ShelfBook } from '../site/content/shelf-books.ts';
 import { locales, shelfIdProblem, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
 import { describeImport, readManuscript, writeImport } from './shelf-import.ts';
-import { json, planPublish, planWithdraw, today, type Places } from './shelf-change.ts';
+import { json, planPublish, planWithdraw, publicTitles, today, type Places } from './shelf-change.ts';
 import { confirmChange, describePublish, describeWithdraw, printNotTaken, typedYes } from './shelf-report.ts';
+import { previewFont, titleFont } from './shelf-font.ts';
 import { clearPreviewCache, root, notePreview, stop, work } from './shelf-state.ts';
 
 export function draftsDirectory() {
@@ -80,8 +81,9 @@ function preview(drafts: string, port = '4400') {
   // and their generated types would also stop the next type check.
   // A preview that is killed cannot clear it. The note it leaves makes the next build do that.
   clearPreviewCache();
+  const font = previewFont([...publicTitles(readShelf(shelfDirectory)), ...publicTitles({ books })]);
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', 'site', '--hostname', '127.0.0.1', '--port', port], {
-    cwd: root, stdio: 'inherit', detached: true, env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, NEXT_PUBLIC_SHELF_PREVIEW: 'yes' },
+    cwd: root, stdio: 'inherit', detached: true, env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, ...font, NEXT_PUBLIC_SHELF_PREVIEW: 'yes' },
   });
   notePreview(server.pid!);
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.kill(-server.pid!, signal));
@@ -119,7 +121,7 @@ export function countNames(drafts: string, shelf: string) {
 async function main([command, ...given]: string[]) {
   const yes = given.includes('--yes'), words = given.filter(word => word !== '--yes').map(word => word === '--restore' ? 'restore' : word);
   const drafts = draftsDirectory();
-  const places: Places = { drafts, shelf: shelfDirectory, work };
+  const places: Places = { drafts, shelf: shelfDirectory, work, titleFont: titleFont() };
   if (command === 'new') {
     const { id, folder, original } = newBook(drafts, shelfDirectory, words[0], words[1]);
     console.log(`Started ${id}. Only this computer has it.\n  ${folder}\n` +

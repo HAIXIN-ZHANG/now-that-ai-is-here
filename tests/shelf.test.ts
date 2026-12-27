@@ -6,7 +6,8 @@ import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { addTag, countNames, newBook } from '../scripts/shelf.ts';
 import { describeImport, readManuscript, writeImport } from '../scripts/shelf-import.ts';
-import { applyChange, changedFiles, discardChange, planPublish, planWithdraw } from '../scripts/shelf-change.ts';
+import { applyChange, changedFiles, discardChange, planPublish, planWithdraw, type Places } from '../scripts/shelf-change.ts';
+import { titleFont } from '../scripts/shelf-font.ts';
 import { describePublish, describeWithdraw, notTaken } from '../scripts/shelf-report.ts';
 import { recoverShelf, requireShelf } from '../scripts/shelf-state.ts';
 import { plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
@@ -14,6 +15,7 @@ import {
   booksPerBatch, filterOptions, filterShelf, moreOfTopics, readShelfAddress, rowEdition, searchShelf, seriesBooks, shelfAddress, shelfOrders,
   similarBooks, sortShelf, type RowEdition, type ShelfList, type ShelfRow,
 } from '../site/content/shelf-list.ts';
+import { fontCharacters, headingFontFile } from '../site/content/heading-font.ts';
 import { resolveReadingPosition, withdrawnChapter } from '../site/reading-progress/model.ts';
 
 // Every text here is invented for the test. Real unpublished text never belongs in this repository.
@@ -195,6 +197,33 @@ test('publishing says what becomes public, takes nothing else along, and changes
   assert.throws(() => requireShelf(shelf, places.work), /was interrupted. Its last good copy is safe/);
   assert.ok(recoverShelf(shelf, places.work));
   assert.equal(bytes(), before);
+});
+
+test('publishing builds the font of the shelf titles from the public ones alone', t => {
+  const { places, drafts, shelf, change, bytes } = folders(t), file = path.join(shelf, 'titles.woff2');
+  const publish = (id: string, words: string[], draw: Places['titleFont']) => applyChange(planPublish({ ...places, titleFont: draw }, id, words));
+  for (const [id, title] of [['boat', '随便写鑫'], ['lamp', '随便写淼']]) {
+    newBook(drafts, shelf, title, id);
+    change(id, { category: 'tales' });
+  }
+  const seen: string[][] = [];
+  publish('boat', ['01'], titles => { seen.push([...titles]); return null; });
+  assert.deepEqual(seen, [['随便写鑫']]);
+  assert.ok(!existsSync(file), 'no file without a character of its own');
+  // Any other character in the file could come from a private title, so nothing at all is written.
+  const before = bytes();
+  assert.throws(() => publish('boat', ['details'], () => readFileSync(headingFontFile)), /titles.woff2 holds characters that no published title has/);
+  assert.equal(bytes(), before);
+  // The source font is only on the author's computer.
+  const draw = titleFont();
+  if (!draw) return;
+  const characters = () => [...fontCharacters(readFileSync(file), Infinity)].sort().join('');
+  publish('boat', ['details'], draw);
+  assert.equal(characters(), '鑫');
+  publish('lamp', ['01'], draw);
+  assert.equal(characters(), '淼鑫');
+  applyChange(planWithdraw({ ...places, titleFont: draw }, 'lamp', ['all']));
+  assert.equal(characters(), '鑫');
 });
 
 test('the public folder refuses notes, hidden files, links and pictures that carry more than a picture', t => {

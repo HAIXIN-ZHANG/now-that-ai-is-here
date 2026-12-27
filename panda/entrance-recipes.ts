@@ -247,7 +247,8 @@ export const landingHeader = defineRecipe({
       '@media (forced-colors: active)': { '&:focus-visible': { outlineColor: 'Highlight' } },
     },
     '& .search-trigger': { display: 'grid', placeItems: 'center' },
-    '& .appearance-trigger': { minWidth: touch, flexShrink: 0 },
+    // With large text the two letters need more than the touch size, or they break apart.
+    '& .appearance-trigger': { width: 'max-content', minWidth: touch, paddingInline: '.2em', flexShrink: 0 },
     '& :is(.search-trigger-label, kbd)': { display: 'none' },
     '@media (scripting: none)': {
       '& .search-trigger, & .appearance-control': { display: 'none' },

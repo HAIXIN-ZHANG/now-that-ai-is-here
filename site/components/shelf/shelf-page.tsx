@@ -11,6 +11,7 @@ import { SeriesPage } from '../series-page.tsx';
 import { StructuredData } from '../structured-data.tsx';
 import { shelfPage } from '../../styled-system/recipes/shelf-page.js';
 import { ShelfBrowser } from './shelf-browser-later.tsx';
+import { ShelfTitleFont } from './shelf-title-font.tsx';
 import type { CoverTitles } from './shelf-book.tsx';
 
 const lines = {
@@ -35,7 +36,8 @@ function wayInto(row: ShelfRow) {
 export function ShelfPage() {
   const list = shelfList('zh');
   const only = list.books.length === 1;
-  return <SeriesPage className={shelfPage()} locale="zh">
+  return <SeriesPage className={shelfPage()} locale="zh" besideShelf>
+    <ShelfTitleFont />
     <StructuredData data={shelfData()} />
     <ReaderLandingHeader locale="zh" shelf language={{ href: localePath('en'), label: getMessages('zh').switchLabel }} />
     <div className="shelf-body">

@@ -5,6 +5,7 @@ import { bookRoot, type ShelfFacts, type ShelfId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
 import { licences, type Rights } from '../config/rights.ts';
 import type { LoadedChapter } from './load-book.ts';
+import { fontCharacters, shelfFontFile } from './heading-font.ts';
 import { parseMarkdown } from './markdown.ts';
 import { pictureProblem } from './picture-file.ts';
 import { minutesToRead, readingLength, type ReadingLength } from './reading-time.ts';
@@ -22,6 +23,7 @@ import { checkSourceLinks, previewChapters, previewEditions, type CatalogueEditi
 //   <id>/en/01.md             the same number is the same chapter in English
 //   <id>/cover.webp           optional. cover-zh.webp and cover-en.webp replace it in one language.
 //   <id>/book-zh.pdf          the place for a finished edition's PDF. Nothing makes, copies or serves one yet.
+//   titles.woff2              the heading font for the characters that only these titles need. `publish` builds it.
 //   categories.json, tags.json, series.json   each key with its name in zh and en, shared by the books.
 // The folder name is the ID and the address, so nothing here repeats it.
 // Chapter lists, lengths, reading times and digests are read from the files and never typed.
@@ -153,7 +155,7 @@ function readEdition(book: Folder, locale: Locale): ShelfEdition | undefined {
     bookId: id, locale, title, author, notice: '', entries, about: [], line: file.line?.[locale]?.trim() || null, directory, coverFile, length, pdf,
     chapters, finished, former: formerChapters(file, record, entries),
     published: record?.published ?? null, latestChapter: record?.latestChapter ?? null, corrected: record?.corrected ?? null,
-    shelf: { title, author, licence: licences[file.rights.licence], cover: coverFile && `/shelf-covers/${id}-${locale}${path.extname(coverFile)}` },
+    shelf: { title, author, licence: licences[file.rights.licence], cover: coverFile && `/shelf-files/${id}-${locale}${path.extname(coverFile)}` },
   };
 }
 
@@ -208,7 +210,7 @@ export function readShelf(directory: string, { open = true, names: before, only 
   };
   if (!existsSync(directory)) return { ...names, books: [] };
   if (open) for (const item of readdirSync(directory, { withFileTypes: true })) {
-    if (!fromFinder(item) && !(item.isDirectory() ? shelfIdProblem(item.name) === null : item.isFile() && /^(?:categories|tags|series)\.json$/.test(item.name))) {
+    if (!fromFinder(item) && !(item.isDirectory() ? shelfIdProblem(item.name) === null : item.isFile() && /^(?:(?:categories|tags|series)\.json|titles\.woff2)$/.test(item.name))) {
       throw new Error(`Shelf: ${item.name} does not belong in book/shelf. Everything there is public once it is pushed`);
     }
   }
@@ -227,6 +229,13 @@ export function readShelf(directory: string, { open = true, names: before, only 
     }
   };
   for (const locale of locales) unique(locale + ' title', book => book.editions[locale]?.title);
+  // A character of a private title would show in the public file, so it may hold nothing else.
+  const font = path.join(directory, path.basename(shelfFontFile));
+  if (open && existsSync(font)) {
+    const known = new Set(books.flatMap(({ file }) => Object.values(file.title).join('')).join(''));
+    const others = [...fontCharacters(readFileSync(font), Infinity)].filter(character => !known.has(character));
+    if (others.length) throw new Error(`Shelf: titles.woff2 holds characters that no published title has: ${others.join('')}. Build it again: npm run heading-font`);
+  }
   unique('place in a series', ({ series }) => series ? series.id + ' ' + series.place : undefined);
   return { ...names, books };
 }

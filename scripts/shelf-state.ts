@@ -59,6 +59,7 @@ export function notePreview(group: number) {
 }
 export function clearPreviewCache() {
   rmSync(previewCache, { recursive: true, force: true });
+  rmSync(path.join(work, 'preview-titles.woff2'), { force: true });
   rmSync(previewFile, { force: true });
 }
 
