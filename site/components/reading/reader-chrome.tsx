@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useReadingRoute } from './reading-route.tsx';
 import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
 import { useLayoutEffect, useRef } from 'react';
-import { bookCatalog, readingRoot, type BookId } from '../../config/books.ts';
+import { bookCatalog, inCatalogue, readingRoot, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
@@ -33,6 +33,8 @@ import { readerDock } from '../../styled-system/recipes/reader-dock.js';
 
 export type ReaderChapter = {
   bookId: BookId;
+  /** Set for a shelf book, which the catalogue does not list. */
+  bookTitle?: string;
   title: string;
   sourceHash: string;
   language?: ChapterLanguage;
@@ -63,7 +65,7 @@ export function ReaderContentsLinks({ locale }: { locale: Locale }) {
 function HeaderTitle({ locale, chapter }: { locale: Locale; chapter: ReaderChapter }) {
   const messages = getMessages(locale);
   const work = chapter.bookId === 'work';
-  const title = bookCatalog[chapter.bookId].editions[locale].title;
+  const title = inCatalogue(chapter.bookId) ? bookCatalog[chapter.bookId].editions[locale].title : chapter.bookTitle;
   const route = useReadingRoute();
   const routeTitle = route && (route.left ? chromeMessages(locale).chapter(route.stop.number) : route.stop.progress);
   return <Link prefetch={work ? false : undefined} className="reader-header-title" href={work ? bookCatalog.work.editions[locale].home : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.bookHome : messages.contents}`}>

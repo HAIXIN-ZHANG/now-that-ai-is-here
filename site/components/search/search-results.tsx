@@ -11,6 +11,8 @@ type Edition = { locale: Locale; bookId: BookId; trial: boolean };
 
 function chapterLabel({ locale, bookId }: Edition, chapterId: string) {
   const zh = locale === 'zh';
+  // A shelf chapter is addressed by its number alone.
+  if (/^\d+$/.test(chapterId) && Number(chapterId)) return zh ? `第 ${Number(chapterId)} 章` : `Chapter ${Number(chapterId)}`;
   if (bookId === 'work') {
     const number = numberedChapters.find(chapter => chapter.id === chapterId)?.number;
     if (number) return zh ? `第 ${number} 章` : `Chapter ${number}`;

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { bookCatalog, type BookId } from './books.ts';
+import { bookCatalog, inCatalogue, type BookId } from './books.ts';
 import { withBasePath } from './deployment.ts';
 import { getMessages, localePath, type Locale } from './i18n.ts';
 import { shareImage, type ShareSection } from './share-images.ts';
@@ -7,7 +7,9 @@ import { site } from './site.ts';
 
 type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' }
   | { kind: 'chapter' | 'overview'; chapterId: string };
-type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string; section?: ShareSection };
+type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string; section?: ShareSection;
+  /** A shelf book's own cover. Without one its pages share no picture, never another book's. */
+  cover?: string | null };
 
 export function seriesMetadataName(locale: Locale): string {
   return site.name[locale];
@@ -40,11 +42,13 @@ export const homeText = {
 };
 
 export function readingMetadata(locale: Locale, bookId: BookId | 'series', page: PageIdentity): Metadata {
-  const edition = bookId === 'series' ? { title: seriesMetadataName(locale) } : bookCatalog[bookId].editions[locale];
+  const listed = bookId !== 'series' && inCatalogue(bookId) ? bookId : null;
+  const edition = listed ? bookCatalog[listed].editions[locale] : { title: seriesMetadataName(locale) };
   const title = page.title ?? edition.title;
   const description = page.description ?? ('description' in edition ? edition.description : edition.title);
-  const { file, card, ...picture } = shareImage(page.section ?? (bookId === 'series' ? 'home' : bookId), locale);
-  const image = { ...picture, url: publicUrl(file) };
+  const { file, card, ...picture } = listed || bookId === 'series' ? shareImage(page.section ?? listed ?? 'home', locale)
+    : { file: page.cover, card: 'summary' as const, alt: title };
+  const images = file ? [{ ...picture, url: publicUrl(file) }] : undefined;
   return {
     title: { absolute: title }, description,
     alternates: { canonical: publicUrl(page.route),
@@ -54,9 +58,9 @@ export function readingMetadata(locale: Locale, bookId: BookId | 'series', page:
     openGraph: {
       type: page.kind === 'chapter' ? 'article' : 'website',
       siteName: seriesMetadataName(locale), locale: locale === 'zh' ? 'zh_CN' : 'en_AU',
-      title, description, url: publicUrl(page.route), images: [image],
+      title, description, url: publicUrl(page.route), images,
     },
-    twitter: { card, title, description, images: [image] },
+    twitter: { card, title, description, images },
     other: {
       'vctw:series': site.id, 'vctw:book': bookId, 'vctw:edition': locale, 'vctw:surface': page.kind,
       ...('chapterId' in page ? { 'vctw:chapter': page.chapterId } : {}),

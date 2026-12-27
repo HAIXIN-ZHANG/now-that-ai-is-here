@@ -12,3 +12,9 @@ export const penName = { en: 'Jar & Prince Explore the World', zh: '缸子太子
 
 /** The books' licence. Another kind of work names its own and never falls back to this one. */
 export const ccBySa = { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' } as const;
+
+/** The licences a shelf book can name in its book.json. It has to name one: there is no default. */
+export const licences: Readonly<Record<string, Rights['licence']>> = {
+  'cc-by-sa-4.0': ccBySa,
+  'all-rights-reserved': { name: 'All rights reserved', url: null },
+};

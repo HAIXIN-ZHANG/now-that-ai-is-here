@@ -6,8 +6,9 @@ import { readSearchIndex } from '../site/content/search.ts';
 import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
+import { shelfEditions } from '../site/content/shelf-books.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
-import { bookCatalog, readingRoot } from '../site/config/books.ts';
+import { bookCatalog, bookRoot, inCatalogue, readingRoot, type BookId } from '../site/config/books.ts';
 import { withBasePath } from '../site/config/deployment.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { bookMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
@@ -22,8 +23,29 @@ const editions = [
   { bookId: 'guide', locale: 'zh', count: 21 },
 ] as const;
 
+// Shelf books have no fixed list here: their folders say what is published. Every page was checked
+// in the export already and release.json names each text's digest, so a sample of the live site is
+// enough. Otherwise this check would grow with every chapter.
+function shelfSample() {
+  return shelfEditions().map(({ bookId, locale, title, entries }) => {
+    const home = bookRoot(bookId, locale), directory = readingRoot(bookId, locale);
+    const chapters = entries.map(({ slug, sha256 }) => ({ bookId, locale, kind: 'chapter' as const, id: slug, route: directory + slug + '/', sha256: sha256! }));
+    const last = chapters.at(-1)!.route;
+    return { bookId, locale, title, home, directory, chapters, outline: [], visited: [...new Set([home, directory, chapters[0].route, last])] };
+  });
+}
+type Book = Pick<ReturnType<typeof checkedEditions>[number], 'home' | 'directory' | 'outline'> &
+  { bookId: BookId; locale: Locale; chapters: { id: string; route: string; sha256?: string }[] };
+
+function verifyShelfHome(document: string, links: Links, { title, home, directory, chapters }: ReturnType<typeof shelfSample>[number]) {
+  assert.ok(document.includes(`<title>${escapeHtml(title)}</title>`), home + ': wrong shelf book title');
+  const available = links.filter(({ attrs }) => isAvailable(attrs)).map(({ attrs }) => attrs.href);
+  for (const path of [directory, chapters[0].route]) assert.ok(available.includes(pagesBasePath + path), home + ': missing ' + path);
+}
+
 // An accidentally empty release projection must not turn the new checks off.
-function checkedEditions(pages: ExtraPage[]) {
+function checkedEditions(additional: ExtraPage[]) {
+  const pages = additional.filter(row => row.bookId === 'series' || inCatalogue(row.bookId));
   const inventory = previewEditions();
   const books = editions.map(({ bookId, locale, count }) => {
     const directory = readingRoot(bookId, locale);
@@ -131,7 +153,7 @@ function verifyShelf(html: string, { route, kind }: ExtraPage, locale: Locale, f
   }
 }
 
-function verifyReadingLinks(page: ExtraPage, links: ReturnType<typeof linksIn>, books: ReturnType<typeof checkedEditions>) {
+function verifyReadingLinks(page: ExtraPage, links: ReturnType<typeof linksIn>, books: readonly Book[]) {
   const { route, locale, bookId } = page;
   const book = books.find(book => book.bookId === bookId && book.locale === locale);
   assert.ok(book, route + ': unknown edition');
@@ -144,7 +166,7 @@ function verifyReadingLinks(page: ExtraPage, links: ReturnType<typeof linksIn>, 
   }
   const index = book.chapters.findIndex(chapter => chapter.route === route);
   for (const [rel, next] of [['prev', index - 1], ['next', index + 1]] as const) {
-    const target: ExtraPage | undefined = book.chapters[next];
+    const target = book.chapters[next] as Book['chapters'][number] | undefined;
     assert.deepEqual(available.filter(({ attrs }) => attrs.rel === rel).map(({ attrs }) => attrs.href),
       target ? [pagesBasePath + target.route] : [], route + ': wrong ' + rel + ' chapter');
   }
@@ -204,11 +226,13 @@ function verifySource({ document, route, locale, links, body, page }: {
     assert.match(document, /<aside class="reader-adaptation-note">初稿 · 作者修订中<\/aside>/, route + ': missing draft notice');
   }
   if (page?.kind === 'companion') return undefined;
+  const headings = new Set([...document.matchAll(/<h[1-6]\b([^>]*)>/g)]
+    .map(([, tag]) => attributes(tag).id).filter(Boolean));
+  if (page && page.bookId !== 'series' && !inCatalogue(page.bookId)) return headings;
   const issues = body ? localePath(locale, 'books/volume-one/known-issues/') : route.split('/read/')[0] + '/known-issues/';
   assert.ok(links.some(({ attrs }) => isAvailable(attrs) && attrs.href === pagesBasePath + issues),
     route + ': missing this edition’s known issues link');
-  return new Set([...document.matchAll(/<h[1-6]\b([^>]*)>/g)]
-    .map(([, tag]) => attributes(tag).id).filter(Boolean));
+  return headings;
 }
 
 function verifyOverview(document: string, route: string, id: string) {
@@ -255,14 +279,15 @@ function verifyPractice(document: string, { route, title, canonical }: PracticeP
 }
 
 function verifySearchIndex(index: ReturnType<typeof readSearchIndex>, allowed: readonly { id: string; route: string; sha256?: string }[],
-  searchTargets: ReadonlyMap<string, ReadonlySet<string>>) {
+  searchTargets: ReadonlyMap<string, ReadonlySet<string>>, sampled = false) {
   const byId = new Map(allowed.map(chapter => [chapter.id, chapter]));
   const covered = new Set<string>();
   for (const entry of index.entries) {
     const chapter = byId.get(entry.chapterId);
     assert.ok(chapter && entry.sourceHash === chapter.sha256 && entry.href.startsWith(`${chapter.route}#`),
       'Search contains unapproved identity/hash/route');
-    assert.ok(searchTargets.get(chapter.route)?.has(entry.headingId), `${entry.href}: search heading is missing from the reviewed page`);
+    const headings = searchTargets.get(chapter.route);
+    assert.ok(sampled && !headings || headings?.has(entry.headingId), `${entry.href}: search heading is missing from the reviewed page`);
     covered.add(chapter.id);
   }
   for (const chapter of allowed) assert.ok(covered.has(chapter.id), `Missing search chapter: ${chapter.id}`);
@@ -299,8 +324,11 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   const deadline = globalThis.AbortSignal.timeout(90_000);
   const additional = new Map(expected.additional?.map(page => [page.route, page]));
   const books = checkedEditions(expected.additional ?? []);
+  const shelf = shelfSample();
+  const visited = new Set(shelf.flatMap(book => book.visited));
+  const extra = [...additional.values()].filter(({ route, bookId }) => bookId === 'series' || inCatalogue(bookId) || visited.has(route)).map(page => page.route);
   const practice = new Map(practiceRoutes().map(page => [page.route, page]));
-  const requestBudget = 70 + expected.chapters.length + expected.english.length + additional.size + practice.size;
+  const requestBudget = 70 + expected.chapters.length + expected.english.length + extra.length + practice.size + 2 * shelf.length;
   let requests = 0;
   async function request(route: string, status: number, type: RegExp) {
     const destination = new URL(`${pagesBasePath}${route}`, target.origin);
@@ -327,7 +355,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   const assets = new Set<string>();
   const translations = new Map(expected.english.map(edition => [edition.route, edition]));
   const routes = ['/read/', '/zh/read/', ...expected.chapters.map(chapter => chapter.route),
-    ...translations.keys(), ...additional.keys(), ...practice.keys()];
+    ...translations.keys(), ...extra, ...practice.keys()];
   const searchTargets = new Map<string, Set<string>>();
   async function checkPage(route: string) {
     const html = await get(route);
@@ -340,10 +368,12 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     assert.equal(attributes(root).lang, getMessages(locale).lang, `${route}: wrong document language`);
     const links = linksIn(document);
     if (page?.bookId === 'life' && route.endsWith('/about/')) verifyProofLinks(document, route, locale);
-    if (page?.kind === 'home' || page?.kind === 'shelf') {
+    const shelved = shelf.find(book => book.home === route);
+    if (shelved) verifyShelfHome(document, links, shelved);
+    else if (page?.kind === 'home' || page?.kind === 'shelf') {
       verifyHome(document, page, locale, links, expected, books);
     }
-    if (page?.kind === 'directory' || page?.kind === 'chapter') verifyReadingLinks(page, links, books);
+    if (page?.kind === 'directory' || page?.kind === 'chapter') verifyReadingLinks(page, links, [...books, ...shelf]);
     if (locale === 'en') {
       assert.ok(!links.some(({ attrs }) => attrs.href?.includes('/books/production-guide/')), route + ': unexpected guide link');
     }
@@ -365,7 +395,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     const results = await Promise.allSettled(routes.slice(i, i + batch).map(checkPage));
     for (const result of results) if (result.status === 'rejected') throw result.reason;
   }
-  assert.ok(assets.size > 0 && assets.size <= 60, 'Expected a bounded set of actual site assets');
+  assert.ok(assets.size > 0 && assets.size <= 60 + shelf.length, 'Expected a bounded set of actual site assets');
   for (const asset of assets) {
     const extension = new URL(asset, target.origin).pathname.split('.').at(-1);
     const type = extension === 'css' ? /text\/css/ : extension === 'js' ? /(?:javascript|ecmascript)/ : /image\//;
@@ -374,12 +404,12 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   const indexes = [
     { locale: 'zh', bookId: 'work', chapters: expected.chapters },
     { locale: 'en', bookId: 'work', chapters: expected.english.filter(edition => edition.kind === 'body') },
-    ...books,
+    ...books, ...shelf,
   ] as const;
   for (const { bookId, locale, chapters: allowed } of indexes) {
     const name = bookId === 'work' ? locale : bookId + '-' + locale;
     const index = readSearchIndex(JSON.parse(await get(`/search-index/${name}.json`, 200, /application\/json/)), locale, bookId);
-    verifySearchIndex(index, allowed, searchTargets);
+    verifySearchIndex(index, allowed, searchTargets, bookId !== 'work' && !inCatalogue(bookId));
   }
   const missing = await get('/__release-smoke-missing__/', 404);
   assert.ok(missing.includes('This page seems to have wandered off') && missing.includes('这一页好像走丢了') && /noindex/.test(missing), 'Expected actual bilingual noindex 404');

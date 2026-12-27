@@ -1,10 +1,11 @@
-import { bookCatalog, booksIn, openEdition, type BookId } from '../config/books.ts';
-import { penName, type Rights } from '../config/rights.ts';
+import { bookCatalog, bookRoot, booksIn, inCatalogue, openEdition, type BookId } from '../config/books.ts';
+import { penName } from '../config/rights.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { publicUrl, searchLanguage } from '../config/page-metadata.ts';
 import { site } from '../config/site.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { chapterNumber } from './manifest.ts';
+import { shelfEdition } from './shelf-books.ts';
 import { canonicalTopicPath, listPath, listPlaces, practiceHome, practiceRoot, type PracticeList, type PracticePath, type PracticeTopic } from './practice.ts';
 
 // Facts for search engines, in schema.org terms. Each one is also visible on its page.
@@ -20,10 +21,21 @@ function author(locale: Locale, name: string = penName[locale]): Node {
   return { '@type': 'Person', ...(name === penName[locale] ? { '@id': reference('/', 'author') } : {}), name };
 }
 
+/** What a page may state about its book, whether the catalogue or the shelf holds it. */
+function facts(bookId: BookId, locale: Locale) {
+  if (inCatalogue(bookId)) {
+    const { rights: { author, licence }, editions } = bookCatalog[bookId];
+    return { title: editions[locale].title, home: openEdition(bookId, locale).home, cover: editions[locale].readerCover, author: author[locale], licence };
+  }
+  const edition = shelfEdition(bookId, locale);
+  if (!edition) throw new Error(`No ${locale} edition of ${bookId}`);
+  return { ...edition.shelf, home: bookRoot(bookId, locale) };
+}
+
 /** A work states its own author and licence. One that keeps all rights has no licence address to give. */
 function rights(bookId: BookId, locale: Locale) {
-  const { author: names, licence }: Rights = bookCatalog[bookId].rights;
-  return { author: author(locale, names[locale]), inLanguage: searchLanguage[locale], ...(licence.url ? { license: licence.url } : {}) };
+  const { author: name, licence } = facts(bookId, locale);
+  return { author: author(locale, name), inLanguage: searchLanguage[locale], ...(licence.url ? { license: licence.url } : {}) };
 }
 
 /** The same project in both languages, so both home pages describe one site. */
@@ -34,17 +46,17 @@ function website(): Node {
   };
 }
 
-const bookHome = (bookId: BookId, locale: Locale) => openEdition(bookId, locale).home;
+const bookHome = (bookId: BookId, locale: Locale) => facts(bookId, locale).home;
 
 const bookReference = (bookId: BookId, locale: Locale): Node => ({
   '@type': 'Book', '@id': reference(bookHome(bookId, locale), 'book'),
-  name: bookCatalog[bookId].editions[locale].title, url: publicUrl(bookHome(bookId, locale)),
+  name: facts(bookId, locale).title, url: publicUrl(bookHome(bookId, locale)),
 });
 
 /** A book as its own page or a shelf shows it. `status` is the trial label beside it, when there is one. */
-const book = (bookId: BookId, locale: Locale, status?: string): Node => ({
+const book = (bookId: BookId, locale: Locale, status?: string, { cover } = facts(bookId, locale)): Node => ({
   ...bookReference(bookId, locale), ...rights(bookId, locale),
-  image: publicUrl(bookCatalog[bookId].editions[locale].readerCover),
+  ...(cover ? { image: publicUrl(cover) } : {}),
   ...(status ? { creativeWorkStatus: status } : {}),
 });
 
@@ -57,14 +69,14 @@ function breadcrumbs(locale: Locale, steps: readonly Step[]): Node {
   };
 }
 
-const bookStep = (bookId: BookId, locale: Locale): Step => ({ name: bookCatalog[bookId].editions[locale].title, route: bookHome(bookId, locale) });
+const bookStep = (bookId: BookId, locale: Locale): Step => ({ name: facts(bookId, locale).title, route: bookHome(bookId, locale) });
 
 export const homeData = (locale: Locale): Node[] =>
   [website(), ...booksIn(locale).map(({ id }) => book(id, locale, id === 'life' ? bookCatalog.life.editions[locale].stage : undefined))];
 
 export function bookData(bookId: BookId, locale: Locale): Node[] {
-  const edition = openEdition(bookId, locale);
-  return [book(bookId, locale, 'stage' in edition ? edition.stage : undefined), breadcrumbs(locale, [bookStep(bookId, locale)])];
+  const edition = inCatalogue(bookId) ? openEdition(bookId, locale) : null;
+  return [book(bookId, locale, edition && 'stage' in edition ? edition.stage : undefined), breadcrumbs(locale, [bookStep(bookId, locale)])];
 }
 
 export const pageData = (bookId: BookId, locale: Locale, page: Step): Node[] =>

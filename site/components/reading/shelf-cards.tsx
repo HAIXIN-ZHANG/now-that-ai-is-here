@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { bookCatalog, bookScope, readingRoot, type BookId } from '../../config/books.ts';
+import { bookCatalog, bookScope, inCatalogue, readingRoot, type BookId, type CatalogueId, type ShelfFacts } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
@@ -12,12 +12,13 @@ import { followLight } from '../ui/follow-light.ts';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
 import { BookOutline, OutlineButton, useBookOutline, type OutlineRow } from './book-outline.tsx';
 
-export type ShelfItem = { id: BookId; home: string | null; chapters: ReadingLocator[]; outline?: OutlineRow[] };
+type Item = { id: BookId; home?: string | null; chapters: ReadingLocator[] };
+export type ShelfItem = { id: CatalogueId; home: string | null; chapters: ReadingLocator[]; outline?: OutlineRow[] };
 type Props = { item: ShelfItem; locale: Locale };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
 
 /** Where a book's links lead: its opening, or the place this device saved. */
-export function usePlace({ item, locale }: Props) {
+export function usePlace({ item, locale }: { item: Item; locale: Locale }) {
   const zh = locale === 'zh';
   const saved = useLastPosition(locale, zh ? item.chapters : [], zh ? [] : item.chapters, [], item.id);
   const label = placeLabel(item, locale, saved?.chapter);
@@ -31,15 +32,18 @@ export function usePlace({ item, locale }: Props) {
   return { saved, label, last, fallback: saved?.stale ? copy.fallback : null, action, start, resume, startLabel };
 }
 
-export function BookEntry({ item, locale, quote, scope }: Props & { quote: string; scope: string }) {
+export function BookEntry({ item, locale, quote, scope, shelf }: {
+  item: Item; locale: Locale; quote: string; scope: string; shelf?: ShelfFacts;
+}) {
   const { saved, label, action, start, resume, startLabel } = usePlace({ item, locale });
   const zh = locale === 'zh';
   const card = saved && { book: item.id, locale, saved, place: label, note: resumeNote(saved, locale) };
-  const title = bookCatalog[item.id].editions[locale].title;
+  const title = inCatalogue(item.id) ? bookCatalog[item.id].editions[locale].title : shelf!.title;
   return <header className="entry-hero" data-resume={!!saved}>
-    <div className="entry-cover"><ReaderBookCover book={item.id} locale={locale} eager alt={title} /></div>
+    {inCatalogue(item.id) ? <div className="entry-cover"><ReaderBookCover book={item.id} locale={locale} eager alt={title} /></div>
+      : shelf!.cover && <div className="entry-cover"><ReaderBookCover src={shelf!.cover} eager alt={title} /></div>}
     <div className="entry-intro">
-      <small>{item.id === 'guide' ? '制作指南 · 中文' : zh ? '第二册 · 十辑' : 'Volume II · Ten parts'}</small>
+      <small>{shelf ? shelf.author : item.id === 'guide' ? '制作指南 · 中文' : zh ? '第二册 · 十辑' : 'Volume II · Ten parts'}</small>
       <h1>{item.id === 'life' && zh ? title.split(/(?<=，)/).map(part => <span key={part}>{part}</span>) : title}</h1>
     </div>
     <div className="entry-next">

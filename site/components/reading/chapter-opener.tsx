@@ -1,3 +1,4 @@
+import { inCatalogue } from '../../config/books.ts';
 import type { LoadedChapter } from '../../content/load-book.ts';
 import { getMessages } from '../../config/i18n.ts';
 import { chapterNumber } from '../../content/manifest.ts';
@@ -23,8 +24,9 @@ export function ChapterOpener({ chapter, opening, sharing, partTitle }: {
     {locale === 'zh' ? `约 ${minuteCount} 分钟` : `${minuteCount} min read`}
   </time></p>;
   const existingLead = work && getMessages(locale).chapterBenefits[chapter.entry.id];
-  // The heading font inventory excludes the original Volume I comparisons.
-  const original = work && !chapter.entry.localPreview;
+  // The heading font holds only the characters of the current books' titles. The first edition and
+  // the shelf, where any title can appear, use the full reading font instead.
+  const original = work && !chapter.entry.localPreview || !inCatalogue(chapter.entry.bookId);
   return <header className={chapterOpener() + ' ' + openingTitles()} data-original={original || undefined}>
     {partLabel && <p className="chapter-part-label">{partLabel}</p>}
     {number !== undefined && <p className="chapter-number" aria-label={chapter.entry.bookId === 'life'

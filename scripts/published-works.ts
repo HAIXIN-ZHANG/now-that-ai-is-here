@@ -17,3 +17,21 @@ for (const [id, { visibility, editions, named }] of Object.entries(register.work
 writeFileSync(new URL('../site/config/published.ts', import.meta.url),
   '// Written by `npm run codegen` from works.ts. Do not edit.\n' +
   `export const published = ${JSON.stringify(view, null, 2)} as const;\n`);
+
+// The shelf's books are folders. Reading them all here checks every text before a build starts.
+// The import waits for the file written above, which the shelf reads its section from.
+const { readShelf, shelfDirectory, siteShelf } = await import('../site/content/shelf-books.ts');
+const all = readShelf(shelfDirectory).books;
+const live = siteShelf().books;
+
+// One list of everything this build publishes. Drafts are counted and never named: build logs are public.
+const texts = (rows: readonly { slug: string }[]) => rows.length === 1 ? rows[0].slug : `${rows[0].slug}-${rows.at(-1)!.slug}, ${rows.length} texts`;
+console.log(`This build publishes ${2 + Object.keys(view.works).length + live.length} works:`);
+console.log(`  work, life${Object.keys(view.works).map(id => ', ' + id).join('')}`);
+for (const { id, editions } of live) {
+  console.log(`  shelf/${id}: ` + Object.values(editions).map(({ locale, title, entries }) => `${locale} ${title} (${texts(entries)})`).join('; '));
+}
+const ready = all.filter(book => book.visibility === 'published').length - live.length;
+if (ready) console.log(`  The shelf is not open yet, so ${ready} of its books wait. Open it in site/config/works.ts.`);
+const drafts = all.filter(book => book.visibility === 'draft').length + Object.keys(register.works).length - Object.keys(view.works).length;
+if (drafts) console.log(`  Not published: ${drafts} marked draft.`);

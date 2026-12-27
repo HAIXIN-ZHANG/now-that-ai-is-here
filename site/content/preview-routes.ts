@@ -1,8 +1,9 @@
 import { publishedLog } from './published-log.ts';
-import { bookCatalog, type BookId } from '../config/books.ts';
+import { bookCatalog, bookRoot, type BookId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
 import { homeText } from '../config/page-metadata.ts';
 import { previewEditions, previewRoot, workKnownIssues, readPreviewFile } from './preview-books.ts';
+import { shelfEditions } from './shelf-books.ts';
 
 // Both the sitemap and the release record use the same set of admitted URLs.
 // Project fields explicitly. A manuscript path must never enter the public JSON.
@@ -19,6 +20,18 @@ type RecordPage = {
 };
 
 export function previewRoutes(): RecordPage[] {
+  return [...cataloguePages(), ...shelfEditions().flatMap(({ bookId, locale, title: book, entries }): RecordPage[] => {
+    const home = bookRoot(bookId, locale);
+    return [
+      { bookId, locale, kind: 'home', route: home, title: book },
+      { bookId, locale, kind: 'directory', route: home + 'read/', title: (locale === 'en' ? 'Contents' : '目录') + ' | ' + book },
+      ...entries.map(({ slug, title, sha256 }): RecordPage =>
+        ({ bookId, locale, kind: 'chapter', route: home + 'read/' + slug + '/', title: title + ' | ' + book, sha256: sha256! })),
+    ];
+  })];
+}
+
+function cataloguePages() {
   const editions = previewEditions();
   const pages: RecordPage[] = [];
   for (const { bookId, locale, entries, about } of editions) {

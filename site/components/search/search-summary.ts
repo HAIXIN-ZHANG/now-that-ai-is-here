@@ -19,7 +19,7 @@ function headline(state: SearchState, emptyCorpus: boolean, searching: boolean) 
   if (status === 'loading') return m.loading;
   if (status === 'error') return m.failed;
   if (!searching) return trial ? '搜索中文修订版' : work && locale === 'en' && completeEnglishEdition ? 'Search the English book' : m.ready;
-  if (locale === 'en' && matchCount === 1) return work ? '1 match · English chapters' : '1 match · English essays';
+  if (locale === 'en' && matchCount === 1) return work ? '1 match · English chapters' : bookId === 'life' ? '1 match · English essays' : '1 match · This book';
   if (matchCount) return `${matchCount} ${trial ? '条匹配 · 修订版' : m.results}`;
   if (trial) return `没有找到“${query.trim()}”`;
   return locale === 'en' && status === 'ready' ? `No results for “${query.trim()}” in English` : m.empty;

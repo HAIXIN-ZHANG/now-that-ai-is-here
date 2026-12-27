@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { bookCatalog, hasEdition, openEdition, type BookId } from '../config/books.ts';
+import { bookCatalog, hasEdition, openEdition, type BookId, type CatalogueId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { parseMarkdown, walkMarkdown } from './markdown.ts';
@@ -9,14 +9,15 @@ import { parseMarkdown, walkMarkdown } from './markdown.ts';
 export { bookRoot as previewRoot } from '../config/books.ts';
 
 // Volume I has its own manifest. Every other book is listed in book/editions/index.json.
-type PreviewBook = Exclude<BookId, 'work'>;
-type Edition = { bookId: PreviewBook; locale: Locale; author: string; title: string; notice: string };
+type PreviewBook = Exclude<CatalogueId, 'work'>;
+type Edition = { bookId: Exclude<BookId, 'work'>; locale: Locale; author: string; title: string; notice: string };
 export type PreviewEntry = Pick<Edition, 'bookId' | 'locale'> & {
   order: number; number: number | null; part: number | null; partTitle: string | null;
   draft?: true; kind: string; label: string; title: string; slug: string; source: string | null; sha256: string | null;
 };
 type Index = { books: Edition[]; entries: PreviewEntry[]; about: PreviewEntry[] };
 export type PreviewEdition = Edition & Pick<Index, 'entries' | 'about'>;
+export type CatalogueEdition = Omit<PreviewEdition, 'bookId'> & { bookId: PreviewBook };
 
 function readFile(source: string) {
   const directory = path.resolve('book/editions');
@@ -58,9 +59,9 @@ function checkEntries(entries: readonly PreviewEntry[], key: string) {
 
 // The catalogue holds published works only, so a draft's texts are never opened here.
 // A local drafts directory cannot affect a build either.
-export function previewEditions(): PreviewEdition[] {
+export function previewEditions(): CatalogueEdition[] {
   const index: Index = JSON.parse(readFile('index.json').toString('utf8'));
-  return (Object.keys(bookCatalog) as BookId[]).flatMap(bookId => bookId === 'work' ? [] : (['zh', 'en'] as const).flatMap(locale => {
+  return (Object.keys(bookCatalog) as CatalogueId[]).flatMap(bookId => bookId === 'work' ? [] : (['zh', 'en'] as const).flatMap(locale => {
     if (!hasEdition(bookId, locale)) return [];
     const key = bookId + '/' + locale;
     const edition = openEdition(bookId, locale);
@@ -78,7 +79,7 @@ export function previewEditions(): PreviewEdition[] {
       if (!row.sha256 || row.source !== 'about/' + note + '.md') throw new Error('Invalid note at ' + key);
     }
     checkEntries(entries, key);
-    return [{ ...book, entries, about }];
+    return [{ ...book, bookId, entries, about }];
   }));
 }
 
@@ -97,12 +98,17 @@ export function readPreviewFile(source: string, expected?: string) {
   // Preserve the source line and make only the printed URL clickable.
   const text = data.toString('utf8').replace(/^((?:资料｜|Source \| ).*?(?:\u3000| {2}))(https:\/\/[^\s<>]+)$/gm, '$1<$2>');
   const parsed = parseMarkdown(text);
-  walkMarkdown(parsed.tree, node => {
-    if (node.type !== 'link') return;
-    const url = new URL(node.url);
-    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Unexpected source link in ' + source);
-  });
+  try { checkSourceLinks(parsed.tree); } catch { throw new Error('Unexpected source link in ' + source); }
   return { ...parsed, sha256 };
+}
+
+/** A text below /books/ links to whole https addresses only. */
+export function checkSourceLinks(tree: LoadedChapter['tree']) {
+  walkMarkdown(tree, node => {
+    if (node.type !== 'link') return;
+    const url = URL.canParse(node.url) ? new URL(node.url) : null;
+    if (url?.protocol !== 'https:' || url.username || url.password) throw new Error('a link must be a full https address');
+  });
 }
 
 export function previewChapters(edition: PreviewEdition): LoadedChapter[] {

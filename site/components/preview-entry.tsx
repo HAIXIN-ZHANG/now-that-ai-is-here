@@ -1,12 +1,13 @@
 import { SeriesPage } from './series-page.tsx';
 import Link from 'next/link';
 import { publishedLog } from '../content/published-log.ts';
-import { booksIn, bookScope, bookShortName, hasEdition, openEdition, type BookId } from '../config/books.ts';
+import { booksIn, bookScope, bookShortName, hasEdition, openEdition, type CatalogueId } from '../config/books.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { homeText, readingMetadata } from '../config/page-metadata.ts';
 import { nodeText } from '../content/markdown.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
 import { openingText } from '../content/page-descriptions.ts';
+import { editionChapters, type ShelfEdition } from '../content/shelf-books.ts';
 import { bookData, homeData } from '../content/structured-data.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
@@ -18,7 +19,7 @@ import { shelfItems } from './shelf-items.ts';
 import { StructuredData } from './structured-data.tsx';
 import { entryPage } from '../styled-system/recipes/entry-page.js';
 
-type Current = Exclude<BookId, 'work'>;
+type Current = Exclude<CatalogueId, 'work'>;
 
 /** The project's home page. Its old address, /books/, shows the same page and points here. */
 export function homeMetadata(locale: Locale, oldAddress = false) {
@@ -60,6 +61,24 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
       <Link prefetch={false} href={home + 'updates/'}>{zh ? '更新记录' : 'Updates'}</Link>
       <Link prefetch={false} href={home + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
     </nav>
+  </SeriesPage>;
+}
+
+/** A shelf book's own entrance. The shelf leads to it, so it does not list other books. */
+export function ShelfEntryPage({ edition, finished, alternate }: { edition: ShelfEdition; finished: boolean; alternate?: string }) {
+  const { bookId, locale, shelf } = edition;
+  const zh = locale === 'zh';
+  const texts = editionChapters(edition);
+  const quote = texts[0].tree.children.find(node => node.type === 'paragraph');
+  const one = texts.length === 1;
+  const count = one && finished ? zh ? '一篇' : 'One piece' : zh ? `${texts.length} 章` : one ? '1 chapter' : `${texts.length} chapters`;
+  const state = finished ? zh ? '完结' : 'Complete' : zh ? '连载中' : 'In progress';
+  return <SeriesPage className={entryPage()} locale={locale} bookId={bookId} shelf={{ ...shelf, alternate }}>
+    <StructuredData data={bookData(bookId, locale)} />
+    <ReaderLandingHeader locale={locale} bookId={bookId}
+      language={alternate ? { href: alternate, label: getMessages(locale).switchLabel } : undefined} />
+    <BookEntry item={{ id: bookId, chapters: texts.map(readingLocator) }} locale={locale} shelf={shelf}
+      quote={edition.line ?? (quote ? nodeText(quote) : '')} scope={count + ' · ' + state} />
   </SeriesPage>;
 }
 

@@ -1,4 +1,4 @@
-import { bookShortName, type BookId } from '../config/books.ts';
+import { bookShortName, type CatalogueId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import type { ReadingLocator } from '../reading-progress/model.ts';
 import { getReaderEnglishBook, getRevisedBook } from './book.ts';
@@ -10,7 +10,7 @@ import { routeHref, volumeOneStudy } from './volume-one-study.ts';
 export type Suggestion = { title: string; meta: string; href: string };
 export type SearchSuggestions = {
   // The reader's own place stays in this browser. These chapters only resolve it.
-  books: { id: BookId; chapters: ReadingLocator[] }[];
+  books: { id: CatalogueId; chapters: ReadingLocator[] }[];
   routes: Suggestion[];
   revised: Suggestion[];
 };

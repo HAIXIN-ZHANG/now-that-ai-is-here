@@ -6,6 +6,7 @@ import { fromMarkdown } from 'mdast-util-from-markdown';
 import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
 import { gfmTable } from 'micromark-extension-gfm-table';
 import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
+import { inCatalogue } from '../site/config/books.ts';
 import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
 import { chapterPath, chapterNumber } from '../site/content/manifest.ts';
 import { nodeText, walkMarkdown } from '../site/content/markdown.ts';
@@ -92,6 +93,7 @@ function describe({ added, removed }: Change, heading: string, current: string, 
 export function sectionUpdates(chapter: LoadedChapter, change: Change, changedAt: string, revision: string) {
   const { entry, title } = chapter;
   const { bookId, locale, id: chapterId } = entry;
+  if (!inCatalogue(bookId)) throw new Error('The dated log covers the catalogue only');
   const current = new Map<string, { id: string; text: string }>();
   let section;
   for (const node of chapter.tree.children) {

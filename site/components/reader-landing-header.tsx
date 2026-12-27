@@ -1,4 +1,4 @@
-import { hasEdition, type BookId } from '../config/books.ts';
+import { hasEdition, inCatalogue, type BookId } from '../config/books.ts';
 import { published } from '../config/published.ts';
 import { AppearanceControl } from './appearance-control.tsx';
 import { site } from '../config/site.ts';
@@ -40,7 +40,7 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
       {locale === 'zh' && <Link prefetch={false} href={practiceSection.home.zh} className="v4-home-practice"
         aria-current={practice === 'page' ? 'page' : practice ? 'true' : undefined}>{practiceSection.name.zh}</Link>}
       <SearchControl locale={locale} bookId={bookId} series={shelf} landing />
-      {hasEdition(bookId, alternate) && <a className="v4-home-language" href={withBasePath(alternatePath, process.env.NEXT_PUBLIC_BASE_PATH)}
+      {(inCatalogue(bookId) ? hasEdition(bookId, alternate) : language) && <a className="v4-home-language" href={withBasePath(alternatePath, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang={alternate} lang={locale === 'zh' ? 'en' : 'zh-CN'}
         aria-label={locale === 'zh' && !languageLabel.startsWith('EN ') ? 'EN · ' + languageLabel : languageLabel}>
         {locale === 'zh' ? 'EN' : '中文'}

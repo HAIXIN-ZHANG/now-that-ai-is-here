@@ -52,6 +52,8 @@ export const entryPage = defineRecipe({
       display: 'grid', alignItems: 'center', paddingTop: '18px', rowGap: '24px',
       gridTemplateColumns: 'minmax(0, 1fr)',
     },
+    // A shelf book's entrance ends here. The other books list their neighbours below.
+    '& .entry-hero:last-child': { marginBottom: '56px' },
     '& .entry-cover': { width: 'min(220px, 100%)', justifySelf: 'center' },
     '& .entry-cover img': { width: '100%' },
     '& .entry-intro small': { fontWeight: 500 },

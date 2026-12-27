@@ -47,6 +47,9 @@ export type Register = { sections: Record<string, Section>; works: Record<string
 export const register: Register = {
   sections: {
     books: { name: { en: 'Books', zh: '书' }, visibility: 'published', reader: true },
+    // Each book here is a folder in book/shelf/, never a record below. Publish this section
+    // together with its page: until then no build includes the books, however ready they are.
+    shelf: { name: { en: 'Bookshelf', zh: '书架' }, visibility: 'draft', reader: true },
     practice: { name: { en: 'Practice', zh: '动手做' }, visibility: 'published', reader: false, home: { zh: '/zh/practice/' } },
   },
   works: {
@@ -106,6 +109,7 @@ function checkWork(id: string, work: Work, sections: Register['sections']) {
   if (!/^books\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(work.path)) fail('no page opens this path');
   const section = Object.hasOwn(sections, work.section) ? sections[work.section] : undefined;
   if (!section?.reader) fail('its section does not hold works');
+  if (work.section === 'shelf') fail('a shelf book is a folder in book/shelf/');
   if (work.visibility === 'published' && section?.visibility !== 'published') fail('its section is not published');
 }
 

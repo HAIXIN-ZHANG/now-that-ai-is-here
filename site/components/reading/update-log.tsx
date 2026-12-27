@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { bookShortName } from '../../config/books.ts';
-import type { ReaderScope } from '../../config/reader-scope.ts';
+import { bookShortName, type CatalogueId } from '../../config/books.ts';
+import type { Locale } from '../../config/i18n.ts';
 import { publishedLog } from '../../content/published-log.ts';
 import { updateLog } from '../../styled-system/recipes/update-log.js';
 
-export function UpdateLog({ bookId, locale }: ReaderScope) {
+export function UpdateLog({ bookId, locale }: { bookId: CatalogueId; locale: Locale }) {
   const { days, title, sha256 } = publishedLog({ bookId, locale });
   const zh = locale === 'zh';
   const unit = bookId === 'life' ? (zh ? '篇' : 'Essay') : (zh ? '章' : 'Chapter');

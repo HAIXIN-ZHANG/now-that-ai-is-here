@@ -1,4 +1,4 @@
-import type { ShelfBookId } from '../config/books.ts';
+import type { BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { parseReadingPosition, readingStorageKey } from './model.ts';
 import type { ReadingPosition } from './model.ts';
@@ -82,7 +82,7 @@ function browserStorage(): Storage | null {
 export const englishReadingKey = 'vctw.reading.v1.en.last';
 export const getServerReadingSnapshot = () => null;
 
-export function readingKey(bookId: ShelfBookId, locale: Locale) {
+export function readingKey(bookId: BookId, locale: Locale) {
   if (bookId === 'work') return locale === 'en' ? englishReadingKey : readingStorageKey;
   return 'vctw.reading.v1.' + bookId + '.' + locale + '.last';
 }
@@ -101,7 +101,7 @@ function browserReadingStore(key: string) {
 
 // Subscribers in the same tab must see writes from both the dock and page.
 const stores = new Map<string, ReturnType<typeof browserReadingStore>>();
-export function readingStore(bookId: ShelfBookId, locale: Locale) {
+export function readingStore(bookId: BookId, locale: Locale) {
   const key = readingKey(bookId, locale);
   let store = stores.get(key);
   if (!store) {

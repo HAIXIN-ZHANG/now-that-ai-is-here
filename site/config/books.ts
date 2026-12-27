@@ -60,18 +60,32 @@ export const bookCatalog = {
   ...published.works,
 } as const satisfies Record<string, { id: string; section: string; path: string; rights: Rights; editions: object }>;
 
-export type ShelfBookId = keyof typeof bookCatalog;
+/** The books described above. Browser code can look up their titles, covers and rights. */
+export type CatalogueId = keyof typeof bookCatalog;
 
-export type BookId = ShelfBookId;
+declare const shelf: unique symbol;
+/**
+ * A book in book/shelf/. The browser knows its ID and nothing more: a list of every book here would
+ * be downloaded with every page. A page that shows one passes its facts down.
+ */
+export type ShelfId = string & { readonly [shelf]: true };
+export type BookId = CatalogueId | ShelfId;
+
+/** What the browser parts of a shelf book's page show about it. */
+export type ShelfFacts = { title: string; cover: string | null; author: string; licence: Rights['licence'] };
+
+export function inCatalogue(id: BookId): id is CatalogueId {
+  return Object.hasOwn(bookCatalog, id);
+}
 
 /** The edition that opens in this language. A book without one can still be named in a list. */
-export function openEdition(id: BookId, locale: Locale) {
+export function openEdition(id: CatalogueId, locale: Locale) {
   const edition = bookCatalog[id].editions[locale];
   if (!('home' in edition)) throw new Error(`No ${locale} home for ${id}`);
   return edition;
 }
 
-export function hasEdition(id: BookId, locale: Locale) {
+export function hasEdition(id: CatalogueId, locale: Locale) {
   return 'home' in bookCatalog[id].editions[locale];
 }
 
@@ -86,24 +100,24 @@ export function booksIn(locale: Locale) {
 
 /** Where a book's own pages start: its notes, its update log and usually its entrance. */
 export function bookRoot(id: BookId, locale: Locale) {
-  return (locale === 'en' ? '/' : '/zh/') + bookCatalog[id].path;
+  return (locale === 'en' ? '/' : '/zh/') + (inCatalogue(id) ? bookCatalog[id].path : 'books/' + id + '/');
 }
 
 // The short line under a title on every shelf.
-export function bookScope(id: BookId, locale: Locale) {
+export function bookScope(id: CatalogueId, locale: Locale) {
   return bookCatalog[id].editions[locale].scope;
 }
 
 /** The short name beside a date, a place or an outline. */
-export function bookShortName(id: BookId, locale: Locale) {
+export function bookShortName(id: CatalogueId, locale: Locale) {
   return bookCatalog[id].editions[locale].shortName;
 }
 
 export function readingRoot(bookId: BookId, locale: Locale) {
-  return openEdition(bookId, locale).entry;
+  return inCatalogue(bookId) ? openEdition(bookId, locale).entry : bookRoot(bookId, locale) + 'read/';
 }
 
 /** The chapter manifest holds the books whose chapters are listed there, not in the text index. */
-export function isRoutedBook(bookId: string): bookId is BookId {
+export function isRoutedBook(bookId: string): bookId is CatalogueId {
   return Object.hasOwn(bookCatalog, bookId) && !Object.hasOwn(published.works, bookId);
 }

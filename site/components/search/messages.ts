@@ -22,6 +22,11 @@ const messages = {
 export function searchMessages(locale: Locale, bookId: BookId = 'work') {
   const shared = messages[locale];
   if (bookId === 'work') return shared;
+  if (locale === 'en' && bookId !== 'life') return {
+    ...shared, scope: 'Search scope: this book', ready: 'Search this book', empty: 'No matches in this book',
+    unavailable: 'No text is available to search yet.', results: 'matches · This book',
+    retryHint: 'Your query is retained. Try again or open the contents.', browse: 'Open contents',
+  };
   if (locale === 'en') return {
     ...shared, title: 'Search essays', placeholder: 'Search essays…',
     scope: 'Search scope: English essays in this book', ready: 'Search this book',

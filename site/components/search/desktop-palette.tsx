@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Locale } from '../../config/i18n.ts';
-import { booksIn, bookShortName, type BookId } from '../../config/books.ts';
+import { booksIn, bookShortName, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { numberedChapters } from '../../content/search-chapters.ts';
 import { paletteCommand, paletteSearch } from './palette.ts';
@@ -20,7 +20,7 @@ type Props = {
   locale: Locale; id: string; initial: string; close(): void; visit(): void; collapse(value: string): void;
 };
 
-function numberOf(book: BookId, id: string) {
+function numberOf(book: CatalogueId, id: string) {
   if (book === 'work') return numberedChapters.find(chapter => chapter.id === id)?.number;
   if (book === 'guide' && id === 'incident') return 18;
   if (book === 'guide' && id === 'fishing') return 19;

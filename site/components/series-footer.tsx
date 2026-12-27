@@ -3,9 +3,8 @@
 import { useReaderTone } from '../theme/use-reader-tone.ts';
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { bookCatalog, bookRoot, booksIn, hasEdition, readingRoot, type BookId } from '../config/books.ts';
+import { bookCatalog, bookRoot, booksIn, hasEdition, inCatalogue, readingRoot, type BookId, type ShelfFacts } from '../config/books.ts';
 import { published } from '../config/published.ts';
-import type { Rights } from '../config/rights.ts';
 import { bookSelectionPath, getMessages, languageSwitchTarget, localePath, type Locale } from '../config/i18n.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
@@ -29,7 +28,16 @@ export function VolumeTwoDownload({ locale }: { locale: Locale }) {
   </a>;
 }
 
-export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { locale: Locale; bookId?: BookId; recovery?: boolean }) {
+/** Who wrote the book on this page and how it may be used. A shelf book states its own. */
+function credits(bookId: BookId, locale: Locale, shelf?: ShelfFacts): Pick<ShelfFacts, 'author' | 'licence'> {
+  if (!inCatalogue(bookId)) return shelf!;
+  const { author, licence } = bookCatalog[bookId].rights;
+  return { author: author[locale], licence };
+}
+
+export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf }: {
+  locale: Locale; bookId?: BookId; recovery?: boolean; shelf?: ShelfFacts & { alternate?: string };
+}) {
   const { tone } = useReaderTone();
   const columns = useSyncExternalStore(subscribe, () => wide().matches, () => false);
   const zh = locale === 'zh';
@@ -43,7 +51,8 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
   const opensHome = recovery || target.ariaLabel === messages.switchHomeLabel;
   const root = bookRoot(bookId, locale);
   const { practice } = published.sections;
-  const { author, licence }: Rights = bookCatalog[bookId].rights;
+  const { author, licence } = credits(bookId, locale, shelf);
+  const translated = inCatalogue(bookId) ? hasEdition(bookId, zh ? 'en' : 'zh') : shelf?.alternate;
   const groups = [
     { title: zh ? '三本书' : 'Books in English', links: <>
       {booksIn(locale).map(({ title, home }) => <Link key={home} prefetch={false} href={home}>{title}</Link>)}
@@ -61,13 +70,13 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
     </> },
     { title: zh ? '项目与帮助' : 'Project and help', links: <>
       {zh && <Link prefetch={false} href={practice.home.zh}>{practice.name.zh}</Link>}
-      {bookId !== 'work' && <Link prefetch={false} href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
-      <Link prefetch={false} href={root + 'updates/'}>{zh ? '更新记录' : 'Updates'}</Link>
-      <Link prefetch={false} href={root + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
+      {bookId !== 'work' && !shelf && <Link prefetch={false} href={root + 'about/'}>{zh ? '关于这一版' : 'About this edition'}</Link>}
+      {!shelf && <Link prefetch={false} href={root + 'updates/'}>{zh ? '更新记录' : 'Updates'}</Link>}
+      {!shelf && <Link prefetch={false} href={root + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>}
       <a href={site.issues}>{messages.feedback} <span aria-hidden="true">↗</span></a>
       <AppearanceControl locale={locale} footer />
       <a href={site.repository}>GitHub <span aria-hidden="true">↗</span></a>
-      {hasEdition(bookId, zh ? 'en' : 'zh') && <a href={withBasePath(alternate, basePath)}
+      {translated && <a href={withBasePath(shelf?.alternate ?? alternate, basePath)}
         hrefLang={zh ? 'en' : 'zh'} lang={zh ? 'en' : 'zh-CN'}
         aria-label={opensHome ? `${languageName} · ${messages.switchHomeLabel}` : undefined}>{languageName}</a>}
     </> },
@@ -80,7 +89,7 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false }: { lo
       </details>)}
     </nav>
     <div className="series-credits">
-      <span>© {author[locale]}</span>
+      <span>© {author}</span>
       {licence.url ? <a href={licence.url} rel="license">{licence.name}</a> : <span>{licence.name}</span>}
     </div>
   </footer>;

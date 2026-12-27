@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { bookCatalog, bookScope, type BookId } from '../../config/books.ts';
+import { bookCatalog, bookScope, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { BookOutline, OutlineButton, useBookOutline } from '../reading/book-outline.tsx';
@@ -10,7 +10,7 @@ import { PlaceNotices, usePlace, type ShelfItem } from '../reading/shelf-cards.t
 import { followLight } from '../ui/follow-light.ts';
 import { useHeldStart } from '../ui/use-held-start.ts';
 
-const hooks: Record<BookId, [string, string]> = {
+const hooks: Record<CatalogueId, [string, string]> = {
   work: ['页面说「报名成功」，', '明天点名时，老师能找到你吗？'],
   life: ['猫身上多了个小疙瘩，', '我怎么今年才摸到？'],
   guide: ['三张首页摆在眼前，', '哪些事得自己拿主意？'],

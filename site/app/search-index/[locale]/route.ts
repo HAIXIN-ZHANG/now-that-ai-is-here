@@ -4,23 +4,23 @@ import { buildSearchSuggestions } from '../../../content/search-suggestions.ts';
 import { indexFilename, suggestionsFilename } from '../../../components/search/search-source.ts';
 import type { ReaderScope } from '../../../config/reader-scope.ts';
 
-import { previewChapters, previewEditions } from '../../../content/preview-books.ts';
+import { editionChapters, readerEditions } from '../../../content/shelf-books.ts';
 
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 
 // The shelf also contains introductions. Only add a loader once its text has
 // been admitted for this book and language, never by scanning all manuscripts.
-const editions: (ReaderScope & { load: () => Promise<ReadingBook> })[] = [
+const editions = (): (ReaderScope & { load: () => Promise<ReadingBook> })[] => [
   { bookId: 'work', locale: 'en', load: getReaderEnglishBook },
   { bookId: 'work', locale: 'zh', load: getRevisedBook },
-  ...previewEditions().map(edition => ({ bookId: edition.bookId, locale: edition.locale, load: async () => previewChapters(edition) })),
+  ...readerEditions().map(edition => ({ bookId: edition.bookId, locale: edition.locale, load: async () => editionChapters(edition) })),
 ];
 
 const locales = ['en', 'zh'] as const;
 
 export function generateStaticParams() {
-  return [...locales.map(locale => ({ locale: suggestionsFilename(locale) })), ...editions.flatMap(({ bookId, locale }) => {
+  return [...locales.map(locale => ({ locale: suggestionsFilename(locale) })), ...editions().flatMap(({ bookId, locale }) => {
     const filename = indexFilename(bookId, locale);
     return [{ locale: filename }, { locale: 'palette-' + filename }];
   })];
@@ -31,7 +31,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
   const suggested = locales.find(locale => suggestionsFilename(locale) === filename);
   if (suggested) return Response.json(await buildSearchSuggestions(suggested));
   const palette = filename.startsWith('palette-');
-  const edition = editions.find(({ bookId, locale }) =>
+  const edition = editions().find(({ bookId, locale }) =>
     (palette ? 'palette-' : '') + indexFilename(bookId, locale) === filename);
   if (!edition) return new Response(null, { status: 404 });
   const build = palette ? buildPaletteIndex : buildSearchIndex;

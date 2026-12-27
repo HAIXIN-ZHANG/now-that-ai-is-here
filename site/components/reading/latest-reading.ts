@@ -1,16 +1,16 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { bookShortName, type BookId } from '../../config/books.ts';
+import { bookShortName, type CatalogueId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { readingStore } from '../../reading-progress/store.ts';
 import { useLastPosition } from './continue-reading.tsx';
 import { placeLabel } from './resume-card.tsx';
 
-type Item = { id: BookId; chapters: ReadingLocator[] };
+type Item = { id: CatalogueId; chapters: ReadingLocator[] };
 
-function useShelfPosition(items: readonly Item[], locale: Locale, id: BookId) {
+function useShelfPosition(items: readonly Item[], locale: Locale, id: CatalogueId) {
   const item = items.find(book => book.id === id);
   const chapters = item?.chapters ?? [];
   const store = readingStore(id, locale);
