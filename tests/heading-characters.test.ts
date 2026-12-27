@@ -79,8 +79,8 @@ test('the published heading subset fits the file limit and ships with its licenc
   const font = new URL('../site/public/fonts/VibeHeadingSerif-Bold.woff2', import.meta.url);
   const characters = fontCharacters(readFileSync(font));
   assertDrawable(['0123456789', '既然 AI 已经来了，慢慢读，动手做。'], characters, 'font');
-  assert.throws(() => assertDrawable(['慢慢读', '鑫淼读'], characters, 'zh/books/index.html'),
-    /zh\/books\/index\.html: the heading font has no 鑫 淼 for “鑫淼读”/);
+  assert.throws(() => assertDrawable(['慢慢读', '鑫淼读'], characters, 'zh/index.html'),
+    /zh\/index\.html: the heading font has no 鑫 淼 for “鑫淼读”/);
   const licence = readFileSync(new URL('VibeHeadingSerif-LICENSE.txt', font), 'utf8');
   assert.match(licence, /Copyright .* Adobe/);
   assert.match(licence, /SIL OPEN FONT LICENSE Version 1\.1/);

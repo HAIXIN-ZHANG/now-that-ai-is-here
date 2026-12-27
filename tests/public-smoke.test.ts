@@ -14,6 +14,7 @@ const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
 const availability = '51 pieces in each language.';
 const chapter48 = '/read/after-ai-finishes/';
+const workHome = { en: '/books/ai-wrote-it/', zh: '/zh/books/ai-wrote-it/' };
 const companionPath = 'books/everyday-life/';
 const guidePath = '/zh/books/production-guide/';
 const guide = pagesBasePath + guidePath;
@@ -36,11 +37,11 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const binary = await readFile(new URL(`../site/public${pdf.path}`, import.meta.url));
     documents.set(pagesBasePath + pdf.path, { body: '', binary, type: 'application/pdf', status: 200 });
   }
-  for (const route of ['/', '/read/', '/zh/', '/zh/read/', ...metadata.chapters.map(chapter => chapter.route)]) {
+  for (const route of [workHome.en, '/read/', workHome.zh, '/zh/read/', ...metadata.chapters.map(chapter => chapter.route)]) {
     const chapter = metadata.chapters.find(item => item.route === route);
     const lang = route.startsWith('/zh/') ? 'zh-CN' : 'en';
-    const landing = route === '/' || route === '/zh/';
-    const opening = route === '/' ? metadata.english[0].route : metadata.chapters[0].route;
+    const landing = Object.values(workHome).includes(route);
+    const opening = route === workHome.en ? metadata.english[0].route : metadata.chapters[0].route;
     set(route, `<html lang="${lang}"><link rel="stylesheet" href="${pagesBasePath}/style.css"><script src="${pagesBasePath}/app.js"></script>
       ${landing ? `<a class="v4-home-primary" href="${pagesBasePath}${opening}">Start reading</a>` : ''}
       ${chapter ? `<article data-chapter-id="${chapter.id}" data-source-sha256="${chapter.sha256}"><h2 id="heading">中文</h2></article>${issues('/zh/books/volume-one/')}` : ''}</html>`);
@@ -63,19 +64,19 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
   for (const locale of ['en', 'zh'] as const) {
     const messages = getMessages(locale);
     const series = locale === 'en' ? 'Now That AI Is Here' : '既然 AI 已经来了';
-    const home = localePath(locale);
-    const shelf = localePath(locale, 'books/');
+    const home = workHome[locale];
+    const front = localePath(locale);
     const life = localePath(locale, companionPath);
     const first = (locale === 'en' ? metadata.english : metadata.chapters)[0].route;
     const link = (path: string, attrs = '') => `<a${attrs} href="${pagesBasePath}${path}">Read</a>`;
     const books = [home, life, ...(locale === 'zh' ? [guidePath] : [])];
-    const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.books}" class="v4-home-brand" href="${pagesBasePath}${shelf}"><svg class="v4-home-mark" aria-hidden="true"><path d="M0 0"></path></svg>${series}</a></header>`;
+    const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.home}" class="v4-home-brand" href="${pagesBasePath}${front}"><svg class="v4-home-mark" aria-hidden="true"><path d="M0 0"></path></svg>${series}</a></header>`;
     function cards(current?: string) {
       return books.filter(book => book !== current || book === home).map(book => {
         const card = link(book, book === current ? ' aria-current="page"' : '') +
           link(book === home ? first : book + 'read/opening/');
         if (current) return card;
-        const directory = book + 'read/';
+        const directory = book === home ? localePath(locale, 'read/') : book + 'read/';
         const outline = book === home ? Array.from({ length: 8 }, (_, i) => directory + 'parts/' + (i + 1) + '/')
           : book === life ? [1, 6, 11, 16, 21, 26, 31, 36, 41, 48].map(i => directory + 'essay-' + String(i).padStart(2, '0') + '/')
           : additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory)).map(row => row.route);
@@ -84,18 +85,18 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     }
     const landing = documents.get(pagesBasePath + home)!;
     landing.body = landing.body.replace('</html>', `
-      <header class="site-header"><a class="books-link" href="${pagesBasePath}${home}#books">${messages.books}</a></header>
-      ${header}<nav id="books" class="v4-home-shelf">${link(shelf)}${cards(home)}</nav></html>`);
-    set(shelf, `<html lang="${messages.lang}">${header}<nav id="books" class="${locale === 'zh' ? 'landing-books' : 'entry-list'}">${cards()}</nav></html>`);
+      <header class="site-header"><a class="books-link" href="${pagesBasePath}${front}#books">${messages.books}</a></header>
+      ${header}<nav id="books" class="v4-home-shelf">${link(front + '#books')}${cards(home)}</nav></html>`);
+    for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="${locale === 'zh' ? 'landing-books' : 'entry-list'}">${cards()}</nav></html>`);
     for (const route of books.slice(1)) {
       const isLife = route === life;
       const title = isLife ? companionTitles[locale] : '活交给 AI，我去钓会儿鱼';
       const directory = route + 'read/';
       const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
-      set(route, `<html lang="${messages.lang}"><head><title>${locale === 'zh' ? '首页' : 'Home'} | ${title}</title></head><body>
+      set(route, `<html lang="${messages.lang}"><head><title>${title}</title></head><body>
         ${header}
         <main><h1>${title}</h1>${link(directory + 'opening/', ' class="entry-primary"')}${link(directory)}
-          <nav id="books" class="v4-home-shelf">${link(shelf)}${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
+          <nav id="books" class="v4-home-shelf">${link(front + '#books')}${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
         </body></html>`);
       set(directory, `<html lang="${messages.lang}">${chapters.map(row => link(row.route)).join('')}</html>`);
       const entries = chapters.map((chapter, i) => {
@@ -163,7 +164,7 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
-    const routes = 4 + chapters.length + english.length + 150 + practiceRoutes().length;
+    const routes = 2 + chapters.length + english.length + 154 + practiceRoutes().length;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.
     assert.equal(result.requests, routes + 13);
@@ -179,7 +180,7 @@ test('public smoke rejects incorrect release routes, assets, identities and sear
     }, /wrong PDF digest/],
     ['missing JavaScript', docs => docs.delete(`${pagesBasePath}/app.js`), /unexpected HTTP status/],
     ['asset outside Pages prefix', docs => {
-      const doc = docs.get(`${pagesBasePath}/`)!;
+      const doc = docs.get(pagesBasePath + workHome.en)!;
       doc.body = doc.body.replace(`${pagesBasePath}/style.css`, '/style.css');
     }, /Asset escaped Pages prefix/],
     ['soft 404', docs => { docs.get(`${pagesBasePath}/__release-smoke-missing__/`)!.status = 200; }, /unexpected HTTP status/],
@@ -211,7 +212,7 @@ test('public smoke rejects incorrect release routes, assets, identities and sear
       doc.body = doc.body.replace(/<article.*?<[/]article>/, '<article data-chapter-overview="P810">Overview</article>');
     }, /wrong reviewed source identity or hash/],
     ['Chinese home starts in English', docs => {
-      const doc = docs.get(`${pagesBasePath}/zh/`)!;
+      const doc = docs.get(pagesBasePath + workHome.zh)!;
       doc.body = doc.body.replace('/zh/read/before-we-start/', '/read/before-we-start/');
     }, /incorrect first reading destination/],
     ['English directory out of order', docs => {
@@ -274,17 +275,17 @@ test('public smoke rejects missing, swapped and outdated practice pages', async 
 test('public smoke rejects misleading Volume II responses and broken book selection', async t => {
   const enRoute = pagesBasePath + localePath('en', companionPath);
   const zhRoute = pagesBasePath + localePath('zh', companionPath);
-  const enHome = pagesBasePath + localePath('en');
-  const zhHome = pagesBasePath + localePath('zh');
-  const enChoice = enHome + 'books/';
-  const zhChoice = zhHome + 'books/';
+  const enHome = pagesBasePath + workHome.en;
+  const zhHome = pagesBasePath + workHome.zh;
+  const enChoice = pagesBasePath + '/';
+  const zhChoice = pagesBasePath + '/zh/';
   const cases: [string, AlterFixture, RegExp][] = [
     ['missing route', docs => docs.delete(zhRoute), /unexpected HTTP status/],
     ['HTTP 200 serving the same-language Work book', docs => {
       docs.get(enRoute)!.body = docs.get(enHome)!.body;
     }, /wrong companion title or content/],
     ['Volume II has a stale page title', docs => {
-      docs.get(enRoute)!.body = docs.get(enRoute)!.body.replace(companionTitles.en, english.title);
+      docs.get(enRoute)!.body = docs.get(enRoute)!.body.replace(companionTitles.en, 'Home | ' + companionTitles.en);
     }, /wrong companion title or content/],
     ['HTTP 200 with the wrong document language', docs => {
       const doc = docs.get(zhRoute)!;
@@ -294,30 +295,30 @@ test('public smoke rejects misleading Volume II responses and broken book select
       const doc = docs.get(enRoute)!;
       doc.body = doc.body.replace('class="v4-home-shelf"><a ', 'class="v4-home-shelf"><a aria-current="page" ');
     }, /incorrect current volume/],
-    ['Books link targets the other edition', docs => {
+    ['home link targets the other edition', docs => {
       const doc = docs.get(zhRoute)!;
-      doc.body = doc.body.replace(zhChoice, enChoice);
-    }, /missing usable same-edition Books link/],
-    ['Volume I header still points to the old fragment', docs => {
+      doc.body = doc.body.replace(`class="v4-home-brand" href="${zhChoice}"`, `class="v4-home-brand" href="${enChoice}"`);
+    }, /missing usable same-edition home link/],
+    ['Volume I header still points to itself', docs => {
       const doc = docs.get(enHome)!;
-      doc.body = doc.body.replace(enChoice, enHome + '#books');
-    }, /missing usable same-edition Books link/],
-    ['companion Books link still uses the old name', docs => {
+      doc.body = doc.body.replace(`class="v4-home-brand" href="${enChoice}"`, `class="v4-home-brand" href="${enHome}"`);
+    }, /missing usable same-edition home link/],
+    ['companion home link still uses the old name', docs => {
       const doc = docs.get(zhRoute)!;
-      doc.body = doc.body.replace('aria-label="既然 AI 已经来了 · 选书"', 'aria-label="缸子太子与世界 · 选书"');
-    }, /missing usable same-edition Books link/],
-    ['companion Books link hides its visible series name', docs => {
+      doc.body = doc.body.replace('aria-label="既然 AI 已经来了 · 首页"', 'aria-label="缸子太子与世界 · 首页"');
+    }, /missing usable same-edition home link/],
+    ['companion home link hides its visible series name', docs => {
       const doc = docs.get(enRoute)!;
       doc.body = doc.body.replace('</svg>Now That AI Is Here</a>', '</svg><span hidden>Now That AI Is Here</span></a>');
-    }, /missing usable same-edition Books link/],
-    ['companion Books link double escapes the accessible name', docs => {
+    }, /missing usable same-edition home link/],
+    ['companion home link double escapes the accessible name', docs => {
       const doc = docs.get(enRoute)!;
-      doc.body = doc.body.replace('Here · Books', 'Here &amp;middot; Books');
-    }, /missing usable same-edition Books link/],
-    ['Books link is hidden', docs => {
+      doc.body = doc.body.replace('Here · Home', 'Here &amp;middot; Home');
+    }, /missing usable same-edition home link/],
+    ['home link is hidden', docs => {
       const doc = docs.get(enRoute)!;
       doc.body = doc.body.replace('class="v4-home-brand"', 'class="v4-home-brand" hidden');
-    }, /missing usable same-edition Books link/],
+    }, /missing usable same-edition home link/],
     ['books target exists only in a script', docs => {
       const doc = docs.get(zhHome)!;
       doc.body = doc.body.replace('id="books"', 'id="elsewhere"').replace('</html>', '<script>const sample = \'<nav id="books" class="v4-home-shelf"></nav>\';</script></html>');
@@ -326,10 +327,14 @@ test('public smoke rejects misleading Volume II responses and broken book select
       const doc = docs.get(enHome)!;
       doc.body = doc.body.replace(enRoute, zhRoute);
     }, /incorrect book selection destinations/],
-    ['standalone shelf starts in a different language', docs => {
+    ['project home starts in a different language', docs => {
       const doc = docs.get(zhChoice)!;
       doc.body = doc.body.replace(zhRoute + 'read/opening/', enRoute + 'read/opening/');
     }, /incorrect book selection destinations/],
+    ['old bookshelf address is gone', docs => docs.delete(zhChoice + 'books/'), /unexpected HTTP status/],
+    ['old bookshelf address opens Volume I', docs => {
+      docs.get(enChoice + 'books/')!.body = docs.get(enHome)!.body;
+    }, /missing usable book selection anchor/],
     ['shelf loses the no-script directory fallback', docs => {
       const doc = docs.get(enChoice)!;
       doc.body = doc.body.replace('<noscript>', '').replace('</noscript>', '');
@@ -372,7 +377,7 @@ test('public smoke rejects misleading Volume II responses and broken book select
       const doc = docs.get(zhRoute + 'read/essay-20/')!;
       doc.body = doc.body.replace(zhRoute + 'known-issues/', guide + 'known-issues/');
     }, /missing this edition’s known issues link/],
-    ['Volume I known issues missing', docs => docs.delete(zhChoice + 'volume-one/known-issues/'), /unexpected HTTP status/],
+    ['Volume I known issues missing', docs => docs.delete(zhChoice + 'books/volume-one/known-issues/'), /unexpected HTTP status/],
     ['guide serves another book’s known issues', docs => {
       docs.get(guide + 'known-issues/')!.body = docs.get(zhRoute + 'known-issues/')!.body;
     }, /wrong reviewed source identity/],

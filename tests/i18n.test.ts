@@ -36,6 +36,13 @@ test('language switching preserves the current page without doubling the deploym
     ['/read/', 'en', '', '/zh/read/'],
     ['/zh/', 'zh', '', '/'],
     ['/zh/read/', 'zh', '', '/read/'],
+    // The old bookshelf addresses show the home page, so the switch leads to the other home page.
+    ['/books/', 'en', '', '/zh/'],
+    ['/zh/books/', 'zh', '', '/'],
+    ['/now-that-ai-is-here/zh/books/', 'zh', '/now-that-ai-is-here', '/'],
+    ['/books/ai-wrote-it/', 'en', '', '/zh/books/ai-wrote-it/'],
+    ['/zh/books/ai-wrote-it/', 'zh', '', '/books/ai-wrote-it/'],
+    ['/zh/books/everyday-life/', 'zh', '', '/books/everyday-life/'],
     // Practice has no English edition yet, so the switch leads to the English home page.
     ['/zh/practice/', 'zh', '', '/'],
     ['/now-that-ai-is-here/zh/practice/git-and-github/', 'zh', '/now-that-ai-is-here', '/'],

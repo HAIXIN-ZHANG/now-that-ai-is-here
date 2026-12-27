@@ -33,7 +33,7 @@ test('RSS includes the dated releases and only the public log for that language'
   const base = 'https://haixin-zhang.github.io/now-that-ai-is-here';
   for (const locale of ['zh', 'en'] as const) {
     const prefix = base + (locale === 'zh' ? '/zh' : '');
-    const metadata = readingMetadata(locale, 'series', { kind: 'shelf', route: '/books/' });
+    const metadata = readingMetadata(locale, 'series', { kind: 'shelf', route: '/' });
     assert.equal(metadata.alternates?.types?.['application/rss+xml'], prefix + '/updates/feed.xml');
     const feed = updatesFeed(locale);
     assert.equal(feed, updatesFeed(locale));
@@ -44,7 +44,7 @@ test('RSS includes the dated releases and only the public log for that language'
     const dates = [...feed.matchAll(/<pubDate>([^<]+)<\/pubDate>/g)].map(match => Date.parse(match[1]));
     assert.deepEqual(dates, rows.map(row => Date.parse(row.changedAt)).sort((a, b) => b - a));
     const links = [...feed.matchAll(/<link>([^<]+)<\/link>/g)].map(match => match[1]);
-    assert.deepEqual(links, [prefix + '/books/', ...rows.map(row => base + row.href)]);
+    assert.deepEqual(links, [prefix + '/', ...rows.map(row => base + row.href)]);
     assert.ok(links.includes(prefix + '/books/everyday-life/about/'));
     if (locale === 'zh') assert.match(feed, /第 18、19 章和尾声.*这三篇都是初稿/);
     else assert.doesNotMatch(feed, /production-guide|初稿/);

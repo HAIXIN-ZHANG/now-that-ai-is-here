@@ -21,6 +21,7 @@ import { loadReadingFigures, type ReadingFigure } from '../site/content/reading-
 import { hasEnglishClosingNavigation } from '../site/content/english-closing-navigation.ts';
 import printEdition from '../book/print/volume-one/edition.json' with { type: 'json' };
 import { verifySearchInformation } from './search-information.ts';
+import { verifySharePictures } from './share-pictures.ts';
 import { verifyHeadingFont } from './heading-characters.ts';
 import { checkVolumeOnePrintSources, checkedVolumeTwoProofs } from './release-metadata.ts';
 import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
@@ -757,6 +758,7 @@ for (const edition of previewEditions()) {
 
 const headingFont = await verifyHeadingFont(output);
 const search = await verifySearchInformation(output);
+await verifySharePictures(output);
 
 console.log(`Static export verified: ${actualPages.length - frameworkPages.length - trialPages.length} pages, ${checked} local links/assets, basePath=${basePath || '/'}`);
 console.log(`Static search indexes verified: zh=${sectionCounts.zh} reviewed sections; en=${sectionCounts.en}; all heading targets exist.`);
