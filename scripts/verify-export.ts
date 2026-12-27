@@ -20,6 +20,7 @@ import firstEditionFragments from '../site/content/first-edition-fragments.json'
 import { loadReadingFigures, type ReadingFigure } from '../site/content/reading-figures.ts';
 import { hasEnglishClosingNavigation } from '../site/content/english-closing-navigation.ts';
 import printEdition from '../book/print/volume-one/edition.json' with { type: 'json' };
+import { verifyHeadingFont } from './heading-characters.ts';
 import { checkVolumeOnePrintSources, checkedVolumeTwoProofs } from './release-metadata.ts';
 import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { readingParts } from '../site/content/reading-parts.ts';
@@ -750,5 +751,8 @@ for (const edition of previewEditions()) {
   }
 }
 
+const headingFont = await verifyHeadingFont(output);
+
 console.log(`Static export verified: ${pages.length + additional.length} pages, ${checked} local links/assets, basePath=${basePath || '/'}`);
 console.log(`Static search indexes verified: zh=${sectionCounts.zh} reviewed sections; en=${sectionCounts.en}; all heading targets exist.`);
+console.log(`Heading font verified: it draws every heading on ${headingFont.pages} pages.`);

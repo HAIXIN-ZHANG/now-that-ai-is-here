@@ -5,6 +5,8 @@ import { easing, elevation, hairline, layer, radius, standingBook, touch } from 
 
 // The Chinese landing page. Figma section 1224:1016. Its ground and panel colours are landingPalette.
 const serif = 'token(fonts.readingChinese)';
+// The bundled bold subset, first loaded for chapter titles. verify:export checks that it has every heading here.
+const heading = `"Vibe Heading Serif", ${serif}`;
 const muted = 'token(colors.fg.muted)';
 const link = 'token(colors.fg.link)';
 const cover = 'min(var(--cover), 100%)';
@@ -26,7 +28,7 @@ const opening = {
   '& .landing-opening': {
     padding: '104px 0 80px', textAlign: 'center', [phone]: { padding: '64px 0 52px' },
     '& h1': {
-      font: `700 clamp(2rem, 5.6vw, 4.25rem)/1.32 ${serif}`, letterSpacing: '-.015em',
+      font: `700 clamp(2rem, 5.6vw, 4.25rem)/1.32 ${heading}`, letterSpacing: '-.015em',
       [phone]: { fontSize: 'clamp(1.5rem, 7.6vw, 2rem)' },
     },
     '& h1 > span': { display: 'block' },
@@ -55,7 +57,7 @@ const panel = {
   },
   '& .landing-panel-opening': {
     marginBottom: '64px', textAlign: 'center', [phone]: { marginBottom: '40px' },
-    '& h2': { font: `700 3.25rem/1.25 ${serif}`, letterSpacing: '-.01em', [phone]: { fontSize: '2.5rem' } },
+    '& h2': { font: `700 3.25rem/1.25 ${heading}`, letterSpacing: '-.01em', [phone]: { fontSize: '2.5rem' } },
     '& p': {
       marginTop: '14px', color: muted, font: '400 1.25rem/1.6 token(fonts.ui)', textWrap: 'balance', [phone]: { fontSize: '1.125rem' },
     },
@@ -87,7 +89,7 @@ const books = {
     '@media (min-width: 768px)': { gridRow: 1 },
     '& > small': { marginTop: '40px' },
     '& h3': {
-      marginTop: '6px', font: `700 1.5rem/1.45 ${serif}`, textWrap: 'balance', [tablet]: { fontSize: 'clamp(1.0625rem, 2.3vw, 1.375rem)' },
+      marginTop: '6px', font: `700 1.5rem/1.45 ${heading}`, textWrap: 'balance', [tablet]: { fontSize: 'clamp(1.0625rem, 2.3vw, 1.375rem)' },
     },
     '& h3 span': phrase,
     '& h3 a': {
@@ -164,7 +166,7 @@ const directions = {
       borderRadius: radius.panelCompact, touchAction: 'manipulation', '&:focus-visible': { outlineOffset: 0 },
     },
     '& h3': {
-      marginTop: '4px', font: `700 2rem/1.3 ${serif}`, textWrap: 'balance',
+      marginTop: '4px', font: `700 2rem/1.3 ${heading}`, textWrap: 'balance',
       [tablet]: { fontSize: '1.625rem' }, [phone]: { marginTop: 0, fontSize: '1.4375rem' },
     },
     '& a > span:not(.landing-model)': {
@@ -205,11 +207,11 @@ const updates = {
     },
     '& time': {
       display: 'flex', flexDirection: 'column-reverse', gap: '6px', color: muted, font: '400 1rem/1.4 token(fonts.ui)', textAlign: 'center',
-      '& b': { color: 'token(colors.fg.default)', font: `700 3.75rem/1 ${serif}`, letterSpacing: '-.02em', [phone]: { fontSize: '2.75rem' } },
+      '& b': { color: 'token(colors.fg.default)', font: `700 3.75rem/1 ${heading}`, letterSpacing: '-.02em', [phone]: { fontSize: '2.75rem' } },
     },
     '& img': { display: 'block', width: '60px', height: 'auto', borderRadius: '3px', boxShadow: elevation.updateCover },
     '& :is(img, .landing-arrow)': { [phone]: { display: 'none' } },
-    '& h3': { font: `700 1.625rem/1.45 ${serif}`, [phone]: { fontSize: '1.3125rem', textWrap: 'balance' } },
+    '& h3': { font: `700 1.625rem/1.45 ${heading}`, [phone]: { fontSize: '1.3125rem', textWrap: 'balance' } },
     '& p': {
       marginTop: '4px', color: muted, font: '400 1.0625rem/1.7 token(fonts.ui)', textWrap: 'pretty',
       '@media (min-width: 768px)': { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' },
