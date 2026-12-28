@@ -13,6 +13,8 @@ export const outlineButton = {
 export const bookOutline = {
   '& .shelf-outline': { gridColumn: '1 / -1' },
   '& .shelf-outline > div:first-child': { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  // With large text the line beside it wraps, never the word on the button.
+  '& .shelf-outline > div:first-child > button': { flex: 'none', whiteSpace: 'nowrap' },
   '& .shelf-outline > div:last-child': {
     maxHeight: 'max(176px,11rem)', overflow: 'auto', overscrollBehavior: 'contain', scrollbarWidth: 'thin',
     containerType: 'inline-size',
