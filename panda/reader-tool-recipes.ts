@@ -25,7 +25,8 @@ export const readerHeader = defineRecipe({
       '&::before': { background: 'token(colors.bg.canvas)', backdropFilter: 'none' },
     },
     '& .reader-header-books': { display: 'grid', minWidth: touch },
-    '& .reader-header-books svg': { display: 'none' },
+    // Words on a wide screen, an arrow on a phone. A shelf book has the arrow alone, because its title already stands beside it.
+    '& .reader-header-books svg:not(:only-child)': { display: 'none' },
     '& .reader-header-title': {
       display: 'grid', alignItems: 'center', minWidth: 0, maxWidth: '100%', minHeight: touch,
       color: 'token(colors.fg.default)', textDecoration: 'none',
@@ -72,7 +73,7 @@ export const readerHeader = defineRecipe({
       '.chapter-layout:has(&) .reader-body': { paddingBottom: 0 },
       '&.site-header': { gridTemplateColumns: 'auto minmax(0, 1fr) auto', minHeight: '52px' },
       '& .reader-header-title': { justifySelf: 'center', textAlign: 'center' },
-      '& .reader-header-books svg': { display: 'inline' },
+      '& .reader-header-books svg:not(:only-child)': { display: 'inline' },
       '& .reader-header-books span': { display: 'none' },
       '& .reader-bookmark-toast[data-visible="true"]': { bottom: 'calc(90px + env(safe-area-inset-bottom))' },
     },

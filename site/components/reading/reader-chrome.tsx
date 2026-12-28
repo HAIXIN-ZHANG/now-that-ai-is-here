@@ -207,7 +207,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const folded = collapsed && !showNext;
   const progressInDock = phone && contentsMode === 'sheet' && progress > 0 && !showNext;
   return <header ref={header} className={'site-header ' + readerHeader()}>
-    <div className="reader-header-books"><BooksLink locale={locale} bookId={chapter.bookId} /></div>
+    <div className="reader-header-books"><BooksLink locale={locale} bookId={chapter.bookId} bookTitle={chapter.bookTitle} /></div>
     <HeaderTitle locale={locale} chapter={chapter} />
     <div ref={dockShell} className={readerDock()} data-collapsed={folded} data-next-mode={showNext}>
       <div ref={dock} className="reading-tools reader-dock-controls" role="navigation" aria-label={m.tools} inert={collapsed || showNext}>

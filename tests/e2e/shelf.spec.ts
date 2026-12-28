@@ -137,10 +137,12 @@ test.describe('the sample shelf', { tag: '@local' }, () => {
     await ready(page);
     await readOn(page);
     expect((await savedPlace(page, id))?.chapterId).toBe('02');
-    await expect(page.locator('.reader-header-books a')).toHaveAttribute('href', at('/zh/shelf/'));
-    await page.goto(book);
+    // The way back leads to the book, and from there to the shelf.
+    await page.locator('.reader-header').getByRole('link', { name: '飞船晚点四十一年', exact: true }).click();
+    await page.waitForURL(book);
     await expect(page.locator('.shelf-actions .resume-card')).toContainText('第 2 章');
     await expect(page.locator('.shelf-state')).toHaveText('写到第 5 章 · 上次读到第 2 章');
+    await expect(page.locator('.shelf-back a')).toHaveAttribute('href', at('/zh/shelf/'));
 
     // The shelf is Chinese. An English book says so on its way there, and names the source of a translation.
     await page.goto(origin + at('/books/sample-012/'));
