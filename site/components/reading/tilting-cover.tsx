@@ -1,13 +1,13 @@
 'use client';
 
 import type { PointerEvent } from 'react';
+import type { CatalogueId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 
 // Measure the stationary wrapper. Measuring the rotating image would feed its
 // changing bounding box back into the next pointer event.
-export function HomeCover({ locale, compact }: { locale: Locale; compact: boolean }) {
-  if (compact) return <ReaderBookCover book="work" locale={locale} className="v4-cover v4-cover-compact" eager />;
+export function TiltingCover({ book, locale }: { book: CatalogueId; locale: Locale }) {
   function follow(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const surface = event.currentTarget;
@@ -23,12 +23,12 @@ export function HomeCover({ locale, compact }: { locale: Locale; compact: boolea
   function reset(event: PointerEvent<HTMLDivElement>) {
     delete event.currentTarget.dataset.turning;
   }
-  return <div className="v4-home-cover" aria-hidden="true" onPointerMove={follow} onPointerDown={follow}
+  return <div className="tilting-cover" aria-hidden="true" onPointerMove={follow} onPointerDown={follow}
     onPointerLeave={reset} onPointerCancel={reset} onPointerUp={event => {
       if (event.pointerType !== 'mouse') reset(event);
     }}>
-    <div className="v4-cover-plane">
-      <ReaderBookCover book="work" locale={locale} className="v4-cover" eager />
+    <div>
+      <ReaderBookCover book={book} locale={locale} eager />
     </div>
   </div>;
 }

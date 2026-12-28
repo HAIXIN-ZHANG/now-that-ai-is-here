@@ -1,16 +1,9 @@
 import { defineRecipe } from '@pandacss/dev';
-import { hairline, touch, uiFont } from './foundations.ts';
+import { frameSides, hairline, phone, tablet, touch, uiFont, wide } from './foundations.ts';
 
 // Contents pages and the English lists that point to Chinese chapters.
 
-export const directoryPage = defineRecipe({
-  className: 'v4-zh-directory',
-  base: {
-    '& .v4-home-language': { minWidth: touch, paddingInline: '6px' },
-  },
-});
-
-// Contents, book map, part pages and edition notes share one column, back link and title.
+// Book map, part pages and edition notes share one column, back link and title.
 export const pageColumn = defineRecipe({
   className: 'page-column',
   base: {
@@ -28,20 +21,20 @@ export const pageColumn = defineRecipe({
 export const chapterRows = defineRecipe({
   className: 'chapter-rows',
   base: {
-    listStyle: 'none', margin: 0, padding: 0, borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
-    '& > li': { position: 'relative', margin: 0, paddingInline: '18px', borderTop: hairline, '&:first-child': { borderTop: 0 } },
+    listStyle: 'none', margin: 0, padding: 0, borderRadius: '20px', background: 'token(colors.bg.inset)',
+    '& > li': { position: 'relative', margin: 0, paddingInline: '20px', borderTop: hairline, '&:first-child': { borderTop: 0 } },
     '& :is(a, p[aria-disabled])': {
-      display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '50px', margin: 0, paddingBlock: '13px',
+      display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '52px', margin: 0, paddingBlock: '14px',
       color: 'token(colors.fg.default)', textDecoration: 'none', font: '500 1rem/1.5 token(fonts.ui)',
       '&:lang(en)': { fontWeight: 600 },
     },
     '& p[aria-disabled]': { color: 'token(colors.fg.muted)' },
-    '& li:has(.directory-chapter-number) a': { paddingInlineStart: '2.375rem' },
+    '& li:has(.directory-chapter-number) a': { paddingInlineStart: '2.25rem' },
     '& .directory-chapter-number': {
       whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6, 500),
     },
     // Beside the first line of its title, inside the same link area.
-    '& li > .directory-chapter-number': { position: 'absolute', insetBlockStart: '13px', pointerEvents: 'none' },
+    '& li > .directory-chapter-number': { position: 'absolute', insetBlockStart: '14px', pointerEvents: 'none' },
     '& .directory-chapter-title': { flex: 1, minWidth: 0, overflowWrap: 'anywhere' },
     '& a:hover .directory-chapter-title': { textDecoration: 'underline' },
     '& :is(.directory-chapter-state, .directory-chapter-language)': {
@@ -50,28 +43,58 @@ export const chapterRows = defineRecipe({
   },
 });
 
-export const directoryLayout = defineRecipe({
-  className: 'directory-layout',
+// The parts at the side stay in view beside the chapters. Accepted design: Figma 1290:2822 and 1290:2823.
+export const contentsPage = defineRecipe({
+  className: 'contents-page',
   base: {
-    '& .reading-index': { maxWidth: 'none' },
-    // When the title and the map link do not fit side by side, the link moves below as a whole.
-    '& .v4-contents-heading': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: '12px' },
-    '& .v4-contents-heading h1': { maxWidth: '100%', overflowWrap: 'break-word' },
-    '& .v4-contents-heading a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginBlock: '3px', textDecoration: 'none', font: uiFont('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' } },
-    '& .reading-index > p': { margin: '8px 0 0', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) },
-    '& .directory-jumps': { display: 'flex', flexWrap: 'wrap', gap: '0 18px', marginTop: '10px' },
-    '& :is(.directory-jumps a, .text-link)': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none',
-      font: uiFont('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
+    display: 'grid', gridTemplateColumns: '320px minmax(0, 1fr)', columnGap: '120px', paddingInline: frameSides, paddingBlock: '36px 88px', overflowWrap: 'anywhere',
+    [tablet]: { gridTemplateColumns: 'minmax(220px, 30%) minmax(0, 1fr)', columnGap: '44px' }, [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', paddingBlock: '10px 48px' },
+    '& h1': { textStyle: 'page-title', margin: '4px 0 0' },
+    '& .contents-side > div > p': { margin: '4px 0 0', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) },
+    '& .contents-side a:not(.contents-parts li a), & .text-link': {
+      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none', font: '500 1rem/1.5 token(fonts.ui)', '&:hover': { textDecoration: 'underline' },
     },
-    '& .directory-chapters': { margin: '32px 0 24px', padding: 0, border: 0 },
-    '& .directory-chapters > section + section': { marginTop: '32px' },
-    '& .directory-chapters > section > :is(h2, h3)': {
-      margin: '0 0 12px', scrollMarginBlockStart: '5rem', color: 'token(colors.fg.default)', font: '700 1.0625rem/1.53 token(fonts.ui)',
-      '& a': { color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+    '& .contents-parts': {
+      marginTop: '24px', '& ul': { margin: 0, padding: 0, listStyle: 'none' }, '& a': { textDecoration: 'none' },
+      [wide]: {
+        // The room above the list is for the title, once the page's own has scrolled away.
+        position: 'sticky', top: '148px',
+        '& ul': { position: 'relative', maxHeight: 'calc(100dvh - 172px)', overflowY: 'auto', overscrollBehavior: 'contain' },
+        '& li a': {
+          display: 'grid', gridTemplateColumns: 'minmax(3.5rem, max-content) minmax(0, 1fr)', columnGap: '12px', alignItems: 'baseline', minHeight: '48px', padding: '12px 16px', borderRadius: '14px',
+          color: 'token(colors.fg.default)', font: '500 token(fontSizes.ui.subhead)/1.6 token(fonts.ui)', '&:focus-visible': { outlineOffset: '-2px' },
+          '&:hover': { background: 'token(colors.state.hover)' },
+          '&[aria-current]': { color: 'token(colors.fg.link)', background: 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)', fontWeight: 700, '& small': { color: 'inherit' } },
+        },
+        '& small': { color: 'token(colors.fg.muted)', font: 'inherit', fontSize: 'token(fontSizes.ui.label)', '[aria-current] > &': { fontWeight: 700 } },
+      },
+      [tablet]: { '& li a': { gridTemplateColumns: 'minmax(0, 1fr)' }, '& span': { textWrap: 'pretty' } },
+      // On a phone the short names stand in a few lines above the chapters.
+      [phone]: {
+        marginTop: '10px', '& ul': { display: 'flex', flexWrap: 'wrap', columnGap: '18px' }, '& li a': { display: 'inline-flex', alignItems: 'center', minWidth: touch, minHeight: touch, color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 500) }, '& small': { font: 'inherit' },
+        '& li span': { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' },
+      },
     },
-    '& .chapter-rows + .chapter-rows': { marginTop: '8px' },
-    '& .reading-index .continue-reading': { margin: '16px 0 0' },
+    '& .contents-again': {
+      display: 'none',
+      [wide]: {
+        position: 'absolute', insetInline: 0, bottom: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', paddingInline: '16px', visibility: 'hidden', opacity: 0,
+        '&[data-shown=true]': { visibility: 'visible', opacity: 1 },
+        '& b': { textStyle: 'list-heading' },
+        '@media (prefers-reduced-motion: no-preference)': { transition: 'opacity 200ms' },
+      },
+    },
+    '& .contents-main': {
+      minWidth: 0, paddingTop: '48px', [phone]: { paddingTop: '24px' },
+      '& > section:not(.continue-reading) + section': { marginTop: '44px', [phone]: { marginTop: '36px' } },
+      '& h2:not(.visually-hidden)': {
+        textStyle: 'list-heading', margin: '0 0 16px', scrollMarginBlockStart: '5rem', color: 'token(colors.fg.default)',
+        '& a': { color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+      },
+      '& .chapter-rows + .chapter-rows': { marginTop: '8px' },
+      '& .continue-reading': { marginBottom: '32px' },
+      '& > p:last-child': { margin: '32px 0 0' },
+    },
   },
 });
 

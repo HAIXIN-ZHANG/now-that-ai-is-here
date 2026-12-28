@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, frameSides, hairline, radius, touch, uiFont } from './foundations.ts';
+import { elevation, frameSides, hairline, phone, radius, tablet, touch, uiFont, wide } from './foundations.ts';
 
 // Practice: the index, how-to-use, project, direction and list pages in the shared page column, and a page for each topic.
 const serif = 'token(fonts.readingChinese)';
@@ -226,9 +226,6 @@ export const practicePage = defineRecipe({
   },
 });
 
-const phone = '@media (max-width: 767px)';
-const tablet = '@media (min-width: 768px) and (max-width: 1100px)';
-const wide = '@media (min-width: 768px)';
 const sheet = { borderRadius: radius.large, background: 'token(colors.bg.surface)', boxShadow: elevation.card } as const;
 const ground = 'token(colors.bg.inset)';
 
@@ -365,16 +362,14 @@ export const practiceIndex = defineRecipe({
   },
 });
 
-// The home page entry, between the reading routes and the shelf.
+// On Volume I's page, between the reading routes and the other two books.
 export const practicePanel = defineRecipe({
   className: 'practice-panel',
   base: {
-    marginTop: '40px',
-    '& h2': { margin: '0 0 16px', font: `700 1.125rem/1.45 ${serif}`, letterSpacing: 0 },
     '& a': { color: 'token(colors.fg.link)', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
-    '& h2 a': { display: 'inline-flex', alignItems: 'center', gap: '.25em', minHeight: touch, marginBlock: '-9px', color: 'inherit' },
+    '& h2 a': { display: 'inline-flex', alignItems: 'center', gap: '.25em', minHeight: touch },
     '& .practice-panel-card': {
-      ...card, display: 'grid', padding: '16px 16px 8px',
+      display: 'grid', marginTop: '8px', padding: '16px 20px 8px', borderRadius: radius.large, background: 'token(colors.bg.inset)',
       '& p': { display: 'grid', gap: '2px', margin: 0 },
       '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57), '& span': { display: 'inline-block' } },
       '& strong': { font: `700 1.125rem/1.45 ${serif}` },
@@ -382,7 +377,6 @@ export const practicePanel = defineRecipe({
       '& div a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, font: uiFont('subhead', 1.45, 500) },
     },
     '@media (min-width: 768px)': {
-      marginTop: '52px',
       '& .practice-panel-card': {
         gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: '20px', padding: '16px 20px', '& div': { marginTop: 0 },
       },

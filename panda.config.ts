@@ -15,8 +15,9 @@ import { checkBox, copyField, primaryAction, rowList, textAction } from './panda
 import { practiceIndex, practicePage, practicePanel } from './panda/practice-recipes.ts';
 import { desktopPalette, searchDialog } from './panda/search-recipes.ts';
 import {
-  bookShelf, entryPage, homePage, landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
+  landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
+import { bookPage, otherBooks } from './panda/book-recipes.ts';
 import { landingPage } from './panda/landing-recipes.ts';
 import { bookCover, homeShelf, shelfBook, shelfPage, shelfSheet } from './panda/shelf-recipes.ts';
 
@@ -25,7 +26,7 @@ import {
   openingTitles, passageTools, shortReading,
 } from './panda/chapter-recipes.ts';
 import {
-  chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,
+  chapterRows, chineseOriginals, contentsPage, englishNavigation, notePage, pageColumn,
 } from './panda/directory-recipes.ts';
 import {
   bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
@@ -87,14 +88,14 @@ export default defineConfig({
       recipes: {
         action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
-        bookCover, homeShelf, shelfBook, shelfPage, shelfSheet, bookShelf, entryPage, homePage, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
+        bookCover, homeShelf, shelfBook, shelfPage, shelfSheet, bookPage, otherBooks, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
         desktopPalette, searchDialog, readingNavigation, practiceIndex, practicePage, practicePanel,
         checkBox, copyField, primaryAction, rowList, textAction,
         adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
         openingTitles, passageTools, shortReading,
-        chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,
+        chapterRows, chineseOriginals, contentsPage, englishNavigation, notePage, pageColumn,
         bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
         readingSizes, textPopover, textSettings,
       },

@@ -1,24 +1,28 @@
 'use client';
 
 import { withBasePath } from '../../config/deployment.ts';
-import type { ShelfId } from '../../config/books.ts';
+import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
-import { RecoveredSectionLink, WithdrawnPlace } from '../reading/continue-reading.tsx';
-import { placeLabel, ReadingLink, resumeNote } from '../reading/resume-card.tsx';
-import { usePlace } from '../reading/shelf-cards.tsx';
+import { RecoveredSectionLink, WithdrawnPlace } from './continue-reading.tsx';
+import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
+import { usePlace } from './shelf-cards.tsx';
+import { TextLink } from '../ui/text-link.tsx';
 import { primaryAction } from '../../styled-system/recipes/primary-action.js';
+import { textAction } from '../../styled-system/recipes/text-action.js';
 
-export type StartingBook = { id: ShelfId; chapters: ReadingLocator[]; former?: FormerChapters };
+export type StartingBook = { id: BookId; chapters: ReadingLocator[]; former?: FormerChapters };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
 
-/** One strong way into a shelf book: its opening, or the place this device saved. */
-export function StartBook({ item, locale }: { item: StartingBook; locale: Locale }) {
+/** One strong way into a book: its opening, or the place this device saved. */
+export function StartBook({ item, locale, contents }: { item: StartingBook; locale: Locale; /** The page with its contents, when this is not that page. */ contents?: string }) {
   const { saved, label, action, start, resume, startLabel } = usePlace({ item, locale });
   return <>
-    <ReadingLink key={resume ? 'resume' : 'opening'} className={primaryAction()} locale={locale} href={local(saved?.href ?? start)} onClick={saved?.onContinue}
+    {/* The keys keep a focused start link pointing to the opening when a saved place arrives. */}
+    <ReadingLink key={resume ? 'resume' : 'opening'} className={primaryAction() + ' book-start'} locale={locale} href={local(saved?.href ?? start)} onClick={saved?.onContinue}
       label={action} card={saved && { saved, place: label, note: resumeNote(saved, locale) }} />
-    {resume && <ReadingLink key="start-again" className="shelf-text-button" locale={locale} href={local(start)} label={startLabel} />}
+    {contents && <TextLink key="contents" href={contents}>{locale === 'zh' ? '目录' : 'Contents'}</TextLink>}
+    {resume && <ReadingLink key="opening" className={textAction()} locale={locale} href={local(start)} label={startLabel} />}
     <RecoveredSectionLink locale={locale} result={saved} />
     {item.former && <WithdrawnPlace bookId={item.id} locale={locale} former={item.former} />}
   </>;

@@ -5,7 +5,6 @@ import { noticeText, noticeTitle } from '../content/shelf-notice-text.ts';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { SeriesPage } from './series-page.tsx';
 import { chapterProse } from '../styled-system/recipes/chapter-prose.js';
-import { directoryPage } from '../styled-system/recipes/directory-page.js';
 import { notePage } from '../styled-system/recipes/note-page.js';
 import { pageColumn } from '../styled-system/recipes/page-column.js';
 
@@ -19,7 +18,7 @@ export function shelfNoticeMetadata(notice: ShelfNotice) {
 export function ShelfNoticePage({ notice }: { notice: ShelfNotice }) {
   const { heading, text, link } = noticeText(notice);
   const { locale, bookId, book, to } = notice;
-  return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId} shelf={book}>
+  return <SeriesPage locale={locale} bookId={bookId} shelf={book}>
     <ReaderLandingHeader locale={locale} section="shelf" />
     <div className={pageColumn() + ' ' + notePage()}>
       <article className={chapterProse()}>

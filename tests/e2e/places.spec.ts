@@ -484,7 +484,7 @@ test.describe('saved links and earlier versions', () => {
 
   test('a link focused before the saved place arrives still does what it said', async ({ page }) => {
     const key = readingKey('life', 'zh');
-    for (const [path, link] of [['/zh/', '#start-life'], ['/zh/books/everyday-life/', '.entry-primary']] as const) {
+    for (const [path, link] of [['/zh/', '#start-life'], ['/zh/books/everyday-life/', '.book-start']] as const) {
       await open(page, path);
       await store(page, { [key]: place('essay-05', essays.find(entry => entry.slug === 'essay-05')!.sha256!) });
       let release!: () => void;

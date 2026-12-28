@@ -121,13 +121,12 @@ function verifyShelf(html: string, { route, kind }: ExtraPage, locale: Locale, f
     assert.ok(html.includes(`<title>${title}</title>`) && heading === title,
       route + ': wrong companion title or content');
   }
-  const choices = regionWithClass(html, 'nav', shelf ? 'landing-books' : 'v4-home-shelf');
+  const choices = regionWithClass(html, 'nav', shelf ? 'landing-books' : 'other-books');
   assert.ok(choices?.attrs.id === 'books' && isAvailable(choices.attrs), route + ': missing usable book selection anchor');
   const links = linksIn(choices.body).filter(({ attrs }) => isAvailable(attrs));
-  assert.deepEqual(links.filter(({ attrs }) => attrs['aria-current'] === 'page').map(({ attrs }) => attrs.href),
-    route === work ? [pagesBasePath + route] : [], route + ': incorrect current volume');
   const destinations = shelf ? [] : [bookSelectionPath(locale)];
-  destinations.push(work, first);
+  // A book's entrance offers the other books, never itself.
+  if (route !== work) destinations.push(work, first);
   const inLanguage = books.filter(book => book.locale === locale);
   if (shelf) {
     const fallbacks = [...choices.body.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
@@ -136,7 +135,6 @@ function verifyShelf(html: string, { route, kind }: ExtraPage, locale: Locale, f
       .map(path => pagesBasePath + path), route + ': incorrect no-script directories');
     destinations.push(readingRoot('work', locale), ...volumeParts.map(part => volumePartPath(part, locale)));
   }
-  // A companion entrance offers the other books, never itself.
   for (const book of inLanguage.filter(book => book !== home)) {
     destinations.push(book.home, book.chapters[0].route);
     if (shelf) destinations.push(book.directory, ...book.outline);
@@ -157,7 +155,7 @@ function verifyShelf(html: string, { route, kind }: ExtraPage, locale: Locale, f
   if (!home) return;
 
   const all = linksIn(html).filter(({ attrs }) => isAvailable(attrs));
-  assert.deepEqual(all.filter(({ attrs }) => attrs.class === 'entry-primary').map(({ attrs }) => attrs.href),
+  assert.deepEqual(all.filter(({ attrs }) => attrs.class?.split(/\s+/).includes('book-start')).map(({ attrs }) => attrs.href),
     [pagesBasePath + home.chapters[0].route], route + ': incorrect first reading destination');
   for (const path of [home.directory, route + 'about/', route + 'known-issues/']) {
     assert.ok(all.some(({ attrs }) => attrs.href === pagesBasePath + path), route + ': missing ' + path);
@@ -257,7 +255,7 @@ function verifyHome(document: string, page: ExtraPage, locale: Locale, links: Li
   const first = locale === 'en' ? expected.english[0] : expected.chapters[0];
   const { route } = page;
   if (page.bookId === 'work') {
-    const starts = links.filter(({ attrs }) => attrs.class?.split(/\s+/).includes('v4-home-primary') && isAvailable(attrs));
+    const starts = links.filter(({ attrs }) => attrs.class?.split(/\s+/).includes('book-start') && isAvailable(attrs));
     assert.deepEqual(starts.map(({ attrs }) => attrs.href), [pagesBasePath + first.route], `${route}: incorrect first reading destination`);
   }
   verifyShelf(document, page, locale, first.route, books);

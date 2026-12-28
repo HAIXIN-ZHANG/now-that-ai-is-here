@@ -1,5 +1,5 @@
 import { LandingPage } from '../../../../components/landing/landing-page.tsx';
-import { homeMetadata } from '../../../../components/preview-entry.tsx';
+import { homeMetadata } from '../../../../components/book-entrance.tsx';
 import { ShelfPage, shelfMetadata } from '../../../../components/shelf/shelf-page.tsx';
 import { shelfIsOpen } from '../../../../config/shelf-open.ts';
 

@@ -1,11 +1,9 @@
-import { BackLink } from './ui/back-link.tsx';
-import { VolumeOneDownload } from './volume-one-download.tsx';
+import { ContentsPage } from './contents-page.tsx';
 import type { ReactNode } from 'react';
 import type { Locale } from '../config/i18n.ts';
 import Link from 'next/link';
 import { volumePart, volumePartPath } from '../config/volume-map-paths.ts';
 import { bookCatalog } from '../config/books.ts';
-import { site } from '../config/site.ts';
 import { getMessages } from '../config/i18n.ts';
 import { getBook, getRevisedBook, getReaderEnglishBook, type ReadingBook } from '../content/book.ts';
 import { englishAvailability, englishEditionCounts, englishIsComplete, englishReadingRange, englishStatus, hasEnglishEdition, revisedEnglish } from '../content/english-edition.ts';
@@ -15,9 +13,7 @@ import { chineseDestinations } from '../styled-system/recipes/chinese-destinatio
 import { readingLocator } from '../content/reading-locator.ts';
 import { ContinueReading } from './reading/continue-reading.tsx';
 import { BrowserShortReadingLink } from './reading/browser-short-reading.tsx';
-import { pageColumn } from '../styled-system/recipes/page-column.js';
 import { chapterRows } from '../styled-system/recipes/chapter-rows.js';
-import { directoryLayout } from '../styled-system/recipes/directory-layout.js';
 import { chineseOriginals } from '../styled-system/recipes/chinese-originals.js';
 
 export async function ReadingIndex({ locale, mapLink, localChapters }: {
@@ -29,67 +25,50 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
   const groups = readingParts(chapters.map(chapter => chapter.entry).filter(entry => locale === 'zh' || hasEnglishEdition(entry.id)), locale);
   const availability = englishEditionCounts(chapters.map(chapter => chapter.entry));
   const closing = chapters.find(chapter => chapter.entry.part === 9);
-  return (
-    <div className={directoryLayout() + ' ' + pageColumn()} data-edition={locale}>
-      <section className="reading-index" aria-labelledby="contents-title">
-        <BackLink href={bookCatalog.work.editions[locale].home}>{bookCatalog.work.editions[locale].title}</BackLink>
-        <div className="v4-contents-heading">
-          <h1 id="contents-title">{locale === 'en' ? messages.directory.title : '目录'}</h1>
-          {mapLink}
+  return <ContentsPage locale={locale} home={bookCatalog.work.editions[locale].home} bookTitle={bookCatalog.work.editions[locale].title}
+    title={locale === 'en' ? messages.directory.title : '目录'} note={messages.availableNotice(chapters.length)} map={mapLink}
+    parts={groups.filter(part => /^part-[1-8]$/.test(part.id)).map(({ id, title }) => ({ id, title }))}>
+    {locale === 'en' && !englishIsComplete(availability) && <p>Available in English: {englishReadingRange(availability)}.
+      {availability.overview > 0 && ' Overviews link to the full chapters in Chinese.'}</p>}
+    <ContinueReading locale={locale} english={english} chapters={locale === 'en' ? [] : chapters.map(readingLocator)} />
+    <p id="directory-availability" className="visually-hidden">{locale === 'en' ? 'English editions' : messages.chineseEdition}</p>
+    {groups.map(part => {
+      const number = volumePart(Number(part.id.slice(5)));
+      const opener = number && (locale === 'en' || localChapters) ? volumePartPath(number, locale) : undefined;
+      return <section key={part.id} aria-labelledby={part.id}>
+        <h2 id={part.id}>{opener ? <Link prefetch={false} href={opener}>{part.title}</Link> : part.title}</h2>
+      <ol className={'available-chapters ' + chapterRows()} start={part.entries[0].order}>{part.entries.map(chapter => <li key={chapter.id}>
+        {chapterNumber(chapter) !== undefined && <span className="directory-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>}
+        <div>
+          <Link prefetch={false} href={chapterPath(chapter, locale)} hrefLang={locale} aria-describedby="directory-availability"
+            data-english-availability={locale === 'en' ? englishAvailability(chapter.id) : undefined}>
+            {chapterNumber(chapter) !== undefined && <span className="visually-hidden">
+              {locale === 'en' ? 'Chapter ' + chapterNumber(chapter) + ' · ' : '第 ' + chapterNumber(chapter) + ' 章 · '}
+            </span>}
+            <span className="directory-chapter-title" lang={locale === 'en' && !revisedEnglish(chapter.id) && !messages.chapterLabels[chapter.id] ? 'zh-CN' : undefined}>
+              {locale === 'zh' && chapter.localPreview ? chapter.title : revisedEnglish(chapter.id)?.title ?? messages.chapterLabels[chapter.id] ?? chapter.title}
+            </span>
+            {locale === 'en' && englishAvailability(chapter.id) === 'overview'
+              ? <span className="directory-chapter-language" aria-label={englishStatus(chapter.id)}>Overview</span> : null}
+          </Link>
+          {!chapter.localPreview && messages.chapterBenefits[chapter.id] ? <p>{messages.chapterBenefits[chapter.id]}</p> : null}
         </div>
-        <p className="availability-note">{messages.availableNotice(chapters.length)}</p>
-        {locale === 'en' && !englishIsComplete(availability) && <p>Available in English: {englishReadingRange(availability)}.
-          {availability.overview > 0 && ' Overviews link to the full chapters in Chinese.'}</p>}
-        <ContinueReading locale={locale} english={english} chapters={locale === 'en' ? [] : chapters.map(readingLocator)} />
-        <nav className="directory-jumps" aria-label={locale === 'zh' ? '按部分跳转' : 'Jump to a part'}>
-          {groups.filter(part => /^part-[1-8]$/.test(part.id)).map(part =>
-            <a key={part.id} href={'#' + part.id} aria-label={part.title}>{part.title.split(' · ')[0]}</a>)}
-        </nav>
-        <section className="directory-chapters" aria-labelledby="directory-available">
-          <h2 id="directory-available" className="visually-hidden">{locale === 'en' ? 'Chapters available in English' : messages.directory.available}</h2>
-          <p id="directory-availability" className="visually-hidden">{locale === 'en' ? 'English editions' : messages.chineseEdition}</p>
-          {groups.map(part => {
-            const number = volumePart(Number(part.id.slice(5)));
-            const opener = number && (locale === 'en' || localChapters) ? volumePartPath(number, locale) : undefined;
-            return <section key={part.id} aria-labelledby={part.id}>
-            <h3 id={part.id}>{opener ? <Link prefetch={false} href={opener}>{part.title}</Link> : part.title}</h3>
-            <ol className={'available-chapters ' + chapterRows()} start={part.entries[0].order}>{part.entries.map(chapter => <li key={chapter.id}>
-              {chapterNumber(chapter) !== undefined && <span className="directory-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>}
-              <div>
-                <Link prefetch={false} href={chapterPath(chapter, locale)} hrefLang={locale} aria-describedby="directory-availability"
-                  data-english-availability={locale === 'en' ? englishAvailability(chapter.id) : undefined}>
-                  {chapterNumber(chapter) !== undefined && <span className="visually-hidden">
-                    {locale === 'en' ? 'Chapter ' + chapterNumber(chapter) + ' · ' : '第 ' + chapterNumber(chapter) + ' 章 · '}
-                  </span>}
-                  <span className="directory-chapter-title" lang={locale === 'en' && !revisedEnglish(chapter.id) && !messages.chapterLabels[chapter.id] ? 'zh-CN' : undefined}>
-                    {locale === 'zh' && chapter.localPreview ? chapter.title : revisedEnglish(chapter.id)?.title ?? messages.chapterLabels[chapter.id] ?? chapter.title}
-                  </span>
-                  {locale === 'en' && englishAvailability(chapter.id) === 'overview'
-                    ? <span className="directory-chapter-language" aria-label={englishStatus(chapter.id)}>Overview</span> : null}
-                </Link>
-                {!chapter.localPreview && messages.chapterBenefits[chapter.id] ? <p>{messages.chapterBenefits[chapter.id]}</p> : null}
-              </div>
-            </li>)}</ol>
-            {locale === 'zh' && part.id === 'part-9' && closing ? <ul className={"closing-sections " + chapterRows()}>
-              {closing.headings.filter(heading => heading.level === 2).map(heading => <li key={heading.id}>
-                <Link prefetch={false} href={chapterPath(closing.entry) + '#' + encodeURIComponent(heading.id)}>{heading.title}</Link>
-              </li>)}
-            </ul> : null}
-          </section>; })}
-        </section>
-        {locale === 'en' && availability.unavailable > 0 && <details className={chineseOriginals()}>
-          <summary>More chapters in Chinese ({availability.unavailable})</summary>
-          <ul className={chineseDestinations()}>
-            {chapters.filter(({ entry }) => !hasEnglishEdition(entry.id)).map(({ entry, title }) =>
-              <li key={entry.id}><Link prefetch={false} href={chapterPath(entry, 'zh')} hrefLang="zh" lang="zh-CN">
-                {chapterNumber(entry) ? `第 ${chapterNumber(entry)} 章 · ` : ''}{title}
-              </Link></li>)}
-          </ul>
-        </details>}
-        <p><BrowserShortReadingLink locale={locale} trial /></p>
-        {locale === 'en' && <VolumeOneDownload locale="en" />}
-        <a className="text-link" href={site.issues}>{messages.suggest} <span aria-hidden="true">↗</span></a>
-      </section>
-    </div>
-  );
+      </li>)}</ol>
+      {locale === 'zh' && part.id === 'part-9' && closing ? <ul className={"closing-sections " + chapterRows()}>
+        {closing.headings.filter(heading => heading.level === 2).map(heading => <li key={heading.id}>
+          <Link prefetch={false} href={chapterPath(closing.entry) + '#' + encodeURIComponent(heading.id)}>{heading.title}</Link>
+        </li>)}
+      </ul> : null}
+    </section>; })}
+    {locale === 'en' && availability.unavailable > 0 && <details className={chineseOriginals()}>
+      <summary>More chapters in Chinese ({availability.unavailable})</summary>
+      <ul className={chineseDestinations()}>
+        {chapters.filter(({ entry }) => !hasEnglishEdition(entry.id)).map(({ entry, title }) =>
+          <li key={entry.id}><Link prefetch={false} href={chapterPath(entry, 'zh')} hrefLang="zh" lang="zh-CN">
+            {chapterNumber(entry) ? `第 ${chapterNumber(entry)} 章 · ` : ''}{title}
+          </Link></li>)}
+      </ul>
+    </details>}
+    <p><BrowserShortReadingLink locale={locale} trial /></p>
+  </ContentsPage>;
 }

@@ -362,7 +362,7 @@ export const globalCss = defineGlobalStyles({
   '.home-layout .book-intro': { '@media (max-width: 899px)': { display: 'flex', flexDirection: 'column' } },
   '.availability-note': { color: 'token(colors.fg.muted)', textStyle: 'small' },
   '.main': { flex: 1, paddingBlock: 'token(spacing.layout.sectionGap)' },
-  '.book-intro, .reading-index': { maxWidth: 'token(sizes.size.proseMax)' },
+  '.book-intro': { maxWidth: 'token(sizes.size.proseMax)' },
   '.eyebrow': { margin: 0, marginBottom: 'token(spacing.prose.blockGap)', color: 'token(colors.fg.muted)', textStyle: 'small' },
   h1: { margin: 0, textStyle: 'h1', textWrap: 'balance' },
   h2: { textStyle: 'h2' },

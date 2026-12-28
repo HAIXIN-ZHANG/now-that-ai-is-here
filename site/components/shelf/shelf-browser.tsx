@@ -12,7 +12,7 @@ import { MaskIcon } from '../ui/mask-icon.tsx';
 import { BookCover } from './book-cover.tsx';
 import { BookFacts, BooksBeside, BookTitle, StandingBook, type CoverTitles } from './shelf-book.tsx';
 import { ChosenFilters, FilterMenus, FilterSheet, OrderMenu, Segments } from './shelf-filters.tsx';
-import { StartBook, type StartingBook } from './start-book.tsx';
+import { StartBook, type StartingBook } from '../reading/start-book.tsx';
 import { bookLeftBy, useShelfView } from './use-shelf-view.ts';
 
 type Props = { list: ShelfList; titles: CoverTitles; /** The way into the only book, while there is one. */ only?: StartingBook };

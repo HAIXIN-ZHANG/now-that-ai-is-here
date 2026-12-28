@@ -70,7 +70,7 @@ try {
     await page.goto(zh); await settled(page);
     const timeOrigin = await page.evaluate(() => globalThis.performance.timeOrigin);
     await page.getByRole('link', { name: '查看章节目录', exact: true }).click();
-    await expect(page.locator('.reading-index')).toBeVisible(); await settled(page);
+    await expect(page.locator('.contents-page')).toBeVisible(); await settled(page);
     assert.equal(await page.evaluate(() => globalThis.performance.timeOrigin), timeOrigin, 'normal Next client navigation');
     await page.locator('.available-chapters').getByRole('link', { name: /AI 写完以后/ }).click();
     await readChapter(page); await settled(page);
@@ -83,7 +83,7 @@ try {
   });
   await session('contents-keyboard', async page => {
     await page.goto(chapters); await settled(page);
-    const endLink = page.locator('.reading-index > a:last-child');
+    const endLink = page.locator('.contents-main > p:last-child');
     await expect(endLink).not.toBeInViewport();
     await page.keyboard.press('End');
     await expect(endLink).toBeInViewport({ ratio: 1 });
@@ -93,7 +93,7 @@ try {
   });
   await session('contents-initially-visible', async page => {
     await page.goto(basePath + '/read/');
-    await expect(page.locator('.reading-index > a:last-child')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.contents-main > p:last-child')).toBeInViewport({ ratio: 1 });
     await settled(page);
   }, { height: 2400 });
   await session('direct-deep-link', async page => {
@@ -129,7 +129,7 @@ try {
   await session('fresh-context', async () => {});
   await session('contents-touch-emulation', async (page, context) => {
     await page.goto(basePath + '/read/'); await settled(page);
-    const endLink = page.locator('.reading-index > a:last-child');
+    const endLink = page.locator('.contents-main > p:last-child');
     await expect(endLink).not.toBeInViewport();
     const cdp = await context.newCDPSession(page);
     for (let swipe = 0; swipe < 20 && !await endLink.evaluate(element =>

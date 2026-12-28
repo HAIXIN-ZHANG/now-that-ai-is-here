@@ -21,7 +21,7 @@ import { chapterData, contentsData, pageData } from '../content/structured-data.
 import { StructuredData } from './structured-data.tsx';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ShelfNoticePage, shelfNoticeMetadata } from './shelf-notice.tsx';
-import { PreviewEntryPage, entryMetadata } from './preview-entry.tsx';
+import { BookEntrance, entryMetadata } from './book-entrance.tsx';
 import { ShelfBookPage } from './shelf/shelf-book-page.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { ChapterNavigation, type ChapterNavigationGroup } from './reading/chapter-navigation.tsx';
@@ -34,8 +34,7 @@ import { PassageSelectionReport } from './reading/passage-selection-report.tsx';
 import { ReaderLayout } from './reading/reader-layout.tsx';
 import { ReadingProgress } from './reading/reading-progress.tsx';
 import { SectionLinkActions } from './reading/section-link-actions.tsx';
-import { directoryLayout } from '../styled-system/recipes/directory-layout.js';
-import { directoryPage } from '../styled-system/recipes/directory-page.js';
+import { ContentsPage } from './contents-page.tsx';
 import { readerFooter } from '../styled-system/recipes/reader-footer.js';
 import { notePage } from '../styled-system/recipes/note-page.js';
 import { chapterProse } from '../styled-system/recipes/chapter-prose.js';
@@ -187,12 +186,12 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const shelf = edition && isShelfEdition(edition) ? { ...edition.shelf, alternate: other } : undefined;
   const { finished, moves } = shelfState(edition);
   if (isEntrance(page) && edition) {
-    if (!isShelfEdition(edition)) return <PreviewEntryPage locale={locale} current={edition.bookId} />;
+    if (!isShelfEdition(edition)) return <BookEntrance locale={locale} current={edition.bookId} />;
     return <ShelfBookPage edition={edition} alternate={other} />;
   }
   const log = page.route.endsWith('/updates/');
   const header = <ReaderLandingHeader locale={locale} bookId={bookId} language={other} />;
-  if (log && inCatalogue(bookId)) return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>
+  if (log && inCatalogue(bookId)) return <SeriesPage locale={locale} bookId={bookId}>
     <StructuredData data={pageData(bookId, locale, { name: publishedLog({ bookId, locale }).title, route: page.route })} />
     {header}<UpdateLog bookId={bookId} locale={locale} />
   </SeriesPage>;
@@ -201,7 +200,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
     const note = about(page);
     const sharing = { chapterId: row?.slug ?? 'known-issues', bookId, locale, chapterTitle: note.title,
       sourceHash: note.sha256, publicPath: page.route };
-    return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>
+    return <SeriesPage locale={locale} bookId={bookId}>
       <StructuredData data={pageData(bookId, locale, { name: note.title, route: page.route })} />
       {header}
       <div className={pageColumn() + ' ' + notePage()}>
@@ -221,33 +220,29 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const continuation = <ContinueReading locale={locale} bookId={bookId}
     chapters={zh ? locators : []} english={zh ? [] : locators} compact={!!row} {...moves} />;
   const navigation = groups(edition, row?.slug);
-  if (!row) return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId} shelf={shelf}>
+  if (!row) return <SeriesPage locale={locale} bookId={bookId} shelf={shelf}>
     <StructuredData data={contentsData(bookId, locale, { name: contents, route: page.route },
       book.map(chapter => ({ ...chapter, route: page.route + chapter.entry.slug + '/' })))} />
     {header}
-    <div className={directoryLayout() + ' ' + pageColumn()} data-edition={locale}>
-      <section className="reading-index" aria-labelledby="contents-title">
-        <BackLink href={bookHome}>{edition.title}</BackLink>
-        <h1 id="contents-title">{contents}</h1>
-        {edition.notice && <p>{edition.notice}</p>}
-        {continuation}
-        <div className="directory-chapters">{navigation.map(group => <section key={group.id}>
-          <h2>{group.title}</h2>
-          <ol className={'available-chapters ' + chapterRows()}>{group.chapters.map(item => {
-            const { number, label, title } = edition.entries.find(entry => entry.slug === item.id)!;
-            return <li key={item.id}>
-              {item.href && number !== null && <span className="directory-chapter-number" aria-hidden="true">{number}</span>}
-              {item.href ? <Link href={item.href} prefetch={false}>
-                {number !== null && <span className="visually-hidden">{label} · </span>}
-                <span className="directory-chapter-title">{title}</span>
-                {item.availability && <span className="directory-chapter-state">{item.availability}</span>}
-              </Link>
-                : <p aria-disabled="true">{item.title} · {item.availability}</p>}
-            </li>;
-          })}</ol>
-        </section>)}</div>
-      </section>
-    </div>
+    <ContentsPage locale={locale} home={bookHome} bookTitle={edition.title} title={contents} note={edition.notice}
+      parts={navigation.flatMap(({ title }, index) => title.includes(' · ') ? [{ id: 'part-' + index, title }] : [])}>
+      {continuation}
+      {navigation.map((group, index) => <section key={group.id} aria-labelledby={'part-' + index}>
+        <h2 id={'part-' + index}>{group.title}</h2>
+        <ol className={'available-chapters ' + chapterRows()}>{group.chapters.map(item => {
+          const { number, label, title } = edition.entries.find(entry => entry.slug === item.id)!;
+          return <li key={item.id}>
+            {item.href && number !== null && <span className="directory-chapter-number" aria-hidden="true">{number}</span>}
+            {item.href ? <Link href={item.href} prefetch={false}>
+              {number !== null && <span className="visually-hidden">{label} · </span>}
+              <span className="directory-chapter-title">{title}</span>
+              {item.availability && <span className="directory-chapter-state">{item.availability}</span>}
+            </Link>
+              : <p aria-disabled="true">{item.title} · {item.availability}</p>}
+          </li>;
+        })}</ol>
+      </section>)}
+    </ContentsPage>
   </SeriesPage>;
   const chapter = book.find(item => item.entry.slug === row.slug);
   if (!chapter) notFound();

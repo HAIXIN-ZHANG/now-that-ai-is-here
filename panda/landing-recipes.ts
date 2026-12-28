@@ -1,7 +1,7 @@
 import { defineRecipe } from '@pandacss/dev';
 import { capsule } from './control-recipes.ts';
 import { bookOutline, outlineButton } from './entrance-recipes.ts';
-import { easing, elevation, frameSides, hairline, layer, radius, standingBook, touch } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, layer, motion, narrow, phone, pointer, radius, standingBook, tablet, touch } from './foundations.ts';
 
 // The home page in both languages. Its ground and panel colours are landingPalette.
 const serif = 'var(--serif)';
@@ -13,11 +13,6 @@ const muted = 'token(colors.fg.muted)';
 const link = 'token(colors.fg.link)';
 const cover = 'min(var(--cover), 100%)';
 const phrase = { display: 'inline-block' } as const;
-const phone = '@media (max-width: 767px)';
-const tablet = '@media (min-width: 768px) and (max-width: 1100px)';
-const narrow = '@media (max-width: 1100px)';
-const motion = '@media (prefers-reduced-motion: no-preference)';
-const pointer = '@media (hover: hover)';
 
 const opening = {
   '& .landing-body': {

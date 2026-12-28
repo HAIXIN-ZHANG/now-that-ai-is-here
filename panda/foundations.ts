@@ -6,6 +6,14 @@ import { paperTones, readerAccents } from './reader-palettes.ts';
 
 export const touch = 'token(sizes.size.actionMin)';
 export const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
+// The widths at which every page changes its layout, and what the reader's device can do.
+export const phone = '@media (max-width: 767px)';
+export const wide = '@media (min-width: 768px)';
+export const tablet = '@media (min-width: 768px) and (max-width: 1100px)';
+export const narrow = '@media (max-width: 1100px)';
+export const motion = '@media (prefers-reduced-motion: no-preference)';
+export const pointer = '@media (hover: hover)';
+
 /** Keeps content on the frame: 1200px wide in the middle, or the full width less the least space at the sides. */
 export const frameSides = 'max(token(spacing.frame.side), (100% - token(sizes.size.frame)) / 2)';
 export const uiFont = (size: 'caption' | 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
@@ -40,8 +48,6 @@ export const elevation = {
   choiceMenu: '0 18px 40px -14px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 80%, transparent)',
   standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',
   updateCover: '0 1px 2px rgb(20 30 50 / .2), 0 10px 18px -8px rgb(20 30 50 / .45)',
-  homeCover: '0 15px 28px rgb(16 53 123 / .3)',
-  homeCoverCompact: '0 6px 14px rgb(16 53 123 / .2)',
 } as const;
 
 // The shade behind an open dialog.
@@ -92,11 +98,10 @@ export const swatch = {
   modeEdge: '#83858b',
 } as const;
 
-// The home cover: page edges down its side, the glint across it and the rule beside its quote.
-export const homeCover = {
+// A cover that turns towards the pointer: page edges down its side and the glint across it.
+export const turningCover = {
   pageEdges: '3px 0 #faf9f5, 4px 0 #bbb, 6px 0 #fff, 7px 0 #5558',
   glint: 'radial-gradient(ellipse at var(--cover-glint, 50%) 20%, #fff4, transparent 70%)',
-  quoteRule: readerAccents.blue.base,
 } as const;
 
 // A book standing on the landing page: the fold beside its spine, the light that crosses the cover as it turns,

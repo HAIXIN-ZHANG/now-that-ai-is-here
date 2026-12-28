@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, hairline, layer, radius, scrim, shelfCover, touch } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, layer, motion, phone, pointer, radius, scrim, shelfCover, tablet, touch, wide } from './foundations.ts';
 
 // The shelf 随便写. Figma page 1239:2, the version 3 frames.
 const reading = 'token(fonts.readingChinese)';
@@ -20,10 +20,6 @@ export const bookCover = defineRecipe({
 
 const muted = 'token(colors.fg.muted)';
 const link = 'token(colors.fg.link)';
-const phone = '@media (max-width: 767px)';
-const tablet = '@media (min-width: 768px) and (max-width: 1100px)';
-const motion = '@media (prefers-reduced-motion: no-preference)';
-const pointer = '@media (hover: hover)';
 const clamp = (lines: number) => ({ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }) as const;
 const plainButton = { padding: 0, border: 0, background: 'none', color: 'inherit', cursor: 'pointer' } as const;
 const ring = { '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '2px' } } as const;
@@ -52,8 +48,9 @@ const choices = {
 
 const opening = {
   '& .shelf-body': {
-    maxWidth: '1240px', width: '100%', marginInline: 'auto', padding: '0 max(20px, env(safe-area-inset-left)) 56px', overflowWrap: 'anywhere', lineBreak: 'strict',
-    [phone]: { padding: '0 max(10px, env(safe-area-inset-left)) 21px' },
+    paddingInline: frameSides, paddingBottom: '56px', overflowWrap: 'anywhere', lineBreak: 'strict',
+    // On a phone the panel comes nearer to the edge than text does, as on the home page.
+    [phone]: { paddingInline: 'max(10px, env(safe-area-inset-left))', paddingBottom: '21px' },
     '& :where(h1, h2, h3, p, ul, ol)': { margin: 0, padding: 0 }, '& :where(ul, ol)': { listStyle: 'none' },
   },
   '& .shelf-opening': {
@@ -213,12 +210,10 @@ const ledges = {
     [pointer]: { '&:hover': { background: 'token(colors.bg.subtle)' } },
     [motion]: { transition: `transform 380ms ${easing.spring}, background-color 200ms`, '@media (hover: hover)': { '&:hover': { transform: 'translateY(-2px)' } }, '&:active': { transform: 'scale(.96)', transitionDuration: '100ms' } },
   },
-  '& .shelf-near > h2, & .shelf-beside h2': { font: `700 1.375rem/1.45 ${heading}`, '&[data-reading-font]': { fontFamily: reading } },
-  '& .shelf-near > h2': { marginBottom: '16px' },
+  '& .shelf-near > h2': { textStyle: 'list-heading', marginBottom: '16px' },
 } as const;
 
 // One, two or three books: larger covers in the middle of one ledge.
-const wide = '@media (min-width: 768px)';
 const few = {
   [wide]: {
     '& .shelf-rows[data-few]': { '--card': '264px', '--space': '84px', [tablet]: { '--space': '40px', '--card': 'min(264px, (100cqw - 80px) / 3)' } },
@@ -248,26 +243,30 @@ const few = {
     '& .primary-action': { minHeight: '52px', borderRadius: 'token(radii.full)', font: '600 1.0625rem/1.4 token(fonts.ui)' },
     '& > small': { color: muted, font: '400 .9375rem/1.6 token(fonts.ui)' },
   },
+} as const;
+
+// The chapters of a book that shows them on its own page, or on a shelf where it stands alone.
+const chapters = {
   '& .shelf-chapters': {
     width: 'min(100%, 40rem)', marginTop: '16px', textAlign: 'start',
     '& a': {
-      ...ring, display: 'grid', gridTemplateColumns: '2.25rem minmax(0, 1fr)', alignItems: 'baseline', minHeight: '56px', padding: '14px 0', borderTop: hairline, color: 'inherit', textDecoration: 'none',
+      ...ring, display: 'grid', gridTemplateColumns: '2rem minmax(0, 1fr)', alignItems: 'baseline', minHeight: '57px', padding: '14px 0', borderBottom: hairline, color: 'inherit', textDecoration: 'none',
       font: '500 1.0625rem/1.65 token(fonts.ui)', '&:hover': { color: link },
     },
     '& a > span:first-child': { color: muted, fontSize: '.9375rem', fontVariantNumeric: 'tabular-nums' },
-    '& li:last-child a': { borderBottom: hairline },
   },
 } as const;
 
 const beside = {
-  '& .shelf-beside': { marginTop: '56px', paddingInline: '66px', [tablet]: { paddingInline: '36px' }, [phone]: { marginTop: '36px', paddingInline: '24px' } },
-  '& .shelf-beside-opening': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 24px', marginBottom: '22px', [phone]: { marginBottom: '16px' } },
+  '& .shelf-beside': { marginTop: '72px', [phone]: { marginTop: '44px' } },
+  '& .shelf-beside h2': { textStyle: 'list-heading', '&[data-reading-font]': { fontFamily: reading } },
+  '& .shelf-beside-opening': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 24px', marginBottom: '22px', [phone]: { marginBottom: '20px' } },
   '& .shelf-beside ul': {
-    display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 13rem), 1fr))', gap: '28px 24px', [phone]: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '28px 18px' },
+    display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '28px 24px', [tablet]: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }, [phone]: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '28px 18px' },
   },
   '& .shelf-beside li': { position: 'relative', display: 'flex', gap: '16px', minWidth: 0, [phone]: { flexDirection: 'column', gap: '10px' } },
   '& .shelf-beside li > div': { minWidth: 0 },
-  '& .shelf-small-cover': { flex: 'none', width: '84px', '& .book-cover': { boxShadow: shelfCover.contact }, '& .cover-author': { display: 'none' } },
+  '& .shelf-small-cover': { flex: 'none', width: '84px', [phone]: { width: '96px' }, '& .book-cover': { boxShadow: shelfCover.contact }, '& .cover-author': { display: 'none' } },
   '& .shelf-beside .shelf-title': {
     fontSize: '1rem', lineHeight: 1.5, textWrap: 'balance',
     '& a::after': { content: '""', position: 'absolute', inset: 0, zIndex: layer.raised }, '& a:hover': { color: link },
@@ -281,63 +280,31 @@ export const shelfPage = defineRecipe({
   className: 'shelf-page',
   base: {
     '--page-line': '1200px', background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)',
-    ...choices, ...opening, ...toolbar, ...facts, ...ledges, ...beside,
+    ...choices, ...opening, ...toolbar, ...facts, ...chapters, ...ledges, ...beside,
     // The two layouts below have their own rules at the same widths, so they stay in a block of their own.
     '&': few,
   },
 });
 
-// A shelf book's own page, Figma 1255:3155 and 1266:5312. It shares the lines and small cards of the shelf.
+// What a shelf book's page has beside the parts of every book's page: tags, chapters and the lists of other books.
 export const shelfBook = defineRecipe({
   className: 'shelf-book',
   base: {
-    // Two classes, because the shelf's own page has other measures for the same parts.
-    '&.shelf-page': {
-      background: 'token(colors.bg.surface)',
-      '& .shelf-body': { maxWidth: '1048px', [tablet]: { paddingInline: '32px' }, [phone]: { paddingInline: 'max(20px, env(safe-area-inset-left))', paddingBottom: '40px' } },
-      '& .shelf-beside': { marginTop: '64px', paddingInline: 0, [phone]: { marginTop: '44px' } },
-      '& .shelf-beside .shelf-small-cover': { [phone]: { width: '96px' } },
-      // Short lists after the first one share a row, so three books do not take three screens.
-      '@media (min-width: 1101px)': {
-        '& .shelf-groups': { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: '24px' },
-        '& .shelf-groups > *': { gridColumn: '1 / -1' },
-        '& .shelf-groups > * + [data-books="1"]': { gridColumn: 'span 1', '& ul': { gridTemplateColumns: 'minmax(0, 1fr)' } },
-        '& .shelf-groups > * + [data-books="2"]': { gridColumn: 'span 2', '& ul': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } },
-      },
+    ...facts, ...chapters, ...beside,
+    '& .shelf-tags': {
+      display: 'flex', flexWrap: 'wrap', columnGap: '18px', marginTop: '6px', font: '400 .9375rem/1.6 token(fonts.ui)', color: muted,
+      '& li': { display: 'flex', alignItems: 'center', minHeight: touch },
+      '& a': { ...ring, display: 'inline-flex', alignItems: 'center', minHeight: touch, minWidth: '30px', color: 'inherit', textDecorationColor: 'token(colors.border.control)', textUnderlineOffset: '5px', '&:hover': { color: link } },
+      '& + .book-actions': { marginTop: '14px' },
     },
-    '& .shelf-back': {
-      display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: '24px', paddingBlock: '18px 14px', [phone]: { paddingBlock: '8px' },
-      '& a': { ...ring, display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: touch, color: link, font: '500 1rem/1.5 token(fonts.ui)', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
-    },
-    '& .shelf-book-hero': {
-      display: 'grid', gridTemplateColumns: '300px minmax(0, 1fr)', columnGap: '80px', alignItems: 'start', [tablet]: { gridTemplateColumns: 'minmax(0, 220px) minmax(0, 1fr)', columnGap: '44px' },
-      [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '28px' },
-    },
-    '& .shelf-book-cover': {
-      '& .book-cover': { boxShadow: elevation.standingBook },
-      // A tall window keeps the cover beside a long table of contents.
-      [wide]: { '@media (min-height: 640px)': { position: 'sticky', top: '84px' } },
-      [phone]: { width: 'min(220px, 100%)', marginInline: 'auto' },
-    },
-    '& .shelf-book-intro': {
-      minWidth: 0, [wide]: { paddingTop: '28px' },
-      '& > .shelf-facts': { fontSize: '.875rem' },
-      '& h1': { marginTop: '10px', font: `700 2.875rem/1.26 ${heading}`, textWrap: 'balance', '&[data-reading-font]': { fontFamily: reading }, [tablet]: { fontSize: '2.375rem' }, [phone]: { fontSize: '2rem', lineHeight: 1.32 } },
-      '& blockquote': { margin: '20px 0 0', paddingInlineStart: '16px', borderInlineStart: '2px solid token(colors.accent.default)', font: `400 1.1875rem/1.7 ${reading}`, textWrap: 'balance', [phone]: { marginTop: '16px', fontSize: '1.125rem' } },
-      '&:lang(en) blockquote': { fontFamily: 'token(fonts.readingEnglish)' },
-      '& .shelf-credit': { marginTop: '14px', color: muted, font: '400 .9375rem/1.6 token(fonts.ui)' },
-      '& .shelf-tags': {
-        display: 'flex', flexWrap: 'wrap', columnGap: '4px', marginTop: '10px', font: '400 .9375rem/1.6 token(fonts.ui)', color: muted,
-        '& li': { display: 'flex', alignItems: 'center', minHeight: touch, '&:not(:has(a))': { minHeight: '32px', paddingInlineEnd: '14px' } },
-        '& a': { ...ring, display: 'inline-flex', alignItems: 'center', minHeight: touch, minWidth: touch, paddingInlineEnd: '14px', color: 'inherit', textDecorationColor: 'token(colors.border.default)', textUnderlineOffset: '5px', '&:hover': { color: link } },
-      },
-      '& .shelf-actions': {
-        justifyContent: 'start', marginTop: '14px', '& > .primary-action': { minWidth: '124px', [phone]: { width: '100%' } },
-        '& > .resume-card': { maxWidth: '30rem' }, '& > :is(.withdrawn-place, .reading-restart)': { flexBasis: '100%', margin: 0 }, '& > .withdrawn-place': { padding: '12px' },
-      },
-      '& h2': { marginTop: '44px', font: `700 1.625rem/1.54 ${heading}`, [phone]: { marginTop: '36px', fontSize: '1.375rem' } },
-      '& .shelf-chapters': { width: '100%', marginTop: '10px' },
-      '& .shelf-state': { marginTop: '14px', color: muted, font: '400 .9375rem/1.6 token(fonts.ui)', textWrap: 'balance' },
+    '& .book-text .shelf-chapters': { width: '100%', marginTop: '8px' },
+    '& .shelf-state': { marginTop: '22px', color: muted, font: '400 .9375rem/1.6 token(fonts.ui)', textWrap: 'balance' },
+    // Short lists after the first one share a row, so three books do not take three screens.
+    '@media (min-width: 1101px)': {
+      '& .shelf-groups': { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: '24px' },
+      '& .shelf-groups > *': { gridColumn: '1 / -1' },
+      '& .shelf-groups > * + [data-books="1"]': { gridColumn: 'span 1', '& ul': { gridTemplateColumns: 'minmax(0, 1fr)' } },
+      '& .shelf-groups > * + [data-books="2"]': { gridColumn: 'span 2', '& ul': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } },
     },
   },
 });

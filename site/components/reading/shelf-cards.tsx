@@ -1,14 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-import { bookCatalog, readingRoot, type BookId, type CatalogueId } from '../../config/books.ts';
+import { bookCatalog, type BookId, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
 import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
-import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 import { followLight } from '../ui/follow-light.ts';
-import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
+import { placeLabel } from './resume-card.tsx';
 import type { OutlineRow } from './book-outline.tsx';
 
 type Item = { id: BookId; home?: string | null; chapters: ReadingLocator[]; former?: FormerChapters };
@@ -29,31 +27,6 @@ export function usePlace({ item, locale }: { item: Item; locale: Locale }) {
   const action = saved?.stale ? copy.restart : saved ? zh ? '继续阅读' : 'Continue' : zh ? '开始阅读' : 'Start reading';
   const startLabel = resume ? zh ? '从头读' : 'Start again' : action;
   return { saved, label, last, fallback: saved?.stale ? copy.fallback : null, action, start, resume, startLabel };
-}
-
-export function BookEntry({ item, locale, quote, scope }: { item: ShelfItem; locale: Locale; quote: string; scope: string }) {
-  const { saved, label, action, start, resume, startLabel } = usePlace({ item, locale });
-  const zh = locale === 'zh';
-  const card = saved && { saved, place: label, note: resumeNote(saved, locale) };
-  const title = bookCatalog[item.id].editions[locale].title;
-  return <header className="entry-hero" data-resume={!!saved}>
-    <div className="entry-cover"><ReaderBookCover book={item.id} locale={locale} eager alt={title} /></div>
-    <div className="entry-intro">
-      <small>{item.id === 'guide' ? '制作指南 · 中文' : zh ? '第二册 · 十辑' : 'Volume II · Ten parts'}</small>
-      <h1>{item.id === 'life' && zh ? title.split(/(?<=，)/).map(part => <span key={part}>{part}</span>) : title}</h1>
-    </div>
-    <div className="entry-next">
-      {!saved && <blockquote>{quote}</blockquote>}
-      <div className="entry-buttons">
-        <ReadingLink key={resume ? 'resume' : 'opening'} className="entry-primary" locale={locale} href={local(saved?.href ?? start)}
-          onClick={saved?.onContinue} label={action} card={card} />
-        <Link key="contents" prefetch={false} href={readingRoot(item.id, locale)}>{zh ? '目录' : 'Contents'}</Link>
-        {resume && <ReadingLink key="opening" locale={locale} href={local(start)} label={startLabel} />}
-      </div>
-      <RecoveredSectionLink locale={locale} result={saved} />
-      <small>{scope}</small>
-    </div>
-  </header>;
 }
 
 /** Says when the saved place is not exactly where the reader stopped. */

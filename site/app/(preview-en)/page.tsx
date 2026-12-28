@@ -1,5 +1,5 @@
 import { LandingPage } from '../../components/landing/landing-page.tsx';
-import { homeMetadata } from '../../components/preview-entry.tsx';
+import { homeMetadata } from '../../components/book-entrance.tsx';
 
 export const metadata = homeMetadata('en');
 

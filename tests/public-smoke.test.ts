@@ -45,7 +45,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const landing = Object.values(workHome).includes(route);
     const opening = route === workHome.en ? metadata.english[0].route : metadata.chapters[0].route;
     set(route, `<html lang="${lang}"><link rel="stylesheet" href="${pagesBasePath}/style.css"><script src="${pagesBasePath}/app.js"></script>
-      ${landing ? `<a class="v4-home-primary" href="${pagesBasePath}${opening}">Start reading</a>` : ''}
+      ${landing ? `<a class="primary-action book-start" href="${pagesBasePath}${opening}">Start reading</a>` : ''}
       ${chapter ? `<article data-chapter-id="${chapter.id}" data-source-sha256="${chapter.sha256}"><h2 id="heading">中文</h2></article>${issues('/zh/books/volume-one/')}` : ''}</html>`);
   }
   const directoryLink = ({ route }: { route: string }) => `<a aria-describedby="directory-availability" href="${pagesBasePath}${route}">Chapter</a>`;
@@ -74,8 +74,8 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const books = [home, life, ...(locale === 'zh' ? [guidePath] : [])];
     const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.home}" class="v4-home-brand" href="${pagesBasePath}${front}"><svg class="v4-home-mark" aria-hidden="true"><path d="M0 0"></path></svg>${series}</a></header>`;
     function cards(current?: string) {
-      return books.filter(book => book !== current || book === home).map(book => {
-        const card = link(book, book === current ? ' aria-current="page"' : '') +
+      return books.filter(book => book !== current).map(book => {
+        const card = link(book) +
           link(book === home ? first : book + 'read/opening/');
         if (current) return card;
         const directory = book === home ? localePath(locale, 'read/') : book + 'read/';
@@ -88,7 +88,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const landing = documents.get(pagesBasePath + home)!;
     landing.body = landing.body.replace('</html>', `
       <header class="site-header"><a class="books-link" href="${pagesBasePath}${front}#books">${messages.books}</a></header>
-      ${header}<nav id="books" class="v4-home-shelf">${link(front + '#books')}${cards(home)}</nav></html>`);
+      ${header}<nav id="books" class="other-books">${link(front + '#books')}${cards(home)}</nav></html>`);
     for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="landing-books">${cards()}</nav></html>`);
     for (const route of books.slice(1)) {
       const isLife = route === life;
@@ -97,8 +97,8 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
       set(route, `<html lang="${messages.lang}"><head><title>${title}</title></head><body>
         ${header}
-        <main><h1>${title}</h1>${link(directory + 'opening/', ' class="entry-primary"')}${link(directory)}
-          <nav id="books" class="v4-home-shelf">${link(front + '#books')}${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
+        <main><h1>${title}</h1>${link(directory + 'opening/', ' class="primary-action book-start"')}${link(directory)}
+          <nav id="books" class="other-books">${link(front + '#books')}${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
         </body></html>`);
       set(directory, `<html lang="${messages.lang}">${chapters.map(row => link(row.route)).join('')}</html>`);
       const entries = chapters.map((chapter, i) => {
