@@ -17,8 +17,10 @@ export type Fail = (problem: string) => never;
 
 /** What `npm run shelf publish` and `withdraw` record about one language. Nobody types these. */
 export type EditionRecord = {
-  /** True when every chapter written in this language was out at the last publishing. */
+  /** True when every chapter written in this language was out at the last publishing, or is only withdrawn. */
   complete: boolean;
+  /** How many written chapters are withdrawn, a preface not counted. Without it there is none. */
+  missing?: number;
   /** The day of the first chapter and the day of the latest new one. */
   published: string; latestChapter: string;
   /** The day of the latest change that was not a new chapter: a text, a title or another detail. */
@@ -123,8 +125,9 @@ function checkNumbers({ places = {}, moved = {} }: Partial<BookFile>, fail: Fail
   }
 }
 
-function checkEdition({ complete, published, latestChapter, corrected, withdrawn = {} }: EditionRecord, fail: Fail) {
+function checkEdition({ complete, missing = 1, published, latestChapter, corrected, withdrawn = {} }: EditionRecord, fail: Fail) {
   if (typeof complete !== 'boolean') fail('editions: complete must be true or false');
+  if (!Number.isInteger(missing) || missing < 1) fail('editions: missing counts chapters');
   const dates = [published, latestChapter, corrected ?? latestChapter, ...Object.values(withdrawn)];
   if (!dates.every(date => realDate(date) && date >= published)) fail('editions: a date is wrong, or earlier than the first one');
   if (!Object.keys(withdrawn).every(chapter => chapterSlug.test(chapter))) fail('editions: withdrawn names chapter numbers');
@@ -157,7 +160,7 @@ export function checkFile(file: Partial<BookFile>, names: ShelfNames, open: bool
     if (!editions || !Object.keys(editions).length) fail('nothing says that it was published. Use npm run shelf publish, and never copy a private folder here');
     only(editions, locales, 'editions', fail);
     for (const edition of Object.values(editions!)) {
-      only(edition, ['complete', 'published', 'latestChapter', 'corrected', 'withdrawn'], 'editions', fail);
+      only(edition, ['complete', 'missing', 'published', 'latestChapter', 'corrected', 'withdrawn'], 'editions', fail);
       checkEdition(edition, fail);
     }
     if (!file.category) fail('a published book needs a category');
@@ -215,4 +218,11 @@ export function checkSpelling(numbers: readonly string[], fail: Fail) {
 /** Has the author written the last chapter in this language? */
 export function writtenToTheEnd({ finished, original }: Pick<BookFile, 'finished' | 'original'>, locale: Locale) {
   return typeof finished === 'boolean' ? finished && locale === original : finished[locale] === true;
+}
+
+/** How whole an edition is for readers. A private folder shows every chapter there is, so there its last chapter alone decides. */
+export function completeness(file: BookFile, locale: Locale, open: boolean) {
+  const { complete = false, missing = 0 } = file.editions?.[locale] ?? {};
+  if (!writtenToTheEnd(file, locale) || open && !complete) return { finished: false, missing: 0 };
+  return { finished: !missing, missing };
 }

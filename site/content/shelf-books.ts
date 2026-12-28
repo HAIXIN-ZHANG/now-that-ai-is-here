@@ -10,7 +10,7 @@ import { parseMarkdown } from './markdown.ts';
 import { pictureProblem } from './picture-file.ts';
 import { minutesToRead, readingLength, type ReadingLength } from './reading-time.ts';
 import {
-  checkFile, checkNames, checkSpelling, formerChapters, locales, movedTo, numbersUsed, shelfIdProblem, writtenToTheEnd,
+  checkFile, checkNames, checkSpelling, completeness, formerChapters, locales, movedTo, numbersUsed, shelfIdProblem,
   type BookFile, type Fail, type Names, type ShelfNames, type SharedNames,
 } from './shelf-file.ts';
 import { sortShelf, type Origin, type RowEdition, type ShelfGroups, type ShelfList, type ShelfRow } from './shelf-list.ts';
@@ -22,7 +22,6 @@ import { checkSourceLinks, previewChapters, previewEditions, type CatalogueEditi
 //   <id>/zh/01.md, 02.txt     one text per chapter. The number is its address for good, and 00 is a preface.
 //   <id>/en/01.md             the same number is the same chapter in English
 //   <id>/cover.webp           optional. cover-zh.webp and cover-en.webp replace it in one language.
-//   <id>/book-zh.pdf          the place for a finished edition's PDF. Nothing makes, copies or serves one yet.
 //   titles.woff2              the heading font for the characters that only these titles need. `publish` builds it.
 //   categories.json, tags.json, series.json   each key with its name in zh and en, shared by the books.
 // The folder name is the ID and the address, so nothing here repeats it.
@@ -35,13 +34,11 @@ export type ShelfEdition = PreviewEdition & {
   bookId: ShelfId; line: string | null; shelf: ShelfFacts;
   /** Where the texts and the cover are read from. These never reach a page. */
   directory: string; coverFile: string | null;
-  length: ReadingLength; pdf: boolean;
+  length: ReadingLength;
   /** Its chapters, a preface not counted. */
   chapters: number;
-  /** For readers: the author wrote the last chapter in this language, and every chapter is out. */
-  finished: boolean;
   former: FormerChapters;
-} & Pick<RowEdition, 'published' | 'latestChapter' | 'corrected'>;
+} & Pick<RowEdition, 'finished' | 'missing' | 'published' | 'latestChapter' | 'corrected'>;
 export type ShelfBook = ShelfGroups & {
   id: ShelfId; origin: Origin; rights: Rights; file: BookFile;
   /** The languages with something to read. A withdrawn book has none. */
@@ -138,11 +135,8 @@ function readJson(file: string, fail: (problem: string) => never) {
 function readEdition(book: Folder, locale: Locale): ShelfEdition | undefined {
   const { directory, id, file, open, fail } = book;
   const folder = path.join(directory, id), record = file.editions?.[locale];
-  // A private folder shows every chapter there is, so there its last chapter alone decides.
-  const finished = writtenToTheEnd(file, locale) && (!open || record?.complete === true);
+  const { finished, missing } = completeness(file, locale, open);
   const { entries, length } = readChapters(book, locale, finished);
-  const pdf = existsSync(path.join(folder, `book-${locale}.pdf`));
-  if (pdf && !(finished && entries.length)) fail(`only a finished ${locale} edition can have a PDF`);
   if (open && !entries.length && record && !record.withdrawn) fail(`${locale} was published and has no chapters. Take a book back with npm run shelf withdraw`);
   if (!entries.length) return;
   if (open && !record) fail(`nothing says that ${locale} was published. Use npm run shelf publish`);
@@ -153,8 +147,8 @@ function readEdition(book: Folder, locale: Locale): ShelfEdition | undefined {
   const coverFile = readCover(folder, locale);
   if (coverFile && statSync(coverFile).size > 1_000_000) fail('a cover must be under 1 MB');
   return {
-    bookId: id, locale, title, author, notice: '', entries, about: [], line: file.line?.[locale]?.trim() || null, directory, coverFile, length, pdf,
-    chapters, finished, former: formerChapters(file, locale, entries.map(row => row.slug)),
+    bookId: id, locale, title, author, notice: '', entries, about: [], line: file.line?.[locale]?.trim() || null, directory, coverFile, length,
+    chapters, finished, missing, former: formerChapters(file, locale, entries.map(row => row.slug)),
     published: record?.published ?? null, latestChapter: record?.latestChapter ?? null, corrected: record?.corrected ?? null,
     shelf: { title, author, licence: licenceIn(file.rights.licence, locale), cover: coverFile && `/shelf-files/${id}-${locale}${path.extname(coverFile)}` },
   };
@@ -312,12 +306,12 @@ export function shelfNotices({ books }: Pick<Shelf, 'books'> = siteShelf()): She
 const inLanguage = (texts: Names | undefined, locale: Locale) => texts?.[locale]?.trim() || null;
 
 function rowEditionOf({ id, file: { credit, note } }: ShelfBook, edition: ShelfEdition): RowEdition {
-  const { locale, title, line, author, length, chapters, finished, pdf, published, latestChapter, corrected, shelf: { cover } } = edition;
+  const { locale, title, line, author, length, chapters, finished, missing, published, latestChapter, corrected, shelf: { cover } } = edition;
   return {
     language: locale, title, line, author, cover, home: bookRoot(id, locale),
     // A credit in the wrong language still beats none. A note is only useful to someone who can read it.
     credit: inLanguage(credit, locale) ?? inLanguage(credit, 'zh') ?? inLanguage(credit, 'en'), note: inLanguage(note, locale),
-    chapters, length: length.characters + length.words, minutes: minutesToRead(length), finished, pdf, published, latestChapter, corrected,
+    chapters, length: length.characters + length.words, minutes: minutesToRead(length), finished, missing, published, latestChapter, corrected,
   };
 }
 

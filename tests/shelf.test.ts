@@ -99,8 +99,6 @@ test('each language has its own dates, and is finished only when written to the 
   write('lake/zh/03.md', '# 三\n\n丙。\n');
   publish('lake', ['details']);
   assert.deepEqual([edition('zh')[1], edition('en')[1]], [false, true]);
-  writeFileSync(path.join(shelf, 'lake/book-zh.pdf'), '%PDF-1.7');
-  assert.throws(() => readShelf(shelf), /only a finished zh edition can have a PDF/);
 });
 
 test('a chapter address is never given to another text, and an old one leads to where the text went', t => {
@@ -494,6 +492,37 @@ test('a language without a public text takes nothing new from the private book',
   assert.throws(() => candidate('details'), /names its source only in en[^]*credit in zh/);
 });
 
+test('a finished book is not finished for readers while one of its chapters is withdrawn', t => {
+  const { places, drafts, shelf, write, change, publish } = folders(t);
+  newBook(drafts, shelf, '虚构的湖', 'lake');
+  for (const chapter of ['01', '02', '03']) write(`lake/zh/${chapter}.md`, `# 第 ${chapter} 篇\n\n暗号 ${chapter}。\n`);
+  change('lake', { category: 'tales', finished: true });
+  const state = () => { const [{ file, editions: { zh } }] = readShelf(shelf).books; return [file.finished, zh!.finished, zh!.missing]; };
+  const written = { zh: true };
+  publish('lake', ['all']);
+  assert.deepEqual(state(), [written, true, 0]);
+  const plan = planWithdraw(places, 'lake', ['03']);
+  assert.match(describeWithdraw(plan), /Chinese: Written to the end, 1 chapter missing for now/);
+  applyChange(plan);
+  assert.deepEqual(state(), [written, false, 1], 'the author still wrote it to the end');
+  for (const wanted of ['details', '01']) {
+    publish('lake', [wanted]);
+    assert.deepEqual(state(), [written, false, 1], wanted);
+  }
+  applyChange(planWithdraw(places, 'lake', ['02']));
+  assert.deepEqual(state(), [written, false, 2]);
+  publish('lake', ['all', 'restore']);
+  assert.deepEqual(state(), [written, true, 0]);
+  // A chapter that never came out is not missing: the book is still coming out. One that the author deleted is due no more.
+  write('lake/zh/04.md', '# 第 04 篇\n\n暗号。\n');
+  applyChange(planWithdraw(places, 'lake', ['02']));
+  publish('lake', ['details']);
+  assert.deepEqual(state(), [written, false, 0]);
+  for (const chapter of ['02', '04']) rmSync(path.join(drafts, `lake/zh/${chapter}.md`));
+  publish('lake', ['details']);
+  assert.deepEqual(state(), [written, true, 0]);
+});
+
 test('the shelf opens with its first public book and closes with its last', t => {
   const { drafts, shelf, change, publish } = folders(t);
   const open = () => { const read = readShelf(shelf); return [readableBooks(read).length, shelfList('zh', read).books.length, shelfNotices(read).length]; };
@@ -595,7 +624,7 @@ test('tags, series and origin come from shared lists, and publishing takes along
   const { tags, topics, books: [row] } = shelfList('en', readShelf(shelf));
   assert.deepEqual([tags, topics, row.tags, row.category], [{ pirates: 'Pirates', ghosts: 'Ghosts' }, ['pirates'], ['ghosts', 'pirates'], 'essays']);
   const edition = rowEdition(row, 'zh');
-  assert.deepEqual(edition, { ...edition, language: 'en', credit: 'After an invented writer', note: 'Quiet storms', chapters: 1, finished: false, pdf: false, minutes: 1 });
+  assert.deepEqual(edition, { ...edition, language: 'en', credit: 'After an invented writer', note: 'Quiet storms', chapters: 1, finished: false, missing: 0, minutes: 1 });
   write('tags.json', '{ "buccaneers": { "zh": "海盗", "en": "Buccaneers" } }');
   assert.throws(() => readShelf(drafts, { open: false, names: readShelf(shelf) }), /"buccaneers" and "pirates" have the same name/);
 });
@@ -622,7 +651,7 @@ const names = { categories: { novels: '长篇', essays: '随笔' }, tags: { spac
 type Fields = Partial<Omit<ShelfRow, 'editions'>>;
 const edition = (id: string, title: string, day: string, fields: Partial<RowEdition> = {}): RowEdition => ({
   language: 'zh', title, line: null, author: '虚构作者', home: `/zh/books/${id}/`, cover: null, credit: null, note: null,
-  chapters: 1, length: 10, minutes: 1, finished: false, pdf: false, published: day, latestChapter: day, corrected: null, ...fields,
+  chapters: 1, length: 10, minutes: 1, finished: false, missing: 0, published: day, latestChapter: day, corrected: null, ...fields,
 });
 const row = (id: string, fields: Fields, editions: ShelfRow['editions']) => ({ category: 'novels', tags: [], series: null, origin: 'original', ...fields, id, editions }) as ShelfRow;
 const list: ShelfList = { locale: 'zh', ...names, books: [

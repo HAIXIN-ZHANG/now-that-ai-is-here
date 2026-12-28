@@ -208,6 +208,27 @@ function replaceCovers(folder: string, files: readonly string[]) {
   for (const file of files) writeFileSync(path.join(folder, path.basename(file)), onlyPicture(readFileSync(file)));
 }
 
+/** What this command records about one language, or nothing for one that was never published. */
+function recordOf(draft: ShelfBook, open: ShelfBook | undefined, locale: Locale, rows: readonly Row[], moved: Record<string, string> | undefined, date: string, restore: boolean): EditionRecord | undefined {
+  const edition = open?.editions[locale], record = open?.file.editions?.[locale], known = chapters(edition);
+  const left = known.filter(slug => moved?.[slug]), arrived = left.map(slug => moved![slug]);
+  const out = new Set([...known.filter(slug => !left.includes(slug)), ...rows.map(row => row.slug)]);
+  if (!out.size) return record;
+  const withdrawn = pickKeys(record?.withdrawn, slug => !out.has(slug)) ?? {};
+  const isNew = !restore && rows.some(({ slug }) => !known.includes(slug) && !arrived.includes(slug));
+  const isChanged = restore && rows.length > 0 || left.length > 0 || rows.some(({ slug, sha256 }) => edition?.entries.some(row => row.slug === slug && row.sha256 !== sha256));
+  // Only the private folder knows what is written. A withdrawn chapter stays missing until it is back, or the author deletes it there.
+  const written = chapters(draft.editions[locale]);
+  const missing = written.length ? written.filter(slug => withdrawn[slug] && Number(slug)).length : record?.missing;
+  return {
+    complete: written.length ? written.every(slug => out.has(slug) || withdrawn[slug]) : record?.complete ?? false,
+    ...missing ? { missing } : {},
+    published: record?.published ?? date, latestChapter: isNew || !record ? date : record.latestChapter,
+    ...isChanged ? { corrected: date } : record?.corrected ? { corrected: record.corrected } : {},
+    ...Object.keys(withdrawn).length ? { withdrawn } : {},
+  };
+}
+
 function publishing(places: Places, openShelf: Shelf, id: string | undefined, words: readonly string[], date: string) {
   const { drafts } = places;
   // Only this one. Another private book may be unfinished in any way without holding it up.
@@ -232,10 +253,10 @@ function publishing(places: Places, openShelf: Shelf, id: string | undefined, wo
       const row = edition?.entries.find(item => item.slug === slug);
       if (row) rmSync(path.join(candidate, row.source!));
     };
-    const editions: BookFile['editions'] = {}, wasMoved = Object.keys(moved ?? {});
+    const editions: BookFile['editions'] = {};
     for (const locale of locales) {
-      const edition = open?.editions[locale], record = open?.file.editions?.[locale];
-      for (const old of wasMoved) drop(edition, old);
+      const edition = open?.editions[locale];
+      for (const old of Object.keys(moved ?? {})) drop(edition, old);
       const rows = chosen.filter(row => row.locale === locale);
       for (const { slug, source } of rows) {
         // The same chapter may have changed from plain text to Markdown.
@@ -243,22 +264,8 @@ function publishing(places: Places, openShelf: Shelf, id: string | undefined, wo
         mkdirSync(path.join(folder, locale), { recursive: true });
         copyFileSync(path.join(drafts, source!), path.join(folder, locale, path.basename(source!)));
       }
-      const known = chapters(edition), out = new Set([...known.filter(slug => !wasMoved.includes(slug)), ...rows.map(row => row.slug)]);
-      if (!out.size) {
-        if (record) editions[locale] = record;
-        continue;
-      }
-      const withdrawn = pickKeys(record?.withdrawn, slug => !out.has(slug));
-      const isNew = !restore && rows.some(({ slug }) => !known.includes(slug) && !wasMoved.some(old => moved![old] === slug && known.includes(old)));
-      const isChanged = restore && rows.length > 0 || wasMoved.some(old => known.includes(old)) ||
-        rows.some(({ slug, sha256 }) => known.includes(slug) && edition!.entries.find(row => row.slug === slug)!.sha256 !== sha256);
-      const written = chapters(draft.editions[locale]).filter(slug => !Object.hasOwn(withdrawn ?? {}, slug));
-      editions[locale] = {
-        complete: written.length ? written.every(slug => out.has(slug)) : record?.complete ?? false,
-        published: record?.published ?? date, latestChapter: isNew || !record ? date : record.latestChapter,
-        ...isChanged ? { corrected: date } : record?.corrected ? { corrected: record.corrected } : {},
-        ...withdrawn ? { withdrawn } : {},
-      } satisfies EditionRecord;
+      const record = recordOf(draft, open, locale, rows, moved, date, restore);
+      if (record) editions[locale] = record;
     }
     const readable = readableLanguages(folder), withdrawn = locales.filter(locale => editions[locale] && !readable.includes(locale));
     // The covers of the private book replace the public ones, so an old one cannot win over a new one.
@@ -316,8 +323,7 @@ function withdrawing({ books }: Shelf, id: string | undefined, wanted: readonly 
       const record = file.editions![row.locale]!;
       record.withdrawn = { ...record.withdrawn, [row.slug]: date };
       record.corrected = date;
-      // A PDF holds the whole edition, and so this chapter too.
-      rmSync(path.join(folder, `book-${row.locale}.pdf`), { force: true });
+      if (row.order) record.missing = (record.missing ?? 0) + 1;
     }
     const left = entries.filter(row => !gone.has(row)), languages = locales.filter(locale => left.some(row => row.locale === locale));
     for (const locale of locales) if (!languages.includes(locale)) {
