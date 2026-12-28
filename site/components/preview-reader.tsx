@@ -251,7 +251,8 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const sharing = { chapterId: row.slug, bookId, ...(shelf ? { bookTitle } : {}), locale, chapterNumber: chapterNumber(chapter.entry), chapterTitle: row.title,
     sourceHash: chapter.entry.sha256, publicPath: page.route };
   return <main className="shell main" id="main" tabIndex={-1}><StructuredData data={chapterData(chapter, page.route, locale, row.draft)} /><ReaderLayout locale={locale} chapter={{ bookId, ...(shelf ? { bookTitle, ...moves } : {}), title: row.title, sourceHash: chapter.entry.sha256,
-    language: other ? { href: other, english: 'full' } : undefined,
+    // The wording of the current Volume I. Without it the page would call itself a first or an original edition.
+    language: other ? { href: other, english: 'full', trial: true } : undefined,
     next: chapterEndNext(locale, chapter.entry, chapters, book) }}
     continuation={continuation} footer={<Footer page={page} />}
     navigation={<ChapterNavigation groups={navigation} label={contents} />}
