@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 28 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 29 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -12,21 +12,71 @@ Updated 28 December 2026 (Australia/Perth). This page sets the order of work and
 - The guide compares vibe coding, a hybrid approach and agentic coding through this project. Distinguish reconstructions from observed decisions, mistakes and repairs.
 - Volume II explores life, work and pastimes. A scene can end without a lesson.
 
-The three books keep the same light, story-like voice. The project began as a set of books. Since 24 December 2026 it is also a place to get started, looked after over the long term. Since 27 December it stands on [one line](decisions/pdr-005-project-purpose.md#one-line-and-one-front-door--27-december-2026): understand it, put it to use, then spend the time you save on something you want to do. It has three sections, named by the author on 28 December: 慢慢读 (the three books), 动手做 (practice) and 随便写, the author's own fiction and other writing. 随便写 is built locally and has nothing published ([PDR-005](decisions/pdr-005-project-purpose.md#widened-direction--24-december-2026), [PDR-007](decisions/pdr-007-titles-and-positioning.md)). The [vision](project-vision.md) explains who each part is for.
+The three books keep the same light, story-like voice. The project began as a set of books. Since 24 December 2026 it is also a place to get started, looked after over the long term. Since 27 December it stands on [one line](decisions/pdr-005-project-purpose.md#one-line-and-one-front-door--27-december-2026): understand it, put it to use, then spend the time you save on something you want to do. It has three sections, named by the author on 28 December: 慢慢读 (the three books), 动手做 (practice) and 随便写, the author's own fiction and other writing. 随便写 is built and stays closed until its first book ([PDR-005](decisions/pdr-005-project-purpose.md#widened-direction--24-december-2026), [PDR-007](decisions/pdr-007-titles-and-positioning.md)). The [vision](project-vision.md) explains who each part is for.
 
 | Work | Role | Where it stands |
 | --- | --- | --- |
 | **《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*** | Flagship: the system behind code AI wrote | [Live in English and Chinese](reader-roadmap.md#read-now). Chinese A5 downloads include the revised edition (R6, 293 pages) and the first edition (209 pages). |
 | **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) with a preface, 19 chapters and a coda. The [draft label](#current-holds) applies to Chapters 18 and 19 and the coda. No English edition. |
 | **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. A5 downloads are labelled “校样版” in Chinese (258 pages) and “Proof” in English (351 pages). |
-| **动手做** (practice section) | Hands-on basics for people starting out | [Live in Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/). 216 topics have their own prompt on the live site. 16 more, on Node.js and Postgres, go out with the next release. The course sign-up project has 25 topics in its first version, all of them written. No English edition. |
-| **随便写** (the author's fiction and other writing) | Something the author wants to do with the time saved | The shelf, book pages and home entry are built locally on `claude/three-sections` (28 December 2026). Nothing is on `main` or published. The site shows no trace of them until a book is published. |
+| **动手做** (practice section) | Hands-on basics for people starting out | [Live in Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/). 232 topics have their own prompt on the live site. The course sign-up project has 25 topics in its first version, all of them written. No English edition. |
+| **随便写** (the author's fiction and other writing) | Something the author wants to do with the time saved | The shelf and book pages are on `main` (28 December 2026, [#194](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/194)) and closed. They open by themselves with the first published book. |
+
+<a name="author-list"></a>
+
+## The author's list
+
+**Started 28 December 2026.** What the author has asked for, in one place. Add a row when something new comes up, and update the last column as it moves. **This list records requests. It approves no push, release, purchase or account.**
+
+**The order for this round, set by the author on 28 December:**
+
+1. Settle every design and sample text below, and write the decisions down here.
+2. Codex reviews the whole set once.
+3. Then the code is written or finished, tested as one build on a computer and a phone, and given to the author to try.
+
+Code already under way for accepted designs is finished locally and waits for step 2. New code starts after it.
+
+| What | Why | Where it stands |
+| --- | --- | --- |
+| **Pages and UI first** | The author's order, 28 December: finish the pages, then fill them with text | The update table, the English pages of 动手做 and of the guide, and the shelf, each designed and built so that text can be added later without new page work. Nothing opens empty or half filled. |
+| **One table of every update** | 最近更新 on the home page shows one row for each section, so only two rows, and 动手做 has no log at all | Design accepted on 28 December, Figma page “24 · Site / All updates”: the newest five on the home page, one table with everything, 动手做's own list, and marks on changed topics. Built locally on `claude/all-updates`, tested in Chromium and partly in WebKit, not yet on a phone. |
+| **Refined controls on the whole site** | Hover, pressed and selected states, padding and shadows look heavy. In the contents list of a topic, the hovered row touches the current one | Design accepted on 29 December, Figma page 27. [The rules](#refined-controls) are below and hold for new pages too. No code yet. |
+| **A clearer topic page in 动手做** | What to read, what to copy and what to use when stuck look alike, and the page explains nothing about its subject | Design accepted on 29 December, Figma page 26. Three parts: a detailed text to read first, with background and worked examples, then the work handed to the reader's AI, then help for when they are stuck or done. Each topic carries two tags, a difficulty (初级, 中级, 高级) and a recommendation level. In the contents list a ring around the number marks a topic to do first (先做); the page itself shows both. Both serve later sorting for people at different stages. The author accepted the depth and voice of three sample texts on 28 December (strings, Git status and diff, tokens). Each text opens on a small everyday moment, explains everything the topic promises, shows output from a real run, and says what the common failures look like, in about 900 to 1,600 characters. The text is new for all 232 topics and is added group by group, after the page, starting with the 25 of the sign-up project's first version. |
+| **Neutral examples in 动手做** | A pottery class puzzles people | Done locally on `claude/practice-neutral`: 陶艺, 水彩 and 木工 became 英语, 数学 and 编程 in the practice pages and their example code, and the other hobby classes became school subjects. Stories in the books stay as they are. The unreleased AWS topics still use the old names. |
+| **A picture when a link is shared** | A shared link should show what the project is | The author chose version A, three covers side by side, and asked to move the logo from the top. Proposed: beside the title. The English home page and 动手做 follow the same layout. Figma page 23. |
+| **A shorter README** | The project now has three books and a practice section | Drafted and read once. The author reads it before it replaces the present one. |
+| **Our own domain, and a site that opens in mainland China** | Many readers live in Australia and are sometimes in China, where the GitHub Pages address often fails | Later: the author is in no hurry. A domain alone may not cure it while GitHub serves the files, so choose the host together with it and test from inside China first. Bookmarks and reading places belong to the address, so the move must carry them over. |
+| **English editions** (after the pages) | The missing English comes before other new writing | Volumes I and II have all their pieces in English. The guide has none of its 21, and 动手做 has none. A sample of three guide pieces is written and waits for the author. The design of the English 动手做 pages was accepted on 29 December, Figma page 25: an English page shows only what an English reader can open, and the project is called the enrolment site. Order below. |
+| **New chapters for the three books** | Recent events, and the near and far future | The moon chapter is final in Chinese. One more for Volume II and one for the guide are drafted; both need small corrections, and the nail-shop piece should say that it is fiction. None is in a book until the author says so. |
+| **The first book on the shelf** | It opens 随便写 | Waits for the author's story or a short book the author accepts, for the licence of shelf books, and for the wording “已写完，暂缺 1 章” |
+
+<a name="refined-controls"></a>
+
+**Refined controls, accepted by the author on 29 December 2026.** The V4 look, colours and capsules stay. Figma page 27 has every value; these are the rules behind them.
+
+- **Two rows that can be pressed never touch.** Either a 4 px gap or a hairline separates them.
+- **Hover, pressed and current are three different things.** Hover is a faint neutral tint, pressed is a little stronger, and current is a soft accent tint with accent words at 600. Rows at rest are 400.
+- **Smaller with a mouse, 44 px under a finger.** Contents rows are 32 px high, page buttons 40 and opening buttons 44. On touch the picture may be smaller than the part that answers.
+- **Nothing jumps or glows.** Hover changes a colour in 120 ms and never a shadow or a position. A pressed button shrinks to 98%. Book covers on the shelf may rise 3 px. The 12 accepted V4 effects stay.
+- **Three shadows only:** control, card, and window or menu.
+- **Accent words need a light enough ground.** On the reader's warm and grey papers the current words are ink, because accent falls to 4.13 there.
+
+The shelf, the update table and the footer follow these rules but were not drawn again.
+
+**English text, once the pages are ready, in this order**
+
+1. **动手做, the front door:** the practice page, how to use it, and the first version of the sign-up project (25 topics). Starts when the neutral examples are settled, so nothing is translated twice.
+2. **The guide:** the preface and 19 chapters, then the coda. Chapters 18 and 19 and the coda carry the draft label in Chinese, so they come last. It can go ahead at the same time as step 1.
+3. **The rest of 动手做,** one group at a time, finished and released before the next. Which group comes next is the author's choice.
+4. **New chapters** get their English once the Chinese is final.
+
+English pages are entirely in English and adapted, not translated word for word. The author reads a sample of each before the rest is written.
 
 <a name="big-picture"></a>
 
 ## The big picture
 
-**28 December 2026 · the three sections are decided.** The author accepted one design for the whole site, with the names 慢慢读 · 动手做 · 随便写, the D2 pictures, and the direction names AI 应用 and 用 AI 写代码. It is Figma page “22 · Site / Three sections · Accepted 28 Dec 2026”; its lasting rules are in the [PRD](product/volume-one-public-edition.md#three-sections). The code is on `claude/three-sections`, ready for independent review. Nothing is released. Still open: the licence of shelf books, the wording “已写完，暂缺 1 章”, and the search suggestions that the new design left out.
+**28 December 2026 · the three sections are decided.** The author accepted one design for the whole site, with the names 慢慢读 · 动手做 · 随便写, the D2 pictures, and the direction names AI 应用 and 用 AI 写代码. It is Figma page “22 · Site / Three sections · Accepted 28 Dec 2026”; its lasting rules are in the [PRD](product/volume-one-public-edition.md#three-sections). The code went live the same day ([#194](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/194), `3647cd99`), with the shelf closed. The independent review follows the release. Still open: the licence of shelf books, the wording “已写完，暂缺 1 章”, and the search suggestions that the new design left out.
 
 **27 December 2026 · proposed order of work. A proposal, not decided.** The author asked for a roadmap now that the project has three sections, and has decided to pause new practice content, make the project support separate sections first, and return to each section's content once the new sections are stable. The stages below are the PM's proposal from that direction. They set an order, not dates, and approve no release. Working on three sections before Phase 1 closes is the author's exception to the [phase order](#order-of-work--rules-for-every-role-and-ai). It does not replace that order.
 
@@ -209,11 +259,40 @@ Choose later work by what readers need. Examples include English adaptations of 
 - Start with the basics. The main line is TypeScript and React, Node.js, Python with FastAPI, Postgres and AWS. The checklist also covers AI applications, Docker, CI/CD, MongoDB and Redis. EKS is explained as a concept only. .NET, Azure, job search and the levels above basics come later.
 - Ask for a paid Claude or ChatGPT plan, a thinking model at medium effort and web search. Name no model versions.
 - Before any AWS or AI API practice, say that readers open their own account, may be charged, must clean up afterwards and pay for anything they leave running.
-- Let the reader's AI explain in its own words. Do not copy or quote teaching material. Official documentation is there for checking.
+- Let the reader's AI explain in its own words. Since 29 December the site explains the subject first, in a text of its own; the AI then checks and practises it with the reader. Do not copy or quote teaching material. Official documentation is there for checking.
 - Write in Chinese first. The English edition is entirely in English and adapted, not translated word for word.
 - Keep the V4 look. Readers enter from the top navigation, one panel on the home page, one row at the end of matching chapters and one footer link. The English header and footer leave the entry out until English checklists exist.
-- A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
+- **Topic page, changed on 29 December:** the site's own text comes first, then one dark panel, 换你动手, with the steps and the copy button, then help and a self-check. See [text and tags](#practice-text-and-tags). A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
 - This section is separate from the AI question cards and quizzes in the [frozen list](#frozen-and-what-would-thaw-it). Those stay frozen.
+
+<a name="practice-text-and-tags"></a>
+
+**Text and tags of a topic, accepted by the author on 28 and 29 December 2026.**
+
+Every topic carries two tags. They answer different questions, so 先做 · 中级 is normal.
+
+| Difficulty | What the reader can already do | What the topic asks |
+| --- | --- | --- |
+| 初级 | Follow written steps | One file or one command, and the result or error shows at once |
+| 中级 | Has made something small alone | Two parts, time or state to keep in mind, or a wrong result without an error |
+| 高级 | Has looked after something others use | A choice between two workable ways, with a cost to name. Early senior at most. |
+
+| Recommendation | When |
+| --- | --- |
+| 先做 | Version 1 of the sign-up project uses it, or most of its list needs it, or it must be known before touching money, secrets or other people's data |
+| 常用 | Met about once a week in a junior job in that area |
+| 以后再看 | Can wait until the reader meets it |
+
+Judge the recommendation inside one list. In a contents list only 先做 shows, as a ring round the number. The first estimate has 143 初级, 143 中级 and 31 高级 topics, and no reader has tested it. Do not offer sorting by level until a level has at least 24 written topics in at least four lists.
+
+How to write the text:
+
+- Open on a small moment the reader knows, then say what goes wrong without this, what it is, one worked example, the common mistakes and where they will meet it next.
+- Explain everything the topic promises under 学完能做到. Never answer a question about the reader's own result, and use other numbers and names than the prompt.
+- Run every example and paste the real output. Take facts from official documentation, and date any number that will age.
+- Use headings that say something. No summary, no moral. About 1,100 to 1,600 characters without code, shorter for a small topic.
+- Keep it out of the prompt: it is stored in the topic's file under `## 讲解` and cut off before the prompt is assembled. A page without it must look complete.
+- Write the 25 topics of the sign-up project's version 1 first, and show the author the first ten.
 
 **Drafted so far.** The checklist has 317 topics in 37 groups, plus seven goal checklists. 232 topics have their own prompt, 16 of them waiting for the next release. All eight AI groups are complete: model basics, prompting, calling models, Amazon Bedrock, RAG and agents, evaluation, agents in production and AI coding tools. So are eighteen basics groups: the terminal, learning with AI, JavaScript, TypeScript, Node with npm and build tools, Node.js with Express, React, React project tools, design systems, frontend testing, debugging, Git, web and HTTP, ways of working, HTML, CSS, browser and DOM, and accessibility, plus the sign-up project's own topic. AWS has one topic here. Its other topics are written on another branch and held for corrections, so they are not part of this release. Its steps have never run on a real account. SQL has one topic. Five older prompts each cover a whole group. Now that those groups have all their small topics, the old pages still open but no page sends new readers there. The sign-up project's HTML, CSS, form and page-script topics share one `course-signup` folder. Its JavaScript and debugging topics use small separate files, then lead back to the page. Of the 44 big-picture prompts (37 groups and seven goal checklists), 28 are written.
 
@@ -334,4 +413,4 @@ Record what readers could explain afterwards, which example helped and where the
 - Choose trial readers and timing, and decide whether to reopen any [held work](#current-holds).
 - After friends have tried the [practice section](#practice-section), settle its four proposals.
 - Settle the three [open points of the three sections](#big-picture): shelf licence, the wording for a missing chapter, and search suggestions.
-- Decide on a custom domain and timing separately from the repository and Pages move.
+- Choose the domain and when to move ([author's list](#author-list)).
