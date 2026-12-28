@@ -131,6 +131,23 @@ test('a chapter switches language and keeps the place in each', { tag: '@smoke' 
   expect(await stored(page, 'vctw.reading.v1.last')).toBe(saved);
 });
 
+test('an English title has narrow quotes, and a Chinese title keeps the wide ones', { tag: '@safari' }, async ({ page }) => {
+  // The width of the last quote for each unit of the title's size. A Chinese character is one unit wide.
+  const width = () => page.locator('article h1').evaluate(title => {
+    const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT), quote = document.createRange();
+    for (let text = texts.nextNode(); text; text = texts.nextNode()) for (const { index } of text.textContent!.matchAll(/[’”]/g)) {
+      quote.setStart(text, index);
+      quote.setEnd(text, index + 1);
+    }
+    return quote.getBoundingClientRect().width / parseFloat(getComputedStyle(title).fontSize);
+  });
+  for (const [path, narrow] of [['/books/everyday-life/read/essay-26/', true], ['/read/p8-ask/', true], ['/zh/read/p8-ask/', false]] as const) {
+    await open(page, path);
+    await page.evaluate(() => document.fonts.load('700 1em "Vibe Heading Serif"'));
+    expect(await width() < .7, path).toBe(narrow);
+  }
+});
+
 test('text size grows, survives a reload and goes back to normal', { tag: ['@smoke', '@safari'] }, async ({ page }) => {
   await page.setViewportSize(phone);
   await open(page, browser);
