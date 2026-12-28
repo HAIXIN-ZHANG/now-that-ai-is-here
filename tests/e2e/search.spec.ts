@@ -108,21 +108,113 @@ test('finding nothing leads to every section', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(at('/zh/') + '#'));
 });
 
-test('when search cannot load it says so, keeps the words and tries again', async ({ page, allowStatus }) => {
+const retry = (page: Page) => page.locator('dialog[open]').getByRole('button', { name: '重试', exact: true });
+
+test('one missing part leaves the others, is named, and never counts as nothing found', { tag: '@safari' }, async ({ page, allowStatus }) => {
   allowStatus(503);
-  let calls = 0;
-  await page.route('**/search-index/site-zh.json', route => ++calls === 1 ? route.fulfill({ status: 503, body: '' }) : route.continue());
-  await open(page, '/zh/read/');
+  let broken = true;
+  const calls: string[] = [];
+  await page.route('**/search-index/*.json', route => {
+    const file = route.request().url().split('/').at(-1)!;
+    calls.push(file);
+    return broken && file === 'life-zh.json' ? route.fulfill({ status: 503, body: '' }) : route.continue();
+  });
+  await open(page, '/zh/practice/');
   await trigger(page).click();
   await expect(options(page)).toHaveCount(shelfOpen ? 3 : 2);
-  expect(calls, 'nothing is fetched before the reader types').toBe(0);
-  await field(page).fill('状态');
-  await expect(said(page)).toHaveText('已保留搜索内容。请重试，或打开目录。');
-  await expect(page.locator('dialog[open]').getByRole('link', { name: '打开目录' })).toHaveAttribute('href', at('/zh/read/'));
-  await page.getByRole('button', { name: '重试', exact: true }).click();
-  await expect(said(page)).toHaveText(/^找到/);
-  await expect(field(page)).toHaveValue('状态');
+  expect(calls, 'nothing is fetched before the reader types').toEqual([]);
+  await field(page).fill('课程报名系统');
+  await expect(options(page).first()).toHaveAttribute('href', at('/zh/practice/course-signup/'));
+  await expect(page.locator('.search-rest')).toContainText('第二册暂时搜不了。');
+  expect(calls[0], 'the section of the page comes first').toBe('site-zh.json');
+  // Words that the other parts do not have are not reported as missing from all of them.
+  await field(page).fill('潜水艇');
+  await expect(said(page)).toHaveText('第二册暂时搜不了，其余部分没有“潜水艇”。');
+  await expect(page.locator('dialog[open]')).not.toContainText('没有找到');
+  await expect(options(page)).toHaveText(sections(/^动手做/, /^慢慢读/, /^随便写/));
+  broken = false;
+  await retry(page).click();
+  await expect(said(page)).toHaveText('没有找到“潜水艇”');
+  await expect(field(page)).toHaveValue('潜水艇');
   await expect(field(page)).toBeFocused();
+  // Only the missing part was fetched again, and nothing is on another opening.
+  await field(page).press('Escape');
+  await search(page, '课程报名系统');
+  await expect(options(page).first()).toBeVisible();
+  expect(calls.toSorted()).toEqual(['guide-zh.json', 'life-zh.json', 'life-zh.json', 'site-zh.json', 'zh.json']);
+});
+
+test('when nothing loads, a book leads to its own contents and every other page to the sections', async ({ page, allowStatus }) => {
+  allowStatus(503);
+  await page.route('**/search-index/*.json', route => route.fulfill({ status: 503, body: '' }));
+  const contents = page.locator('dialog[open]').getByRole('link', { name: '打开目录' });
+  await open(page, '/zh/books/everyday-life/');
+  await search(page, '状态');
+  await expect(said(page)).toHaveText('已保留搜索内容。请重试，或打开目录。');
+  await expect(contents).toHaveAttribute('href', at('/zh/books/everyday-life/read/'));
+  for (const [path, ...names] of [['/zh/practice/', /^动手做/, /^慢慢读/, /^随便写/], ['/zh/', /^慢慢读/, /^动手做/, /^随便写/]] as const) {
+    await open(page, path);
+    await search(page, '状态');
+    await expect(said(page)).toHaveText('已保留搜索内容。请重试，或选一个栏目。');
+    await expect(options(page)).toHaveText(sections(...names));
+    await expect(contents).toHaveCount(0);
+    await expect(retry(page)).toBeVisible();
+  }
+});
+
+test('results that arrive later leave the chosen one where it is', { tag: '@safari' }, async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/search-index\/(?!site-)/, async route => { await gate; await route.continue(); });
+  await open(page, '/zh/');
+  await search(page, '页面');
+  await expect(options(page).nth(1)).toBeVisible();
+  await expect(page.locator('.search-rest')).toHaveText('其他部分还在准备…');
+  await field(page).press('ArrowDown');
+  const chosen = page.locator('dialog[open] [role=option][aria-selected=true]');
+  const href = (await chosen.getAttribute('href'))!, { y } = (await chosen.boundingBox())!;
+  release();
+  // The books stand above practice on this page, but join below what the reader has touched.
+  await expect(group(page, '慢慢读')).toBeAttached();
+  await expect(page.locator('.search-rest')).toHaveCount(0);
+  await expect(chosen).toHaveAttribute('href', href);
+  expect((await group(page, '慢慢读').boundingBox())!.y).toBeGreaterThan((await group(page, '动手做').boundingBox())!.y);
+  expect(Math.abs((await chosen.boundingBox())!.y - y)).toBeLessThan(2);
+  await expect(field(page)).toBeFocused();
+  await expect(field(page)).toHaveAttribute('aria-activedescendant', (await chosen.getAttribute('id'))!);
+  await field(page).press('Enter');
+  await expect(page).toHaveURL(href);
+});
+
+test('a section above that grows does not push the chosen result', { tag: '@safari' }, async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/search-index\/(?!site-|life-)/, async route => { await gate; await route.continue(); });
+  await open(page, '/zh/books/everyday-life/');
+  await search(page, '页面');
+  const practice = group(page, '动手做').getByRole('option');
+  await expect(practice.nth(1)).toBeVisible();
+  await practice.nth(1).hover();
+  const chosen = page.locator('dialog[open] [role=option][aria-selected=true]');
+  const href = (await chosen.getAttribute('href'))!, { y } = (await chosen.boundingBox())!;
+  release();
+  await expect(page.locator('.search-rest')).toHaveCount(0);
+  await expect(chosen).toHaveAttribute('href', href);
+  expect(Math.abs((await chosen.boundingBox())!.y - y)).toBeLessThan(2);
+});
+
+test('a book searches its own text first', async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/search-index\/(?!life-)/, async route => { await gate; await route.continue(); });
+  await open(page, '/zh/books/everyday-life/read/opening/');
+  await search(page, '时间');
+  await expect(options(page).first()).toHaveAttribute('href', new RegExp('^' + at('/zh/books/everyday-life/')));
+  // What this book lacks may still be elsewhere.
+  await field(page).fill('课程报名系统');
+  await expect(said(page)).toHaveText('正在准备搜索…');
+  release();
+  await expect(group(page, '动手做').getByRole('option').first()).toHaveAttribute('href', at('/zh/practice/course-signup/'));
 });
 
 test('an input method keeps its own keys, and the results wait for its words', async ({ page }) => {

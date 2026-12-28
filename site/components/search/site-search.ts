@@ -129,12 +129,12 @@ function searchSite(entries: readonly SiteEntry[], query: string): SearchRow[] {
 export type SiteSearch = (query: string, sections: readonly SectionId[]) => SearchGroup[];
 
 /** `books` starts with the one being read: among equal matches it comes first. */
-export function siteSearch(locale: Locale, site: SiteIndex, books: readonly SearchIndex[]): SiteSearch {
+export function siteSearch(locale: Locale, site: SiteIndex | undefined, books: readonly SearchIndex[]): SiteSearch {
   return (query, sections) => {
     if (!normalizeSearch(query)) return [];
     return sections.map(section => {
       const own = books.filter(index => (inCatalogue(index.bookId ?? 'work') ? 'books' : 'shelf') === section);
-      const rows = [...own.flatMap(index => searchBook(index, query, locale)), ...searchSite(site.entries.filter(entry => entry.section === section), query)];
+      const rows = [...own.flatMap(index => searchBook(index, query, locale)), ...searchSite((site?.entries ?? []).filter(entry => entry.section === section), query)];
       return { section, rows: rows.sort((a, b) => b.rank - a.rank) };
     }).filter(({ rows }) => rows.length);
   };

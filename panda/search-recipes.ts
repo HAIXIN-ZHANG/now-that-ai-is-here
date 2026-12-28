@@ -73,6 +73,15 @@ export const searchDialog = defineRecipe({
       '& a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, fontWeight: 500, ...textLink },
     },
 
+    '& .search-ways > .search-notice': { padding: '8px 16px 16px' },
+    '& .search-rest': {
+      flex: 'none', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 16px', padding: '6px 26px', borderTop: hairline, color: muted, font: uiFont('label', 1.5),
+      '& p': { margin: 0, minHeight: touch, alignContent: 'center' },
+      // The parts usually arrive at once, and then nothing flashes.
+      transition: 'opacity 200ms 400ms', '@starting-style': { opacity: 0 },
+      [phone]: { paddingBottom: 'calc(6px + env(safe-area-inset-bottom))' },
+    },
+
     '& .search-results': {
       flex: '0 1 456px', minHeight: 0, display: 'grid', gridTemplateColumns: '400px minmax(0, 1fr)', gridTemplateRows: 'minmax(0, 1fr)',
       [phone]: { flex: 1 },
@@ -81,6 +90,8 @@ export const searchDialog = defineRecipe({
     },
     '& mark': { color: link, background: 'none', fontWeight: 700 },
     '& .search-list': {
+      // The window keeps the row at hand in place itself, in every browser.
+      overflowAnchor: 'none',
       overflow: 'auto', overscrollBehavior: 'contain', padding: '16px 12px', borderInlineEnd: hairline, [phone]: { paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' },
       '& [role=group] + [role=group]': { marginTop: '16px' },
       '& [role=group] > p': { margin: 0, padding: '4px 14px', color: muted, font: uiFont('label', 1.5, 700) },

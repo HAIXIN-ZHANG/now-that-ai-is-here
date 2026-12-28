@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { searchedBooks } from '../site/components/search/load-search.ts';
+import { loadParts, searchedBooks, searchParts, type SearchPart } from '../site/components/search/load-search.ts';
 import { markMatches, searchKey, siteSearch } from '../site/components/search/site-search.ts';
 import type { ShelfId } from '../site/config/books.ts';
 import { shelfIsOpen } from '../site/config/shelf-open.ts';
@@ -98,6 +98,33 @@ test('the book a reader is in comes first among equal matches', async () => {
   assert.ok(rows.some(row => row.href.startsWith('/zh/read/')));
   const top = rows.filter(row => row.rank === rows[0].rank), other = top.findIndex(row => !row.href.startsWith('/zh/books/everyday-life/'));
   assert.ok(other === -1 || top.slice(other).every(row => !row.href.startsWith('/zh/books/everyday-life/')));
+});
+
+test('a page asks for its own scope first, and one file that fails is asked for again without the others', async t => {
+  assert.deepEqual(searchParts('zh', 'life'), ['life', 'site', 'work', 'guide']);
+  assert.deepEqual(searchParts('zh'), ['site', 'work', 'life', 'guide']);
+  assert.deepEqual(searchParts('zh', 'a-shelf-book' as ShelfId), ['a-shelf-book', 'site', 'work', 'life', 'guide']);
+  // In English the site index holds the shelf alone.
+  assert.deepEqual(searchParts('en', 'guide'), shelfIsOpen ? ['site', 'work', 'life'] : ['work', 'life']);
+  const asked: string[] = [], files: Record<string, unknown> = {
+    'site-zh.json': buildSiteIndex('zh', emptyShelf), 'zh.json': buildSearchIndex(await getRevisedBook(), 'zh'), 'life-zh.json': { version: 0 },
+  };
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    const file = url.split('/').at(-1)!;
+    asked.push(file);
+    return Object.hasOwn(files, file) ? Response.json(files[file]) : new Response('', { status: 404 });
+  });
+  const load = async () => {
+    const seen: [SearchPart, boolean][] = [];
+    await loadParts(searchParts('zh'), 'zh', (part, index) => { seen.push([part, Boolean(index)]); });
+    return seen;
+  };
+  const first = await load();
+  assert.deepEqual([first[0], new Map(first)], [['site', true], new Map([['site', true], ['work', true], ['life', false], ['guide', false]])]);
+  assert.equal(asked.shift(), 'site-zh.json');
+  assert.deepEqual(asked.splice(0).sort(), ['guide-zh.json', 'life-zh.json', 'zh.json']);
+  await load();
+  assert.deepEqual(asked.sort(), ['guide-zh.json', 'life-zh.json'], 'what is loaded stays loaded');
 });
 
 const shelfBook = { section: 'shelf', kind: 'book', title: '半页纸', line: '只写了半页。', place: '随笔 · 中文', words: ['日常'], href: '/zh/books/half-a-page/' } satisfies SiteEntry;

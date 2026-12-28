@@ -2,19 +2,18 @@
 
 import { useCallback, useId, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
-import type { BookId } from '../../config/books.ts';
+import { hasEdition, inCatalogue, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { chapterRoot } from '../../config/reader-scope.ts';
-import { sectionAt } from '../../config/site-sections.ts';
+import { bookAt, sectionAt } from '../../config/site-sections.ts';
 import { searchDialog } from '../../styled-system/recipes/search-dialog.js';
 import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
-import { loadSearch } from './load-search.ts';
 import { searchMessages } from './messages.ts';
 import { closeDockPanels, leaveFor, useSearchOpeners } from './search-openers.ts';
-import { SearchWindow, type SearchStatus } from './search-window.tsx';
-import type { SiteSearch } from './site-search.ts';
+import { SearchWindow } from './search-window.tsx';
+import { useSearchParts } from './use-search-parts.ts';
 
 type SearchProps = { bookId?: BookId; locale: Locale; /** In the reader's toolbar, not in the header of a page. */ dock?: boolean };
 
@@ -27,17 +26,12 @@ export function SearchControl({ bookId = 'work', locale, dock = false }: SearchP
 function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
   const m = searchMessages(locale), id = useId(), browse = chapterRoot({ bookId, locale });
   const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null);
-  const returnFocus = useRef<HTMLElement | null>(null), requested = useRef(false);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false), [query, setQuery] = useState('');
-  const [search, setSearch] = useState<SiteSearch>(), [status, setStatus] = useState<SearchStatus>('idle');
-
-  const load = useCallback(() => {
-    if (requested.current) return;
-    requested.current = true;
-    setStatus('loading');
-    loadSearch(bookId, locale).then(ready => { setSearch(() => ready); setStatus('ready'); },
-      () => { requested.current = false; setStatus('failed'); });
-  }, [bookId, locale]);
+  // A page outside the books says nothing of a book, so its address decides. Only a shelf book is known by its page alone.
+  const catalogued = open ? bookAt(window.location.pathname) : undefined;
+  const book = !inCatalogue(bookId) ? bookId : catalogued && hasEdition(catalogued, locale) ? catalogued : undefined;
+  const parts = useSearchParts(locale, book);
 
   const show = useCallback((words?: string) => {
     if (!dialog.current || dialog.current.open) return;
@@ -78,8 +72,8 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
       <span className="search-trigger-label">{m.title}</span>
     </Button>
     <Dialog ref={dialog} id={id} className={searchDialog()} aria-labelledby={`${id}-title`} onClose={onClose}>
-      {open && <SearchWindow id={id} locale={locale} input={input} section={sectionAt(window.location.pathname)} browse={browse}
-        search={search} status={status} load={load} query={query} setQuery={setQuery} close={() => dialog.current?.close()} visit={visit} />}
+      {open && <SearchWindow id={id} locale={locale} input={input} section={sectionAt(window.location.pathname)} contents={book && chapterRoot({ bookId: book, locale })}
+        parts={parts} query={query} setQuery={setQuery} close={() => dialog.current?.close()} visit={visit} />}
     </Dialog>
   </>;
 }
