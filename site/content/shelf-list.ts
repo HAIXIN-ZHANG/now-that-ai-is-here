@@ -52,7 +52,7 @@ export function rowEdition({ editions }: Pick<ShelfRow, 'editions'>, locale: Loc
   return (editions[language ?? locale] ?? editions[locale] ?? editions.zh ?? editions.en)!;
 }
 
-/** A book written to the end that lacks a withdrawn chapter is neither finished nor ongoing. */
+/** A book written to the end that lacks a withdrawn chapter is neither finished nor ongoing, so only the whole list has it. */
 export const isOngoing = ({ finished, missing }: Pick<RowEdition, 'finished' | 'missing'>) => !finished && !missing;
 
 const orders = ['updated', 'newest'] as const;
@@ -75,11 +75,13 @@ export type ShelfFilter = { category?: string; status?: typeof statuses[number];
 
 const inSeriesOrder = (a: ShelfRow, b: ShelfRow) => a.series!.place - b.series!.place;
 
+const hasStatus = (edition: RowEdition, status: typeof statuses[number]) => status === 'finished' ? edition.finished : isOngoing(edition);
+
 function meets(locale: Locale, { category, status, tag, language, series }: ShelfFilter) {
   return (book: ShelfRow) => (!language || Boolean(book.editions[language])) &&
     (!category || book.category === category) && (!tag || book.tags.includes(tag)) && (!series || book.series?.id === series) &&
     // Read off the edition that is shown, so a finished Chinese book is still ongoing in English.
-    (!status || rowEdition(book, locale, language).finished === (status === 'finished'));
+    (!status || hasStatus(rowEdition(book, locale, language), status));
 }
 
 /** The books that meet every condition, sorted. One series comes in its own order and in no other. */

@@ -740,6 +740,10 @@ test('filters count what the list shows, and keep a chosen option that finds not
   assert.deepEqual(counts(list, { category: 'essays' }), { category: ['novels 2', '*essays 2'], status: ['ongoing 1', 'finished 1'], tag: ['home 1'], language: ['zh 2', 'en 1'], series: [] });
   assert.deepEqual(counts(list, { language: 'en' }).status, ['ongoing 1'], 'the state of the English edition');
   assert.deepEqual(counts(list, { category: 'novels' }, '汤'), { category: ['*novels 0', 'essays 1'], status: [], tag: [], language: [], series: [] });
+  // Written to the end, but a chapter was withdrawn: it promises neither the whole text nor more to come.
+  const fog = row('fog', { category: 'essays' }, { zh: edition('fog', '雾', '2026-01-06', { missing: 1 }) }), more = { ...list, books: [...list.books, fog] };
+  assert.deepEqual([ids(filterShelf(more))[0], ...(['ongoing', 'finished'] as const).map(status => ids(filterShelf(more, { status })))], ['fog', ['ship', 'walk'], ['moon', 'soup']]);
+  assert.deepEqual([counts(more, {}).status, counts(more, {}).category], [['ongoing 2', 'finished 2'], ['novels 2', 'essays 3']]);
   // A free tag and a series are never offered. Once a link has chosen one, it can be taken back.
   assert.deepEqual(counts({ ...list, topics: ['space'] }, { tag: 'home', series: 'stars' }).tag, ['space 2', '*home 1']);
   assert.deepEqual(counts(list, { series: 'stars' }).series, ['*stars 2']);
