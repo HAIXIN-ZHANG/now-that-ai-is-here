@@ -6,6 +6,8 @@ import { paperTones, readerAccents } from './reader-palettes.ts';
 
 export const touch = 'token(sizes.size.actionMin)';
 export const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
+/** Keeps content on the frame: 1200px wide in the middle, or the full width less the least space at the sides. */
+export const frameSides = 'max(token(spacing.frame.side), (100% - token(sizes.size.frame)) / 2)';
 export const uiFont = (size: 'caption' | 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
   `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 
@@ -27,10 +29,11 @@ export const elevation = {
   reportSheet: '0 -12px 32px rgb(0 0 0 / .12)',
   languageSheet: '0 -12px 32px rgb(0 0 0 / .16)',
   shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
-  panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.rim), 0 24px 60px -30px token(colors.panel.shade)',
+  panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 24px 60px -30px token(colors.panel.shade)',
+  card: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 10px 26px -16px token(colors.panel.shade)',
   groove: 'inset 0 1px 2px token(colors.panel.rim), 0 0 0 1px token(colors.panel.rim)',
   raisedOption: '0 6px 14px -6px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
-  searchField: 'inset 0 1px 3px token(colors.panel.rim), 0 0 0 1px color-mix(in srgb, token(colors.border.control) 30%, transparent), 0 6px 14px -8px token(colors.panel.lift)',
+  searchField: 'inset 0 1px 3px token(colors.panel.rim), 0 0 0 1px token(colors.border.field), 0 6px 14px -8px token(colors.panel.lift)',
   lightCapsule: '0 12px 28px -10px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
   choiceMenu: '0 18px 40px -14px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 80%, transparent)',
   standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',

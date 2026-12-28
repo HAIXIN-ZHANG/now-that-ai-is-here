@@ -1,6 +1,10 @@
 import { defineTokens, defineSemanticTokens, defineTextStyles } from '@pandacss/dev';
 
 // Historical UI03 provenance: figma-reference.json. Current font/role overrides: site/DEVELOPMENT.md.
+// The three sections' values come from Figma page 1276:2.
+
+/** One value by day and one by night. */
+const dayNight = (base: string, night: string) => ({ value: { base, _osDark: { _system: night }, _dark: night } });
 export const tokens = defineTokens({
   "colors": {
     "palette": {
@@ -44,16 +48,19 @@ export const tokens = defineTokens({
         "value": "#17191f"
       },
       "darkPanel": {
-        "value": "#20242c"
+        "value": "#1c222d"
+      },
+      "darkInset": {
+        "value": "#222834"
       },
       "darkInk": {
-        "value": "#eceef4"
+        "value": "#e8ecf4"
       },
       "darkMuted": {
-        "value": "#aab3c2"
+        "value": "#a9b3c4"
       },
       "darkLine": {
-        "value": "#343943"
+        "value": "#39424f"
       },
       "darkGreen": {
         "value": "#9be0c4"
@@ -65,7 +72,7 @@ export const tokens = defineTokens({
         "value": "#ffffffee"
       },
       "glassNight": {
-        "value": "#20242cee"
+        "value": "#1c222dee"
       },
       "shadowDay": {
         "value": "#20253014"
@@ -83,7 +90,7 @@ export const tokens = defineTokens({
         "value": "#e8edf5"
       },
       "darkSelected": {
-        "value": "#292e38"
+        "value": "#2b3443"
       }
     },
     "families": {
@@ -389,11 +396,14 @@ export const semanticTokens = defineSemanticTokens({
         "value": {
           "base": "{colors.palette.panel}",
           "_osDark": {
-            "_system": "{colors.palette.darkPanel}"
+            "_system": "{colors.palette.darkInset}"
           },
-          "_dark": "{colors.palette.darkPanel}"
+          "_dark": "{colors.palette.darkInset}"
         }
       },
+      // A quiet box on a white panel, and the ground of the site's footer.
+      "inset": dayNight('#f3f6fb', '#222834'),
+      "footer": dayNight('#e6ecf4', '#161a22'),
       "chrome": {
         "value": {
           "base": "{colors.palette.glassDay}",
@@ -504,6 +514,8 @@ export const semanticTokens = defineSemanticTokens({
           "_dark": "{colors.palette.darkControl}"
         }
       },
+      // The edge of a field, 3:1 against every ground it stands on.
+      "field": dayNight('#75839d', '#6d7b94'),
       "focus": {
         "value": {
           "base": "{colors.palette.ink}",
@@ -537,16 +549,22 @@ export const semanticTokens = defineSemanticTokens({
     },
     // The landing page's white panels: the lit top edge, the thin rim, the soft shadow, and the shade under a standing book.
     "panel": {
-      "edge": { "value": { "base": "#ffffffe6", "_osDark": { "_system": "#ffffff12" }, "_dark": "#ffffff12" } },
-      "rim": { "value": { "base": "#1e325a0d", "_osDark": { "_system": "#00000000" }, "_dark": "#00000000" } },
-      "shade": { "value": { "base": "#1e325a38", "_osDark": { "_system": "#00000099" }, "_dark": "#00000099" } },
-      "bookShade": { "value": { "base": "#14203c6b", "_osDark": { "_system": "#000000b3" }, "_dark": "#000000b3" } },
+      "edge": dayNight('#ffffffe6', '#ffffff12'),
+      "rim": dayNight('#1e325a0d', '#ffffff0d'),
+      "near": dayNight('#1e325a08', '#00000033'),
+      "shade": dayNight('#1e325a38', '#00000099'),
+      "bookShade": dayNight('#14203c6b', '#000000b3'),
       // The shelf's ledge from its lit edge down, the groove that choices slide in, and the shade of what stands above it.
-      "ledge": { "value": { "base": "#edf1f7", "_osDark": { "_system": "#3a4454" }, "_dark": "#3a4454" } },
-      "ledgeFront": { "value": { "base": "#cdd6e3", "_osDark": { "_system": "#262d38" }, "_dark": "#262d38" } },
-      "groove": { "value": { "base": "#dee6f1", "_osDark": { "_system": "#0c0f14" }, "_dark": "#0c0f14" } },
-      "raised": { "value": { "base": "#ffffff", "_osDark": { "_system": "#323b49" }, "_dark": "#323b49" } },
-      "lift": { "value": { "base": "#18306447", "_osDark": { "_system": "#00000099" }, "_dark": "#00000099" } }
+      "ledge": dayNight('#edf1f7', '#3a4556'),
+      "ledgeFront": dayNight('#cdd6e3', '#252d3a'),
+      "groove": dayNight('#dee6f1', '#0f131a'),
+      "raised": dayNight('#ffffff', '#2b3443'),
+      "lift": dayNight('#18306447', '#00000080')
+    },
+    // Laid over whatever ground a link or a row has.
+    "state": {
+      "hover": dayNight('#1a4db80f', '#9ebdff0f'),
+      "pressed": dayNight('#1a4db821', '#9ebdff24')
     },
     "onAccent": {
       "value": {
@@ -869,6 +887,10 @@ export const semanticTokens = defineSemanticTokens({
         "value": "{spacing.2}"
       }
     },
+    // The least space beside the content. Above 1264px the content is one frame wide and the rest is shared out.
+    "frame": {
+      "side": { "value": { "base": '22px', "tablet": '32px' } }
+    },
     "navigation": {
       "paddingInline": {
         "value": "{spacing.3}"
@@ -967,6 +989,16 @@ export const semanticTokens = defineSemanticTokens({
       }
     }
   },
+  // Titles have one face on every page. The Chinese one is the bundled bold subset, with the reader's own songti behind it.
+  "fonts": {
+    "heading": {
+      "value": {
+        "base": '"Vibe Heading Serif", {fonts.readingChinese}',
+        "_english": '{fonts.readingEnglish}',
+        "_chinese": '"Vibe Heading Serif", {fonts.readingChinese}'
+      }
+    }
+  },
   // Rem sizes follow the reader's browser text setting.
   "fontSizes": {
     "ui": {
@@ -990,6 +1022,9 @@ export const semanticTokens = defineSemanticTokens({
       },
       "proseMax": {
         "value": "{sizes.704}"
+      },
+      "frame": {
+        "value": "1200px"
       },
       "pageMax": {
         "value": "68rem"
@@ -1026,7 +1061,24 @@ export const semanticTokens = defineSemanticTokens({
   }
 });
 
+type Step = readonly [size: string, lineHeight: number];
+/** A role's size on phones, from 768px and from 1200px. */
+const sized = (phone: Step, tablet: Step, wide: Step) => ({
+  "fontSize": { "base": phone[0], "tablet": tablet[0], "wide": wide[0] },
+  "lineHeight": { "base": phone[1], "tablet": tablet[1], "wide": wide[1] }
+});
+const heading = { "fontFamily": "token(fonts.heading)", "fontWeight": 700 } as const;
+const plain = { "fontFamily": "token(fonts.ui)" } as const;
+
 export const textStyles = defineTextStyles({
+  // Roles of the home page, the three sections and the book pages.
+  "section-title": { "value": { ...heading, ...sized(['2.5rem', 1.25], ['3.25rem', 1.25], ['4.25rem', 1.32]) } },
+  "panel-title": { "value": { ...heading, ...sized(['2.5rem', 1.25], ['3.25rem', 1.25], ['3.25rem', 1.25]) } },
+  "work-title": { "value": { ...heading, ...sized(['1.75rem', 1.36], ['2.25rem', 1.33], ['2.875rem', 1.26]) } },
+  "page-title": { "value": { ...heading, ...sized(['1.75rem', 1.36], ['2rem', 1.375], ['2.25rem', 1.33]) } },
+  "list-heading": { "value": { ...heading, ...sized(['1.25rem', 1.6], ['1.375rem', 1.45], ['1.375rem', 1.45]) } },
+  "item-title": { "value": { ...heading, ...sized(['1.125rem', 1.45], ['1.25rem', 1.5], ['1.25rem', 1.5]) } },
+  "lead": { "value": { ...plain, "fontWeight": 400, ...sized(['1.125rem', 1.6], ['1.25rem', 1.6], ['1.25rem', 1.6]) } },
   // Shared reading roles scale with the browser's default text size, independently of chrome/home.
   "reading-body": {
     "value": { "fontFamily": "token(fonts.body)", "fontSize": "1rem", "fontWeight": 400, "lineHeight": "1.75rem", "letterSpacing": "0em" }

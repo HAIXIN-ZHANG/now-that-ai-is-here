@@ -42,7 +42,7 @@ export const landingPalette: { base: Roles; _dark: Roles } = {
     'fg-default': '#1d2433', 'fg-muted': '#536075', 'border-default': '#d9e0ea',
   },
   _dark: {
-    'bg-canvas': '#11151c', 'bg-surface': '#1c222d', 'bg-subtle': '#171b24',
+    'bg-canvas': '#11151c', 'bg-surface': '#1c222d', 'bg-subtle': '#222834',
     'fg-default': '#e8ecf4', 'fg-muted': '#a9b3c4', 'border-default': '#39424f',
   },
 };
@@ -59,6 +59,8 @@ const onPaper = (tone: string) => [
 ];
 const roles = (values: Record<string, string>) =>
   Object.fromEntries(Object.entries(values).map(([role, value]) => ['--colors-' + role, value]));
+// The footer keeps to a paper tone the reader has chosen.
+const toneRoles = (tone: Roles) => roles({ ...tone, 'bg-footer': tone['bg-subtle'] });
 const accentRoles = (value: string) => roles({ 'accent-default': value, 'fg-link': value });
 const dark = (selector: string) => '[data-theme="dark"] ' + selector;
 
@@ -70,8 +72,8 @@ export const readerPaletteCss = {
   [onPaper('').join(', ')]: { background: 'token(colors.bg.canvas)' },
   [onPaper('')[1]]: { color: 'token(colors.fg.default)' },
   ...Object.fromEntries(Object.entries(paperTones).flatMap(([name, tone]) => [
-    [onPaper(`="${name}"`).join(', '), roles(tone.base)],
-    [onPaper(`="${name}"`).map(dark).join(', '), roles(tone._dark)],
+    [onPaper(`="${name}"`).join(', '), toneRoles(tone.base)],
+    [onPaper(`="${name}"`).map(dark).join(', '), toneRoles(tone._dark)],
   ])),
   ...Object.fromEntries(Object.entries(readerAccents).flatMap(([name, accent]) => {
     const selector = `.chapter-layout[data-reader-accent="${name}"]`;

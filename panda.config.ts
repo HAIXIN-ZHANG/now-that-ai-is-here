@@ -48,6 +48,8 @@ export default defineConfig({
     // A system fallback belongs on the document, never on unmarked descendants.
     system: ':root:not([data-theme]) &',
     osDark: '@media (prefers-color-scheme: dark)',
+    english: '[lang|="en"] &',
+    chinese: '[lang|="zh"] &',
   },
   theme: {
     extend: {
