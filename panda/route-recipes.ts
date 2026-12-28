@@ -8,7 +8,7 @@ export const studyRoutes = defineRecipe({
   className: 'study-routes',
   base: {
     minWidth: 0, scrollMarginTop: '80px', overflowWrap: 'anywhere',
-    '& h3': { font: `700 1.125rem/1.45 ${face}`, color: 'token(colors.fg.default)' },
+    '& h3': { font: '700 1.125rem/1.45 token(fonts.heading)', color: 'token(colors.fg.default)' },
     '& .study-route-cards': {
       display: 'grid', alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: '16px', marginTop: '18px',
     },

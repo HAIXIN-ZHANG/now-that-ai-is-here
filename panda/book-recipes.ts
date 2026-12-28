@@ -45,7 +45,7 @@ export const bookPage = defineRecipe({
       '& > :is(.withdrawn-place, .v4-home-restart)': { flexBasis: '100%', margin: 0 }, '& > .v4-home-restart': { justifyItems: 'start', paddingInline: 0 }, '& > .withdrawn-place': { padding: '12px' },
     },
     '& .book-text section': { marginTop: '52px', [phone]: { marginTop: '44px' } },
-    '& :is(.book-text, .book-heading, .practice-panel, .study-routes) h2': { textStyle: 'list-heading', '&[data-reading-font]': { fontFamily: 'var(--serif)' } },
+    '& :is(.book-text, .book-heading, .practice-panel, .study-routes) h2': { textStyle: 'list-heading' },
     '& h2 a': titleLink,
     '& .book-rows': {
       marginTop: '8px', '& li': { borderBottom: hairline },

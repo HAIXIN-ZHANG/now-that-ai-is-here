@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import { inHeadingFont } from '../../content/heading-font.ts';
 import {
   allPlaces, howToUsePath, listPath, listState, practiceFields, practiceList, practiceLists, practiceProject, type PracticeList,
 } from '../../content/practice.ts';
@@ -58,10 +57,9 @@ function Field({ name, open }: { name: string; open: boolean }) {
 /** The first page of 动手做. Accepted Figma frames 1284:4394, 1284:4746 and 1284:4959. */
 export function PracticeIndex() {
   const places = allPlaces();
-  // One typeface for the whole page: the reading serif, as long as the bundled font lacks a character.
   return <SeriesPage className={practiceIndex()} locale="zh">
     <ReaderLandingHeader locale="zh" section="practice" entrance />
-    <div className="practice-body" data-reading-font={!inHeadingFont(practiceHeadings.join('')) || undefined}>
+    <div className="practice-body">
       <div className="practice-opening">
         <div>
           <h1>{title}</h1>

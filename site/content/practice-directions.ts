@@ -46,6 +46,6 @@ export function listPicture(slug: string): string {
 /** The picture for each list that these places belong to. */
 export const placePictures = (places: readonly PracticePlace[]) => Object.fromEntries(places.map(({ list }) => [list, listPicture(list)]));
 
-/** What the practice page sets in the heading font. */
+/** What the practice page and the project's page set in the heading font. */
 export const practiceHeadings = ['动手做', '你现在在哪一步？', '从零开始', '会一点，想补缺的', '已经有方向了？', '只想补一样？', '陶艺课',
-  ...directionLinks().map(({ name }) => name), ...practiceFields];
+  ...directionLinks().map(({ name }) => name), ...practiceFields, ...practiceProject.versions.map(({ name }) => name)];

@@ -16,7 +16,7 @@ const marker = {
 const preview = {
   display: 'grid', gap: '4px', width: '228px', padding: '20px', borderRadius: radius.large, background: 'token(colors.bg.canvas)',
   font: uiFont('label', 1.57), boxShadow: '0 1px 2px token(colors.glass.shade), 0 12px 30px -12px token(colors.glass.shade)',
-  '& strong': { font: `700 1.125rem/1.45 ${serif}` },
+  '& strong': { font: `700 1.125rem/1.45 ${heading}` },
   '& span': { color: 'token(colors.fg.muted)' },
   '& .practice-preview-seats': { color: 'inherit', fontWeight: 500 },
   '& .practice-preview-label': { marginTop: '10px' },
@@ -58,7 +58,7 @@ export const practicePage = defineRecipe({
     '& .practice-version': {
       ...card, display: 'grid', justifyItems: 'center', gap: '24px', marginTop: '28px', padding: '20px 18px 24px',
       '& > div:first-child': { display: 'grid', gap: '4px', width: '100%' },
-      '& h2': { margin: 0, font: `700 1.5rem/1.42 ${serif}` },
+      '& h2': { margin: 0, font: `700 1.5rem/1.42 ${heading}` },
       '& p': { font: '400 1rem/1.625 token(fonts.ui)' },
       '& p:first-child': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57, 500) },
       '& p:last-child': muted,
@@ -119,7 +119,7 @@ export const practicePage = defineRecipe({
       '& li': { paddingBottom: '24px' },
       '& li::before': { borderColor: 'token(colors.border.default)', color: 'token(colors.fg.muted)' },
       '& li > div': { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'baseline', gap: '2px 12px' },
-      '& h3': { font: `700 1.125rem/1.45 ${serif}`, letterSpacing: 0 },
+      '& h3': { font: `700 1.125rem/1.45 ${heading}`, letterSpacing: 0 },
       '& p': { gridColumn: '1 / -1' },
       '& p:last-child': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57) },
     },
@@ -348,8 +348,6 @@ export const practiceIndex = defineRecipe({
       '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.43) },
       '& h2': { textStyle: 'list-heading', marginBottom: '24px', scrollMarginBlockStart: '5rem', [phone]: { marginBottom: '16px' } },
       '& > section': { marginTop: '56px', [phone]: { marginTop: '44px' } },
-      // Last, so that it wins over the sizes above, which name the heading font.
-      '&[data-reading-font] :is(h1, h2, h3)': { fontFamily: serif, [phone]: { '&:is(.practice-directions h3, .practice-fields h3)': { fontFamily: 'token(fonts.ui)' } } },
     },
     '& .practice-opening': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'end', columnGap: '24px',

@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { bookCatalog, booksIn } from '../site/config/books.ts';
 import { fontCharacters, headingFontFile, headingFontLimit, shelfFontFile } from '../site/content/heading-font.ts';
+import { homeUpdates } from '../site/content/home-updates.ts';
 import { practiceDirections, practiceHeadings } from '../site/content/practice-directions.ts';
 import { publishedLog } from '../site/content/published-log.ts';
 import { readShelf, shelfDirectory, shelfHeadings } from '../site/content/shelf-books.ts';
@@ -16,14 +17,16 @@ import { lockShelf, unlockShelf, work } from './shelf-state.ts';
 
 // Always there, so that an English title or a new sentence of our own rarely waits for a new font.
 const latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
-const ownWords = [latin, '，。、：；？！·—…“”‘’《》「」（）', '既然 AI 已经来了，慢慢读，动手做。', '随便写', '最近更新', '目录', '类似的书', '月日'];
+const ownWords = [latin, '，。、：；？！·—…“”‘’《》「」（）', '既然 AI 已经来了，慢慢读，动手做。', '随便写', '最近更新', '目录', '类似的书', '月日', '›', '阅读路线：前端、后端、产品'];
 
 /** What the site itself sets in this font. It must fit, or the build of the font stops. */
 async function siteTitles() {
   const openings = [...(await headingPages()).values()].flatMap(({ title, number, chapter }) => [title, number ?? '', chapter?.label ?? '']);
   const books = Object.values(bookCatalog).flatMap(({ editions }) => Object.values(editions).map(({ title }) => title));
   const updates = booksIn('zh').flatMap(({ id }) => publishedLog({ bookId: id, locale: 'zh' }).days[0]?.updates[0].title ?? []);
-  return [...ownWords, ...openings, ...books, ...practiceDirections().map(({ name }) => name), ...practiceHeadings, ...updates];
+  // A shelf title is in the shelf's own file.
+  const news = homeUpdates('zh').flatMap(({ picture, title }) => 'shelf' in picture ? [] : title);
+  return [...ownWords, ...openings, ...books, ...practiceDirections().map(({ name }) => name), ...practiceHeadings, ...updates, ...news];
 }
 
 const missing = (titles: readonly string[], font: ReadonlySet<string>) => titles.filter(title => [...title].some(character => !font.has(character)));
