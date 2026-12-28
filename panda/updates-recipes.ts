@@ -24,6 +24,8 @@ const chosenRules = Object.fromEntries(['books', 'practice', 'shelf'].flatMap(id
     [`${chosen} li:not(${own}), ${chosen} :is(.updates-day, .updates-month):not(:has(${own}))`, { display: 'none' }],
     // The first row that is left has no line above it.
     [`${chosen} li${own}:not(${own} ~ li)`, { borderTopColor: 'transparent' }],
+    // Nor does the first day that is left need room above it.
+    [`${chosen} .updates-day:has(${own}):not(.updates-day:has(${own}) ~ *) h3`, { '--above': '6px' }],
     [`${chosen} [data-for=all]`, { display: 'none' }], [`${chosen} [data-for=${id}]`, { display: 'inline' }],
   ];
 }));
@@ -31,10 +33,10 @@ const chosenRules = Object.fromEntries(['books', 'practice', 'shelf'].flatMap(id
 const row = {
   '& .updates-day li': { borderTop: hairline, '&:first-child': { borderTopColor: 'transparent' } },
   '& .updates-day a': {
-    ...openingRow, display: 'block', minHeight: touch, color: text,
-    [stacked]: { paddingBlock: '11px', '& > :not(:first-child)': { marginTop: '2px' } },
+    ...openingRow, display: 'block', minHeight: touch, color: text, font: small,
+    [stacked]: { paddingBlock: '11px', lineHeight: 1.43, '& > :not(:first-child)': { marginTop: '2px' } },
     [pairs]: { display: 'grid', gridTemplateColumns: 'minmax(0, 296fr) minmax(0, 320fr)', columnGap: '24px', rowGap: '2px', paddingBlock: '12px' },
-    [columns]: { display: 'grid', gridTemplateColumns: 'minmax(11.5rem, 192fr) minmax(0, 352fr) minmax(0, 520fr)', columnGap: '24px', alignItems: 'baseline', paddingBlock: '12px' },
+    [columns]: { display: 'grid', gridTemplateColumns: 'minmax(11.5rem, 192fr) minmax(0, 352fr) minmax(0, 520fr)', columnGap: '24px', alignItems: 'baseline', paddingBlock: '12px 11px' },
   },
   '&:lang(en) .updates-day a': { [columns]: { gridTemplateColumns: 'minmax(8.5rem, 152fr) minmax(0, 536fr) minmax(0, 376fr)' } },
   '& .update-name': { display: 'block', font: '500 1rem/1.5 token(fonts.ui)', [columns]: { gridArea: '1 / 2' } },
@@ -44,12 +46,13 @@ const row = {
     display: 'block', minWidth: 0, color: muted, font: small,
     [roomy]: oneLine, [stacked]: { lineHeight: 1.43 }, [pairs]: { display: 'grid', alignContent: 'start', gap: '2px', gridArea: '1 / 2 / 3 / 3', lineHeight: 1.43 }, [columns]: { gridArea: '1 / 3' },
   },
-  '& .update-kind': { color: text, [columns]: { marginInlineEnd: '8px' }, [stacked]: { marginInlineEnd: '4px' } },
+  '& .update-kind': { color: text, wordBreak: 'keep-all', [columns]: { marginInlineEnd: '8px' }, [stacked]: { marginInlineEnd: '4px' } },
   '& .update-kind.change-mark': { color: 'token(colors.fg.link)', [pairs]: { justifySelf: 'start' } },
   '& .update-detail': { [pairs]: oneLine },
   // On a phone the number of new topics ends the line about the place, and the checklist has their names.
   [stacked]: {
     '& a[data-mark=added]': {
+      '& .update-name': { marginBottom: '2px' },
       '& :is(.update-place, .update-change)': { display: 'inline', whiteSpace: 'normal' },
       '& .update-kind': { margin: 0, color: muted, '&::before': { content: '"· "' } },
       '& .update-detail': { display: 'none' },
@@ -65,15 +68,15 @@ const row = {
 const days = {
   '& .updates-day': {
     marginInline: frameSides, position: 'relative',
-    [beside]: { display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr)', borderTop: hairline, paddingBlock: '6px' },
-    [columns]: { gridTemplateColumns: '88px minmax(0, 1fr)', paddingBlock: '8px' },
+    [beside]: { display: 'grid', gridTemplateColumns: '4rem minmax(0, 1fr)', borderTop: hairline, paddingBlock: '6px' },
+    [columns]: { gridTemplateColumns: '5.5rem minmax(0, 1fr)', paddingBlock: '8px' },
   },
   '& .updates-day h3': {
-    margin: 0, font: `700 1.375rem/1.46 ${heading}`, whiteSpace: 'nowrap',
+    margin: 0, font: `700 1.25rem/1.4 ${heading}`, whiteSpace: 'nowrap',
     '&:lang(en)': { fontWeight: 600 },
     // Below the header while its own rows pass, on a ground that reaches both edges of the screen.
     [stacked]: {
-      position: 'sticky', top: 'var(--below-header)', zIndex: layer.raised, marginInline: `calc(-1 * ${frameSides})`, padding: `18px ${frameSides} 8px`, background: 'token(colors.bg.canvas)',
+      position: 'sticky', top: 'var(--below-header)', zIndex: layer.raised, marginInline: `calc(-1 * ${frameSides})`, padding: `var(--above, 18px) ${frameSides} 8px`, background: 'token(colors.bg.canvas)',
       '&::after': { content: '""', position: 'absolute', insetInline: frameSides, bottom: 0, borderBottom: hairline },
     },
     [beside]: {
@@ -82,7 +85,8 @@ const days = {
     [pairs]: { top: 'var(--below-header)' },
     '& small': { font: 'inherit', [beside]: { font: small } },
   },
-  '& .updates-month > .updates-day:first-of-type h3': { [stacked]: { paddingTop: '6px' } },
+  '& .updates-month > .updates-day:first-of-type h3': { '--above': '6px' },
+  '& .updates-day ul': { [stacked]: { paddingBottom: '8px' } },
 } as const;
 
 export const updatesPage = defineRecipe({
@@ -122,13 +126,14 @@ export const updatesPage = defineRecipe({
     '& .updates-columns': {
       display: 'none',
       [columns]: {
-        display: 'grid', gridTemplateColumns: '88px minmax(11.5rem, 192fr) minmax(0, 352fr) minmax(0, 520fr)', columnGap: '24px', position: 'sticky', top: 'var(--below-header)', zIndex: layer.raised,
+        // The day's width, less the gap that its rows do not have.
+        display: 'grid', gridTemplateColumns: '4rem minmax(11.5rem, 192fr) minmax(0, 352fr) minmax(0, 520fr)', columnGap: '24px', position: 'sticky', top: 'var(--below-header)', zIndex: layer.raised,
         paddingInline: frameSides, background: 'token(colors.bg.canvas)', color: muted, font: small,
-        '& span': { paddingBlock: '8px' }, '& span:first-child': { marginInlineEnd: '-24px' },
+        '& span': { paddingBlock: '8px', whiteSpace: 'nowrap' },
         '&[data-stuck]': { borderBottom: hairline, marginBottom: 'calc(-1 * token(borderWidths.stroke.subtle))', '& span:first-child': { color: text, fontWeight: 700 } },
       },
     },
-    '&:lang(en) .updates-columns': { [columns]: { gridTemplateColumns: '88px minmax(8.5rem, 152fr) minmax(0, 536fr) minmax(0, 376fr)' } },
+    '&:lang(en) .updates-columns': { [columns]: { gridTemplateColumns: '4rem minmax(8.5rem, 152fr) minmax(0, 536fr) minmax(0, 376fr)' } },
     '& .updates-end': { marginInline: frameSides, marginTop: '32px', paddingTop: '16px', color: muted, font: uiFont('subhead', 1.6), [stacked]: { marginTop: '8px' } },
     '& :is(.updates-day a, summary):focus-visible': { borderRadius: radius.large },
   },

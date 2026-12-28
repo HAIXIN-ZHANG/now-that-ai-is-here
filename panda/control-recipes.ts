@@ -113,7 +113,7 @@ export const segments = defineRecipe({
     },
     // Equal parts of the width. Words that do not fit side by side take another line, and four of them make two pairs.
     [phone]: {
-      display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 3.25rem), 1fr))', borderRadius: 'max(26px, 2.25rem)', '& button': { minWidth: 0, paddingInline: '4px' },
+      display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 3.25rem), 1fr))', borderRadius: 'max(26px, .75rem + 12px)', '& button': { minWidth: 0, paddingInline: '4px' },
     },
   },
 });

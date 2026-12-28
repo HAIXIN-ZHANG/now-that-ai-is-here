@@ -185,7 +185,7 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
     // A shelf with books adds its own page. Each edition adds its home, its contents, and its first and last chapter.
     const shelf = shelfEditions();
     const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), shelf.length ? 1 : 0);
-    const routes = 2 + chapters.length + english.length + 154 + practiceRoutes().length + sampled;
+    const routes = 2 + chapters.length + english.length + 156 + practiceRoutes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.
     assert.equal(result.requests, routes + 13 + shelf.length);

@@ -345,12 +345,13 @@ const fields = {
 } as const;
 
 const newest = {
+  '& h2:has(+ .practice-updates)': { marginBottom: '14px' },
   '& .practice-updates': {
-    ...sheet, marginBottom: '8px', padding: '10px 28px', [phone]: { padding: '4px 18px' },
+    ...sheet, marginBottom: '16px', padding: '10px 28px', [phone]: { padding: '4px 18px' },
     '& li + li': { borderTop: hairline },
     '& a': {
       ...openingRow, display: 'grid', gridTemplateColumns: 'minmax(0, 300fr) minmax(0, 704fr) auto', alignItems: 'baseline', gap: '2px 24px', minHeight: '52px', paddingBlock: '14px',
-      color: 'inherit', [phone]: { gridTemplateColumns: 'minmax(0, 1fr) auto', columnGap: '12px' },
+      color: 'inherit', [phone]: { gridTemplateColumns: 'minmax(0, 1fr) auto', columnGap: '12px', paddingBlock: '11px' },
     },
     '& strong': { font: '500 1rem/1.5 token(fonts.ui)' },
     '& :is(time, .update-change)': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.43) },

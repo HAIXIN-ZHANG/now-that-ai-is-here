@@ -9,7 +9,8 @@ import {
 } from './reader.ts';
 
 const chapter = '/zh/read/browser-foundations/';
-const pageKinds = ['/zh/', '/', '/zh/books/ai-wrote-it/', '/zh/books/everyday-life/', '/zh/read/', '/zh/read/map/', chapter, '/zh/books/volume-one/updates/',
+const pageKinds = ['/zh/', '/', '/zh/books/ai-wrote-it/', '/zh/books/everyday-life/', '/zh/read/', '/zh/read/map/', chapter,
+  '/zh/books/volume-one/updates/', '/zh/updates/', '/updates/',
   '/zh/practice/', '/zh/practice/course-signup/', '/zh/practice/how-to-use/', '/zh/practice/git-and-github/', '/zh/practice/calling-models/ai-api-01-first-call/'];
 
 // The shelf, and one book in each language, as soon as they exist.
@@ -27,8 +28,8 @@ test.describe('the automatic scan finds no serious fault', () => {
   test.use({ viewport: phone, reducedMotion: 'reduce' });
 
   for (const [name, paths] of Object.entries({
-    'home and book pages': pageKinds.slice(0, 4), 'contents, chapters and updates': [...pageKinds.slice(4, 8), '/zh/read/p5-opening-time/'],
-    'practice pages': pageKinds.slice(8), 'the shelf': shelfPages,
+    'home and book pages': pageKinds.slice(0, 4), 'contents, chapters and updates': [...pageKinds.slice(4, 10), '/zh/read/p5-opening-time/'],
+    'practice pages': pageKinds.slice(10), 'the shelf': shelfPages,
   })) {
     test('in ' + name, async ({ page }) => {
       for (const path of paths) {
@@ -43,7 +44,7 @@ test.describe('the automatic scan finds no serious fault', () => {
     const { id, sha256 } = localEntries.find(entry => entry.id === 'F01')!;
     await open(page, '/zh/');
     await store(page, { [readingKey('work', 'zh')]: place(id, sha256) });
-    for (const path of ['/zh/', chapter, '/zh/practice/', ...shelfPages]) {
+    for (const path of ['/zh/', chapter, '/zh/practice/', '/zh/updates/', ...shelfPages]) {
       await open(page, path);
       await scan(page, path + ' in dark');
     }

@@ -36,11 +36,11 @@ export const chineseDestinations = defineRecipe({
 export const updateLog = defineRecipe({
   className: 'update-log',
   base: {
-    width: 'min(token(sizes.size.readerMeasure), 100% - 44px)', margin: '46px auto', font: chinese, overflowWrap: 'anywhere',
+    width: 'min(token(sizes.size.readerMeasure), 100% - 44px)', margin: '20px auto 46px', font: chinese, overflowWrap: 'anywhere',
     '&:lang(en)': { font: english },
     '& .page-back': { display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, font: uiFont('subhead', 1.45, 500) },
     '& > .page-back + p, & h2': {
-      color: 'token(colors.fg.link)', font: uiFont('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
+      color: 'token(colors.fg.muted)', font: uiFont('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
     },
     '& h1': { font: 'bold 1.875rem/1.35 token(fonts.readingChinese)', margin: '12px 0 40px' },
     '&:lang(en) h1': { fontFamily: 'token(fonts.readingEnglish)' },

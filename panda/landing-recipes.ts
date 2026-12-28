@@ -237,12 +237,12 @@ const updates = {
       '& span': { whiteSpace: 'nowrap' },
       // One digit takes the room of two, so the days line up.
       '& b': {
-        minWidth: '2ch', whiteSpace: 'nowrap', color: 'token(colors.fg.default)', font: `400 2.75rem/1.09 token(fonts.readingEnglish)`, [phone]: { fontSize: '1.75rem', lineHeight: 1.29 },
+        minWidth: '2ch', whiteSpace: 'nowrap', color: 'token(colors.fg.default)', font: `400 2.75rem/1.09 token(fonts.readingEnglish)`, [phone]: { fontSize: '1.875rem', lineHeight: 1.2 },
       },
     },
-    '& h3': { textStyle: 'item-title', fontSize: '1.375rem', lineHeight: 1.45, '&:lang(en)': { fontWeight: 600 }, '&[data-reading-font]': { fontFamily: serif }, [phone]: { fontSize: '1.125rem' } },
-    '& :is(small, p)': { color: muted, font: '400 1rem/1.625 token(fonts.ui)', [phone]: { fontSize: '.875rem', lineHeight: 1.57 } },
-    '& p': { marginTop: '2px', textWrap: 'pretty' },
+    '& h3': { font: `${bold} 1.375rem/1.45 ${heading}`, '&[data-reading-font]': { fontFamily: serif }, [phone]: { fontSize: '1.125rem' } },
+    '& :is(small, p)': { display: 'block', marginTop: '2px', color: muted, font: '400 1rem/1.625 token(fonts.ui)', [phone]: { fontSize: '.875rem', lineHeight: 1.57 } },
+    '& p': { textWrap: 'pretty' },
     '& .landing-arrow': { fill: 'none', stroke: link, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', [phone]: { display: 'none' } },
     [pointer]: { [motion]: { '& a:hover .landing-arrow': { transform: 'translateX(6px)' } } },
     [motion]: { '& a': { transition: 'background 300ms' }, '& .landing-arrow': { transition: `transform 500ms ${easing.settle}` } },
