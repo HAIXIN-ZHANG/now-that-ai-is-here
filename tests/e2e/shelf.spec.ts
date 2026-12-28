@@ -59,6 +59,20 @@ for (const [kind, name] of [['book', 'a withdrawn'], ['chapter', 'a renumbered']
   });
 }
 
+test('the middle of every cover on the shelf opens its book', { tag: '@safari' }, async ({ page }) => {
+  test.skip(!shelfList('zh').books.length, 'No book on the shelf');
+  await open(page, '/zh/shelf/');
+  const covers = page.locator('.shelf-panel .book-cover');
+  await expect(covers).not.toHaveCount(0);
+  for (const cover of await covers.all()) {
+    await cover.scrollIntoViewIfNeeded();
+    expect(await cover.evaluate(element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('a')?.dataset.book;
+    })).toBeTruthy();
+  }
+});
+
 // The shelf page needs books, so this journey opens the sample shelf on a server of its own.
 test.describe('the sample shelf', { tag: '@local' }, () => {
   const port = 4402, origin = `http://127.0.0.1:${port}`, shelf = origin + at('/zh/shelf/');

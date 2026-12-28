@@ -222,10 +222,14 @@ const few = {
     '& .shelf-rows[data-few] .shelf-books > li:not(:first-child) .shelf-line, & .shelf-rows[data-few="2"] .shelf-line': { display: 'none' },
   },
   '& .shelf-only': {
-    display: 'grid', justifyItems: 'center', textAlign: 'center', '& .shelf-standing': { width: 'min(288px, 100%)', marginBottom: '52px', [phone]: { width: 'min(226px, 100%)', marginBottom: '38px' } },
+    '--cover': '288px', [phone]: { '--cover': '226px' }, position: 'relative', display: 'grid', justifyItems: 'center', textAlign: 'center', '& .shelf-standing': { width: 'min(var(--cover), 100%)', marginBottom: '52px', [phone]: { marginBottom: '38px' } },
     '& .shelf-standing::before': { display: 'block', insetInlineStart: 'calc(50% - 50cqw - var(--over))' },
     '& .shelf-facts': { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', fontSize: '1.0625rem', [phone]: { fontSize: '1rem' } },
     '& .shelf-title': { marginTop: '8px', fontSize: '2.25rem', lineHeight: 1.39, textWrap: 'balance', [phone]: { fontSize: '1.75rem', lineHeight: 1.43 } },
+    // The title's link covers the cover above it, and leaves the words free to select.
+    '& .shelf-title a::after': {
+      content: '""', position: 'absolute', top: 0, insetInline: 0, marginInline: 'auto', width: 'min(var(--cover), 100%)', aspectRatio: '240 / 341', zIndex: layer.above, borderRadius: '6px',
+    },
     '& .shelf-line': { maxWidth: '36rem', marginTop: '8px', color: 'token(colors.fg.default)', font: `400 1.25rem/1.8 ${reading}`, textWrap: 'balance', [phone]: { fontSize: '1.125rem', lineHeight: 1.75 } },
   },
   '& .shelf-actions': {
