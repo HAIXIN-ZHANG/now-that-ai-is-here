@@ -20,7 +20,7 @@ export function ShelfNoticePage({ notice }: { notice: ShelfNotice }) {
   const { heading, text, link } = noticeText(notice);
   const { locale, bookId, book, to } = notice;
   return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId} shelf={book}>
-    <ReaderLandingHeader locale={locale} />
+    <ReaderLandingHeader locale={locale} section="shelf" />
     <div className={pageColumn() + ' ' + notePage()}>
       <article className={chapterProse()}>
         <h1>{heading}</h1>

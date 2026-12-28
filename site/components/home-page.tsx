@@ -3,7 +3,6 @@ import { StudyRoutes } from './reading/study-routes.tsx';
 import Link from 'next/link';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { bookCatalog } from '../config/books.ts';
-import { getMessages } from '../config/i18n.ts';
 import { englishEditionCounts } from '../content/english-edition.ts';
 import { getRevisedBook, getReaderEnglishBook } from '../content/book.ts';
 import { readingLocator } from '../content/reading-locator.ts';
@@ -21,7 +20,7 @@ export async function HomePage() {
   const availability = englishEditionCounts(chinese.map(chapter => chapter.entry));
   return <SeriesPage locale="en" className={homePage() + ' v4-en-home'}>
     <StructuredData data={bookData('work', 'en')} />
-    <ReaderLandingHeader locale="en" language={{ href: bookCatalog.work.editions.zh.home, label: getMessages('en').switchLabel }} />
+    <ReaderLandingHeader locale="en" language={bookCatalog.work.editions.zh.home} />
     <div className="v4-home-body">
       <EnglishHomeHero chinese={chinese.map(readingLocator)} english={english.map(readingLocator)} availability={availability}
         routes={<StudyRoutes study={volumeOneStudy(english, 'en')} locale="en" />}

@@ -375,7 +375,7 @@ test.describe('Back and reload', () => {
     await page.evaluate(async () => {
       document.querySelector('#books')!.scrollIntoView({ behavior: 'instant' });
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      document.querySelector<HTMLAnchorElement>('.v4-home-practice')!.click();
+      document.querySelector<HTMLAnchorElement>('.v4-home-sections a[href$="/practice/"]')!.click();
     });
     await expect(page).toHaveURL(at('/zh/practice/'));
     await page.goBack();

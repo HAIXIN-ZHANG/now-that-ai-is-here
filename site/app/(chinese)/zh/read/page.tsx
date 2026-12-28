@@ -22,7 +22,7 @@ export default async function Chapters() {
   const chapters = await getRevisedBook();
   return <SeriesPage locale="zh" className={directoryPage()}>
     <StructuredData data={contentsData('work', 'zh', { name: '目录', route }, chapters.map(chapter => ({ ...chapter, route: chapterPath(chapter.entry) })))} />
-    <ReaderLandingHeader locale="zh" directory />
+    <ReaderLandingHeader locale="zh" language={bookCatalog.work.editions.en.entry} />
     <ReadingIndex locale="zh" localChapters={chapters} mapLink={<Link prefetch={false} href="/zh/read/map/">全书地图</Link>} />
   </SeriesPage>;
 }

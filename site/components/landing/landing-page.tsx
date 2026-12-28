@@ -1,4 +1,4 @@
-import { getMessages, localePath } from '../../config/i18n.ts';
+import { localePath } from '../../config/i18n.ts';
 import { shelfIsOpen } from '../../config/shelf-open.ts';
 import { shelfName } from '../../config/shelf-section.ts';
 import { allPlaces, howToUsePath } from '../../content/practice.ts';
@@ -27,7 +27,7 @@ export async function LandingPage() {
     <StructuredData data={homeData('zh')} />
     <MovedAnchor locale="zh" />
     <BookChoiceAnchor />
-    <ReaderLandingHeader locale="zh" shelf language={{ href: localePath('en'), label: getMessages('zh').switchLabel }} />
+    <ReaderLandingHeader locale="zh" shelf language={localePath('en')} />
     <div className="landing-body">
       <section className="landing-opening">
         <h1><span>既然 AI 已经来了，</span><span><a href="#read">慢慢读</a>，<a href="#practice">动手做</a>{shelfIsOpen && <>，<a href="#shelf">{shelfName.zh}</a></>}。</span></h1>

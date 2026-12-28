@@ -144,7 +144,7 @@ async function ChapterOverview({ params }: OverviewProps) {
     </ReaderLayout></ReadingRoute>;
   }
   return <div>
-    <ReaderLandingHeader locale="en" language={{ href: pairedChinese, label: 'Read the full chapter in Chinese' }} />
+    <ReaderLandingHeader locale="en" language={pairedChinese} />
     <article className="chapter-overview" data-chapter-overview={chapter.id}>
     <h1>{messages.chapterLabels[chapter.id]}</h1>
     <p className="chapter-overview-benefit">{messages.chapterBenefits[chapter.id]}</p>

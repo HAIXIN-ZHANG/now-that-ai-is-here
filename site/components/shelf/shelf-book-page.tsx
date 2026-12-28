@@ -54,7 +54,7 @@ export function ShelfBookPage({ edition, alternate }: { edition: ShelfEdition; a
   return <SeriesPage className={shelfPage() + ' ' + shelfBook()} locale={locale} bookId={bookId} shelf={{ ...shelf, alternate }}>
     <ShelfTitleFont />
     <StructuredData data={bookData(bookId, locale)} />
-    <ReaderLandingHeader locale={locale} bookId={bookId} language={alternate ? { href: alternate, label: getMessages(locale).switchLabel } : undefined} />
+    <ReaderLandingHeader locale={locale} bookId={bookId} language={alternate} />
     <div className="shelf-body">
       <nav className="shelf-back" aria-label={zh ? '返回' : 'Back'}>
         {zh ? <BackLink href={shelfPath}>{shelfName.zh}</BackLink> : <><BackLink href={bookSelectionPath('en')}>{getMessages('en').books}</BackLink>{toShelf}</>}

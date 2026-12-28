@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 import { capsule } from './control-recipes.ts';
-import { easing, elevation, hairline, homeCover, layer, radius, sheen, touch } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, homeCover, layer, radius, sheen, touch } from './foundations.ts';
 
 // Pages a reader passes through before a chapter: home, bookshelf, part openers and the book map.
 
@@ -205,82 +205,106 @@ export const entryPage = defineRecipe({
   },
 });
 
-// Shelf, home and book-map pages share one sticky header. --page-line is the width its content lines up with.
+// The header holds one row from this width on. Below it the sections take a second row, which scrolls away while the
+// first one stays. The width counts in rem, so larger text gets two rows on a wider screen.
+const oneRow = '44rem';
+const sectionRow = 'max(44px, 2rem)';
+
+/** Every page's header except a chapter's. */
 export const landingHeader = defineRecipe({
   className: 'v4-home-bar',
   base: {
-    display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
-    font: '500 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)',
-    position: 'sticky', top: 0, zIndex: layer.siteHeader, minHeight: '54px', container: 'home-bar / inline-size',
-    paddingInline: 'max(min(22px, 5.65vw), (100% - var(--page-line, 1112px)) / 2)', background: 'token(colors.bg.canvas)',
-    borderBottom: hairline,
-    '& :is(.v4-home-brand, .v4-home-language, .v4-home-practice)': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'inherit',
-      textDecoration: 'none',
+    // The second row's height, or 0 where there is one row. A container cannot ask about itself, so this reads the window.
+    '--second': `clamp(0px, (${oneRow} - 100vw) * 9999, ${sectionRow})`,
+    position: 'sticky', top: 'calc(-1 * var(--second))', zIndex: layer.siteHeader, container: 'home-bar / inline-size',
+    font: '500 1rem/1.375 token(fonts.ui)', borderBottom: hairline,
+    // On phones the second row is shared out. A wider window with large text keeps its names together.
+    '--share': 1, '@media (min-width: 768px)': { '--share': 0 },
+    // A section reached with the keyboard after scrolling must not stay hidden behind the first row.
+    '&:has(.v4-home-sections :focus-visible)': { top: 0 },
+    'html:has(&)': { scrollPaddingTop: 'max(72px, 3rem)' },
+    '& .v4-home-row': {
+      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', gridTemplateRows: 'max(60px, 2.75rem)', alignItems: 'center',
+      paddingInline: frameSides,
+      // The first row's ground.
+      '&::before': {
+        content: '""', gridArea: '1 / 1 / 2 / -1', alignSelf: 'stretch', marginInline: `calc(-1 * ${frameSides})`, background: 'token(colors.bg.canvas)',
+        '@supports (backdrop-filter: blur(20px))': {
+          background: 'color-mix(in srgb, token(colors.bg.canvas) 92%, transparent)', backdropFilter: 'blur(20px)',
+        },
+        '@media (prefers-reduced-transparency: reduce), (forced-colors: active)': { background: 'token(colors.bg.canvas)', backdropFilter: 'none' },
+      },
+      '& > *': { gridRow: 1, zIndex: layer.raised },
     },
-    '& .v4-home-brand': { gap: '8px', minWidth: 0, overflowWrap: 'anywhere' },
+    '& :is(.v4-home-brand, .v4-home-language, .v4-home-sections a)': {
+      display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'inherit', textDecoration: 'none', whiteSpace: 'nowrap',
+    },
+    // The name shows only where it fits on one line beside its mark. Otherwise it wraps below the box and is clipped.
+    '& .v4-home-brand': {
+      gridColumn: 1, justifySelf: 'start', maxWidth: '100%', flexWrap: 'wrap', alignContent: 'flex-start', gap: '0 9px', minWidth: touch,
+      height: `max(${touch}, 1.4em)`, overflow: 'clip',
+    },
+    // The drawing stays centred in its taller box, which fills the first line.
     '& .v4-home-mark': {
-      width: '24px', height: '24px', flex: 'none', fill: 'token(colors.onAccent)',
+      width: 'max(28px, 1.75rem)', height: '100%', flex: 'none', fill: 'token(colors.onAccent)',
       '& rect': { fill: 'token(colors.accent.default)' },
       '& path + path': { opacity: .62 },
     },
-    '& .v4-home-tools': { display: 'flex', alignItems: 'center' },
-    '& .v4-home-language': { justifyContent: 'center', minWidth: touch, whiteSpace: 'nowrap' },
-    '& .v4-home-practice': { paddingInline: '6px', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } },
-    '& .v4-home-practice[aria-current]': { color: 'token(colors.fg.link)' },
-    // The name needs more room than a small phone has beside the section link.
-    '@media (max-width: 374px)': {
-      '&:has(.v4-home-practice) .v4-home-brand': { width: touch, fontSize: 0, gap: 0 },
-    },
-    // With enlarged text the name shows only where it fits on one line beside its mark. Otherwise it wraps below the
-    // box and is clipped, so no font can make this header cover the page. No phone is this narrow at ordinary sizes.
-    '@container home-bar (width < 17rem)': {
-      '& .v4-home-brand': {
-        flexWrap: 'wrap', alignContent: 'flex-start', minWidth: touch, height: `max(${touch}, 1.4em)`, overflow: 'clip', whiteSpace: 'nowrap',
+    '& .v4-home-sections': {
+      gridColumn: 2, alignSelf: 'stretch', display: 'flex', gap: '20px',
+      '& a': {
+        paddingInline: '10px', borderRadius: 'token(radii.shape.control)',
+        '& span': { position: 'relative', display: 'inline-flex', alignItems: 'center', alignSelf: 'stretch' },
+        '&[aria-current]': {
+          color: 'token(colors.fg.link)', fontWeight: 700,
+          // The mark does not depend on colour. It is as wide as the name.
+          '& span::after': { content: '""', position: 'absolute', inset: 'auto 0 0', borderBottom: '3px solid', borderRadius: '2px' },
+        },
       },
-      // The drawing stays centred in its taller box, which fills the first line.
-      '& .v4-home-mark': { height: '100%' },
     },
+    // The last letters end on the same line as the content below.
+    '& .v4-home-tools': { gridColumn: 3, justifySelf: 'end', display: 'flex', alignItems: 'center', marginInlineEnd: '-10px' },
+    '& .v4-home-language': { justifyContent: 'center', minWidth: touch, paddingInline: '11px', borderRadius: 'token(radii.shape.control)' },
     // Both triggers get their whole appearance here, not from the action recipe.
     '& :is(.search-trigger, .appearance-trigger)': {
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'token(spacing.control.gap)',
-      width: touch, minHeight: touch, padding: 0, border: 'none', borderRadius: 'token(radii.shape.control)',
-      color: 'inherit', background: 'transparent', font: 'inherit', textStyle: 'ui', cursor: 'pointer',
-      '&:focus-visible': {
-        outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: 'token(spacing.focus.inset)',
-      },
-      '@media (forced-colors: active)': { '&:focus-visible': { outlineColor: 'Highlight' } },
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+      width: 'max-content', minWidth: touch, minHeight: touch, flexShrink: 0, padding: 0, border: 'none', borderRadius: 'token(radii.shape.control)',
+      color: 'inherit', background: 'transparent', font: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer',
     },
-    '& .search-trigger': { display: 'grid', placeItems: 'center' },
-    // With large text the two letters need more than the touch size, or they break apart.
-    '& .appearance-trigger': { width: 'max-content', minWidth: touch, paddingInline: '.2em', flexShrink: 0 },
-    '& :is(.search-trigger-label, kbd)': { display: 'none' },
-    '@media (scripting: none)': {
-      '& .search-trigger, & .appearance-control': { display: 'none' },
-    },
-    'html:has(&)': { scrollPaddingTop: '70px' },
+    '& .search-trigger-icon': { width: 'max(24px, 1.5rem)', height: 'max(24px, 1.5rem)' },
     '& .appearance-trigger svg': { display: 'none' },
     '& .appearance-trigger::after': { content: '"Aa"', font: '600 1.1875rem/1 token(fonts.ui)' },
-    '@media (min-width: 600px) and (max-width: 1023px)': { paddingInline: '32px' },
-    '@media (min-width: 768px)': {
-      minHeight: '60px', fontSize: '1rem',
-      '& .v4-home-brand': { gap: '9px' },
-      '& .v4-home-mark': { width: '28px', height: '28px' },
+    '& :is(.search-trigger-label, kbd)': { display: 'none' },
+    '& :is(a, button):focus-visible': {
+      outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '-2px',
+      '@media (forced-colors: active)': { outlineColor: 'Highlight' },
     },
-    '@supports (backdrop-filter: blur(20px))': {
-      background: 'color-mix(in srgb, token(colors.bg.canvas) 92%, transparent)', backdropFilter: 'blur(20px)',
-    },
-    '@media (prefers-reduced-transparency: reduce), (forced-colors: active)': {
-      background: 'token(colors.bg.canvas)', backdropFilter: 'none',
-    },
-    '@media (min-width: 1024px) and (scripting: enabled)': {
-      '& .v4-home-tools': { gap: '16px' },
-      '& .search-trigger': {
-        display: 'inline-flex', width: 'auto', gap: '8px', paddingInline: '8px', font: 'inherit',
+    '@media (hover: hover)': { '& :is(.v4-home-sections a:not([aria-current]), .v4-home-language, button):hover': { background: 'token(colors.state.hover)' } },
+    '& :is(.v4-home-sections a:not([aria-current]), .v4-home-language, button):active': { background: 'token(colors.state.pressed)' },
+    '@media (scripting: none)': { '& .search-trigger, & .appearance-control': { display: 'none' } },
+    [`@container home-bar (width < ${oneRow})`]: {
+      '& .v4-home-row': {
+        gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateRows: `max(56px, 2.25rem) ${sectionRow}`, fontSize: '.9375rem',
+        // The first row stays at the top of the window and slides over the second.
+        '& > :not(.v4-home-sections), &::before': { position: 'sticky', top: 0 },
+        '&::before': { zIndex: layer.raised },
+        '& > :not(.v4-home-sections)': { zIndex: layer.above },
       },
+      '& .v4-home-brand': { columnGap: '8px' },
+      '& .v4-home-mark': { width: 'max(24px, 1.5rem)' },
+      '& .v4-home-tools': { gridColumn: 2 },
+      '& .v4-home-sections': {
+        gridArea: '2 / 1 / 3 / -1', zIndex: 'auto', gap: 0, marginInline: '-10px', background: 'token(colors.bg.canvas)', overflowX: 'auto', scrollbarWidth: 'none',
+        '& a': { flex: 'var(--share) 0 auto', justifyContent: 'center', minHeight: '100%' },
+      },
+    },
+    '@container home-bar (width >= 64rem)': {
       '& .search-trigger::after': { content: '"搜索"' },
       '& .search-trigger:lang(en)::after': { content: '"Search"' },
+      '& .v4-home-tools': { gap: '8px' },
     },
+    '@container home-bar (width < 11rem)': { '& .v4-home-sections': { marginInline: 0, gap: '4px', '& a': { paddingInline: '1px' } } },
+    [`@container home-bar (${oneRow} <= width < 64rem)`]: { '& .v4-home-sections': { gap: '4px' } },
   },
 });
 

@@ -28,7 +28,7 @@ export function ShelfPage() {
   return <SeriesPage className={shelfPage()} locale="zh" besideShelf>
     <ShelfTitleFont />
     <StructuredData data={shelfData()} />
-    <ReaderLandingHeader locale="zh" shelf />
+    <ReaderLandingHeader locale="zh" shelf section="shelf" entrance />
     <div className="shelf-body">
       <section className="shelf-opening">
         <h1>{shelfName.zh}</h1>

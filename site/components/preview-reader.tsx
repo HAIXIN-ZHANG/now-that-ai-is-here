@@ -191,8 +191,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
     return <ShelfBookPage edition={edition} alternate={other} />;
   }
   const log = page.route.endsWith('/updates/');
-  const header = <ReaderLandingHeader locale={locale} directory bookId={bookId}
-    language={other ? { href: other, label: zh ? 'English' : '中文' } : undefined} />;
+  const header = <ReaderLandingHeader locale={locale} bookId={bookId} language={other} />;
   if (log && inCatalogue(bookId)) return <SeriesPage className={directoryPage()} locale={locale} bookId={bookId}>
     <StructuredData data={pageData(bookId, locale, { name: publishedLog({ bookId, locale }).title, route: page.route })} />
     {header}<UpdateLog bookId={bookId} locale={locale} />

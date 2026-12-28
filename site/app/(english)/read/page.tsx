@@ -23,7 +23,7 @@ export default async function Chapters() {
   const chapters = await getReaderEnglishBook();
   return <SeriesPage locale="en" className={directoryPage()}>
     <StructuredData data={contentsData('work', 'en', { name: messages.directory.title, route }, chapters.map(chapter => ({ ...chapter, route: chapterPath(chapter.entry, 'en') })))} />
-    <ReaderLandingHeader locale="en" directory />
+    <ReaderLandingHeader locale="en" language={bookCatalog.work.editions.zh.entry} />
     <ReadingIndex locale="en" mapLink={<VolumeMapLink path={bookMapPath('en')}>A map of the book</VolumeMapLink>} />
   </SeriesPage>;
 }

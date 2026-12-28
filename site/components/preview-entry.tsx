@@ -2,7 +2,7 @@ import { SeriesPage } from './series-page.tsx';
 import Link from 'next/link';
 import { publishedLog } from '../content/published-log.ts';
 import { booksIn, bookScope, bookShortName, hasEdition, openEdition, type CatalogueId } from '../config/books.ts';
-import { getMessages, localePath, type Locale } from '../config/i18n.ts';
+import { localePath, type Locale } from '../config/i18n.ts';
 import { homeText, readingMetadata } from '../config/page-metadata.ts';
 import { shelfIsOpen } from '../config/shelf-open.ts';
 import { shelfName, shelfPath } from '../config/shelf-section.ts';
@@ -51,7 +51,7 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
   return <SeriesPage className={entryPage()} locale={locale} bookId={current}>
     <StructuredData data={bookData(current, locale)} />
     <ReaderLandingHeader locale={locale} bookId={current}
-      language={{ href: previewRoot(current, zh ? 'en' : 'zh'), label: getMessages(locale).switchLabel }} />
+      language={hasEdition(current, zh ? 'en' : 'zh') ? previewRoot(current, zh ? 'en' : 'zh') : undefined} />
     <BookEntry item={{ id: current, home, chapters: texts.map(readingLocator) }} locale={locale} quote={quote}
       scope={'status' in edition ? edition.status : bookScope(current, locale)} />
     <BookShelf locale={locale} current={current} />
@@ -71,7 +71,7 @@ export async function EnglishShelfPage() {
     <StructuredData data={homeData('en')} />
     <MovedAnchor locale="en" />
     <BookChoiceAnchor />
-    <ReaderLandingHeader locale="en" shelf language={{ href: localePath('zh'), label: getMessages('en').switchLabel }} />
+    <ReaderLandingHeader locale="en" shelf language={localePath('zh')} />
     <section className="entry-shelf">
       <h1>On software, work, and everyday life.</h1>
       <ShelfCards items={await shelfItems('en')} />

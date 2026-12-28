@@ -99,8 +99,9 @@ test('the language link opens the same page in the other language', { tag: ['@sm
 test('a page without a translation says that its language link opens a home page', async ({ page, allowStatus }) => {
   allowStatus(404);
   for (const [path, home, name] of [
-    ['/zh/practice/', '/', 'EN · 打开英文首页'], ['/zh/practice/course-signup/git-01-first-commit/', '/', 'EN · 打开英文首页'],
-    ['/books/nowhere/', '/zh/', '中文 · Open the Chinese home page'],
+    ['/zh/practice/', '/', '英文首页'], ['/zh/practice/course-signup/git-01-first-commit/', '/', '英文首页'],
+    ['/zh/books/production-guide/', '/', '英文首页'],
+    ['/books/nowhere/', '/zh/', '中文首页'],
   ]) {
     await open(page, path!);
     await page.locator('.v4-home-bar').getByRole('link', { name, exact: true }).click();

@@ -2,7 +2,6 @@ import { volumeOneStudy } from '../content/volume-one-study.ts';
 import { StudyRoutes } from './reading/study-routes.tsx';
 import Link from 'next/link';
 import { bookCatalog } from '../config/books.ts';
-import { getMessages } from '../config/i18n.ts';
 import { getBook, getRevisedBook } from '../content/book.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import type { ReadingLocator } from '../reading-progress/model.ts';
@@ -24,7 +23,7 @@ export async function ChineseReaderHome({ revisedChapters }: {
   const reading = revisedChapters?.length ? revisedChapters : chapters.map(readingLocator);
   return <SeriesPage locale="zh" className={homePage() + ' v4-zh-home'}>
     <StructuredData data={bookData('work', 'zh')} />
-    <ReaderLandingHeader locale="zh" language={{ href: bookCatalog.work.editions.en.home, label: getMessages('zh').switchLabel }} />
+    <ReaderLandingHeader locale="zh" language={bookCatalog.work.editions.en.home} />
     <div className="v4-home-body">
       <ChineseHomeHero title={work.title} description={work.description} chapters={reading}
         routes={<StudyRoutes study={volumeOneStudy(await getRevisedBook(), 'zh')} locale="zh" />}

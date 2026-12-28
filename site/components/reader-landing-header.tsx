@@ -1,5 +1,5 @@
-import { hasEdition, inCatalogue, type BookId } from '../config/books.ts';
-import { published } from '../config/published.ts';
+import { inCatalogue, type BookId } from '../config/books.ts';
+import { sectionsIn, type SectionId } from '../config/sections.ts';
 import { AppearanceControl } from './appearance-control.tsx';
 import { site } from '../config/site.ts';
 import Link from 'next/link';
@@ -17,35 +17,36 @@ function SiteMark() {
   </svg>;
 }
 
-const practiceSection = published.sections.practice;
-
-export function ReaderLandingHeader({ locale, directory = false, language, bookId = 'work', shelf = false, practice }: {
-  bookId?: BookId; locale: Locale; shelf?: boolean; directory?: boolean; language?: { href: string; label: string };
-  practice?: 'page' | 'section';
+/**
+ * The header of every page except a chapter: the site's name, its sections and the reader's tools.
+ * `language` is this page in the other language. Without it the link opens the other home page and says so.
+ */
+export function ReaderLandingHeader({ locale, language, bookId = 'work', shelf = false, section, entrance = false }: {
+  locale: Locale; language?: string; bookId?: BookId;
+  /** Search covers all books, as on the home page. Such a page belongs to no section unless it names one. */
+  shelf?: boolean; section?: SectionId;
+  /** This is the section's own first page. */
+  entrance?: boolean;
 }) {
   const messages = getMessages(locale);
-  const alternate = locale === 'zh' ? 'en' : 'zh';
-  // Avoid speculative HEAD and RSC requests on these navigation-heavy pages.
-  // Switching editions crosses root layouts and needs a document navigation anyway.
-  const alternatePath = language?.href ?? localePath(alternate, directory ? 'read/' : '');
-  // Without a counterpart or a directory, as in practice and on a missing page, the link opens the other home page.
-  const languageLabel = language?.label ?? (!directory ? (locale === 'zh' ? '' : '中文 · ') + messages.switchHomeLabel
-    : locale === 'zh' ? 'English contents' : messages.switchLabel);
-  return <header className={landingHeader()}>
+  const zh = locale === 'zh', alternate = zh ? 'en' : 'zh';
+  const current = section ?? (shelf ? null : inCatalogue(bookId) ? 'books' : 'shelf');
+  return <header className={landingHeader()}><div className="v4-home-row">
     <Link prefetch={false} href={localePath(locale)} aria-label={site.name[locale] + ' · ' + messages.home} className="v4-home-brand">
       <SiteMark />{site.name[locale]}
     </Link>
+    <nav className="v4-home-sections" aria-label={zh ? '栏目' : 'Sections'}>
+      {sectionsIn(locale).map(({ id, name, href }) => <Link key={id} prefetch={false} href={href}
+        aria-current={id !== current ? undefined : entrance ? 'page' : 'true'}><span>{name}</span></Link>)}
+    </nav>
     <div className="v4-home-tools">
-      {/* Chinese only until English checklists exist. */}
-      {locale === 'zh' && <Link prefetch={false} href={practiceSection.home.zh} className="v4-home-practice"
-        aria-current={practice === 'page' ? 'page' : practice ? 'true' : undefined}>{practiceSection.name.zh}</Link>}
       <SearchControl locale={locale} bookId={bookId} series={shelf} landing />
-      {(inCatalogue(bookId) ? hasEdition(bookId, alternate) : language) && <a className="v4-home-language" href={withBasePath(alternatePath, process.env.NEXT_PUBLIC_BASE_PATH)}
-        hrefLang={alternate} lang={locale === 'zh' ? 'en' : 'zh-CN'}
-        aria-label={locale === 'zh' && !languageLabel.startsWith('EN ') ? 'EN · ' + languageLabel : languageLabel}>
-        {locale === 'zh' ? 'EN' : '中文'}
-      </a>}
+      {/* Changing language crosses root layouts, so it needs a document navigation. */}
+      {language ? <a className="v4-home-language" href={withBasePath(language, process.env.NEXT_PUBLIC_BASE_PATH)}
+        hrefLang={alternate} lang={zh ? 'en' : 'zh-CN'} aria-label={messages.switchLabel}>{zh ? 'EN' : '中文'}</a>
+        : <a className="v4-home-language" href={withBasePath(localePath(alternate), process.env.NEXT_PUBLIC_BASE_PATH)}
+          hrefLang={alternate} lang={zh ? undefined : 'zh-CN'}>{zh ? '英文首页' : '中文首页'}</a>}
       <AppearanceControl locale={locale} landing />
     </div>
-  </header>;
+  </div></header>;
 }

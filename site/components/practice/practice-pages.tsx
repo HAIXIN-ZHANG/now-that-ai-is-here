@@ -64,7 +64,7 @@ export function PracticeFrame({ children, back, index, topic }: {
   children: ReactNode; back: { href: string; label: string }; index?: boolean; topic?: boolean;
 }) {
   return <SeriesPage locale="zh">
-    <ReaderLandingHeader locale="zh" practice={index ? 'page' : 'section'} />
+    <ReaderLandingHeader locale="zh" section="practice" entrance={index} />
     <div className={pageColumn() + ' ' + practicePage()} data-topic={topic || undefined}>
       <BackLink href={back.href}>{back.label}</BackLink>
       {children}
