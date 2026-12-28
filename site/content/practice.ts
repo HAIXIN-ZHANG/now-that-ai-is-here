@@ -30,8 +30,6 @@ export type PracticeTopic = {
   // The folder this topic shares with others: a key of `folders` in the catalogue.
   where?: string;
   steps: string[]; goals: PracticeGoal[]; prompt: string;
-  /** The day its text and sources were last checked. */
-  checked: string;
   // The same version line the prompt carries, so feedback names what the reader used.
   version: string;
 };
@@ -128,7 +126,7 @@ function loadTopic(id: string): PracticeTopic | null {
   }
   if (fields.where !== undefined) practiceFolder(fields.where);
   return { id, name: fields.name, line: fields.line, need: fields.need, time: fields.time, out: fields.out,
-    paid: fields.paid as PaidService | undefined, where: fields.where, checked: fields.checked, ...outline(body),
+    paid: fields.paid as PaidService | undefined, where: fields.where, ...outline(body),
     ...assemble(fields.name, id, fields.checked, 'instructions-topic.md', body) };
 }
 

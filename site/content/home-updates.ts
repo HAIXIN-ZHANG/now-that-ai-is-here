@@ -14,6 +14,9 @@ type Update = {
   picture: { book: CatalogueId } | { model: string } | { shelf: ShelfRow };
 };
 
+/** One topic of the last practice release and the day it went live. A date in a topic's file says when it was checked, which is no news. */
+const practiceRelease = { id: 'design-systems-what-a-design-system-is-beyond-a-component-library', date: '2026-12-26' };
+
 /** Each book's own log. No page joins them. */
 export function bookLogs(locale: Locale) {
   return booksIn(locale).flatMap(({ id }) => {
@@ -31,14 +34,11 @@ function latestInBooks(locale: Locale): Update {
     place: [zh ? sectionName('books', 'zh') : null, name, chapter].filter(Boolean).join(' · ') };
 }
 
-/** The first topic, in the order of the catalogue, among those checked on the latest day. */
 function latestTopic(): Update {
-  const topics = practiceLists.flatMap(list => list.topics.flatMap(({ id }) => {
-    const topic = practiceTopic(id);
-    return topic ? [{ list, topic }] : [];
-  }));
-  const { list, topic } = topics.reduce((latest, item) => item.topic.checked > latest.topic.checked ? item : latest);
-  return { date: topic.checked, href: canonicalTopicPath(list, topic.id), title: topic.name, note: topic.line, picture: { model: listPicture(list.slug) },
+  const { id, date } = practiceRelease;
+  const list = practiceLists.find(({ topics }) => topics.some(topic => topic.id === id)), topic = practiceTopic(id);
+  if (!list || !topic) throw new Error('The home page names an unknown practice topic: ' + id);
+  return { date, href: canonicalTopicPath(list, id), title: topic.name, note: topic.line, picture: { model: listPicture(list.slug) },
     place: sectionName('practice', 'zh') + ' · ' + list.name };
 }
 

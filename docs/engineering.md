@@ -276,3 +276,4 @@ These checks are for changes to `book/practice/zh`. They need no extra tools.
 - **A topic moved to another folder:** the page row (`where`), the prompt and the previous topic's closing line must agree. The unit test compares only the first two.
 - **Clean installs from npm:** do them only when a tool's major version, a scaffold command or a configuration text changes, not on every release. Record versions, output and behaviour.
 - **Length:** the shared rules stay at about 2,500 characters. A new rule replaces or merges an old one.
+- **New topics go live:** name one of them and the day in `practiceRelease` in [`home-updates.ts`](../site/content/home-updates.ts). The home page's latest updates show it. A re-check of old topics is no news.
