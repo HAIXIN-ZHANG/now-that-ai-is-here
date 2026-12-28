@@ -787,6 +787,18 @@ for (const locale of ['en', 'zh'] as const) {
   for (const { href } of index.entries) await stat(path.join(output, href.slice(1), 'index.html'));
 }
 
+// A page names the shelf where an element says its name and nothing else, or its name before a dot or a bar, as a title does.
+// Chapters are left out and words inside a sentence do not match, because 随便写 is also an ordinary phrase.
+const shelfNamed = new RegExp(`>\\s*(?:${Object.values(shelfName).map(escapeHtml).join('|')})\\s*(?:<|[·|])`);
+const shelfLinked = new RegExp(`href="[^"]*(?:${shelfPath}|#shelf)`);
+for (const file of actualPages) {
+  const html = (await readFile(path.join(output, file), 'utf8')).replace(/<script\b[\s\S]*?<\/script>/g, '');
+  const names = shelfNamed.test(html.replace(/<article\b[\s\S]*?<\/article>/g, '')), links = shelfLinked.test(html);
+  if (!shelfOpen) assert.ok(!names && !links, `${file}: a page ${names ? 'names' : 'links to'} the closed shelf`);
+  // Both home pages show an open shelf, which proves that the two patterns still find it.
+  else if (file === 'index.html' || file === 'zh/index.html') assert.ok(names && links, `${file}: the open shelf was not found`);
+}
+
 // Every public script counts, also one that no page loads.
 if (!shelfOpen) for (const file of await readdir(path.join(output, '_next/static'), { recursive: true })) {
   if (!file.endsWith('.js')) continue;
