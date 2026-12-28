@@ -16,6 +16,28 @@ export const pointer = '@media (hover: hover)';
 
 /** Keeps content on the frame: 1200px wide in the middle, or the full width less the least space at the sides. */
 export const frameSides = 'max(token(spacing.frame.side), (100% - token(sizes.size.frame)) / 2)';
+
+// The states that the shared parts of every section have. Nothing changes its size on hover. Accepted design: Figma 1293:4818 and 1293:5135.
+/** The keyboard's ring. global-styles.ts draws it around every control; a part that shows it somewhere else uses this. */
+export const focusRing = { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '3px' } as const;
+/** The tint of a row or a control under the pointer and while it is pressed. */
+export const tint = {
+  [pointer]: { '&:hover:not(:active)': { background: 'token(colors.state.hover)' } }, '&:active': { background: 'token(colors.state.pressed)' },
+} as const;
+/** A row that opens something. Its tint reaches a little past the words, which keep their place. */
+export const openingRow = {
+  ...tint, '&:active': { ...tint['&:active'], boxShadow: 'none' }, marginInline: '-12px', paddingInline: '12px', borderRadius: '12px', textDecoration: 'none',
+} as const;
+/** A title that is a link: 44px to touch, while the title keeps its own height. */
+export const titleLink = {
+  display: 'inline-block', paddingBlock: '9px', marginBlock: '-9px', borderRadius: '8px', color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' },
+} as const;
+/** A link or button that is only words. While it is pressed the words turn dark, because the accent is too weak on that ground. */
+export const textLink = {
+  textDecoration: 'none', borderRadius: '8px', '&:hover': { textDecoration: 'underline' },
+  '&:active': { color: 'token(colors.fg.default)', background: 'token(colors.state.pressed)', boxShadow: '0 0 0 4px token(colors.state.pressed)' },
+} as const;
+
 export const uiFont = (size: 'caption' | 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
   `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 
@@ -39,11 +61,13 @@ export const elevation = {
   shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
   panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 24px 60px -30px token(colors.panel.shade)',
   card: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 10px 26px -16px token(colors.panel.shade)',
+  cardHover: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 18px 36px -16px token(colors.panel.shade)',
   strip: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 14px 30px -14px token(colors.panel.shade)',
   stripHover: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 4px 8px token(colors.panel.near), 0 24px 40px -16px token(colors.panel.shade)',
   groove: 'inset 0 1px 2px token(colors.panel.rim), 0 0 0 1px token(colors.panel.rim)',
   raisedOption: '0 6px 14px -6px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
   searchField: 'inset 0 1px 3px token(colors.panel.rim), 0 0 0 1px token(colors.border.field), 0 6px 14px -8px token(colors.panel.lift)',
+  quietCapsule: '0 6px 14px -8px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
   lightCapsule: '0 12px 28px -10px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
   choiceMenu: '0 18px 40px -14px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 80%, transparent)',
   standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',

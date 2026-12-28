@@ -404,6 +404,8 @@ export const semanticTokens = defineSemanticTokens({
       // A quiet box on a white panel, and the ground of the site's footer.
       "inset": dayNight('#f3f6fb', '#222834'),
       "footer": dayNight('#e6ecf4', '#161a22'),
+      // The place of a picture that has not arrived yet.
+      "waiting": dayNight('#d9dfe8', '#2b3443'),
       "chrome": {
         "value": {
           "base": "{colors.palette.glassDay}",
@@ -865,13 +867,7 @@ export const semanticTokens = defineSemanticTokens({
     },
     "focus": {
       "ring": {
-        "value": {
-          "base": "{colors.palette.ink}",
-          "_osDark": {
-            "_system": "{colors.palette.darkInk}"
-          },
-          "_dark": "{colors.palette.darkInk}"
-        }
+        "value": "{colors.accent.default}"
       }
     }
   },

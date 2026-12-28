@@ -1,7 +1,7 @@
 import { defineRecipe } from '@pandacss/dev';
 import { capsule } from './control-recipes.ts';
 import { bookOutline, outlineButton } from './entrance-recipes.ts';
-import { easing, elevation, frameSides, hairline, layer, motion, narrow, phone, pointer, radius, standingBook, tablet, touch } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, layer, motion, narrow, phone, pointer, radius, standingBook, tablet, textLink, tint, touch } from './foundations.ts';
 
 // The home page in both languages. Its ground and panel colours are landingPalette.
 const serif = 'var(--serif)';
@@ -69,8 +69,7 @@ const panel = {
     borderRadius: 'token(radii.full)', font: '600 1.0625rem/1.4 token(fonts.ui)', textAlign: 'center',
   },
   '& :is(.landing-more, .landing-actions noscript a)': {
-    display: 'inline-flex', alignItems: 'center', gap: '.25em', minHeight: touch, color: link, textDecoration: 'none',
-    font: '500 1.0625rem/1.4 token(fonts.ui)', '&:hover': { textDecoration: 'underline' },
+    display: 'inline-flex', alignItems: 'center', gap: '.25em', minHeight: touch, color: link, font: '500 1.0625rem/1.4 token(fonts.ui)', ...textLink,
   },
 } as const;
 
@@ -108,8 +107,7 @@ const books = {
     '& .landing-actions > :is(small, .v4-home-restart)': { flexBasis: '100%' },
     '& .landing-actions > small': { font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)' },
     '& .landing-primary': { [narrow]: { paddingInline: '20px' } },
-    '& .landing-actions button': { ...outlineButton, minWidth: 0, gap: '.25em', font: '500 1.0625rem/1.4 token(fonts.ui)' },
-    '& .landing-actions button:hover': { textDecoration: 'underline' },
+    '& .landing-actions button': { ...outlineButton, minWidth: 0, gap: '.25em', font: '500 1.0625rem/1.4 token(fonts.ui)', ...textLink },
     '@media (scripting: none)': { '& .landing-actions button': { display: 'none' } },
   },
   // English titles and sentences are long, so on a phone the words stand beside a small cover.
@@ -226,7 +224,7 @@ const updates = {
     '& li + li': { borderTop: '1px solid token(colors.border.default)' },
     '& a': {
       display: 'grid', gridTemplateColumns: 'minmax(112px, max-content) 60px minmax(0, 1fr) 32px', columnGap: '36px', alignItems: 'center', padding: '30px 24px',
-      borderRadius: radius.large, color: 'token(colors.fg.default)', textDecoration: 'none',
+      borderRadius: radius.large, color: 'token(colors.fg.default)', textDecoration: 'none', ...tint,
       [tablet]: { gridTemplateColumns: 'minmax(88px, max-content) 60px minmax(0, 1fr) 24px', columnGap: '24px', padding: '26px 8px' },
       [phone]: { gridTemplateColumns: 'minmax(64px, max-content) minmax(0, 1fr)', columnGap: '18px', alignItems: 'start', padding: '24px 0' },
     },
@@ -250,7 +248,6 @@ const updates = {
     },
     '& .landing-arrow': { fill: 'none', stroke: link, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
     [pointer]: {
-      '& a:hover': { background: 'color-mix(in srgb, token(colors.accent.default) 6%, transparent)' },
       '@media (prefers-reduced-motion: no-preference)': {
         '& a:hover .landing-arrow': { transform: 'translateX(6px)' }, '& a:hover .landing-update-picture': { transform: 'translateY(-3px) rotate(-2deg)' },
       },

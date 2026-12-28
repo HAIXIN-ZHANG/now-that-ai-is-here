@@ -86,7 +86,7 @@ The shelf opens by itself with its first published book, and closes when the las
 | --- | --- |
 | [`tokens.ts`](../panda/tokens.ts) | Colour, type, spacing, size and motion roles |
 | [`reader-palettes.ts`](../panda/reader-palettes.ts) | Paper tones and accents, with their contrast checked by tests |
-| [`foundations.ts`](../panda/foundations.ts) | Elevation, dialog shade, stacking order, easing and other values that recipes share |
+| [`foundations.ts`](../panda/foundations.ts) | Elevation, dialog shade, stacking order, easing, the hover, pressed and focus states, and other values that recipes share |
 | `*-recipes.ts` | The look of one component or page part, using the names above |
 
 - Recipes hold no raw colours, including named ones such as `black`, and no numeric stacking order (**checked**). Name the value first, by what it is for.

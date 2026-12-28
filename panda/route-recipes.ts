@@ -3,9 +3,6 @@ import { layer, radius, touch, uiFont } from './foundations.ts';
 
 // The three reading routes: their cards on Volume I's page and the status line inside a chapter.
 const face = 'var(--serif)';
-const ring = {
-  outline: 'token(borderWidths.stroke.focus) solid token(colors.fg.link)', outlineOffset: '2px',
-} as const;
 
 export const studyRoutes = defineRecipe({
   className: 'study-routes',
@@ -47,7 +44,6 @@ export const studyRoutes = defineRecipe({
     },
     '& li span': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.4, 500) },
     '& a:hover, & summary:hover span:last-of-type, & summary:hover .study-route-expand': { textDecoration: 'underline' },
-    '& :is(a, summary):focus-visible': ring,
     '@media (min-width: 900px)': {
       '& .study-route-cards': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
       // Reserve two lines for English promises. An open list affects its own card only.
@@ -76,7 +72,6 @@ export const routeStatus = defineRecipe({
       minHeight: touch, minWidth: '100px', background: 'none', border: 'none', color: 'token(colors.fg.link)',
       font: 'inherit', cursor: 'pointer',
       '&:hover': { textDecoration: 'underline' },
-      '&:focus-visible': ring,
     },
     '& + .chapter-opener :is(.chapter-number, .chapter-part-label)': { display: 'none' },
     '& + .chapter-opener h1': { textAlign: 'start' },

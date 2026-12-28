@@ -1,6 +1,6 @@
 import { defineGlobalStyles } from '@pandacss/dev';
 import { readerPaletteCss } from './reader-palettes.ts';
-import { layer } from './foundations.ts';
+import { elevation, focusRing, layer, radius } from './foundations.ts';
 
 // Shared document foundation; reused reading controls are defined in recipes.ts.
 export const globalCss = defineGlobalStyles({
@@ -22,10 +22,7 @@ export const globalCss = defineGlobalStyles({
   'a:hover': { color: 'token(colors.accent.hover)' },
   // Clear the browser's grey box. A button takes its look from its own recipe.
   ':where(button)': { border: 0, background: 'none' },
-  ':where(a, button, input, select, textarea, pre, [tabindex]):focus-visible': {
-    outlineColor: 'token(colors.focus.ring)', outlineStyle: 'solid', outlineWidth: 'token(borderWidths.stroke.focus)',
-    outlineOffset: 'token(spacing.focus.inset)',
-  },
+  ':where(a, button, input, select, textarea, summary, pre, [tabindex]):focus-visible': focusRing,
   // After a tap or click, moved focus keeps its place without a keyboard ring.
   // Text fields keep theirs because it shows where typing will go.
   ':root[data-pointer] :focus-visible:not(input, textarea, select)': { outlineStyle: 'none !important' },
@@ -128,6 +125,11 @@ export const globalCss = defineGlobalStyles({
   '.section-actions-body': { paddingBlock: 'token(spacing.control.gap)', borderBlock: 'token(borderWidths.stroke.subtle) solid token(colors.border.default)' },
   '.section-action-controls': { display: 'flex', flexWrap: 'wrap', gap: 'token(spacing.control.gap)' },
   '.chapter-prose .section-copy-status': { marginBlock: 'token(spacing.control.gap)', textStyle: 'small' },
+  '.section-copy-status:not(:empty)': {
+    width: 'fit-content', padding: '8px 20px', borderRadius: radius.large, color: 'token(colors.fg.default)', background: 'token(colors.bg.surface)', boxShadow: elevation.lightCapsule,
+  },
+  // A cover keeps its place in grey until its picture is there.
+  'img[data-book]': { background: 'token(colors.bg.waiting)' },
   '.manual-section-link textarea': { display: 'block', width: '100%', minHeight: '6rem', padding: 'token(spacing.control.gap)', border: 'token(borderWidths.stroke.subtle) solid token(colors.border.control)', color: 'token(colors.fg.default)', backgroundColor: 'token(colors.bg.surface)', textStyle: 'mono' },
   '.correction-preview': { overflowWrap: 'anywhere', '& dd': { marginInline: 0, marginBottom: 'token(spacing.control.gap)' }, '& dt': { fontWeight: 600 } },
   '.site-header nav': { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'token(spacing.header.utilityGap)' },

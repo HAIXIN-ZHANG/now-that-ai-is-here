@@ -6,6 +6,7 @@ import { shelfName } from '../../config/shelf-section.ts';
 import { booksBeforeSearch, booksPerBatch, rowEdition, shelfOrders, type ShelfFilter, type ShelfList, type ShelfMatch } from '../../content/shelf-list.ts';
 import { shelfAnswer } from '../../content/shelf-text.ts';
 import { searchChapters } from '../search/search-openers.ts';
+import { quietAction } from '../../styled-system/recipes/quiet-action.js';
 import { Button } from '../ui/button.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
@@ -124,7 +125,7 @@ export function ShelfBrowser({ list, titles, only }: Props) {
       {found.length ? <Ledges matches={matches} few={few} line={!!few} {...ledges} />
         : <div className="shelf-near"><h2>{related ? '类似的书' : '最近更新的书'}</h2><Ledges matches={near} line level="h3" {...ledges} /></div>}
       {rest > 0 && <div className="shelf-more">
-        <Button visual={null} className="shelf-more-button" onClick={more}>再看 {Math.min(booksPerBatch, rest)} 本</Button>
+        <Button visual={null} className={quietAction() + ' shelf-more-button'} onClick={more}>再看 {Math.min(booksPerBatch, rest)} 本</Button>
         <p>已显示 {matches.length} / {found.length} 本</p>
         <noscript><ul>{found.slice(shown).map(({ book }) => {
           const { home, title } = rowEdition(book, list.locale);

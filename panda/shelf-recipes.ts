@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, frameSides, hairline, layer, motion, phone, pointer, radius, scrim, shelfCover, tablet, touch, wide } from './foundations.ts';
+import { easing, elevation, focusRing, frameSides, hairline, layer, motion, openingRow, phone, pointer, radius, scrim, shelfCover, tablet, textLink, tint, touch, wide } from './foundations.ts';
 
 // The shelf 随便写. Figma page 1239:2, the version 3 frames.
 const reading = 'token(fonts.readingChinese)';
@@ -22,7 +22,6 @@ const muted = 'token(colors.fg.muted)';
 const link = 'token(colors.fg.link)';
 const clamp = (lines: number) => ({ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }) as const;
 const plainButton = { padding: 0, border: 0, background: 'none', color: 'inherit', cursor: 'pointer' } as const;
-const ring = { '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '2px' } } as const;
 const drawn = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 // Shared by the page and by the sheet, which the browser draws outside the page's own box.
@@ -30,19 +29,18 @@ const choices = {
   '& .shelf-segments': {
     display: 'inline-flex', maxWidth: '100%', padding: '4px', borderRadius: 'token(radii.full)', background: 'token(colors.panel.groove)', boxShadow: elevation.groove,
     '& button': {
-      ...plainButton, ...ring, flex: '1 1 auto', minWidth: '4.5rem', minHeight: touch, padding: '8px 14px', borderRadius: 'token(radii.full)', color: muted,
+      ...plainButton, flex: '1 1 auto', minWidth: '4.5rem', minHeight: touch, padding: '8px 14px', borderRadius: 'token(radii.full)', color: muted,
       font: '500 1rem/1.5 token(fonts.ui)', textAlign: 'center',
-      [pointer]: { '&:hover': { color: 'token(colors.fg.default)' } },
+      ...tint, '&:is(:hover, :active)': { color: 'token(colors.fg.default)' }, '&:focus-visible': { outlineOffset: 0 },
       '&[aria-pressed=true]': {
         color: 'token(colors.fg.default)', background: 'token(colors.panel.raised)', boxShadow: elevation.raisedOption, fontWeight: 700,
         '@media (forced-colors: active)': { outline: '2px solid Highlight' },
       },
-      '&:active': { color: 'token(colors.fg.default)' },
       [motion]: { transition: 'color 200ms, background-color 200ms, box-shadow 200ms' },
     },
     [phone]: { display: 'flex', '& button': { minWidth: 0, paddingInline: '4px' } },
   },
-  '& .shelf-text-button': { ...plainButton, ...ring, minHeight: touch, color: link, font: '500 1rem/1.5 token(fonts.ui)', textDecoration: 'none', whiteSpace: 'nowrap', '&:is(a)': { display: 'inline-flex', alignItems: 'center', gap: '6px' }, '&:hover': { textDecoration: 'underline' } },
+  '& .shelf-text-button': { ...plainButton, minHeight: touch, color: link, font: '500 1rem/1.5 token(fonts.ui)', whiteSpace: 'nowrap', '&:is(a)': { display: 'inline-flex', alignItems: 'center', gap: '6px' }, ...textLink },
   '& :is(.shelf-chip, .shelf-sheet-opening button) svg': { ...drawn, flex: 'none' },
 } as const;
 
@@ -64,7 +62,8 @@ const opening = {
     position: 'relative', width: 'min(640px, 100%)', color: 'token(colors.fg.default)',
     '& input': {
       appearance: 'none', width: '100%', minHeight: '52px', padding: '10px 52px', border: 0, borderRadius: 'token(radii.full)', background: 'token(colors.bg.surface)',
-      boxShadow: elevation.searchField, color: 'inherit', font: '400 1.0625rem/1.5 token(fonts.ui)', ...ring,
+      boxShadow: elevation.searchField, color: 'inherit', font: '400 1.0625rem/1.5 token(fonts.ui)',
+      '&:focus-visible': { outlineOffset: '-1px' }, [pointer]: { '&:hover:not(:focus)': { background: 'color-mix(in srgb, token(colors.accent.default) 5%, token(colors.bg.surface))' } },
       '&::placeholder': { color: muted, opacity: 1 }, '&::-webkit-search-cancel-button': { display: 'none' },
       '@media (forced-colors: active)': { border: '1px solid FieldText' },
     },
@@ -73,7 +72,7 @@ const opening = {
       maskPosition: 'center', maskRepeat: 'no-repeat', maskSize: 'contain', pointerEvents: 'none',
     },
     '& button': {
-      ...plainButton, ...ring, position: 'absolute', insetBlock: 0, insetInlineEnd: '4px', display: 'grid', placeItems: 'center', width: touch, height: touch, marginBlock: 'auto',
+      ...plainButton, position: 'absolute', insetBlock: 0, insetInlineEnd: '4px', display: 'grid', placeItems: 'center', width: touch, height: touch, marginBlock: 'auto',
       borderRadius: 'token(radii.full)', '& circle': { fill: muted }, '& path': { ...drawn, stroke: 'token(colors.bg.surface)', strokeWidth: 1.8 },
     },
   },
@@ -96,7 +95,7 @@ const toolbar = {
     ...plainButton, minHeight: touch, font: '500 .9375rem/1.5 token(fonts.ui)',
     '& > span': { display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '36px', padding: '5px 12px 5px 14px', borderRadius: 'token(radii.full)', background: 'token(colors.bg.subtle)' },
     '& svg': { color: muted }, '&[data-chosen]': { color: link, '& svg': { color: 'inherit' } },
-    '&:focus-visible': { outline: 'none', '& > span': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '2px' } },
+    '&:focus-visible': { outline: 'none', '& > span': { ...focusRing } },
     [pointer]: { '&:hover > span': { background: 'token(colors.panel.groove)' } },
     [motion]: { '& > span': { transition: 'transform 160ms, background-color 200ms' }, '&:active > span': { transform: 'scale(.96)' } },
   },
@@ -105,7 +104,7 @@ const toolbar = {
   '& .shelf-menu': {
     position: 'relative',
     '& summary': {
-      ...ring, display: 'flex', alignItems: 'center', minHeight: touch, cursor: 'pointer', listStyle: 'none', borderRadius: 'token(radii.sm)', whiteSpace: 'nowrap',
+      display: 'flex', alignItems: 'center', minHeight: touch, cursor: 'pointer', listStyle: 'none', borderRadius: 'token(radii.sm)', whiteSpace: 'nowrap',
       '&::-webkit-details-marker': { display: 'none' }, '& svg': { ...drawn, flex: 'none' }, [pointer]: { '&:hover': { color: link } },
     },
     '&[data-chosen] summary': { color: link },
@@ -119,12 +118,12 @@ const toolbar = {
     },
     '&[data-end] ul': { insetInline: 'auto -14px' },
     '& li button': {
-      ...plainButton, ...ring, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto 16px', alignItems: 'center', gap: '12px', width: '100%', minHeight: touch, padding: '8px 14px',
+      ...plainButton, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto 16px', alignItems: 'center', gap: '12px', width: '100%', minHeight: touch, padding: '8px 14px',
       borderRadius: '12px', textAlign: 'start', font: '500 1rem/1.5 token(fonts.ui)',
       '& small': { gridColumn: 2, color: muted, font: '400 .875rem/1.5 token(fonts.ui)', fontVariantNumeric: 'tabular-nums' },
       '& svg': { ...drawn, gridColumn: 3, strokeWidth: 1.9, color: link, visibility: 'hidden' },
       '&[aria-pressed=true]': { background: 'token(colors.bg.subtle)', '& svg': { visibility: 'visible' } },
-      [pointer]: { '&:hover': { background: 'token(colors.bg.subtle)' } },
+      ...tint,
     },
   },
 } as const;
@@ -182,7 +181,7 @@ const ledges = {
   '& .shelf-books .shelf-title': { ...clamp(2), textWrap: 'balance', [phone]: { ...clamp(3), fontSize: '1.0625rem', lineHeight: 1.47 } },
   // The one link of a book covers its cover and its lines.
   '& .shelf-books .shelf-title a::after': { content: '""', position: 'absolute', inset: 0, zIndex: layer.above, borderRadius: '6px' },
-  '& .shelf-books .shelf-title a:focus-visible': { outline: 'none', '&::after': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '6px' } },
+  '& .shelf-books .shelf-title a:focus-visible': { outline: 'none', '&::after': { ...focusRing } },
   '& .shelf-books .shelf-line': { ...clamp(3), marginTop: '6px' },
   '& .shelf-books .shelf-facts': { marginTop: '6px' },
   [phone]: {
@@ -204,12 +203,7 @@ const ledges = {
     '& > p': { color: muted, font: '400 .9375rem/1.6 token(fonts.ui)', [phone]: { fontSize: '.875rem' } },
     '& li a': { display: 'inline-block', paddingBlock: '9px', color: link, font: '500 1rem/1.6 token(fonts.ui)' },
   },
-  '& .shelf-more-button': {
-    ...plainButton, ...ring, minHeight: '52px', padding: '10px 28px', borderRadius: 'token(radii.full)', color: link, background: 'token(colors.bg.surface)', boxShadow: elevation.lightCapsule,
-    font: '600 1.0625rem/1.6 token(fonts.ui)', '@media (forced-colors: active)': { border: '1px solid ButtonText' },
-    [pointer]: { '&:hover': { background: 'token(colors.bg.subtle)' } },
-    [motion]: { transition: `transform 380ms ${easing.spring}, background-color 200ms`, '@media (hover: hover)': { '&:hover': { transform: 'translateY(-2px)' } }, '&:active': { transform: 'scale(.96)', transitionDuration: '100ms' } },
-  },
+  '& .shelf-more-button': { minHeight: '52px', borderRadius: 'token(radii.full)', fontSize: '1.0625rem' },
   '& .shelf-near > h2': { textStyle: 'list-heading', marginBottom: '16px' },
 } as const;
 
@@ -248,10 +242,9 @@ const few = {
 // The chapters of a book that shows them on its own page, or on a shelf where it stands alone.
 const chapters = {
   '& .shelf-chapters': {
-    width: 'min(100%, 40rem)', marginTop: '16px', textAlign: 'start',
+    width: 'min(100%, 40rem)', marginTop: '16px', textAlign: 'start', '& li': { borderBottom: hairline },
     '& a': {
-      ...ring, display: 'grid', gridTemplateColumns: '2rem minmax(0, 1fr)', alignItems: 'baseline', minHeight: '57px', padding: '14px 0', borderBottom: hairline, color: 'inherit', textDecoration: 'none',
-      font: '500 1.0625rem/1.65 token(fonts.ui)', '&:hover': { color: link },
+      display: 'grid', gridTemplateColumns: '2rem minmax(0, 1fr)', alignItems: 'baseline', minHeight: '56px', paddingBlock: '14px', color: 'inherit', font: '500 1.0625rem/1.65 token(fonts.ui)', ...openingRow,
     },
     '& a > span:first-child': { color: muted, fontSize: '.9375rem', fontVariantNumeric: 'tabular-nums' },
   },
@@ -270,7 +263,7 @@ const beside = {
   '& .shelf-beside .shelf-title': {
     fontSize: '1rem', lineHeight: 1.5, textWrap: 'balance',
     '& a::after': { content: '""', position: 'absolute', inset: 0, zIndex: layer.raised }, '& a:hover': { color: link },
-    '& a:focus-visible': { outline: 'none', '&::after': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '4px' } },
+    '& a:focus-visible': { outline: 'none', '&::after': { ...focusRing } },
   },
   '& .shelf-beside .shelf-facts': { display: 'flex', flexWrap: 'wrap', columnGap: '8px', marginTop: '4px', fontSize: '.875rem', '& .shelf-ongoing': { marginInlineEnd: 0 } },
   '& .shelf-beside .shelf-line': { ...clamp(3), marginTop: '4px', fontSize: '.875rem', lineHeight: 1.5, textWrap: 'balance' },
@@ -294,7 +287,7 @@ export const shelfBook = defineRecipe({
     '& .shelf-tags': {
       display: 'flex', flexWrap: 'wrap', columnGap: '18px', marginTop: '6px', font: '400 .9375rem/1.6 token(fonts.ui)', color: muted,
       '& li': { display: 'flex', alignItems: 'center', minHeight: touch },
-      '& a': { ...ring, display: 'inline-flex', alignItems: 'center', minHeight: touch, minWidth: '30px', color: 'inherit', textDecorationColor: 'token(colors.border.control)', textUnderlineOffset: '5px', '&:hover': { color: link } },
+      '& a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, minWidth: '30px', color: 'inherit', textDecorationColor: 'token(colors.border.control)', textUnderlineOffset: '5px', '&:hover': { color: link } },
       '& + .book-actions': { marginTop: '14px' },
     },
     '& .book-text .shelf-chapters': { width: '100%', marginTop: '8px' },
@@ -326,7 +319,7 @@ export const homeShelf = defineRecipe({
     },
     '& li': { flex: '0 1 184px', minWidth: 0, [phone]: { flex: '0 0 min(232px, 72vw)', scrollSnapAlign: 'start' } },
     '& [data-books="1"] li': { flexBasis: '264px', [phone]: { flexBasis: '226px' } },
-    '& a': { ...ring, position: 'relative', display: 'block', borderRadius: '5px' },
+    '& a': { position: 'relative', display: 'block', borderRadius: '5px' },
     '& .book-cover': { boxShadow: shelfCover.contact },
     [motion]: {
       '& .book-cover': { transition: `transform 420ms ${easing.settle}, box-shadow 420ms ${easing.settle}`, transformOrigin: 'bottom' },
@@ -349,14 +342,14 @@ export const shelfSheet = defineRecipe({
     '& .reader-sheet-grab': { display: 'grid', placeItems: 'start center', height: '20px', paddingTop: '10px', cursor: 'grab', touchAction: 'none', '& > span': { width: '36px', height: '5px', borderRadius: '3px', background: 'token(colors.border.default)' } },
     '& .shelf-sheet-opening': {
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', '& h2': { margin: 0, font: `700 1.375rem/1.45 ${reading}` },
-      '& button': { ...plainButton, ...ring, display: 'grid', placeItems: 'center', width: touch, height: touch, marginInlineEnd: '-6px', borderRadius: 'token(radii.full)' },
+      '& button': { ...plainButton, display: 'grid', placeItems: 'center', width: touch, height: touch, marginInlineEnd: '-6px', borderRadius: 'token(radii.full)' },
       '& button > span': { display: 'grid', placeItems: 'center', width: '32px', height: '32px', borderRadius: 'token(radii.full)', background: 'token(colors.bg.subtle)' },
     },
     '& .shelf-sheet-part': { marginBottom: '22px', '& > small': { display: 'block', marginBottom: '10px', color: muted, font: '400 .875rem/1.43 token(fonts.ui)' } },
     '& .shelf-topics': {
       display: 'flex', flexWrap: 'wrap', gap: '10px',
       '& button': {
-        ...plainButton, ...ring, minHeight: touch, minWidth: '68px', padding: '8px 18px', borderRadius: 'token(radii.full)', background: 'token(colors.bg.subtle)', color: muted, font: '500 1rem/1.5 token(fonts.ui)',
+        ...plainButton, minHeight: touch, minWidth: '68px', padding: '8px 18px', borderRadius: 'token(radii.full)', background: 'token(colors.bg.subtle)', color: muted, font: '500 1rem/1.5 token(fonts.ui)',
         '&[aria-pressed=true]': { color: link, background: 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)', '@media (forced-colors: active)': { outline: '2px solid Highlight' } },
       },
     },

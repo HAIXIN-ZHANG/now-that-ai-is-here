@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, frameSides, hairline, turningCover, motion, phone, tablet, touch, uiFont, wide } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, turningCover, motion, openingRow, phone, tablet, textLink, titleLink, touch, uiFont, wide } from './foundations.ts';
 
 // Every book's own page, the three books and the shelf books alike. Accepted design: Figma 1289:2576 and 1289:2002.
 const muted = 'token(colors.fg.muted)';
@@ -15,7 +15,7 @@ export const bookPage = defineRecipe({
     },
     '& :where(.book-body :is(h1, h2, h3, p, ul, ol, blockquote))': { margin: 0, padding: 0 }, '& :where(.book-body :is(ul, ol))': { listStyle: 'none' },
     '& .book-back': { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: '24px', '& a': { gap: '.3em', font: '500 1rem/1.5 token(fonts.ui)' } },
-    '& .page-back': { display: 'inline-flex', alignItems: 'center', minHeight: touch, color: link, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+    '& .page-back': { display: 'inline-flex', alignItems: 'center', minHeight: touch, color: link, ...textLink },
     '& .book-hero': {
       display: 'grid', gridTemplateColumns: '320px minmax(0, 1fr)', columnGap: '120px', alignItems: 'start', marginTop: '28px',
       [tablet]: { gridTemplateColumns: '220px minmax(0, 1fr)', columnGap: '44px' }, [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '24px', marginTop: '10px' },
@@ -46,12 +46,11 @@ export const bookPage = defineRecipe({
     },
     '& .book-text section': { marginTop: '52px', [phone]: { marginTop: '44px' } },
     '& :is(.book-text, .book-heading, .practice-panel, .study-routes) h2': { textStyle: 'list-heading', '&[data-reading-font]': { fontFamily: 'var(--serif)' } },
-    '& h2 a': { color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+    '& h2 a': titleLink,
     '& .book-rows': {
-      display: 'grid', gap: '8px', marginTop: '8px',
+      marginTop: '8px', '& li': { borderBottom: hairline },
       '& a': {
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: '56px', borderBottom: hairline, color: 'inherit', textDecoration: 'none', font: '500 1.0625rem/1.65 token(fonts.ui)',
-        '&:hover': { color: link }, '& span': { color: muted },
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: '56px', color: 'inherit', font: '500 1.0625rem/1.65 token(fonts.ui)', ...openingRow, '& span': { color: muted },
       },
     },
     '& .book-heading': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 24px', '& .text-action': { fontSize: '1rem' } },
@@ -88,6 +87,6 @@ export const otherBooks = defineRecipe({
     '& small': { display: 'block', marginTop: '6px', color: muted, font: uiFont('label', 1.5) },
     '& .entry-place + small': { marginTop: 0 },
     '& .entry-actions': { display: 'flex', flexWrap: 'wrap', gap: '0 20px' },
-    '& .entry-actions a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, color: link, textDecoration: 'none', font: uiFont('subhead', 1.6, 500), '&:hover': { textDecoration: 'underline' } },
+    '& .entry-actions a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, color: link, font: uiFont('subhead', 1.6, 500), ...textLink },
   },
 });

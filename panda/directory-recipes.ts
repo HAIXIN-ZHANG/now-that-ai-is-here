@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { frameSides, hairline, phone, tablet, touch, uiFont, wide } from './foundations.ts';
+import { frameSides, hairline, phone, pointer, tablet, textLink, tint, titleLink, touch, uiFont, wide } from './foundations.ts';
 
 // Contents pages and the English lists that point to Chinese chapters.
 
@@ -9,8 +9,8 @@ export const pageColumn = defineRecipe({
   base: {
     width: 'min(100% - 44px, 760px)', marginInline: 'auto', paddingBlock: '8px 48px', overflowWrap: 'anywhere',
     '& .page-back': {
-      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none',
-      font: uiFont('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
+      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)',
+      font: uiFont('subhead', 1.45, 500), ...textLink,
     },
     '& h1': { margin: 0, font: '700 2rem/1.375 token(fonts.ui)', letterSpacing: 0, textWrap: 'balance' },
     '@media (min-width: 768px)': { paddingBlock: '28px 64px', '& h1': { fontSize: '2.25rem' } },
@@ -22,10 +22,12 @@ export const chapterRows = defineRecipe({
   className: 'chapter-rows',
   base: {
     listStyle: 'none', margin: 0, padding: 0, borderRadius: '20px', background: 'token(colors.bg.inset)',
-    '& > li': { position: 'relative', margin: 0, paddingInline: '20px', borderTop: hairline, '&:first-child': { borderTop: 0 } },
+    '& > li': { position: 'relative', margin: 0, paddingInline: '20px', borderTop: hairline, '&:first-child': { borderTop: 0, borderStartRadius: '20px' }, '&:last-child': { borderEndRadius: '20px' } },
+    // The whole row, up to the edges of the card, shows that it opens.
+    [pointer]: { '& > li:has(a:hover):not(:active)': { background: 'token(colors.state.hover)' } }, '& > li:has(a:active)': { background: 'token(colors.state.pressed)' },
     '& :is(a, p[aria-disabled])': {
       display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '52px', margin: 0, paddingBlock: '14px',
-      color: 'token(colors.fg.default)', textDecoration: 'none', font: '500 1rem/1.5 token(fonts.ui)',
+      color: 'token(colors.fg.default)', textDecoration: 'none', borderRadius: '12px', font: '500 1rem/1.5 token(fonts.ui)',
       '&:lang(en)': { fontWeight: 600 },
     },
     '& p[aria-disabled]': { color: 'token(colors.fg.muted)' },
@@ -36,7 +38,6 @@ export const chapterRows = defineRecipe({
     // Beside the first line of its title, inside the same link area.
     '& li > .directory-chapter-number': { position: 'absolute', insetBlockStart: '14px', pointerEvents: 'none' },
     '& .directory-chapter-title': { flex: 1, minWidth: 0, overflowWrap: 'anywhere' },
-    '& a:hover .directory-chapter-title': { textDecoration: 'underline' },
     '& :is(.directory-chapter-state, .directory-chapter-language)': {
       flex: 'none', color: 'token(colors.fg.muted)', font: uiFont('label', 1.5),
     },
@@ -52,7 +53,7 @@ export const contentsPage = defineRecipe({
     '& h1': { textStyle: 'page-title', margin: '4px 0 0' },
     '& .contents-side > div > p': { margin: '4px 0 0', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) },
     '& .contents-side a:not(.contents-parts li a), & .text-link': {
-      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)', textDecoration: 'none', font: '500 1rem/1.5 token(fonts.ui)', '&:hover': { textDecoration: 'underline' },
+      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)', font: '500 1rem/1.5 token(fonts.ui)', ...textLink,
     },
     '& .contents-parts': {
       marginTop: '24px', '& ul': { margin: 0, padding: 0, listStyle: 'none' }, '& a': { textDecoration: 'none' },
@@ -63,7 +64,7 @@ export const contentsPage = defineRecipe({
         '& li a': {
           display: 'grid', gridTemplateColumns: 'minmax(3.5rem, max-content) minmax(0, 1fr)', columnGap: '12px', alignItems: 'baseline', minHeight: '48px', padding: '12px 16px', borderRadius: '14px',
           color: 'token(colors.fg.default)', font: '500 token(fontSizes.ui.subhead)/1.6 token(fonts.ui)', '&:focus-visible': { outlineOffset: '-2px' },
-          '&:hover': { background: 'token(colors.state.hover)' },
+          ...tint,
           '&[aria-current]': { color: 'token(colors.fg.link)', background: 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)', fontWeight: 700, '& small': { color: 'inherit' } },
         },
         '& small': { color: 'token(colors.fg.muted)', font: 'inherit', fontSize: 'token(fontSizes.ui.label)', '[aria-current] > &': { fontWeight: 700 } },
@@ -71,7 +72,7 @@ export const contentsPage = defineRecipe({
       [tablet]: { '& li a': { gridTemplateColumns: 'minmax(0, 1fr)' }, '& span': { textWrap: 'pretty' } },
       // On a phone the short names stand in a few lines above the chapters.
       [phone]: {
-        marginTop: '10px', '& ul': { display: 'flex', flexWrap: 'wrap', columnGap: '18px' }, '& li a': { display: 'inline-flex', alignItems: 'center', minWidth: touch, minHeight: touch, color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 500) }, '& small': { font: 'inherit' },
+        marginTop: '10px', '& ul': { display: 'flex', flexWrap: 'wrap', columnGap: '18px' }, '& li a': { display: 'inline-flex', alignItems: 'center', minWidth: touch, minHeight: touch, color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 500), ...textLink }, '& small': { font: 'inherit' },
         '& li span': { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' },
       },
     },
@@ -89,7 +90,7 @@ export const contentsPage = defineRecipe({
       '& > section:not(.continue-reading) + section': { marginTop: '44px', [phone]: { marginTop: '36px' } },
       '& h2:not(.visually-hidden)': {
         textStyle: 'list-heading', margin: '0 0 16px', scrollMarginBlockStart: '5rem', color: 'token(colors.fg.default)',
-        '& a': { color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+        '& a': titleLink,
       },
       '& .chapter-rows + .chapter-rows': { marginTop: '8px' },
       '& .continue-reading': { marginBottom: '32px' },
@@ -118,9 +119,9 @@ export const notePage = defineRecipe({
     },
     '& .note-actions button': {
       minHeight: touch, padding: 0, border: 0, background: 'none', color: 'token(colors.fg.link)', cursor: 'pointer',
-      textAlign: 'start', textDecoration: 'none', font: uiFont('subhead', 1.45, 500), '&:hover': { textDecoration: 'underline' },
+      textAlign: 'start', font: uiFont('subhead', 1.45, 500), ...textLink,
     },
-    '& .section-copy-status': { margin: 0, color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
+    '& .section-copy-status': { margin: 0, font: uiFont('label', 1.5) },
   },
 });
 

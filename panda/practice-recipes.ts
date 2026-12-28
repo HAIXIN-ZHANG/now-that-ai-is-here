@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, frameSides, hairline, phone, radius, tablet, touch, uiFont, wide } from './foundations.ts';
+import { elevation, focusRing, frameSides, hairline, motion, openingRow, phone, pointer, radius, tablet, tint, touch, uiFont, wide } from './foundations.ts';
 
 // Practice: the index, how-to-use, project, direction and list pages in the shared page column, and a page for each topic.
 const serif = 'token(fonts.readingChinese)';
@@ -100,10 +100,6 @@ export const practicePage = defineRecipe({
       '& h2': { margin: 0 },
     },
 
-    '& :is(a, summary, pre):focus-visible': {
-      outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '2px',
-    },
-
     '& .practice-steps': {
       display: 'grid', counterReset: 'step',
       '& li': {
@@ -202,7 +198,7 @@ export const practicePage = defineRecipe({
         '& > span:first-child': { color: 'token(colors.fg.muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
       },
       '& li > div': { color: 'token(colors.fg.muted)' },
-      '& li > a:hover': { background: 'token(colors.bg.hover)' },
+      '& li > a': tint,
       '& li > a[aria-current]': {
         background: 'token(colors.bg.selected)', color: 'token(colors.fg.link)', fontWeight: 700,
         '& > span:first-child': { color: 'inherit' },
@@ -284,6 +280,16 @@ const directions = {
       '& img': { gridRow: '1 / span 2', height: 'auto', alignSelf: 'center' }, '& h3': { marginTop: 0, alignSelf: 'end' },
       '& p': { display: 'flex', flexWrap: 'wrap', columnGap: '18px' },
     },
+    // A card with one link opens as a whole.
+    [wide]: {
+      '& > li:has(p > a:only-child)': {
+        position: 'relative', '& a::after': { content: '""', position: 'absolute', inset: 0, borderRadius: radius.large }, '& a:active': { background: 'none', boxShadow: 'none' },
+        '& a:focus-visible': { outline: 'none', '&::after': focusRing },
+        [pointer]: { '&:hover:not(:active)': { boxShadow: elevation.cardHover } },
+        '&:active': { backgroundImage: 'linear-gradient(token(colors.state.pressed) 0 0)' },
+        [motion]: { transition: 'box-shadow 300ms' },
+      },
+    },
     // On phones the directions are the rows of one card.
     [phone]: {
       ...sheet, display: 'block',
@@ -300,7 +306,7 @@ const directions = {
 const fields = {
   '& .practice-topics': {
     '& li + li': { borderTop: hairline },
-    '& :is(a, li > span)': { display: 'flex', width: '100%', minHeight: touch, color: 'inherit', font: '500 1rem/1.5 token(fonts.ui)' },
+    '& :is(a, li > span)': { display: 'flex', minHeight: touch, color: 'inherit', font: '500 1rem/1.5 token(fonts.ui)' }, '& a': openingRow,
     '& li > span': { alignItems: 'center', justifyContent: 'space-between', gap: '12px', color: 'token(colors.fg.muted)' },
     '& small': { flex: 'none' },
   },

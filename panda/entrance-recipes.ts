@@ -100,7 +100,7 @@ export const landingHeader = defineRecipe({
       outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '-2px',
       '@media (forced-colors: active)': { outlineColor: 'Highlight' },
     },
-    '@media (hover: hover)': { '& :is(.v4-home-sections a:not([aria-current]), .v4-home-language, button):hover': { background: 'token(colors.state.hover)' } },
+    '@media (hover: hover)': { '& :is(.v4-home-sections a:not([aria-current]), .v4-home-language, button):hover:not(:active)': { background: 'token(colors.state.hover)' } },
     '& :is(.v4-home-sections a:not([aria-current]), .v4-home-language, button):active': { background: 'token(colors.state.pressed)' },
     '@media (scripting: none)': { '& .search-trigger, & .appearance-control': { display: 'none' } },
     [`@container home-bar (width < ${oneRow})`]: {
@@ -170,8 +170,9 @@ export const resumeCard = defineRecipe({
       '&:has(.resume-picture)': { paddingInlineStart: '18px' },
       '& strong': { fontSize: '1.25rem', lineHeight: 1.4 },
     },
+    '&:active': { backgroundImage: 'linear-gradient(token(colors.state.pressed) 0 0)' },
     '@media (hover: hover)': {
-      '&:hover': {
+      '&:hover:not(:active)': {
         color: 'token(colors.fg.default)',
         boxShadow: elevation.stripHover,
         '&::after': { opacity: 1 },
@@ -185,7 +186,7 @@ export const resumeCard = defineRecipe({
       '@media (hover: hover)': {
         '&:hover': {
           transform: 'translateY(-2px)',
-          '& .resume-picture': { transform: 'rotate(-3deg) scale(1.03)' },
+          '& .resume-picture': { transform: 'rotate(-3deg)' },
           '& .resume-go svg': { transform: 'translateX(3px)' },
         },
       },
