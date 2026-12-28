@@ -83,7 +83,7 @@ export function BookOutline({ id, locale, rows, open, onClose }: {
       <small>{parts ? <>{bookShortName(id, locale)} · {rows.length + parts}</> : bookScope(id, locale)}</small>
       <Button visual={null} onClick={onClose}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></Button>
     </div>
-    <div ref={cutThroughRow}>{rows.map(row => <Link prefetch={false} href={row.href} key={row.href}>
+    <div ref={cutThroughRow}>{rows.map(row => <Link prefetch={false} href={row.href} key={row.href} data-word={row.label.length > 2 || undefined}>
       <small>{row.label}</small>{row.title}
       {row.draft && <small className="shelf-draft">{getMessages(locale).draft}</small>}
       <span aria-hidden="true">→</span>

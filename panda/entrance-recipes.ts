@@ -15,13 +15,19 @@ export const bookOutline = {
   '& .shelf-outline > div:first-child': { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   '& .shelf-outline > div:last-child': {
     maxHeight: 'max(176px,11rem)', overflow: 'auto', overscrollBehavior: 'contain', scrollbarWidth: 'thin',
+    containerType: 'inline-size',
   },
   '& .shelf-outline a': {
-    display: 'grid', gridTemplateColumns: '1.75rem 1fr auto', alignItems: 'center', gap: '10px',
+    display: 'grid', gridTemplateColumns: 'var(--label, 1.75rem) 1fr auto', alignItems: 'center', gap: '10px',
     minHeight: touch, color: 'inherit',
     font: '400 token(fontSizes.ui.subhead)/1.6 var(--face)', borderTop: 'var(--hair)', textDecoration: 'none',
   },
-  '& .shelf-outline a:has(.shelf-draft)': { gridTemplateColumns: '1.75rem 1fr auto auto' },
+  '& .shelf-outline a:has(.shelf-draft)': { gridTemplateColumns: 'var(--label, 1.75rem) 1fr auto auto' },
+  // The column holds a number or two Chinese characters. A word such as Preface takes the room it needs,
+  // and a line of its own where large text would leave its title only a few letters wide.
+  '& .shelf-outline a[data-word]': { '--label': 'max-content', '@container (max-width: 15rem)': { rowGap: 0, gridTemplateColumns: '1fr auto' } },
+  '& .shelf-outline a[data-word]:has(.shelf-draft)': { '@container (max-width: 15rem)': { gridTemplateColumns: '1fr auto auto' } },
+  '& .shelf-outline a[data-word] small:first-child': { whiteSpace: 'nowrap', '@container (max-width: 15rem)': { gridColumn: '1 / -1' } },
   '& .shelf-outline a:focus-visible': { outlineOffset: '-2px' },
   '& .shelf-outline a span, & .shelf-outline a:hover': { color: 'token(colors.fg.link)' },
 } as const;
