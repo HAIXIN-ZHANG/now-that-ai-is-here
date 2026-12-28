@@ -10,10 +10,10 @@ import { localEntries } from '../site/content/local-edition.ts';
 import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
 import { parseBasePath } from '../site/config/deployment.ts';
 import firstPrint from '../book/print/volume-one/edition.json' with { type: 'json' };
-import { inCatalogue } from '../site/config/books.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { revisedVolumeOnePdf, volumeOnePdf, volumeTwoProofs } from '../site/content/downloads.ts';
 import { previewRoutes } from '../site/content/preview-routes.ts';
+import { shelfFiles } from '../site/content/shelf-files.ts';
 import { site } from '../site/config/site.ts';
 
 export const pagesBasePath = site.publicBasePath;
@@ -143,15 +143,16 @@ export async function writeReleaseMetadata(directory: string, commit: unknown, b
   assert.deepEqual(additionalPages, metadata.additional.map(page => page.route.slice(1) + 'index.html').sort(),
     'Additional book pages differ from release scope');
   const indexes = inventory.filter(file => file.startsWith('search-index/') && file.endsWith('.json'));
-  const directories = metadata.additional.filter(page => page.kind === 'directory');
-  const indexesOf = (pages: typeof directories) => pages.map(page => 'search-index/' + page.bookId + '-' + page.locale + '.json');
-  const catalogueIndexes = ['search-index/zh.json', 'search-index/en.json', ...indexesOf(directories.filter(page => page.bookId !== 'series' && inCatalogue(page.bookId)))];
-  const sheetIndexes = [...catalogueIndexes, ...indexesOf(directories.filter(page => page.bookId !== 'series' && !inCatalogue(page.bookId)))];
-  // The quick search across books does not open shelf books, so they have no index for it.
-  const paletteIndexes = catalogueIndexes.map(file => file.replace('search-index/', 'search-index/palette-'));
-  const suggestions = ['search-index/suggestions-en.json', 'search-index/suggestions-zh.json'];
-  assert.deepEqual(indexes, [...sheetIndexes, ...paletteIndexes, ...suggestions].sort(),
+  // One for each reading edition, and one for each language with everything outside the books.
+  const editionIndexes = metadata.additional.filter(page => page.kind === 'directory' && page.bookId !== 'series')
+    .map(page => `search-index/${page.bookId}-${page.locale}.json`);
+  assert.deepEqual(indexes, ['en', 'zh', 'site-en', 'site-zh'].map(name => `search-index/${name}.json`).concat(editionIndexes).sort(),
     'Search indexes differ from release scope');
+  const shelf = shelfFiles();
+  assert.deepEqual(inventory.filter(file => file.startsWith('shelf-files')), shelf.map(({ file }) => 'shelf-files/' + file).sort(), 'Shelf files differ from release scope');
+  for (const { file, read } of shelf) {
+    assert.ok(read().equals(await readFile(path.join(directory, 'shelf-files', file))), `shelf-files/${file} is not the file of the present shelf`);
+  }
   for (const pdf of Object.values(metadata.pdfs)) {
     verifyPdfBytes(pdf, await readFile(path.join(directory, pdf.path.slice(1))));
   }

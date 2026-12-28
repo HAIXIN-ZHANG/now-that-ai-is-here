@@ -3,10 +3,10 @@ import Link from 'next/link';
 import { bookCatalog, bookRoot, bookScope, bookShortName, hasEdition, openEdition, readingRoot, type CatalogueId } from '../config/books.ts';
 import { bookSelectionPath, localePath, type Locale } from '../config/i18n.ts';
 import { homeText, readingMetadata } from '../config/page-metadata.ts';
-import { sectionName } from '../config/sections.ts';
+import { sectionName } from '../config/site-sections.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
-import { englishEditionCounts, englishIsComplete, englishReadingRange } from '../content/english-edition.ts';
+import { englishEditionCounts, englishIsComplete, englishOverviewLabel, englishReadingRange } from '../content/english-edition.ts';
 import { nodeText } from '../content/markdown.ts';
 import { allPlaces } from '../content/practice.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
@@ -50,8 +50,9 @@ async function volumeOne(locale: Locale) {
   const chinese = await getRevisedBook(), texts = locale === 'zh' ? chinese : await getReaderEnglishBook();
   const counts = englishEditionCounts(chinese.map(chapter => chapter.entry));
   const scope = bookCatalog.work.editions[locale].availability(texts.length);
+  const overviews = counts.overview > 0 ? ` Also available: ${englishOverviewLabel(counts.overview)}.` : '';
   return { texts, line: firstQuestion[locale],
-    scope: locale === 'zh' || englishIsComplete(counts) ? scope : `${scope} Available in English: ${englishReadingRange(counts)}.` };
+    scope: locale === 'zh' || englishIsComplete(counts) ? scope : `${scope} Available in English: ${englishReadingRange(counts)}.${overviews}` };
 }
 
 function companion(id: Exclude<CatalogueId, 'work'>, locale: Locale) {

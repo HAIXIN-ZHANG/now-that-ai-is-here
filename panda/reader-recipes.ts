@@ -165,7 +165,7 @@ export const seriesPage = defineRecipe({
   base: {
     width: '100%', minHeight: '100svh',
     '&, & > main': { display: 'flex', flexDirection: 'column' },
-    '& main > .reader-missing': { width: 'min(100% - 44px, 390px)' },
+    '& main > .reader-missing': { width: 'calc(100% - 28px)' },
     '@media (scripting: enabled)': { '& .reader-missing[data-auxiliary]': { display: 'none' } },
   },
 });

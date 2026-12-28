@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { withBasePath } from '../../config/deployment.ts';
-import { shelfName } from '../../config/shelf-section.ts';
 import { booksBeforeSearch, booksPerBatch, rowEdition, shelfOrders, type ShelfFilter, type ShelfList, type ShelfMatch } from '../../content/shelf-list.ts';
 import { shelfAnswer } from '../../content/shelf-text.ts';
 import { searchChapters } from '../search/search-openers.ts';
@@ -16,7 +15,11 @@ import { ChosenFilters, FilterMenus, FilterSheet, OrderMenu, Segments } from './
 import { StartBook, type StartingBook } from '../reading/start-book.tsx';
 import { bookLeftBy, useShelfView } from './use-shelf-view.ts';
 
-type Props = { list: ShelfList; titles: CoverTitles; /** The way into the only book, while there is one. */ only?: StartingBook };
+type Props = {
+  /** The section's name. Imported here, it would be in a public script while the shelf is closed. */
+  name: string;
+  list: ShelfList; titles: CoverTitles; /** The way into the only book, while there is one. */ only?: StartingBook
+};
 
 function Ledges({ matches, few, line, level, list, titles, language, onLeave }: {
   matches: readonly ShelfMatch[]; few?: number; line?: boolean; level?: 'h3'; language?: ShelfFilter['language']; onLeave: (event: MouseEvent) => void;
@@ -29,7 +32,7 @@ function Ledges({ matches, few, line, level, list, titles, language, onLeave }: 
 }
 
 /** The shelf with a single book on it. */
-function OnlyBook({ list, titles, only }: Required<Props>) {
+function OnlyBook({ list, titles, only }: Required<Omit<Props, 'name'>>) {
   const [open, setOpen] = useState(false);
   const row = list.books[0], edition = rowEdition(row, list.locale), foreign = edition.language !== list.locale ? edition.language : undefined;
   return <div className="shelf-rows" data-few="1">
@@ -51,7 +54,7 @@ function OnlyBook({ list, titles, only }: Required<Props>) {
   </div>;
 }
 
-export function ShelfBrowser({ list, titles, only }: Props) {
+export function ShelfBrowser({ name, list, titles, only }: Props) {
   const { view, text, type, apply, showMore, leaveBy } = useShelfView(list);
   const { filter, query, order, shown } = view;
   const page = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
@@ -93,7 +96,7 @@ export function ShelfBrowser({ list, titles, only }: Props) {
   const filters = { list, filter, query, choose };
   // Always every kind on the shelf: a control that changes its shape under a typed word is hard to hit.
   const kinds = Object.entries(list.categories).map(([id, name]) => ({ id, name }));
-  if (list.books.length === 1 && only) return <section className="shelf-panel" aria-label={shelfName.zh}><OnlyBook list={list} titles={titles} only={only} /></section>;
+  if (list.books.length === 1 && only) return <section className="shelf-panel" aria-label={name}><OnlyBook list={list} titles={titles} only={only} /></section>;
   return <div ref={page}>
     {searchable && <div className="shelf-find">
       <form role="search" className="shelf-search" onSubmit={submit}>
@@ -108,7 +111,7 @@ export function ShelfBrowser({ list, titles, only }: Props) {
       <Segments label="类别" options={kinds} chosen={filter.category} choose={category => choose({ ...filter, category })} />
     </div>}
     <p className="visually-hidden" role="status">{(searchable || conditions) && answer}</p>
-    <section className="shelf-panel" aria-label={shelfName.zh}>
+    <section className="shelf-panel" aria-label={name}>
       {(searchable || conditions) && <div className="shelf-toolbar" data-none={found.length ? undefined : true}>
         <div className="shelf-answer">
           {found.length ? <p className="shelf-count" tabIndex={-1}>{answer}</p> : <h2 className="shelf-count" tabIndex={-1}>{answer}</h2>}

@@ -162,7 +162,7 @@ test.describe('Continue reading', () => {
     await open(page, browser);
     const section = await page.locator('article h2').nth(1).getAttribute('id');
     await open(page, browser + '#' + encodeURIComponent(section!));
-    await page.getByRole('button', { name: '搜索章节', exact: true }).press('Enter');
+    await page.getByRole('button', { name: '搜索全站', exact: true }).press('Enter');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: '阅读设置', exact: true }).press('Enter');
     await page.keyboard.press('Escape');

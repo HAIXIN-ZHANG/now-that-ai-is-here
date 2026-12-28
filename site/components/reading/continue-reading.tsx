@@ -1,16 +1,14 @@
 'use client';
 
-import { englishStatus } from '../../content/english-edition.ts';
 import { prepareContinue } from './resume-point.ts';
 import { useSyncExternalStore, type SyntheticEvent } from 'react';
 import { bookRoot, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
-import { alternateLocalePath, getMessages } from '../../config/i18n.ts';
+import { getMessages } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
 import { parseReadingPosition, resolveReadingPosition, withdrawnChapter } from '../../reading-progress/model.ts';
 import { getServerReadingSnapshot, readingStore } from '../../reading-progress/store.ts';
-import { action } from '../../styled-system/recipes/action.js';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
 import { adaptationNote } from '../../styled-system/recipes/adaptation-note.js';
 import { readingRestart } from '../../styled-system/recipes/reading-restart.js';
@@ -52,22 +50,6 @@ export function RecoveredSectionLink({ locale, result }: {
     href={withBasePath(result.recovered.href, process.env.NEXT_PUBLIC_BASE_PATH)}>
     {locale === 'zh' ? '回到原小节' : 'Return to the same section'} · {result.recovered.title}
   </a>;
-}
-
-export function HomeReadingAction({ locale, chapters, english, firstLabel }: Omit<ReadingProps, 'bookId'> & { firstLabel: string }) {
-  const result = useLastPosition(locale, chapters, english);
-  const copy = getMessages(locale).continueReading;
-  const label = result?.stale ? copy.restart : result ? copy.resume : firstLabel;
-  const firstChapter = locale === 'zh' ? chapters[0].href : alternateLocalePath(chapters[0].href, 'zh');
-  return <div className="home-reading-action">
-    <a className={action({ visual: 'primary' })} hrefLang={locale} aria-describedby={result?.stale ? 'last-section changed-section' : result ? 'last-section' : undefined}
-      onClick={result?.onContinue} href={withBasePath(result?.href ?? firstChapter, process.env.NEXT_PUBLIC_BASE_PATH)}>
-      {label} <span aria-hidden="true">→</span>
-    </a>
-    {result ? <small id="last-section">{result.heading?.title ?? result.chapter.title}{locale === 'en' ? ` · ${englishStatus(result.chapter.chapterId)}` : ''}</small> : null}
-    <RecoveredSectionLink locale={locale} result={result} />
-    {result?.stale ? <small id="changed-section">{copy.fallback}</small> : null}
-  </div>;
 }
 
 export function ContinueReading({ locale, chapters, english, bookId = 'work', compact = false, former }: ReadingProps & { compact?: boolean; former?: FormerChapters }) {

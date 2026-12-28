@@ -1,121 +1,115 @@
 import { defineRecipe } from '@pandacss/dev';
-import { actionBase } from './recipes.ts';
-import { elevation, hairline, layer, radius, touch } from './foundations.ts';
+import { elevation, hairline, pointer, radius, searchInput, textLink, tint, touch, uiFont } from './foundations.ts';
 
+const muted = 'token(colors.fg.muted)', link = 'token(colors.fg.link)';
+const reading = 'token(fonts.readingChinese)', readingEnglish = 'token(fonts.readingEnglish)';
+// These stand at the edge of a part that cuts off what reaches past it.
+const ring = { '&:focus-visible': { outlineOffset: '-2px' } } as const;
+const plain = { padding: 0, border: 0, background: 'none', cursor: 'pointer', ...ring } as const;
+// The search window has its own width at which it fills the screen.
+const wide = '@media (min-width: 600px)', phone = '@media (max-width: 599px)';
+const chosen = 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)';
 
-// The search panel inside one book. The cross-book palette below sits in the same dialog.
-export const searchDialog = defineRecipe({
-  className: 'search-dialog',
+// The rows that lead to the sections: links on a missing page, options in the search window.
+export const sectionLinks = defineRecipe({
+  className: 'section-links',
   base: {
-    position: 'fixed', inset: 'min(110px, 14vh) 0 auto', width: 'min(640px, calc(100% - 32px))',
-    maxHeight: 'calc(100dvh - min(110px, 14vh) - 16px)', margin: '0 auto', padding: 0, overflow: 'auto',
-    borderRadius: 'token(radii.shape.panel)', boxShadow: elevation.searchDialog,
-    font: '400 1rem/1.5 token(fonts.ui)',
-    '& .search-toolbar': {
-      display: 'flex', alignItems: 'center', gap: '4px', padding: '8px 12px', borderBottom: hairline,
-      position: 'sticky', top: 0, zIndex: layer.raised, background: 'token(colors.bg.canvas)',
+    '& > a': {
+      display: 'flex', alignItems: 'center', gap: '16px', minHeight: '85px', padding: '14px 16px', borderBottom: hairline,
+      color: 'token(colors.fg.default)', textDecoration: 'none', font: uiFont('subhead', 1.6), ...ring,
+      // In the search window the row under the pointer is the chosen one.
+      '&:not([role])': tint,
+      '&:last-child': { borderBottom: 0 },
+      '&[aria-selected=true]': { background: chosen },
+      '@media (forced-colors: active)': { '&[aria-selected=true]': { outline: 'token(borderWidths.stroke.focus) solid Highlight', outlineOffset: '-2px' } },
     },
-    '& .search-field': {
-      flex: 1, flexWrap: 'nowrap', alignItems: 'center', minWidth: 0, gap: 0, paddingInlineStart: '10px',
-      borderRadius: 'token(radii.shape.control)', background: 'token(colors.bg.subtle)',
-      // Include the icon in the focus indicator and keep the ring inside the sheet.
-      '&:has(input:focus-visible)': { outline: '1.5px solid token(colors.accent.default)', outlineOffset: '-1.5px' },
-      '& > .search-trigger-icon': { display: 'block', inlineSize: '16px', blockSize: '16px', flex: 'none' },
-      '& input': {
-        minInlineSize: 0, minBlockSize: '42px', background: 'transparent', border: 0, borderRadius: 'inherit', font: 'inherit',
-        '&::placeholder': { color: 'token(colors.fg.muted)', opacity: 1 },
-        '&::-webkit-search-cancel-button': { display: 'none' },
-        '&:focus-visible': { outline: 'none', boxShadow: 'none' },
-      },
-    },
-    '& :is(.search-clear, .search-close)': {
-      ...actionBase, flex: 'none', borderColor: 'transparent', background: 'transparent', color: 'token(colors.fg.link)',
-    },
-    '& .search-across': { display: 'none', '@media (min-width: 1024px)': { display: 'inline-flex' } },
-    '& .search-feedback': { margin: 0, padding: 0, border: 0, borderRadius: 0, background: 'transparent' },
-    '& .search-status': { margin: 0, padding: '8px 16px', font: '500 token(fontSizes.ui.label)/1.45 token(fonts.ui)' },
-    '& .search-feedback:not(:has(.search-results))': {
-      padding: '24px 22px 32px', textAlign: 'center', overflowWrap: 'anywhere',
-      '& .search-status': { fontSize: '1.0625rem', padding: '0 0 12px' },
-      '& > a': { display: 'inline-grid', placeItems: 'center', minHeight: touch },
-    },
-    '& .search-feedback[data-empty]': { paddingBlockStart: '48px' },
-    '& .search-results li': { padding: 0, scrollMarginBlockStart: '62px', borderColor: 'token(colors.border.default)' },
-    '& .search-results li:is(:hover, :focus-within), & .search-results:not(:has(a:focus)) li:first-child': {
-      backgroundColor: 'token(colors.bg.subtle)',
-    },
-    '& .search-results a': {
-      padding: '8px 16px 0', scrollMarginBlockStart: '62px', color: 'token(colors.fg.default)',
-      '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '-2px' },
-      '&:only-child': { paddingBlockEnd: '8px' },
-    },
-    '& .search-results p': { padding: '0 16px 10px', margin: 0 },
-    '& .search-results strong': { font: '650 1rem/1.5 token(fonts.readingEnglish)' },
-    '&:lang(zh) .search-results strong': { fontFamily: 'token(fonts.readingChinese)' },
-    '& .search-results mark': { color: 'token(colors.fg.default)', background: 'token(colors.bg.selected)', fontWeight: 700 },
-    '& .search-palette-footer': {
-      display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '6px 16px', padding: '10px 16px',
-      fontSize: 'token(fontSizes.ui.footnote)', color: 'token(colors.fg.muted)',
-    },
-    '& .search-scope': { maxWidth: '100%', textWrap: 'pretty' },
-    '@media (max-width: 599px)': {
-      inset: 0, width: '100%', height: '100dvh', maxHeight: '100dvh', maxWidth: 'none', border: 0, borderRadius: 0,
-      '& .search-toolbar': { padding: 'max(4px, env(safe-area-inset-top)) 12px 4px' },
-      '& .search-palette-footer > span:first-child': { display: 'none' },
-    },
-    // An upright tablet uses a bottom sheet for every reader panel.
-    '@media (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
-      '.reader-dock &': {
-        inset: 'auto 0 0', width: 'min(560px, 100%)', margin: '0 auto', borderRadius: radius.sheetTop,
-        paddingBottom: 'env(safe-area-inset-bottom)',
-        '& button': { minInlineSize: '44px' },
-        '& .search-field input': { minBlockSize: '44px' },
-      },
-    },
+    '& > a > span:first-child': { flex: '1 1 7rem', minWidth: 0 },
+    // With large text the language moves below the name, so a name is never broken in the middle.
+    '& > a:has(.section-language)': { flexWrap: 'wrap', rowGap: '4px' },
+    '& strong': { display: 'block', font: `700 1.25rem/1.5 "Vibe Heading Serif", ${reading}` },
+    '&:lang(en) strong': { font: `700 1.25rem/1.5 ${readingEnglish}` },
+    '& .section-line': { display: 'block', color: muted },
+    '& .section-language': { flex: 'none', color: link },
+    '& svg': { flex: 'none', width: '20px', height: '20px', fill: 'none', stroke: link, strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
   },
 });
 
-export const desktopPalette = defineRecipe({
-  className: 'desktop-palette',
+// The one search window: 760 px wide over a page, the whole screen on a phone.
+export const searchDialog = defineRecipe({
+  className: 'search-dialog',
   base: {
-    font: 'token(fontSizes.ui.subhead)/1.48 token(fonts.ui)', overflowWrap: 'anywhere', color: 'token(colors.fg.default)',
-    '& .search-toolbar': { minHeight: '56px' },
-    '& input': { color: 'inherit', width: '100%' },
-    '& :is(footer, small, .search-toolbar > span, .palette-list p)': {
-      color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.footnote)/1.45 token(fonts.ui)',
+    position: 'fixed', inset: 'min(96px, 11vh) 0 auto', width: 'min(760px, 100% - 32px)', maxWidth: 'none', maxHeight: 'calc(var(--search-height, 100dvh) - min(96px, 11vh) - 16px)',
+    margin: '0 auto', padding: 0, border: 0, borderRadius: radius.large, overflow: 'hidden', boxShadow: elevation.searchDialog,
+    color: 'token(colors.fg.default)', background: 'token(colors.bg.surface)', font: '400 1rem/1.6 token(fonts.ui)', overflowWrap: 'anywhere',
+    '&::backdrop': { background: 'token(colors.shadow.overlay)' },
+    '&[open]': { display: 'flex' },
+    [phone]: { inset: 'var(--search-top, 0px) 0 auto', width: '100%', height: 'var(--search-height, 100dvh)', maxHeight: 'none', borderRadius: 0 },
+    '@media (forced-colors: active)': { border: '1px solid CanvasText' },
+
+    '& .search-window': { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', containerType: 'inline-size' },
+    '& .search-bar': {
+      flex: 'none', display: 'flex', alignItems: 'center', gap: '18px', padding: '14px 24px 14px 14px', borderBottom: hairline,
+      [phone]: { gap: '4px', padding: 'calc(10px + env(safe-area-inset-top)) 10px 10px 14px' },
     },
-    '& .palette-body': { display: 'grid', gridTemplateColumns: '292px 1fr', height: 'min(432px, 75dvh - 114px)' },
-    '& :is(.palette-list, .palette-preview)': { overflow: 'auto', overscrollBehavior: 'contain' },
-    '& .palette-list': {
-      padding: '24px 12px', borderRight: hairline,
-      '& [role=group]': { marginBottom: '18px' },
-      '& p': { margin: '0 12px 9px' },
-      '& a': {
-        display: 'grid', gridTemplateColumns: '2ch 1fr', columnGap: '8px', alignContent: 'center', padding: '10px 12px',
-        minHeight: '66px', borderRadius: 'token(radii.shape.control)', color: 'inherit', textDecoration: 'none',
+    '& .search-field': {
+      flex: 1, minWidth: 0, position: 'relative',
+      '& .search-trigger-icon': { position: 'absolute', insetBlock: 0, insetInlineStart: '20px', marginBlock: 'auto', width: '24px', height: '24px', pointerEvents: 'none' },
+      '& input': {
+        ...searchInput, minHeight: '48px', padding: '9px 52px 9px 56px', backgroundColor: 'token(colors.bg.canvas)', boxShadow: 'inset 0 0 0 1px token(colors.border.field)', font: '500 1.0625rem/1.65 token(fonts.ui)',
       },
-      '& .palette-number': { textAlign: 'end', fontVariantNumeric: 'tabular-nums' },
-      '& small': { gridColumn: 2 },
-      '& [aria-selected=true]': { background: 'token(colors.bg.subtle)', color: 'token(colors.fg.link)' },
+      '& button': {
+        ...plain, position: 'absolute', insetBlock: 0, insetInlineEnd: '4px', display: 'grid', placeItems: 'center', width: touch, height: touch, marginBlock: 'auto', borderRadius: 'token(radii.full)',
+        '& circle': { fill: muted }, '& path': { fill: 'none', stroke: 'token(colors.bg.surface)', strokeWidth: 1.8, strokeLinecap: 'round' },
+      },
     },
-    '& .palette-preview': {
-      padding: '28px 25px', font: '1.0625rem/1.85 token(fonts.readingChinese)',
-      '&:lang(en)': { font: '1.125rem/1.6 token(fonts.readingEnglish)' },
-      '& :is(small, strong)': { display: 'block', marginBottom: '16px' },
-      '& b': { color: 'token(colors.fg.link)', fontWeight: 700 },
+    '& .search-scope': { flex: 'none', color: muted, font: uiFont('label', 1.5, 500), [phone]: { display: 'none' } },
+    '& .search-close': { ...plain, flex: 'none', minWidth: touch, minHeight: touch, paddingInline: '10px', color: link, font: '500 1rem/1.5 token(fonts.ui)', [wide]: { display: 'none' } },
+
+    '& :is(.search-ways, .search-notice)': { flex: '0 1 auto', minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain', padding: '14px' },
+    '& h3': { margin: '6px 16px', font: `700 1.375rem/1.5 ${reading}`, '&:lang(en)': { font: `700 1.375rem/1.5 ${readingEnglish}` } },
+    '& .search-notice': {
+      padding: '32px 30px', '& p': { margin: 0, fontSize: '1.0625rem' },
+      '& > div': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 24px', marginTop: '16px' },
+      '& a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, fontWeight: 500, ...textLink },
     },
-    '& .palette-empty': { minHeight: '176px', padding: '50px 40px', textAlign: 'center' },
+
+    '& .search-results': {
+      flex: '0 1 456px', minHeight: 0, display: 'grid', gridTemplateColumns: '400px minmax(0, 1fr)', gridTemplateRows: 'minmax(0, 1fr)',
+      [phone]: { flex: 1 },
+      // A narrow window, or large text, has room for the list only. It then shows the words around a match itself.
+      '@container (max-width: 40rem)': { gridTemplateColumns: 'minmax(0, 1fr)', '& .search-preview': { display: 'none' }, '& .search-excerpt': { display: 'block' }, '& .search-list': { borderInlineEnd: 0 } },
+    },
+    '& mark': { color: link, background: 'none', fontWeight: 700 },
+    '& .search-list': {
+      overflow: 'auto', overscrollBehavior: 'contain', padding: '16px 12px', borderInlineEnd: hairline, [phone]: { paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' },
+      '& [role=group] + [role=group]': { marginTop: '16px' },
+      '& [role=group] > p': { margin: 0, padding: '4px 14px', color: muted, font: uiFont('label', 1.5, 700) },
+      '& [role=option]': {
+        position: 'relative', display: 'grid', alignContent: 'center', width: '100%', minHeight: '60px', padding: '8px 14px', borderRadius: '14px', color: 'inherit', textDecoration: 'none', textAlign: 'start',
+        [pointer]: { '&[aria-selected=true]': { background: chosen } },
+        '@media (forced-colors: active)': { '&[aria-selected=true]': { outline: 'token(borderWidths.stroke.focus) solid Highlight', outlineOffset: '-2px' } },
+      },
+      // A finger does not hover, so there the first row of a new answer is marked only once the reader has moved.
+      '&[data-moved] [aria-selected=true]': { background: chosen },
+      '& .search-title': { fontWeight: 500 },
+      '& :is(.search-meta, .search-excerpt)': { color: muted, font: uiFont('label', 1.5) },
+      '& .search-excerpt': { display: 'none' },
+      '& .search-more': { ...plain, padding: '8px 14px', minHeight: touch, color: link, font: uiFont('subhead', 1.5, 500) },
+    },
+    '& .search-preview': {
+      overflow: 'auto', overscrollBehavior: 'contain', padding: '28px', fontSize: '1.0625rem', lineHeight: 1.75,
+      '& small': { display: 'block', color: muted, font: uiFont('label', 1.5) },
+      '& strong': { display: 'block', marginTop: '10px', font: `700 1.25rem/1.5 ${reading}`, '&:lang(en)': { font: `700 1.25rem/1.5 ${readingEnglish}` } },
+      '& p': { margin: '14px 0 0' },
+      '& a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginTop: '14px', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
+    },
     '& footer': {
-      display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '54px', padding: '4px 24px',
-      borderTop: hairline,
-    },
-    '& button': { color: 'inherit', font: 'inherit', border: 0, background: 'transparent', minHeight: touch, cursor: 'pointer' },
-    '@media (max-width: 1023px)': {
-      '& .palette-body': { gridTemplateColumns: 'minmax(0,1fr)', height: 'max(180px, 72dvh - 114px)' },
-      '& .palette-preview': { display: 'none' },
-      '& .palette-list': { borderRight: 'none' },
-      '& .palette-keys': { visibility: 'hidden' },
-      '& button .palette-keys': { display: 'none' },
+      flex: 'none', display: 'flex', alignItems: 'center', gap: '26px', minHeight: '48px', padding: '0 26px', borderTop: hairline, color: muted, font: uiFont('label', 1.5),
+      '& span.search-keys': { display: 'inline-flex', gap: '26px' },
+      '& button': { ...plain, minHeight: touch, color: 'inherit', font: 'inherit', whiteSpace: 'pre', [pointer]: { '&:hover': { color: 'token(colors.fg.default)' } } },
+      // A screen without a keyboard needs only the way out.
+      '@media (hover: none)': { '& .search-keys, & span.search-keys': { display: 'none' } },
+      [phone]: { display: 'none' },
     },
   },
 });

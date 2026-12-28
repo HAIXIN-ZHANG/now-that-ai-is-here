@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { bookCatalog, bookScope, hasEdition, openEdition, type BookId } from '../config/books.ts';
 import { bookSelectionPath, type Locale } from '../config/i18n.ts';
-import { sectionName } from '../config/sections.ts';
+import { sectionName } from '../config/site-sections.ts';
 import { EditionActions } from './reading/shelf-cards.tsx';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
 import { readingLocator } from '../content/reading-locator.ts';

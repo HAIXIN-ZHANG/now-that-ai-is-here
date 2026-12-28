@@ -7,6 +7,7 @@ import { inCatalogue } from '../site/config/books.ts';
 import { chapterManifest, chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
 import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
+import { shelfFiles } from '../site/content/shelf-files.ts';
 import { checkVolumeOnePrintSources, createReleaseMetadata, verifyReleaseMetadata, writeReleaseMetadata, inspectReleaseOutput, pagesBasePath } from '../scripts/release-metadata.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
@@ -99,13 +100,11 @@ test('release writer requires a complete ordinary export and never overwrites ex
     await writeFile(path.join(directory, 'index.html'), 'home');
     await writeFile(path.join(directory, '404.html'), 'missing');
     await mkdir(path.join(directory, 'downloads'));
-    const extra = ['search-index/zh.json', 'search-index/en.json'], shelf: string[] = [];
+    const extra = ['zh', 'en', 'site-zh', 'site-en'].map(name => `search-index/${name}.json`);
     await mkdir(path.join(directory, 'search-index'));
     for (const { kind, bookId, locale } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
-      if (kind === 'directory') (bookId === 'series' || inCatalogue(bookId) ? extra : shelf).push('search-index/' + bookId + '-' + locale + '.json');
+      if (kind === 'directory') extra.push('search-index/' + bookId + '-' + locale + '.json');
     }
-    extra.push(...extra.map(file => file.replace('search-index/', 'search-index/palette-')));
-    extra.push(...shelf, 'search-index/suggestions-en.json', 'search-index/suggestions-zh.json');
     for (const index of extra) await writeFile(path.join(directory, index), '{}');
     for (const { route } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
       const file = route.slice(1) + 'index.html';
@@ -117,6 +116,22 @@ test('release writer requires a complete ordinary export and never overwrites ex
     await writeFile(stray, '{}');
     await assert.rejects(writeReleaseMetadata(directory, commit, pagesBasePath), /Search indexes differ/);
     await rm(stray);
+    // The covers and the font are the shelf's own, or only the placeholder of an empty one. Anything else came from an older build or by hand.
+    await mkdir(path.join(directory, 'shelf-files'));
+    const [first, ...others] = shelfFiles();
+    for (const { file, read } of others) await writeFile(path.join(directory, 'shelf-files', file), read());
+    await assert.rejects(writeReleaseMetadata(directory, commit, pagesBasePath), /Shelf files differ/, 'one is missing');
+    const own = path.join(directory, 'shelf-files', first.file);
+    await writeFile(own, 'A private note.');
+    await assert.rejects(writeReleaseMetadata(directory, commit, pagesBasePath), /is not the file of the present shelf/);
+    await writeFile(own, first.read());
+    for (const name of ['old-zh.png', 'notes.txt']) {
+      const left = path.join(directory, 'shelf-files', name);
+      await writeFile(left, 'left over');
+      await assert.rejects(writeReleaseMetadata(directory, commit, pagesBasePath), /Shelf files differ/, name);
+      await rm(left);
+    }
+    extra.push(...shelfFiles().map(({ file }) => 'shelf-files/' + file));
     const pdfs = Object.values(createReleaseMetadata(commit, pagesBasePath).pdfs);
     const revised = path.join(directory, pdfs[0].path);
     await writeFile(revised, '%PDF-stale');

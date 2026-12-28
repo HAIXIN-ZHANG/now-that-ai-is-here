@@ -19,17 +19,23 @@ for (const [id, { visibility, editions, named }] of Object.entries(register.work
 
 // The site and its browser scripts import only this file, so a draft has no way into them. The shelf
 // is one yes or no, never a list: a page that shows its books passes their facts down.
-const write = (shelfOpen: boolean) => writeFileSync(new URL('../site/config/published.ts', import.meta.url),
+type Shelf = { name: Record<'zh' | 'en', string>; line: string; path: string; kinds: { id: string; name: Record<'zh' | 'en', string> }[] };
+const write = (shelf?: Shelf) => writeFileSync(new URL('../site/config/published.ts', import.meta.url),
   '// Written by `npm run codegen` from works.ts and book/shelf. Do not edit.\n' +
-  `export const published = ${JSON.stringify(view, null, 2)} as const;\nexport const shelfOpen: boolean = ${shelfOpen};\n`);
-write(false);
+  `export const published = ${JSON.stringify(view, null, 2)} as const;\nexport const shelfOpen: boolean = ${Boolean(shelf)};\n` +
+  `/** The section's name, line, address and kinds of text, for browser code. A closed shelf has none, so no script can mention it. */\n` +
+  `export const publishedShelf: { name: Record<'zh' | 'en', string>; line: string; path: string; kinds: { id: string; name: Record<'zh' | 'en', string> }[] } | null = ${JSON.stringify(shelf ?? null)};\n`);
+write();
 
 // The shelf's books are folders. Reading them all here checks every text before a build starts.
 // The import waits for the file written above, which the list of taken names needs.
 const { readableBooks, readShelf, shelfDirectory } = await import('../site/content/shelf-books.ts');
 const { books } = readShelf(shelfDirectory);
 const live = readableBooks({ books });
-if (live.length) write(true);
+if (live.length) {
+  const { shelfKinds: kinds, shelfLine: line, shelfName: name, shelfPath: path } = await import('../site/config/shelf-section.ts');
+  write({ name, line, path, kinds });
+}
 
 // One list of everything this build publishes. Drafts are counted and never named: build logs are public.
 const texts = (rows: readonly { slug: string }[]) => rows.length === 1 ? rows[0].slug : `${rows[0].slug}-${rows.at(-1)!.slug}, ${rows.length} texts`;

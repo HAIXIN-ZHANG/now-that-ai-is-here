@@ -30,8 +30,8 @@ export type RowEdition = {
   length: number; minutes: number;
   /** The author wrote the last chapter and every chapter is here. */
   finished: boolean;
-  /** Only a finished edition has one. Nothing serves the file yet. */
-  pdf: boolean;
+  /** Chapters of a book written to the end that are withdrawn, and so the only thing between it and finished. */
+  missing: number;
   /** The first day, the day of the latest new chapter, and the day of the latest correction or changed detail. A private book has none. */
   published: string | null; latestChapter: string | null; corrected: string | null;
 };

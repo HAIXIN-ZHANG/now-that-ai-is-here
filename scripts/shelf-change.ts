@@ -3,11 +3,11 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
-import { readCover, readShelf, readText, shelfHeadings, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
-import { locales, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
+import { chapterFiles, readableLanguages, readCover, readShelf, readText, shelfHeadings, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
+import { checkSpelling, locales, movedTo, numbersUsed, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
-import { lockShelf, oldShelf, recoverShelf, stop, unlockShelf } from './shelf-state.ts';
+import { holdsLock, lockShelf, oldShelf, stop, unlockShelf } from './shelf-state.ts';
 
 export const today = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
 export const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
@@ -44,27 +44,31 @@ export function writeTitleFont(shelf: string, draw: NonNullable<Places['titleFon
   if (bytes) writeFileSync(file, bytes);
 }
 
-/** Builds and checks the shelf as it would be. Nothing outside `work` changes. The lock stays until the change is applied or discarded. */
-export function planChange(places: Places, id: string, edit: (folder: string, shelf: string) => void): Change {
-  const { shelf, work } = places;
-  lockShelf(work);
-  const candidate = path.join(work, 'shelf-candidate');
+type Plan = { id: string; edit: (folder: string, shelf: string) => void };
+
+/**
+ * Builds and checks the shelf as it would be. Nothing outside `work` changes. The lock comes before the first look
+ * at the public shelf and stays until the change is applied or discarded, so no other command works in between.
+ */
+function planChange<Prepared extends Plan>(places: Places, prepare: (open: Shelf) => Prepared): Change & Prepared {
+  const { shelf, work } = places, candidate = path.join(work, 'shelf-candidate');
+  lockShelf(shelf, work);
   try {
+    const before = filesOf(shelf), plan = prepare(readShelf(shelf));
     rmSync(candidate, { recursive: true, force: true });
-    const before = filesOf(shelf);
     cpSync(shelf, candidate, { recursive: true, filter: file => path.basename(file) !== '.DS_Store' });
-    edit(path.join(candidate, id), candidate);
+    plan.edit(path.join(candidate, plan.id), candidate);
     if (places.titleFont) writeTitleFont(candidate, places.titleFont);
-    const book = readShelf(candidate).books.find(item => item.id === id)!;
-    return { places, id, before, after: filesOf(candidate), book, candidate };
+    const book = readShelf(candidate).books.find(item => item.id === plan.id)!;
+    return { ...plan, places, before, after: filesOf(candidate), book, candidate };
   } catch (error) {
-    rmSync(candidate, { recursive: true, force: true });
-    unlockShelf(work);
+    discardChange({ candidate, places });
     throw error;
   }
 }
 
 export function discardChange({ candidate, places }: Pick<Change, 'candidate' | 'places'>) {
+  if (!holdsLock(places.work)) return;
   rmSync(candidate, { recursive: true, force: true });
   unlockShelf(places.work);
 }
@@ -73,6 +77,7 @@ export function discardChange({ candidate, places }: Pick<Change, 'candidate' | 
 export function applyChange(change: Change) {
   const { places: { shelf, work }, before, after, candidate } = change;
   const old = oldShelf(work);
+  if (!holdsLock(work)) stop('This command no longer holds the lock on book/shelf. Nothing was written. Run it again');
   try {
     if (!same(filesOf(shelf), before) || !same(filesOf(candidate), after)) stop('book/shelf changed in the meantime. Nothing was written. Run the command again');
     rmSync(old, { recursive: true, force: true });
@@ -92,21 +97,23 @@ const pickKeys = <Value>(values: Record<string, Value> = {}, keep: (key: string)
   return kept.length ? Object.fromEntries(kept) : undefined;
 };
 
-/** The public book.json. Every field is named here, so a private one cannot come along. */
-function publicFile(file: BookFile, languages: readonly Locale[], editions: BookFile['editions'], isPublic: (chapter: string) => boolean, moved?: Record<string, string>): BookFile {
+/** Every field of the public book.json is named here, so a private one cannot come along. Words come only in the languages with something to read. */
+function publicFile(file: BookFile, languages: readonly Locale[], isPublic: (chapter: string) => boolean) {
   const { category, tags = [], series, origin = 'original', rights: { licence, author, year } } = file;
-  const credit = pick(file.credit, languages), note = pick(file.note, languages);
-  const places = pickKeys(file.places, isPublic);
+  const credit = pick(file.credit, languages), note = pick(file.note, languages), places = pickKeys(file.places, isPublic);
+  const [elsewhere] = Object.keys(pick(file.credit, locales));
+  if (origin !== 'original' && elsewhere && !Object.keys(credit).length) {
+    stop(`The book names its source only in ${elsewhere}, and no ${elsewhere} chapter is public. Write its credit in ${languages.join(' or ')} too`);
+  }
   return {
     category, tags, series: series ? { id: series.id, place: series.place } : null, origin,
-    // The source is named even when it was only written in a language that stays private.
-    ...origin === 'original' ? {} : { credit: Object.keys(credit).length ? credit : pick(file.credit, locales) },
+    ...origin === 'original' ? {} : { credit },
     ...Object.keys(note).length ? { note } : {},
     original: file.original, title: pick(file.title, languages), line: pick(file.line, languages),
     finished: Object.fromEntries(languages.map(locale => [locale, writtenToTheEnd(file, locale)])),
-    ...places ? { places } : {}, ...moved ? { moved } : {},
-    rights: { licence, author: { zh: author.zh, en: author.en }, year }, editions,
-  };
+    ...places ? { places } : {},
+    rights: { licence, author: { zh: author.zh, en: author.en }, year },
+  } satisfies BookFile;
 }
 
 /** `01` is a chapter in the book's own language, `en/01` one in English, `all` every chapter of the original. */
@@ -132,13 +139,11 @@ function isRevision(titles: readonly [string, string], files: readonly [string, 
 }
 
 type Row = ShelfEdition['entries'][number];
-const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => Object.hasOwn(open?.file.editions?.[locale]?.withdrawn ?? {}, slug);
+const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => !!open && movedTo(open.file, locale, slug) === null;
 
-function checkAddresses(drafts: string, shelf: string, draft: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[], restore: boolean) {
-  const { id, file } = draft;
+function checkAddresses({ drafts, shelf }: Places, { id }: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[], restore: boolean) {
   for (const row of chosen) {
     const { locale, slug, title, source } = row, name = locale + '/' + slug;
-    const edition = open?.editions[locale];
     const now = open?.file.moved?.[slug];
     if (now) stop(`${name} was moved to ${now}, and readers have saved places there. Give this text a number that was never used`);
     if (!restore && wasWithdrawn(open, row)) {
@@ -146,21 +151,38 @@ function checkAddresses(drafts: string, shelf: string, draft: ShelfBook, open: S
         `To bring the same text back to its address: npm run shelf publish ${id} ${name} restore`);
     }
     if (restore && !wasWithdrawn(open, row)) stop(`${name} was not withdrawn, so there is nothing to restore. Publish it without the word restore`);
-    const old = edition?.entries.find(other => Number(other.slug) === Number(slug));
-    if (old && old.slug !== slug) stop(`${name} is published as ${locale}/${old.slug}. Name the private file ${old.slug} too, because that is its address`);
+    const old = open?.editions[locale]?.entries.find(other => other.slug === slug);
     if (old && !isRevision([old.title, title], [path.join(shelf, old.source!), path.join(drafts, source!)])) {
       stop(`${name} is already the address of another text, "${old.title}". Give the new text a number that was never used, and use places in book.json to show it here.\n` +
         `If the published text only has a new number, say so with moved. If this is the same chapter rewritten, publish its new title first.`);
     }
   }
-  const moved: Record<string, string> = { ...open?.file.moved };
-  for (const [old, now] of Object.entries(file.moved ?? {})) {
-    if (moved[old] === now) continue;
-    const languages = locales.filter(locale => open?.editions[locale]?.entries.some(row => row.slug === old));
-    if (!languages.length) continue;
-    for (const locale of languages) {
-      const target = chosen.find(row => row.locale === locale && row.slug === now) ?? open!.editions[locale]!.entries.find(row => row.slug === now);
-      if (!target) stop(`${locale}/${old} moved to ${now}. Publish ${locale}/${now} in the same command: npm run shelf publish ${id} ${languages.map(item => `${item}/${now}`).join(' ')}`);
+}
+
+/** The old numbers and where each leads after this command. A chapter takes its own text along, to a number that its language never used. */
+function checkMoves({ drafts, shelf }: Places, { id, file }: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[]) {
+  const moved: Record<string, string> = { ...open?.file.moved }, moves = Object.entries(file.moved ?? {});
+  const published = (chapter: string) => locales.flatMap(locale => open?.editions[locale]?.entries.filter(row => row.slug === chapter) ?? []);
+  for (const [old, now] of moves) {
+    if (!open || moved[old] === now) continue;
+    const rows = published(old);
+    if (!rows.length) {
+      // An older address follows when the chapter it leads to moves on, and a number that was never public has no address.
+      if (moved[old] && file.moved![moved[old]] !== now) stop(`${old} leads to ${moved[old]} since it was published. Correct moved in book.json`);
+      if (!moved[old] && locales.some(locale => movedTo(open.file, locale, old) === null)) stop(`${old} was withdrawn, and its address keeps the notice. In book.json, take it out of moved`);
+      continue;
+    }
+    const other = moves.find(([chapter, target]) => chapter !== old && target === now && published(chapter).length);
+    if (other) stop(`${old} and ${other[0]} both move to ${now}, but a number has one text. Correct moved in book.json`);
+    for (const { locale, title, source } of rows) {
+      if (published(now).some(row => row.locale === locale) || movedTo(open.file, locale, now) !== undefined) {
+        stop(`${locale}/${old} cannot move to ${now}, which was the address of another text. Give the file a number that was never used, and correct moved in book.json`);
+      }
+      const target = chosen.find(row => row.locale === locale && row.slug === now) ??
+        stop(`${locale}/${old} moved to ${now}. Publish ${locale}/${now} in the same command: npm run shelf publish ${id} ${rows.map(row => `${row.locale}/${now}`).join(' ')}`);
+      if (!isRevision([title, target.title], [path.join(shelf, source!), path.join(drafts, target.source!)])) {
+        stop(`${locale}/${now} is not the text of ${locale}/${old}, "${title}", so its readers cannot be sent there. Correct moved in book.json`);
+      }
     }
     for (const [older, target] of Object.entries(moved)) if (target === old) moved[older] = now;
     moved[old] = now;
@@ -186,14 +208,34 @@ function replaceCovers(folder: string, files: readonly string[]) {
   for (const file of files) writeFileSync(path.join(folder, path.basename(file)), onlyPicture(readFileSync(file)));
 }
 
-/** The checked result of copying the chosen texts into the repository's shelf. Whatever is not chosen stays private. */
-export function planPublish(places: Places, id: string | undefined, words: readonly string[], date = today()): Change & { draft: ShelfBook } {
-  const { drafts, shelf, work } = places;
-  recoverShelf(shelf, work);
-  const openShelf = readShelf(shelf);
+/** What this command records about one language, or nothing for one that was never published. */
+function recordOf(draft: ShelfBook, open: ShelfBook | undefined, locale: Locale, rows: readonly Row[], moved: Record<string, string> | undefined, date: string, restore: boolean): EditionRecord | undefined {
+  const edition = open?.editions[locale], record = open?.file.editions?.[locale], known = chapters(edition);
+  const left = known.filter(slug => moved?.[slug]), arrived = left.map(slug => moved![slug]);
+  const out = new Set([...known.filter(slug => !left.includes(slug)), ...rows.map(row => row.slug)]);
+  if (!out.size) return record;
+  const withdrawn = pickKeys(record?.withdrawn, slug => !out.has(slug)) ?? {};
+  const isNew = !restore && rows.some(({ slug }) => !known.includes(slug) && !arrived.includes(slug));
+  const isChanged = restore && rows.length > 0 || left.length > 0 || rows.some(({ slug, sha256 }) => edition?.entries.some(row => row.slug === slug && row.sha256 !== sha256));
+  // Only the private folder knows what is written. A withdrawn chapter stays missing until it is back, or the author deletes it there.
+  const written = chapters(draft.editions[locale]);
+  const missing = written.length ? written.filter(slug => withdrawn[slug] && Number(slug)).length : record?.missing;
+  return {
+    complete: written.length ? written.every(slug => out.has(slug) || withdrawn[slug]) : record?.complete ?? false,
+    ...missing ? { missing } : {},
+    published: record?.published ?? date, latestChapter: isNew || !record ? date : record.latestChapter,
+    ...isChanged ? { corrected: date } : record?.corrected ? { corrected: record.corrected } : {},
+    ...Object.keys(withdrawn).length ? { withdrawn } : {},
+  };
+}
+
+function publishing(places: Places, openShelf: Shelf, id: string | undefined, words: readonly string[], date: string) {
+  const { drafts } = places;
   // Only this one. Another private book may be unfinished in any way without holding it up.
   const { books: [draft = stop(`No book ${id ?? ''} in ${drafts}`)], ...names } = readShelf(drafts, { open: false, names: openShelf, only: id ?? '' });
   const open = openShelf.books.find(item => item.id === draft.id);
+  // The public file first, because its spelling is the address.
+  if (open) checkSpelling([open, draft].flatMap(({ file, editions }) => numbersUsed(locales.flatMap(locale => chapters(editions[locale])), file)), stop);
   const restore = words.includes('restore'), wanted = words.filter(word => word !== 'restore');
   // With `restore`, `all` means every chapter that was withdrawn.
   const chosen = chosenTexts(draft, wanted).filter(row => !restore || wasWithdrawn(open, row) || !wanted.some(word => word.endsWith('all')));
@@ -203,17 +245,18 @@ export function planPublish(places: Places, id: string | undefined, words: reado
     stop(`Choose a category first. Write one of these in ${path.join(drafts, draft.id, 'book.json')}:\n` +
       Object.entries(names.categories).map(([key, { zh, en }]) => `  "category": "${key}"   ${zh} / ${en}`).join('\n'));
   }
-  const moved = checkAddresses(drafts, shelf, draft, open, chosen, restore);
+  checkAddresses(places, draft, open, chosen, restore);
+  const moved = checkMoves(places, draft, open, chosen);
 
-  const change = planChange(places, draft.id, (folder, candidate) => {
+  const edit: Plan['edit'] = (folder, candidate) => {
     const drop = (edition: ShelfEdition | undefined, slug: string) => {
       const row = edition?.entries.find(item => item.slug === slug);
       if (row) rmSync(path.join(candidate, row.source!));
     };
-    const editions: BookFile['editions'] = {}, wasMoved = Object.keys(moved ?? {});
+    const editions: BookFile['editions'] = {};
     for (const locale of locales) {
-      const edition = open?.editions[locale], record = open?.file.editions?.[locale];
-      for (const old of wasMoved) drop(edition, old);
+      const edition = open?.editions[locale];
+      for (const old of Object.keys(moved ?? {})) drop(edition, old);
       const rows = chosen.filter(row => row.locale === locale);
       for (const { slug, source } of rows) {
         // The same chapter may have changed from plain text to Markdown.
@@ -221,30 +264,18 @@ export function planPublish(places: Places, id: string | undefined, words: reado
         mkdirSync(path.join(folder, locale), { recursive: true });
         copyFileSync(path.join(drafts, source!), path.join(folder, locale, path.basename(source!)));
       }
-      const known = chapters(edition), out = new Set([...known.filter(slug => !wasMoved.includes(slug)), ...rows.map(row => row.slug)]);
-      if (!out.size && !record) continue;
-      const withdrawn = pickKeys(record?.withdrawn, slug => !out.has(slug));
-      const isNew = !restore && rows.some(({ slug }) => !known.includes(slug) && !wasMoved.some(old => moved![old] === slug && known.includes(old)));
-      const isChanged = restore && rows.length > 0 || wasMoved.some(old => known.includes(old)) ||
-        rows.some(({ slug, sha256 }) => known.includes(slug) && edition!.entries.find(row => row.slug === slug)!.sha256 !== sha256);
-      const written = chapters(draft.editions[locale]).filter(slug => !Object.hasOwn(withdrawn ?? {}, slug));
-      editions[locale] = {
-        complete: written.length ? written.every(slug => out.has(slug)) : record?.complete ?? false,
-        published: record?.published ?? date, latestChapter: isNew || !record ? date : record.latestChapter,
-        ...isChanged ? { corrected: date } : record?.corrected ? { corrected: record.corrected } : {},
-        ...withdrawn ? { withdrawn } : {},
-      } satisfies EditionRecord;
+      const record = recordOf(draft, open, locale, rows, moved, date, restore);
+      if (record) editions[locale] = record;
     }
-    const languages = locales.filter(locale => editions[locale]);
-    const readable = languages.filter(locale => existsSync(path.join(folder, locale)) && readdirSync(path.join(folder, locale)).length);
+    const readable = readableLanguages(folder), withdrawn = locales.filter(locale => editions[locale] && !readable.includes(locale));
     // The covers of the private book replace the public ones, so an old one cannot win over a new one.
     const coversBefore = new Map(readable.map(locale => [locale, coverBytes(folder, locale)]));
     replaceCovers(folder, readable.flatMap(locale => draft.editions[locale]?.coverFile ?? []));
 
-    const isPublic = (chapter: string) => languages.some(locale => existsSync(path.join(folder, locale, chapter + '.md')) || existsSync(path.join(folder, locale, chapter + '.txt')));
-    const file = publicFile(draft.file, languages, editions, isPublic, moved);
-    // A language that was withdrawn keeps the title its notice shows.
-    file.title = { ...pick(open?.file.title, languages), ...file.title };
+    const texts = new Set(readable.flatMap(locale => chapterFiles(folder, locale).map(name => path.parse(name).name)));
+    const words = publicFile(draft.file, readable, chapter => texts.has(chapter));
+    // A withdrawn language shows nothing but its notice, which has the last title that was public.
+    const file: BookFile = { ...words, title: { ...pick(open?.file.title, withdrawn), ...words.title }, ...moved ? { moved } : {}, editions };
     for (const locale of readable) {
       const edition = open?.editions[locale];
       if (edition && (details(open.file, edition) !== details(file, edition) || coversBefore.get(locale) !== coverBytes(folder, locale))) {
@@ -257,9 +288,13 @@ export function planPublish(places: Places, id: string | undefined, words: reado
       const added = Object.fromEntries(keys.filter(key => !Object.hasOwn(openShelf[list], key)).map(key => [key, { zh: names[list][key].zh, en: names[list][key].en }]));
       if (Object.keys(added).length) writeFileSync(path.join(candidate, list + '.json'), json({ ...openShelf[list], ...added } satisfies ShelfNames['tags']));
     }
-  });
-  return { ...change, draft };
+  };
+  return { id: draft.id, draft, edit };
 }
+
+/** The checked result of copying the chosen texts into the repository's shelf. Whatever is not chosen stays private. */
+export const planPublish = (places: Places, id: string | undefined, words: readonly string[], date = today()) =>
+  planChange(places, open => publishing(places, open, id, words, date));
 
 function removeUnusedCovers(folder: string, languages: readonly Locale[]) {
   const used = languages.map(locale => path.basename(readCover(folder, locale) ?? ''));
@@ -272,11 +307,8 @@ function forgetDescription(file: BookFile) {
   for (const field of ['line', 'note', 'credit'] as const) delete file[field];
 }
 
-/** The checked result of taking chapters, or with `all` the whole book, off the shelf. The numbers stay, without a word of the text. */
-export function planWithdraw(places: Places, id: string | undefined, wanted: readonly string[], date = today()): Change {
-  const { shelf, work } = places;
-  recoverShelf(shelf, work);
-  const open = readShelf(shelf).books.find(book => book.id === id) ?? stop(`No published book ${id ?? ''}. Only a published one can be withdrawn`);
+function withdrawing({ books }: Shelf, id: string | undefined, wanted: readonly string[], date: string): Plan {
+  const open = books.find(book => book.id === id) ?? stop(`No published book ${id ?? ''}. Only a published one can be withdrawn`);
   if (!wanted.length) stop(`Say what: npm run shelf withdraw ${open.id} 04 for a chapter in every language, en/04 for one language, or all for the whole book`);
   const entries = locales.flatMap(locale => open.editions[locale]?.entries ?? []);
   const gone = new Set(wanted.flatMap(word => {
@@ -284,25 +316,31 @@ export function planWithdraw(places: Places, id: string | undefined, wanted: rea
     const rows = entries.filter(row => (!language || row.locale === language) && (chapter === 'all' || Number(row.slug) === Number(chapter)));
     return rows.length ? rows : stop(`${open.id} has no published ${word}`);
   }));
-  return planChange(places, open.id, (folder, candidate) => {
+  const edit: Plan['edit'] = (folder, candidate) => {
     const file = structuredClone(open.file);
     for (const row of gone) {
       rmSync(path.join(candidate, row.source!));
       const record = file.editions![row.locale]!;
       record.withdrawn = { ...record.withdrawn, [row.slug]: date };
       record.corrected = date;
-      // A PDF holds the whole edition, and so this chapter too.
-      rmSync(path.join(folder, `book-${row.locale}.pdf`), { force: true });
+      if (row.order) record.missing = (record.missing ?? 0) + 1;
     }
     const left = entries.filter(row => !gone.has(row)), languages = locales.filter(locale => left.some(row => row.locale === locale));
     for (const locale of locales) if (!languages.includes(locale)) {
       rmSync(path.join(folder, locale), { recursive: true, force: true });
       for (const field of ['line', 'note'] as const) delete file[field]?.[locale];
+      // The source stays named, in the withdrawn language if there is no other.
+      if (languages.some(other => file.credit?.[other])) delete file.credit![locale];
     }
     removeUnusedCovers(folder, languages);
     file.places = pickKeys(file.places, slug => left.some(row => row.slug === slug));
     if (!file.places) delete file.places;
     if (!languages.length) forgetDescription(file);
     writeFileSync(path.join(folder, 'book.json'), json(file));
-  });
+  };
+  return { id: open.id, edit };
 }
+
+/** The checked result of taking chapters, or with `all` the whole book, off the shelf. The numbers stay, without a word of the text. */
+export const planWithdraw = (places: Places, id: string | undefined, wanted: readonly string[], date = today()) =>
+  planChange(places, open => withdrawing(open, id, wanted, date));

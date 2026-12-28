@@ -6,8 +6,7 @@ import Link from 'next/link';
 import { bookCatalog, bookRoot, bookShortName, hasEdition, inCatalogue, openEdition, readingRoot, type BookId, type ShelfFacts } from '../config/books.ts';
 import { getMessages, languageSwitchTarget, localePath, type Locale } from '../config/i18n.ts';
 import { published } from '../config/published.ts';
-import { sectionsIn, type SectionId } from '../config/sections.ts';
-import { shelfKinds, shelfPath } from '../config/shelf-section.ts';
+import { shelfKinds, siteSections, type SectionId } from '../config/site-sections.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { AppearanceControl } from './appearance-control.tsx';
@@ -86,6 +85,7 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
   const translated = !recovery && (inCatalogue(bookId) ? hasEdition(bookId, other) : shelf?.alternate);
   const target = translated ? shelf?.alternate ?? languageSwitchTarget(pathname ?? localePath(locale), locale, process.env.NEXT_PUBLIC_BASE_PATH).href : localePath(other);
   const languageName = zh ? target === localePath('en') ? '英文首页' : 'English' : translated ? '中文' : '中文首页';
+  const sections = siteSections(locale), shelfPath = sections.find(({ id }) => id === 'shelf')?.href;
   const contents: Record<SectionId, ReactNode> = {
     books: <Books locale={locale} />,
     practice: <Practice locale={locale} />,
@@ -93,7 +93,7 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
       <Link key={id} prefetch={false} href={shelfPath + '?category=' + id} hrefLang={zh ? undefined : 'zh'}>{name[locale]}</Link>),
   };
   const groups: { id: string; name: string; links: ReactNode }[] = [
-    ...sectionsIn(locale).map(({ id, name }) => ({ id, name, links: contents[id] })),
+    ...sections.map(({ id, name }) => ({ id, name, links: contents[id] })),
     { id: 'help', name: zh ? '项目与帮助' : 'Project and help', links: <>
       <Link prefetch={false} href={bookRoot(inCatalogue(bookId) ? bookId : 'work', locale) + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
       <a href={site.issues}>{messages.feedback} <span aria-hidden="true">↗</span></a>

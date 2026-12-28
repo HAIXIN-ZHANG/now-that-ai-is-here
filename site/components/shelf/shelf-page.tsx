@@ -34,7 +34,7 @@ export function ShelfPage() {
         <h1>{shelfName.zh}</h1>
         <p>{(only ? onlyLine : shelfLine).split(/(?<=[，。])/).map(part => <span key={part}>{part}</span>)}</p>
       </section>
-      <ShelfBrowser list={list} titles={coverTitles(list.books)} only={only ? wayInto(list.books[0]) : undefined} />
+      <ShelfBrowser name={shelfName.zh} list={list} titles={coverTitles(list.books)} only={only ? wayInto(list.books[0]) : undefined} />
     </div>
   </SeriesPage>;
 }

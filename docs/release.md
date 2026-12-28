@@ -109,6 +109,8 @@ It checks:
 - Five search indexes in the multi-book candidate (`zh`, `en`, `life-zh`,
   `life-en` and `guide-zh`). Each covers its own full texts and checks
   source hashes, routes and heading anchors against the matching edition.
+  `verify:export` also checks `site-zh` and `site-en`, the titles in
+  practice and on the shelf, against their sources and pages.
 - An unknown prefixed route: HTTP 404 with bilingual recovery text and noindex.
 
 The helper does not submit issues, follow external correction links, execute JavaScript or prove browser behavior. If propagation gives a mismatch, record the actual result and retry after a short bounded interval; never change the expected SHA merely to match stale public output.

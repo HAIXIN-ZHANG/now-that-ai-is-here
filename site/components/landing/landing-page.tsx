@@ -3,7 +3,7 @@ import { localePath, type Locale } from '../../config/i18n.ts';
 import { published } from '../../config/published.ts';
 import { shelfIsOpen } from '../../config/shelf-open.ts';
 import { shelfName } from '../../config/shelf-section.ts';
-import { sectionName } from '../../config/sections.ts';
+import { sectionName } from '../../config/site-sections.ts';
 import { site } from '../../config/site.ts';
 import { allPlaces, howToUsePath } from '../../content/practice.ts';
 import { placePictures, practiceDirections } from '../../content/practice-directions.ts';

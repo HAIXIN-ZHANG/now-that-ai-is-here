@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, hairline, layer, radius, scrim, touch, uiFont } from './foundations.ts';
+import { elevation, hairline, layer, radius, scrim, textLink, touch, uiFont } from './foundations.ts';
 
 // Things a reader can act on inside a chapter: figures, passage links, reports and recovery notices.
 
@@ -248,20 +248,11 @@ export const missingPage = defineRecipe({
   className: 'reader-missing',
   base: {
     'body:has(&) > .site-footer': { display: 'none' },
-    maxWidth: '390px', minHeight: 'min(72dvh, 650px)', display: 'flex', flexDirection: 'column', alignItems: 'stretch',
-    justifyContent: 'center', marginInline: 'auto', padding: '24px 0', textAlign: 'center',
-    // Reserve room for the header and the five links in the Chinese books group.
-    // Keep spare height below the links so expanding the group does not move its summary.
-    '&:lang(zh):not([data-auxiliary])': { minHeight: 'min(72dvh, 650px, max(0px, 100svh - 360px))' },
-    'main:has(> &:lang(zh):not([data-auxiliary])) + .series-footer': { flexGrow: 1 },
-    '&[data-auxiliary]': { minHeight: 'auto', paddingBlock: '0 32px' },
-    '& p': { color: 'token(colors.fg.muted)' },
-    '&:lang(en) > p:not(.reader-missing-code)': { fontFamily: 'token(fonts.readingEnglish)', fontStyle: 'italic' },
-    '& > .reader-missing-code': {
-      margin: 0, color: 'token(colors.fg.link)', font: '450 3.5rem/1 token(fonts.readingEnglish)',
-    },
-    '& :is(h1, h2)': { margin: '12px 0 0', font: '700 1.55rem/1.4 token(fonts.readingEnglish)' },
+    maxWidth: '640px', marginInline: 'auto', padding: 'clamp(32px, 8vw, 72px) 0 48px',
+    '&[data-auxiliary]': { paddingTop: 0 },
+    '& > .reader-missing-code': { margin: 0, paddingInline: '16px', color: 'token(colors.fg.link)', font: '700 1.75rem/1.4 token(fonts.readingEnglish)' },
+    '& :is(h1, h2)': { margin: '10px 0 14px', paddingInline: '16px', font: '700 1.375rem/1.5 token(fonts.readingEnglish)' },
     '&:lang(zh) :is(h1, h2)': { fontFamily: 'token(fonts.readingChinese)' },
-    '& .reader-missing-home': { minBlockSize: touch, display: 'grid', alignItems: 'center' },
+    '& .reader-missing-home': { minBlockSize: touch, display: 'inline-flex', alignItems: 'center', marginTop: '14px', paddingInline: '16px', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
   },
 });

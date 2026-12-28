@@ -5,6 +5,10 @@ import { filterShelf, searchShelf, similarBooks, sortShelf, type RowEdition, typ
 
 export const shelfStatus = { zh: { ongoing: '连载中', finished: '已完结' }, en: { ongoing: 'Ongoing', finished: 'Finished' } } as const;
 
+/** A book the author wrote to the end, with chapters withdrawn. It is not finished for readers until they are back. */
+export const missingText = (chapters: number, locale: Locale) => locale === 'zh' ? `已写完，暂缺 ${chapters} 章`
+  : `Written to the end, ${chapters} ${chapters === 1 ? 'chapter' : 'chapters'} missing for now`;
+
 /** A story in one piece says how long it takes. Everything else counts its chapters. */
 export function lengthText({ chapters, minutes, finished }: Pick<RowEdition, 'chapters' | 'minutes' | 'finished'>, category: string | null, locale: Locale) {
   const zh = locale === 'zh';

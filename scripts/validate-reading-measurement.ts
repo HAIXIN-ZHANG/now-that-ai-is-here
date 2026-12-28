@@ -13,7 +13,7 @@ const plain = await createStaticPreview({ directory, basePath, port: 0 });
 const origin = 'http://127.0.0.1:' + listeningPort(server);
 const reportPath = basePath + '/__reader-measurement/report/';
 // The measured entry is Volume I's introduction, not the project's home page.
-const { zh: { home: zhHome }, en: { home: enHome } } = bookCatalog.work.editions;
+const { zh: { home: zhHome } } = bookCatalog.work.editions;
 const zh = basePath + zhHome;
 const chapters = basePath + '/zh/read/';
 const ai = chapters + 'after-ai-finishes/';
@@ -103,8 +103,8 @@ try {
     await page.keyboard.press('PageDown');
   });
   await session('untranslated', async page => {
-    await page.goto(basePath + enHome); await settled(page);
-    await page.locator('.home-chapters a').last().click();
+    await page.goto(basePath + '/read/'); await settled(page);
+    await page.locator('.available-chapters a[href*="after-ai-finishes"]').first().click();
     await expect(page.locator('[data-chapter-overview="P810"]')).toBeVisible(); await settled(page);
   });
   await session('english-body', async page => {

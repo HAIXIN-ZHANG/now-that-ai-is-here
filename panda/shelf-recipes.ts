@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, focusRing, frameSides, hairline, layer, motion, openingRow, phone, pointer, radius, scrim, shelfCover, tablet, textLink, tint, touch, wide } from './foundations.ts';
+import { easing, elevation, focusRing, frameSides, hairline, layer, motion, openingRow, phone, pointer, radius, scrim, searchInput, shelfCover, tablet, textLink, tint, touch, wide } from './foundations.ts';
 
 // The shelf 随便写. Figma page 1239:2, the version 3 frames.
 const reading = 'token(fonts.readingChinese)';
@@ -61,11 +61,7 @@ const opening = {
   '& .shelf-search': {
     position: 'relative', width: 'min(640px, 100%)', color: 'token(colors.fg.default)',
     '& input': {
-      appearance: 'none', width: '100%', minHeight: '52px', padding: '10px 52px', border: 0, borderRadius: 'token(radii.full)', background: 'token(colors.bg.surface)',
-      boxShadow: elevation.searchField, color: 'inherit', font: '400 1.0625rem/1.5 token(fonts.ui)',
-      '&:focus-visible': { outlineOffset: '-1px' }, [pointer]: { '&:hover:not(:focus)': { background: 'color-mix(in srgb, token(colors.accent.default) 5%, token(colors.bg.surface))' } },
-      '&::placeholder': { color: muted, opacity: 1 }, '&::-webkit-search-cancel-button': { display: 'none' },
-      '@media (forced-colors: active)': { border: '1px solid FieldText' },
+      ...searchInput, minHeight: '52px', padding: '10px 52px', backgroundColor: 'token(colors.bg.surface)', boxShadow: elevation.searchField, font: '400 1.0625rem/1.5 token(fonts.ui)',
     },
     '& .shelf-search-icon': {
       position: 'absolute', insetBlock: 0, insetInlineStart: '18px', marginBlock: 'auto', width: '24px', height: '24px', background: 'currentColor',

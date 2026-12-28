@@ -1,5 +1,5 @@
 import { inCatalogue, type BookId } from '../config/books.ts';
-import { sectionsIn, type SectionId } from '../config/sections.ts';
+import { siteSections, type SectionId } from '../config/site-sections.ts';
 import { AppearanceControl } from './appearance-control.tsx';
 import { site } from '../config/site.ts';
 import Link from 'next/link';
@@ -36,11 +36,11 @@ export function ReaderLandingHeader({ locale, language, bookId = 'work', shelf =
       <SiteMark />{site.name[locale]}
     </Link>
     <nav className="v4-home-sections" aria-label={zh ? '栏目' : 'Sections'}>
-      {sectionsIn(locale).map(({ id, name, href }) => <Link key={id} prefetch={false} href={href}
+      {siteSections(locale).map(({ id, name, href, panel }) => <Link key={id} prefetch={false} href={id === 'books' || !zh ? panel : href}
         aria-current={id !== current ? undefined : entrance ? 'page' : 'true'}><span>{name}</span></Link>)}
     </nav>
     <div className="v4-home-tools">
-      <SearchControl locale={locale} bookId={bookId} series={shelf} landing />
+      <SearchControl locale={locale} bookId={bookId} />
       {/* Changing language crosses root layouts, so it needs a document navigation. */}
       {language ? <a className="v4-home-language" href={withBasePath(language, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang={alternate} lang={zh ? 'en' : 'zh-CN'} aria-label={messages.switchLabel}>{zh ? 'EN' : '中文'}</a>

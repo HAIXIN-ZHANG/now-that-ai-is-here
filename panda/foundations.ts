@@ -28,6 +28,14 @@ export const tint = {
 export const openingRow = {
   ...tint, '&:active': { ...tint['&:active'], boxShadow: 'none' }, marginInline: '-12px', paddingInline: '12px', borderRadius: '12px', textDecoration: 'none',
 } as const;
+/** A search field. The part that shows it adds its place, its padding and its ground. */
+export const searchInput = {
+  appearance: 'none', display: 'block', width: '100%', border: 0, borderRadius: 'token(radii.full)', color: 'inherit',
+  '&:focus-visible': { outlineOffset: '-1px' },
+  [pointer]: { '&:hover:not(:focus)': { backgroundImage: 'linear-gradient(token(colors.state.hover) 0 0)' } },
+  '&::placeholder': { color: 'token(colors.fg.muted)', opacity: 1, fontWeight: 400 }, '&::-webkit-search-cancel-button': { display: 'none' },
+  '@media (forced-colors: active)': { border: '1px solid FieldText' },
+} as const;
 /** A title that is a link: 44px to touch, while the title keeps its own height. */
 export const titleLink = {
   display: 'inline-block', paddingBlock: '9px', marginBlock: '-9px', borderRadius: '8px', color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' },

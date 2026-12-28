@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
 import { parseBasePath, withBasePath } from '../site/config/deployment.ts';
-import { bookSelectionPath, getMessages, type Locale } from '../site/config/i18n.ts';
+import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { themeStorageKey } from '../site/theme/runtime.ts';
 import { bookCatalog, bookRoot, inCatalogue } from '../site/config/books.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { site } from '../site/config/site.ts';
 import { bookMapPath, volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
-import { englishAvailability, englishEditionCounts, englishIsComplete, englishReadingRange, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
+import { englishAvailability, englishEditionCounts, englishIsComplete, englishOverviewLabel, englishReadingRange, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
 import { getEnglishBook, getOriginalBook, getReaderEnglishBook, getReaderEnglishProofs, getRevisedBook } from '../site/content/book.ts';
 import { chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
@@ -29,12 +29,15 @@ import { readingParts } from '../site/content/reading-parts.ts';
 import { walkMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { readSearchIndex } from '../site/content/search.ts';
+import { buildSiteIndex } from '../site/content/build-site-index.ts';
+import { readSiteIndex } from '../site/content/site-index.ts';
+import { siteIndexFilename } from '../site/components/search/search-source.ts';
 
 import { practiceRoutes } from '../site/content/practice.ts';
 import { listedRoutes, previewRoutes } from '../site/content/preview-routes.ts';
 import { shelfOpen } from '../site/config/published.ts';
 import { editionChapters, readerEditions, shelfEdition, shelfEditions, shelfNotices } from '../site/content/shelf-books.ts';
-import { shelfPath } from '../site/config/shelf-section.ts';
+import { shelfName, shelfPath } from '../site/config/shelf-section.ts';
 
 const additional = previewRoutes();
 const output = fileURLToPath(new URL('../site/out/', import.meta.url));
@@ -531,6 +534,7 @@ function verifyEntrance(html: string, page: string, locale: Locale) {
   assert.deepEqual([...others.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag)).map(image => [image['data-book'], image.src]),
     companions.map(book => [book.id, basePath + book.editions[locale].readerCover]), `${page}: incorrect covers of the other books`);
   const linked = (part: string) => [...part.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  assert.ok(linked(others).every(link => !link['aria-current']), `${page}: another book marked as the current one`);
   assert.deepEqual(linked(others).map(link => link.href), [
     basePath + bookSelectionPath(locale),
     basePath + bookCatalog.life.editions[locale].home, basePath + bookCatalog.life.editions[locale].entry + 'opening/',
@@ -540,9 +544,18 @@ function verifyEntrance(html: string, page: string, locale: Locale) {
   const start = main.slice(main.indexOf('id="start-reading"'), main.indexOf('id="edition-title"'));
   assert.deepEqual(linked(start).map(link => link.href), [basePath + entry, basePath + bookCatalog.work.editions[locale].entry],
     `${page}: expected the first chapter and the contents of the same edition`);
+  assert.match(linked(start)[0].class, /\bprimary-action\b/, `${page}: the first chapter must be the strong action`);
+  assert.deepEqual(linked(html.slice(0, html.indexOf('<main'))).concat(linked(main)).filter(link => link['aria-current']).map(link => [link.href, link['aria-current']]),
+    [[basePath + localePath(locale) + '#read', 'true']], `${page}: the header must mark the books' section and nothing else`);
   assert.ok(!html.includes('figma.com/api/mcp/asset/'), `${page}: expiring design URL exposed`);
-  if (locale === 'en') assert.equal(main.replace(/<!--[^]*?-->|<[^>]+>/g, '').includes(`Available in English: ${englishReadingRange(availability)}.`),
-    !englishIsComplete(availability), `${page}: English range note does not match availability`);
+  const text = main.replace(/<!--[^]*?-->|<[^>]+>/g, '');
+  assert.ok(text.includes(escapeHtml(bookCatalog.work.editions[locale].availability((locale === 'en' ? translations : chapters).length))), `${page}: the number of chapters is incorrect`);
+  if (locale === 'en') {
+    assert.equal(text.includes(`Available in English: ${englishReadingRange(availability)}.`), !englishIsComplete(availability),
+      `${page}: English range note does not match availability`);
+    assert.equal(text.includes(`Also available: ${englishOverviewLabel(availability.overview)}.`), availability.overview > 0,
+      `${page}: English overview count is incorrect`);
+  }
 }
 
 async function verifyLocalLinks(html: string, links: Record<string, string>[], page: string) {
@@ -746,6 +759,7 @@ for (const locale of ['en', 'zh'] as const) {
     const [route, fragment] = entry.href.split('#');
     const target = await readFile(path.join(output, route.slice(1), 'index.html'), 'utf8');
     assert.ok(target.includes(`id="${decodeURIComponent(fragment)}"`), `Search target missing: ${entry.href}`);
+    for (const [passage] of entry.passages ?? []) assert.ok(target.includes(`id="${passage}"`), `Search target missing: ${entry.href} ${passage}`);
     assert.ok(!entry.href.startsWith(basePath + basePath + '/') || !basePath, 'Search prefix doubled');
   }
 }
@@ -761,7 +775,22 @@ for (const edition of readerEditions()) {
     const [route, fragment] = entry.href.split('#');
     const target = await readFile(path.join(output, route.slice(1), 'index.html'), 'utf8');
     assert.ok(target.includes(`id="${decodeURIComponent(fragment)}"`), 'Search target missing: ' + entry.href);
+    for (const [passage] of entry.passages ?? []) assert.ok(target.includes(`id="${passage}"`), `Search target missing: ${entry.href} ${passage}`);
   }
+}
+
+for (const locale of ['en', 'zh'] as const) {
+  const filename = siteIndexFilename(locale);
+  const index = readSiteIndex(JSON.parse(await readFile(path.join(output, 'search-index', filename), 'utf8')), locale);
+  assert.deepEqual(index, buildSiteIndex(locale), filename);
+  for (const { href } of index.entries) await stat(path.join(output, href.slice(1), 'index.html'));
+}
+
+// Every public script counts, also one that no page loads.
+if (!shelfOpen) for (const file of await readdir(path.join(output, '_next/static'), { recursive: true })) {
+  if (!file.endsWith('.js')) continue;
+  const script = await readFile(path.join(output, '_next/static', file), 'utf8');
+  assert.ok(!Object.values(shelfName).some(name => script.includes(name)), file + ': a script names the closed shelf');
 }
 
 const headingFont = await verifyHeadingFont(output);

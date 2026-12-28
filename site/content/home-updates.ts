@@ -1,6 +1,7 @@
 import { bookRoot, booksIn, bookShortName, type CatalogueId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
-import { sectionName } from '../config/sections.ts';
+import { shelfName } from '../config/shelf-section.ts';
+import { sectionName } from '../config/site-sections.ts';
 import { inHeadingFont } from './heading-font.ts';
 import { listPicture } from './practice-directions.ts';
 import { canonicalTopicPath, practiceLists, practiceTopic } from './practice.ts';
@@ -50,7 +51,7 @@ function latestOnShelf(): Update[] {
   const last = shelfEdition(row.id, language)!.entries.at(-1)!;
   return [{ date: day ?? new Date().toISOString().slice(0, 10), href: `${bookRoot(row.id, language)}read/${last.slug}/`, title: last.title, picture: { shelf: row },
     note: finished ? '已完结。' : last.number ? `写到第 ${last.number} 章。` : null,
-    place: sectionName('shelf', 'zh') + (last.title === title ? '' : ' · ' + title) }];
+    place: shelfName.zh + (last.title === title ? '' : ' · ' + title) }];
 }
 
 /** What is new, the latest first: one row for each section in Chinese, and one for the English books. */

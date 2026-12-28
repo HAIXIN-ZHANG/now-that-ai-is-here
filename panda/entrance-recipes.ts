@@ -95,7 +95,7 @@ export const landingHeader = defineRecipe({
     '& .search-trigger-icon': { width: 'max(24px, 1.5rem)', height: 'max(24px, 1.5rem)' },
     '& .appearance-trigger svg': { display: 'none' },
     '& .appearance-trigger::after': { content: '"Aa"', font: '600 1.1875rem/1 token(fonts.ui)' },
-    '& :is(.search-trigger-label, kbd)': { display: 'none' },
+    '& .search-trigger-label': { display: 'none' },
     '& :is(a, button):focus-visible': {
       outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '-2px',
       '@media (forced-colors: active)': { outlineColor: 'Highlight' },
@@ -120,8 +120,7 @@ export const landingHeader = defineRecipe({
       },
     },
     '@container home-bar (width >= 64rem)': {
-      '& .search-trigger::after': { content: '"搜索"' },
-      '& .search-trigger:lang(en)::after': { content: '"Search"' },
+      '& .search-trigger-label': { display: 'inline' },
       '& .v4-home-tools': { gap: '8px' },
     },
     '@container home-bar (width < 11rem)': { '& .v4-home-sections': { marginInline: 0, gap: '4px', '& a': { paddingInline: '1px' } } },

@@ -1,6 +1,7 @@
 import { bookCatalog } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { licences } from '../config/rights.ts';
+import type { FormerChapters } from '../reading-progress/model.ts';
 import { origins, type Origin } from './shelf-list.ts';
 
 // What book.json and the three shared lists beside the books may say, and the checks on them.
@@ -16,8 +17,10 @@ export type Fail = (problem: string) => never;
 
 /** What `npm run shelf publish` and `withdraw` record about one language. Nobody types these. */
 export type EditionRecord = {
-  /** True when every chapter written in this language was out at the last publishing. */
+  /** True when every chapter written in this language was out at the last publishing, or is only withdrawn. */
   complete: boolean;
+  /** How many written chapters are withdrawn, a preface not counted. Without it there is none. */
+  missing?: number;
   /** The day of the first chapter and the day of the latest new one. */
   published: string; latestChapter: string;
   /** The day of the latest change that was not a new chapter: a text, a title or another detail. */
@@ -122,8 +125,9 @@ function checkNumbers({ places = {}, moved = {} }: Partial<BookFile>, fail: Fail
   }
 }
 
-function checkEdition({ complete, published, latestChapter, corrected, withdrawn = {} }: EditionRecord, fail: Fail) {
+function checkEdition({ complete, missing = 1, published, latestChapter, corrected, withdrawn = {} }: EditionRecord, fail: Fail) {
   if (typeof complete !== 'boolean') fail('editions: complete must be true or false');
+  if (!Number.isInteger(missing) || missing < 1) fail('editions: missing counts chapters');
   const dates = [published, latestChapter, corrected ?? latestChapter, ...Object.values(withdrawn)];
   if (!dates.every(date => realDate(date) && date >= published)) fail('editions: a date is wrong, or earlier than the first one');
   if (!Object.keys(withdrawn).every(chapter => chapterSlug.test(chapter))) fail('editions: withdrawn names chapter numbers');
@@ -156,7 +160,7 @@ export function checkFile(file: Partial<BookFile>, names: ShelfNames, open: bool
     if (!editions || !Object.keys(editions).length) fail('nothing says that it was published. Use npm run shelf publish, and never copy a private folder here');
     only(editions, locales, 'editions', fail);
     for (const edition of Object.values(editions!)) {
-      only(edition, ['complete', 'published', 'latestChapter', 'corrected', 'withdrawn'], 'editions', fail);
+      only(edition, ['complete', 'missing', 'published', 'latestChapter', 'corrected', 'withdrawn'], 'editions', fail);
       checkEdition(edition, fail);
     }
     if (!file.category) fail('a published book needs a category');
@@ -177,7 +181,48 @@ export function checkNames(list: keyof ShelfNames, names: SharedNames, fail: Fai
   }
 }
 
+/**
+ * What became of a chapter number: the number that has its text now, null where the text was withdrawn, and
+ * undefined for a number with its own text or none yet. Publishing, the reader and every message ask here.
+ */
+export function movedTo({ moved = {}, editions }: Pick<BookFile, 'moved' | 'editions'>, locale: Locale, chapter: string) {
+  if (Object.hasOwn(editions?.[locale]?.withdrawn ?? {}, chapter)) return null;
+  return Object.hasOwn(moved, chapter) ? moved[chapter] : undefined;
+}
+
+/** Every old address of one language and where it leads. `present` are the chapters with a text. */
+export function formerChapters(file: Pick<BookFile, 'moved' | 'editions'>, locale: Locale, present: readonly string[]): FormerChapters {
+  const old = [...Object.keys(file.moved ?? {}), ...Object.keys(file.editions?.[locale]?.withdrawn ?? {})];
+  return Object.fromEntries(old.flatMap(chapter => {
+    const now = movedTo(file, locale, chapter), end = now && movedTo(file, locale, now) === null ? null : now!;
+    return end === null || present.includes(end) ? [[chapter, end]] : [];
+  }));
+}
+
+/** Every chapter number a book uses, in its files and in book.json. */
+export function numbersUsed(present: readonly string[], { places = {}, moved = {}, editions = {} }: Pick<BookFile, 'places' | 'moved' | 'editions'>) {
+  const withdrawn = Object.values(editions).flatMap(edition => Object.keys(edition.withdrawn ?? {}));
+  return [...present, ...withdrawn, ...Object.keys(moved), ...Object.values(moved), ...Object.keys(places)];
+}
+
+/** A chapter is its number, so 02 and 002 are the same one. A book writes each in one way, and then plain comparison is right everywhere. */
+export function checkSpelling(numbers: readonly string[], fail: Fail) {
+  const first = new Map<number, string>();
+  for (const chapter of numbers) {
+    const known = first.get(Number(chapter)) ?? chapter;
+    if (known !== chapter) fail(`chapter ${Number(chapter)} is written as ${known} and as ${chapter}. Use ${known} for its files and in book.json`);
+    first.set(Number(chapter), known);
+  }
+}
+
 /** Has the author written the last chapter in this language? */
 export function writtenToTheEnd({ finished, original }: Pick<BookFile, 'finished' | 'original'>, locale: Locale) {
   return typeof finished === 'boolean' ? finished && locale === original : finished[locale] === true;
+}
+
+/** How whole an edition is for readers. A private folder shows every chapter there is, so there its last chapter alone decides. */
+export function completeness(file: BookFile, locale: Locale, open: boolean) {
+  const { complete = false, missing = 0 } = file.editions?.[locale] ?? {};
+  if (!writtenToTheEnd(file, locale) || open && !complete) return { finished: false, missing: 0 };
+  return { finished: !missing, missing };
 }

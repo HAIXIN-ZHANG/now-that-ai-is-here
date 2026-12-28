@@ -44,15 +44,29 @@ test('the old bookshelf addresses still show the home page', async ({ page }) =>
   }
 });
 
-test('a missing page says so in the right language and leads home', { tag: '@smoke' }, async ({ page, allowStatus }) => {
+test('a missing page says so in the right language and leads to every section and home', { tag: '@smoke' }, async ({ page, allowStatus }) => {
   allowStatus(404);
-  for (const [path, heading, home] of [
-    ['/zh/read/nowhere/', '这一页好像走丢了', '/zh/'], ['/zh/books/nowhere/', '这一页好像走丢了', '/zh/'],
-    ['/read/nowhere/', 'This page seems to have wandered off', '/'],
-  ]) {
+  const missing = '这一页好像走丢了', contents = /^目录/, books = /^慢慢读/, practice = /^动手做/;
+  // The shelf is a way out from its first published book on.
+  const shelf = shelfOpen ? [/^随便写/] : [], shelfInChinese = shelfOpen ? [/^Fiction & Essays/] : [];
+  for (const [path, heading, home, ways, first] of [
+    // The contents of a book come first only on an address of that book.
+    ['/zh/read/nowhere/', missing, '/zh/', [contents, books, practice, ...shelf], '/zh/read/'],
+    ['/zh/books/everyday-life/read/nowhere/', missing, '/zh/', [contents, books, practice, ...shelf], '/zh/books/everyday-life/read/'],
+    ['/zh/practice/nowhere/', missing, '/zh/', [practice, books, ...shelf], '/zh/practice/'],
+    ['/zh/nowhere/', missing, '/zh/', [books, practice, ...shelf], '/zh/#books'],
+    // Any other book's address is one of the shelf's.
+    ['/zh/books/nowhere/', missing, '/zh/', [...shelf, books, practice], shelfOpen ? '/zh/shelf/' : '/zh/#books'],
+    ['/read/nowhere/', 'This page seems to have wandered off', '/', [/^Contents/, /^Books/, /^Practice\s*No English edition yet\s*Open in Chinese/, ...shelfInChinese], '/read/'],
+    // The guide has no English edition, so there are no contents to offer.
+    ['/books/production-guide/', 'This page seems to have wandered off', '/', [/^Books/, /^Practice/, ...shelfInChinese], '/#books'],
+  ] as const) {
     expect((await open(page, path!))?.status(), path).toBe(404);
     await expect(page.locator('.reader-missing h1'), path).toHaveText(heading!);
     await expect(page, path).toHaveTitle(new RegExp('^' + heading));
+    const links = page.locator('.reader-missing nav a');
+    await expect(links, path).toHaveText([...ways]);
+    await expect(links.first(), path).toHaveAttribute('href', at(first));
     await page.locator('.reader-missing-home').click();
     await expect(page).toHaveURL(at(home!));
   }

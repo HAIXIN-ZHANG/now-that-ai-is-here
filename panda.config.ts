@@ -1,7 +1,7 @@
 import { defineConfig } from '@pandacss/dev';
 import { tokens, semanticTokens, textStyles } from './panda/tokens.ts';
 import { globalCss } from './panda/global-styles.ts';
-import { action, readingNavigation, callout, codeBlock, comparison, searchSuggestions } from './panda/recipes.ts';
+import { action, readingNavigation, callout, codeBlock, comparison } from './panda/recipes.ts';
 import {
   chapterEdition, chineseDestinations, editionReference, footerTrigger,
   glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
@@ -13,7 +13,7 @@ import {
 import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
 import { checkBox, copyField, primaryAction, quietAction, rowList, textAction } from './panda/control-recipes.ts';
 import { practiceIndex, practicePage, practicePanel } from './panda/practice-recipes.ts';
-import { desktopPalette, searchDialog } from './panda/search-recipes.ts';
+import { searchDialog, sectionLinks } from './panda/search-recipes.ts';
 import {
   landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
@@ -91,7 +91,7 @@ export default defineConfig({
         bookCover, homeShelf, shelfBook, shelfPage, shelfSheet, bookPage, otherBooks, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
-        desktopPalette, searchDialog, readingNavigation, practiceIndex, practicePage, practicePanel,
+        searchDialog, sectionLinks, readingNavigation, practiceIndex, practicePage, practicePanel,
         checkBox, copyField, primaryAction, quietAction, rowList, textAction,
         adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
         openingTitles, passageTools, shortReading,
@@ -99,7 +99,7 @@ export default defineConfig({
         bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
         readingSizes, textPopover, textSettings,
       },
-      slotRecipes: { callout, codeBlock, comparison, searchSuggestions },
+      slotRecipes: { callout, codeBlock, comparison },
       breakpoints: { tablet: '768px', compact: '900px', wide: '1200px' },
     },
   },

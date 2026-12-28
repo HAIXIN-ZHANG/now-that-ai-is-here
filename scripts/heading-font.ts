@@ -12,6 +12,7 @@ import { sourceSha256 } from './font-subset.ts';
 import { headingPages } from './heading-characters.ts';
 import { writeTitleFont } from './shelf-change.ts';
 import { drawFont, sourceFont, titleFont, titlesWithoutFont, withoutFont } from './shelf-font.ts';
+import { lockShelf, unlockShelf, work } from './shelf-state.ts';
 
 // Always there, so that an English title or a new sentence of our own rarely waits for a new font.
 const latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
@@ -39,7 +40,8 @@ async function main(argument?: string) {
     if (lost.length) throw new Error('The source font cannot set: ' + lost.join(' / '));
     writeFileSync(headingFontFile, bytes);
     console.log(`${headingFontFile}: ${font.size} characters (${font.size - present.size} new), ${bytes.length} of ${headingFontLimit} bytes`);
-    writeTitleFont(shelfDirectory, titleFont(source)!);
+    lockShelf(shelfDirectory, work);
+    try { writeTitleFont(shelfDirectory, titleFont(source)!); } finally { unlockShelf(work); }
     if (existsSync(shelfFontFile)) console.log(`${shelfFontFile}: ${readFileSync(shelfFontFile).length} bytes`);
   }
   const waiting = titlesWithoutFont(shelfHeadings(readShelf(shelfDirectory)), shelfDirectory);
