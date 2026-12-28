@@ -235,7 +235,7 @@ const startingPoints = {
   // The picture stands on its own ground at the end of the card.
   '& .practice-start': {
     ...sheet, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 288px', alignItems: 'center', background: `linear-gradient(to left, ${ground} 288px, token(colors.bg.surface) 0)`,
-    '& > div:first-child': { padding: '40px', [tablet]: { padding: '32px' } },
+    '& > div:first-child': { containerType: 'inline-size', padding: '40px', [tablet]: { padding: '32px' } },
     '& .practice-preview': { ...preview, justifySelf: 'center', background: 'color-mix(in srgb, token(colors.bg.surface) 60%, token(colors.bg.subtle))' },
     '& .primary-action': { width: 'fit-content', minHeight: '52px', borderRadius: 'token(radii.full)' },
     [tablet]: { gridTemplateColumns: 'minmax(0, 1fr) 264px', background: `linear-gradient(to left, ${ground} 264px, token(colors.bg.surface) 0)` },
@@ -253,6 +253,11 @@ const startingPoints = {
     '& li:first-child': { color: 'inherit', fontWeight: 700 },
     '& li:first-child::before': {
       borderColor: 'token(colors.accent.default)', background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
+    },
+    // With large text five names in one row would break into single characters.
+    '@container (width < 14rem)': {
+      gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '8px',
+      '& li': { gridTemplateColumns: 'auto minmax(0, 1fr)', alignItems: 'center' }, '& li:not(:last-child)::after': { display: 'none' },
     },
   },
   '& .practice-gap': {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { assertDrawable, headingPages, landingHeadings } from '../scripts/heading-characters.ts';
+import { getMessages } from '../site/config/i18n.ts';
 import { practiceHeadings } from '../site/content/practice-directions.ts';
 import { fontCharacters, inHeadingFont } from '../site/content/heading-font.ts';
 
@@ -24,7 +25,7 @@ test('the active reader includes five editions and both sets of part openers', a
 test('the published heading subset fits the file limit and ships with its licence', () => {
   const font = new URL('../site/public/fonts/VibeHeadingSerif-Bold.woff2', import.meta.url);
   const characters = fontCharacters(readFileSync(font));
-  assertDrawable(['0123456789', '既然 AI 已经来了，慢慢读，动手做。', '阅读路线', '前端', '后端', '产品', ...practiceHeadings], characters, 'font');
+  assertDrawable(['0123456789', '既然 AI 已经来了，慢慢读，动手做。', '阅读路线', '前端', '后端', '产品', getMessages('zh').missing, ...practiceHeadings], characters, 'font');
   assert.throws(() => assertDrawable(['慢慢读', '鑫淼读'], characters, 'zh/index.html'),
     /zh\/index\.html: the heading font has no 鑫 淼 for “鑫淼读”/);
   const licence = readFileSync(new URL('VibeHeadingSerif-LICENSE.txt', font), 'utf8');

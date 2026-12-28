@@ -56,7 +56,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
     <StructuredData data={homeData(locale)} />
     <MovedAnchor locale={locale} />
     <BookChoiceAnchor />
-    <ReaderLandingHeader locale={locale} shelf language={localePath(zh ? 'en' : 'zh')} />
+    <ReaderLandingHeader locale={locale} section={null} language={localePath(zh ? 'en' : 'zh')} />
     <div className="landing-body">
       <section className="landing-opening">
         {zh ? <ChineseOpening /> : <EnglishOpening />}

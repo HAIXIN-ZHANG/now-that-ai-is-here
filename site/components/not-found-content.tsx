@@ -46,10 +46,11 @@ export function NotFoundContent({ locale }: { locale?: Locale }) {
   useEffect(() => {
     if (!locale && actual) document.documentElement.lang = actual === 'zh' ? 'zh-CN' : 'en';
   }, [actual, locale]);
+  const pathname = actual && window.location.pathname;
   return <SeriesPage locale={resolved} recovery>
     {!locale && <title>{`${getMessages(resolved).missing} | ${site.name[resolved]}`}</title>}
-    <ReaderLandingHeader locale={resolved} />
-    <MissingEdition locale={resolved} pathname={actual && window.location.pathname} />
+    <ReaderLandingHeader locale={resolved} section={pathname === null ? null : sectionAt(pathname) ?? null} />
+    <MissingEdition locale={resolved} pathname={pathname} />
     {!locale && actual === null && <MissingEdition locale="zh" auxiliary />}
   </SeriesPage>;
 }

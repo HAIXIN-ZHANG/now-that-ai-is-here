@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { bookCatalog, booksIn } from '../site/config/books.ts';
+import { getMessages } from '../site/config/i18n.ts';
 import { fontCharacters, headingFontFile, headingFontLimit, shelfFontFile } from '../site/content/heading-font.ts';
 import { homeUpdates } from '../site/content/home-updates.ts';
 import { practiceDirections, practiceHeadings } from '../site/content/practice-directions.ts';
@@ -17,7 +18,7 @@ import { lockShelf, unlockShelf, work } from './shelf-state.ts';
 
 // Always there, so that an English title or a new sentence of our own rarely waits for a new font.
 const latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
-const ownWords = [latin, '，。、：；？！·—…“”‘’《》「」（）', '既然 AI 已经来了，慢慢读，动手做。', '随便写', '最近更新', '目录', '类似的书', '月日', '›', '阅读路线：前端、后端、产品'];
+const ownWords = [latin, '，。、：；？！·—…“”‘’《》「」（）', '既然 AI 已经来了，慢慢读，动手做。', '随便写', '最近更新', '目录', '类似的书', '月日', '›', '阅读路线：前端、后端、产品', getMessages('zh').missing];
 
 /** What the site itself sets in this font. It must fit, or the build of the font stops. */
 async function siteTitles() {

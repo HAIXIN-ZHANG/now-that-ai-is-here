@@ -21,23 +21,22 @@ function SiteMark() {
  * The header of every page except a chapter: the site's name, its sections and the reader's tools.
  * `language` is this page in the other language. Without it the link opens the other home page and says so.
  */
-export function ReaderLandingHeader({ locale, language, bookId = 'work', shelf = false, section, entrance = false }: {
+export function ReaderLandingHeader({ locale, language, bookId = 'work', section = inCatalogue(bookId) ? 'books' : 'shelf', entrance = false }: {
   locale: Locale; language?: string; bookId?: BookId;
-  /** Search covers all books, as on the home page. Such a page belongs to no section unless it names one. */
-  shelf?: boolean; section?: SectionId;
+  /** The section to mark: the book's own, or none on a page that belongs to no section. */
+  section?: SectionId | null;
   /** This is the section's own first page. */
   entrance?: boolean;
 }) {
   const messages = getMessages(locale);
   const zh = locale === 'zh', alternate = zh ? 'en' : 'zh';
-  const current = section ?? (shelf ? null : inCatalogue(bookId) ? 'books' : 'shelf');
   return <header className={landingHeader()}><div className="v4-home-row">
     <Link prefetch={false} href={localePath(locale)} aria-label={site.name[locale] + ' · ' + messages.home} className="v4-home-brand">
       <SiteMark />{site.name[locale]}
     </Link>
     <nav className="v4-home-sections" aria-label={zh ? '栏目' : 'Sections'}>
       {siteSections(locale).map(({ id, name, href, panel }) => <Link key={id} prefetch={false} href={id === 'books' || !zh ? panel : href}
-        aria-current={id !== current ? undefined : entrance ? 'page' : 'true'}><span>{name}</span></Link>)}
+        aria-current={id !== section ? undefined : entrance ? 'page' : 'true'}><span>{name}</span></Link>)}
     </nav>
     <div className="v4-home-tools">
       <SearchControl locale={locale} bookId={bookId} />

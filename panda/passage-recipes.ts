@@ -252,7 +252,7 @@ export const missingPage = defineRecipe({
     '&[data-auxiliary]': { paddingTop: 0 },
     '& > .reader-missing-code': { margin: 0, paddingInline: '16px', color: 'token(colors.fg.link)', font: '700 1.75rem/1.4 token(fonts.readingEnglish)' },
     '& :is(h1, h2)': { margin: '10px 0 14px', paddingInline: '16px', font: '700 1.375rem/1.5 token(fonts.readingEnglish)' },
-    '&:lang(zh) :is(h1, h2)': { fontFamily: 'token(fonts.readingChinese)' },
+    '&:lang(zh) :is(h1, h2)': { fontFamily: 'token(fonts.heading)' },
     '& .reader-missing-home': { minBlockSize: touch, display: 'inline-flex', alignItems: 'center', marginTop: '14px', paddingInline: '16px', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
   },
 });

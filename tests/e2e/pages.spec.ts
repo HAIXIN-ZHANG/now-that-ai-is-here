@@ -1,4 +1,5 @@
 import { shelfOpen } from '../../site/config/published.ts';
+import { sectionAt } from '../../site/config/site-sections.ts';
 import { at, computer, expect, expectReadable, open, pathOf, phone, test } from './reader.ts';
 
 const kinds = {
@@ -67,6 +68,8 @@ test('a missing page says so in the right language and leads to every section an
     const links = page.locator('.reader-missing nav a');
     await expect(links, path).toHaveText([...ways]);
     await expect(links.first(), path).toHaveAttribute('href', at(first));
+    // The header marks the section of the address, and none where there is none.
+    await expect(page.locator('.v4-home-sections [aria-current]'), path).toHaveCount(sectionAt(path) && (shelfOpen || sectionAt(path) !== 'shelf') ? 1 : 0);
     await page.locator('.reader-missing-home').click();
     await expect(page).toHaveURL(at(home!));
   }
