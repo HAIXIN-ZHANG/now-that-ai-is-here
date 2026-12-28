@@ -21,7 +21,9 @@ export const sectionLinks = defineRecipe({
       '&[aria-selected=true]': { background: chosen },
       '@media (forced-colors: active)': { '&[aria-selected=true]': { outline: 'token(borderWidths.stroke.focus) solid Highlight', outlineOffset: '-2px' } },
     },
-    '& > a > span:first-child': { flex: 1, minWidth: 0 },
+    '& > a > span:first-child': { flex: '1 1 7rem', minWidth: 0 },
+    // With large text the language moves below the name, so a name is never broken in the middle.
+    '& > a:has(.section-language)': { flexWrap: 'wrap', rowGap: '4px' },
     '& strong': { display: 'block', font: `700 1.25rem/1.5 "Vibe Heading Serif", ${reading}` },
     '&:lang(en) strong': { font: `700 1.25rem/1.5 ${readingEnglish}` },
     '& .section-line': { display: 'block', color: muted },
