@@ -54,8 +54,8 @@ function nextLabels(locale: Locale, chapter: ChapterEntry, next: Next, gap: bool
     };
   }
   if (afterword) return { label: 'Afterword', action: 'Read the afterword' };
-  if (!inCatalogue(chapter.bookId)) return { label: next?.number === undefined ? 'Next' : `Next · Chapter ${next.number}`, action: 'Next chapter' };
   if (essay) return { label: next?.number === undefined ? 'Next essay' : `Next essay · ${next.number}`, action: 'Next essay' };
+  if (chapter.bookId !== 'work') return { label: next?.number === undefined ? 'Next' : `Next · Chapter ${next.number}`, action: 'Next chapter' };
   const position = next?.overview ? 'English overview' : 'Next in English';
   return {
     label: next?.number === undefined ? position : `${position} · Chapter ${next.number}`,

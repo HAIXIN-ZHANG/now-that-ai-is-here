@@ -72,8 +72,11 @@ function breadcrumbs(locale: Locale, steps: readonly Step[]): Node {
 
 const bookStep = (bookId: BookId, locale: Locale): Step => ({ name: facts(bookId, locale).title, route: bookHome(bookId, locale) });
 
-export const homeData = (locale: Locale): Node[] =>
-  [website(), ...booksIn(locale).map(({ id }) => book(id, locale, id === 'life' ? bookCatalog.life.editions[locale].stage : undefined))];
+/** The home page gives a book's line and nothing else about it, so it claims a trial label only when that line has it. */
+export const homeData = (locale: Locale): Node[] => [website(), ...booksIn(locale).map(({ id }) => {
+  const edition = openEdition(id, locale), stage = 'stage' in edition ? edition.stage : undefined;
+  return book(id, locale, stage && edition.scope.includes(stage) ? stage : undefined);
+})];
 
 export function bookData(bookId: BookId, locale: Locale): Node[] {
   const edition = inCatalogue(bookId) ? openEdition(bookId, locale) : null;
@@ -98,7 +101,7 @@ export function chapterData(chapter: Chapter, route: string, locale: Locale, dra
   const { bookId } = chapter.entry;
   return [{
     ...chapterReference(chapter, route), isPartOf: bookReference(bookId, locale), ...rights(bookId, locale),
-    ...(draft ? { creativeWorkStatus: '初稿 · 作者修订中' } : {}),
+    ...(draft ? { creativeWorkStatus: getMessages(locale).draftNotice } : {}),
   }, ...pageData(bookId, locale, { name: chapter.title, route })];
 }
 

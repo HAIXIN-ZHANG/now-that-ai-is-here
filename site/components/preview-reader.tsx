@@ -121,7 +121,7 @@ export function previewMetadata(locale: Locale, reading: string[]) {
   const text = directory ? undefined : chapter ? editionChapters(edition!).find(item => item.entry.slug === row.slug)! : about(page);
   const title = text?.title ?? (locale === 'zh' ? '目录' : 'Contents');
   const description = text ? openingText(text.tree, locale) ?? title
-    : book + (locale === 'zh' ? ' · 目录与篇目' : (edition && isShelfEdition(edition) ? ' · Contents' : ' · Contents and essays'));
+    : book + (locale === 'zh' ? ' · 目录与篇目' : (bookId === 'life' ? ' · Contents and essays' : ' · Contents'));
   return readingMetadata(locale, bookId, {
     route, cover, title: title + ' | ' + book, description, alternate: alternate(page),
     ...(chapter ? { kind: 'chapter' as const, chapterId: row.slug } : { kind: directory ? 'directory' as const : 'companion' as const }),
@@ -162,7 +162,7 @@ function groups(edition: ReaderEdition, current?: string): ChapterNavigationGrou
       result.push(group);
     }
     const title = (row.number === null ? (!row.source && row.label ? row.label + ' · ' : '') : row.label + ' · ') + row.title;
-    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : row.draft ? '初稿' : '', status: 'available' as const,
+    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : row.draft ? getMessages(locale).draft : '', status: 'available' as const,
       href: readingRoot(bookId, locale) + row.slug + '/', current: current === row.slug }
       : { id: row.slug, title, availability: '写作中', status: 'planned' as const };
     group.chapters = [...group.chapters, entry];
@@ -261,7 +261,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
       <PassageSelectionReport context={sharing} />
       <ReadingProgress bookId={bookId} locale={locale} chapter={readingLocator(chapter)} />
       <ChapterOpener chapter={chapter} opening={opening} sharing={sharing} partTitle={shelf ? null : row.partTitle ?? row.label} />
-      {row.draft && <aside className={adaptationNote()}>初稿 · 作者修订中</aside>}
+      {row.draft && <aside className={adaptationNote()}>{getMessages(locale).draftNotice}</aside>}
       {row.kind === 'opening' && edition.notice && <aside className={adaptationNote()}>{edition.notice}</aside>}
       {chapter.tree.children.map((block, i) => block !== opening.title && <MarkdownContent key={i} node={block} sharing={sharing} />)}
     </article>

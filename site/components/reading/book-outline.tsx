@@ -2,9 +2,9 @@
 
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import Link from 'next/link';
-import { bookCatalog, bookShortName, readingRoot, type CatalogueId } from '../../config/books.ts';
+import { bookCatalog, bookScope, bookShortName, readingRoot, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
-import type { Locale } from '../../config/i18n.ts';
+import { getMessages, type Locale } from '../../config/i18n.ts';
 import { Button } from '../ui/button.tsx';
 
 export type OutlineRow = { label: string; title: string; href: string; draft?: true };
@@ -76,14 +76,16 @@ export function BookOutline({ id, locale, rows, open, onClose }: {
   id: CatalogueId; locale: Locale; rows: readonly OutlineRow[]; open: boolean; onClose: () => void;
 }) {
   const zh = locale === 'zh';
+  // The outline of Volumes I and II lists their parts. Any other lists every text, which the book's own line already counts.
+  const parts = id === 'work' ? zh ? ' 个部分' : ' parts' : id === 'life' ? zh ? ' 辑' : ' parts' : null;
   return <div className="shelf-outline" id={panelId(id)} hidden={!open}>
     <div>
-      <small>{bookShortName(id, locale)} · {id === 'guide' ? '序、19 章与尾声' : rows.length + (zh ? id === 'work' ? ' 个部分' : ' 辑' : ' parts')}</small>
+      <small>{parts ? <>{bookShortName(id, locale)} · {rows.length + parts}</> : bookScope(id, locale)}</small>
       <Button visual={null} onClick={onClose}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></Button>
     </div>
     <div ref={cutThroughRow}>{rows.map(row => <Link prefetch={false} href={row.href} key={row.href}>
       <small>{row.label}</small>{row.title}
-      {row.draft && <small className="shelf-draft">初稿</small>}
+      {row.draft && <small className="shelf-draft">{getMessages(locale).draft}</small>}
       <span aria-hidden="true">→</span>
     </Link>)}</div>
   </div>;

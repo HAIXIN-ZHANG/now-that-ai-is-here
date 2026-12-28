@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { bookCatalog, inCatalogue, type BookId } from './books.ts';
+import { bookCatalog, booksIn, inCatalogue, type BookId } from './books.ts';
 import { withBasePath } from './deployment.ts';
 import { getMessages, localePath, type Locale } from './i18n.ts';
 import { shareImage, type ShareSection } from './share-images.ts';
@@ -34,6 +34,8 @@ export const updatesText = { zh: '书稿修订与出版公告', en: 'Book revisi
 const sectionNames = (locale: Locale) => siteSections(locale).map(({ name }) => name).join(locale === 'zh' ? '，' : ', ');
 const shelfName = (locale: Locale) => siteSections(locale).find(({ id }) => id === 'shelf')?.name;
 
+const englishBooks = booksIn('en').length;
+
 /** Both take in the shelf by themselves once it has a book. The English description names only what can be read in English. */
 export const homeText = {
   zh: {
@@ -42,7 +44,7 @@ export const homeText = {
   },
   en: {
     title: `${site.name.en}: ${shelfName('en') ? sectionNames('en') : 'books on software, work and everyday life'}`,
-    description: 'What happens after AI writes the code, and where does the saved time go? Two books to read in English, free and without an account.',
+    description: `What happens after AI writes the code, and where does the saved time go? ${englishBooks === 2 ? 'Two' : 'Three'} books to read in English, free and without an account.`,
   },
 };
 
