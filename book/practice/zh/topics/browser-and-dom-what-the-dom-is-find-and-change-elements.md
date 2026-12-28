@@ -31,18 +31,18 @@ checked: 2026-12-25
       <h1>课程报名</h1>
     </header>
     <main>
-      <article id="pottery">
-        <h2>陶艺</h2>
+      <article id="english">
+        <h2>英语</h2>
         <p>周日 10:00</p>
         <p>还剩 10 个位子</p>
       </article>
-      <article id="paint">
-        <h2>水彩</h2>
+      <article id="maths">
+        <h2>数学</h2>
         <p>周六 14:00</p>
         <p>还剩 2 个位子</p>
       </article>
-      <article id="wood">
-        <h2>木工</h2>
+      <article id="coding">
+        <h2>编程</h2>
         <p>周六 10:00</p>
         <p>已满</p>
       </article>
@@ -52,9 +52,9 @@ checked: 2026-12-25
         <input id="name" name="name" required>
         <label for="course">课程</label>
         <select id="course" name="course">
-          <option value="pottery">陶艺</option>
-          <option value="paint">水彩</option>
-          <option value="wood">木工</option>
+          <option value="english">英语</option>
+          <option value="maths">数学</option>
+          <option value="coding">编程</option>
         </select>
         <button>报名</button>
       </form>
@@ -87,8 +87,8 @@ checked: 2026-12-25
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 在浏览器的 Console 里找到“陶艺”这个标题，把它改成“陶艺（周日）” | 页面上的字变了；刷新以后又变回来，说得出为什么 |
-| 2 | 新建 `app.js`，连上页面，让它打开时就改好水彩的名额 | 刷新以后还是改过的样子，`index.html` 里的数字没动 |
+| 1 | 在浏览器的 Console 里找到“英语”这个标题，把它改成“英语（周日）” | 页面上的字变了；刷新以后又变回来，说得出为什么 |
+| 2 | 新建 `app.js`，连上页面，让它打开时就改好数学的名额 | 刷新以后还是改过的样子，`index.html` 里的数字没动 |
 | 3 | 把三门课写成数据，用一个函数把三处名额都写到页面上 | 改数据里的名额，刷新，页面跟着变；报满的那门显示“已满” |
 
 ### 每步怎么带（只给 AI 看）
@@ -97,14 +97,14 @@ checked: 2026-12-25
 - 先讲：浏览器读完 HTML，在内存里建了一棵树，画面是照着这棵树画的。这棵树叫 DOM。改树，画面就变。
 - 必讲：`document.querySelector('…')` 用 CSS 选择器的写法找东西，只给第一个找到的。`.textContent` 是它里面的字，可以读，也可以改。
 - 没用过的人，先给他看一个别的例子：打开“检查”，切到 Console，敲 `document.querySelector('h1').textContent`，看打印出什么。
-- 提示：① 陶艺那块的 `id` 是 `pottery`，里面的标题写成 `'#pottery h2'`。 ② 先读出来，确认找对了，再改。 ③ 改就是赋值：`… .textContent = '陶艺（周日）'`。
+- 提示：① 英语那块的 `id` 是 `english`，里面的标题写成 `'#english h2'`。 ② 先读出来，确认找对了，再改。 ③ 改就是赋值：`… .textContent = '英语（周日）'`。
 - 过关前问：刷新以后，为什么变回来了？
 - 参考答案：改的是内存里的树，文件没变。刷新会重新读文件，重新建一棵。
 
 **第 2 步**
 - 先讲：想每次打开都改，就把代码写进文件，让页面自己去跑。
 - 必讲：在 `<head>` 里写 `<script src="app.js" defer></script>`。`defer` 是等整页读完再跑，不然代码跑的时候，要找的东西还没出现。
-- 提示：① 给三门课写名额的那一行都加上 `class="left"`。 ② 水彩那一行就能写成 `'#paint .left'`。 ③ 在 `app.js` 里找到它，把字改成“只剩 1 个位子”。
+- 提示：① 给三门课写名额的那一行都加上 `class="left"`。 ② 数学那一行就能写成 `'#maths .left'`。 ③ 在 `app.js` 里找到它，把字改成“只剩 1 个位子”。
 - 过关前问：把 `defer` 去掉，会怎样？先猜，刷新，看 Console 里的报错，再加回来。
 - 参考答案：报 `Cannot set properties of null (setting 'textContent')`。代码跑得太早，没找到，得到的是 `null`。
 
@@ -114,13 +114,13 @@ checked: 2026-12-25
 - 只给对方这份数据，函数请他自己写：
   ```js
   const courses = [
-    { id: 'pottery', name: '陶艺', seats: 10, signed: [] },
-    { id: 'paint', name: '水彩', seats: 3, signed: ['阿明'] },
-    { id: 'wood', name: '木工', seats: 2, signed: ['小林', '小周'] },
+    { id: 'english', name: '英语', seats: 10, signed: [] },
+    { id: 'maths', name: '数学', seats: 3, signed: ['阿明'] },
+    { id: 'coding', name: '编程', seats: 2, signed: ['小林', '小周'] },
   ];
   ```
 - 提示：① 先写 `seatsLeft(course)`，“函数”那个主题写过。 ② 再写 `showSeats()`，用 `for…of` 一门门来，位置是 `'#' + course.id + ' .left'`。 ③ 剩下的大于 0，写“还剩几个位子”，不然写“已满”；最后别忘了写 `showSeats();` 让它跑。
-- 过关前问：把陶艺的 `seats` 改成 0 个、12 个各试一次，页面都对吗？你改了几处？
+- 过关前问：把英语课的 `seats` 改成 0 个、12 个各试一次，页面都对吗？你改了几处？
 - 参考答案：都对，只改数据那一处。
 
 ### 跳过小题的答案（只给 AI 看）
@@ -134,7 +134,7 @@ checked: 2026-12-25
 - 数据里的 `id` 和页面上 `article` 的 `id` 对不上，找到的是 `null`。对方用了别的 `id`，就把数据改成他的。
 - 名额写对了，页面没变：忘了调用 `showSeats()`，或者忘了保存。
 - 用了 `<script type="module">`，又是双击打开的文件，浏览器会拦住它。这里用普通的 `defer` 就好。
-- 陶艺的名额，对方在前面的主题里改成过 12，就照他的数。
+- 英语课的名额，对方在前面的主题里改成过 12，就照他的数。
 
 ### 讲清楚
 

@@ -19,7 +19,7 @@ checked: 2026-12-24
 `copy.mjs`：
 
 ```js
-const course = { name: '陶艺', seats: 10, signed: ['小林'] };
+const course = { name: '英语', seats: 10, signed: ['小林'] };
 const draft = course;
 draft.seats = 20;
 console.log(course.seats, draft.seats);

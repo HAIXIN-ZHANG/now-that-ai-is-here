@@ -55,8 +55,8 @@ function CourseList({ courses, big }) {
 }
 
 const courses = [
-  { id: 'c1', name: '陶艺', price: 60 },
-  { id: 'c2', name: '水彩', price: 45 },
+  { id: 'c1', name: '英语', price: 60 },
+  { id: 'c2', name: '数学', price: 45 },
 ];
 
 export default function App() {

@@ -31,18 +31,18 @@ checked: 2026-12-25
       <h1>课程报名</h1>
     </header>
     <main>
-      <article id="pottery">
-        <h2>陶艺</h2>
+      <article id="english">
+        <h2>英语</h2>
         <p>周日 10:00</p>
         <p>还剩 10 个位子</p>
       </article>
-      <article id="paint">
-        <h2>水彩</h2>
+      <article id="maths">
+        <h2>数学</h2>
         <p>周六 14:00</p>
         <p>还剩 3 个位子</p>
       </article>
-      <article id="wood">
-        <h2>木工</h2>
+      <article id="coding">
+        <h2>编程</h2>
         <p>周六 10:00</p>
         <p>已满</p>
       </article>

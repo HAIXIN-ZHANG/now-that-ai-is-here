@@ -20,8 +20,8 @@ checked: 2026-12-24
 
 ```js
 export const courses = [
-  { name: '陶艺', seats: 2, signed: ['小林'] },
-  { name: '水彩', seats: 1, signed: ['阿明'] },
+  { name: '英语', seats: 2, signed: ['小林'] },
+  { name: '数学', seats: 1, signed: ['阿明'] },
 ];
 ```
 

@@ -22,7 +22,7 @@ checked: 2026-12-25
 import { createServer } from 'node:http';
 
 const page = '<h1>课程报名</h1><p>还剩 3 个位子</p>';
-const courses = [{ id: 1, name: '陶艺', seats: 3 }];
+const courses = [{ id: 1, name: '英语', seats: 3 }];
 
 const server = createServer((request, response) => {
   if (request.url === '/courses') {

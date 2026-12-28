@@ -22,13 +22,13 @@ checked: 2026-12-25
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>问问工作室</title>
+<title>问问培训班</title>
 <style>
   body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.7 system-ui; }
   .answer { padding: 1rem; border-radius: 1rem; background: #f3f1ea; }
   footer { margin-top: 20rem; color: #bbb; font-size: .7rem; }
 </style>
-<h1>问问工作室</h1>
+<h1>问问培训班</h1>
 <p>提前 4 小时取消，能退多少？</p>
 <div class="answer"><p>可以退一半。</p></div>
 <footer>内容由 AI 生成，仅供参考。</footer>
@@ -71,7 +71,7 @@ checked: 2026-12-25
 - 必讲：看的人没注意到，就等于没说。
 - 提示：① 不解释，直接给他看。 ② 5 秒后盖住再问。 ③ 只记他说的话，不纠正。
 - 过关前问：他要是照着“退一半”做了，结果规定改了，算谁的？
-- 参考答案：在用户眼里，这就是工作室说的。写了小灰字也推不掉信任上的损失。责任怎么算要看当地规定，这里不下结论。
+- 参考答案：在用户眼里，这就是培训班说的。写了小灰字也推不掉信任上的损失。责任怎么算要看当地规定，这里不下结论。
 
 **第 2 步**
 - 先讲：先说清楚是谁在说话，人自己会调整信几分。

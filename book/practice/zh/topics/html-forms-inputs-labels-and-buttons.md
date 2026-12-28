@@ -30,18 +30,18 @@ checked: 2026-12-25
       <h1>课程报名</h1>
     </header>
     <main>
-      <article id="pottery">
-        <h2>陶艺</h2>
+      <article id="english">
+        <h2>英语</h2>
         <p>周日 10:00</p>
         <p>还剩 10 个位子</p>
       </article>
-      <article id="paint">
-        <h2>水彩</h2>
+      <article id="maths">
+        <h2>数学</h2>
         <p>周六 14:00</p>
         <p>还剩 3 个位子</p>
       </article>
-      <article id="wood">
-        <h2>木工</h2>
+      <article id="coding">
+        <h2>编程</h2>
         <p>周六 10:00</p>
         <p>已满</p>
       </article>
@@ -90,8 +90,8 @@ checked: 2026-12-25
 
 **第 2 步**
 - 先讲：能让人选的，就别让人打。下拉框是 `<select>`，里面每一项是 `<option>`。
-- 必讲：`<option value="pottery">陶艺</option>` 里，“陶艺”给人看，`pottery` 给程序用。
-- 提示：① 下拉框也要有 `label`，框的 `id` 用 `course`。 ② 三个 `value` 用 `pottery`、`paint`、`wood`；对方的三门课用了别的 `id`，就照他的，要和 `article` 的 `id` 一样。 ③ 名字框加上 `required`，空着就交不出去。
+- 必讲：`<option value="english">英语</option>` 里，“英语”给人看，`english` 给程序用。
+- 提示：① 下拉框也要有 `label`，框的 `id` 用 `course`。 ② 三个 `value` 用 `english`、`maths`、`coding`；对方的三门课用了别的 `id`，就照他的，要和 `article` 的 `id` 一样。 ③ 名字框加上 `required`，空着就交不出去。
 - 过关前问：有了 `required`，只打一个空格，交得出去吗？先猜，再试。
 - 参考答案：交得出去。它只管空没空，空格也算填了。这个漏洞后面用 JavaScript 补上。
 

@@ -31,12 +31,12 @@ checked: 2026-12-25
     <header><h1>课程报名</h1></header>
     <main>
       <article>
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p class="note">周日 10:00</p>
         <button>报名</button>
       </article>
       <article>
-        <h2>水彩</h2>
+        <h2>数学</h2>
         <p class="note">周六 14:00</p>
         <button>报名</button>
       </article>

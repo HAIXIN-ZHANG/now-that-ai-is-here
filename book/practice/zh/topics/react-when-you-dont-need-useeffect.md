@@ -36,8 +36,8 @@ npm install
 import { useEffect, useState } from 'react';
 
 const courses = [
-  { id: 'c1', name: '陶艺', seats: 10, signed: 7 },
-  { id: 'c2', name: '水彩', seats: 8, signed: 5 },
+  { id: 'c1', name: '英语', seats: 10, signed: 7 },
+  { id: 'c2', name: '数学', seats: 8, signed: 5 },
 ];
 
 function SignUp({ course }) {
@@ -114,7 +114,7 @@ export default function App() {
 |---|---|---|
 | 1 | 刷新，看 Console 里“还剩”先后是几；把名额改成直接算，再刷新看一次 | 改之前先是 0 再是 3，改之后一开始就是 3（每句都出现两遍，算一次） |
 | 2 | 点一次“报名”，再刷新，看邮件那句；把发邮件搬到该去的地方。改好后先清掉 `sent` 再刷新，从头点一次 | 改之后只有点的那一下会打印一句，刷新不再发 |
-| 3 | 换课清空备注，不用 Effect 做到 | 换到水彩，备注是空的；代码里没有 `useEffect` 了 |
+| 3 | 换课清空备注，不用 Effect 做到 | 换到数学，备注是空的；代码里没有 `useEffect` 了 |
 | 4 | 给下面第 4 步的五件事分类，说出各写在哪里 | 五件都有答案和理由，拿不准的说出拿不准在哪 |
 
 ### 每步怎么带（只给 AI 看）

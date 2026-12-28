@@ -38,8 +38,8 @@ import { useState } from 'react';
 type Course = { id: string; name: string; left: number };
 
 const courses: Course[] = [
-  { id: 'c1', name: '陶艺', left: 3 },
-  { id: 'c2', name: '水彩', left: 0 },
+  { id: 'c1', name: '英语', left: 3 },
+  { id: 'c2', name: '数学', left: 0 },
 ];
 
 function CourseCard({ course, onPick }) {

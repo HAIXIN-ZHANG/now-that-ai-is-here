@@ -35,23 +35,23 @@ checked: 2026-12-25
     </header>
     <main>
       <ul>
-        <li><a href="#pottery">陶艺</a></li>
-        <li><a href="#paint">水彩</a></li>
-        <li><a href="#wood">木工</a></li>
+        <li><a href="#english">英语</a></li>
+        <li><a href="#maths">数学</a></li>
+        <li><a href="#coding">编程</a></li>
       </ul>
       <div class="courses">
-        <article id="pottery">
-          <h2>陶艺</h2>
+        <article id="english">
+          <h2>英语</h2>
           <p>周日 10:00</p>
           <p>还剩 10 个位子</p>
         </article>
-        <article id="paint">
-          <h2>水彩</h2>
+        <article id="maths">
+          <h2>数学</h2>
           <p>周六 14:00</p>
           <p>还剩 3 个位子</p>
         </article>
-        <article id="wood">
-          <h2>木工</h2>
+        <article id="coding">
+          <h2>编程</h2>
           <p>周六 10:00</p>
           <p>已满</p>
         </article>

@@ -37,14 +37,14 @@ export default function App() {
   return (
     <main>
       <section style={{ border: '1px solid teal', padding: 16 }}>
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p>还剩 3 位</p>
         <button>报名</button>
       </section>
       <section style={{ border: '1px solid teal', padding: 16 }}>
         <h2>上课前要知道</h2>
         <ul>
-          <li>穿不怕脏的衣服</li>
+          <li>带好课本和练习册</li>
           <li>提前十分钟到</li>
         </ul>
       </section>
@@ -77,7 +77,7 @@ export default function App() {
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 把外框和标题写成 `Panel`，两块内容都用它装 | 页面没变，边框的样式只写了一处；说得出不写 `{children}` 会怎样 |
-| 2 | 给 `Panel` 加一个可放可不放的底部，陶艺那块把“报名”按钮放进去 | 陶艺有按钮，另一块没有；`Panel` 里没有出现“报名”两个字 |
+| 2 | 给 `Panel` 加一个可放可不放的底部，英语那块把“报名”按钮放进去 | 英语那块有按钮，另一块没有；`Panel` 里没有出现“报名”两个字 |
 | 3 | 看下面第 3 步的一行代码，说出它的麻烦，用组合重写 | 不用一个 `show` 开头的开关，做出同样的内容 |
 
 ### 每步怎么带（只给 AI 看）
@@ -97,7 +97,7 @@ export default function App() {
 - 参考答案：`Panel` 只管框。写进去，别的地方就用不了了。
 
 **第 3 步**
-- 请对方看这一行：`<Panel title="陶艺" showSeats seats={3} showButton buttonText="报名" showList list={[]} />`
+- 请对方看这一行：`<Panel title="英语" showSeats seats={3} showButton buttonText="报名" showList list={[]} />`
 - 先讲：每来一个新要求就加一个开关，组件会越来越难懂。
 - 必讲：换个方向：让用的人自己把要的东西放进去。`Panel` 不用知道里面是什么。
 - 提示：① 这几个 prop 里，哪些只是在说“里面放什么”？ ② 把它们换成放在中间的标签。 ③ 真正属于框的，只剩 `title`。

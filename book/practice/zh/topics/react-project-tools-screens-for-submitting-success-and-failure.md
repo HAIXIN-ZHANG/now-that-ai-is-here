@@ -73,7 +73,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>陶艺，周六上午十点</h1>
+      <h1>英语，周六上午十点</h1>
       <form onSubmit={handleSubmit}>
         <label>
           名字

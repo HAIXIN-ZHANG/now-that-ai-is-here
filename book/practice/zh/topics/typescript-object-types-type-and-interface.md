@@ -46,15 +46,15 @@ npm install --save-dev typescript
 新建 `course.ts`：
 
 ```ts
-const pottery = { id: 'c1', name: '陶艺', seats: 10, signed: ['小林'] };
-const weaving = { id: 'c2', name: '编织', seat: 8, signed: [] };
+const english = { id: 'c1', name: '英语', seats: 10, signed: ['小林'] };
+const chemistry = { id: 'c2', name: '化学', seat: 8, signed: [] };
 
 function describe(course) {
   return `${course.name}：还剩 ${course.seats - course.signed.length} 位`;
 }
 
-console.log(describe(pottery));
-console.log(describe(weaving));
+console.log(describe(english));
+console.log(describe(chemistry));
 ```
 
 ### 跳过小题
@@ -96,7 +96,7 @@ console.log(describe(weaving));
 **第 2 步**
 - 先讲：给“一门课长什么样”起个名字：`type Course = { id: string; … };`
 - 必讲：类型写在参数上，错报在调用的地方；写在变量上，错报在写错的地方，还会问你是不是想写 `seats`。离错的地方越近，越好找。
-- 提示：① 四项各是什么类型？ ② `signed` 是一排文字。 ③ 变量上写成 `const weaving: Course = { … }`。
+- 提示：① 四项各是什么类型？ ② `signed` 是一排文字。 ③ 变量上写成 `const chemistry: Course = { … }`。
 - 过关前问：两次报错，哪一次你一眼就知道该改哪里？
 - 参考答案：第二次，它直接指着那个写错的名字。
 

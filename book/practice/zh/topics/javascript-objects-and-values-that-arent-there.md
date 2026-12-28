@@ -22,7 +22,7 @@ checked: 2026-12-24
 `course.mjs`：
 
 ```js
-const course = { id: 1, name: '陶艺', seats: 10 };
+const course = { id: 1, name: '英语', seats: 10 };
 console.log(course.name);
 ```
 
@@ -60,7 +60,7 @@ class、原型、`this`。
 **第 1 步**
 - 先讲：对象（object）把一件东西的几个特点放在一起，每个特点有名字。
 - 提示：① `teacher: { name: '王老师' }`，和前一项用逗号隔开。 ② 一层一层取：`course.teacher.name`。 ③ 改：`course.seats = 8`。
-- 过关前问：为什么不用数组 `[1, '陶艺', 10]` 存一门课？
+- 过关前问：为什么不用数组 `[1, '英语', 10]` 存一门课？
 - 参考答案：要记住第几个是什么，换了顺序就错。对象有名字，看得懂。
 
 **第 2 步**

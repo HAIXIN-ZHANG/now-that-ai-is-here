@@ -37,9 +37,9 @@ checked: 2026-12-25
 ```js
 export const docs = [
   { text: '6 小时以内取消，退一半', vector: [0.3, 0.9, 0] },
-  { text: '工作室门口有两个车位', vector: [0, 0.1, 0.95] },
+  { text: '培训班门口有两个车位', vector: [0, 0.1, 0.95] },
   { text: '周日下午加开一场', vector: [0.95, 0.1, 0] },
-  { text: '做好的杯子三周后来取', vector: [0.6, 0, 0.1] },
+  { text: '改好的卷子一周后来取', vector: [0.6, 0, 0.1] },
 ];
 export const questions = [
   { text: '能把钱拿回来吗', vector: [0.2, 0.95, 0] },

@@ -50,7 +50,7 @@ type Course = { id: string; name: string; seats: number };
 
 // 假的服务器：名额那一项，它给的是文字
 async function getCourse(): Promise<Response> {
-  return Response.json({ id: 'c1', name: '陶艺', seats: '10' });
+  return Response.json({ id: 'c1', name: '英语', seats: '10' });
 }
 
 const response = await getCourse();

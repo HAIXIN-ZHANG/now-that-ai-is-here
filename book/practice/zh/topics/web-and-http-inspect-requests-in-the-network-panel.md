@@ -52,7 +52,7 @@ const server = createServer(async (request, response) => {
     response.end(text);
   };
   if (request.url === '/') return send(200, 'text/html', page);
-  if (request.url === '/api/courses') return send(200, 'application/json', '["陶艺","水彩"]');
+  if (request.url === '/api/courses') return send(200, 'application/json', '["英语","数学"]');
   if (request.url === '/api/notice') {
     await new Promise((resolve) => setTimeout(resolve, 3000));
     return send(200, 'text/plain', '周日停课一次');

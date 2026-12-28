@@ -34,18 +34,18 @@ checked: 2026-12-25
       <h1>课程报名</h1>
     </header>
     <main>
-      <article id="pottery">
-        <h2>陶艺</h2>
+      <article id="english">
+        <h2>英语</h2>
         <p>周日 10:00</p>
         <p class="left">还剩 10 个位子</p>
       </article>
-      <article id="paint">
-        <h2>水彩</h2>
+      <article id="maths">
+        <h2>数学</h2>
         <p>周六 14:00</p>
         <p class="left">还剩 2 个位子</p>
       </article>
-      <article id="wood">
-        <h2>木工</h2>
+      <article id="coding">
+        <h2>编程</h2>
         <p>周六 10:00</p>
         <p class="left">已满</p>
       </article>
@@ -55,9 +55,9 @@ checked: 2026-12-25
         <input id="name" name="name" required>
         <label for="course">课程</label>
         <select id="course" name="course">
-          <option value="pottery">陶艺</option>
-          <option value="paint">水彩</option>
-          <option value="wood">木工</option>
+          <option value="english">英语</option>
+          <option value="maths">数学</option>
+          <option value="coding">编程</option>
         </select>
         <button>报名</button>
       </form>
@@ -71,9 +71,9 @@ checked: 2026-12-25
 
 ```js
 const firstCourses = [
-  { id: 'pottery', name: '陶艺', seats: 10, signed: [] },
-  { id: 'paint', name: '水彩', seats: 3, signed: ['阿明'] },
-  { id: 'wood', name: '木工', seats: 2, signed: ['小林', '小周'] },
+  { id: 'english', name: '英语', seats: 10, signed: [] },
+  { id: 'maths', name: '数学', seats: 3, signed: ['阿明'] },
+  { id: 'coding', name: '编程', seats: 2, signed: ['小林', '小周'] },
 ];
 const saved = localStorage.getItem('course-signup');
 const courses = saved ? JSON.parse(saved) : firstCourses;
@@ -141,7 +141,7 @@ showSeats();
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 让报名真的生效：名单多一个人，位子少一个，存下来 | 小林报陶艺，还剩 10 变成 9；刷新以后还是 9 |
+| 1 | 让报名真的生效：名单多一个人，位子少一个，存下来 | 小林报英语，还剩 10 变成 9；刷新以后还是 9 |
 | 2 | 拦住三种不该报的：名字是空的、报过了、满了，每种说一句不同的话 | 三种都试过，话不一样，位子一个没少 |
 | 3 | 照清单从头走一遍，挑一处改好 | 六条都有结果，有问题的也写下来；改好了一处 |
 | 4 | 提交、推送，用手机打开，再写下它还做不到什么 | 手机上报得了名；写出两件它还做不到的事。没放上网的，先提交，说明没在手机上试 |
@@ -151,7 +151,7 @@ showSeats();
 **第 1 步**
 - 先讲：这里没有新写法，全是你写过的。先用自己的话说一遍：点了“报名”以后，要依次发生哪几件事？说完再写。
 - 必讲：先改数据，再让页面照着数据显示，再存起来。数据只有一份，页面和存档都跟着它走。
-- 提示：① 名单在 `course.signed`，加一个人用 `push`。 ② 改完数据，叫一次 `showSeats()`，再叫一次 `save()`。 ③ 最后把提示的话改成“小林，报上陶艺了”，再把名字框清空：`document.querySelector('#name').value = '';`。
+- 提示：① 名单在 `course.signed`，加一个人用 `push`。 ② 改完数据，叫一次 `showSeats()`，再叫一次 `save()`。 ③ 最后把提示的话改成“小林，报上英语了”，再把名字框清空：`document.querySelector('#name').value = '';`。
 - 过关前问：不改数据，直接把页面上的 10 改成 9，会出什么事？
 - 参考答案：看着对，刷新就回去了；下一个人来报，也还是从 10 开始算。
 
@@ -159,7 +159,7 @@ showSeats();
 - 先讲：先在纸上写三种情况和三句话，再写代码。一句“报名失败”，等于没说。
 - 必讲：先检查，全过了才改数据。检查单独写成一个函数，能报就返回空的文字，不能报就返回原因。
 - 提示：① `function whyNot(course, name) { … }`，三个 `if`，各自 `return` 一句话，最后 `return '';`。 ② 有没有报过，用 `course.signed.includes(name)`。 ③ 在 `handleSubmit` 里：`const problem = whyNot(course, name);`，不是空的就显示它，再写一个 `return`，后面的就不做了。
-- 过关前问：小林已经报了木工，木工也满了，他再报一次，你想让他看到哪一句？
+- 过关前问：小林已经报了编程课，这门课也满了，他再报一次，你想让他看到哪一句？
 - 参考答案：“你已经报过了”更有用，他不用担心没位子。所以先查报没报过，再查满没满。
 
 **第 3 步**
@@ -170,7 +170,7 @@ showSeats();
   2. 浏览器切到 320 宽，能左右拖动吗？
   3. 名字打一个很长的，页面会不会散？
   4. 名字写 `<b>小林</b>`，提示里是原样显示，还是变粗了？
-  5. 把水彩剩下的位子都报完，再报一次，话对不对？
+  5. 把数学课剩下的位子都报完，再报一次，话对不对？
   6. 清掉 `localStorage`，刷新，页面还打得开吗？
 - 提示：① 六条都没问题，就挑一句提示的话改得更清楚。 ② 第 4 条变粗了，说明用了 `innerHTML`，改成 `textContent`。 ③ 长名字撑破页面，加 `overflow-wrap: anywhere;`。
 - 过关前问：六条里，哪一条你原来以为没问题？

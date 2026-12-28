@@ -36,8 +36,8 @@ npm install
 import { useState } from 'react';
 
 const courses = [
-  { id: 'c1', name: '陶艺', about: '捏一个杯子带回家' },
-  { id: 'c2', name: '水彩', about: '画一张海边的明信片' },
+  { id: 'c1', name: '英语', about: '学会用英语点咖啡' },
+  { id: 'c2', name: '数学', about: '弄懂分期付款怎么算' },
 ];
 
 function CourseCard({ course }) {

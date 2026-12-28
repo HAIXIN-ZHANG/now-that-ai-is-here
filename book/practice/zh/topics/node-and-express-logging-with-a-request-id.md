@@ -33,19 +33,19 @@ npm install express
 
 用 VS Code 打开这个文件夹，新建三个文件。已经有同名的，先看是不是要留的，要留就换个名字。
 
-`lin.json`，小林报陶艺：
+`lin.json`，小林报英语：
 
 ```json
 { "courseId": 1, "name": "小林" }
 ```
 
-`zhou.json`，小周报水彩：
+`zhou.json`，小周报数学：
 
 ```json
 { "courseId": 2, "name": "小周" }
 ```
 
-`logs.js`，水彩课的确认信故意寄不出去：
+`logs.js`，数学课的确认信故意寄不出去：
 
 ```js
 import express from 'express';
@@ -58,7 +58,7 @@ app.use(express.json());
 
 async function sendMail(courseId) {
   await sleep(500);
-  // 水彩课的信，故意寄不出去
+  // 数学课的信，故意寄不出去
   if (courseId === 2) throw new Error('寄信的服务没有回应');
 }
 

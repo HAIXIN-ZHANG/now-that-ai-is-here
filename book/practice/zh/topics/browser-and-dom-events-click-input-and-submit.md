@@ -33,18 +33,18 @@ checked: 2026-12-25
       <h1>课程报名</h1>
     </header>
     <main>
-      <article id="pottery">
-        <h2>陶艺</h2>
+      <article id="english">
+        <h2>英语</h2>
         <p>周日 10:00</p>
         <p class="left">还剩 10 个位子</p>
       </article>
-      <article id="paint">
-        <h2>水彩</h2>
+      <article id="maths">
+        <h2>数学</h2>
         <p>周六 14:00</p>
         <p class="left">还剩 2 个位子</p>
       </article>
-      <article id="wood">
-        <h2>木工</h2>
+      <article id="coding">
+        <h2>编程</h2>
         <p>周六 10:00</p>
         <p class="left">已满</p>
       </article>
@@ -54,9 +54,9 @@ checked: 2026-12-25
         <input id="name" name="name" required>
         <label for="course">课程</label>
         <select id="course" name="course">
-          <option value="pottery">陶艺</option>
-          <option value="paint">水彩</option>
-          <option value="wood">木工</option>
+          <option value="english">英语</option>
+          <option value="maths">数学</option>
+          <option value="coding">编程</option>
         </select>
         <button>报名</button>
       </form>
@@ -69,9 +69,9 @@ checked: 2026-12-25
 
 ```js
 const courses = [
-  { id: 'pottery', name: '陶艺', seats: 10, signed: [] },
-  { id: 'paint', name: '水彩', seats: 3, signed: ['阿明'] },
-  { id: 'wood', name: '木工', seats: 2, signed: ['小林', '小周'] },
+  { id: 'english', name: '英语', seats: 10, signed: [] },
+  { id: 'maths', name: '数学', seats: 3, signed: ['阿明'] },
+  { id: 'coding', name: '编程', seats: 2, signed: ['小林', '小周'] },
 ];
 
 function seatsLeft(course) {
@@ -117,9 +117,9 @@ showSeats();
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 加一个“只看还有位子的”按钮，点一下，藏起报满的课 | 点了木工就不见；再点一下，它又出来 |
+| 1 | 加一个“只看还有位子的”按钮，点一下，藏起报满的课 | 点一下，编程课不见了；再点一下，它又出来 |
 | 2 | 名字框下面加一行字，边打边变 | 打“小林”，显示“会用‘小林’报名”；清空，或者只打空格，显示“名字还没填” |
-| 3 | 点“报名”时，页面不重新打开，显示收到了谁、报哪门课 | 填“小林”、选陶艺，页面上出现“收到：小林，陶艺”；用回车交也一样 |
+| 3 | 点“报名”时，页面不重新打开，显示收到了谁、报哪门课 | 填“小林”、选英语，页面上出现“收到：小林，英语”；用回车交也一样 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -148,7 +148,7 @@ showSeats();
 **第 3 步**
 - 先讲：表单交出去时，浏览器会重新打开页面，所以刚填的都没了。要自己接手，就先拦住它。
 - 必讲：听表单的 `submit`，不要听按钮的 `click`。用回车交，或者 `required` 没过关，只有 `submit` 分得清。
-- 提示：① 浏览器来叫函数时，会带一个东西，说发生了什么：`function handleSubmit(event) { event.preventDefault(); }`，先只写这一句，看页面还闪不闪。 ② 表单下面加 `<p id="message" role="status"></p>`，有了 `role="status"`，读屏软件会念出新的字。 ③ 名字从 `#name` 的 `.value` 拿；下拉框的 `.value` 拿到的是 `pottery`，用循环找到 `id` 一样的那门课，再取它的 `name`。
+- 提示：① 浏览器来叫函数时，会带一个东西，说发生了什么：`function handleSubmit(event) { event.preventDefault(); }`，先只写这一句，看页面还闪不闪。 ② 表单下面加 `<p id="message" role="status"></p>`，有了 `role="status"`，读屏软件会念出新的字。 ③ 名字从 `#name` 的 `.value` 拿；下拉框的 `.value` 拿到的是 `english`，用循环找到 `id` 一样的那门课，再取它的 `name`。
 - 过关前问：显示“收到”以后，名额会少一个吗？为什么？
 - 参考答案：不会。只显示了一句话，没有改数据，也没有再叫 `showSeats()`。后面“合起来做”会补上。
 

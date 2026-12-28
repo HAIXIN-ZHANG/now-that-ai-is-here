@@ -28,7 +28,7 @@ git config user.email "learner@example.com"
 名字只记在这个练习的文件夹里。用 VS Code 打开，建好 `signup.mjs`，提交一次：
 
 ```js
-export const course = { name: '周日陶艺', seats: 2, people: ['小林', '阿May'] };
+export const course = { name: '周日英语', seats: 2, people: ['小林', '阿May'] };
 
 export function signUp(name) {
   if (course.people.length >= course.seats) return '满了';

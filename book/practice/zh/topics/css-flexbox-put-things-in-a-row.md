@@ -34,22 +34,22 @@ checked: 2026-12-25
     </header>
     <main>
       <ul>
-        <li><a href="#pottery">陶艺</a></li>
-        <li><a href="#paint">水彩</a></li>
-        <li><a href="#wood">木工</a></li>
+        <li><a href="#english">英语</a></li>
+        <li><a href="#maths">数学</a></li>
+        <li><a href="#coding">编程</a></li>
       </ul>
-      <article id="pottery">
-        <h2>陶艺</h2>
+      <article id="english">
+        <h2>英语</h2>
         <p>周日 10:00</p>
         <p>还剩 10 个位子</p>
       </article>
-      <article id="paint">
-        <h2>水彩</h2>
+      <article id="maths">
+        <h2>数学</h2>
         <p>周六 14:00</p>
         <p>还剩 3 个位子</p>
       </article>
-      <article id="wood">
-        <h2>木工</h2>
+      <article id="coding">
+        <h2>编程</h2>
         <p>周六 10:00</p>
         <p>已满</p>
       </article>
@@ -106,7 +106,7 @@ Grid、`order`、`flex-shrink` 的算法、不同屏幕宽度换一套排法（�
 - 先讲：现在 `main` 里还有目录。直接让 `main` 排成一行，目录也会被拉进来，所以先把三张卡片单独装进一个盒子。
 - 必讲：`flex: 1` 写在卡片上，意思是平分地方。`gap` 只在它们中间留空，两头不会多出来。
 - 提示：① 用 `<div class="courses">` 把三个 `article` 包起来。这里只为了排版，没有别的含义，所以用 `div`。 ② 在 CSS 里，类名前面加一个点：`.courses { display: flex; gap: 16px; }` ③ `article { flex: 1; }`，把原来的 `margin-bottom` 去掉，`main` 的 `max-width` 改成 `960px`，不然太挤。
-- 过关前问：陶艺的字比别的多一行，三张卡片还会一样高吗？加一行试试。
+- 过关前问：英语那张的字比别的多一行，三张卡片还会一样高吗？加一行试试。
 - 参考答案：会。排成一行时，默认都拉到和最高的那张一样高。
 
 **第 3 步**

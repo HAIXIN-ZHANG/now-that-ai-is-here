@@ -78,7 +78,7 @@ server.listen(3000, () => console.log('开了：http://localhost:3000'));
 **第 3 步**
 - 先讲：函数里的 `request` 就是刚才读的那份请求，`response` 是你要写回去的。
 - 必讲：方法在 `request.method`，路径在 `request.url`。每来一次请求，这个函数就跑一遍。
-- 提示：① 函数第一行写 `console.log(request.method, request.url);`，停掉再运行。 ② 用 `if (request.url === '/courses')`，里面 `response.end('陶艺、水彩、木工\n');`，再写 `return;`。 ③ 用浏览器打开一次，看服务器那边打印了几行。
+- 提示：① 函数第一行写 `console.log(request.method, request.url);`，停掉再运行。 ② 用 `if (request.url === '/courses')`，里面 `response.end('英语、数学、编程\n');`，再写 `return;`。 ③ 用浏览器打开一次，看服务器那边打印了几行。
 - 过关前问：浏览器只打开了一个网址，为什么可能多出一行 `/favicon.ico`？
 - 参考答案：浏览器自己去要网站的小图标。没有人点它，也是一次请求。有的浏览器会先记着，不一定每次都要。
 

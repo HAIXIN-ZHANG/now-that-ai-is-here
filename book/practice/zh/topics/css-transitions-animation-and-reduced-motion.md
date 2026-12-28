@@ -30,11 +30,11 @@ checked: 2026-12-25
   <body>
     <main>
       <article>
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p>还剩 10 个位子</p>
         <button>报名</button>
       </article>
-      <p class="message">小林，报上陶艺了</p>
+      <p class="message">小林，报上英语了</p>
     </main>
   </body>
 </html>

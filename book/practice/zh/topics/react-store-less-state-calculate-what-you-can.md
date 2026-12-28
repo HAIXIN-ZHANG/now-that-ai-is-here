@@ -37,8 +37,8 @@ import { useState } from 'react';
 
 export default function App() {
   const [courses, setCourses] = useState([
-    { id: 'c1', name: '陶艺', seats: 10, signed: 7 },
-    { id: 'c2', name: '水彩', seats: 8, signed: 8 },
+    { id: 'c1', name: '英语', seats: 10, signed: 7 },
+    { id: 'c2', name: '数学', seats: 8, signed: 8 },
   ]);
   const [totalSigned, setTotalSigned] = useState(15);
   const [selected, setSelected] = useState(courses[0]);
@@ -86,17 +86,17 @@ export default function App() {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 点一次“报名”，看两个数字；再点一次“陶艺”，看“还剩” | 说得出报名其实成功了，是哪两份数据没跟上 |
+| 1 | 点一次“报名”，看两个数字；再点一次“英语”，看“还剩” | 说得出报名其实成功了，是哪两份数据没跟上 |
 | 2 | 删掉 `totalSigned` 这个状态，改成现算 | 点一次报名，15 变成 16；代码里没有 `setTotalSigned` 了 |
 | 3 | 不存整门课，只存 `id`，再用它去名单里找 | 点一次报名，“还剩”马上从 3 变成 2 |
-| 4 | 名额满了，按钮不能点；说出现在只剩哪两份状态 | 水彩的按钮是灰的；没有为它新加状态 |
+| 4 | 名额满了，按钮不能点；说出现在只剩哪两份状态 | 数学的按钮是灰的；没有为它新加状态 |
 
 ### 每步怎么带（只给 AI 看）
 
 **第 1 步**
 - 先讲：先请他点，再说看到了什么。
 - 必讲：`signUp` 只改了 `courses`。`totalSigned` 是另外记的一份；`selected` 是当初抄下来的那门课，也没人去改它。
-- 提示：① 点一次报名，再点“陶艺”，“还剩”变了吗？ ② 这说明名单里改了没有？ ③ 哪几个数，其实都能从 `courses` 得到？
+- 提示：① 点一次报名，再点“英语”，“还剩”变了吗？ ② 这说明名单里改了没有？ ③ 哪几个数，其实都能从 `courses` 得到？
 - 过关前问：在 `signUp` 里再加两句，把另外两份也改了，不就好了？
 - 参考答案：今天好了。明天加一个“取消”，又得记着改三处，漏一处就又对不上。
 
@@ -117,7 +117,7 @@ export default function App() {
 **第 4 步**
 - 先讲：请他先说，要不要加一个 `isFull` 状态。
 - 必讲：不加，`selected.signed >= selected.seats` 就是答案。
-- 提示：① 写在按钮的 `disabled` 上。 ② 点到水彩看看。 ③ 数一数还有几个 `useState`。
+- 提示：① 写在按钮的 `disabled` 上。 ② 点到数学课看看。 ③ 数一数还有几个 `useState`。
 - 过关前问：怎样判断一样东西该不该放进状态？
 - 参考答案：会不会变？是不是别人传来的？能不能算出来？会变、不是传来的、又算不出来，才放。
 

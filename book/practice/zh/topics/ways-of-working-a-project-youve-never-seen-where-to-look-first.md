@@ -55,9 +55,9 @@ for (const course of listCourses(process.argv[2])) {
 import { seatsLeft } from './rules.js';
 
 const courses = [
-  { name: '陶艺', day: '周日', seats: 10, signed: 3 },
-  { name: '水彩', day: '周六', seats: 6, signed: 6 },
-  { name: '木工', day: '周六', seats: 8, signed: 2 },
+  { name: '英语', day: '周日', seats: 10, signed: 3 },
+  { name: '数学', day: '周六', seats: 6, signed: 6 },
+  { name: '编程', day: '周六', seats: 8, signed: 2 },
 ];
 
 export function listCourses(day) {
@@ -124,7 +124,7 @@ test('never below zero', () => {
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 只看说明和 `package.json`，把它跑起来，再跑测试 | 看到三门课；两个测试通过；说得出 README 哪里过时了 |
-| 2 | 跟着一个问题走：陶艺 10 个位子，报了 3 个，为什么还剩 6，不是 7？ | 指得出是哪个文件的哪一行，也画得出从运行到那一行，经过了哪几个文件 |
+| 2 | 跟着一个问题走：英语课 10 个位子，报了 3 个，为什么还剩 6，不是 7？ | 指得出是哪个文件的哪一行，也画得出从运行到那一行，经过了哪几个文件 |
 | 3 | 改一个很小的地方，确认没弄坏别的，再写一页笔记 | 满员的课显示“已满”，两个测试还通过；笔记里有怎么跑、几个文件各管什么、一个还没弄懂的问题 |
 
 ### 每步怎么带（只给 AI 看）
