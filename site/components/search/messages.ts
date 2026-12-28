@@ -7,7 +7,7 @@ const chinese = {
   sections: '网站的栏目', none: (words: string) => `没有找到“${words}”`,
   results: (count: number) => `找到 ${count} 条`, more: (count: number) => `再看 ${count} 条`,
   select: '选择', open: '打开',
-  start: '开始阅读', passage: '跳到原文', list: '看这份清单', project: '打开这个项目',
+  start: '开始阅读', passage: '跳到原文', list: '看这份清单', project: '从第 1 版开始',
 };
 
 const english: typeof chinese = {
@@ -16,7 +16,7 @@ const english: typeof chinese = {
   sections: 'Sections of this site', none: words => `No results for “${words}” in English`,
   results: count => count === 1 ? '1 result' : `${count} results`, more: count => `Show ${count} more`,
   select: 'Select', open: 'Open',
-  start: 'Start reading', passage: 'Go to passage', list: 'Open this checklist', project: 'Open this project',
+  start: 'Start reading', passage: 'Go to passage', list: 'Open this checklist', project: 'Start with version 1',
 };
 
 export const searchMessages = (locale: Locale) => locale === 'zh' ? chinese : english;
