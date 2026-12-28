@@ -336,15 +336,21 @@ test('the public folder refuses notes, hidden files, links and pictures that car
   newBook(drafts, shelf, 'Invented Boat', 'boat');
   change('boat', { category: 'tales' });
   publish('boat', ['01']);
-  const refused = (name: string, content: string | Buffer | null, message: RegExp) => {
+  const folder = Symbol('a folder with a note in it');
+  const refused = (name: string, content: string | Buffer | null | typeof folder, message: RegExp) => {
     const file = path.join(shelf, name);
-    if (content === null) symlinkSync(path.join(drafts, 'boat/book.json'), file); else writeFileSync(file, content);
+    if (content === null) symlinkSync(path.join(drafts, 'boat/book.json'), file);
+    else if (content === folder) { mkdirSync(file); writeFileSync(path.join(file, 'notes.md'), 'A private note.'); } else writeFileSync(file, content);
     assert.throws(() => readShelf(shelf), message, name);
-    rmSync(file);
+    rmSync(file, { recursive: true });
   };
   refused('ideas.md', 'x', /ideas.md does not belong in book.shelf/);
   refused('.ideas', 'x', /.ideas does not belong/);
   refused('boat/.note', 'x', /.note does not belong here/);
+  for (const name of ['boat/cover-en.jpg', 'boat/notes', 'boat/en/02.md', 'tags.json']) refused(name, folder, /does not belong|is not a chapter|tags.json is missing or is not valid/);
+  refused('boat/zh', 'A private note.', /zh does not belong here/);
+  refused('boat/zh', null, /zh does not belong here/);
+  refused('boat/book-en.pdf', '%PDF-1.7', /book-en.pdf does not belong here/);
   refused('boat/en/.02.md.swp', 'x', /is not a chapter/);
   refused('boat/en/02.md', null, /is not a chapter/);
   refused('boat/en/02.md', '# Two\n\n<!-- remember to change this -->\n', /Unsupported or unsafe Markdown/);
@@ -477,6 +483,10 @@ test('a language without a public text takes nothing new from the private book',
   };
   assert.doesNotMatch(readFileSync(path.join(shelf, 'boat/book.json'), 'utf8'), /(?:Line|Note|Credit) first/);
   change('boat', words('SECRET'));
+  const plan = planPublish(places, 'boat', ['details']), report = describePublish(plan, plan.draft).split('Stays private:');
+  discardChange(plan);
+  assert.doesNotMatch(report[0], /SECRET/);
+  assert.match(report[1], /en title “Title SECRET”/);
   for (const wanted of ['details', 'zh/02']) {
     assert.doesNotMatch(candidate(wanted), /SECRET|cover-en/, wanted);
     assert.match(candidate(wanted), /"en": "Title first"/, 'the notice keeps the title that was public');

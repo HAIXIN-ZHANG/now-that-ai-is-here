@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, type Dirent } from 'node:fs';
 import path from 'node:path';
 import { bookRoot, type ShelfFacts, type ShelfId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
@@ -69,7 +69,7 @@ function parseText(file: string) {
 }
 
 // Finder writes this file. Git ignores it, so it never leaves the computer.
-const fromFinder = (item: { name: string }) => item.name === '.DS_Store';
+const fromFinder = (item: Dirent) => item.name === '.DS_Store' && item.isFile();
 
 /** The chapter files of one language. */
 export function chapterFiles(folder: string, locale: Locale) {
@@ -163,13 +163,12 @@ function readShelfBook(directory: string, id: ShelfId, names: ShelfNames, open: 
   checkFile(file, names, open, fail);
   // A note beside a published book would go public with it. A private folder can hold anything.
   if (open) for (const item of readdirSync(folder, { withFileTypes: true })) {
-    const file = path.join(folder, item.name), extension = path.extname(item.name);
-    if (item.isFile() && item.name.startsWith('cover')) {
-      const wrong = pictureProblem(readFileSync(file), extension);
-      if (wrong) fail(`${item.name} ${wrong}. Copy covers here with npm run shelf publish, which takes everything but the picture out`);
-    }
-    if (extension === '.pdf' && item.isFile() && readFileSync(file).toString('latin1', 0, 5) !== '%PDF-') fail(`${item.name} is not a PDF`);
-    if (!fromFinder(item) && !/^(?:book\.json|zh|en|cover(?:-zh|-en)?\.(?:webp|jpg|png)|book-(?:zh|en)\.pdf)$/.test(item.name) || item.isSymbolicLink()) fail(`${item.name} does not belong here`);
+    const { name } = item, isLanguage = (locales as readonly string[]).includes(name);
+    if (fromFinder(item)) continue;
+    if (isLanguage ? !item.isDirectory() : !item.isFile() || !/^(?:book\.json|cover(?:-zh|-en)?\.(?:webp|jpg|png))$/.test(name)) fail(`${name} does not belong here`);
+    if (!name.startsWith('cover')) continue;
+    const wrong = pictureProblem(readFileSync(path.join(folder, name)), path.extname(name));
+    if (wrong) fail(`${name} ${wrong}. Copy covers here with npm run shelf publish, which takes everything but the picture out`);
   }
   const { rights: { licence, author, year }, category = null, tags = [], series = null, origin = 'original' } = file;
   const editions = Object.fromEntries(locales.flatMap(locale => {

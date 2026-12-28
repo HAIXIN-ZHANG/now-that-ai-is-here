@@ -84,7 +84,7 @@ function privateParts(draft: ShelfBook, { book }: Change) {
   return locales.flatMap(locale => {
     const mine = draft.editions[locale], open = book.editions[locale], title = draft.file.title[locale]?.trim();
     return [
-      ...title && !book.file.title[locale] ? [`${locale} title “${title}”`] : [],
+      ...title && title !== book.file.title[locale] ? [`${locale} title “${title}”`] : [],
       ...mine?.entries.filter(row => !open?.entries.some(({ slug }) => slug === row.slug)).map(row => `${locale}/${row.slug} ${row.title}`) ?? [],
     ];
   });
