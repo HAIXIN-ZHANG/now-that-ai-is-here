@@ -5,7 +5,8 @@ import { createInterface } from 'node:readline/promises';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { readableBooks, readShelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
-import { locales, type BookFile } from '../site/content/shelf-file.ts';
+import { missingText } from '../site/content/shelf-text.ts';
+import { locales, movedTo, type BookFile } from '../site/content/shelf-file.ts';
 import { changedFiles, discardChange, applyChange, type Change } from './shelf-change.ts';
 import { titlesWithoutFont, withoutFont } from './shelf-font.ts';
 
@@ -33,10 +34,10 @@ function facts(file: BookFile, before: BookFile | undefined, shelf: ReturnType<t
 }
 
 function texts(edition: ShelfEdition | undefined, { id, before, after }: Change) {
-  const book = before.get(path.join(id, 'book.json')), withdrawn = book && edition && (JSON.parse(book.toString()) as BookFile).editions?.[edition.locale]?.withdrawn;
+  const book = before.get(path.join(id, 'book.json')), was = book && JSON.parse(book.toString()) as BookFile;
   return edition?.entries.map(({ source, slug, title, label }) => {
     const bytes = after.get(path.normalize(source!))!, old = before.get(path.normalize(source!));
-    return `  ${old?.equals(bytes) ? '       ' : old ? 'changed' : withdrawn?.[slug] ? 'returns' : 'new    '}  ${source!.split('/').slice(1).join('/')}  ${label} · ${title} (${size(bytes)})`;
+    return `  ${old?.equals(bytes) ? '       ' : old ? 'changed' : was && movedTo(was, edition.locale, slug) === null ? 'returns' : 'new    '}  ${source!.split('/').slice(1).join('/')}  ${label} · ${title} (${size(bytes)})`;
   }) ?? [];
 }
 
@@ -70,7 +71,7 @@ export function notTaken(drafts: string, only?: string) {
     if (item.isDirectory()) return [line(where, 'chapters belong in zh or en')];
     if (item.isFile() && /^(?:book\.json|cover(?:-zh|-en)?\.(?:webp|jpg|png))$/.test(name)) return [];
     return [line(where, /^cover/i.test(name) ? 'the name of a cover is cover.webp, .jpg or .png, or cover-zh and cover-en'
-      : /\.pdf$/i.test(name) ? 'publishing does not take a PDF yet' : /^\d+\.(?:md|txt)$/.test(name) ? `a chapter belongs in ${id}/zh or ${id}/en` : '')];
+      : /^\d+\.(?:md|txt)$/.test(name) ? `a chapter belongs in ${id}/zh or ${id}/en` : '')];
   }))];
 }
 export const printNotTaken = (drafts: string, only?: string) => {
@@ -83,7 +84,7 @@ function privateParts(draft: ShelfBook, { book }: Change) {
   return locales.flatMap(locale => {
     const mine = draft.editions[locale], open = book.editions[locale], title = draft.file.title[locale]?.trim();
     return [
-      ...title && !book.file.title[locale] ? [`${locale} title “${title}”`] : [],
+      ...title && title !== book.file.title[locale] ? [`${locale} title “${title}”`] : [],
       ...mine?.entries.filter(row => !open?.entries.some(({ slug }) => slug === row.slug)).map(row => `${locale}/${row.slug} ${row.title}`) ?? [],
     ];
   });
@@ -126,6 +127,7 @@ export function describeWithdraw(change: Change) {
     `Taken back from ${id}: ${recorded.join(', ')}`,
     `  removed  ${gone.join(', ')}`,
     ...closed.length ? [`  no edition is left in ${closed.map(locale => zhOrEn[locale]).join(' or ')}`] : [],
+    ...Object.values(book.editions).flatMap(({ locale, missing }) => missing ? [`  ${zhOrEn[locale]}: ${missingText(missing, 'en')}. It counts as finished again when they are restored`] : []),
     '  From the next release on, the lists, the search and the sitemap no longer have it.',
     '  Each address keeps a short notice without the text. Its number is never used again, and saved places and bookmarks stay.',
     ...readableBooks(readShelf(candidate)).length ? [] : ['  This was the last book, so the shelf closes.'],

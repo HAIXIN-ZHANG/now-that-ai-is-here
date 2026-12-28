@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { closeSync, constants, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { setTimeout } from 'node:timers/promises';
 import { addTag, countNames, newBook } from '../scripts/shelf.ts';
 import { describeImport, readManuscript, writeImport } from '../scripts/shelf-import.ts';
 import { applyChange, changedFiles, discardChange, planPublish, planWithdraw, type Places } from '../scripts/shelf-change.ts';
@@ -97,8 +99,6 @@ test('each language has its own dates, and is finished only when written to the 
   write('lake/zh/03.md', '# 三\n\n丙。\n');
   publish('lake', ['details']);
   assert.deepEqual([edition('zh')[1], edition('en')[1]], [false, true]);
-  writeFileSync(path.join(shelf, 'lake/book-zh.pdf'), '%PDF-1.7');
-  assert.throws(() => readShelf(shelf), /only a finished zh edition can have a PDF/);
 });
 
 test('a chapter address is never given to another text, and an old one leads to where the text went', t => {
@@ -134,6 +134,69 @@ test('a chapter address is never given to another text, and an old one leads to 
   assert.deepEqual([resolveReadingPosition(place, chapters, undefined, { '03': null }), withdrawnChapter(place, { '03': null })], [null, '03']);
 });
 
+test('a chapter moves only with its own text, to a number that nothing had before', t => {
+  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
+  newBook(drafts, shelf, 'Invented Boat', 'boat');
+  change('boat', { category: 'tales' });
+  const texts = { '01': '# Harbour\n\nRopes.\n', '02': '# Storm\n\nRain.\n', '03': '# Morning\n\nSun.\n' };
+  for (const [chapter, text] of Object.entries(texts)) write(`boat/en/${chapter}.md`, text);
+  publish('boat', ['all'], '2026-01-01');
+  applyChange(planWithdraw(places, 'boat', ['03'], '2026-01-02'));
+  const before = bytes();
+  /** The private folder has only these chapters now, and says these moves. */
+  const refused = (chapters: Record<string, string>, moved: object, wanted: string[], message: RegExp) => {
+    rmSync(path.join(drafts, 'boat/en'), { recursive: true });
+    mkdirSync(path.join(drafts, 'boat/en'));
+    for (const [chapter, text] of Object.entries(chapters)) write(`boat/en/${chapter}.md`, text);
+    change('boat', { moved });
+    assert.throws(() => publish('boat', wanted), message);
+    assert.equal(bytes(), before);
+  };
+  const { '01': harbour, '02': storm, '03': morning } = texts;
+  for (const wanted of ['details', '02']) refused({ '02': storm }, { '01': '02' }, [wanted], /en\/01 cannot move to 02, which was the address of another text/);
+  refused({ '02': storm, '03': harbour }, { '01': '03' }, ['03', 'restore'], /en\/01 cannot move to 03/);
+  refused({ '02': storm, '05': '# Fog\n\nGrey.\n' }, { '01': '05' }, ['05'], /en\/05 is not the text of en\/01, "Harbour"/);
+  refused({ '05': harbour }, { '01': '05', '02': '05' }, ['05'], /01 and 02 both move to 05/);
+  refused({ '01': harbour, '02': storm, '05': morning }, { '03': '05' }, ['05'], /03 was withdrawn[^]*take it out of moved/);
+  refused({ '02': storm, '05': harbour }, { '01': '05' }, ['details'], /Publish en\/05 in the same command: npm run shelf publish boat en\/05/);
+  publish('boat', ['05'], '2026-01-03');
+  // Moved once more, both old addresses lead to the last one.
+  renameSync(path.join(drafts, 'boat/en/05.md'), path.join(drafts, 'boat/en/06.md'));
+  change('boat', { moved: { '01': '06', '05': '06' } });
+  assert.deepEqual(publish('boat', ['06'], '2026-01-04').book.editions.en!.former, { '01': '06', '05': '06', '03': null });
+});
+
+test('02 and 002 are one chapter, and its address keeps the first spelling', t => {
+  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
+  newBook(drafts, shelf, 'Invented Boat', 'boat');
+  change('boat', { category: 'tales' });
+  write('boat/en/02.md', '# Storm\n\nRain.\n');
+  publish('boat', ['all'], '2026-01-01');
+  const respelled = () => {
+    renameSync(path.join(drafts, 'boat/en/02.md'), path.join(drafts, 'boat/en/002.md'));
+    const before = bytes();
+    for (const wanted of [['002'], ['2'], ['01'], ['002', 'restore'], ['details']]) {
+      assert.throws(() => publish('boat', wanted), /chapter 2 is written as 02 and as 002/, wanted.join());
+    }
+    assert.equal(bytes(), before);
+    renameSync(path.join(drafts, 'boat/en/002.md'), path.join(drafts, 'boat/en/02.md'));
+  };
+  respelled();
+  applyChange(planWithdraw(places, 'boat', ['002'], '2026-01-02'));
+  respelled();
+  // On the command line any spelling of the number will do.
+  assert.deepEqual(publish('boat', ['2', 'restore'], '2026-01-03').book.editions.en!.entries.map(row => row.slug), ['01', '02']);
+  for (const fields of [{ places: { '002': 5 } }, { moved: { '002': '07' } }, { moved: { '09': '002' } }]) {
+    change('boat', { places: undefined, moved: undefined, ...fields });
+    assert.throws(() => publish('boat', ['02']), /chapter 2 is written as/, JSON.stringify(fields));
+  }
+  mkdirSync(path.join(shelf, 'boat/zh'));
+  writeFileSync(path.join(shelf, 'boat/zh/002.md'), '# 风暴\n\n雨。\n');
+  const file = path.join(shelf, 'boat/book.json'), book = JSON.parse(readFileSync(file, 'utf8'));
+  writeFileSync(file, JSON.stringify({ ...book, title: { ...book.title, zh: '虚构的船' }, editions: { ...book.editions, zh: book.editions.en } }));
+  assert.throws(() => readShelf(shelf), /chapter 2 is written as 002 and as 02/, 'in two languages as well');
+});
+
 // A small invented picture: a real PNG head, a remark that a drawing program could leave, and the end.
 const chunk = (name: string, body: string) => {
   const size = Buffer.alloc(4);
@@ -163,11 +226,6 @@ test('publishing says what becomes public, takes nothing else along, and changes
   assert.deepEqual(notTaken(drafts), ['boat/04.md: a chapter belongs in boat/zh or boat/en', 'boat/Cover.webp: the name of a cover is cover.webp, .jpg or .png, or cover-zh and cover-en', 'boat/ideas.md',
     'boat/zh/1.md: the name of a chapter is 01.md. 01.md already is chapter 1, so keep one of them or use a free number', 'boat/zh/３ 靠岸.TXT: the name of a chapter is 03.txt']);
   for (const file of ['zh/1.md', 'zh/３ 靠岸.TXT', '04.md', 'Cover.webp']) rmSync(path.join(drafts, 'boat', file));
-  // Two commands cannot prepare one shelf. A lock whose process is gone holds nobody up.
-  const lock = path.join(places.work, 'lock');
-  writeFileSync(lock, String(process.ppid));
-  assert.throws(() => publish('boat', ['01']), /Another shelf command is running, process \d+/);
-  writeFileSync(lock, '999999');
   discardChange(plan);
   assert.ok(!existsSync(path.join(shelf, 'boat')) && !existsSync(plan.candidate), 'without a yes nothing is written');
   publish('boat', ['01'], '2026-01-01');
@@ -197,6 +255,53 @@ test('publishing says what becomes public, takes nothing else along, and changes
   assert.throws(() => requireShelf(shelf, places.work), /was interrupted. Its last good copy is safe/);
   assert.ok(recoverShelf(shelf, places.work));
   assert.equal(bytes(), before);
+  assert.deepEqual(readdirSync(places.work), []);
+});
+
+test('one command at a time changes the shelf, from its first look at it to the end', { timeout: 30_000 }, async t => {
+  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
+  for (const [id, tag] of [['boat', 'sea'], ['lamp', 'light']]) {
+    newBook(drafts, shelf, 'Invented ' + id, id);
+    change(id, { category: 'tales', tags: [tag] });
+  }
+  write('tags.json', '{ "sea": { "zh": "海", "en": "Sea" }, "light": { "zh": "灯", "en": "Light" } }');
+  // Another process publishes the lamp. It has read the public shelf when it opens this pipe, and waits there for the private book.
+  const file = path.join(drafts, 'lamp/book.json'), words = readFileSync(file);
+  rmSync(file);
+  execFileSync('mkfifo', [file]);
+  const other = spawn(process.execPath, ['--input-type=module', '--eval', `
+    import { applyChange, planPublish } from ${JSON.stringify(new URL('../scripts/shelf-change.ts', import.meta.url).href)};
+    applyChange(planPublish(${JSON.stringify(places)}, 'lamp', ['01'], '2026-01-01'));`], { stdio: ['ignore', 'ignore', 'pipe'] });
+  t.after(() => other.kill());
+  let said = '';
+  other.stderr.on('data', part => { said += part; });
+  const ended = once(other, 'close');
+  let pipe: number | undefined;
+  while (pipe === undefined && other.exitCode === null) {
+    // Without a reader this fails, so it succeeds exactly when the other process has got there.
+    try { pipe = openSync(file, constants.O_WRONLY | constants.O_NONBLOCK); } catch { await setTimeout(10); }
+  }
+  assert.ok(pipe !== undefined, said);
+  const before = bytes(), lock = path.join(places.work, 'lock'), busy = new RegExp(`shelf command, process ${other.pid}, is at work`);
+  assert.throws(() => publish('boat', ['01'], '2026-01-01'), busy);
+  assert.throws(() => planWithdraw(places, 'boat', ['all']), busy);
+  assert.throws(() => recoverShelf(path.join(places.work, 'no-shelf'), places.work), busy);
+  discardChange({ places, candidate: path.join(places.work, 'shelf-candidate') });
+  assert.equal(readFileSync(lock, 'utf8'), String(other.pid), 'only its owner takes the lock away');
+  assert.equal(bytes(), before);
+  writeSync(pipe, words);
+  closeSync(pipe);
+  assert.deepEqual([(await ended)[0], said], [0, '']);
+  rmSync(file);
+  writeFileSync(file, words);
+  publish('boat', ['01'], '2026-01-02');
+  assert.deepEqual(Object.keys(readShelf(shelf).tags), ['light', 'sea'], 'neither change lost the other');
+  // Nobody can tell here whether an old or unreadable lock still counts, so the author removes it.
+  for (const owner of ['', 'x', '999999']) {
+    writeFileSync(lock, owner);
+    assert.throws(() => publish('boat', ['details']), /If none is running, one was interrupted: delete .+lock and run this again/, owner);
+    assert.equal(readFileSync(lock, 'utf8'), owner);
+  }
 });
 
 test('publishing builds the font of the shelf titles from the public ones alone', t => {
@@ -231,15 +336,21 @@ test('the public folder refuses notes, hidden files, links and pictures that car
   newBook(drafts, shelf, 'Invented Boat', 'boat');
   change('boat', { category: 'tales' });
   publish('boat', ['01']);
-  const refused = (name: string, content: string | Buffer | null, message: RegExp) => {
+  const folder = Symbol('a folder with a note in it');
+  const refused = (name: string, content: string | Buffer | null | typeof folder, message: RegExp) => {
     const file = path.join(shelf, name);
-    if (content === null) symlinkSync(path.join(drafts, 'boat/book.json'), file); else writeFileSync(file, content);
+    if (content === null) symlinkSync(path.join(drafts, 'boat/book.json'), file);
+    else if (content === folder) { mkdirSync(file); writeFileSync(path.join(file, 'notes.md'), 'A private note.'); } else writeFileSync(file, content);
     assert.throws(() => readShelf(shelf), message, name);
-    rmSync(file);
+    rmSync(file, { recursive: true });
   };
   refused('ideas.md', 'x', /ideas.md does not belong in book.shelf/);
   refused('.ideas', 'x', /.ideas does not belong/);
   refused('boat/.note', 'x', /.note does not belong here/);
+  for (const name of ['boat/cover-en.jpg', 'boat/notes', 'boat/en/02.md', 'tags.json']) refused(name, folder, /does not belong|is not a chapter|tags.json is missing or is not valid/);
+  refused('boat/zh', 'A private note.', /zh does not belong here/);
+  refused('boat/zh', null, /zh does not belong here/);
+  refused('boat/book-en.pdf', '%PDF-1.7', /book-en.pdf does not belong here/);
   refused('boat/en/.02.md.swp', 'x', /is not a chapter/);
   refused('boat/en/02.md', null, /is not a chapter/);
   refused('boat/en/02.md', '# Two\n\n<!-- remember to change this -->\n', /Unsupported or unsafe Markdown/);
@@ -352,6 +463,76 @@ test('withdrawing takes the text back, keeps the number, and says what Git still
   assert.ok(existsSync(path.join(drafts, 'fog/zh/03.md')), 'the private copy stays');
 });
 
+test('a language without a public text takes nothing new from the private book', t => {
+  const { places, drafts, shelf, write, change, publish } = folders(t);
+  newBook(drafts, shelf, '虚构的船', 'boat');
+  mkdirSync(path.join(drafts, 'boat/en'));
+  write('boat/zh/01.md', '# 开船\n\n甲。\n');
+  write('boat/zh/02.md', '# 靠岸\n\n乙。\n');
+  write('boat/en/01.md', '# Sailing\n\nA.\n');
+  const words = (en: string) => ({ title: { zh: '虚构的船', en: 'Title ' + en }, line: { zh: '一句。', en: 'Line ' + en }, note: { zh: '说明。', en: 'Note ' + en }, credit: { zh: '译自虚构的书', en: 'Credit ' + en } });
+  change('boat', { category: 'tales', origin: 'translation', ...words('first') });
+  writeFileSync(path.join(drafts, 'boat/cover-en.png'), png());
+  publish('boat', ['zh/01', 'en/01'], '2026-01-01');
+  applyChange(planWithdraw(places, 'boat', ['en/all'], '2026-01-02'));
+  /** Every word that such a command would leave in the public folder, file names included. */
+  const candidate = (...wanted: string[]) => {
+    const plan = planPublish(places, 'boat', wanted, '2026-01-03');
+    discardChange(plan);
+    return [...plan.after].map(([name, file]) => name + '\n' + file).join('\n');
+  };
+  assert.doesNotMatch(readFileSync(path.join(shelf, 'boat/book.json'), 'utf8'), /(?:Line|Note|Credit) first/);
+  change('boat', words('SECRET'));
+  const plan = planPublish(places, 'boat', ['details']), report = describePublish(plan, plan.draft).split('Stays private:');
+  discardChange(plan);
+  assert.doesNotMatch(report[0], /SECRET/);
+  assert.match(report[1], /en title “Title SECRET”/);
+  for (const wanted of ['details', 'zh/02']) {
+    assert.doesNotMatch(candidate(wanted), /SECRET|cover-en/, wanted);
+    assert.match(candidate(wanted), /"en": "Title first"/, 'the notice keeps the title that was public');
+  }
+  // Once it can be read again, it has its new words. Taken back once more, it keeps only the title.
+  publish('boat', ['en/01', 'restore'], '2026-01-04');
+  assert.match(candidate('details'), /Title SECRET[^]*Line SECRET/);
+  applyChange(planWithdraw(places, 'boat', ['en/all'], '2026-01-05'));
+  change('boat', words('LATER'));
+  assert.doesNotMatch(candidate('details'), /LATER|(?:Line|Note|Credit) SECRET/);
+  // A source that is only named in a private language does not come along by itself.
+  change('boat', { credit: { en: 'Credit LATER' } });
+  assert.throws(() => candidate('details'), /names its source only in en[^]*credit in zh/);
+});
+
+test('a finished book is not finished for readers while one of its chapters is withdrawn', t => {
+  const { places, drafts, shelf, write, change, publish } = folders(t);
+  newBook(drafts, shelf, '虚构的湖', 'lake');
+  for (const chapter of ['01', '02', '03']) write(`lake/zh/${chapter}.md`, `# 第 ${chapter} 篇\n\n暗号 ${chapter}。\n`);
+  change('lake', { category: 'tales', finished: true });
+  const state = () => { const [{ file, editions: { zh } }] = readShelf(shelf).books; return [file.finished, zh!.finished, zh!.missing]; };
+  const written = { zh: true };
+  publish('lake', ['all']);
+  assert.deepEqual(state(), [written, true, 0]);
+  const plan = planWithdraw(places, 'lake', ['03']);
+  assert.match(describeWithdraw(plan), /Chinese: Written to the end, 1 chapter missing for now/);
+  applyChange(plan);
+  assert.deepEqual(state(), [written, false, 1], 'the author still wrote it to the end');
+  for (const wanted of ['details', '01']) {
+    publish('lake', [wanted]);
+    assert.deepEqual(state(), [written, false, 1], wanted);
+  }
+  applyChange(planWithdraw(places, 'lake', ['02']));
+  assert.deepEqual(state(), [written, false, 2]);
+  publish('lake', ['all', 'restore']);
+  assert.deepEqual(state(), [written, true, 0]);
+  // A chapter that never came out is not missing: the book is still coming out. One that the author deleted is due no more.
+  write('lake/zh/04.md', '# 第 04 篇\n\n暗号。\n');
+  applyChange(planWithdraw(places, 'lake', ['02']));
+  publish('lake', ['details']);
+  assert.deepEqual(state(), [written, false, 0]);
+  for (const chapter of ['02', '04']) rmSync(path.join(drafts, `lake/zh/${chapter}.md`));
+  publish('lake', ['details']);
+  assert.deepEqual(state(), [written, true, 0]);
+});
+
 test('the shelf opens with its first public book and closes with its last', t => {
   const { drafts, shelf, change, publish } = folders(t);
   const open = () => { const read = readShelf(shelf); return [readableBooks(read).length, shelfList('zh', read).books.length, shelfNotices(read).length]; };
@@ -431,7 +612,7 @@ test('tags, series and origin come from shared lists, and publishing takes along
     assert.throws(() => readShelf(drafts, { open: false, names: readShelf(shelf) }), message);
   }
   const text = { zh: '秘密说明', en: 'Quiet storms' };
-  change('invented-boat', { category: 'tales', tags: ['pirates'], series: { id: 'harbour', place: 2 }, origin: 'continuation', credit: { zh: '接着虚构的作者写' }, note: text });
+  change('invented-boat', { category: 'tales', tags: ['pirates'], series: { id: 'harbour', place: 2 }, origin: 'continuation', credit: { en: 'After an invented writer' }, note: text });
   // Topics are marked in the shelf's own list, and publishing a book does not unmark one.
   assert.throws(() => addTag(drafts, shelf, ['raiders', '海盗', 'Raiders']), /already a tag pirates/);
   addTag(drafts, shelf, ['moving', '搬家', 'Moving house']);
@@ -439,7 +620,7 @@ test('tags, series and origin come from shared lists, and publishing takes along
   writeFileSync(path.join(shelf, 'tags.json'), '{ "pirates": { "zh": "海盗", "en": "Pirates", "topic": true } }');
   publish('invented-boat', ['01'], '2026-01-01');
   const everything = ['tags.json', 'series.json', 'invented-boat/book.json'].map(file => readFileSync(path.join(shelf, file), 'utf8')).join();
-  assert.match(everything, /海盗[^]*虚构港[^]*接着虚构的作者写[^]*Quiet storms/);
+  assert.match(everything, /海盗[^]*虚构港[^]*After an invented writer[^]*Quiet storms/);
   assert.doesNotMatch(everything, /secret|秘密/i);
 
   // A later tag reaches the published book without another chapter. A public name stays as it is.
@@ -453,7 +634,7 @@ test('tags, series and origin come from shared lists, and publishing takes along
   const { tags, topics, books: [row] } = shelfList('en', readShelf(shelf));
   assert.deepEqual([tags, topics, row.tags, row.category], [{ pirates: 'Pirates', ghosts: 'Ghosts' }, ['pirates'], ['ghosts', 'pirates'], 'essays']);
   const edition = rowEdition(row, 'zh');
-  assert.deepEqual(edition, { ...edition, language: 'en', credit: '接着虚构的作者写', note: 'Quiet storms', chapters: 1, finished: false, pdf: false, minutes: 1 });
+  assert.deepEqual(edition, { ...edition, language: 'en', credit: 'After an invented writer', note: 'Quiet storms', chapters: 1, finished: false, missing: 0, minutes: 1 });
   write('tags.json', '{ "buccaneers": { "zh": "海盗", "en": "Buccaneers" } }');
   assert.throws(() => readShelf(drafts, { open: false, names: readShelf(shelf) }), /"buccaneers" and "pirates" have the same name/);
 });
@@ -480,7 +661,7 @@ const names = { categories: { novels: '长篇', essays: '随笔' }, tags: { spac
 type Fields = Partial<Omit<ShelfRow, 'editions'>>;
 const edition = (id: string, title: string, day: string, fields: Partial<RowEdition> = {}): RowEdition => ({
   language: 'zh', title, line: null, author: '虚构作者', home: `/zh/books/${id}/`, cover: null, credit: null, note: null,
-  chapters: 1, length: 10, minutes: 1, finished: false, pdf: false, published: day, latestChapter: day, corrected: null, ...fields,
+  chapters: 1, length: 10, minutes: 1, finished: false, missing: 0, published: day, latestChapter: day, corrected: null, ...fields,
 });
 const row = (id: string, fields: Fields, editions: ShelfRow['editions']) => ({ category: 'novels', tags: [], series: null, origin: 'original', ...fields, id, editions }) as ShelfRow;
 const list: ShelfList = { locale: 'zh', ...names, books: [

@@ -22,7 +22,7 @@ import { BookState, StartBook } from './start-book.tsx';
 
 /** A shelf book's own page. Accepted design: Figma 1255:3155 (a serial) and 1266:5312 (finished). */
 export function ShelfBookPage({ edition, alternate }: { edition: ShelfEdition; alternate?: string }) {
-  const { bookId, locale, title, chapters, finished, former, shelf } = edition;
+  const { bookId, locale, title, chapters, finished, missing, former, shelf } = edition;
   const zh = locale === 'zh';
   const list = shelfList(locale);
   const row = list.books.find(book => book.id === bookId)!;
@@ -62,7 +62,7 @@ export function ShelfBookPage({ edition, alternate }: { edition: ShelfEdition; a
       <div className="shelf-book-hero">
         <div className="shelf-book-cover"><BookCover book={{ id: bookId, author: own.author, cover: own.cover }} title={titles[bookId]?.[locale] ?? null} eager /></div>
         <div className="shelf-book-intro">
-          <p className="shelf-facts"><span>{!finished && <><b className="shelf-ongoing">{shelfStatus[locale].ongoing}</b>{' '}</>}{facts.join(' · ')}</span></p>
+          <p className="shelf-facts"><span>{!finished && !missing && <><b className="shelf-ongoing">{shelfStatus[locale].ongoing}</b>{' '}</>}{facts.join(' · ')}</span></p>
           <h1 data-reading-font={titles[bookId]?.[locale]?.readingFont}>{title}</h1>
           <p className="visually-hidden">{own.author}</p>
           {line && <blockquote>{line}</blockquote>}
@@ -75,7 +75,7 @@ export function ShelfBookPage({ edition, alternate }: { edition: ShelfEdition; a
             <h2 id="contents-title">{zh ? '目录' : 'Contents'}</h2>
             <ol className="shelf-chapters">{locators.map(({ href, title, number }) => <li key={href}>
               <Link prefetch={false} href={href}><span aria-hidden="true">{number}</span><span>{title}</span></Link></li>)}</ol>
-            <BookState item={item} locale={locale} finished={finished} chapters={chapters} updated={own.latestChapter} />
+            <BookState item={item} locale={locale} finished={finished} missing={missing} chapters={chapters} updated={own.latestChapter} />
           </section>}
         </div>
       </div>

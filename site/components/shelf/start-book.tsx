@@ -3,6 +3,7 @@
 import { withBasePath } from '../../config/deployment.ts';
 import type { ShelfId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
+import { missingText } from '../../content/shelf-text.ts';
 import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
 import { RecoveredSectionLink, WithdrawnPlace } from '../reading/continue-reading.tsx';
 import { placeLabel, ReadingLink, resumeNote } from '../reading/resume-card.tsx';
@@ -31,12 +32,13 @@ function longDate(day: string, locale: Locale) {
 }
 
 /** How far a book is written. A device with a saved place adds it, so a reader sees whether there is more. */
-export function BookState({ item, locale, finished, chapters, updated }: {
-  item: StartingBook; locale: Locale; finished: boolean; chapters: number; /** The day of the latest new chapter. A private book has none. */ updated: string | null;
+export function BookState({ item, locale, finished, missing, chapters, updated }: {
+  item: StartingBook; locale: Locale; finished: boolean; missing: number; chapters: number; /** The day of the latest new chapter. A private book has none. */ updated: string | null;
 }) {
   const { saved } = usePlace({ item, locale });
   const zh = locale === 'zh', last = item.chapters.at(-1)!;
   if (finished) return <p className="shelf-state">{zh ? `已完结，共 ${chapters} 章` : `Finished, ${chapters} chapters`}</p>;
+  if (missing) return <p className="shelf-state">{missingText(missing, locale)}</p>;
   const latest = saved?.chapter.chapterId === last.chapterId;
   return <p className="shelf-state">
     {last.number ? zh ? `写到第 ${last.number} 章` : `Up to chapter ${last.number}` : zh ? '写到序' : 'The preface is out'}

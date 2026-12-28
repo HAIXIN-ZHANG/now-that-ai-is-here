@@ -13,6 +13,7 @@ import firstPrint from '../book/print/volume-one/edition.json' with { type: 'jso
 import { previewEditions } from '../site/content/preview-books.ts';
 import { revisedVolumeOnePdf, volumeOnePdf, volumeTwoProofs } from '../site/content/downloads.ts';
 import { previewRoutes } from '../site/content/preview-routes.ts';
+import { shelfFiles } from '../site/content/shelf-files.ts';
 import { site } from '../site/config/site.ts';
 
 export const pagesBasePath = site.publicBasePath;
@@ -147,6 +148,11 @@ export async function writeReleaseMetadata(directory: string, commit: unknown, b
     .map(page => `search-index/${page.bookId}-${page.locale}.json`);
   assert.deepEqual(indexes, ['en', 'zh', 'site-en', 'site-zh'].map(name => `search-index/${name}.json`).concat(editionIndexes).sort(),
     'Search indexes differ from release scope');
+  const shelf = shelfFiles();
+  assert.deepEqual(inventory.filter(file => file.startsWith('shelf-files')), shelf.map(({ file }) => 'shelf-files/' + file).sort(), 'Shelf files differ from release scope');
+  for (const { file, read } of shelf) {
+    assert.ok(read().equals(await readFile(path.join(directory, 'shelf-files', file))), `shelf-files/${file} is not the file of the present shelf`);
+  }
   for (const pdf of Object.values(metadata.pdfs)) {
     verifyPdfBytes(pdf, await readFile(path.join(directory, pdf.path.slice(1))));
   }
