@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 import { capsule } from './control-recipes.ts';
-import { easing, elevation, frameSides, hairline, homeCover, layer, radius, sheen, touch } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, homeCover, layer, radius, touch } from './foundations.ts';
 
 // Pages a reader passes through before a chapter: home, bookshelf, part openers and the book map.
 
@@ -36,7 +36,7 @@ export const entryPage = defineRecipe({
     '--hair': '1px solid token(colors.border.default)', color: 'token(colors.fg.default)', lineBreak: 'strict',
     overflowWrap: 'anywhere',
     '&:lang(en)': { '--face': 'token(fonts.readingEnglish)' },
-    '& :is(h1, blockquote, p), & .entry-list :is(h2, ul)': { margin: 0, padding: 0 },
+    '& :is(h1, blockquote, p)': { margin: 0, padding: 0 },
     '& h1': { font: '700 1.75rem/1.36 var(--face)', textWrap: 'balance' },
     '& h1:lang(en)': { fontWeight: 600 },
     '& small': {
@@ -66,13 +66,13 @@ export const entryPage = defineRecipe({
     '& .entry-hero[data-resume=true]': { gridTemplateColumns: 'min(96px, 30%) minmax(0,1fr)', gap: '14px 16px' },
     '& .entry-hero[data-resume=true] h1': { fontSize: '1.4375rem' },
     '& .entry-hero[data-resume=true] .entry-next': { gridColumn: '1 / -1', margin: 0 },
-    '& .entry-buttons, & .shelf-actions .entry-actions, & .entry-more': {
+    '& .entry-buttons, & .entry-more': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px',
     },
     '& .entry-buttons': { margin: '22px 0 12px', justifyContent: 'center' },
     '& .entry-hero[data-resume=true] .entry-buttons': { marginTop: '4px' },
     '& .entry-buttons .resume-card': { marginBottom: '6px' },
-    '& :is(.shelf-actions, .entry-buttons, .entry-more) a:where(:not(.resume-card))': {
+    '& :is(.entry-buttons, .entry-more) a:where(:not(.resume-card))': {
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       minHeight: touch, maxWidth: '100%', color: 'token(colors.fg.link)',
       textDecoration: 'none', font: '500 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)',
@@ -81,9 +81,8 @@ export const entryPage = defineRecipe({
       minHeight: '48px', paddingInline: '22px', border: 'var(--hair)', borderRadius: radius.large,
     },
     '& .entry-buttons .entry-primary': { ...capsule, width: '100%', fontSize: '1rem', fontWeight: 600 },
-    '& .entry-list h2 a': { color: 'inherit', textDecoration: 'none' },
     '& .entry-more': { marginBlock: '0 48px', gap: '0 18px', borderTop: 'var(--hair)', paddingTop: '12px' },
-    '& :is(.entry-list h2, .entry-more, .entry-buttons, .shelf-actions) a:where(:not(.resume-card)):hover': { textDecoration: 'underline' },
+    '& :is(.entry-more, .entry-buttons) a:where(:not(.resume-card)):hover': { textDecoration: 'underline' },
     '@media (max-width:899px)': {
       '& .entry-hero[data-resume=false] .entry-intro h1:lang(zh) span:not(:only-child)': { display: 'block' },
     },
@@ -106,101 +105,10 @@ export const entryPage = defineRecipe({
       '& .entry-buttons .resume-card': { flex: 'none', width: 'min(480px, 100%)', marginInlineEnd: 'max(0px, 100% - 480px)', marginBottom: '4px' },
       '& .entry-buttons .entry-primary': { width: 'auto', paddingInline: '30px' },
     },
-    '& .entry-shelf': { width: 'min(100% - 44px, 1112px)', marginInline: 'auto' },
-    '& .entry-shelf h1:lang(en)': { paddingBlock: '24px', font: 'italic 400 1.125rem/1.75 var(--face)', textWrap: 'pretty' },
-    '& .entry-list ul': { listStyle: 'none', display: 'grid' },
-    '& .entry-list li': {
-      display: 'grid', alignItems: 'start', gridTemplateColumns: 'min(100px, 30%) minmax(0, 1fr)', gap: '10px 20px',
-      paddingBlock: '24px 18px', borderTop: 'var(--hair)',
-    },
-    '& .entry-list .resume-card': { maxWidth: '600px', margin: '4px auto 6px' },
-    '& .entry-list:has(.resume-card) li:first-child': { borderTop: 'none' },
-    '& .entry-list li img': { width: '100%' },
-    '& .entry-list h2': { marginBlock: '7px 6px', font: '700 1.0625rem/1.42 var(--face)', textWrap: 'pretty' },
-    '& .entry-list blockquote': { font: '400 1.0625rem/1.4 var(--face)', marginBottom: '10px' },
-    '& .entry-list .shelf-actions': { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 14px' },
-    '& .entry-list .shelf-actions > :is(small,a)': { flexBasis: '100%' },
-    // Give the opening, resume and contents controls a single line-wrapping context.
-    '& .entry-list .entry-actions': { display: 'contents' },
-    '& .entry-list .entry-actions a:first-child': {
-      ...capsule, fontWeight: 600, minWidth: 'min(104px, 100%)', paddingInline: '12px',
-    },
     // The book leans towards the reader who is about to open it.
     '@media (prefers-reduced-motion: no-preference) and (hover: hover)': {
-      '& :is(.entry-list li > img, .entry-cover img)': { transition: `transform 480ms ${easing.spring}` },
-      '& :is(.entry-list li:has(.entry-actions a:first-child:hover) > img, .entry-hero:has(:is(.entry-primary, .resume-card):hover) .entry-cover img)': {
-        transform: 'translateY(-5px) rotate(-1.5deg)',
-      },
-    },
-    '& .entry-list button': outlineButton,
-    '& .entry-list button:hover': { textDecoration: 'underline' },
-    '@media (scripting: none)': {
-      '& .entry-list button': { display: 'none' },
-    },
-    ...bookOutline,
-    '& .shelf-latest': {
-      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', columnGap: '20px', marginBlock: '20px 40px', padding: '14px 16px 6px', borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
-    },
-    // The one way from the English page to the Chinese shelf. It is there while the shelf has a book.
-    '& .entry-to-shelf': {
-      display: 'flex', width: 'fit-content', alignItems: 'center', gap: '.3em', minHeight: touch, marginBlock: '-28px 28px', textDecoration: 'none',
-      font: '600 token(fontSizes.ui.label)/1.4 token(fonts.ui)', '&:hover': { textDecoration: 'underline' },
-    },
-    '& .shelf-latest > div': { color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.5 token(fonts.ui)' },
-    '& .shelf-latest :is(h2, small)': { display: 'inline', margin: 0, font: 'inherit' },
-    '& .shelf-latest a': {
-      display: 'flex', alignItems: 'center', gap: '.3em', minHeight: touch, justifySelf: 'start',
-      textDecoration: 'none', font: '600 token(fontSizes.ui.label)/1.4 token(fonts.ui)',
-    },
-    '& .shelf-latest a:hover': { textDecoration: 'underline' },
-    '& .shelf-latest div + a': { color: 'inherit', font: '600 1.0625rem/1.45 var(--face)' },
-    '@media (max-width: 479px)': {
-      // The state is an attribute because Safari does not restyle :has(a + a) when React adds a link before the first one.
-      '& .entry-list .shelf-actions:has([data-resume=true])': {
-        display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      },
-      '& .entry-list .shelf-actions > :is(small,a), & .entry-list [data-resume=true] a:first-child': { gridColumn: '1 / -1' },
-    },
-    '@media (max-width: 374px)': {
-      '& .entry-list li': { gridTemplateColumns: 'clamp(68px, 100% - 208px, 30%) minmax(0, 1fr)', columnGap: '12px' },
-      '& .entry-list .shelf-actions': { columnGap: '6px' },
-      '& .entry-list .entry-actions a:first-child': { paddingInline: '6px' },
-    },
-    '@media (min-width: 600px) and (max-width: 1023px)': {
-      '& .entry-shelf': { width: 'calc(100% - 64px)' },
-      '& .entry-list li': { gridTemplateColumns: '130px minmax(0, 1fr)' },
-      '& .entry-list h2': { fontSize: '1.375rem' },
-    },
-    '@media (min-width: 1024px)': {
-      '& .entry-shelf h1': { textAlign: 'center' },
-      '& .entry-shelf h1:lang(en)': { fontSize: '1.375rem', paddingBlock: '22px' },
-      '& .entry-list ul': {
-        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '40px', borderTop: 'var(--hair)', rowGap: 0,
-      },
-      '& .entry-list:has(.resume-card) ul': { borderTop: 0 },
-      '& .entry-list li': {
-        gridTemplateColumns: 'minmax(0,1fr)', gridRow: 'span 6', gridTemplateRows: 'subgrid', justifyItems: 'center',
-        textAlign: 'center', paddingBlock: '30px 24px', gap: 0, border: 0,
-      },
-      '& .entry-list li > div:first-of-type': { display: 'contents' },
-      '& .entry-list li img': { width: '176px', marginBottom: '26px' },
-      '& .shelf-latest': { gridTemplateColumns: 'minmax(0, 1fr) auto', padding: '14px 20px 8px', marginBlock: '24px 56px' },
-      '& .shelf-latest a:last-child': { gridArea: '1 / 2 / 3', alignSelf: 'center' },
-      '& .entry-list h2': { fontSize: '1.375rem', textWrap: 'balance' },
-      '& .entry-list blockquote': {
-        minHeight: '2lh', fontSize: '1.125rem', marginBottom: '14px', maxInlineSize: '18em', textWrap: 'balance',
-      },
-      '& .entry-list .shelf-actions': {
-        justifySelf: 'stretch', alignSelf: 'end', justifyContent: 'center', gap: '8px 28px',
-      },
-      '& .entry-list .shelf-actions:has([data-resume=true])': { columnGap: '16px' },
-      // Wider English labels can use the gap, then wrap Start again at the space.
-      '& .entry-list .shelf-actions:lang(en):has([data-resume=true])': { columnGap: 'clamp(8px, 100% - 320px, 16px)' },
-      '& .entry-list .entry-actions a + a:lang(en)': {
-        flex: '1 1 44px', minWidth: 'min-content', maxWidth: 'max-content', overflowWrap: 'break-word',
-      },
-      '& .shelf-outline': { width: '100%', textAlign: 'start', marginTop: '10px' },
-      '& .shelf-outline > div:last-child': { maxHeight: '22rem' },
+      '& .entry-cover img': { transition: `transform 480ms ${easing.spring}` },
+      '& .entry-hero:has(:is(.entry-primary, .resume-card):hover) .entry-cover img': { transform: 'translateY(-5px) rotate(-1.5deg)' },
     },
   },
 });
@@ -486,68 +394,64 @@ export const resumeCard = defineRecipe({
   className: 'resume-card',
   base: {
     position: 'relative', isolation: 'isolate', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: '12px',
-    width: '100%', minWidth: 0, padding: '16px 14px 16px 18px', border: hairline, borderRadius: radius.large,
-    background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', textDecoration: 'none',
-    boxShadow: 'inset 0 1px 0 token(colors.glass.edge), 0 1px 2px token(colors.glass.shade), 0 12px 28px -12px token(colors.glass.shade)',
-    // A quiet surface: one soft light by the arrow, in the reader's accent colour. On hover the light follows the pointer.
-    '&::before': {
-      content: '""', position: 'absolute', inset: '-30%', zIndex: layer.behind, opacity: .1,
-      background: 'radial-gradient(48% 78% at 84% 60%, token(colors.accent.default), transparent 74%)',
-    },
+    width: '100%', minWidth: 0, minHeight: '88px', padding: '12px 6px 12px 18px', borderRadius: radius.large,
+    background: 'token(colors.bg.surface)', color: 'token(colors.fg.default)', textDecoration: 'none',
+    boxShadow: elevation.strip,
+    // On hover a soft light in the reader's accent colour follows the pointer.
     '&::after': {
       content: '""', position: 'absolute', inset: 0, zIndex: layer.behind, opacity: 0,
       background: 'radial-gradient(240px circle at var(--light-x, 70%) var(--light-y, 50%), color-mix(in srgb, token(colors.accent.default) 9%, transparent), transparent 72%)',
     },
-    '& img': {
-      flex: 'none', width: '52px', height: 'auto', borderRadius: '4px', transformOrigin: '0 100%',
-      boxShadow: '0 5px 12px token(colors.glass.shade)',
+    '&:has(.resume-picture)': { paddingInlineStart: '14px' },
+    '& .resume-picture': { flex: 'none', display: 'block', minWidth: '53px', transformOrigin: '0 100%' },
+    '& .resume-picture > img': { display: 'block', width: '53px', height: 'auto', borderRadius: '4px', boxShadow: elevation.updateCover },
+    '& .resume-picture > .book-cover': { width: '53px', boxShadow: elevation.updateCover },
+    '& .resume-model': {
+      display: 'grid', placeItems: 'center', width: '76px', height: '76px', borderRadius: '16px', background: 'token(colors.bg.inset)',
+      '& img': { width: '68px', height: 'auto' },
     },
-    '&:has(> img)': { gap: '14px', paddingInlineStart: '16px' },
     '& .resume-text': { display: 'grid', gap: '2px', flex: 1, minWidth: 0, overflowWrap: 'anywhere', textAlign: 'start' },
     '& :is(.resume-place, .resume-note)': {
       color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
     },
     '& .resume-place': { textWrap: 'pretty' },
     '& .resume-note': { fontWeight: 400 },
-    '& b': { color: 'token(colors.fg.link)', fontWeight: 650 },
+    '& b': { font: 'inherit' },
     '& strong': {
       font: '700 1.125rem/1.45 token(fonts.readingChinese)', textWrap: 'pretty',
       '&:lang(en)': { fontFamily: 'token(fonts.readingEnglish)', fontWeight: 600, lineHeight: 1.35 },
     },
     '& .resume-go': {
-      display: 'grid', placeItems: 'center', flex: 'none', width: touch, height: touch, borderRadius: '50%',
-      backgroundColor: 'token(colors.accent.default)', backgroundImage: sheen, color: 'token(colors.onAccent)',
+      display: 'grid', placeItems: 'center', flex: 'none', width: touch, height: touch, color: 'token(colors.fg.link)',
     },
-    '& svg': { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+    '& .resume-go svg': { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
     '@media (min-width: 600px)': {
-      gap: '20px', padding: '18px 20px 18px 24px',
-      '&:has(> img)': { gap: '20px', paddingInlineStart: '20px' },
+      gap: '18px', padding: '12px 10px 12px 24px',
+      '&:has(.resume-picture)': { paddingInlineStart: '18px' },
       '& strong': { fontSize: '1.25rem', lineHeight: 1.4 },
     },
     '@media (hover: hover)': {
       '&:hover': {
         color: 'token(colors.fg.default)',
-        boxShadow: 'inset 0 1px 0 token(colors.glass.edge), 0 2px 4px token(colors.glass.shade), 0 20px 36px -14px token(colors.glass.shade)',
+        boxShadow: elevation.stripHover,
         '&::after': { opacity: 1 },
       },
     },
     '@media (prefers-reduced-motion: no-preference)': {
       transition: `transform 420ms ${easing.settle}, box-shadow 420ms`,
-      '&::before': { transition: `transform 900ms ${easing.settle}, opacity 420ms` },
       '&::after': { transition: 'opacity 300ms' },
-      '& :is(img, svg)': { transition: `transform 420ms ${easing.spring}` },
-      '&:focus-visible img': { transform: 'rotate(-5deg)' },
+      '& :is(.resume-picture, .resume-go svg)': { transition: `transform 420ms ${easing.spring}` },
+      '&:focus-visible .resume-picture': { transform: 'rotate(-3deg)' },
       '@media (hover: hover)': {
         '&:hover': {
           transform: 'translateY(-2px)',
-          '&::before': { transform: 'scale(1.06)' },
-          '& img': { transform: 'rotate(-5deg) scale(1.05)' },
-          '& svg': { transform: 'translateX(3px)' },
+          '& .resume-picture': { transform: 'rotate(-3deg) scale(1.03)' },
+          '& .resume-go svg': { transform: 'translateX(3px)' },
         },
       },
       '&:active': { transform: 'scale(.98)', transitionDuration: '100ms' },
     },
-    '@media (prefers-reduced-transparency: reduce), (forced-colors: active)': { '&::before, &::after': { display: 'none' } },
+    '@media (prefers-reduced-transparency: reduce), (forced-colors: active)': { '&::after': { display: 'none' } },
   },
 });
 

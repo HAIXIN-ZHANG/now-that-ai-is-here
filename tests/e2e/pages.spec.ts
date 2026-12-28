@@ -17,7 +17,7 @@ const kinds = {
     ['/zh/practice/git-and-github/', 'Git 和 GitHub'], ['/zh/practice/git-and-github/git-04-undo/', '撤回还没提交的改动'],
   ],
   'English pages': [
-    ['/', 'On software, work, and everyday life.'], ['/books/ai-wrote-it/', 'AI Wrote It. It Runs. Then What?'],
+    ['/', 'Now That AI Is Here'], ['/books/ai-wrote-it/', 'AI Wrote It. It Runs. Then What?'],
     ['/books/everyday-life/', 'Where Does the Saved Time Go?'], ['/read/', 'Contents'], ['/read/map/', 'A map of the book'],
     ['/read/parts/1/', 'What a page connects to'], ['/read/browser-foundations/', 'How the Browser Builds a Page'],
     ['/books/everyday-life/read/essay-05/', 'If They Replied in Three Minutes, How Come I Waited Another Fortnight?'],

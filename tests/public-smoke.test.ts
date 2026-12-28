@@ -89,7 +89,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     landing.body = landing.body.replace('</html>', `
       <header class="site-header"><a class="books-link" href="${pagesBasePath}${front}#books">${messages.books}</a></header>
       ${header}<nav id="books" class="v4-home-shelf">${link(front + '#books')}${cards(home)}</nav></html>`);
-    for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="${locale === 'zh' ? 'landing-books' : 'entry-list'}">${cards()}</nav></html>`);
+    for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="landing-books">${cards()}</nav></html>`);
     for (const route of books.slice(1)) {
       const isLife = route === life;
       const title = isLife ? companionTitles[locale] : '活交给 AI，我去钓会儿鱼';

@@ -90,7 +90,7 @@ export function ContinueReading({ locale, chapters, english, bookId = 'work', co
   return <section className="continue-reading" aria-labelledby="continue-reading-title">
     <h2 id="continue-reading-title" className="visually-hidden">{m.title}</h2>
     <ReadingLink locale={locale} href={withBasePath(result.href, process.env.NEXT_PUBLIC_BASE_PATH)} onClick={result.onContinue}
-      card={{ book: bookId, locale, saved: result, place: inline ? place + ' · ' + note : place, note: inline ? null : note }} />
+      card={{ saved: result, place: inline ? place + ' · ' + note : place, note: inline ? null : note }} />
     <RecoveredSectionLink locale={locale} result={result} />
   </section>;
 }

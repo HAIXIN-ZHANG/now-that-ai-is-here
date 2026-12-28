@@ -17,5 +17,5 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function Page({ params }: Props) {
-  return (await params).section ? <ShelfPage /> : <LandingPage />;
+  return (await params).section ? <ShelfPage /> : <LandingPage locale="zh" />;
 }

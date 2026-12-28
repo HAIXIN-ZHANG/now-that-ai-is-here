@@ -5,5 +5,5 @@ import { homeMetadata } from '../../../../components/preview-entry.tsx';
 export const metadata = homeMetadata('zh', true);
 
 export default function Books() {
-  return <LandingPage />;
+  return <LandingPage locale="zh" />;
 }

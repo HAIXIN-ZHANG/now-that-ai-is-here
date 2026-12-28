@@ -19,7 +19,7 @@ export function EnglishHomeHero({ chinese, english, availability, routes, action
   const saved = useLastPosition('en', chinese, english);
   const first = english[0]?.href ?? published.en.entry;
   const resuming = saved && saved.href !== first;
-  const card = saved && { book: 'work' as const, locale: 'en' as const, saved, place: placeLabel({ id: 'work', chapters: english }, 'en', saved.chapter),
+  const card = saved && { saved, place: placeLabel({ id: 'work', chapters: english }, 'en', saved.chapter),
     note: saved.stale ? resumeNote(saved, 'en') : [resumeNote(saved, 'en'), 'Saved only on this device'].filter(Boolean).join(' · ') };
   return <section className="v4-home-hero" data-returning={Boolean(saved)} aria-labelledby="book-title">
     <HomeCover locale="en" compact={Boolean(saved)} />

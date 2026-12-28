@@ -509,8 +509,12 @@ test('a returning reader on a phone sees both buttons whole: go on, and start ag
   await page.setViewportSize(phone);
   await open(page, '/books/everyday-life/read/essay-46/');
   await readOn(page);
-  await open(page, '/');
-  const row = page.locator('#books [data-edition="life"] .shelf-actions');
+  // Volume I's page lists the other books with both buttons. The home page offers one per book.
+  await open(page, '/books/ai-wrote-it/');
+  const row = page.locator('#books [data-edition="life"]');
   for (const name of [/^Continue/, /^Start again/]) await row.getByRole('link', { name }).scrollIntoViewIfNeeded();
   for (const name of [/^Continue/, /^Start again/]) await expectReadable(row.getByRole('link', { name }));
+  await open(page, '/');
+  await row.getByRole('link', { name: /^Continue/ }).scrollIntoViewIfNeeded();
+  await expectReadable(row.getByRole('link', { name: /^Continue/ }));
 });

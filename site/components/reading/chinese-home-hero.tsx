@@ -19,7 +19,7 @@ export function ChineseHomeHero({ title, description, chapters, routes, actions 
   const first = chapters[0].href;
   const resuming = saved && saved.href !== first;
   // The place lives in this browser only. Say so beside it.
-  const card = saved && { book: 'work' as const, locale: 'zh' as const, saved, place: placeLabel({ id: 'work', chapters }, 'zh', saved.chapter),
+  const card = saved && { saved, place: placeLabel({ id: 'work', chapters }, 'zh', saved.chapter),
     note: saved.stale ? resumeNote(saved, 'zh') : [resumeNote(saved, 'zh'), '只保存在这台设备上'].filter(Boolean).join(' · ') };
   return <section className="v4-home-hero" data-returning={Boolean(saved)} aria-labelledby="book-title">
     <HomeCover locale="zh" compact={Boolean(saved)} />

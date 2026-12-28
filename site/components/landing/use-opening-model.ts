@@ -1,8 +1,8 @@
 import { useEffect, type RefObject } from 'react';
+import { modelFrame } from '../practice/practice-picture.tsx';
 import { swingTowards, type Swing } from './spring.ts';
 
-/** A model in the pixels of its still and its large sheet. A sheet stacks 16 frames, from closed to open. */
-export const modelFrame = { width: 560, height: 504 } as const;
+// A sheet stacks these from closed to open.
 const frames = 16;
 
 // Six large sheets take 108 MB once decoded. Models are smaller on a phone, and its sheets take 45 MB.

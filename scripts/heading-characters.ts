@@ -87,17 +87,18 @@ export function openingText(page: string, html: string, opening: Opening): strin
   return expected.map(([, text]) => text);
 }
 
-/** Everything the Chinese landing page sets in the heading font: its titles and the day of each update. */
+/** Everything the Chinese landing page sets in the heading font: its titles and the day of each update. A title marked for the reading font is counted and left out. */
 export function landingHeadings(html: string): string[] {
   assert.ok(html.includes('<html lang="zh-CN"'), landingPage + ': wrong language');
   const start = html.indexOf('class="landing-body"'), end = html.indexOf('<footer', start);
   assert.ok(start > 0 && end > start, landingPage + ': missing page body');
-  const headings = [...html.slice(start, end).matchAll(/<(h[1-3])\b[^>]*>([\s\S]*?)<\/\1>|<time\b[^>]*>[\s\S]*?<b>(\d+)<\/b>/g)]
-    .map(([, , title, day]) => (day ?? title).replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'")
+  const found = [...html.slice(start, end).matchAll(/<(h[1-3])\b([^>]*)>([\s\S]*?)<\/\1>|<time\b[^>]*>[\s\S]*?<b>(\d+)<\/b>/g)];
+  const headings = found.filter(([, , attributes]) => !attributes?.includes('data-reading-font'))
+    .map(([, , , title, day]) => (day ?? title).replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'")
       .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'));
-  // The opening, three sections, three books, six directions, and a day and a title for each of three updates.
-  // While the shelf has a book, its section has a title too. The drawn covers there are pictures.
-  assert.equal(headings.length, 19 + Number(html.includes('id="shelf-title"')), landingPage + ': unexpected number of headings');
+  // The opening, three sections, three books, six directions, and a day and a title for each of two updates.
+  // While the shelf has a book, it adds the title of its section and an update. The drawn covers there are pictures.
+  assert.equal(found.length, 17 + 3 * Number(html.includes('id="shelf-title"')), landingPage + ': unexpected number of headings');
   assert.ok(headings.every(text => text.trim()), landingPage + ': empty heading');
   return headings;
 }

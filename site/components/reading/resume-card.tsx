@@ -1,12 +1,11 @@
 'use client';
 
-import type { SyntheticEvent } from 'react';
+import type { ReactNode, SyntheticEvent } from 'react';
 import { inCatalogue, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { resumeCard } from '../../styled-system/recipes/resume-card.js';
-import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { followLight } from '../ui/follow-light.ts';
 import { PlaceCardBody } from '../ui/place-card.tsx';
 
@@ -38,7 +37,7 @@ export function resumeNote(saved: Saved, locale: Locale) {
 }
 
 export type ResumeCardContent = {
-  book: BookId; locale: Locale; saved: Saved; place: string; note?: string | null; cover?: boolean;
+  saved: Saved; place: string; /** The chapter's own title when left out. */ title?: string; note?: string | null; picture?: ReactNode;
 };
 
 /**
@@ -50,10 +49,9 @@ export function ReadingLink({ href, locale, label, className, onClick, card }: {
   onClick?: (event: SyntheticEvent) => void; card?: ResumeCardContent | false | null;
 }) {
   if (!card) return <a className={className} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>{label}</a>;
-  const { book, saved, place, note, cover } = card;
+  const { saved, place, title = saved.chapter.title, note, picture } = card;
   const action = saved.stale ? getMessages(locale).continueReading.restart : locale === 'zh' ? '接着读' : 'Continue';
   return <a className={resumeCard()} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>
-    {cover && inCatalogue(book) && <ReaderBookCover book={book} locale={locale} eager />}
-    <PlaceCardBody action={action} place={place} title={saved.chapter.title} note={note} />
+    <PlaceCardBody picture={picture} action={action} place={place} title={title} note={note} />
   </a>;
 }

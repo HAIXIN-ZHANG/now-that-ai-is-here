@@ -1,32 +1,43 @@
 import Link from 'next/link';
-import { booksIn, bookShortName } from '../../config/books.ts';
-import { publishedLog } from '../../content/published-log.ts';
+import type { Locale } from '../../config/i18n.ts';
+import { bookLogs, homeUpdates } from '../../content/home-updates.ts';
+import { rowEdition } from '../../content/shelf-list.ts';
+import { PracticePicture } from '../practice/practice-picture.tsx';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
+import { BookCover } from '../shelf/book-cover.tsx';
+import { coverTitles } from '../shelf/cover-titles.ts';
 
-/** The newest entry of each book's own log, newest first. There is no page that joins the three logs. */
-export function LatestUpdates() {
-  const logs = booksIn('zh').map(({ id: bookId }) => {
-    const { route, days } = publishedLog({ bookId, locale: 'zh' });
-    if (!days.length) throw new Error('No published update for ' + bookId);
-    return { bookId, route, name: bookShortName(bookId, 'zh'), date: days[0].date, update: days[0].updates[0] };
-  });
-  const rows = [...logs].sort((a, b) => Date.parse(b.update.changedAt) - Date.parse(a.update.changedAt));
+type Picture = ReturnType<typeof homeUpdates>[number]['picture'];
+
+function UpdatePicture({ picture, locale }: { picture: Picture; locale: Locale }) {
+  if ('book' in picture) return <ReaderBookCover book={picture.book} locale={locale} />;
+  if ('model' in picture) return <PracticePicture model={picture.model} />;
+  const { id } = picture.shelf, { author, cover, language } = rowEdition(picture.shelf, locale);
+  return <BookCover book={{ id, author, cover }} title={coverTitles([picture.shelf])[id][language] ?? null} />;
+}
+
+/** Read out as a date. The styles put the day on top. */
+function Day({ date, locale }: { date: string; locale: Locale }) {
+  const [, month, day] = date.split('-').map(Number);
+  return <time dateTime={date}>{locale === 'zh' ? <><span>{month} 月</span><b>{day}</b><span className="visually-hidden">日</span></>
+    : <><b>{day}</b> <span>{new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(Date.parse(date))}</span></>}</time>;
+}
+
+/** The newest change in each section, and the way to each book's own log. */
+export function LatestUpdates({ locale }: { locale: Locale }) {
   return <>
-    <ol className="landing-updates">{rows.map(({ bookId, name, date, update }) => {
-      const [, month, day] = date.split('-').map(Number);
-      return <li key={bookId} data-arrive=""><Link prefetch={false} href={update.href}>
-        {/* Read out as a date. The styles put the day on top. */}
-        <time dateTime={date}><span>{month} 月</span><b>{day}</b><span className="visually-hidden">日</span></time>
-        <ReaderBookCover book={bookId} locale="zh" />
+    <ol className="landing-updates">{homeUpdates(locale).map(({ date, href, place, title, note, picture, readingFont }) =>
+      <li key={href} data-arrive=""><Link prefetch={false} href={href}>
+        <Day date={date} locale={locale} />
+        <span className="landing-update-picture" aria-hidden="true"><UpdatePicture picture={picture} locale={locale} /></span>
         <div>
-          <small>{name}{update.number && ` · 第 ${update.number} ${bookId === 'life' ? '篇' : '章'}`}</small>
-          <h3>{update.title}</h3>
-          <p>{update.sentence}</p>
+          <small>{place}</small>
+          <h3 data-reading-font={readingFont}>{title}</h3>
+          {note && <p>{note}</p>}
         </div>
-        <span className="landing-arrow" aria-hidden="true">→</span>
-      </Link></li>;
-    })}</ol>
-    <div className="landing-actions" data-links="logs">{logs.map(({ bookId, route, name }) =>
-      <Link key={bookId} prefetch={false} className="landing-more" href={route}>{name}更新</Link>)}</div>
+        <svg className="landing-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </Link></li>)}</ol>
+    <div className="landing-actions" data-links="logs">{bookLogs(locale).map(({ id, route, name }) =>
+      <Link key={id} prefetch={false} className="landing-more" href={route}>{locale === 'zh' ? name + '更新' : name + ' updates'}</Link>)}</div>
   </>;
 }

@@ -1,12 +1,14 @@
 import { defineRecipe } from '@pandacss/dev';
 import { capsule } from './control-recipes.ts';
 import { bookOutline, outlineButton } from './entrance-recipes.ts';
-import { easing, elevation, hairline, layer, radius, standingBook, touch } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, layer, radius, standingBook, touch } from './foundations.ts';
 
-// The Chinese landing page. Figma section 1224:1016. Its ground and panel colours are landingPalette.
-const serif = 'token(fonts.readingChinese)';
-// The bundled bold subset, first loaded for chapter titles. verify:export checks that it has every heading here.
-const heading = `"Vibe Heading Serif", ${serif}`;
+// The home page in both languages. Its ground and panel colours are landingPalette.
+const serif = 'var(--serif)';
+// In Chinese this is the bundled bold subset. verify:export checks that it has every heading here.
+const heading = 'token(fonts.heading)';
+// Chinese headings are bold. Spectral is lighter on purpose.
+const bold = 'var(--bold)';
 const muted = 'token(colors.fg.muted)';
 const link = 'token(colors.fg.link)';
 const cover = 'min(var(--cover), 100%)';
@@ -19,16 +21,21 @@ const pointer = '@media (hover: hover)';
 
 const opening = {
   '& .landing-body': {
-    maxWidth: '1240px', width: '100%', marginInline: 'auto', padding: '0 20px 32px', overflowWrap: 'anywhere', lineBreak: 'strict',
-    [phone]: { padding: '0 10px 21px' },
+    paddingInline: frameSides, paddingBottom: '32px', overflowWrap: 'anywhere', lineBreak: 'strict',
+    [phone]: { paddingInline: '10px', paddingBottom: '22px' },
     '& :where(h1, h2, h3, p, ul, ol)': { margin: 0, padding: 0 },
     '& :where(ul, ol)': { listStyle: 'none' },
     '& small': { display: 'block', color: muted, font: '400 1rem/1.7 token(fonts.ui)' },
   },
   '& .landing-opening': {
-    padding: '104px 0 80px', textAlign: 'center', [phone]: { padding: '64px 0 52px' },
+    padding: '88px 0 64px', textAlign: 'center', [tablet]: { padding: '80px 0 56px' }, [phone]: { padding: '44px 0 28px' },
+    '&:lang(en)': {
+      paddingBlock: '80px 76px', [phone]: { paddingBlock: '44px 36px' },
+      '& h1': { fontSize: 'clamp(2rem, 5.6vw, 4.25rem)', lineHeight: 1.18, letterSpacing: 0, textWrap: 'balance', [phone]: { fontSize: 'clamp(1.625rem, 8.7vw, 2.375rem)' } },
+      '& p': { marginTop: '12px', color: muted, font: `italic 400 1.5rem/1.42 ${serif}`, [phone]: { fontSize: '1.1875rem' } },
+    },
     '& h1': {
-      font: `700 clamp(2rem, 5.6vw, 4.25rem)/1.32 ${heading}`, letterSpacing: '-.015em',
+      font: `${bold} clamp(2rem, 5.6vw, 4.25rem)/1.32 ${heading}`, letterSpacing: '-.015em',
       [phone]: { fontSize: 'clamp(1.5rem, 7.6vw, 2rem)' },
     },
     '& h1 > span': { display: 'block' },
@@ -39,26 +46,24 @@ const opening = {
       [pointer]: { '&:hover': { color: link, textDecorationColor: 'currentColor' } },
       [motion]: { transition: 'color 200ms, text-decoration-color 200ms' },
     },
-    '& .resume-card': { maxWidth: '600px', marginInline: 'auto', marginTop: '56px', [phone]: { marginTop: '32px' } },
-    // The saved place takes part of the space below the title, so the books move down less.
-    '&:has(.resume-card)': { paddingBottom: '56px', [phone]: { paddingBottom: '28px' } },
+    '& .resume-card': { maxWidth: '600px', marginInline: 'auto', marginTop: '40px', [tablet]: { marginTop: '36px' }, [phone]: { width: 'calc(100% - 24px)', marginTop: '28px' } },
   },
 } as const;
 
 const panel = {
   '& .landing-panel': {
-    marginBottom: '24px', padding: '96px 64px 88px', overflow: 'clip', borderRadius: radius.panel, background: 'token(colors.bg.surface)',
+    // A link to a panel puts its title right below the header, so that the first button fits on the same screen.
+    '--top': '96px', scrollMarginTop: 'calc(8px - var(--top))',
+    marginBottom: '24px', padding: 'var(--top) 64px 88px', overflow: 'clip', borderRadius: radius.panel, background: 'token(colors.bg.surface)',
     boxShadow: elevation.panel,
-    [tablet]: { padding: '80px 36px 72px' },
-    [phone]: { marginBottom: '14px', padding: '60px 20px 56px', borderRadius: radius.panelCompact },
+    '@media (min-width: 1101px)': { '&:lang(en)': { '--top': '80px' } }, [tablet]: { '--top': '80px', padding: 'var(--top) 36px 72px' },
+    [phone]: { '--top': '60px', marginBottom: '14px', padding: 'var(--top) 20px 56px', borderRadius: radius.panelCompact },
     '@media (forced-colors: active)': { border: '1px solid CanvasText' },
   },
   '& .landing-panel-opening': {
     marginBottom: '64px', textAlign: 'center', [phone]: { marginBottom: '40px' },
-    '& h2': { font: `700 3.25rem/1.25 ${heading}`, letterSpacing: '-.01em', [phone]: { fontSize: '2.5rem' } },
-    '& p': {
-      marginTop: '14px', color: muted, font: '400 1.25rem/1.6 token(fonts.ui)', textWrap: 'balance', [phone]: { fontSize: '1.125rem' },
-    },
+    '& h2': { textStyle: 'panel-title' },
+    '& p': { textStyle: 'lead', marginTop: '14px', color: muted, textWrap: 'balance', '&:lang(en)': { fontFamily: serif } },
     '& p span': phrase,
   },
   '& .landing-actions': {
@@ -76,7 +81,7 @@ const panel = {
 
 const books = {
   '& .landing-books > ul': {
-    display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', columnGap: '40px', [tablet]: { columnGap: '24px' },
+    display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', columnGap: '40px', [tablet]: { columnGap: '20px' },
     [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '68px' },
   },
   // On wide screens an open outline takes the row below all three books. On phones it follows its own book.
@@ -87,7 +92,7 @@ const books = {
     '@media (min-width: 768px)': { gridRow: 1 },
     '& > small': { marginTop: '40px' },
     '& h3': {
-      marginTop: '6px', font: `700 1.5rem/1.45 ${heading}`, textWrap: 'balance', [tablet]: { fontSize: 'clamp(1.0625rem, 2.3vw, 1.375rem)' },
+      marginTop: '6px', font: `${bold} 1.5rem/1.45 ${heading}`, textWrap: 'balance', [tablet]: { fontSize: 'clamp(1.0625rem, 2.3vw, 1.375rem)' },
     },
     '& h3 span': phrase,
     '& h3 a': {
@@ -111,6 +116,26 @@ const books = {
     '& .landing-actions button': { ...outlineButton, minWidth: 0, gap: '.25em', font: '500 1.0625rem/1.4 token(fonts.ui)' },
     '& .landing-actions button:hover': { textDecoration: 'underline' },
     '@media (scripting: none)': { '& .landing-actions button': { display: 'none' } },
+  },
+  // English titles and sentences are long, so on a phone the words stand beside a small cover.
+  '& .landing-books:lang(en)': {
+    '& small': { fontSize: 'token(fontSizes.ui.subhead)', lineHeight: 1.6, [tablet]: { fontSize: 'token(fontSizes.ui.label)' } },
+    '& .landing-book h3': { lineHeight: 1.34 },
+    '& .landing-book p': { lineHeight: 1.5, maxWidth: '18.5em', '@media (min-width: 768px)': { minHeight: '2lh' } },
+    [phone]: {
+      '& > ul': { rowGap: 0 },
+      '& li + li': { borderTop: hairline },
+      '& li': { paddingBlock: '24px' }, '& li:first-child': { paddingTop: 0 }, '& li:last-child': { paddingBottom: 0 },
+      '& .landing-book': { '--cover': '88px', display: 'grid', gridTemplateColumns: 'min(var(--cover), 30%) minmax(0, 1fr)', alignContent: 'start', columnGap: '14px', textAlign: 'start' },
+      '& .landing-cover': { gridRow: '1 / span 9', width: '100%', alignSelf: 'start' },
+      '& .landing-book > :not(.landing-cover)': { gridColumn: 2 },
+      '& .landing-book > small': { marginTop: 0 },
+      '& .landing-book h3': { marginTop: '4px', fontSize: '1.25rem', lineHeight: 1.3 },
+      '& .landing-book h3 a::after': { insetInlineStart: 0, width: 'min(var(--cover), 30%)' },
+      '& .landing-book p': { marginTop: '4px', fontSize: '1.0625rem', lineHeight: 1.42, textWrap: 'pretty' },
+      '& .landing-book .landing-actions': { justifyContent: 'flex-start', gap: '4px 8px', paddingTop: '12px' },
+      '& .landing-primary': { paddingInline: '16px', fontSize: '1rem' }, '& .landing-actions button': { fontSize: '1rem' },
+    },
   },
   ...bookOutline,
   '& .shelf-outline small': { font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)' },
@@ -166,7 +191,7 @@ const directions = {
       borderRadius: radius.panelCompact, touchAction: 'manipulation', '&:focus-visible': { outlineOffset: 0 },
     },
     '& h3': {
-      marginTop: '4px', font: `700 2rem/1.3 ${heading}`, textWrap: 'balance',
+      marginTop: '4px', font: `${bold} 2rem/1.3 ${heading}`, textWrap: 'balance',
       [tablet]: { fontSize: '1.625rem' }, [phone]: { marginTop: 0, fontSize: '1.4375rem' },
     },
     '& a > span:not(.landing-model)': {
@@ -189,8 +214,13 @@ const directions = {
     '&[data-playing] canvas': { opacity: 1 },
     [motion]: { transition: 'transform 160ms ease-out', 'a:active > &': { transform: 'scale(.97)' } },
   },
+  // Three still pictures stand for the section where there is nothing to choose yet.
+  '& .landing-pictures': {
+    display: 'flex', justifyContent: 'center', gap: '48px', [phone]: { gap: '8px' },
+    '& img': { display: 'block', width: '240px', minWidth: 0, flex: '0 1 auto', height: 'auto', [phone]: { width: '104px' } },
+  },
   '& .landing-place': {
-    textAlign: 'center', '& strong': { display: 'block', font: `700 1.25rem/1.45 ${serif}`, textWrap: 'balance' },
+    textAlign: 'center', '& strong': { display: 'block', font: `${bold} 1.25rem/1.45 ${serif}`, textWrap: 'balance' },
     '& + .landing-actions': { marginTop: '20px' },
   },
 } as const;
@@ -207,37 +237,41 @@ const updates = {
     },
     '& time': {
       display: 'flex', flexDirection: 'column-reverse', gap: '6px', color: muted, font: '400 1rem/1.4 token(fonts.ui)', textAlign: 'center',
+      '&:lang(en)': { flexDirection: 'column' },
       // Two digits stay on one line, and one digit takes the same room, so the titles line up.
       '& span': { whiteSpace: 'nowrap' },
       '& b': {
-        minWidth: '2ch', whiteSpace: 'nowrap', color: 'token(colors.fg.default)', font: `700 3.75rem/1 ${heading}`, letterSpacing: '-.02em', [phone]: { fontSize: '2.75rem' },
+        minWidth: '2ch', whiteSpace: 'nowrap', color: 'token(colors.fg.default)', font: `${bold} 3.75rem/1 ${heading}`, letterSpacing: '-.02em', [phone]: { fontSize: '2.75rem' },
       },
     },
-    '& img': { display: 'block', width: '60px', height: 'auto', borderRadius: '3px', boxShadow: elevation.updateCover },
-    '& :is(img, .landing-arrow)': { [phone]: { display: 'none' } },
-    '& h3': { font: `700 1.625rem/1.45 ${heading}`, [phone]: { fontSize: '1.3125rem', textWrap: 'balance' } },
+    '& .landing-update-picture': { display: 'block', width: '60px' },
+    '& .landing-update-picture :is([data-book], .book-cover)': { borderRadius: '3px', boxShadow: elevation.updateCover },
+    '& .landing-update-picture img': { display: 'block', width: '100%', height: 'auto' },
+    '& :is(.landing-update-picture, .landing-arrow)': { [phone]: { display: 'none' } },
+    '& h3': { font: `${bold} 1.625rem/1.45 ${heading}`, '&[data-reading-font]': { fontFamily: serif }, [phone]: { fontSize: '1.3125rem', textWrap: 'balance' } },
     '& p': {
       marginTop: '4px', color: muted, font: '400 1.0625rem/1.7 token(fonts.ui)', textWrap: 'pretty',
       '@media (min-width: 768px)': { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' },
     },
-    '& .landing-arrow': { color: link, fontSize: '1.5rem' },
+    '& .landing-arrow': { fill: 'none', stroke: link, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
     [pointer]: {
       '& a:hover': { background: 'color-mix(in srgb, token(colors.accent.default) 6%, transparent)' },
       '@media (prefers-reduced-motion: no-preference)': {
-        '& a:hover .landing-arrow': { transform: 'translateX(6px)' }, '& a:hover img': { transform: 'translateY(-3px) rotate(-2deg)' },
+        '& a:hover .landing-arrow': { transform: 'translateX(6px)' }, '& a:hover .landing-update-picture': { transform: 'translateY(-3px) rotate(-2deg)' },
       },
     },
     [motion]: {
-      '& a': { transition: 'background 300ms' }, '& :is(img, .landing-arrow)': { transition: `transform 500ms ${easing.settle}` },
+      '& a': { transition: 'background 300ms' }, '& :is(.landing-update-picture, .landing-arrow)': { transition: `transform 500ms ${easing.settle}` },
     },
   },
-  '& [data-links="logs"]': { columnGap: '20px' },
+  '& [data-links="logs"]': { columnGap: '36px', [phone]: { columnGap: '20px' } },
+  '& .home-shelf + .landing-actions': { marginTop: '44px', [phone]: { marginTop: '32px' } },
 } as const;
 
 export const landingPage = defineRecipe({
   className: 'landing-page',
   base: {
-    '--page-line': '1200px', '--face': serif, '--hair': hairline, background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)',
+    '--serif': 'token(fonts.readingChinese)', '--bold': 700, '&:lang(en)': { '--serif': 'token(fonts.readingEnglish)', '--bold': 600 }, '--face': serif, '--hair': hairline, background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)',
     ...opening, ...panel, ...books, ...directions, ...updates,
     // Parts below the window wait a little lower and rise once. See useSectionArrival.
     '@media screen and (prefers-reduced-motion: no-preference)': {

@@ -31,6 +31,8 @@ export const elevation = {
   shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
   panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 24px 60px -30px token(colors.panel.shade)',
   card: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 10px 26px -16px token(colors.panel.shade)',
+  strip: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 14px 30px -14px token(colors.panel.shade)',
+  stripHover: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 4px 8px token(colors.panel.near), 0 24px 40px -16px token(colors.panel.shade)',
   groove: 'inset 0 1px 2px token(colors.panel.rim), 0 0 0 1px token(colors.panel.rim)',
   raisedOption: '0 6px 14px -6px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
   searchField: 'inset 0 1px 3px token(colors.panel.rim), 0 0 0 1px token(colors.border.field), 0 6px 14px -8px token(colors.panel.lift)',

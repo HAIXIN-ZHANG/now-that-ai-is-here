@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 import { shelfOpen } from '../../site/config/published.ts';
+import { allPlaces } from '../../site/content/practice.ts';
 import { practiceDirections } from '../../site/content/practice-directions.ts';
-import { at, computer, expect, expectReadable, largeText, open, phone, test } from './reader.ts';
+import { at, computer, expect, expectReadable, largeText, open, phone, readOn, store, test } from './reader.ts';
 
 const book = (page: Page, id: string) => page.locator(`#books [data-edition="${id}"]`);
 
@@ -42,6 +43,16 @@ test('each book opens from the home page, and its cover page opens the first tex
   }
 });
 
+test('the way to the books ends with a reading button in view', async ({ page }) => {
+  for (const [home, name] of [['/zh/', '慢慢读'], ['/', 'Books']] as const) for (const size of [computer, phone]) {
+    await page.setViewportSize(size);
+    await open(page, home);
+    await page.locator('.v4-home-sections').getByRole('link', { name }).click();
+    await expect(page.locator('#books .landing-primary').first()).toBeInViewport({ ratio: 1 });
+    await expectReadable(page.locator('#read h2'));
+  }
+});
+
 test('a link to a part of the home page shows its title, also with large text', async ({ page }) => {
   // Every machine draws the site's name in its own font. A wide one once made the header cover the title.
   for (const [size, percent, spacing] of [[phone, 100, 'normal'], [phone, 200, 'normal'], [phone, 200, '.4em'], [computer, 100, 'normal']] as const) {
@@ -62,6 +73,25 @@ test('every part appears, even after a jump straight to the end', async ({ page 
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await expect(page.locator('[data-arrive="waiting"]')).toHaveCount(0);
   await expect.poll(() => page.locator('[data-arrive]').evaluateAll(parts => parts.every(part => getComputedStyle(part).opacity === '1'))).toBe(true);
+});
+
+test('the home page goes on from the checklist or the book used last', async ({ page }) => {
+  const strip = page.locator('.landing-opening .resume-card');
+  const [first, second] = allPlaces();
+  // A record from before the time was kept.
+  await open(page, '/zh/');
+  await store(page, { 'vctw.practice.v1': JSON.stringify({ last: first.id, known: [], checked: [] }) });
+  await open(page, '/zh/');
+  await expect(strip).toContainText(first.title);
+  await open(page, '/zh/books/everyday-life/read/opening/');
+  await readOn(page);
+  await open(page, '/zh/');
+  await expect(strip).toContainText('第二册');
+  await open(page, second.href);
+  await page.locator('main input[type="checkbox"]').first().check();
+  await open(page, '/zh/');
+  await expect(strip).toHaveAttribute('href', at(second.href));
+  await expect(strip).toContainText(second.title);
 });
 
 test('the practice directions open their lists and count what is written', async ({ page }) => {
@@ -95,13 +125,14 @@ test('a book’s outline opens on the home page and closes again', { tag: '@safa
   }
 });
 
-test('the latest change of each book links to what changed', async ({ page }) => {
+test('the latest change in each section links to it, and each book to its own log', async ({ page }) => {
   await open(page, '/zh/');
   const updates = page.locator('.landing-updates');
-  await expect(updates.locator('time')).toHaveCount(3);
-  await updates.locator('a').first().click();
+  await expect(updates.locator('time')).toHaveCount(shelfOpen ? 3 : 2);
+  for (const name of [...shelfOpen ? ['随便写'] : [], '动手做', '慢慢读']) await expect(updates.locator('small').filter({ hasText: name })).toHaveCount(1);
+  await updates.locator('a').filter({ hasText: '慢慢读' }).click();
   await expect(page.locator('article')).toBeVisible();
   await open(page, '/');
-  await expect(page.locator('.shelf-latest time')).toHaveCount(1);
-  await expect(page.locator('.shelf-latest a').last()).toHaveAttribute('href', at('/books/volume-one/updates/'));
+  await expect(updates.locator('time')).toHaveCount(1);
+  await expect(page.locator('#updates').getByRole('link', { name: 'Volume I updates' })).toHaveAttribute('href', at('/books/volume-one/updates/'));
 });

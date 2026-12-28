@@ -31,3 +31,9 @@ export function writtenTopicsOn(slug: string): number {
 
 export const practiceDirections = () => directions.map(({ path, unit = '个主题', ...direction }) =>
   ({ ...direction, href: listPath(path), count: `${writtenTopicsOn(path)} ${unit}` }));
+
+/** The picture beside a place in this list: that of the first direction with the list. The project's own is the web page it makes. */
+export function listPicture(slug: string): string {
+  const direction = directions.find(({ path }) => path !== practiceProject.slug && listsOn(path).some(list => list.slug === slug));
+  return direction?.model ?? 'web-page';
+}

@@ -1,22 +1,16 @@
 import { SeriesPage } from './series-page.tsx';
 import Link from 'next/link';
-import { publishedLog } from '../content/published-log.ts';
-import { booksIn, bookScope, bookShortName, hasEdition, openEdition, type CatalogueId } from '../config/books.ts';
+import { bookScope, hasEdition, openEdition, type CatalogueId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
 import { homeText, readingMetadata } from '../config/page-metadata.ts';
-import { shelfIsOpen } from '../config/shelf-open.ts';
-import { shelfName, shelfPath } from '../config/shelf-section.ts';
 import { nodeText } from '../content/markdown.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
 import { openingText } from '../content/page-descriptions.ts';
-import { bookData, homeData } from '../content/structured-data.ts';
+import { bookData } from '../content/structured-data.ts';
 import { readingLocator } from '../content/reading-locator.ts';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
-import { BookChoiceAnchor } from './book-choice-anchor.tsx';
 import { BookShelf } from './book-shelf.tsx';
-import { MovedAnchor } from './moved-anchor.tsx';
-import { BookEntry, ShelfCards } from './reading/shelf-cards.tsx';
-import { shelfItems } from './shelf-items.ts';
+import { BookEntry } from './reading/shelf-cards.tsx';
 import { StructuredData } from './structured-data.tsx';
 import { entryPage } from '../styled-system/recipes/entry-page.js';
 
@@ -63,40 +57,4 @@ export function PreviewEntryPage({ locale, current }: { locale: Locale; current:
       <Link prefetch={false} href={home + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
     </nav>
   </SeriesPage>;
-}
-
-/** The English home page. Chinese readers get the landing page instead. */
-export async function EnglishShelfPage() {
-  return <SeriesPage className={entryPage()} locale="en">
-    <StructuredData data={homeData('en')} />
-    <MovedAnchor locale="en" />
-    <BookChoiceAnchor />
-    <ReaderLandingHeader locale="en" shelf language={localePath('zh')} />
-    <section className="entry-shelf">
-      <h1>On software, work, and everyday life.</h1>
-      <ShelfCards items={await shelfItems('en')} />
-      <LatestUpdate />
-      {shelfIsOpen && <Link className="entry-to-shelf" prefetch={false} href={shelfPath} hrefLang="zh">{shelfName.en} · 中文 <span aria-hidden="true">›</span></Link>}
-    </section>
-  </SeriesPage>;
-}
-
-function LatestUpdate() {
-  const latest = booksIn('en').flatMap(({ id: bookId }) => {
-    const { route, days } = publishedLog({ bookId, locale: 'en' });
-    return days.length ? [{ route, date: days[0].date, update: days[0].updates[0] }] : [];
-  }).sort((a, b) => Date.parse(b.update.changedAt) - Date.parse(a.update.changedAt))[0];
-  if (!latest) return null;
-  const { route, date, update } = latest;
-  const book = bookShortName(update.bookId, 'en');
-  return <section className="shelf-latest">
-    <div>
-      <h2>Latest update</h2>
-      <small> · <time dateTime={date}>{
-        new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(date))}</time> · {book}
-      {update.number && ` · ${update.bookId === 'life' ? 'Essay' : 'Chapter'} ${update.number}`}</small>
-    </div>
-    <Link prefetch={false} href={update.href}>{update.title}</Link>
-    <Link prefetch={false} href={route}>{book} updates <span aria-hidden="true">→</span></Link>
-  </section>;
 }

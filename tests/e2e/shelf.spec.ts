@@ -1,4 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { bookRoot, type ShelfId } from '../../site/config/books.ts';
 import { bookmarkStorageKey } from '../../site/config/reader-scope.ts';
 import { editionChapters, shelfEdition, shelfNotices } from '../../site/content/shelf-books.ts';
@@ -148,5 +151,32 @@ test.describe('the sample shelf', { tag: '@local' }, () => {
     await page.goto(origin + at('/books/sample-012/'));
     await expect(page.getByText('Translated from a sample book that does not exist')).toBeVisible();
     await expect(page.locator('.shelf-back a')).toHaveText([/Books/, /Fiction & Essays · 中文/]);
+  });
+
+  test('the home page goes on from the book read last, whichever section it is in', async ({ page }) => {
+    const home = origin + at('/zh/'), strip = page.locator('.landing-opening .resume-card');
+    const chapter = path.join(tmpdir(), `now-that-ai-is-here-samples-60-${port}`, 'sample-009', 'zh', '02.md');
+    const read = async (address: string) => { await page.goto(origin + at(address)); await ready(page); await readOn(page); };
+    await page.goto(home);
+    await expect(strip).toHaveCount(0);
+    await read('/zh/books/everyday-life/read/opening/');
+    await read('/zh/books/sample-009/read/02/');
+    // Looking at another book's own page is not reading it.
+    await page.goto(origin + at('/zh/books/production-guide/'));
+    await page.goto(home);
+    await expect(strip).toContainText('末班地铁多了一站');
+    await expect(strip).toHaveAttribute('href', new RegExp('^' + at('/zh/books/sample-009/read/02/')));
+
+    const text = readFileSync(chapter, 'utf8');
+    rmSync(chapter);
+    await page.goto(home);
+    await expect(strip, 'without that chapter, the place before it').toContainText('第二册');
+    writeFileSync(chapter, text);
+    await page.goto(home);
+    await expect(strip).toContainText('末班地铁多了一站');
+
+    await read('/zh/books/everyday-life/read/opening/');
+    await page.goto(home);
+    await expect(strip).toContainText('第二册');
   });
 });

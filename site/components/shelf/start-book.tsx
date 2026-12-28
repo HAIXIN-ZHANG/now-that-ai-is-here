@@ -17,7 +17,7 @@ export function StartBook({ item, locale }: { item: StartingBook; locale: Locale
   const { saved, label, action, start, resume, startLabel } = usePlace({ item, locale });
   return <>
     <ReadingLink key={resume ? 'resume' : 'opening'} className={primaryAction()} locale={locale} href={local(saved?.href ?? start)} onClick={saved?.onContinue}
-      label={action} card={saved && { book: item.id, locale, saved, place: label, note: resumeNote(saved, locale) }} />
+      label={action} card={saved && { saved, place: label, note: resumeNote(saved, locale) }} />
     {resume && <ReadingLink key="start-again" className="shelf-text-button" locale={locale} href={local(start)} label={startLabel} />}
     <RecoveredSectionLink locale={locale} result={saved} />
     {item.former && <WithdrawnPlace bookId={item.id} locale={locale} former={item.former} />}
