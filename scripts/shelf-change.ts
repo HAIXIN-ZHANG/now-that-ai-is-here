@@ -3,11 +3,11 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
-import { chapterFiles, readableLanguages, readCover, readShelf, readText, shelfHeadings, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
+import { chapterFiles, readableLanguages, readCover, readShelf, readText, shelfHeadings, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { checkSpelling, locales, movedTo, numbersUsed, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
-import { lockShelf, oldShelf, recoverShelf, stop, unlockShelf } from './shelf-state.ts';
+import { holdsLock, lockShelf, oldShelf, stop, unlockShelf } from './shelf-state.ts';
 
 export const today = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
 export const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
@@ -44,27 +44,31 @@ export function writeTitleFont(shelf: string, draw: NonNullable<Places['titleFon
   if (bytes) writeFileSync(file, bytes);
 }
 
-/** Builds and checks the shelf as it would be. Nothing outside `work` changes. The lock stays until the change is applied or discarded. */
-export function planChange(places: Places, id: string, edit: (folder: string, shelf: string) => void): Change {
-  const { shelf, work } = places;
-  lockShelf(work);
-  const candidate = path.join(work, 'shelf-candidate');
+type Plan = { id: string; edit: (folder: string, shelf: string) => void };
+
+/**
+ * Builds and checks the shelf as it would be. Nothing outside `work` changes. The lock comes before the first look
+ * at the public shelf and stays until the change is applied or discarded, so no other command works in between.
+ */
+function planChange<Prepared extends Plan>(places: Places, prepare: (open: Shelf) => Prepared): Change & Prepared {
+  const { shelf, work } = places, candidate = path.join(work, 'shelf-candidate');
+  lockShelf(shelf, work);
   try {
+    const before = filesOf(shelf), plan = prepare(readShelf(shelf));
     rmSync(candidate, { recursive: true, force: true });
-    const before = filesOf(shelf);
     cpSync(shelf, candidate, { recursive: true, filter: file => path.basename(file) !== '.DS_Store' });
-    edit(path.join(candidate, id), candidate);
+    plan.edit(path.join(candidate, plan.id), candidate);
     if (places.titleFont) writeTitleFont(candidate, places.titleFont);
-    const book = readShelf(candidate).books.find(item => item.id === id)!;
-    return { places, id, before, after: filesOf(candidate), book, candidate };
+    const book = readShelf(candidate).books.find(item => item.id === plan.id)!;
+    return { ...plan, places, before, after: filesOf(candidate), book, candidate };
   } catch (error) {
-    rmSync(candidate, { recursive: true, force: true });
-    unlockShelf(work);
+    discardChange({ candidate, places });
     throw error;
   }
 }
 
 export function discardChange({ candidate, places }: Pick<Change, 'candidate' | 'places'>) {
+  if (!holdsLock(places.work)) return;
   rmSync(candidate, { recursive: true, force: true });
   unlockShelf(places.work);
 }
@@ -73,6 +77,7 @@ export function discardChange({ candidate, places }: Pick<Change, 'candidate' | 
 export function applyChange(change: Change) {
   const { places: { shelf, work }, before, after, candidate } = change;
   const old = oldShelf(work);
+  if (!holdsLock(work)) stop('This command no longer holds the lock on book/shelf. Nothing was written. Run it again');
   try {
     if (!same(filesOf(shelf), before) || !same(filesOf(candidate), after)) stop('book/shelf changed in the meantime. Nothing was written. Run the command again');
     rmSync(old, { recursive: true, force: true });
@@ -203,11 +208,8 @@ function replaceCovers(folder: string, files: readonly string[]) {
   for (const file of files) writeFileSync(path.join(folder, path.basename(file)), onlyPicture(readFileSync(file)));
 }
 
-/** The checked result of copying the chosen texts into the repository's shelf. Whatever is not chosen stays private. */
-export function planPublish(places: Places, id: string | undefined, words: readonly string[], date = today()): Change & { draft: ShelfBook } {
-  const { drafts, shelf, work } = places;
-  recoverShelf(shelf, work);
-  const openShelf = readShelf(shelf);
+function publishing(places: Places, openShelf: Shelf, id: string | undefined, words: readonly string[], date: string) {
+  const { drafts } = places;
   // Only this one. Another private book may be unfinished in any way without holding it up.
   const { books: [draft = stop(`No book ${id ?? ''} in ${drafts}`)], ...names } = readShelf(drafts, { open: false, names: openShelf, only: id ?? '' });
   const open = openShelf.books.find(item => item.id === draft.id);
@@ -225,7 +227,7 @@ export function planPublish(places: Places, id: string | undefined, words: reado
   checkAddresses(places, draft, open, chosen, restore);
   const moved = checkMoves(places, draft, open, chosen);
 
-  const change = planChange(places, draft.id, (folder, candidate) => {
+  const edit: Plan['edit'] = (folder, candidate) => {
     const drop = (edition: ShelfEdition | undefined, slug: string) => {
       const row = edition?.entries.find(item => item.slug === slug);
       if (row) rmSync(path.join(candidate, row.source!));
@@ -279,9 +281,13 @@ export function planPublish(places: Places, id: string | undefined, words: reado
       const added = Object.fromEntries(keys.filter(key => !Object.hasOwn(openShelf[list], key)).map(key => [key, { zh: names[list][key].zh, en: names[list][key].en }]));
       if (Object.keys(added).length) writeFileSync(path.join(candidate, list + '.json'), json({ ...openShelf[list], ...added } satisfies ShelfNames['tags']));
     }
-  });
-  return { ...change, draft };
+  };
+  return { id: draft.id, draft, edit };
 }
+
+/** The checked result of copying the chosen texts into the repository's shelf. Whatever is not chosen stays private. */
+export const planPublish = (places: Places, id: string | undefined, words: readonly string[], date = today()) =>
+  planChange(places, open => publishing(places, open, id, words, date));
 
 function removeUnusedCovers(folder: string, languages: readonly Locale[]) {
   const used = languages.map(locale => path.basename(readCover(folder, locale) ?? ''));
@@ -294,11 +300,8 @@ function forgetDescription(file: BookFile) {
   for (const field of ['line', 'note', 'credit'] as const) delete file[field];
 }
 
-/** The checked result of taking chapters, or with `all` the whole book, off the shelf. The numbers stay, without a word of the text. */
-export function planWithdraw(places: Places, id: string | undefined, wanted: readonly string[], date = today()): Change {
-  const { shelf, work } = places;
-  recoverShelf(shelf, work);
-  const open = readShelf(shelf).books.find(book => book.id === id) ?? stop(`No published book ${id ?? ''}. Only a published one can be withdrawn`);
+function withdrawing({ books }: Shelf, id: string | undefined, wanted: readonly string[], date: string): Plan {
+  const open = books.find(book => book.id === id) ?? stop(`No published book ${id ?? ''}. Only a published one can be withdrawn`);
   if (!wanted.length) stop(`Say what: npm run shelf withdraw ${open.id} 04 for a chapter in every language, en/04 for one language, or all for the whole book`);
   const entries = locales.flatMap(locale => open.editions[locale]?.entries ?? []);
   const gone = new Set(wanted.flatMap(word => {
@@ -306,7 +309,7 @@ export function planWithdraw(places: Places, id: string | undefined, wanted: rea
     const rows = entries.filter(row => (!language || row.locale === language) && (chapter === 'all' || Number(row.slug) === Number(chapter)));
     return rows.length ? rows : stop(`${open.id} has no published ${word}`);
   }));
-  return planChange(places, open.id, (folder, candidate) => {
+  const edit: Plan['edit'] = (folder, candidate) => {
     const file = structuredClone(open.file);
     for (const row of gone) {
       rmSync(path.join(candidate, row.source!));
@@ -328,5 +331,10 @@ export function planWithdraw(places: Places, id: string | undefined, wanted: rea
     if (!file.places) delete file.places;
     if (!languages.length) forgetDescription(file);
     writeFileSync(path.join(folder, 'book.json'), json(file));
-  });
+  };
+  return { id: open.id, edit };
 }
+
+/** The checked result of taking chapters, or with `all` the whole book, off the shelf. The numbers stay, without a word of the text. */
+export const planWithdraw = (places: Places, id: string | undefined, wanted: readonly string[], date = today()) =>
+  planChange(places, open => withdrawing(open, id, wanted, date));

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { closeSync, constants, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { setTimeout } from 'node:timers/promises';
 import { addTag, countNames, newBook } from '../scripts/shelf.ts';
 import { describeImport, readManuscript, writeImport } from '../scripts/shelf-import.ts';
 import { applyChange, changedFiles, discardChange, planPublish, planWithdraw, type Places } from '../scripts/shelf-change.ts';
@@ -226,11 +228,6 @@ test('publishing says what becomes public, takes nothing else along, and changes
   assert.deepEqual(notTaken(drafts), ['boat/04.md: a chapter belongs in boat/zh or boat/en', 'boat/Cover.webp: the name of a cover is cover.webp, .jpg or .png, or cover-zh and cover-en', 'boat/ideas.md',
     'boat/zh/1.md: the name of a chapter is 01.md. 01.md already is chapter 1, so keep one of them or use a free number', 'boat/zh/３ 靠岸.TXT: the name of a chapter is 03.txt']);
   for (const file of ['zh/1.md', 'zh/３ 靠岸.TXT', '04.md', 'Cover.webp']) rmSync(path.join(drafts, 'boat', file));
-  // Two commands cannot prepare one shelf. A lock whose process is gone holds nobody up.
-  const lock = path.join(places.work, 'lock');
-  writeFileSync(lock, String(process.ppid));
-  assert.throws(() => publish('boat', ['01']), /Another shelf command is running, process \d+/);
-  writeFileSync(lock, '999999');
   discardChange(plan);
   assert.ok(!existsSync(path.join(shelf, 'boat')) && !existsSync(plan.candidate), 'without a yes nothing is written');
   publish('boat', ['01'], '2026-01-01');
@@ -260,6 +257,53 @@ test('publishing says what becomes public, takes nothing else along, and changes
   assert.throws(() => requireShelf(shelf, places.work), /was interrupted. Its last good copy is safe/);
   assert.ok(recoverShelf(shelf, places.work));
   assert.equal(bytes(), before);
+  assert.deepEqual(readdirSync(places.work), []);
+});
+
+test('one command at a time changes the shelf, from its first look at it to the end', { timeout: 30_000 }, async t => {
+  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
+  for (const [id, tag] of [['boat', 'sea'], ['lamp', 'light']]) {
+    newBook(drafts, shelf, 'Invented ' + id, id);
+    change(id, { category: 'tales', tags: [tag] });
+  }
+  write('tags.json', '{ "sea": { "zh": "海", "en": "Sea" }, "light": { "zh": "灯", "en": "Light" } }');
+  // Another process publishes the lamp. It has read the public shelf when it opens this pipe, and waits there for the private book.
+  const file = path.join(drafts, 'lamp/book.json'), words = readFileSync(file);
+  rmSync(file);
+  execFileSync('mkfifo', [file]);
+  const other = spawn(process.execPath, ['--input-type=module', '--eval', `
+    import { applyChange, planPublish } from ${JSON.stringify(new URL('../scripts/shelf-change.ts', import.meta.url).href)};
+    applyChange(planPublish(${JSON.stringify(places)}, 'lamp', ['01'], '2026-01-01'));`], { stdio: ['ignore', 'ignore', 'pipe'] });
+  t.after(() => other.kill());
+  let said = '';
+  other.stderr.on('data', part => { said += part; });
+  const ended = once(other, 'close');
+  let pipe: number | undefined;
+  while (pipe === undefined && other.exitCode === null) {
+    // Without a reader this fails, so it succeeds exactly when the other process has got there.
+    try { pipe = openSync(file, constants.O_WRONLY | constants.O_NONBLOCK); } catch { await setTimeout(10); }
+  }
+  assert.ok(pipe !== undefined, said);
+  const before = bytes(), lock = path.join(places.work, 'lock'), busy = new RegExp(`shelf command, process ${other.pid}, is at work`);
+  assert.throws(() => publish('boat', ['01'], '2026-01-01'), busy);
+  assert.throws(() => planWithdraw(places, 'boat', ['all']), busy);
+  assert.throws(() => recoverShelf(path.join(places.work, 'no-shelf'), places.work), busy);
+  discardChange({ places, candidate: path.join(places.work, 'shelf-candidate') });
+  assert.equal(readFileSync(lock, 'utf8'), String(other.pid), 'only its owner takes the lock away');
+  assert.equal(bytes(), before);
+  writeSync(pipe, words);
+  closeSync(pipe);
+  assert.deepEqual([(await ended)[0], said], [0, '']);
+  rmSync(file);
+  writeFileSync(file, words);
+  publish('boat', ['01'], '2026-01-02');
+  assert.deepEqual(Object.keys(readShelf(shelf).tags), ['light', 'sea'], 'neither change lost the other');
+  // Nobody can tell here whether an old or unreadable lock still counts, so the author removes it.
+  for (const owner of ['', 'x', '999999']) {
+    writeFileSync(lock, owner);
+    assert.throws(() => publish('boat', ['details']), /If none is running, one was interrupted: delete .+lock and run this again/, owner);
+    assert.equal(readFileSync(lock, 'utf8'), owner);
+  }
 });
 
 test('publishing builds the font of the shelf titles from the public ones alone', t => {
