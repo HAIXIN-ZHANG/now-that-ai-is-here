@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type { ShelfId } from '../site/config/books.ts';
 import { shelfKinds } from '../site/config/shelf-section.ts';
+import { kindsWithBooks, type ShelfBook } from '../site/content/shelf-books.ts';
 import { isOngoing, type RowEdition, type ShelfList, type ShelfRow } from '../site/content/shelf-list.ts';
 import { languageMark, lengthText, missingText, shelfAnswer } from '../site/content/shelf-text.ts';
 
@@ -43,7 +44,11 @@ test('a short story says its reading time, everything else its chapters, and a l
   assert.equal(languageMark({ editions: { zh, en } }, zh, 'zh')?.mark, '中英');
 });
 
-test('the footer lists the kinds that a shelf book can have', () => {
+test('the footer lists only kinds that have a book, in English one in English', () => {
   const kinds = JSON.parse(readFileSync('book/shelf/categories.json', 'utf8')) as Record<string, { zh: string }>;
   assert.deepEqual(shelfKinds.map(({ id, name }) => [id, name.zh]), Object.entries(kinds).map(([id, name]) => [id, name.zh]));
+  const book = (category: string, ...languages: string[]) => ({ category, editions: Object.fromEntries(languages.map(language => [language, {}])) }) as ShelfBook;
+  const listed = (...books: ShelfBook[]) => Object.values(kindsWithBooks({ books })).map(kinds => kinds.map(({ name }) => name));
+  assert.deepEqual(listed(book('short-stories', 'zh'), book('novels')), [['短篇'], []], 'a withdrawn novel is no novel to open');
+  assert.deepEqual(listed(book('short-stories', 'zh'), book('essays', 'en')), [['短篇', '随笔'], ['Essays']]);
 });

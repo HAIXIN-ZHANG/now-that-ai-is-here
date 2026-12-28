@@ -89,8 +89,8 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
   const contents: Record<SectionId, ReactNode> = {
     books: <Books locale={locale} />,
     practice: <Practice locale={locale} />,
-    shelf: shelfKinds.map(({ id, name }) =>
-      <Link key={id} prefetch={false} href={shelfPath + '?category=' + id} hrefLang={zh ? undefined : 'zh'}>{name[locale]}</Link>),
+    shelf: !zh && !shelfKinds.en.length ? <span className="series-note">{missingEdition}</span> : shelfKinds[locale].map(({ id, name }) =>
+      <Link key={id} prefetch={false} href={shelfPath + '?category=' + id} hrefLang={zh ? undefined : 'zh'}>{name}</Link>),
   };
   const groups: { id: string; name: string; links: ReactNode }[] = [
     ...sections.map(({ id, name }) => ({ id, name, links: contents[id] })),

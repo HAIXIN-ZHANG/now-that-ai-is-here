@@ -17,8 +17,8 @@ export type SiteSection = {
 const previewed = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_SHELF_SECTION;
 const shelf: typeof publishedShelf = publishedShelf ?? (previewed ? JSON.parse(previewed) : null);
 
-/** The kinds of text on the shelf, for the footer. */
-export const shelfKinds = shelf?.kinds ?? [];
+/** The kinds of text that have a book, for the footer in each language. */
+export const shelfKinds = shelf?.kinds ?? { zh: [], en: [] };
 
 const { name: practiceName, home: practiceHome } = published.sections.practice;
 

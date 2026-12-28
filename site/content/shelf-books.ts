@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync, type Dirent } from 'no
 import path from 'node:path';
 import { bookRoot, type ShelfFacts, type ShelfId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
+import { shelfKinds } from '../config/shelf-section.ts';
 import { licenceIn, licences, type Rights } from '../config/rights.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { fontCharacters, shelfFontFile } from './heading-font.ts';
@@ -260,6 +261,13 @@ function privateShelf(names: ShelfNames): Shelf {
 /** The books with something to read. The shelf is open as soon as there is one, and nobody has to say so. */
 export function readableBooks({ books }: Pick<Shelf, 'books'>) {
   return books.filter(({ editions }) => locales.some(locale => editions[locale]));
+}
+
+/** The kinds of text that the footer lists: in Chinese those on the shelf's page, which shows both languages, and in English those with a book in English. */
+export function kindsWithBooks({ books }: Pick<Shelf, 'books'>): Record<Locale, { id: string; name: string }[]> {
+  const kinds = (locale: Locale) => shelfKinds.filter(({ id }) => readableBooks({ books }).some(book => book.category === id && (locale === 'zh' || book.editions.en)))
+    .map(({ id, name }) => ({ id, name: name[locale] }));
+  return { zh: kinds('zh'), en: kinds('en') };
 }
 
 let built: Shelf | undefined;
