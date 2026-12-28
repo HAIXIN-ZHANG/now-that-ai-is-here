@@ -23,7 +23,7 @@ import { ShelfPanel } from './shelf-panel.tsx';
 /** The Chinese front page: read slowly, or make something. Accepted Figma section 1224:1016, launch state N5-03. */
 export async function LandingPage() {
   const books = await shelfItems('zh');
-  return <SeriesPage className={landingPage()} locale="zh" besideShelf={shelfIsOpen}>
+  return <SeriesPage className={landingPage()} locale="zh">
     <StructuredData data={homeData('zh')} />
     <MovedAnchor locale="zh" />
     <BookChoiceAnchor />

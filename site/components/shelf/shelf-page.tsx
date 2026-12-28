@@ -25,7 +25,7 @@ function wayInto(row: ShelfRow) {
 export function ShelfPage() {
   const list = shelfList('zh');
   const only = list.books.length === 1;
-  return <SeriesPage className={shelfPage()} locale="zh" besideShelf>
+  return <SeriesPage className={shelfPage()} locale="zh">
     <ShelfTitleFont />
     <StructuredData data={shelfData()} />
     <ReaderLandingHeader locale="zh" shelf section="shelf" entrance />

@@ -109,14 +109,14 @@ test('a page without a translation says that its language link opens a home page
   }
 });
 
-test('the footer leads to the books and to what changed, on a phone and a computer', async ({ page }) => {
+test('the footer leads to a book and to what changed in it, on a phone and a computer', async ({ page }) => {
   for (const size of [phone, computer]) {
     await page.setViewportSize(size);
     await open(page, '/zh/books/ai-wrote-it/');
     const footer = page.getByRole('contentinfo');
-    const group = footer.locator('nav > *').filter({ has: page.locator('a[href$="/updates/"]') }).filter({ visible: true });
+    const group = footer.locator('nav > *').filter({ has: page.locator('a[href$="/books/volume-one/updates/"]') }).filter({ visible: true });
     if (size === phone) await group.locator(':scope > summary').click();
-    await group.getByRole('link', { name: '更新记录', exact: true }).click();
+    await group.getByRole('link', { name: '第一册更新', exact: true }).click();
     await expect(page.locator('h1')).toHaveText('这一版改了什么');
   }
   // Each entry opens the section it describes.

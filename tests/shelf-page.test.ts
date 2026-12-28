@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type { ShelfId } from '../site/config/books.ts';
+import { shelfKinds } from '../site/config/shelf-section.ts';
 import type { RowEdition, ShelfList, ShelfRow } from '../site/content/shelf-list.ts';
 import { languageMark, lengthText, shelfAnswer } from '../site/content/shelf-text.ts';
 
@@ -36,4 +38,9 @@ test('a short story says its reading time, everything else its chapters, and a l
   assert.equal(languageMark({ editions: { zh } }, zh, 'zh'), null);
   assert.equal(languageMark({ editions: { en } }, en, 'zh')?.mark, 'EN');
   assert.equal(languageMark({ editions: { zh, en } }, zh, 'zh')?.mark, '中英');
+});
+
+test('the footer lists the kinds that a shelf book can have', () => {
+  const kinds = JSON.parse(readFileSync('book/shelf/categories.json', 'utf8')) as Record<string, { zh: string }>;
+  assert.deepEqual(shelfKinds.map(({ id, name }) => [id, name.zh]), Object.entries(kinds).map(([id, name]) => [id, name.zh]));
 });

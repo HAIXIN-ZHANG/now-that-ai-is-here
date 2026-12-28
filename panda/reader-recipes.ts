@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, hairline, touch, uiFont } from './foundations.ts';
+import { elevation, frameSides, hairline, touch, uiFont } from './foundations.ts';
 
 // Shorthand, so a component also resets any inherited style or stretch.
 const chinese = 'token(fontSizes.reading.chinese)/1.85 token(fonts.readingChinese)';
@@ -173,42 +173,71 @@ export const seriesPage = defineRecipe({
 export const seriesFooter = defineRecipe({
   className: 'series-footer',
   base: {
-    marginTop: 'auto', background: 'token(colors.bg.subtle)', padding: '16px max(22px, (100% - var(--page-line, 1112px)) / 2) 0',
-    font: uiFont('subhead', 1.45, 500), color: 'token(colors.fg.default)', overflowWrap: 'anywhere',
+    marginTop: 'auto', padding: `12px ${frameSides} 0`, background: 'token(colors.bg.footer)', color: 'token(colors.fg.default)',
+    font: uiFont('subhead', 1.45, 500), overflowWrap: 'anywhere',
     'body:has(&) > .site-footer': { display: 'none' },
-    '& nav > details': { borderBottom: hairline },
-    '& :is(summary, h2)': { font: '600 1rem/1.4 token(fonts.ui)' },
-    '& nav > details > summary': {
-      display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '48px', cursor: 'pointer',
-      '&::-webkit-details-marker': { display: 'none' },
-      '&::after': { content: '"+"', fontSize: '1.125rem' },
+    '& :is(summary, h2)': { margin: 0, font: '700 1rem/1.375 token(fonts.ui)' },
+    '& nav > details': {
+      borderBottom: hairline,
+      '& > summary': {
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '52px', cursor: 'pointer',
+        '&::-webkit-details-marker': { display: 'none' }, '&::after': { content: '"+"', fontSize: '1.125rem', fontWeight: 500 },
+      },
+      '&[open] > summary::after': { content: '"−"' },
+      '& > div': { paddingBottom: '16px' },
     },
-    '& nav > details[open] > summary::after': { content: '"−"' },
-    '& nav > :is(details, section) > div': { display: 'grid', justifyItems: 'start', paddingBottom: '10px' },
+    '& nav > * > div': { display: 'grid', justifyItems: 'start', alignContent: 'start' },
+    '& .series-note': { display: 'flex', alignItems: 'center', minHeight: touch, color: 'token(colors.fg.muted)' },
     '& a': {
-      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, cursor: 'pointer',
-      color: 'token(colors.fg.muted)', textDecoration: 'none', font: 'inherit',
+      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.muted)', textDecoration: 'none', font: 'inherit',
+      '&:hover': { textDecoration: 'underline' },
     },
-    '& .series-download': { display: 'block', paddingBlock: '10px' },
-    '& .series-download small': { display: 'block', marginTop: '2px', font: uiFont('label', 1.45) },
-    '& :is(a, summary):hover': { textDecoration: 'underline' },
+    '& .series-book': {
+      display: 'grid', justifyItems: 'start', alignContent: 'start', columnGap: '20px', paddingBottom: '10px',
+      '& strong': { color: 'token(colors.fg.default)', font: 'inherit' }, '& > strong': { display: 'flex', alignItems: 'center', minHeight: touch },
+    },
+    '& .series-book-links': { display: 'flex', flexWrap: 'wrap', columnGap: '20px' },
+    '& .series-download': { display: 'block', paddingTop: '10px' },
+    '& .series-download small': { display: 'block', marginTop: '2px', font: '400 token(fontSizes.ui.label)/1.43 token(fonts.ui)', wordBreak: 'keep-all' },
     '& .series-credits': {
-      display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '16px', minHeight: '58px', justifyContent: 'space-between',
-      color: 'token(colors.fg.muted)', fontSize: 'token(fontSizes.ui.label)',
+      display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: '16px', minHeight: '58px', paddingBlock: '6px 8px',
+      color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.43 token(fonts.ui)',
     },
     '& .appearance-control': { maxWidth: '100%', '@media (scripting: none)': { display: 'none' } },
     '@media (min-width: 768px)': {
+      paddingTop: '24px',
+      '& nav': {
+        display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '16px 24px', paddingBottom: '20px', borderBottom: hairline,
+        '&[data-groups="3"]': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+        '& > [data-group=books]': { gridColumn: '1 / -1' },
+      },
+      '& nav > section > h2': { display: 'flex', alignItems: 'center', minHeight: touch },
+      // Without a script the groups stay open, so their signs would promise something that does not happen.
+      '& nav > details': {
+        borderBottom: 0, '& > div': { paddingBottom: 0 }, '& > summary': { minHeight: touch, cursor: 'default', pointerEvents: 'none', '&::after': { display: 'none' } },
+        '&::details-content': { contentVisibility: 'visible' },
+      },
+      // The first book has two PDFs and the longest row of links. The other two share the column beside it.
+      '& [data-group=books] > div': { gridTemplateColumns: '456fr 224fr', columnGap: '24px' },
+      '& .series-book:first-child': {
+        gridRow: 'span 2', gridTemplateColumns: 'minmax(0, 260fr) minmax(0, 176fr)', '& > :not(.series-download)': { gridColumn: '1 / -1' },
+      },
+    },
+    // Four columns in one row, and the second and third books side by side below the first.
+    '@media (min-width: 1200px)': {
       paddingTop: '32px',
       '& nav': {
-        display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px 40px', paddingBottom: '10px',
-        borderBottom: hairline,
+        gridTemplateColumns: '560fr 150fr 120fr 160fr', columnGap: '70px', paddingBottom: '26px',
+        '&[data-groups="3"]': { gridTemplateColumns: '560fr 270fr 230fr' }, '& > [data-group=books]': { gridColumn: 'auto' },
       },
-      '& nav > section > h2': { display: 'flex', alignItems: 'center', minHeight: touch, margin: 0 },
-      '& nav > details::details-content': { contentVisibility: 'visible' },
+      '& [data-group=books] > div': { gridTemplateColumns: 'minmax(0, 330fr) minmax(0, 210fr)', columnGap: '20px' },
+      '& .series-book:first-child': { gridRow: 'auto', gridColumn: '1 / -1', gridTemplateColumns: 'subgrid' },
+      // English names are longer.
+      '&:lang(en)': {
+        '& nav': { gridTemplateColumns: '580fr 156fr 126fr 191fr', columnGap: '48px', '&[data-groups="3"]': { gridTemplateColumns: '580fr 280fr 240fr' } },
+        '& [data-group=books] > div': { gridTemplateColumns: 'minmax(0, 300fr) minmax(0, 260fr)' },
+      },
     },
-    '@media (min-width: 600px) and (max-width: 1023px)': { paddingInline: '32px' },
-    // The PDF column carries two-line details, so it takes the most room.
-    '@media (min-width: 1024px)': { '& nav': { gridTemplateColumns: '264fr 176fr 340fr 212fr' } },
   },
 });
 
