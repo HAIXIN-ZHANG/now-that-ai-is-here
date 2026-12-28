@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 27 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
+Updated 28 December 2026 (Australia/Perth). This page sets the order of work and the conditions for changing it. Decisions live in the [decision records](decisions/README.md); individual tasks live in the [task queue](tasks/README.md). The roadmap used until 27 November, including Delivery Milestones 1–6, is [archived unchanged](archive/roadmap-2026-11-27.md).
 
 ## Why the project exists
 
@@ -12,7 +12,7 @@ Updated 27 December 2026 (Australia/Perth). This page sets the order of work and
 - The guide compares vibe coding, a hybrid approach and agentic coding through this project. Distinguish reconstructions from observed decisions, mistakes and repairs.
 - Volume II explores life, work and pastimes. A scene can end without a lesson.
 
-The three books keep the same light, story-like voice. The project began as a set of books. Since 24 December 2026 it is also a place to get started, looked after over the long term. Since 27 December it stands on [one line](decisions/pdr-005-project-purpose.md#one-line-and-one-front-door--27-december-2026): understand it, put it to use, then spend the time you save on something you want to do. It has three sections: 书 (books), 动手做 (practice) and 随便写, the author's own fiction and other writing. 随便写 is built locally and has nothing published ([PDR-005](decisions/pdr-005-project-purpose.md#widened-direction--24-december-2026), [PDR-007](decisions/pdr-007-titles-and-positioning.md)). The [vision](project-vision.md) explains who each part is for.
+The three books keep the same light, story-like voice. The project began as a set of books. Since 24 December 2026 it is also a place to get started, looked after over the long term. Since 27 December it stands on [one line](decisions/pdr-005-project-purpose.md#one-line-and-one-front-door--27-december-2026): understand it, put it to use, then spend the time you save on something you want to do. It has three sections, named by the author on 28 December: 慢慢读 (the three books), 动手做 (practice) and 随便写, the author's own fiction and other writing. 随便写 is built locally and has nothing published ([PDR-005](decisions/pdr-005-project-purpose.md#widened-direction--24-december-2026), [PDR-007](decisions/pdr-007-titles-and-positioning.md)). The [vision](project-vision.md) explains who each part is for.
 
 | Work | Role | Where it stands |
 | --- | --- | --- |
@@ -20,18 +20,20 @@ The three books keep the same light, story-like voice. The project began as a se
 | **《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*** | Three ways of building with AI, illustrated by this project | [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) with a preface, 19 chapters and a coda. The [draft label](#current-holds) applies to Chapters 18 and 19 and the coda. No English edition. |
 | **《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*** | Conversational serial on living with AI | Live beta in [Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/read/) and [English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/read/) with a preface, 52 essays and an afterword in each language. A5 downloads are labelled “校样版” in Chinese (258 pages) and “Proof” in English (351 pages). |
 | **动手做** (practice section) | Hands-on basics for people starting out | [Live in Chinese](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/). 216 topics have their own prompt on the live site. 16 more, on Node.js and Postgres, go out with the next release. The course sign-up project has 25 topics in its first version, all of them written. No English edition. |
-| **随便写** (the author's fiction and other writing) | Something the author wants to do with the time saved | The shelf, book pages and home entry are built locally on `claude/shelf-page` (28 December 2026). Nothing is merged or published. The site shows no trace of them until a book is published. |
+| **随便写** (the author's fiction and other writing) | Something the author wants to do with the time saved | The shelf, book pages and home entry are built locally on `claude/three-sections` (28 December 2026). Nothing is on `main` or published. The site shows no trace of them until a book is published. |
 
 <a name="big-picture"></a>
 
 ## The big picture
 
-**27 December 2026 · proposed order for three sections. A proposal, not decided.** The author asked for a roadmap now that the project has three sections: 书 (books), 动手做 (practice) and 随便写 (the author's fiction and other writing). The author has decided to pause new practice content, make the project support separate sections first, and return to each section's content once the new sections are stable. The stages below are the PM's proposal from that direction. They set an order, not dates, and approve no release. Working on three sections before Phase 1 closes is the author's exception to the [phase order](#order-of-work--rules-for-every-role-and-ai). It does not replace that order.
+**28 December 2026 · the three sections are decided.** The author accepted one design for the whole site, with the names 慢慢读 · 动手做 · 随便写, the D2 pictures, and the direction names AI 应用 and 用 AI 写代码. It is Figma page “22 · Site / Three sections · Accepted 28 Dec 2026”; its lasting rules are in the [PRD](product/volume-one-public-edition.md#three-sections). The code is on `claude/three-sections`, ready for independent review. Nothing is released. Still open: the licence of shelf books, the wording “已写完，暂缺 1 章”, and the search suggestions that the new design left out.
+
+**27 December 2026 · proposed order of work. A proposal, not decided.** The author asked for a roadmap now that the project has three sections, and has decided to pause new practice content, make the project support separate sections first, and return to each section's content once the new sections are stable. The stages below are the PM's proposal from that direction. They set an order, not dates, and approve no release. Working on three sections before Phase 1 closes is the author's exception to the [phase order](#order-of-work--rules-for-every-role-and-ai). It does not replace that order.
 
 | Stage | The project | Books · understand it | Practice · put it to use | 随便写 · something you want to do | Done when |
 | --- | --- | --- | --- | --- | --- |
 | **1. Finish what is in hand** | New home page, main address, titles and search information. An independent review, then release. | No new text | The Node topics and the first Postgres topic go out with this release. Then content pauses. AWS is written but held for corrections, and nothing here waits for it. | Nothing public | The release is live and old links and saved places still work |
-| **2. Make room for sections** | One list drives the home page, navigation, footer, search, feeds and licences | Move onto the list with no visible change | Move onto the list with no visible change | Section page, title page and reading page drawn in Figma, accepted, then built. Tested with a sample that is never published. **Built and tested locally on `claude/shelf-page`, not merged.** | A new work is added by registering it and supplying its text |
+| **2. Make room for sections** | One list drives the home page, navigation, footer, search, feeds and licences | Move onto the list with no visible change | Move onto the list with no visible change | Section page and book page accepted in Figma on 28 December. Tested with samples that are never published. **Built locally on `claude/three-sections`, not reviewed independently and not on `main`.** | A new work is added by registering it and supplying its text |
 | **3. Open the third section** | Home page and descriptions name three sections | Corrections only | Corrections only | The first story goes live in its original language | The story can be read from the home page to its last page, on a phone and on a computer |
 | **4. Grow one section at a time** | Only what the sections need | Revise the guide drafts, then decide on its English edition | Nothing restarts by default. A group of topics, SQL included, returns when readers need it and someone can keep it up to date. | An English or Chinese edition of the first story, then the next one | Each piece is finished and checked before another starts |
 | **Trials: whenever the author starts them** | What the trials show is broken | Three to five readers try Volume I | A few friends try the first seven topics | — | Volume I: all five [Phase 1 conditions](#phase-1-milestones), unchanged. Practice: what stopped the friends is fixed |
@@ -66,7 +68,7 @@ Practice levels above the current checklist, a learner skill and a reader app st
 
 ## Now
 
-**27 December 2026.** Work follows stage 1 of the [proposed order for three sections](#big-picture): finish the new home page and addresses, have them reviewed independently, then ask the author about release. The entries below are the earlier record.
+**27 December 2026.** Work follows stage 1 of the [proposed order for three sections](#big-picture): finish the new home page and addresses, have them reviewed independently, then ask the author about release. On 28 December the [three-section design](#big-picture) was accepted and built; its review comes next. The entries below are the earlier record.
 
 **Phase 1 remains open.** [#89](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/89) brought the guide and Volume II betas to the V4 reader. Each edition has its own reading position and bookmarks. [#92](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/92) added cross-book search within a language, the revision log, tablet controls, passage links and the Chapter 24 figure. The later #97, #99 and #100 changes are on main, as is the #101 document retirement. [#115](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/pull/115) moved the repository and Pages to `now-that-ai-is-here`. Preserve earlier reader storage keys and the old prefix lookup.
 
@@ -331,4 +333,5 @@ Record what readers could explain afterwards, which example helped and where the
 - Review the combined Figma design and confirm release actions separately. The author writes the homepage line.
 - Choose trial readers and timing, and decide whether to reopen any [held work](#current-holds).
 - After friends have tried the [practice section](#practice-section), settle its four proposals.
+- Settle the three [open points of the three sections](#big-picture): shelf licence, the wording for a missing chapter, and search suggestions.
 - Decide on a custom domain and timing separately from the repository and Pages move.

@@ -93,3 +93,14 @@ Decisions are the author’s in 2026 unless noted. Reconstructed dates indicate 
 - Keep text, captions and cards clear of clipping and overlap. Check the series name in the header and the pen name in the footer. Include returning readers on phones and wider screens.
 - Standalone contents reuse V4 typography, numbering and part hierarchy. In chapters use a phone sheet or pinnable wide sidebar. Align unnumbered preface and closing titles.
 - Preserve V4 at rest. Support reduced motion for the [12 effects](../design/v4/motion.md) and chapter-end dock (effect 13). Exclude scroll hijacking and endless loops.
+
+<a name="three-sections"></a>
+
+**Three sections (author, 28 December 2026).** 慢慢读, 动手做 and 随便写 share one design, kept on Figma page “22 · Site / Three sections · Accepted 28 Dec 2026”.
+
+- **Header:** the same on every page except a chapter: the project's name, the sections, search, language and reading settings. It marks the section of the page.
+- **Continue strip:** the home page offers one place to go on from, the last one read, in whichever section it is.
+- **Book page:** every book uses one page: cover, title, one line and a start button, then what that book has.
+- **Contents:** one layout for every book. Wide screens add a side list of its parts, where it has them.
+- **Search:** one window searches all open sections, starting with the reader's own. Results are grouped by section.
+- **Closed shelf:** until 随便写 has a published book, no page, search result or script names it, and two sections must look complete.
