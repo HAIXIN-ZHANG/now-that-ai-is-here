@@ -9,9 +9,10 @@ import { quietAction } from '../../styled-system/recipes/quiet-action.js';
 import { Button } from '../ui/button.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
+import { Segments } from '../ui/segments.tsx';
 import { BookCover } from './book-cover.tsx';
 import { BookFacts, BooksBeside, BookTitle, StandingBook, type CoverTitles } from './shelf-book.tsx';
-import { ChosenFilters, FilterMenus, FilterSheet, OrderMenu, Segments } from './shelf-filters.tsx';
+import { ChosenFilters, FilterMenus, FilterSheet, OrderMenu } from './shelf-filters.tsx';
 import { StartBook, type StartingBook } from '../reading/start-book.tsx';
 import { bookLeftBy, useShelfView } from './use-shelf-view.ts';
 

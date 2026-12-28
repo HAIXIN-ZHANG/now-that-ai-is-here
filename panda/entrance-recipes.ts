@@ -30,6 +30,9 @@ export const bookOutline = {
 // first one stays. The width counts in rem, so larger text gets two rows on a wider screen.
 const oneRow = '44rem';
 const sectionRow = 'max(44px, 2rem)';
+const rowAlone = 'max(60px, 2.75rem)', rowAboveSections = 'max(56px, 2.25rem)';
+/** The height of the row that stays at the top of the window, for what has to stop below it. */
+export const firstHeaderRow = `clamp(${rowAboveSections}, (100vw - ${oneRow}) * 9999, ${rowAlone})`;
 
 /** Every page's header except a chapter's. */
 export const landingHeader = defineRecipe({
@@ -49,7 +52,7 @@ export const landingHeader = defineRecipe({
     '&:has(.v4-home-sections :focus-visible)': { top: 0 },
     'html:has(&)': { scrollPaddingTop: 'max(72px, 3rem)' },
     '& .v4-home-row': {
-      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', gridTemplateRows: 'max(60px, 2.75rem)', alignItems: 'center',
+      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', gridTemplateRows: rowAlone, alignItems: 'center',
       paddingInline: frameSides,
       // The first row's ground.
       '&::before': {
@@ -109,7 +112,7 @@ export const landingHeader = defineRecipe({
     '@media (scripting: none)': { '& .search-trigger, & .appearance-control': { display: 'none' } },
     [`@container home-bar (width < ${oneRow})`]: {
       '& .v4-home-row': {
-        gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateRows: 'max(56px, 2.25rem) minmax(var(--names), auto)', fontSize: '.9375rem',
+        gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateRows: `${rowAboveSections} minmax(var(--names), auto)`, fontSize: '.9375rem',
         // The first row stays at the top of the window and slides over the second.
         '& > :not(.v4-home-sections), &::before': { position: 'sticky', top: 0 },
         '&::before': { zIndex: layer.raised },

@@ -8,6 +8,7 @@ import { getMessages, languageSwitchTarget, localePath, type Locale } from '../c
 import { published } from '../config/published.ts';
 import { shelfKinds, siteSections, type SectionId } from '../config/site-sections.ts';
 import { site } from '../config/site.ts';
+import { updatesName, updatesPath } from '../config/updates-address.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { AppearanceControl } from './appearance-control.tsx';
 import { useWide } from './ui/use-wide.ts';
@@ -92,9 +93,11 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
     shelf: !zh && !shelfKinds.en.length ? <span className="series-note">{missingEdition}</span> : shelfKinds[locale].map(({ id, name }) =>
       <Link key={id} prefetch={false} href={shelfPath + '?category=' + id} hrefLang={zh ? undefined : 'zh'}>{name}</Link>),
   };
+  const updates = <Link prefetch={false} className="series-updates" href={updatesPath(locale)}>{updatesName[locale]}</Link>;
   const groups: { id: string; name: string; links: ReactNode }[] = [
     ...sections.map(({ id, name }) => ({ id, name, links: contents[id] })),
     { id: 'help', name: zh ? '项目与帮助' : 'Project and help', links: <>
+      {updates}
       <Link prefetch={false} href={bookRoot(inCatalogue(bookId) ? bookId : 'work', locale) + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
       <a href={site.issues}>{messages.feedback} <span aria-hidden="true">↗</span></a>
       <AppearanceControl locale={locale} footer />
@@ -106,6 +109,8 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
     <nav aria-label={zh ? '页尾链接' : 'Footer links'} data-groups={groups.length}>
       {groups.map(({ id, name, links }) => columns ? <section key={id} data-group={id}><h2>{name}</h2><div>{links}</div></section>
         : <details key={id} data-group={id}><summary>{name}</summary><div>{links}</div></details>)}
+      {/* On a phone nobody has to open a group to find it. The styles show one of the two. */}
+      {updates}
     </nav>
     <Credits locale={locale} shelf={shelf} />
   </footer>;

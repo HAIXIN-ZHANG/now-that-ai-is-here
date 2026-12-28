@@ -43,6 +43,7 @@ export const practicePage = defineRecipe({
     '& .practice-dek': { marginTop: '8px', color: 'token(colors.fg.muted)', font: '400 1rem/1.625 token(fonts.ui)' },
     '& .practice-note': { ...muted, marginTop: '4px' },
     '& h2 + .practice-note': { marginTop: '-4px' },
+    '& .practice-note + .practice-changed': { marginTop: 0 },
     '& .practice-notes': { ...muted, marginTop: '20px', '& p + p': { marginTop: '4px' } },
     '& .resume-card': { marginTop: '20px' },
     '& h2 + .resume-card': { marginTop: 0 },
@@ -343,6 +344,23 @@ const fields = {
   },
 } as const;
 
+const newest = {
+  '& .practice-updates': {
+    ...sheet, marginBottom: '8px', padding: '10px 28px', [phone]: { padding: '4px 18px' },
+    '& li + li': { borderTop: hairline },
+    '& a': {
+      ...openingRow, display: 'grid', gridTemplateColumns: 'minmax(0, 300fr) minmax(0, 704fr) auto', alignItems: 'baseline', gap: '2px 24px', minHeight: '52px', paddingBlock: '14px',
+      color: 'inherit', [phone]: { gridTemplateColumns: 'minmax(0, 1fr) auto', columnGap: '12px' },
+    },
+    '& strong': { font: '500 1rem/1.5 token(fonts.ui)' },
+    '& :is(time, .update-change)': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.43) },
+    '& .update-change': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', [phone]: { gridArea: '2 / 1' } },
+    '& .update-kind': { marginInlineEnd: '8px', '&:not(.change-mark)': { color: 'token(colors.fg.default)', [phone]: { color: 'inherit' } } },
+    // A phone has room for what happened. The checklist has the names.
+    '& .update-detail': { [phone]: { display: 'none' } },
+  },
+} as const;
+
 export const practiceIndex = defineRecipe({
   className: 'practice-index',
   base: {
@@ -363,11 +381,11 @@ export const practiceIndex = defineRecipe({
       [tablet]: { gridTemplateColumns: 'minmax(0, 1fr)', '& p': { maxWidth: '32em' }, '& .resume-card': { width: 'auto', marginTop: '20px' } },
       [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', '& .resume-card': { width: 'auto', marginTop: '20px' } },
     },
-    ...startingPoints, ...directions, ...fields,
+    ...startingPoints, ...directions, ...fields, ...newest,
     '& .text-action': { fontSize: '1rem' },
     '& :is(.practice-later, .practice-notes)': { marginTop: '24px', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6), [phone]: { marginTop: '18px' } },
     '& .practice-notes': { maxWidth: '720px', marginTop: '56px', [phone]: { marginTop: '44px' } },
-    '@media (forced-colors: active)': { '& :is(.practice-choices > div, .practice-directions > li, .practice-fields > li)': { border: '1px solid CanvasText' } },
+    '@media (forced-colors: active)': { '& :is(.practice-choices > div, .practice-directions > li, .practice-fields > li, .practice-updates)': { border: '1px solid CanvasText' } },
   },
 });
 

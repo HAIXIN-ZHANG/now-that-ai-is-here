@@ -42,10 +42,10 @@ test('the landing page gives every title and date to the heading font check', ()
   const update = '<time dateTime="2026-12-23"><span>12 月</span><b>23</b></time><small>第一册</small><h3>改了</h3><p>不算</p>';
   const page = '<html lang="zh-CN"><header><h2>不算</h2></header><div class="landing-body"><h1>慢慢读</h1>' + list('h2', 3) + list('h3', 9) +
     '<b>25 个主题</b>' + update + update.replace('<h3>', '<h3 data-reading-font="true">') + '</div><footer><h2>不算</h2></footer></html>';
-  const headings = landingHeadings(page);
+  const headings = landingHeadings(page, 4);
   assert.deepEqual([...headings.slice(0, 2), ...headings.slice(-2)], ['慢慢读', '题 & 0', '改了', '23']);
   assert.equal(headings.length, 16, 'a title in the reading font needs no character from the heading font');
-  assert.throws(() => landingHeadings(page.replace('<h1>慢慢读</h1>', '')), /unexpected number of headings/);
-  assert.throws(() => landingHeadings(page.replace('慢慢读', ' ')), /empty heading/);
-  assert.throws(() => landingHeadings(page.replace('zh-CN', 'en')), /wrong language/);
+  assert.throws(() => landingHeadings(page.replace('<h1>慢慢读</h1>', ''), 4), /unexpected number of headings/);
+  assert.throws(() => landingHeadings(page.replace('慢慢读', ' '), 4), /empty heading/);
+  assert.throws(() => landingHeadings(page.replace('zh-CN', 'en'), 4), /wrong language/);
 });

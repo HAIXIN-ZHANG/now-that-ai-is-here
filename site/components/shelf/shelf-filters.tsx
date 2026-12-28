@@ -8,6 +8,7 @@ import { Dialog } from '../ui/dialog.tsx';
 import { dismissDetails } from '../ui/dismiss-details.ts';
 import { followLight } from '../ui/follow-light.ts';
 import { IconButton } from '../ui/icon-button.tsx';
+import { Segments } from '../ui/segments.tsx';
 import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { shelfSheet } from '../../styled-system/recipes/shelf-sheet.js';
 
@@ -25,14 +26,6 @@ function nameOf(list: ShelfList, kind: keyof ShelfFilter, id: string) {
 
 const chevron = <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="m5.5 7.3 3.5 3.5 3.5-3.5" /></svg>;
 const cross = <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>;
-
-/** One choice out of a few, side by side. */
-export function Segments({ label, options, chosen, choose }: { label: string; options: readonly Option[]; chosen?: string; choose: (id?: string) => void }) {
-  return <div className="shelf-segments" role="group" aria-label={label}>
-    {[{ id: undefined, name: '全部' }, ...options].map(({ id, name }) =>
-      <Button key={name} visual={null} aria-pressed={id === chosen} onClick={() => { if (id !== chosen) choose(id); }}>{name}</Button>)}
-  </div>;
-}
 
 /** A list below its own word. Choosing closes it, and so do Escape, a press elsewhere and moving on with the keyboard. */
 function ChoiceMenu({ label, word, end, options, chosen, choose }: {

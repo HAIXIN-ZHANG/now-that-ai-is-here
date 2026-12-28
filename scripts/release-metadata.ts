@@ -139,7 +139,7 @@ export async function writeReleaseMetadata(directory: string, commit: unknown, b
   await Promise.all([getRevisedBook(), getOriginalBook(), getReaderEnglishProofs()]);
   const inventory = await inspectReleaseOutput(directory);
   // Do not stamp a private preview as a normal release if the caller lost its environment.
-  const additionalPages = inventory.filter(file => /^(?:zh\/)?(?:books\/(?:.*\/)?|shelf\/)?index\.html$/.test(file));
+  const additionalPages = inventory.filter(file => /^(?:zh\/)?(?:books\/(?:.*\/)?|shelf\/|updates\/)?index\.html$/.test(file));
   assert.deepEqual(additionalPages, metadata.additional.map(page => page.route.slice(1) + 'index.html').sort(),
     'Additional book pages differ from release scope');
   const indexes = inventory.filter(file => file.startsWith('search-index/') && file.endsWith('.json'));

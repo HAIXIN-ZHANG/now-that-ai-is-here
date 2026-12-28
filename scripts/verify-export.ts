@@ -33,6 +33,7 @@ import { buildSiteIndex } from '../site/content/build-site-index.ts';
 import { readSiteIndex } from '../site/content/site-index.ts';
 import { siteIndexFilename } from '../site/components/search/search-source.ts';
 
+import { allUpdates } from '../site/content/all-updates.ts';
 import { practiceRoutes } from '../site/content/practice.ts';
 import { listedRoutes, previewRoutes } from '../site/content/preview-routes.ts';
 import { shelfOpen } from '../site/config/published.ts';
@@ -674,6 +675,9 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
     // Without JavaScript too, every published book is one link away.
     for (const id of new Set(shelfEditions().map(item => item.bookId))) assert.ok(links.some(link =>
       link.href === basePath + bookRoot(id, 'zh') || link.href === basePath + bookRoot(id, 'en')), page + ': no link to ' + id);
+  } else if (kind === 'updates') {
+    // Without JavaScript too, every row leads somewhere.
+    for (const { href } of allUpdates(locale)) assert.ok(links.some(link => link.href === basePath + href), page + ': no link to ' + href);
   } else if (kind === 'home' || kind === 'shelf') {
     assert.ok(html.includes('id="main"') && html.includes('btf-theme-bootstrap'), page + ': missing reader shell');
     const hrefs = new Set(links.map(link => link.href));

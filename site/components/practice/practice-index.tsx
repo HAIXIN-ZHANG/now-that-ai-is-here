@@ -1,4 +1,8 @@
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
+import { sectionName } from '../../config/site-sections.ts';
+import { updatesName, updatesPath } from '../../config/updates-address.ts';
+import { practiceUpdates } from '../../content/all-updates.ts';
 import {
   allPlaces, howToUsePath, listPath, listState, practiceFields, practiceList, practiceLists, practiceProject, type PracticeList,
 } from '../../content/practice.ts';
@@ -8,6 +12,7 @@ import { textAction } from '../../styled-system/recipes/text-action.js';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { TextLink } from '../ui/text-link.tsx';
+import { monthAndDay, UpdateChange } from '../updates/update-text.tsx';
 import { OpenProject, PracticeField, ResumePractice } from './practice-controls.tsx';
 import { PracticePicture } from './practice-picture.tsx';
 import { SignUpPreview } from './sign-up-preview.tsx';
@@ -54,6 +59,18 @@ function Field({ name, open }: { name: string; open: boolean }) {
   </PracticeField></li>;
 }
 
+function NewestUpdates() {
+  return <section aria-labelledby="updates">
+    <h2 id="updates">最近更新</h2>
+    <ul className="practice-updates">{practiceUpdates().map(row => <li key={row.date + row.href}><Link prefetch={false} href={row.href}>
+      <strong>{row.name}</strong>{' '}
+      <span className="update-change"><UpdateChange row={row} /></span>{' '}
+      <time dateTime={row.date}>{monthAndDay(row.date, 'zh')}</time>
+    </Link></li>)}</ul>
+    <TextLink href={updatesPath('zh', 'practice')}>{sectionName('practice', 'zh')}的{updatesName.zh} <span aria-hidden="true">›</span></TextLink>
+  </section>;
+}
+
 /** The first page of 动手做. Accepted Figma frames 1284:4394, 1284:4746 and 1284:4959. */
 export function PracticeIndex() {
   const places = allPlaces();
@@ -81,6 +98,7 @@ export function PracticeIndex() {
         <h2 id="fields">{onlyOne}</h2>
         <ul className="practice-fields">{practiceFields.map((name, i) => <Field key={name} name={name} open={i === 0} />)}</ul>
       </section>
+      <NewestUpdates />
       <p className="practice-notes">推荐用付费版的 Codex 或 Claude。免费版和别的 AI 也可以试，用量可能不够一次做完。AWS 和 AI API 另外收费，清单里会标出来。</p>
     </div>
   </SeriesPage>;

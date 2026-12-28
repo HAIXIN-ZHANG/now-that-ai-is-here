@@ -13,14 +13,17 @@ export type EditionUpdate = {
   href: string;
 };
 
+const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Perth' });
+/** The author's own day, such as 2026-12-23. */
+export const updateDay = ({ changedAt }: Pick<EditionUpdate, 'changedAt'>) => calendar.format(Date.parse(changedAt));
+
 export function updateDays<T extends Pick<EditionUpdate, 'bookId' | 'locale' | 'changedAt'>>(
   entries: readonly T[], bookId: BookId, locale: Locale,
 ) {
   const days = new Map<string, T[]>();
-  const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Perth' });
   for (const row of entries.filter(entry => entry.bookId === bookId && entry.locale === locale)
     .sort((a, b) => Date.parse(b.changedAt) - Date.parse(a.changedAt))) {
-    const date = calendar.format(Date.parse(row.changedAt));
+    const date = updateDay(row);
     if (!days.has(date)) days.set(date, []);
     days.get(date)!.push(row);
   }
