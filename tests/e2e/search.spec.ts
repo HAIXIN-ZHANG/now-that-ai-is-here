@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { shelfOpen } from '../../site/config/published.ts';
 import { at, byId, expect, expectNoSidewaysScroll, expectReadable, fragment, open, phone, readOn, reading, test } from './reader.ts';
 
 const chapterOne = '/zh/read/a-page-and-a-system/', browser = '/zh/read/browser-foundations/';
@@ -7,6 +8,8 @@ const field = (page: Page) => page.getByRole('combobox');
 const options = (page: Page) => page.locator('dialog[open]').getByRole('option');
 const group = (page: Page, name: string) => page.locator('dialog[open]').getByRole('group', { name, exact: true });
 const said = (page: Page) => page.locator('dialog[open]').getByRole('status');
+/** The shelf is a section from its first published book on, and always the last one here. */
+const sections = (...names: RegExp[]) => names.slice(0, shelfOpen ? 3 : 2);
 async function search(page: Page, words: string) {
   await trigger(page).click();
   await field(page).fill(words);
@@ -18,10 +21,10 @@ test('one search finds a checklist and a chapter, with the reader’s own sectio
     await trigger(page).click();
     await expect(page.locator('dialog[open]')).toContainText('仅搜中文');
     // Before anything is typed the window says what it covers. Enter does nothing yet.
-    await expect(options(page)).toHaveText([new RegExp('^' + first), new RegExp('^' + second)]);
+    await expect(options(page)).toHaveText(sections(new RegExp('^' + first), new RegExp('^' + second), /^随便写/));
     await field(page).press('Enter');
     await field(page).fill('课程');
-    await expect(page.locator('dialog[open]').getByRole('group')).toHaveCount(2);
+    await expect(group(page, second)).toBeVisible();
     await expect(page.locator('dialog[open]').getByRole('group').first()).toHaveAccessibleName(first);
     await field(page).fill('课程报名系统');
     await expect(group(page, '动手做').getByRole('option').first()).toHaveAttribute('href', at('/zh/practice/course-signup/'));
@@ -90,7 +93,7 @@ test('English search stays in English and is honest about practice', { tag: '@sm
   for (const link of await page.locator('dialog[open] a[role=option]').all()) expect(await link.getAttribute('href')).not.toContain('/zh/');
   await field(page).fill('课程报名系统');
   await expect(page.locator('dialog[open] h3')).toHaveText('No results for “课程报名系统” in English');
-  await expect(options(page)).toHaveText([/^Books/, /^Practice/]);
+  await expect(options(page)).toHaveText(sections(/^Books/, /^Practice/, /^Fiction & Essays/));
 });
 
 test('finding nothing leads to every section', async ({ page }) => {
@@ -98,7 +101,7 @@ test('finding nothing leads to every section', async ({ page }) => {
   await search(page, '潜水艇');
   await expect(page.locator('dialog[open] h3')).toHaveText('没有找到“潜水艇”');
   await expect(said(page)).toHaveText('没有找到“潜水艇”');
-  await expect(options(page)).toHaveText([/^动手做/, /^慢慢读/]);
+  await expect(options(page)).toHaveText(sections(/^动手做/, /^慢慢读/, /^随便写/));
   await field(page).press('ArrowDown');
   await field(page).press('ArrowDown');
   await field(page).press('Enter');
@@ -111,7 +114,7 @@ test('when search cannot load it says so, keeps the words and tries again', asyn
   await page.route('**/search-index/site-zh.json', route => ++calls === 1 ? route.fulfill({ status: 503, body: '' }) : route.continue());
   await open(page, '/zh/read/');
   await trigger(page).click();
-  await expect(options(page)).toHaveCount(2);
+  await expect(options(page)).toHaveCount(shelfOpen ? 3 : 2);
   expect(calls, 'nothing is fetched before the reader types').toBe(0);
   await field(page).fill('状态');
   await expect(said(page)).toHaveText('已保留搜索内容。请重试，或打开目录。');
