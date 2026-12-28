@@ -21,7 +21,7 @@ checked: 2026-12-24
 ```js
 function loadCourses() {
   return new Promise((resolve) => {
-    setTimeout(() => resolve(['陶艺', '水彩']), 1000);
+    setTimeout(() => resolve(['英语', '数学']), 1000);
   });
 }
 
@@ -56,7 +56,7 @@ console.log(courses);
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 先运行，看打印了什么；再加上 `await` | 见过 `Promise { <pending> }`，也见过 `[ '陶艺', '水彩' ]` |
+| 1 | 先运行，看打印了什么；再加上 `await` | 见过 `Promise { <pending> }`，也见过 `[ '英语', '数学' ]` |
 | 2 | 写一个 `async function show()`，里面等到课程再打印；调用它以后，紧接着打印“先看看别的” | “先看看别的”先出现，课程后出现，说得出为什么 |
 | 3 | 加一个会失败的：`function loadBroken() { return Promise.reject(new Error('服务器没回应')); }`，等它，并接住 | 打印“没取到：服务器没回应”，后面的代码照样执行 |
 

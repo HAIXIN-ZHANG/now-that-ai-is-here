@@ -21,9 +21,9 @@ checked: 2026-12-24
 
 ```js
 export const courses = [
-  { id: 1, name: '陶艺', seats: 2, signed: ['小林', '阿明'] },
-  { id: 2, name: '水彩', seats: 3, signed: ['小林'] },
-  { id: 3, name: '木工', seats: 1, signed: [] },
+  { id: 1, name: '英语', seats: 2, signed: ['小林', '阿明'] },
+  { id: 2, name: '数学', seats: 3, signed: ['小林'] },
+  { id: 3, name: '编程', seats: 1, signed: [] },
 ];
 ```
 
@@ -59,7 +59,7 @@ import { courses } from './courses.mjs';
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 打印每门课剩几个名额，没有的写“满员” | 陶艺满员，水彩剩 2 个，木工剩 1 个 |
+| 1 | 打印每门课剩几个名额，没有的写“满员” | 英语满员，数学剩 2 个，编程剩 1 个 |
 | 2 | 写 `signUp(id, name)`：找不到课、满员、已经报过，都要说得出原因 | 四种都跑过：报上、找不到、满员、报过 |
 | 3 | 写 `cancel(id, name)`。这一步不给提示，对方卡住十分钟以后才给 | 取消以后名额多一个；取消一个没报过的人，名单不变，并且说得出原因 |
 

@@ -22,11 +22,11 @@ checked: 2026-12-24
 `rules.mjs`：
 
 ```js
-const pottery = { name: '陶艺', seats: 2, signed: ['小林'] };
-const paint = { name: '水彩', seats: 1, signed: ['阿明'] };
+const english = { name: '英语', seats: 2, signed: ['小林'] };
+const maths = { name: '数学', seats: 1, signed: ['阿明'] };
 
-console.log(pottery.seats - pottery.signed.length);
-console.log(paint.seats - paint.signed.length);
+console.log(english.seats - english.signed.length);
+console.log(maths.seats - maths.signed.length);
 ```
 
 运行：`node rules.mjs`
@@ -55,14 +55,14 @@ console.log(paint.seats - paint.signed.length);
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 写函数 `seatsLeft(course)`，两门课都用它算 | 打印出 1 和 0，减法只写了一次 |
-| 2 | 把 `return` 换成 `console.log`，再写 `const left = seatsLeft(pottery)` 并打印 `left` | 看到 `left` 是 `undefined`，说得出为什么，然后改回来 |
+| 2 | 把 `return` 换成 `console.log`，再写 `const left = seatsLeft(english)` 并打印 `left` | 看到 `left` 是 `undefined`，说得出为什么，然后改回来 |
 | 3 | 自己写 `canSignUp(course, name)`：满员不行，已经报过也不行，其余可以 | 四种情况都试过：有位、满员、报过的、满员又报过的 |
 
 ### 每步怎么带（只给 AI 看）
 
 **第 1 步**
 - 先讲：函数有进有出。进来的叫参数（parameter），出去的是 `return` 的值。
-- 提示：① 先照抄一门课的算法，再把课换成参数。 ② `function seatsLeft(course) { return …; }` ③ 调用：`seatsLeft(pottery)`。
+- 提示：① 先照抄一门课的算法，再把课换成参数。 ② `function seatsLeft(course) { return …; }` ③ 调用：`seatsLeft(english)`。
 - 过关前问：函数里的 `course`，是哪门课？
 - 参考答案：调用时交进去的那门，每次可以不一样。
 

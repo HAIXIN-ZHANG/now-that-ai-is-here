@@ -47,12 +47,12 @@ export default function App() {
   return (
     <main>
       <h1>周末课程</h1>
-      <h2>陶艺</h2>
-      <button className="btn-a" onClick={() => signUp('陶艺')}>报名</button>
-      <h2>水彩</h2>
-      <button className="btn-b" onClick={() => signUp('水彩')}>立即报名</button>
-      <h2>摄影</h2>
-      <div className="btn-c" onClick={() => signUp('摄影')}>我要参加</div>
+      <h2>英语</h2>
+      <button className="btn-a" onClick={() => signUp('英语')}>报名</button>
+      <h2>数学</h2>
+      <button className="btn-b" onClick={() => signUp('数学')}>立即报名</button>
+      <h2>物理</h2>
+      <div className="btn-c" onClick={() => signUp('物理')}>我要参加</div>
     </main>
   );
 }

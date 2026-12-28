@@ -53,8 +53,8 @@ function CourseCard({ name }) {
 export default function App() {
   return (
     <main>
-      <CourseCard name="陶艺" />
-      <CourseCard name="水彩" />
+      <CourseCard name="英语" />
+      <CourseCard name="数学" />
     </main>
   );
 }
@@ -83,9 +83,9 @@ export default function App() {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 点两次陶艺的“报名”，比一比 Console 和页面 | 说得出变量变了，页面为什么没变 |
-| 2 | 换成 `useState`，删掉 `signUp` 里那句 `console.log`，点了页面就少一位 | 陶艺从 3 变成 2，不用刷新 |
-| 3 | 点陶艺，看水彩；名额到 0 时按钮不能点 | 水彩还是 3；陶艺点到 0 就点不动了 |
+| 1 | 点两次英语的“报名”，比一比 Console 和页面 | 说得出变量变了，页面为什么没变 |
+| 2 | 换成 `useState`，删掉 `signUp` 里那句 `console.log`，点了页面就少一位 | 英语从 3 变成 2，不用刷新 |
+| 3 | 点英语那张，看数学那张；名额到 0 时按钮不能点 | 数学还是 3；英语点到 0 就点不动了 |
 | 4 | 故意在 `if (left < 3)` 里再写一个 `useState`，保存、刷新，再点一次看报错，然后改回来 | 看过 `Rendered more hooks`；说得出 Hook 要写在哪里 |
 
 ### 每步怎么带（只给 AI 看）
@@ -106,7 +106,7 @@ export default function App() {
 - 参考答案：React 替这个组件记着，后面几次会把记住的值给回来，不看那个 3。
 
 **第 3 步**
-- 先讲：先猜水彩会不会跟着变。
+- 先讲：先猜数学那张会不会跟着变。
 - 必讲：每放一个 `<CourseCard />`，就有一份自己的记忆，互不相干。
 - 提示：① 按钮加 `disabled`。 ② 条件是 `left === 0`。 ③ 两张卡片各点几次看看。
 - 过关前问：页面顶上想显示“一共还剩几位”，现在做得到吗？

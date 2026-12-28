@@ -30,9 +30,9 @@ checked: 2026-12-25
   <body>
     <h1>我的报名</h1>
     <ul>
-      <li>陶艺 <button data-name="陶艺">取消</button></li>
-      <li>水彩 <button data-name="水彩">取消</button></li>
-      <li>木工 <button data-name="木工">取消</button></li>
+      <li>英语 <button data-name="英语">取消</button></li>
+      <li>数学 <button data-name="数学">取消</button></li>
+      <li>编程 <button data-name="编程">取消</button></li>
     </ul>
     <p id="message" role="status"></p>
     <a href="#top">回到顶上</a>
@@ -98,14 +98,14 @@ checked: 2026-12-25
 **第 1 步**
 - 先讲：弹窗盖住了页面，可是焦点还在后面。用键盘的人看着弹窗，按的却是底下的东西。
 - 必讲：弹窗打开，焦点要进去；没关上之前，走不到后面。浏览器自带的 `<dialog>` 用 `showModal()` 打开，这两件都替你做了，还能按 Esc 关。
-- 提示：① 先只用键盘试现在的样子：在陶艺的“取消”上按回车，再按 Tab，去了哪？ ② 把 `<div class="box" id="ask" hidden>` 换成 `<dialog id="ask" aria-labelledby="question">`，结尾也换，`.box` 的样式不要了。 ③ `ask.hidden = false` 换成 `ask.showModal()`，`ask.hidden = true` 换成 `ask.close()`。
+- 提示：① 先只用键盘试现在的样子：在英语的“取消”上按回车，再按 Tab，去了哪？ ② 把 `<div class="box" id="ask" hidden>` 换成 `<dialog id="ask" aria-labelledby="question">`，结尾也换，`.box` 的样式不要了。 ③ `ask.hidden = false` 换成 `ask.showModal()`，`ask.hidden = true` 换成 `ask.close()`。
 - 过关前问：打开以后，焦点落在“取消报名”上。手快的人连按两下回车，会怎样？
 - 参考答案：直接就取消了。可以把“先不取消”放在前面，或者给它加上 `autofocus`，让焦点先落在安全的那个上。
 
 **第 2 步**
 - 先讲：关上以后，人该回到刚才的地方，接着往下走。
 - 必讲：`<dialog>` 关上时，会把焦点还给打开它之前的那个元素。自己写的弹窗，就要自己记住，再还回去。
-- 提示：① 走到水彩的“取消”，打开，点“先不取消”，看焦点在哪。 ② 再打开一次，按 Esc。 ③ 在 Console 里敲 `document.activeElement`，就知道现在在谁身上。
+- 提示：① 走到数学的“取消”，打开，点“先不取消”，看焦点在哪。 ② 再打开一次，按 Esc。 ③ 在 Console 里敲 `document.activeElement`，就知道现在在谁身上。
 - 过关前问：旧的写法用 `hidden` 把弹窗藏起来，焦点会去哪？
 - 参考答案：焦点所在的按钮不见了，浏览器只好把它放回整页，下一次 Tab 去哪，说不准，常常要从头来。
 
@@ -113,7 +113,7 @@ checked: 2026-12-25
 - 先讲：取消成功以后，那一行没了，“取消”按钮也没了，没有地方可以还。这时要自己决定放在哪。
 - 必讲：放在离刚才最近、又说得通的地方。`元素.focus()` 可以把焦点放过去。标题和段落平时不能有焦点，要加 `tabindex="-1"`，意思是代码能放，Tab 走不到。
 - 提示：① 删之前，先记住下一行的按钮：`const next = current.closest('li').nextElementSibling;`。 ② 有下一行，就放到它的按钮上，没有就放到标题上：`(next?.querySelector('button') ?? title).focus();`。 ③ `title` 是 `h1`，给它加上 `tabindex="-1"`；焦点要在弹窗关上、删完以后再放。
-- 过关前问：为什么不放到“水彩取消了”那句话上？
+- 过关前问：为什么不放到“数学取消了”那句话上？
 - 参考答案：那句话有 `role="status"`，读屏软件自己会念。焦点放在人下一步要做事的地方更有用。
 
 ### 跳过小题的答案（只给 AI 看）

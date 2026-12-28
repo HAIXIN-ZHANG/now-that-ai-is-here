@@ -19,7 +19,7 @@ checked: 2026-12-24
 `unpack.mjs`：
 
 ```js
-const course = { name: '陶艺', seats: 10, teacher: '王老师' };
+const course = { name: '英语', seats: 10, teacher: '王老师' };
 const name = course.name;
 const seats = course.seats;
 console.log(name, seats);
@@ -51,8 +51,8 @@ console.log(name, seats);
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 把中间两行改成一行解构，再多取一个没有的 `room`，默认写“待定” | 打印出课名、名额和“待定” |
-| 2 | 写函数 `describe({ name, seats })`，返回“陶艺，10 个名额” | 调用 `describe(course)` 得到这句话，函数里没有出现 `course.` |
-| 3 | 自己写：得到一门名额是 20 的新课；得到一个加了“插花”的新课名数组 | 原来的对象和数组都没变 |
+| 2 | 写函数 `describe({ name, seats })`，返回“英语，10 个名额” | 调用 `describe(course)` 得到这句话，函数里没有出现 `course.` |
+| 3 | 自己写：得到一门名额是 20 的新课；得到一个加了“历史”的新课名数组 | 原来的对象和数组都没变 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -72,7 +72,7 @@ console.log(name, seats);
 **第 3 步**
 - 先讲：同样是三个点，写在右边是展开。这一步只说要求。
 - 必讲：对象展开时，后写的盖住先写的，所以顺序要紧。
-- 提示：① `{ ...course, … }` ② `[...names, '插花']` ③ 打印原来的，确认没变。
+- 提示：① `{ ...course, … }` ② `[...names, '历史']` ③ 打印原来的，确认没变。
 - 过关前问：写成 `{ seats: 20, ...course }`，名额是多少？
 - 参考答案：10，后面展开的又把它盖回去了。
 

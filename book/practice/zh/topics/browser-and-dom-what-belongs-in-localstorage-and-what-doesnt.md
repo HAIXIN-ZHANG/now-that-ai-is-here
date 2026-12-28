@@ -33,18 +33,18 @@ checked: 2026-12-25
       <h1>课程报名</h1>
     </header>
     <main>
-      <article id="pottery">
-        <h2>陶艺</h2>
+      <article id="english">
+        <h2>英语</h2>
         <p>周日 10:00</p>
         <p class="left">还剩 10 个位子</p>
       </article>
-      <article id="paint">
-        <h2>水彩</h2>
+      <article id="maths">
+        <h2>数学</h2>
         <p>周六 14:00</p>
         <p class="left">还剩 2 个位子</p>
       </article>
-      <article id="wood">
-        <h2>木工</h2>
+      <article id="coding">
+        <h2>编程</h2>
         <p>周六 10:00</p>
         <p class="left">已满</p>
       </article>
@@ -54,9 +54,9 @@ checked: 2026-12-25
         <input id="name" name="name" required>
         <label for="course">课程</label>
         <select id="course" name="course">
-          <option value="pottery">陶艺</option>
-          <option value="paint">水彩</option>
-          <option value="wood">木工</option>
+          <option value="english">英语</option>
+          <option value="maths">数学</option>
+          <option value="coding">编程</option>
         </select>
         <button>报名</button>
       </form>
@@ -69,9 +69,9 @@ checked: 2026-12-25
 
 ```js
 const courses = [
-  { id: 'pottery', name: '陶艺', seats: 10, signed: [] },
-  { id: 'paint', name: '水彩', seats: 3, signed: ['阿明'] },
-  { id: 'wood', name: '木工', seats: 2, signed: ['小林', '小周'] },
+  { id: 'english', name: '英语', seats: 10, signed: [] },
+  { id: 'maths', name: '数学', seats: 3, signed: ['阿明'] },
+  { id: 'coding', name: '编程', seats: 2, signed: ['小林', '小周'] },
 ];
 
 function seatsLeft(course) {
@@ -117,7 +117,7 @@ Cookie、`sessionStorage`、IndexedDB、把数据存到服务器。
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 在 Console 里存一样东西，刷新，再取出来 | 刷新以后还取得到；存进去的数字 3，取出来是 `'3'` |
-| 2 | 让 `app.js` 把课程数据存起来，打开时先用存好的 | 在 Console 里给陶艺加一个人并保存，刷新以后还是少一个位子 |
+| 2 | 让 `app.js` 把课程数据存起来，打开时先用存好的 | 在 Console 里给英语课加一个人并保存，刷新以后还是少一个位子 |
 | 3 | 在“检查”里把存的名额改成 999，再给六样东西分类：能放，还是不能放 | 页面上的位子变成九百多；六样都分对，说得出理由；最后清掉，页面回到原样 |
 
 ### 每步怎么带（只给 AI 看）
@@ -143,13 +143,13 @@ Cookie、`sessionStorage`、IndexedDB、把数据存到服务器。
   const courses = saved ? JSON.parse(saved) : firstCourses;
   ```
   问号和冒号这种写法，意思是：有存过就用前面的，没有就用后面的。 ③ 再写一个 `save()`，里面是 `localStorage.setItem('course-signup', JSON.stringify(courses));`。然后在 Console 里敲 `courses[0].signed.push('小林'); save();`，刷新看看。
-- 过关前问：现在去改 `app.js` 里陶艺的 `seats`，刷新，页面会变吗？先猜，再试。
+- 过关前问：现在去改 `app.js` 里英语课的 `seats`，刷新，页面会变吗？先猜，再试。
 - 参考答案：不会。已经有存好的，用的就是存好的那份。要先清掉，才会用新写的。
 
 **第 3 步**
 - 先讲：这份东西在用户手里，他看得到、改得动、随时能清掉。
 - 必讲：能放丢了也没关系、别人看到也没关系的。密码、登录凭证和别人的个人信息不要放：页面里只要混进一段坏代码，就能全部读走。真正的名额也不能只靠它，那要由服务器来记。
-- 提示：① 在 Application 里双击右边那一栏，把陶艺的 `"seats":10` 改成 `"seats":999`，回车，刷新。 ② 六样东西请他分：深色模式的选择、看过一次的提示、登录密码、报名人的电话、还没写完的草稿、这门课真正还剩几个位子。 ③ 最后在 Console 里敲 `localStorage.removeItem('course-signup')`，刷新。
+- 提示：① 在 Application 里双击右边那一栏，把英语课的 `"seats":10` 改成 `"seats":999`，回车，刷新。 ② 六样东西请他分：深色模式的选择、看过一次的提示、登录密码、报名人的电话、还没写完的草稿、这门课真正还剩几个位子。 ③ 最后在 Console 里敲 `localStorage.removeItem('course-signup')`，刷新。
 - 过关前问：朋友用他的手机打开你的页面，看得到你存的“小林”吗？
 - 参考答案：看不到。它只在你这台设备的这个浏览器里。
 - 分类的答案：深色模式和看过的提示能放。草稿看内容，里面没有要保密的就能放。密码、电话和真正的名额不能。

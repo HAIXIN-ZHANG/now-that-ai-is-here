@@ -37,9 +37,9 @@ npm install express
 import express from 'express';
 
 const courses = [
-  { id: 1, name: '陶艺', left: 3 },
-  { id: 2, name: '水彩', left: 0 },
-  { id: 3, name: '摄影', left: 1 },
+  { id: 1, name: '英语', left: 3 },
+  { id: 2, name: '数学', left: 0 },
+  { id: 3, name: '物理', left: 1 },
 ];
 
 const app = express();
@@ -86,9 +86,9 @@ app.listen(port, '127.0.0.1', (error) => {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 问 `/courses`，再问 `/courses/1`；在路由里打印 `req.params.id` 和它的 `typeof`，找出原因并改好 | 改之前是 200，内容却是空的；改之后回来的是陶艺；说得出 `===` 两边各是什么 |
+| 1 | 问 `/courses`，再问 `/courses/1`；在路由里打印 `req.params.id` 和它的 `typeof`，找出原因并改好 | 改之前是 200，内容却是空的；改之后回来的是英语课；说得出 `===` 两边各是什么 |
 | 2 | 问 `/courses/9` 和 `/courses/abc`，改成查不到就直说 | 两个都是 404 和 `{"error":"没有这门课"}`；`/courses/1` 没变 |
-| 3 | 让 `/courses?open=true` 只回还有位子的课；再试 `?open=false`，和什么都不写 | `true` 时是陶艺和摄影；另外两种，三门课都在 |
+| 3 | 让 `/courses?open=true` 只回还有位子的课；再试 `?open=false`，和什么都不写 | `true` 时是英语和物理；另外两种，三门课都在 |
 | 4 | 加一条 `/courses/count`，回 `{ "count": 3 }`。先写在最下面，看会怎样 | 看到过“没有这门课”；改好以后是 3；说得出为什么 |
 
 ### 每步怎么带（只给 AI 看）
@@ -137,7 +137,7 @@ app.listen(port, '127.0.0.1', (error) => {
 
 ### 讲清楚
 
-1. “查周六上午、还有位子的陶艺课”，这个地址你会怎么写？为什么？
+1. “查周六上午、还有位子的英语课”，这个地址你会怎么写？为什么？
 2. 英文试一句：When do you use a path parameter, and when a query parameter?
 
 答案要点（只给 AI 看）：

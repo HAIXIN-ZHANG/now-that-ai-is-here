@@ -54,9 +54,9 @@ export default function App() {
   return (
     <main>
       <h1>我的报名</h1>
-      <Card title="陶艺" badge="明天" subtitle="周六 10:00" showButton buttonText="取消报名"
-        onButtonClick={() => console.log('要取消陶艺')} />
-      <Card title="上课前要知道" text="穿不怕脏的衣服；提前十分钟到。" />
+      <Card title="英语" badge="明天" subtitle="周六 10:00" showButton buttonText="取消报名"
+        onButtonClick={() => console.log('要取消英语课')} />
+      <Card title="上课前要知道" text="带好课本和练习册；提前十分钟到。" />
     </main>
   );
 }
@@ -97,7 +97,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 给陶艺卡加一个“改时间”，给“上课前要知道”换成列表，看旧 `Card` 要改几处 | 说得出每来一个要求，`Card` 自己就要改一次 |
+| 1 | 给英语卡加一个“改时间”，给“上课前要知道”换成列表，看旧 `Card` 要改几处 | 说得出每来一个要求，`Card` 自己就要改一次 |
 | 2 | 拆成 `Card`、`CardTitle`、`CardFooter`，重写这两张卡 | 两张卡都放得下新内容；三个组件都只管外框和位置 |
 | 3 | 用 `<dialog>` 和 context 做 `Dialog` 一套，点“取消报名”先问一句 | 键盘打开后焦点在弹窗里；按 Esc 关上，焦点回到“取消报名” |
 | 4 | 把 `DialogClose` 放到 `Dialog` 外面试试，让它报一句看得懂的话 | Console 里的红字写明了该放在哪；改回来以后一切正常 |

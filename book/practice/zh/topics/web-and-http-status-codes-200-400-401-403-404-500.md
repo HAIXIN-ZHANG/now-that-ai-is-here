@@ -22,8 +22,8 @@ checked: 2026-12-25
 import { createServer } from 'node:http';
 
 const courses = [
-  { id: 1, name: '陶艺', teacher: { name: '王老师' } },
-  { id: 2, name: '水彩' },
+  { id: 1, name: '英语', teacher: { name: '王老师' } },
+  { id: 2, name: '数学' },
 ];
 
 function reply(response, status, message) {
@@ -74,7 +74,7 @@ server.listen(3000, () => console.log('开了：http://localhost:3000/courses/1'
 |---|---|---|
 | 1 | 找出“出错了却回 200”的地方，改成对的：编号不是数字的回 400，没有这门课的回 404 | `/courses/1` 是 200，`/courses/abc` 是 400，`/courses/9` 是 404 |
 | 2 | 加一条规矩：没说自己是谁的回 401，名字不是 `teacher` 的回 403 | 三种人各试一次，数字都对 |
-| 3 | 让水彩这门课也打得开；再把代码包起来，万一出错就回 500，不让服务器停掉 | 先见过服务器崩掉的样子；改完以后故意弄错一次，得到 500，服务器还开着 |
+| 3 | 让数学这门课也打得开；再把代码包起来，万一出错就回 500，不让服务器停掉 | 先见过服务器崩掉的样子；改完以后故意弄错一次，得到 500，服务器还开着 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -96,8 +96,8 @@ server.listen(3000, () => console.log('开了：http://localhost:3000/courses/1'
 **第 3 步**
 - 先讲：用 `teacher` 的名字打开 `/courses/2`，看看服务器那边怎么了。
 - 必讲：没接住的错会让整个服务器停掉，别人也用不了。接住以后，详细的报错记在服务器这边，给用户的只说“服务器出错了”，因为报错里可能带着文件位置和内部的事。
-- 提示：① 水彩没有老师，用 `course.teacher?.name ?? '老师待定'`。 ② 把函数里的代码包进 `try { … } catch (error) { … }`。 ③ `catch` 里先 `console.error(error)`，再回 500。试的时候，在 `try` 里临时写一句 `throw new Error('试一下')`，试完删掉。
-- 过关前问：水彩没有老师，该回 500 吗？
+- 提示：① 数学课没有老师，用 `course.teacher?.name ?? '老师待定'`。 ② 把函数里的代码包进 `try { … } catch (error) { … }`。 ③ `catch` 里先 `console.error(error)`，再回 500。试的时候，在 `try` 里临时写一句 `throw new Error('试一下')`，试完删掉。
+- 过关前问：数学课没有老师，该回 500 吗？
 - 参考答案：不该。没有老师是正常情况，写“老师待定”就好。500 留给真的没想到的错。
 
 ### 跳过小题的答案（只给 AI 看）

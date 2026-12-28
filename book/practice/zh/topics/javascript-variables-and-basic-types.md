@@ -23,7 +23,7 @@ checked: 2026-12-24
 `seats.mjs`：
 
 ```js
-const name = '陶艺';
+const name = '英语';
 let seats = 10;
 console.log(name, seats);
 ```

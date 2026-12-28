@@ -52,14 +52,14 @@ function Clock() {
 
 export default function App() {
   const [left, setLeft] = useState(3);
-  const [course, setCourse] = useState('陶艺');
+  const [course, setCourse] = useState('英语');
 
   return (
     <main>
       <h1>{course}，还剩 {left} 位</h1>
       <button onClick={() => setLeft(left - 1)}>报名</button>
-      <button onClick={() => setCourse('陶艺')}>陶艺</button>
-      <button onClick={() => setCourse('水彩')}>水彩</button>
+      <button onClick={() => setCourse('英语')}>英语</button>
+      <button onClick={() => setCourse('数学')}>数学</button>
       <Clock />
     </main>
   );
@@ -70,7 +70,7 @@ export default function App() {
 
 1. （第 1 步）哪一类事情，才需要写进 Effect？
 2. （第 2 步）计时器为什么一秒走两下？
-3. （第 3 步）从陶艺换到水彩，是先断开还是先连上？
+3. （第 3 步）从英语换到数学，是先断开还是先连上？
 
 ### 学完能做到
 
@@ -89,9 +89,9 @@ export default function App() {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 让浏览器标签上的标题跟着变：“陶艺，还剩 3 位” | 点一次报名，标签上变成 2；换课也跟着变 |
+| 1 | 让浏览器标签上的标题跟着变：“英语，还剩 3 位” | 点一次报名，标签上变成 2；换课也跟着变 |
 | 2 | 看“你看了几秒”，找出它为什么走得快，改好，再刷新页面 | 改之前一秒走两下；改好、刷新页面以后，一秒一下；说得出清理函数做了什么 |
-| 3 | 用 `connect(course)` 连上名额通知；刷新页面、清空 Console，先猜换到水彩会打印什么，再点 | 先断开陶艺，再连上水彩；点报名时一句都不多打印 |
+| 3 | 用 `connect(course)` 连上名额通知；刷新页面、清空 Console，先猜换到数学会打印什么，再点 | 先断开英语，再连上数学；点报名时一句都不多打印 |
 
 ### 每步怎么带（只给 AI 看）
 

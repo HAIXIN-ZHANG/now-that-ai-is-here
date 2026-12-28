@@ -51,9 +51,9 @@ npm install express zod
 import express from 'express';
 
 const courses = [
-  { id: 1, name: '陶艺', left: 3 },
-  { id: 2, name: '水彩', left: 0 },
-  { id: 3, name: '摄影', left: 1 },
+  { id: 1, name: '英语', left: 3 },
+  { id: 2, name: '数学', left: 0 },
+  { id: 3, name: '物理', left: 1 },
 ];
 const signups = [];
 
@@ -113,7 +113,7 @@ Zod 的全部写法、把前后端的检查合成一份、统一的错误返回�
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 先交 `bad.json`，再看 `/signups` | 回的是 201，陶艺从 3 位变成了 6 位；名单里这一条，指得出三处不该有的样子 |
+| 1 | 先交 `bad.json`，再看 `/signups` | 回的是 201，英语课从 3 位变成了 6 位；名单里这一条，指得出三处不该有的样子 |
 | 2 | 写一份 schema：课程编号是整数，名字去掉两头空格后不能是空的，人数是 1 到 4 的整数；用 `safeParse` 查，不对就回 400 | `bad.json` 是 400，名单还是空的；`good.json` 是 201，还剩 1 位 |
 | 3 | 400 里说清哪一项不对、怎么改，用中文 | 交 `bad.json`，看到 `name` 和 `people` 各一句话 |
 | 4 | 给 `good.json` 加上 `"paid": true` 再交，看名单；再改成只用查过的那一份 | 改之前名单里有 `paid`，改之后没有；代码里查完以后，不再出现 `req.body` |

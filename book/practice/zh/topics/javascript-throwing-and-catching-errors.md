@@ -19,7 +19,7 @@ checked: 2026-12-24
 `signup.mjs`：
 
 ```js
-const course = { name: '陶艺', seats: 1, signed: ['小林'] };
+const course = { name: '英语', seats: 1, signed: ['小林'] };
 
 function signUp(course, name) {
   if (course.signed.length >= course.seats) {

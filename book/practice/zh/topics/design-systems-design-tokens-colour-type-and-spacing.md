@@ -43,14 +43,14 @@ export default function App() {
   return (
     <main>
       <h1>周末课程</h1>
-      <p className="notice">这周六停电，水彩改到周日。</p>
+      <p className="notice">这周六停电，数学改到周日。</p>
       <section className="card">
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p>周六 10:00，还剩 3 位</p>
         <button>报名</button>
       </section>
       <section className="card">
-        <h2>水彩</h2>
+        <h2>数学</h2>
         <p>周日 14:00，还剩 5 位</p>
         <button>报名</button>
       </section>

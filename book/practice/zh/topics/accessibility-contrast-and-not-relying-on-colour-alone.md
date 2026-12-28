@@ -36,8 +36,8 @@ checked: 2026-12-25
   </head>
   <body>
     <h1>课程表</h1>
-    <p><span class="dot open"></span> 陶艺 <span class="time">周日 10:00</span></p>
-    <p><span class="dot full"></span> 木工 <span class="time">周六 10:00</span></p>
+    <p><span class="dot open"></span> 英语 <span class="time">周日 10:00</span></p>
+    <p><span class="dot full"></span> 编程 <span class="time">周六 10:00</span></p>
     <p>报名前请先看一下取消的规矩，写在 <a href="#rules">这一页</a> 的最下面。</p>
     <label for="name">名字</label> <input id="name" class="wrong">
     <button>报名</button>

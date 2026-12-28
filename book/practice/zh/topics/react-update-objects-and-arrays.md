@@ -41,8 +41,8 @@ export default function App() {
     contact: { city: '珀斯', phone: '0400 000 000' },
   });
   const [courses, setCourses] = useState([
-    { id: 'c1', name: '陶艺', left: 3 },
-    { id: 'c2', name: '水彩', left: 1 },
+    { id: 'c1', name: '英语', left: 3 },
+    { id: 'c2', name: '数学', left: 1 },
   ]);
 
   function rename() {
@@ -69,7 +69,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <button onClick={addCourse}>加一门摄影</button>
+      <button onClick={addCourse}>加一门物理</button>
     </main>
   );
 }
@@ -100,7 +100,7 @@ Immer 这类帮忙的工具，很深的数据怎么重新整理。
 |---|---|---|
 | 1 | 点“改名叫小周”，看页面；找出原因，改好；刷新页面，再点一次 | 说得出 React 为什么没理；改好后先刷新页面，看到“小林”，再点一次，变成“小周” |
 | 2 | 写好 `move`：城市变成墨尔本，电话还在 | 显示“小周，墨尔本，0400 000 000”，一样没丢 |
-| 3 | 写好加一门、删掉、报名三个函数 | 加了摄影 5 位；水彩报名后是 0 位，陶艺不变；删掉陶艺后只剩另外两门 |
+| 3 | 写好加一门、删掉、报名三个函数 | 加了物理 5 位；数学报名后是 0 位，英语不变；删掉英语后只剩另外两门 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -121,8 +121,8 @@ Immer 这类帮忙的工具，很深的数据怎么重新整理。
 **第 3 步**
 - 先讲：不许用会改动原数组的办法，比如 `push`、`splice`、`sort`。
 - 必讲：加用 `[...courses, 新的]`，删用 `filter` 留下别的，改用 `map`：是它就换一份新的，不是就原样返回。
-- 提示：① 摄影的 `id` 用 `'c3'`。 ② 删掉的条件是“留下 `id` 不一样的”。 ③ 报名：`course.id === id ? { ...course, left: course.left - 1 } : course`。
-- 过关前问：“加一门摄影”点两次，Console 会说什么？
+- 提示：① 物理的 `id` 用 `'c3'`。 ② 删掉的条件是“留下 `id` 不一样的”。 ③ 报名：`course.id === id ? { ...course, left: course.left - 1 } : course`。
+- 过关前问：“加一门物理”点两次，Console 会说什么？
 - 参考答案：两个 `c3`，`key` 重复了。真的加课时，每门要有自己的编号。
 
 ### 跳过小题的答案（只给 AI 看）

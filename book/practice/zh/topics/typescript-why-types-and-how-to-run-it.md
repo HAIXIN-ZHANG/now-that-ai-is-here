@@ -47,7 +47,7 @@ npm install --save-dev typescript
 再新建 `first.ts`：
 
 ```ts
-const course = { name: '陶艺', seats: 10, signed: 3 };
+const course = { name: '英语', seats: 10, signed: 3 };
 
 function seatsLeft(seats: number, signed: number) {
   return seats - signed;

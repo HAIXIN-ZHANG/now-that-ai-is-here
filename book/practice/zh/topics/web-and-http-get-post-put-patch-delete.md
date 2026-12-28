@@ -21,7 +21,7 @@ checked: 2026-12-25
 ```js
 import { createServer } from 'node:http';
 
-const courses = [{ id: 1, name: '陶艺', seats: 10 }];
+const courses = [{ id: 1, name: '英语', seats: 10 }];
 let nextId = 2;
 
 async function readBody(request) {
@@ -83,8 +83,8 @@ server.listen(3000, () => console.log('开了：http://localhost:3000/courses'))
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 用 `GET` 看课程，再用 `POST` 加一门水彩 | 再看一次，列表里有两门课，新的那门有自己的编号 |
-| 2 | 用 `PATCH` 只改陶艺的名额，再用 `PUT` 只交名额试一次 | `PATCH` 后课名还在；`PUT` 后课名没了，说得出为什么 |
+| 1 | 用 `GET` 看课程，再用 `POST` 加一门数学 | 再看一次，列表里有两门课，新的那门有自己的编号 |
+| 2 | 用 `PATCH` 只改英语课的名额，再用 `PUT` 只交名额试一次 | `PATCH` 后课名还在；`PUT` 后课名没了，说得出为什么 |
 | 3 | `GET`、`POST`、`PUT`、`DELETE` 各原样发两次，填一张表 | 表里写着每种发第二次以后，数据有没有再变 |
 
 ### 每步怎么带（只给 AI 看）
@@ -92,7 +92,7 @@ server.listen(3000, () => console.log('开了：http://localhost:3000/courses'))
 **第 1 步**
 - 先讲：方法说的是想做什么。`GET` 是看，`POST` 常用来新建。
 - 必讲：`GET` 只看，不该改动任何东西。浏览器和搜索引擎会随便发 `GET`，要是点开一个链接就会删东西，就糟了。
-- 没用过的先给他看写法：`curl -X POST -H 'Content-Type: application/json' -d '{"name":"插花","seats":5}' http://localhost:3000/courses`。`-X` 是方法，`-H` 是请求头，`-d` 是交过去的内容。
+- 没用过的先给他看写法：`curl -X POST -H 'Content-Type: application/json' -d '{"name":"历史","seats":5}' http://localhost:3000/courses`。`-X` 是方法，`-H` 是请求头，`-d` 是交过去的内容。
 - 提示：① 看课程：`curl http://localhost:3000/courses`。 ② 加课，把上面例子里的名字和名额换掉。 ③ 单引号在外，双引号在里，都要用英文的。
 - 过关前问：编号是你给的，还是服务器给的？为什么这样分？
 - 参考答案：服务器给的。大家同时加课时，只有它知道下一个号是几。

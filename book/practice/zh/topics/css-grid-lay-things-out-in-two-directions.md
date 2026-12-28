@@ -29,11 +29,11 @@ checked: 2026-12-25
   </head>
   <body>
     <main class="courses">
-      <article><h2>陶艺</h2><p>周日 10:00</p></article>
-      <article><h2>水彩</h2><p>周六 14:00</p></article>
-      <article><h2>木工</h2><p>周六 10:00</p></article>
-      <article><h2>插花</h2><p>周五 19:00</p></article>
-      <article><h2>从零开始做一把能用很多年的木头椅子</h2><p>周日 14:00</p></article>
+      <article><h2>英语</h2><p>周日 10:00</p></article>
+      <article><h2>数学</h2><p>周六 14:00</p></article>
+      <article><h2>编程</h2><p>周六 10:00</p></article>
+      <article><h2>历史</h2><p>周五 19:00</p></article>
+      <article><h2>从零开始做一个能用很多年的记账网页</h2><p>周日 14:00</p></article>
     </main>
   </body>
 </html>
@@ -72,7 +72,7 @@ article { flex: 1 1 220px; border: 2px solid #ccc; padding: 20px; }
 |---|---|---|
 | 1 | 把现在的样子记下来，再改成三列的网格 | 五张卡片一样宽，第二行的两张和上面对齐 |
 | 2 | 让列数跟着屏幕变，窄的时候一列，不写媒体查询 | 慢慢拉窄，列数一列一列减少，宽 320 时是一列，不能左右拖动 |
-| 3 | 让第一门课占两列，再说清这一页哪里用 Grid、哪里用 Flexbox | 宽的时候陶艺占两列；窄到一列时，也没有东西跑出屏幕 |
+| 3 | 让第一门课占两列，再说清这一页哪里用 Grid、哪里用 Flexbox | 宽的时候英语占两列；窄到一列时，也没有东西跑出屏幕 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -93,7 +93,7 @@ article { flex: 1 1 220px; border: 2px solid #ccc; padding: 20px; }
 **第 3 步**
 - 先讲：想让一格占两列，写在那一格上：`grid-column: span 2;`。
 - 必讲：跨两列的那一格，在只放得下一列时会多撑出一列来。所以要放进媒体查询，够宽了才跨。
-- 提示：① 给陶艺加一个类 `wide`。 ② 先直接写 `.wide { grid-column: span 2; }`，拉窄看出了什么事。 ③ 再包进 `@media (min-width: 600px) { … }`。
+- 提示：① 给英语那一格加一个类 `wide`。 ② 先直接写 `.wide { grid-column: span 2; }`，拉窄看出了什么事。 ③ 再包进 `@media (min-width: 600px) { … }`。
 - 过关前问：顶上那一排目录链接，用 Flexbox 还是 Grid？这些卡片呢？
 - 参考答案：目录是一排，每个宽度不一样，用 Flexbox。卡片要横竖都对齐，用 Grid。两个可以一起用。
 

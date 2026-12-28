@@ -1,6 +1,6 @@
 ---
 name: 用 TypeScript 写后端
-line: 类型明明写了，陶艺课也明明在，它却说没有这门课。
+line: 类型明明写了，英语课也明明在，它却说没有这门课。
 need: 用 Express 写过路由，见过 TypeScript 的 `type`
 time: 约 45 分钟
 out: 一个先查类型、再开门的服务器，进门的内容也真的有人看
@@ -72,9 +72,9 @@ import express from 'express';
 type Course = { id: number; name: string; left: number };
 
 const courses: Course[] = [
-  { id: 1, name: '陶艺', left: 3 },
-  { id: 2, name: '水彩', left: 0 },
-  { id: 3, name: '摄影', left: 1 },
+  { id: 1, name: '英语', left: 3 },
+  { id: 2, name: '数学', left: 0 },
+  { id: 3, name: '物理', left: 1 },
 ];
 
 const app = express();
@@ -129,9 +129,9 @@ TypeScript 的基本写法（TypeScript 那一组讲）、编译成 `.js` 再放
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 运行 `node typed.ts`，打开 `/courses/1`；再报一门没有的课，编号写 9 | 服务器照样开；明明有的陶艺是 404，没有的课是 500；说得出 `node` 有没有管类型 |
-| 2 | 运行 `npx tsc`，先补上 Express 的类型说明，再照剩下的几句改代码 | `npx tsc` 一句话都不说；`/courses/1` 看得到陶艺，报 9 号课是 404 |
-| 3 | 给交来的内容写一个类型 `Signup`，交 `bad.json`；再换成 Zod 真的查一遍 | 换之前：`npx tsc` 没意见，却回 201，陶艺从 3 位变成 6 位；换之后是 400 |
+| 1 | 运行 `node typed.ts`，打开 `/courses/1`；再报一门没有的课，编号写 9 | 服务器照样开；明明有的英语课是 404，没有的课是 500；说得出 `node` 有没有管类型 |
+| 2 | 运行 `npx tsc`，先补上 Express 的类型说明，再照剩下的几句改代码 | `npx tsc` 一句话都不说；`/courses/1` 看得到英语课，报 9 号课是 404 |
+| 3 | 给交来的内容写一个类型 `Signup`，交 `bad.json`；再换成 Zod 真的查一遍 | 换之前：`npx tsc` 没意见，却回 201，英语课从 3 位变成 6 位；换之后是 400 |
 | 4 | 把检查放进 `package.json`，查过了才开门；故意把 `left` 拼错一次 | 拼错时，服务器没有开，看得到它猜你想写的是 `left`；改回来就开 |
 
 ### 每步怎么带（只给 AI 看）
@@ -150,7 +150,7 @@ TypeScript 的基本写法（TypeScript 那一组讲）、编译成 `.js` 再放
 - 核对用的样子：装好以后剩三句，第 15 行一句，第 25、26 行各一句。前一句用 `Number(req.params.id)`，后两句用 `if (!course)` 回 404 再 `return`。
 - 不要让他写 `course!` 或 `as any`。那是叫检查员闭嘴，9 号课还是 500。
 - 过关前问：`npx tsc` 找出来的这两样，和第 1 步看到的哪两样对得上？
-- 参考答案：一句是陶艺 404，一句是 9 号课 500。它在没人报名的时候就知道了。
+- 参考答案：一句是英语课 404，一句是 9 号课 500。它在没人报名的时候就知道了。
 
 **第 3 步**
 - 先讲：鼠标停在 `req.body` 上，它是 `any`，就是“什么都行，不查”。先照平常的想法，给它写个类型：`type Signup = { courseId: number; people: number };`，再写 `const signup: Signup = req.body;`，下面都用 `signup`。

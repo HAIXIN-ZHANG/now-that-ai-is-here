@@ -1,6 +1,6 @@
 ---
 name: 渲染列表和 key
-line: 给陶艺写的备注，自己跑到木工那里去了。
+line: 给英语课写的备注，自己跑到编程课那里去了。
 need: 会用数组的 map，会用 props
 time: 约 30 分钟
 out: 一个加了新课也不会把备注弄乱的列表
@@ -36,23 +36,23 @@ npm install
 import { useState } from 'react';
 
 const start = [
-  { id: 'c1', name: '陶艺', left: 3 },
-  { id: 'c2', name: '水彩', left: 0 },
-  { id: 'c3', name: '摄影', left: 5 },
+  { id: 'c1', name: '英语', left: 3 },
+  { id: 'c2', name: '数学', left: 0 },
+  { id: 'c3', name: '物理', left: 5 },
 ];
 
 export default function App() {
   const [courses, setCourses] = useState(start);
 
   function addFirst() {
-    setCourses([{ id: 'c4', name: '木工', left: 8 }, ...courses]);
+    setCourses([{ id: 'c4', name: '编程', left: 8 }, ...courses]);
   }
 
   return (
     <main>
-      <button onClick={addFirst}>在最前面加一门木工</button>
+      <button onClick={addFirst}>在最前面加一门编程课</button>
       <ul>
-        <li>陶艺，还剩 3 位</li>
+        <li>英语，还剩 3 位</li>
       </ul>
     </main>
   );
@@ -83,8 +83,8 @@ export default function App() {
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 用 `courses` 画出全部三门课，每行后面加一个 `<input placeholder="备注" />` | 三行都来自数据；看到 Console 里关于 `key` 的警告 |
-| 2 | 用序号当 `key`，警告没了；给陶艺写上备注，再点“加一门木工” | 亲眼看到备注跑到了木工那一行，说得出为什么 |
-| 3 | 换成课程自己的 `id`，刷新页面，写上备注，再加一次木工 | 备注还在陶艺那一行，Console 没有警告 |
+| 2 | 用序号当 `key`，警告没了；给英语课写上备注，再点“加一门编程课” | 亲眼看到备注跑到了编程那一行，说得出为什么 |
+| 3 | 换成课程自己的 `id`，刷新页面，写上备注，再加一次编程课 | 备注还在英语那一行，Console 没有警告 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -97,15 +97,15 @@ export default function App() {
 
 **第 2 步**
 - 先讲：请他先照网上常见的办法写：`map((course, index) => <li key={index}>`。
-- 必讲：`key` 是给 React 认人用的名牌。名单变了，它靠名牌判断谁是谁。用序号，新来的木工拿到 0 号，React 就以为它是原来的陶艺，输入框和里面的字都留给了它。
-- 提示：① 加之前，陶艺是几号？ ② 加之后，0 号是谁？ ③ React 只认号，不认名字。
+- 必讲：`key` 是给 React 认人用的名牌。名单变了，它靠名牌判断谁是谁。用序号，新来的编程课拿到 0 号，React 就以为它是原来的英语课，输入框和里面的字都留给了它。
+- 提示：① 加之前，英语课是几号？ ② 加之后，0 号是谁？ ③ React 只认号，不认名字。
 - 过关前问：警告都没了，问题还在，说明什么？
 - 参考答案：警告只查有没有 `key`，不查 `key` 对不对。
 
 **第 3 步**
 - 先讲：名牌要跟着人走，不跟着座位走。
 - 必讲：用数据自带的 `id`。同一个列表里不能重复，也不能每次都变。
-- 提示：① `key={course.id}`。 ② 写在 `map` 直接返回的那一层。 ③ 刷新页面，重做一遍，木工只加一次。加两次就有两个 `c4`，又会冒出新的警告。
+- 提示：① `key={course.id}`。 ② 写在 `map` 直接返回的那一层。 ③ 刷新页面，重做一遍，编程课只加一次。加两次就有两个 `c4`，又会冒出新的警告。
 - 过关前问：用 `key={Math.random()}` 行吗？
 - 参考答案：不行。每次都是新名牌，React 会全部拆掉重做，写的字没了，也慢。
 

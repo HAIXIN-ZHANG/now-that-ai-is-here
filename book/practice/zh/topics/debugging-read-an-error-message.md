@@ -23,8 +23,8 @@ checked: 2026-12-25
 
 ```js
 const courses = [
-  { id: 1, name: '陶艺', seats: 2, signed: ['小林'] },
-  { id: 2, name: '水彩', seats: 1, signed: ['阿明'] },
+  { id: 1, name: '英语', seats: 2, signed: ['小林'] },
+  { id: 2, name: '数学', seats: 1, signed: ['阿明'] },
 ];
 
 function seatsLeft(course) {
@@ -42,7 +42,7 @@ console.log(raport(2));
 
 运行：`node signup.mjs`
 
-应该打印：`陶艺还剩 1 个`、`水彩还剩 0 个`。
+应该打印：`英语还剩 1 个`、`数学还剩 0 个`。
 
 ### 跳过小题
 
@@ -69,7 +69,7 @@ console.log(raport(2));
 |---|---|---|
 | 1 | 运行，先不改，指出三样：哪一行、什么类型、那句话 | 三样都指对，再改一处，重新运行，报错换了一个 |
 | 2 | 读第二段报错，先说猜测，再改一处 | 运行以后，报错又换了一个 |
-| 3 | 读第三段报错，说出坏的值从哪来，修好它 | 打印出“陶艺还剩 1 个”和“水彩还剩 0 个” |
+| 3 | 读第三段报错，说出坏的值从哪来，修好它 | 打印出“英语还剩 1 个”和“数学还剩 0 个” |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -85,7 +85,7 @@ console.log(raport(2));
 - 必讲：先说猜测，再改；一次只改一处，改完马上再跑。这样才知道是哪一处起了作用。
 - 提示：① 这次的类型和行号是什么？ ② `is not defined` 是说，这个名字从来没出现过。 ③ 把报错里的名字和上面函数的名字，一个字母一个字母比。
 - 过关前问：报错上面已经打印了一行字，它对吗？和“应该打印”的比一比。
-- 参考答案：不对。应该先打印陶艺，它打印的是水彩。先记下来，第 3 步会用到。
+- 参考答案：不对。应该先打印英语，它打印的是数学。先记下来，第 3 步会用到。
 
 **第 3 步**
 - 先讲：`Cannot read properties of undefined (reading 'name')` 要倒着读：想取 `name`，可是点号前面的东西是 `undefined`。
@@ -105,14 +105,14 @@ console.log(raport(2));
 
 1. 第 15 行少一个 `)`：`SyntaxError: missing ) after argument list`。
 2. 第 16 行 `raport` 打错了：`ReferenceError: raport is not defined`。
-3. 第 11 行把编号当成位置：编号 1 拿到水彩，编号 2 拿到 `undefined`，在第 12 行报 `TypeError: Cannot read properties of undefined (reading 'name')`。
+3. 第 11 行把编号当成位置：编号 1 拿到数学，编号 2 拿到 `undefined`，在第 12 行报 `TypeError: Cannot read properties of undefined (reading 'name')`。
 
 不同版本的 Node.js，下面的 `at` 几行会不一样，类型和那句话不变。
 
 ### 常见错误（只给 AI 看）
 
 - 把整段红字贴给 AI 要答案，自己一个字没读。先请他说出三样。
-- 写成 `courses[id - 1]` 就停下。这次碰巧对，删掉一门课就错位了。请他试试把水彩放到第一个。
+- 写成 `courses[id - 1]` 就停下。这次碰巧对，删掉一门课就错位了。请他试试把数学放到第一个。
 - 三处一起改，说不出哪一处修好了哪一段。
 
 ### 讲清楚

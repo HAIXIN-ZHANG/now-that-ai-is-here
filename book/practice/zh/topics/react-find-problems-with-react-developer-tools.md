@@ -41,9 +41,9 @@ npm install
 import { useState } from 'react';
 
 const courses = [
-  { id: 'c1', name: '陶艺', seats: 10, signed: 7 },
-  { id: 'c2', name: '水彩', seats: 8, signed: 8 },
-  { id: 'c3', name: '摄影', seats: 12, signed: 4 },
+  { id: 'c1', name: '英语', seats: 10, signed: 7 },
+  { id: 'c2', name: '数学', seats: 8, signed: 8 },
+  { id: 'c3', name: '物理', seats: 12, signed: 4 },
 ];
 
 function Badge({ left }) {

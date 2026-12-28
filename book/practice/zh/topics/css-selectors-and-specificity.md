@@ -30,12 +30,12 @@ checked: 2026-12-25
   <body>
     <main id="courses">
       <article class="course">
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p class="note">还剩 10 个位子</p>
         <button>报名</button>
       </article>
       <article class="course full">
-        <h2>木工</h2>
+        <h2>编程</h2>
         <p class="note">已满</p>
         <button>报名</button>
       </article>
