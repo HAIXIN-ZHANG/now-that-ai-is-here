@@ -20,7 +20,7 @@ checked: 2026-12-25
 Error: connect ECONNREFUSED 10.0.4.17:5432
     at /Users/linxiaolin/work/acme-booking/src/db.ts:18:9
 DATABASE_URL=postgres://admin:Summer2026!@db.acme.example:5432/booking
-request: POST /signup {"name":"陈小雨","phone":"0400 000 000","course":"陶艺"}
+request: POST /signup {"name":"陈小雨","phone":"0400 000 000","course":"英语"}
 Authorization: Bearer test-token-please-ignore
 ```
 

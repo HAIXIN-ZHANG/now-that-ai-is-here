@@ -46,7 +46,7 @@ export async function callB({ instructions, input }) {
 import { callA } from './vendors.mjs';
 
 const reply = await callA({
-  system: '你是陶艺工作室的助手',
+  system: '你是培训班的助手',
   messages: [{ role: 'user', content: '周日还有位子吗' }],
   max_tokens: 200,
 });
