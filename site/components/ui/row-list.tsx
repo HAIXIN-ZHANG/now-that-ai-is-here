@@ -9,12 +9,12 @@ export function RowList({ start, className, children }: { start?: number; classN
 }
 
 /** Without a link the row stays readable but leads nowhere. The end control is never part of the link. */
-export function Row({ number, title, note, meta, href, end }: {
-  number: number; title: string; note?: string; meta?: ReactNode; href?: string; end?: ReactNode;
+export function Row({ number, title, note, mark, meta, href, end }: {
+  number: number; title: string; note?: string; mark?: ReactNode; meta?: ReactNode; href?: string; end?: ReactNode;
 }) {
   const content = <>
     <small className="row-number" aria-hidden="true">{number}</small>
-    <span className="row-title">{title}{note && <small>{note}</small>}</span>
+    <span className="row-title">{title}{note && <small>{note}</small>}</span>{mark && ' '}{mark}
     {meta && <small className="row-meta">{meta}</small>}
   </>;
   return <li>{href ? <Link prefetch={false} className="row" href={href}>{content}</Link> : <div className="row">{content}</div>}{end}</li>;

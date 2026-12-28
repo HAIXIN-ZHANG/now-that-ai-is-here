@@ -29,10 +29,10 @@ test('release metadata exposes only exact public identities, canonical routes an
   // The three books and the home pages have fixed counts. Shelf books come and go with their folders.
   const pages = metadata.additional.filter(page => page.kind !== 'bookshelf' && (page.bookId === 'series' || inCatalogue(page.bookId)));
   assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
-  assert.equal(pages.length, 154);
+  assert.equal(pages.length, 156);
   assert.deepEqual(pages.filter(page => page.route.endsWith('/updates/')).map(page => page.route).sort(), [
-    '/books/everyday-life/updates/', '/books/volume-one/updates/', '/zh/books/everyday-life/updates/',
-    '/zh/books/production-guide/updates/', '/zh/books/volume-one/updates/',
+    '/books/everyday-life/updates/', '/books/volume-one/updates/', '/updates/', '/zh/books/everyday-life/updates/',
+    '/zh/books/production-guide/updates/', '/zh/books/volume-one/updates/', '/zh/updates/',
   ]);
   assert.equal(pages.filter(page => page.kind === 'chapter').length, 129);
   assert.equal(pages.filter(page => page.kind === 'home').length, 5);

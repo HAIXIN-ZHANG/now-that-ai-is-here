@@ -68,7 +68,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
         </LandingPanel>
         {zh ? <ChinesePractice places={places} /> : <EnglishPractice />}
         {shelfIsOpen && <ShelfPanel locale={locale} />}
-        <LandingPanel id="updates" title={zh ? '最近更新' : 'Latest update'} line={zh && '新写的、改过的，都记在这里。'}>
+        <LandingPanel id="updates" title={zh ? '最近更新' : 'Latest updates'} line={zh && '新写的、改过的，都记在这里。'}>
           <LatestUpdates locale={locale} />
         </LandingPanel>
       </ArrivingSections>

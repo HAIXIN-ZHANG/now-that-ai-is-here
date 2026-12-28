@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, hairline, layer, motion, pointer, pointerLight, radius, sheen, textLink, touch, uiFont } from './foundations.ts';
+import { easing, elevation, hairline, layer, motion, phone, pointer, pointerLight, radius, sheen, textLink, tint, touch, uiFont } from './foundations.ts';
 
 // Buttons and rows shared by every page. Each recipe belongs to one component in site/components/ui.
 // The one solid button on the site: a capsule with a faint sheen on top, a soft coloured shadow below and a glow that follows the pointer.
@@ -96,6 +96,42 @@ export const checkBox = defineRecipe({
   },
 });
 
+// One choice out of a few, side by side in a groove. The chosen one is raised and bold, so it does not rest on colour.
+export const segments = defineRecipe({
+  className: 'segments',
+  base: {
+    display: 'inline-flex', maxWidth: '100%', padding: '4px', borderRadius: 'token(radii.full)', background: 'token(colors.panel.groove)', boxShadow: elevation.groove,
+    '& button': {
+      flex: '1 1 auto', minWidth: '4.5rem', minHeight: touch, padding: '8px 14px', border: 0, borderRadius: 'token(radii.full)', background: 'none', color: 'token(colors.fg.muted)',
+      font: '500 1rem/1.5 token(fonts.ui)', textAlign: 'center', cursor: 'pointer',
+      ...tint, '&:is(:hover, :active)': { color: 'token(colors.fg.default)' }, '&:focus-visible': { outlineOffset: 0 },
+      '&[aria-pressed=true]': {
+        color: 'token(colors.fg.default)', background: 'token(colors.panel.raised)', boxShadow: elevation.raisedOption, fontWeight: 700,
+        '@media (forced-colors: active)': { outline: '2px solid Highlight' },
+      },
+      [motion]: { transition: 'color 200ms, background-color 200ms, box-shadow 200ms' },
+    },
+    // Equal parts of the width. Words that do not fit side by side take another line.
+    [phone]: {
+      display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 3.25rem), 1fr))', borderRadius: 'max(26px, .75rem + 12px)', '& button': { minWidth: 0, paddingInline: '4px' },
+      // Four of them make two pairs: each takes a quarter of the width, or half once a quarter is less than a word.
+      '&[data-options="4"]': { gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(25%, (13rem - 100%) * 999, 50%), 1fr))' },
+    },
+  },
+});
+
+/** A word that marks what is new or changed. The word says it; the ground only helps to find it. */
+export const changeMark = defineRecipe({
+  className: 'change-mark',
+  base: { display: 'inline-block', padding: '1px 6px', borderRadius: '5px', font: uiFont('footnote', 1.54, 500), whiteSpace: 'nowrap', '&[hidden]': { display: 'none' }, '@media (forced-colors: active)': { outline: '1px solid' } },
+  variants: {
+    kind: {
+      changed: { background: 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)', color: 'token(colors.fg.link)' },
+      added: { background: 'token(colors.panel.groove)', color: 'token(colors.fg.default)' },
+    },
+  },
+});
+
 // One soft card per group. A row is a link, plain text or a fold, with an optional control at its end.
 export const rowList = defineRecipe({
   className: 'row-list',
@@ -125,6 +161,13 @@ export const rowList = defineRecipe({
       },
     },
     '& .row:only-child .row-meta': { textAlign: 'end' },
+    // A mark follows its title. On a phone it comes before the time, on the second line.
+    '& .row:has(.row-mark:not([hidden]))': {
+      gridTemplateColumns: '30px auto auto minmax(max-content, 1fr)', '& .row-mark': { marginInlineStart: '4px' }, '& .row-meta': { textAlign: 'end' },
+      '@media (max-width: 599px)': {
+        gridTemplateColumns: '30px auto minmax(0, 1fr)', '& .row-title': { gridColumn: '2 / -1' }, '& .row-mark': { gridColumn: 2, margin: 0 }, '& .row-meta': { gridColumn: 3, textAlign: 'start' },
+      },
+    },
     '& details': { gridColumn: '1 / -1', paddingInline: '18px' },
     '& summary': {
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: '52px', cursor: 'pointer',

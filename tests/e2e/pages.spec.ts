@@ -10,7 +10,7 @@ const kinds = {
     ['/zh/read/browser-foundations/', '页面出现之前，浏览器在忙什么？'], ['/zh/read/original-browser-foundations/', '页面出现之前，浏览器在忙什么？'],
     ['/zh/books/everyday-life/read/essay-05/', '对方三分钟就回了，我怎么又等了两个星期？'],
     ['/zh/books/production-guide/read/chapter-01/', '改完以后，能不能顺手别把它弄坏？'],
-    ['/zh/books/volume-one/updates/', '这一版改了什么'], ['/zh/books/volume-one/known-issues/', '已知问题'], ['/zh/books/everyday-life/about/', '关于这一版'],
+    ['/zh/updates/', '全部更新'], ['/zh/books/volume-one/updates/', '这一版改了什么'], ['/zh/books/volume-one/known-issues/', '已知问题'], ['/zh/books/everyday-life/about/', '关于这一版'],
     ...shelfOpen ? [['/zh/shelf/', '随便写']] : [],
   ],
   'practice pages': [
@@ -22,7 +22,7 @@ const kinds = {
     ['/books/everyday-life/', 'Where Does the Saved Time Go?'], ['/read/', 'Contents'], ['/read/map/', 'A map of the book'],
     ['/read/parts/1/', 'What a page connects to'], ['/read/browser-foundations/', 'How the Browser Builds a Page'],
     ['/books/everyday-life/read/essay-05/', 'If They Replied in Three Minutes, How Come I Waited Another Fortnight?'],
-    ['/books/volume-one/updates/', 'What changed in this edition'], ['/books/everyday-life/known-issues/', 'Known issues'],
+    ['/updates/', 'All updates'], ['/books/volume-one/updates/', 'What changed in this edition'], ['/books/everyday-life/known-issues/', 'Known issues'],
   ],
 };
 

@@ -1,3 +1,4 @@
+import { allUpdates } from '../../site/content/all-updates.ts';
 import { at, byId, expect, expectReadable, fragment, phone, test } from './reader.ts';
 
 test.use({ javaScriptEnabled: false, viewport: phone });
@@ -38,4 +39,10 @@ test('without JavaScript the whole prompt of a topic can be read', async ({ page
   await expect(page.getByRole('button', { name: '复制 prompt' })).toBeHidden();
   await page.getByText('看 prompt 全文（里面有答案）').click();
   await expect(page.locator('#prompt-text')).toContainText('现在开始。先问我“开始前问”里的问题');
+});
+
+test('without JavaScript the table of updates is whole and offers no choice that would do nothing', async ({ page }) => {
+  await page.goto(at('/zh/updates/?section=practice'));
+  await expect(page.locator('.updates-day a:visible')).toHaveCount(allUpdates('zh').length);
+  await expect(page.getByRole('group', { name: '栏目' })).toBeHidden();
 });

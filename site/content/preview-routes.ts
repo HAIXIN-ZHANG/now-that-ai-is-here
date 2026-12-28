@@ -1,8 +1,9 @@
 import { publishedLog } from './published-log.ts';
 import { bookCatalog, bookRoot, type BookId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
-import { homeText } from '../config/page-metadata.ts';
+import { homeText, updatesPageText } from '../config/page-metadata.ts';
 import { shelfPath, shelfTitle } from '../config/shelf-section.ts';
+import { updatesPath } from '../config/updates-address.ts';
 import { previewEditions, previewRoot, workKnownIssues, readPreviewFile } from './preview-books.ts';
 import { noticeTitle } from './shelf-notice-text.ts';
 import { shelfEditions, shelfNotices } from './shelf-books.ts';
@@ -12,7 +13,7 @@ import { shelfEditions, shelfNotices } from './shelf-books.ts';
 type RecordPage = {
   bookId: BookId | 'series';
   locale: Locale;
-  kind: 'directory' | 'chapter' | 'companion' | 'home' | 'shelf' | 'bookshelf' | 'notice';
+  kind: 'directory' | 'chapter' | 'companion' | 'home' | 'shelf' | 'bookshelf' | 'updates' | 'notice';
   route: string;
   /** The complete title a browser tab shows. */
   title: string;
@@ -64,6 +65,7 @@ function cataloguePages() {
     const { home, title: work } = bookCatalog.work.editions[locale];
     pages.push({ bookId: 'series', locale, kind: 'shelf', route: localePath(locale), title: homeText[locale].title },
       { bookId: 'series', locale, kind: 'shelf', route: localePath(locale, 'books/'), title: homeText[locale].title, canonical: localePath(locale) },
+      { bookId: 'series', locale, kind: 'updates', route: updatesPath(locale), title: updatesPageText[locale].title },
       { bookId: 'work', locale, kind: 'home', route: home, title: work });
     const { title, sha256 } = workKnownIssues(locale);
     pages.push({ bookId: 'work', locale, kind: 'companion', route: previewRoot('work', locale) + 'known-issues/', title: title + ' | ' + work, sha256 });

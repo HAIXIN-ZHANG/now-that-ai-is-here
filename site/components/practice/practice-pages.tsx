@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { site } from '../../config/site.ts';
 import { localEntries } from '../../content/local-edition.ts';
 import { chapterNumber, chapterPath } from '../../content/manifest.ts';
+import { checklistChanges, practiceUpdates, type TopicMark as TopicChange } from '../../content/all-updates.ts';
 import {
   listPath, listPlaces, overviewPrompt, placeId, practiceFolder, practiceList,
   practiceProject, practiceRoot, practiceTopic, roughTime, stagesOf, stageTime, topicPath, writtenTopics,
@@ -14,12 +15,14 @@ import { practicePage } from '../../styled-system/recipes/practice-page.js';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { textAction } from '../../styled-system/recipes/text-action.js';
+import { monthAndDay } from '../updates/update-text.tsx';
 import { BackLink } from '../ui/back-link.tsx';
 import { FoldRow, Row, RowList } from '../ui/row-list.tsx';
 import {
   CopyLine, CopyPrompt, KnownCount, KnownMark, NextTopic, PracticeMark, ProjectAction, StartHere, TopicContents,
 } from './practice-controls.tsx';
 import { SignUpPreview } from './sign-up-preview.tsx';
+import { TopicMark } from './topic-mark.tsx';
 
 const paidTag: Record<PaidService, string> = { aws: '要 AWS 账户，可能收费', ai: '要 AI API，另外收费' };
 // Readers use their own accounts. Say what it can cost before they start.
@@ -125,14 +128,27 @@ export function PracticeProjectPage() {
   </PracticeFrame>;
 }
 
+// A mark lasts two weeks from the start of the release day. Every log uses Perth's days, UTC+8 all year.
+const markedUntil = (day: string) => Date.parse(day + 'T00:00:00+08:00') + 14 * 24 * 60 * 60 * 1000;
+// Before the rows are drawn. TopicMark does the same for a reader who comes from another page of the site.
+const showFreshMarks = 'for(const mark of document.currentScript.previousElementSibling.querySelectorAll("[data-until]"))if(Date.now()<Number(mark.dataset.until))mark.hidden=false';
+
+/** The day of the last change. The year appears once it is not the year of the newest change anywhere. */
+function LastChange({ day }: { day: string }) {
+  const [{ date: newest }] = practiceUpdates(), year = day.slice(0, 4);
+  return <p className="practice-note practice-changed">最近一次改动：<time dateTime={day}>{newest.startsWith(year) ? '' : `${year} 年 `}{monthAndDay(day, 'zh')}</time>。</p>;
+}
+
 /** One row for each topic, with its tick. A topic without a prompt yet still shows its name. */
-function TopicRows({ list, start, end }: { list: PracticeList; start: number; end: number }) {
-  return <RowList start={start}>{list.topics.slice(start - 1, end).map((topic, index) => {
-    const written = practiceTopic(topic.id);
+function TopicRows({ list, start, end, marks }: { list: PracticeList; start: number; end: number; marks?: ReadonlyMap<string, TopicChange> }) {
+  const marked = list.topics.slice(start - 1, end).some(({ id }) => marks?.has(id));
+  return <><RowList start={start}>{list.topics.slice(start - 1, end).map((topic, index) => {
+    const written = practiceTopic(topic.id), change = marks?.get(topic.id);
     return <Row key={topic.id} number={start + index} title={topic.title} note={topic.paid && paidTag[topic.paid]}
+      mark={change && <TopicMark kind={change.kind} until={markedUntil(change.date)} />}
       meta={written?.time ?? '还没写'} href={written ? topicPath(list, topic.id) : undefined}
       end={<PracticeMark kind="known" id={topic.id} label={topic.title + '，我会了'} />} />;
-  })}</RowList>;
+  })}</RowList>{marked && <script dangerouslySetInnerHTML={{ __html: showFreshMarks }} />}</>;
 }
 
 export function PracticePathPage({ path }: { path: PracticePath }) {
@@ -162,6 +178,7 @@ export function PracticePathPage({ path }: { path: PracticePath }) {
 }
 
 export function PracticeListPage({ list }: { list: PracticeList }) {
+  const { last, marks } = checklistChanges(list);
   return <PracticeFrame back={{ href: practiceRoot, label: '动手做' }}>
     <h1>{list.name}</h1>
     {list.overview && <>
@@ -169,9 +186,10 @@ export function PracticeListPage({ list }: { list: PracticeList }) {
       <div className="practice-links"><CopyPrompt source={{ text: overviewPrompt(list) }}>先看全貌，复制这段 prompt</CopyPrompt></div>
     </>}
     <p className="practice-note">{list.topics.length} 个主题。<KnownCount ids={list.topics.map(topic => topic.id)} />会的在右边打勾，跳过就行。</p>
+    {last && <LastChange day={last} />}
     {stagesOf(list).map(stage => {
       const time = stageTime(list, stage);
-      const rows = <TopicRows list={list} start={stage.start} end={stage.end} />;
+      const rows = <TopicRows list={list} start={stage.start} end={stage.end} marks={marks} />;
       if (!stage.name) return <div key={stage.start} className="practice-stage">{rows}</div>;
       return <section key={stage.start} aria-labelledby={'stage-' + stage.start}>
         <div className="practice-stage-heading">

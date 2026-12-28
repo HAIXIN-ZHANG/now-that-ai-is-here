@@ -26,20 +26,6 @@ const drawn = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLi
 
 // Shared by the page and by the sheet, which the browser draws outside the page's own box.
 const choices = {
-  '& .shelf-segments': {
-    display: 'inline-flex', maxWidth: '100%', padding: '4px', borderRadius: 'token(radii.full)', background: 'token(colors.panel.groove)', boxShadow: elevation.groove,
-    '& button': {
-      ...plainButton, flex: '1 1 auto', minWidth: '4.5rem', minHeight: touch, padding: '8px 14px', borderRadius: 'token(radii.full)', color: muted,
-      font: '500 1rem/1.5 token(fonts.ui)', textAlign: 'center',
-      ...tint, '&:is(:hover, :active)': { color: 'token(colors.fg.default)' }, '&:focus-visible': { outlineOffset: 0 },
-      '&[aria-pressed=true]': {
-        color: 'token(colors.fg.default)', background: 'token(colors.panel.raised)', boxShadow: elevation.raisedOption, fontWeight: 700,
-        '@media (forced-colors: active)': { outline: '2px solid Highlight' },
-      },
-      [motion]: { transition: 'color 200ms, background-color 200ms, box-shadow 200ms' },
-    },
-    [phone]: { display: 'flex', '& button': { minWidth: 0, paddingInline: '4px' } },
-  },
   '& .shelf-text-button': { ...plainButton, minHeight: touch, color: link, font: '500 1rem/1.5 token(fonts.ui)', whiteSpace: 'nowrap', '&:is(a)': { display: 'inline-flex', alignItems: 'center', gap: '6px' }, ...textLink },
   '& :is(.shelf-chip, .shelf-sheet-opening button) svg': { ...drawn, flex: 'none' },
 } as const;

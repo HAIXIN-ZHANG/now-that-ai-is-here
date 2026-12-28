@@ -5,8 +5,9 @@ import { getMessages, localePath, type Locale } from './i18n.ts';
 import { shareImage, type ShareSection } from './share-images.ts';
 import { siteSections } from './site-sections.ts';
 import { site } from './site.ts';
+import { updatesName } from './updates-address.ts';
 
-type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' | 'bookshelf' | 'notice' }
+type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' | 'bookshelf' | 'updates' | 'notice' }
   | { kind: 'chapter' | 'overview'; chapterId: string };
 type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string; section?: ShareSection;
   /** A shelf book's own cover. Without one its pages share no picture, never another book's. */
@@ -28,7 +29,7 @@ function languageLinks(locale: Locale, route: string, alternate: string) {
   return { en, [searchLanguage.zh]: publicUrl(locale === 'zh' ? route : alternate), 'x-default': en };
 }
 
-/** What the update log and the feed hold. */
+/** What a book's update log and the feed hold. */
 export const updatesText = { zh: '书稿修订与出版公告', en: 'Book revisions and publication notes' };
 
 const sectionNames = (locale: Locale) => siteSections(locale).map(({ name }) => name).join(locale === 'zh' ? '，' : ', ');
@@ -44,6 +45,14 @@ export const homeText = {
     title: `${site.name.en}: ${shelfName('en') ? sectionNames('en') : 'books on software, work and everyday life'}`,
     description: 'What happens after AI writes the code, and where does the saved time go? Two books to read in English, free and without an account.',
   },
+};
+
+/** The table of all updates, whose name is also its heading and its link everywhere. */
+export const updatesPageText = {
+  zh: { name: updatesName.zh, title: `${updatesName.zh} | ${site.name.zh}`,
+    description: `新写的、改过的，都记在这里。${siteSections('zh').map(({ name }) => name).join('、')}，按日期从新到旧，点一行就能打开。` },
+  en: { name: updatesName.en, title: `${updatesName.en} | ${site.name.en}`,
+    description: 'What is new or changed in the books you can read in English, the latest first. Each line opens the page that changed.' },
 };
 
 export function readingMetadata(locale: Locale, bookId: BookId | 'series', page: PageIdentity): Metadata {

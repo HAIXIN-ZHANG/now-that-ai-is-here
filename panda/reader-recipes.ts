@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, frameSides, hairline, touch, uiFont } from './foundations.ts';
+import { elevation, frameSides, hairline, phone, touch, uiFont, wide } from './foundations.ts';
 
 // Shorthand, so a component also resets any inherited style or stretch.
 const chinese = 'token(fontSizes.reading.chinese)/1.85 token(fonts.readingChinese)';
@@ -36,10 +36,11 @@ export const chineseDestinations = defineRecipe({
 export const updateLog = defineRecipe({
   className: 'update-log',
   base: {
-    width: 'min(token(sizes.size.readerMeasure), 100% - 44px)', margin: '46px auto', font: chinese, overflowWrap: 'anywhere',
+    width: 'min(token(sizes.size.readerMeasure), 100% - 44px)', margin: '20px auto 46px', font: chinese, overflowWrap: 'anywhere',
     '&:lang(en)': { font: english },
-    '& > p:first-child, & h2': {
-      color: 'token(colors.fg.link)', font: uiFont('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
+    '& .page-back': { display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, font: uiFont('subhead', 1.45, 500) },
+    '& > .page-back + p, & h2': {
+      color: 'token(colors.fg.muted)', font: uiFont('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
     },
     '& h1': { font: 'bold 1.875rem/1.35 token(fonts.readingChinese)', margin: '12px 0 40px' },
     '&:lang(en) h1': { fontFamily: 'token(fonts.readingEnglish)' },
@@ -203,6 +204,12 @@ export const seriesFooter = defineRecipe({
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: '16px', minHeight: '58px', paddingBlock: '6px 8px',
       color: 'token(colors.fg.muted)', font: '500 token(fontSizes.ui.label)/1.43 token(fonts.ui)',
     },
+    // In the group about the project where the groups stand open, and a line of its own where they are folded.
+    '& nav > .series-updates': {
+      display: 'flex', justifyContent: 'space-between', minHeight: '52px', borderBottom: hairline, color: 'token(colors.fg.default)', font: '700 1rem/1.375 token(fonts.ui)',
+      '&::after': { content: '"›"', fontSize: '1.125rem' }, [wide]: { display: 'none' },
+    },
+    '& div > .series-updates': { [phone]: { display: 'none' } },
     '& .appearance-control': { maxWidth: '100%', '@media (scripting: none)': { display: 'none' } },
     '@media (min-width: 768px)': {
       paddingTop: '24px',

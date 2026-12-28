@@ -10,6 +10,7 @@ import { shelfEditions } from '../site/content/shelf-books.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { bookCatalog, bookRoot, inCatalogue, readingRoot, type BookId } from '../site/config/books.ts';
 import { shelfPath } from '../site/config/shelf-section.ts';
+import { updatesPath } from '../site/config/updates-address.ts';
 import { withBasePath } from '../site/config/deployment.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { bookMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
@@ -81,7 +82,7 @@ function checkedEditions(additional: ExtraPage[]) {
   const routes = books.flatMap(book => [book.home, book.directory, book.home + 'about/', book.home + 'known-issues/', book.home + 'updates/',
     ...book.chapters.map(row => row.route)]);
   for (const locale of ['en', 'zh'] as const) {
-    routes.push(localePath(locale), localePath(locale, 'books/'), bookCatalog.work.editions[locale].home, localePath(locale, 'books/volume-one/known-issues/'),
+    routes.push(localePath(locale), localePath(locale, 'books/'), updatesPath(locale), bookCatalog.work.editions[locale].home, localePath(locale, 'books/volume-one/known-issues/'),
       localePath(locale, 'books/volume-one/updates/'));
   }
   assert.deepEqual(pages.map(row => row.route).sort(), routes.sort(), 'Incomplete or unapproved book routes');

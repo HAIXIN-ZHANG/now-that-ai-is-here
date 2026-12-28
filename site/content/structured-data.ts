@@ -4,6 +4,7 @@ import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { publicUrl, searchLanguage } from '../config/page-metadata.ts';
 import { shelfName, shelfPath } from '../config/shelf-section.ts';
 import { site } from '../config/site.ts';
+import { updatesName, updatesPath } from '../config/updates-address.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { chapterNumber } from './manifest.ts';
 import { shelfEdition } from './shelf-books.ts';
@@ -103,8 +104,11 @@ export function chapterData(chapter: Chapter, route: string, locale: Locale, dra
 }
 
 const practiceStep: Step = { name: '动手做', route: practiceRoot };
-const collection = (name: string, route: string): Node =>
-  ({ '@type': 'CollectionPage', '@id': publicUrl(route), name, url: publicUrl(route), inLanguage: searchLanguage.zh });
+const collection = (name: string, route: string, locale: Locale = 'zh'): Node =>
+  ({ '@type': 'CollectionPage', '@id': publicUrl(route), name, url: publicUrl(route), inLanguage: searchLanguage[locale] });
+
+export const updatesData = (locale: Locale): Node[] =>
+  [collection(updatesName[locale], updatesPath(locale), locale), breadcrumbs(locale, [{ name: updatesName[locale], route: updatesPath(locale) }])];
 
 /** The shelf states only itself. Every book's own page has the facts about that book. */
 export const shelfData = (): Node[] =>

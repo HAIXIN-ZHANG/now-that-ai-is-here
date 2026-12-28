@@ -7,6 +7,7 @@ import path from 'node:path';
 import { volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { getReaderEnglishProofs, getRevisedBook } from '../site/content/book.ts';
+import { byDay, homeUpdates } from '../site/content/all-updates.ts';
 import { fontCharacters, headingFontFile, subsetBytes } from '../site/content/heading-font.ts';
 import { chapterNumber, chapterPath } from '../site/content/manifest.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
@@ -87,8 +88,14 @@ export function openingText(page: string, html: string, opening: Opening): strin
   return expected.map(([, text]) => text);
 }
 
+/** The names and the days in the latest updates. */
+function updateHeadings() {
+  const rows = homeUpdates('zh');
+  return rows.length + byDay(rows).length;
+}
+
 /** Everything the Chinese landing page sets in the heading font: its titles and the day of each update. A title marked for the reading font is counted and left out. */
-export function landingHeadings(html: string): string[] {
+export function landingHeadings(html: string, updates = updateHeadings()): string[] {
   assert.ok(html.includes('<html lang="zh-CN"'), landingPage + ': wrong language');
   const start = html.indexOf('class="landing-body"'), end = html.indexOf('<footer', start);
   assert.ok(start > 0 && end > start, landingPage + ': missing page body');
@@ -96,9 +103,9 @@ export function landingHeadings(html: string): string[] {
   const headings = found.filter(([, , attributes]) => !attributes?.includes('data-reading-font'))
     .map(([, , , title, day]) => (day ?? title).replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'")
       .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'));
-  // The opening, three sections, three books, six directions, and a day and a title for each of two updates.
-  // While the shelf has a book, it adds the title of its section and an update. The drawn covers there are pictures.
-  assert.equal(found.length, 17 + 3 * Number(html.includes('id="shelf-title"')), landingPage + ': unexpected number of headings');
+  // The opening, three sections, three books, six directions, the updates and their days.
+  // While the shelf has a book, it adds the title of its section. The drawn covers there are pictures.
+  assert.equal(found.length, 13 + Number(html.includes('id="shelf-title"')) + updates, landingPage + ': unexpected number of headings');
   assert.ok(headings.every(text => text.trim()), landingPage + ': empty heading');
   return headings;
 }

@@ -11,6 +11,7 @@ import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
 import { site } from '../site/config/site.ts';
 import { bookRoot } from '../site/config/books.ts';
 import { shelfPath } from '../site/config/shelf-section.ts';
+import { updatesPath } from '../site/config/updates-address.ts';
 import { shelfEditions } from '../site/content/shelf-books.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
@@ -90,6 +91,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       <header class="site-header"><a class="books-link" href="${pagesBasePath}${front}#books">${messages.books}</a></header>
       ${header}<nav id="books" class="other-books">${link(front + '#books')}${cards(home)}</nav></html>`);
     for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="landing-books">${cards()}</nav></html>`);
+    set(updatesPath(locale), `<html lang="${messages.lang}">${link(front)}</html>`);
     for (const route of books.slice(1)) {
       const isLife = route === life;
       const title = isLife ? companionTitles[locale] : '活交给 AI，我去钓会儿鱼';
@@ -183,7 +185,7 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
     // A shelf with books adds its own page. Each edition adds its home, its contents, and its first and last chapter.
     const shelf = shelfEditions();
     const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), shelf.length ? 1 : 0);
-    const routes = 2 + chapters.length + english.length + 154 + practiceRoutes().length + sampled;
+    const routes = 2 + chapters.length + english.length + 156 + practiceRoutes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.
     assert.equal(result.requests, routes + 13 + shelf.length);
