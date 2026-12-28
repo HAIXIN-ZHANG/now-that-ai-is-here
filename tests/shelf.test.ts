@@ -10,7 +10,7 @@ import { addTag, countNames, newBook } from '../scripts/shelf.ts';
 import { describeImport, readManuscript, writeImport } from '../scripts/shelf-import.ts';
 import { applyChange, changedFiles, discardChange, planPublish, planWithdraw, type Places } from '../scripts/shelf-change.ts';
 import { titleFont } from '../scripts/shelf-font.ts';
-import { describePublish, describeWithdraw, notTaken } from '../scripts/shelf-report.ts';
+import { describePublish, describeWithdraw, leftToFill, notTaken } from '../scripts/shelf-report.ts';
 import { recoverShelf, requireShelf } from '../scripts/shelf-state.ts';
 import { plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
 import {
@@ -270,6 +270,21 @@ test('publishing says what becomes public, takes nothing else along, and changes
   for (const line of [/address {2}\/zh\/books\/boat\//, /new {6}zh\/01.md {2}第 1 章 · 开船/, /title: zh “虚构的船”\n/, /line: zh “一条虚构的船。”/, /all-rights-reserved/, /cover.png/]) assert.match(report, line);
   assert.match(report, /Stays private: zh\/02 还没写好; en title “Unready Boat”; en\/01 Sailing/);
   assert.match(report, /Not taken:\n {2}boat\/ideas.md\n/);
+  assert.match(report, /Chinese edition as 连载中, because finished in .*boat\/book\.json does not say/);
+  assert.doesNotMatch(report, /Warning/);
+  // The last word before the yes is what readers will see, and what they will miss.
+  const shown = (fields: object, ...wanted: string[]) => {
+    discardChange(plan);
+    change('boat', fields);
+    const other = planPublish(places, 'boat', wanted, '2026-01-01');
+    const text = describePublish(other, other.draft);
+    discardChange(other);
+    return text;
+  };
+  assert.match(shown({ finished: true, line: { zh: ' ' } }, '01'), /as 连载中, because not every chapter is public\.\nWarning: line is empty in Chinese/);
+  assert.match(shown({}, 'all'), /Chinese edition as 已完结\.\nWarning/);
+  assert.match(leftToFill(path.join(drafts, 'boat'), { tales: { zh: '虚构', en: 'Invented' } }), /^Before you publish it, fill in .*boat\/book\.json:\n {2}line [^\n]*$/);
+  change('boat', { finished: false, line: { zh: '一条虚构的船。' } });
   // A chapter whose name does not count is said, and with the name that would.
   for (const file of ['zh/1.md', 'zh/３ 靠岸.TXT', '04.md', 'Cover.webp']) write('boat/' + file, 'x');
   assert.deepEqual(notTaken(drafts), ['boat/04.md: a chapter belongs in boat/zh or boat/en', 'boat/Cover.webp: the name of a cover is cover.webp, .jpg or .png, or cover-zh and cover-en', 'boat/ideas.md',

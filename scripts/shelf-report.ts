@@ -1,12 +1,13 @@
 // What the author reads before a change to book/shelf is written: everything that becomes public, and what does not.
 import path from 'node:path';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { readableBooks, readShelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
-import { missingText } from '../site/content/shelf-text.ts';
-import { locales, movedTo, type BookFile } from '../site/content/shelf-file.ts';
+import { isOngoing } from '../site/content/shelf-list.ts';
+import { missingText, shelfStatus } from '../site/content/shelf-text.ts';
+import { locales, movedTo, writtenToTheEnd, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
 import { changedFiles, discardChange, applyChange, type Change } from './shelf-change.ts';
 import { titlesWithoutFont, withoutFont } from './shelf-font.ts';
 
@@ -90,6 +91,28 @@ function privateParts(draft: ShelfBook, { book }: Change) {
   });
 }
 
+/** What a new private book still lacks before it is published, with the file to write it in. */
+export function leftToFill(folder: string, categories: ShelfNames['categories']) {
+  const file = path.join(folder, 'book.json'), { category, line, original, finished }: BookFile = JSON.parse(readFileSync(file, 'utf8'));
+  return [`Before you publish it, fill in ${file}:`,
+    ...category ? [] : ['  category  one of ' + Object.entries(categories).map(([key, { zh }]) => `"${key}" (${zh})`).join(', ')],
+    ...line?.[original]?.trim() ? [] : [`  line      one sentence about the book, in "${original}"`],
+    ...finished ? [] : [`  finished  true if the last chapter is written. While it is false, readers see ${shelfStatus.zh.ongoing}`],
+  ].join('\n');
+}
+
+/** How readers will see each edition, and a line about the book that is still missing. Nothing here stops a publication. */
+function shownAs(draft: ShelfBook, { places: { drafts }, id, book }: Change) {
+  const file = path.join(drafts, id, 'book.json');
+  return Object.values(book.editions).flatMap(edition => {
+    const { locale, line, finished, missing } = edition, language = zhOrEn[locale];
+    const status = finished ? shelfStatus.zh.finished : isOngoing(edition) ? shelfStatus.zh.ongoing : missingText(missing, 'zh');
+    const why = !isOngoing(edition) ? '' : writtenToTheEnd(draft.file, locale) ? ', because not every chapter is public' : `, because finished in ${file} does not say that the last ${language} chapter is written`;
+    return [`Readers will see the ${language} edition as ${status}${why}.`,
+      ...line ? [] : [`Warning: line is empty in ${language}, so the shelf has no sentence about the book and its own page shows the first paragraph instead. Write one in ${file}`]];
+  });
+}
+
 export function describePublish(change: Change, draft: ShelfBook) {
   const { places: { shelf }, id, book, before, after, candidate } = change;
   const old = before.get(path.join(id, 'book.json'));
@@ -113,6 +136,7 @@ export function describePublish(change: Change, draft: ShelfBook) {
     ...ignored.length ? ['Not taken:', ...ignored.map(line => '  ' + line)] : [],
     ...withoutFont(titlesWithoutFont(Object.values(book.editions).map(({ title }) => title), candidate)),
     files.length ? 'Files: ' + files.join('  ') : 'Nothing changes.',
+    ...shownAs(draft, change),
   ].join('\n');
 }
 

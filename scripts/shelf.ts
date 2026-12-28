@@ -13,7 +13,7 @@ import { kindsWithBooks, readShelf, shelfDirectory, shelfHeadings, type ShelfBoo
 import { locales, shelfIdProblem, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
 import { describeImport, readManuscript, writeImport } from './shelf-import.ts';
 import { json, planPublish, planWithdraw, today, type Places } from './shelf-change.ts';
-import { confirmChange, describePublish, describeWithdraw, printNotTaken, typedYes } from './shelf-report.ts';
+import { confirmChange, describePublish, describeWithdraw, leftToFill, printNotTaken, typedYes } from './shelf-report.ts';
 import { previewFont, titleFont } from './shelf-font.ts';
 import { clearPreviewCache, root, notePreview, stop, work } from './shelf-state.ts';
 
@@ -136,7 +136,7 @@ async function main([command, ...given]: string[]) {
     console.log(describeImport(book));
     if (await typedYes('This goes to the private folder only. The file itself stays as it is.', yes)) {
       const { id, folder } = writeImport(book);
-      console.log(`Started ${id}. Only this computer has it.\n  ${folder}\n  See it: npm run shelf preview`);
+      console.log(`Started ${id}. Only this computer has it.\n  See it: npm run shelf preview\n${leftToFill(folder, readShelf(shelfDirectory).categories)}`);
       printNotTaken(drafts);
     }
   } else if (command === 'withdraw') {
