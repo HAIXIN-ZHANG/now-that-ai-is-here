@@ -246,11 +246,40 @@ Choose later work by what readers need. Examples include English adaptations of 
 - Start with the basics. The main line is TypeScript and React, Node.js, Python with FastAPI, Postgres and AWS. The checklist also covers AI applications, Docker, CI/CD, MongoDB and Redis. EKS is explained as a concept only. .NET, Azure, job search and the levels above basics come later.
 - Ask for a paid Claude or ChatGPT plan, a thinking model at medium effort and web search. Name no model versions.
 - Before any AWS or AI API practice, say that readers open their own account, may be charged, must clean up afterwards and pay for anything they leave running.
-- Let the reader's AI explain in its own words. Do not copy or quote teaching material. Official documentation is there for checking.
+- Let the reader's AI explain in its own words. Since 29 December the site explains the subject first, in a text of its own; the AI then checks and practises it with the reader. Do not copy or quote teaching material. Official documentation is there for checking.
 - Write in Chinese first. The English edition is entirely in English and adapted, not translated word for word.
 - Keep the V4 look. Readers enter from the top navigation, one panel on the home page, one row at the end of matching chapters and one footer link. The English header and footer leave the entry out until English checklists exist.
-- A topic page shows its steps before the copy button, then lines to paste when stuck, a self-check and the next topic. A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
+- **Topic page, changed on 29 December:** the site's own text comes first, then one dark panel, 换你动手, with the steps and the copy button, then help and a self-check. See [text and tags](#practice-text-and-tags). A contents list sits beside the page on wide screens and folds away on phones. Progress stays on the device.
 - This section is separate from the AI question cards and quizzes in the [frozen list](#frozen-and-what-would-thaw-it). Those stay frozen.
+
+<a name="practice-text-and-tags"></a>
+
+**Text and tags of a topic, accepted by the author on 28 and 29 December 2026.**
+
+Every topic carries two tags. They answer different questions, so 先做 · 中级 is normal.
+
+| Difficulty | What the reader can already do | What the topic asks |
+| --- | --- | --- |
+| 初级 | Follow written steps | One file or one command, and the result or error shows at once |
+| 中级 | Has made something small alone | Two parts, time or state to keep in mind, or a wrong result without an error |
+| 高级 | Has looked after something others use | A choice between two workable ways, with a cost to name. Early senior at most. |
+
+| Recommendation | When |
+| --- | --- |
+| 先做 | Version 1 of the sign-up project uses it, or most of its list needs it, or it must be known before touching money, secrets or other people's data |
+| 常用 | Met about once a week in a junior job in that area |
+| 以后再看 | Can wait until the reader meets it |
+
+Judge the recommendation inside one list. In a contents list only 先做 shows, as a ring round the number. The first estimate has 143 初级, 143 中级 and 31 高级 topics, and no reader has tested it. Do not offer sorting by level until a level has at least 24 written topics in at least four lists.
+
+How to write the text:
+
+- Open on a small moment the reader knows, then say what goes wrong without this, what it is, one worked example, the common mistakes and where they will meet it next.
+- Explain everything the topic promises under 学完能做到. Never answer a question about the reader's own result, and use other numbers and names than the prompt.
+- Run every example and paste the real output. Take facts from official documentation, and date any number that will age.
+- Use headings that say something. No summary, no moral. About 1,100 to 1,600 characters without code, shorter for a small topic.
+- Keep it out of the prompt: it is stored in the topic's file under `## 讲解` and cut off before the prompt is assembled. A page without it must look complete.
+- Write the 25 topics of the sign-up project's version 1 first, and show the author the first ten.
 
 **Drafted so far.** The checklist has 317 topics in 37 groups, plus seven goal checklists. 232 topics have their own prompt, 16 of them waiting for the next release. All eight AI groups are complete: model basics, prompting, calling models, Amazon Bedrock, RAG and agents, evaluation, agents in production and AI coding tools. So are eighteen basics groups: the terminal, learning with AI, JavaScript, TypeScript, Node with npm and build tools, Node.js with Express, React, React project tools, design systems, frontend testing, debugging, Git, web and HTTP, ways of working, HTML, CSS, browser and DOM, and accessibility, plus the sign-up project's own topic. AWS has one topic here. Its other topics are written on another branch and held for corrections, so they are not part of this release. Its steps have never run on a real account. SQL has one topic. Five older prompts each cover a whole group. Now that those groups have all their small topics, the old pages still open but no page sends new readers there. The sign-up project's HTML, CSS, form and page-script topics share one `course-signup` folder. Its JavaScript and debugging topics use small separate files, then lead back to the page. Of the 44 big-picture prompts (37 groups and seven goal checklists), 28 are written.
 
