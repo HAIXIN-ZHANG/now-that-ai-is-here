@@ -28,16 +28,27 @@ The three books keep the same light, story-like voice. The project began as a se
 
 **Started 28 December 2026.** What the author has asked for, in one place. Add a row when something new comes up, and update the last column as it moves. **This list records requests. It approves no push, release, purchase or account.**
 
+**The order for this round, set by the author on 28 December:**
+
+1. Settle every design and sample text below, and write the decisions down here.
+2. Codex reviews the whole set once.
+3. Then the code is written or finished, tested as one build on a computer and a phone, and given to the author to try.
+
+Code already under way for accepted designs is finished locally and waits for step 2. New code starts after it.
+
 | What | Why | Where it stands |
 | --- | --- | --- |
 | **Pages and UI first** | The author's order, 28 December: finish the pages, then fill them with text | The update table, the English pages of 动手做 and of the guide, and the shelf, each designed and built so that text can be added later without new page work. Nothing opens empty or half filled. |
 | **One table of every update** | 最近更新 on the home page shows one row for each section, so only two rows, and 动手做 has no log at all | Design accepted on 28 December, Figma page “24 · Site / All updates”: the newest five on the home page, one table with everything, 动手做's own list, and marks on changed topics. The code is being written locally. |
-| **A clearer topic page in 动手做** | What to read, what to copy and what to use when stuck look alike, and the page explains nothing about its subject | Being designed in three parts: a detailed text to read first, with background and worked examples, then the work handed to the reader's AI, then help for when they are stuck or done. Each topic carries two tags, a difficulty (初级, 中级, 高级) and a recommendation level. One shows in the contents list, and both serve later sorting for people at different stages. The text is new for all 232 topics and is added group by group, after the page. |
-| **Neutral examples in 动手做** | A pottery class puzzles people | 陶艺, 水彩 and 木工 become 英语, 数学 and 编程 in the practice pages and their example code. In progress locally. Stories in the books stay as they are. |
+| **Refined controls on the whole site** | Hover, pressed and selected states, padding and shadows look heavy. In the contents list of a topic, the hovered row touches the current one | Being designed on Figma page 27: one small set of rules for heights, spacing, corners, states, shadows and motion, then applied everywhere. Smaller on a computer, still 44 px to touch on a phone. The V4 look, colours and capsules stay. |
+| **A clearer topic page in 动手做** | What to read, what to copy and what to use when stuck look alike, and the page explains nothing about its subject | Being designed in three parts: a detailed text to read first, with background and worked examples, then the work handed to the reader's AI, then help for when they are stuck or done. Each topic carries two tags, a difficulty (初级, 中级, 高级) and a recommendation level. One shows in the contents list, and both serve later sorting for people at different stages. Three sample texts come first, for the author to accept their depth and voice. The text is new for all 232 topics and is added group by group, after the page, starting with the 25 of the sign-up project's first version. |
+| **Neutral examples in 动手做** | A pottery class puzzles people | Done locally on `claude/practice-neutral`: 陶艺, 水彩 and 木工 became 英语, 数学 and 编程 in the practice pages and their example code, and the other hobby classes became school subjects. Stories in the books stay as they are. The unreleased AWS topics still use the old names. |
+| **A picture when a link is shared** | A shared link should show what the project is | The author chose version A, three covers side by side, and asked to move the logo from the top. Proposed: beside the title. The English home page and 动手做 follow the same layout. Figma page 23. |
+| **A shorter README** | The project now has three books and a practice section | Drafted and read once. The author reads it before it replaces the present one. |
 | **Our own domain, and a site that opens in mainland China** | Many readers live in Australia and are sometimes in China, where the GitHub Pages address often fails | Later: the author is in no hurry. A domain alone may not cure it while GitHub serves the files, so choose the host together with it and test from inside China first. Bookmarks and reading places belong to the address, so the move must carry them over. |
 | **English editions** (after the pages) | The missing English comes before other new writing | Volumes I and II have all their pieces in English. The guide has none of its 21, and 动手做 has none. A sample of three guide pieces is written and waits for the author. Order below. |
-| **New chapters for the three books** | Recent events, and the near and far future | The moon chapter is final in Chinese. One more for Volume II and one for the guide are drafted. None is in a book until the author says so. |
-| **The first book on the shelf** | It opens 随便写 | Waits for the author's story or a short book the author accepts, and for the licence of shelf books |
+| **New chapters for the three books** | Recent events, and the near and far future | The moon chapter is final in Chinese. One more for Volume II and one for the guide are drafted; both need small corrections, and the nail-shop piece should say that it is fiction. None is in a book until the author says so. |
+| **The first book on the shelf** | It opens 随便写 | Waits for the author's story or a short book the author accepts, for the licence of shelf books, and for the wording “已写完，暂缺 1 章” |
 
 **English text, once the pages are ready, in this order**
 
