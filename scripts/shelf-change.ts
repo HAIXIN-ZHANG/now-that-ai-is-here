@@ -3,7 +3,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
-import { readCover, readShelf, readText, shelfHeadings, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
+import { chapterFiles, readableLanguages, readCover, readShelf, readText, shelfHeadings, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { locales, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
@@ -92,21 +92,23 @@ const pickKeys = <Value>(values: Record<string, Value> = {}, keep: (key: string)
   return kept.length ? Object.fromEntries(kept) : undefined;
 };
 
-/** The public book.json. Every field is named here, so a private one cannot come along. */
-function publicFile(file: BookFile, languages: readonly Locale[], editions: BookFile['editions'], isPublic: (chapter: string) => boolean, moved?: Record<string, string>): BookFile {
+/** Every field of the public book.json is named here, so a private one cannot come along. Words come only in the languages with something to read. */
+function publicFile(file: BookFile, languages: readonly Locale[], isPublic: (chapter: string) => boolean) {
   const { category, tags = [], series, origin = 'original', rights: { licence, author, year } } = file;
-  const credit = pick(file.credit, languages), note = pick(file.note, languages);
-  const places = pickKeys(file.places, isPublic);
+  const credit = pick(file.credit, languages), note = pick(file.note, languages), places = pickKeys(file.places, isPublic);
+  const [elsewhere] = Object.keys(pick(file.credit, locales));
+  if (origin !== 'original' && elsewhere && !Object.keys(credit).length) {
+    stop(`The book names its source only in ${elsewhere}, and no ${elsewhere} chapter is public. Write its credit in ${languages.join(' or ')} too`);
+  }
   return {
     category, tags, series: series ? { id: series.id, place: series.place } : null, origin,
-    // The source is named even when it was only written in a language that stays private.
-    ...origin === 'original' ? {} : { credit: Object.keys(credit).length ? credit : pick(file.credit, locales) },
+    ...origin === 'original' ? {} : { credit },
     ...Object.keys(note).length ? { note } : {},
     original: file.original, title: pick(file.title, languages), line: pick(file.line, languages),
     finished: Object.fromEntries(languages.map(locale => [locale, writtenToTheEnd(file, locale)])),
-    ...places ? { places } : {}, ...moved ? { moved } : {},
-    rights: { licence, author: { zh: author.zh, en: author.en }, year }, editions,
-  };
+    ...places ? { places } : {},
+    rights: { licence, author: { zh: author.zh, en: author.en }, year },
+  } satisfies BookFile;
 }
 
 /** `01` is a chapter in the book's own language, `en/01` one in English, `all` every chapter of the original. */
@@ -222,7 +224,10 @@ export function planPublish(places: Places, id: string | undefined, words: reado
         copyFileSync(path.join(drafts, source!), path.join(folder, locale, path.basename(source!)));
       }
       const known = chapters(edition), out = new Set([...known.filter(slug => !wasMoved.includes(slug)), ...rows.map(row => row.slug)]);
-      if (!out.size && !record) continue;
+      if (!out.size) {
+        if (record) editions[locale] = record;
+        continue;
+      }
       const withdrawn = pickKeys(record?.withdrawn, slug => !out.has(slug));
       const isNew = !restore && rows.some(({ slug }) => !known.includes(slug) && !wasMoved.some(old => moved![old] === slug && known.includes(old)));
       const isChanged = restore && rows.length > 0 || wasMoved.some(old => known.includes(old)) ||
@@ -235,16 +240,15 @@ export function planPublish(places: Places, id: string | undefined, words: reado
         ...withdrawn ? { withdrawn } : {},
       } satisfies EditionRecord;
     }
-    const languages = locales.filter(locale => editions[locale]);
-    const readable = languages.filter(locale => existsSync(path.join(folder, locale)) && readdirSync(path.join(folder, locale)).length);
+    const readable = readableLanguages(folder), withdrawn = locales.filter(locale => editions[locale] && !readable.includes(locale));
     // The covers of the private book replace the public ones, so an old one cannot win over a new one.
     const coversBefore = new Map(readable.map(locale => [locale, coverBytes(folder, locale)]));
     replaceCovers(folder, readable.flatMap(locale => draft.editions[locale]?.coverFile ?? []));
 
-    const isPublic = (chapter: string) => languages.some(locale => existsSync(path.join(folder, locale, chapter + '.md')) || existsSync(path.join(folder, locale, chapter + '.txt')));
-    const file = publicFile(draft.file, languages, editions, isPublic, moved);
-    // A language that was withdrawn keeps the title its notice shows.
-    file.title = { ...pick(open?.file.title, languages), ...file.title };
+    const texts = new Set(readable.flatMap(locale => chapterFiles(folder, locale).map(name => path.parse(name).name)));
+    const words = publicFile(draft.file, readable, chapter => texts.has(chapter));
+    // A withdrawn language shows nothing but its notice, which has the last title that was public.
+    const file: BookFile = { ...words, title: { ...pick(open?.file.title, withdrawn), ...words.title }, ...moved ? { moved } : {}, editions };
     for (const locale of readable) {
       const edition = open?.editions[locale];
       if (edition && (details(open.file, edition) !== details(file, edition) || coversBefore.get(locale) !== coverBytes(folder, locale))) {
@@ -298,6 +302,8 @@ export function planWithdraw(places: Places, id: string | undefined, wanted: rea
     for (const locale of locales) if (!languages.includes(locale)) {
       rmSync(path.join(folder, locale), { recursive: true, force: true });
       for (const field of ['line', 'note'] as const) delete file[field]?.[locale];
+      // The source stays named, in the withdrawn language if there is no other.
+      if (languages.some(other => file.credit?.[other])) delete file.credit![locale];
     }
     removeUnusedCovers(folder, languages);
     file.places = pickKeys(file.places, slug => left.some(row => row.slug === slug));

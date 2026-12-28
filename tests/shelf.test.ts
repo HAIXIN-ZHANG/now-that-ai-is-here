@@ -352,6 +352,41 @@ test('withdrawing takes the text back, keeps the number, and says what Git still
   assert.ok(existsSync(path.join(drafts, 'fog/zh/03.md')), 'the private copy stays');
 });
 
+test('a language without a public text takes nothing new from the private book', t => {
+  const { places, drafts, shelf, write, change, publish } = folders(t);
+  newBook(drafts, shelf, '虚构的船', 'boat');
+  mkdirSync(path.join(drafts, 'boat/en'));
+  write('boat/zh/01.md', '# 开船\n\n甲。\n');
+  write('boat/zh/02.md', '# 靠岸\n\n乙。\n');
+  write('boat/en/01.md', '# Sailing\n\nA.\n');
+  const words = (en: string) => ({ title: { zh: '虚构的船', en: 'Title ' + en }, line: { zh: '一句。', en: 'Line ' + en }, note: { zh: '说明。', en: 'Note ' + en }, credit: { zh: '译自虚构的书', en: 'Credit ' + en } });
+  change('boat', { category: 'tales', origin: 'translation', ...words('first') });
+  writeFileSync(path.join(drafts, 'boat/cover-en.png'), png());
+  publish('boat', ['zh/01', 'en/01'], '2026-01-01');
+  applyChange(planWithdraw(places, 'boat', ['en/all'], '2026-01-02'));
+  /** Every word that such a command would leave in the public folder, file names included. */
+  const candidate = (...wanted: string[]) => {
+    const plan = planPublish(places, 'boat', wanted, '2026-01-03');
+    discardChange(plan);
+    return [...plan.after].map(([name, file]) => name + '\n' + file).join('\n');
+  };
+  assert.doesNotMatch(readFileSync(path.join(shelf, 'boat/book.json'), 'utf8'), /(?:Line|Note|Credit) first/);
+  change('boat', words('SECRET'));
+  for (const wanted of ['details', 'zh/02']) {
+    assert.doesNotMatch(candidate(wanted), /SECRET|cover-en/, wanted);
+    assert.match(candidate(wanted), /"en": "Title first"/, 'the notice keeps the title that was public');
+  }
+  // Once it can be read again, it has its new words. Taken back once more, it keeps only the title.
+  publish('boat', ['en/01', 'restore'], '2026-01-04');
+  assert.match(candidate('details'), /Title SECRET[^]*Line SECRET/);
+  applyChange(planWithdraw(places, 'boat', ['en/all'], '2026-01-05'));
+  change('boat', words('LATER'));
+  assert.doesNotMatch(candidate('details'), /LATER|(?:Line|Note|Credit) SECRET/);
+  // A source that is only named in a private language does not come along by itself.
+  change('boat', { credit: { en: 'Credit LATER' } });
+  assert.throws(() => candidate('details'), /names its source only in en[^]*credit in zh/);
+});
+
 test('the shelf opens with its first public book and closes with its last', t => {
   const { drafts, shelf, change, publish } = folders(t);
   const open = () => { const read = readShelf(shelf); return [readableBooks(read).length, shelfList('zh', read).books.length, shelfNotices(read).length]; };
@@ -431,7 +466,7 @@ test('tags, series and origin come from shared lists, and publishing takes along
     assert.throws(() => readShelf(drafts, { open: false, names: readShelf(shelf) }), message);
   }
   const text = { zh: '秘密说明', en: 'Quiet storms' };
-  change('invented-boat', { category: 'tales', tags: ['pirates'], series: { id: 'harbour', place: 2 }, origin: 'continuation', credit: { zh: '接着虚构的作者写' }, note: text });
+  change('invented-boat', { category: 'tales', tags: ['pirates'], series: { id: 'harbour', place: 2 }, origin: 'continuation', credit: { en: 'After an invented writer' }, note: text });
   // Topics are marked in the shelf's own list, and publishing a book does not unmark one.
   assert.throws(() => addTag(drafts, shelf, ['raiders', '海盗', 'Raiders']), /already a tag pirates/);
   addTag(drafts, shelf, ['moving', '搬家', 'Moving house']);
@@ -439,7 +474,7 @@ test('tags, series and origin come from shared lists, and publishing takes along
   writeFileSync(path.join(shelf, 'tags.json'), '{ "pirates": { "zh": "海盗", "en": "Pirates", "topic": true } }');
   publish('invented-boat', ['01'], '2026-01-01');
   const everything = ['tags.json', 'series.json', 'invented-boat/book.json'].map(file => readFileSync(path.join(shelf, file), 'utf8')).join();
-  assert.match(everything, /海盗[^]*虚构港[^]*接着虚构的作者写[^]*Quiet storms/);
+  assert.match(everything, /海盗[^]*虚构港[^]*After an invented writer[^]*Quiet storms/);
   assert.doesNotMatch(everything, /secret|秘密/i);
 
   // A later tag reaches the published book without another chapter. A public name stays as it is.
@@ -453,7 +488,7 @@ test('tags, series and origin come from shared lists, and publishing takes along
   const { tags, topics, books: [row] } = shelfList('en', readShelf(shelf));
   assert.deepEqual([tags, topics, row.tags, row.category], [{ pirates: 'Pirates', ghosts: 'Ghosts' }, ['pirates'], ['ghosts', 'pirates'], 'essays']);
   const edition = rowEdition(row, 'zh');
-  assert.deepEqual(edition, { ...edition, language: 'en', credit: '接着虚构的作者写', note: 'Quiet storms', chapters: 1, finished: false, pdf: false, minutes: 1 });
+  assert.deepEqual(edition, { ...edition, language: 'en', credit: 'After an invented writer', note: 'Quiet storms', chapters: 1, finished: false, pdf: false, minutes: 1 });
   write('tags.json', '{ "buccaneers": { "zh": "海盗", "en": "Buccaneers" } }');
   assert.throws(() => readShelf(drafts, { open: false, names: readShelf(shelf) }), /"buccaneers" and "pirates" have the same name/);
 });

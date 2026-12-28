@@ -74,6 +74,14 @@ function parseText(file: string) {
 // Finder writes this file. Git ignores it, so it never leaves the computer.
 const fromFinder = (item: { name: string }) => item.name === '.DS_Store';
 
+/** The chapter files of one language. */
+export function chapterFiles(folder: string, locale: Locale) {
+  const files = path.join(folder, locale);
+  return existsSync(files) ? readdirSync(files, { withFileTypes: true }).filter(item => item.isFile() && /^\d{2,4}\.(?:md|txt)$/.test(item.name)).map(({ name }) => name) : [];
+}
+/** The languages that can be read now: those with a chapter. A record of publishing alone, as a withdrawn edition leaves, does not count. */
+export const readableLanguages = (folder: string) => locales.filter(locale => chapterFiles(folder, locale).length);
+
 type Folder = { directory: string; id: ShelfId; file: BookFile; open: boolean; fail: Fail };
 
 function readChapters({ directory, id, file, open, fail }: Folder, locale: Locale, finished: boolean) {
@@ -81,10 +89,10 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
   const folder = path.join(directory, id, locale);
   if (!existsSync(folder)) return { entries: [], length };
   const { places = {}, moved = {}, editions } = file, withdrawn = editions?.[locale]?.withdrawn ?? {};
-  const files = readdirSync(folder, { withFileTypes: true }).filter(item => {
-    if (item.isFile() && /^\d{2,4}\.(?:md|txt)$/.test(item.name)) return true;
-    return open && !fromFinder(item) ? fail(`${locale}/${item.name} is not a chapter. Name chapters 01.md or 01.txt`) : false;
-  }).map(({ name }) => ({ name, slug: name.split('.')[0], file: Number.parseInt(name) }));
+  const names = chapterFiles(path.join(directory, id), locale);
+  const other = open && readdirSync(folder, { withFileTypes: true }).find(item => !fromFinder(item) && !names.includes(item.name));
+  if (other) fail(`${locale}/${other.name} is not a chapter. Name chapters 01.md or 01.txt`);
+  const files = names.map(name => ({ name, slug: name.split('.')[0], file: Number.parseInt(name) }));
   const texts = files.map(chapter => ({ ...chapter, order: chapter.file && (places[chapter.slug] ?? chapter.file) })).sort((a, b) => a.order - b.order);
   const seen = new Set<number>(), titles = new Set<string>();
   texts.forEach(({ slug, file: number, order }, index) => {
