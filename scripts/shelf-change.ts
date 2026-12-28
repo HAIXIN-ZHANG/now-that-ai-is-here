@@ -4,7 +4,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync,
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
 import { chapterFiles, readableLanguages, readCover, readShelf, readText, shelfHeadings, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
-import { locales, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
+import { checkSpelling, locales, movedTo, numbersUsed, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
 import { lockShelf, oldShelf, recoverShelf, stop, unlockShelf } from './shelf-state.ts';
@@ -134,13 +134,11 @@ function isRevision(titles: readonly [string, string], files: readonly [string, 
 }
 
 type Row = ShelfEdition['entries'][number];
-const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => Object.hasOwn(open?.file.editions?.[locale]?.withdrawn ?? {}, slug);
+const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => !!open && movedTo(open.file, locale, slug) === null;
 
-function checkAddresses(drafts: string, shelf: string, draft: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[], restore: boolean) {
-  const { id, file } = draft;
+function checkAddresses({ drafts, shelf }: Places, { id }: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[], restore: boolean) {
   for (const row of chosen) {
     const { locale, slug, title, source } = row, name = locale + '/' + slug;
-    const edition = open?.editions[locale];
     const now = open?.file.moved?.[slug];
     if (now) stop(`${name} was moved to ${now}, and readers have saved places there. Give this text a number that was never used`);
     if (!restore && wasWithdrawn(open, row)) {
@@ -148,21 +146,38 @@ function checkAddresses(drafts: string, shelf: string, draft: ShelfBook, open: S
         `To bring the same text back to its address: npm run shelf publish ${id} ${name} restore`);
     }
     if (restore && !wasWithdrawn(open, row)) stop(`${name} was not withdrawn, so there is nothing to restore. Publish it without the word restore`);
-    const old = edition?.entries.find(other => Number(other.slug) === Number(slug));
-    if (old && old.slug !== slug) stop(`${name} is published as ${locale}/${old.slug}. Name the private file ${old.slug} too, because that is its address`);
+    const old = open?.editions[locale]?.entries.find(other => other.slug === slug);
     if (old && !isRevision([old.title, title], [path.join(shelf, old.source!), path.join(drafts, source!)])) {
       stop(`${name} is already the address of another text, "${old.title}". Give the new text a number that was never used, and use places in book.json to show it here.\n` +
         `If the published text only has a new number, say so with moved. If this is the same chapter rewritten, publish its new title first.`);
     }
   }
-  const moved: Record<string, string> = { ...open?.file.moved };
-  for (const [old, now] of Object.entries(file.moved ?? {})) {
-    if (moved[old] === now) continue;
-    const languages = locales.filter(locale => open?.editions[locale]?.entries.some(row => row.slug === old));
-    if (!languages.length) continue;
-    for (const locale of languages) {
-      const target = chosen.find(row => row.locale === locale && row.slug === now) ?? open!.editions[locale]!.entries.find(row => row.slug === now);
-      if (!target) stop(`${locale}/${old} moved to ${now}. Publish ${locale}/${now} in the same command: npm run shelf publish ${id} ${languages.map(item => `${item}/${now}`).join(' ')}`);
+}
+
+/** The old numbers and where each leads after this command. A chapter takes its own text along, to a number that its language never used. */
+function checkMoves({ drafts, shelf }: Places, { id, file }: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[]) {
+  const moved: Record<string, string> = { ...open?.file.moved }, moves = Object.entries(file.moved ?? {});
+  const published = (chapter: string) => locales.flatMap(locale => open?.editions[locale]?.entries.filter(row => row.slug === chapter) ?? []);
+  for (const [old, now] of moves) {
+    if (!open || moved[old] === now) continue;
+    const rows = published(old);
+    if (!rows.length) {
+      // An older address follows when the chapter it leads to moves on, and a number that was never public has no address.
+      if (moved[old] && file.moved![moved[old]] !== now) stop(`${old} leads to ${moved[old]} since it was published. Correct moved in book.json`);
+      if (!moved[old] && locales.some(locale => movedTo(open.file, locale, old) === null)) stop(`${old} was withdrawn, and its address keeps the notice. In book.json, take it out of moved`);
+      continue;
+    }
+    const other = moves.find(([chapter, target]) => chapter !== old && target === now && published(chapter).length);
+    if (other) stop(`${old} and ${other[0]} both move to ${now}, but a number has one text. Correct moved in book.json`);
+    for (const { locale, title, source } of rows) {
+      if (published(now).some(row => row.locale === locale) || movedTo(open.file, locale, now) !== undefined) {
+        stop(`${locale}/${old} cannot move to ${now}, which was the address of another text. Give the file a number that was never used, and correct moved in book.json`);
+      }
+      const target = chosen.find(row => row.locale === locale && row.slug === now) ??
+        stop(`${locale}/${old} moved to ${now}. Publish ${locale}/${now} in the same command: npm run shelf publish ${id} ${rows.map(row => `${row.locale}/${now}`).join(' ')}`);
+      if (!isRevision([title, target.title], [path.join(shelf, source!), path.join(drafts, target.source!)])) {
+        stop(`${locale}/${now} is not the text of ${locale}/${old}, "${title}", so its readers cannot be sent there. Correct moved in book.json`);
+      }
     }
     for (const [older, target] of Object.entries(moved)) if (target === old) moved[older] = now;
     moved[old] = now;
@@ -196,6 +211,8 @@ export function planPublish(places: Places, id: string | undefined, words: reado
   // Only this one. Another private book may be unfinished in any way without holding it up.
   const { books: [draft = stop(`No book ${id ?? ''} in ${drafts}`)], ...names } = readShelf(drafts, { open: false, names: openShelf, only: id ?? '' });
   const open = openShelf.books.find(item => item.id === draft.id);
+  // The public file first, because its spelling is the address.
+  if (open) checkSpelling([open, draft].flatMap(({ file, editions }) => numbersUsed(locales.flatMap(locale => chapters(editions[locale])), file)), stop);
   const restore = words.includes('restore'), wanted = words.filter(word => word !== 'restore');
   // With `restore`, `all` means every chapter that was withdrawn.
   const chosen = chosenTexts(draft, wanted).filter(row => !restore || wasWithdrawn(open, row) || !wanted.some(word => word.endsWith('all')));
@@ -205,7 +222,8 @@ export function planPublish(places: Places, id: string | undefined, words: reado
     stop(`Choose a category first. Write one of these in ${path.join(drafts, draft.id, 'book.json')}:\n` +
       Object.entries(names.categories).map(([key, { zh, en }]) => `  "category": "${key}"   ${zh} / ${en}`).join('\n'));
   }
-  const moved = checkAddresses(drafts, shelf, draft, open, chosen, restore);
+  checkAddresses(places, draft, open, chosen, restore);
+  const moved = checkMoves(places, draft, open, chosen);
 
   const change = planChange(places, draft.id, (folder, candidate) => {
     const drop = (edition: ShelfEdition | undefined, slug: string) => {

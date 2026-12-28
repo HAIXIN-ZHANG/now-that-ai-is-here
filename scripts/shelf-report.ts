@@ -5,7 +5,7 @@ import { createInterface } from 'node:readline/promises';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { readableBooks, readShelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
-import { locales, type BookFile } from '../site/content/shelf-file.ts';
+import { locales, movedTo, type BookFile } from '../site/content/shelf-file.ts';
 import { changedFiles, discardChange, applyChange, type Change } from './shelf-change.ts';
 import { titlesWithoutFont, withoutFont } from './shelf-font.ts';
 
@@ -33,10 +33,10 @@ function facts(file: BookFile, before: BookFile | undefined, shelf: ReturnType<t
 }
 
 function texts(edition: ShelfEdition | undefined, { id, before, after }: Change) {
-  const book = before.get(path.join(id, 'book.json')), withdrawn = book && edition && (JSON.parse(book.toString()) as BookFile).editions?.[edition.locale]?.withdrawn;
+  const book = before.get(path.join(id, 'book.json')), was = book && JSON.parse(book.toString()) as BookFile;
   return edition?.entries.map(({ source, slug, title, label }) => {
     const bytes = after.get(path.normalize(source!))!, old = before.get(path.normalize(source!));
-    return `  ${old?.equals(bytes) ? '       ' : old ? 'changed' : withdrawn?.[slug] ? 'returns' : 'new    '}  ${source!.split('/').slice(1).join('/')}  ${label} · ${title} (${size(bytes)})`;
+    return `  ${old?.equals(bytes) ? '       ' : old ? 'changed' : was && movedTo(was, edition.locale, slug) === null ? 'returns' : 'new    '}  ${source!.split('/').slice(1).join('/')}  ${label} · ${title} (${size(bytes)})`;
   }) ?? [];
 }
 

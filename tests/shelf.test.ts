@@ -134,6 +134,69 @@ test('a chapter address is never given to another text, and an old one leads to 
   assert.deepEqual([resolveReadingPosition(place, chapters, undefined, { '03': null }), withdrawnChapter(place, { '03': null })], [null, '03']);
 });
 
+test('a chapter moves only with its own text, to a number that nothing had before', t => {
+  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
+  newBook(drafts, shelf, 'Invented Boat', 'boat');
+  change('boat', { category: 'tales' });
+  const texts = { '01': '# Harbour\n\nRopes.\n', '02': '# Storm\n\nRain.\n', '03': '# Morning\n\nSun.\n' };
+  for (const [chapter, text] of Object.entries(texts)) write(`boat/en/${chapter}.md`, text);
+  publish('boat', ['all'], '2026-01-01');
+  applyChange(planWithdraw(places, 'boat', ['03'], '2026-01-02'));
+  const before = bytes();
+  /** The private folder has only these chapters now, and says these moves. */
+  const refused = (chapters: Record<string, string>, moved: object, wanted: string[], message: RegExp) => {
+    rmSync(path.join(drafts, 'boat/en'), { recursive: true });
+    mkdirSync(path.join(drafts, 'boat/en'));
+    for (const [chapter, text] of Object.entries(chapters)) write(`boat/en/${chapter}.md`, text);
+    change('boat', { moved });
+    assert.throws(() => publish('boat', wanted), message);
+    assert.equal(bytes(), before);
+  };
+  const { '01': harbour, '02': storm, '03': morning } = texts;
+  for (const wanted of ['details', '02']) refused({ '02': storm }, { '01': '02' }, [wanted], /en\/01 cannot move to 02, which was the address of another text/);
+  refused({ '02': storm, '03': harbour }, { '01': '03' }, ['03', 'restore'], /en\/01 cannot move to 03/);
+  refused({ '02': storm, '05': '# Fog\n\nGrey.\n' }, { '01': '05' }, ['05'], /en\/05 is not the text of en\/01, "Harbour"/);
+  refused({ '05': harbour }, { '01': '05', '02': '05' }, ['05'], /01 and 02 both move to 05/);
+  refused({ '01': harbour, '02': storm, '05': morning }, { '03': '05' }, ['05'], /03 was withdrawn[^]*take it out of moved/);
+  refused({ '02': storm, '05': harbour }, { '01': '05' }, ['details'], /Publish en\/05 in the same command: npm run shelf publish boat en\/05/);
+  publish('boat', ['05'], '2026-01-03');
+  // Moved once more, both old addresses lead to the last one.
+  renameSync(path.join(drafts, 'boat/en/05.md'), path.join(drafts, 'boat/en/06.md'));
+  change('boat', { moved: { '01': '06', '05': '06' } });
+  assert.deepEqual(publish('boat', ['06'], '2026-01-04').book.editions.en!.former, { '01': '06', '05': '06', '03': null });
+});
+
+test('02 and 002 are one chapter, and its address keeps the first spelling', t => {
+  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
+  newBook(drafts, shelf, 'Invented Boat', 'boat');
+  change('boat', { category: 'tales' });
+  write('boat/en/02.md', '# Storm\n\nRain.\n');
+  publish('boat', ['all'], '2026-01-01');
+  const respelled = () => {
+    renameSync(path.join(drafts, 'boat/en/02.md'), path.join(drafts, 'boat/en/002.md'));
+    const before = bytes();
+    for (const wanted of [['002'], ['2'], ['01'], ['002', 'restore'], ['details']]) {
+      assert.throws(() => publish('boat', wanted), /chapter 2 is written as 02 and as 002/, wanted.join());
+    }
+    assert.equal(bytes(), before);
+    renameSync(path.join(drafts, 'boat/en/002.md'), path.join(drafts, 'boat/en/02.md'));
+  };
+  respelled();
+  applyChange(planWithdraw(places, 'boat', ['002'], '2026-01-02'));
+  respelled();
+  // On the command line any spelling of the number will do.
+  assert.deepEqual(publish('boat', ['2', 'restore'], '2026-01-03').book.editions.en!.entries.map(row => row.slug), ['01', '02']);
+  for (const fields of [{ places: { '002': 5 } }, { moved: { '002': '07' } }, { moved: { '09': '002' } }]) {
+    change('boat', { places: undefined, moved: undefined, ...fields });
+    assert.throws(() => publish('boat', ['02']), /chapter 2 is written as/, JSON.stringify(fields));
+  }
+  mkdirSync(path.join(shelf, 'boat/zh'));
+  writeFileSync(path.join(shelf, 'boat/zh/002.md'), '# 风暴\n\n雨。\n');
+  const file = path.join(shelf, 'boat/book.json'), book = JSON.parse(readFileSync(file, 'utf8'));
+  writeFileSync(file, JSON.stringify({ ...book, title: { ...book.title, zh: '虚构的船' }, editions: { ...book.editions, zh: book.editions.en } }));
+  assert.throws(() => readShelf(shelf), /chapter 2 is written as 002 and as 02/, 'in two languages as well');
+});
+
 // A small invented picture: a real PNG head, a remark that a drawing program could leave, and the end.
 const chunk = (name: string, body: string) => {
   const size = Buffer.alloc(4);

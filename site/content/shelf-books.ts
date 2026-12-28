@@ -10,8 +10,8 @@ import { parseMarkdown } from './markdown.ts';
 import { pictureProblem } from './picture-file.ts';
 import { minutesToRead, readingLength, type ReadingLength } from './reading-time.ts';
 import {
-  checkFile, checkNames, locales, shelfIdProblem, writtenToTheEnd,
-  type BookFile, type EditionRecord, type Fail, type Names, type ShelfNames, type SharedNames,
+  checkFile, checkNames, checkSpelling, formerChapters, locales, movedTo, numbersUsed, shelfIdProblem, writtenToTheEnd,
+  type BookFile, type Fail, type Names, type ShelfNames, type SharedNames,
 } from './shelf-file.ts';
 import { sortShelf, type Origin, type RowEdition, type ShelfGroups, type ShelfList, type ShelfRow } from './shelf-list.ts';
 import type { FormerChapters } from '../reading-progress/model.ts';
@@ -88,7 +88,7 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
   const length: ReadingLength = { characters: 0, words: 0 };
   const folder = path.join(directory, id, locale);
   if (!existsSync(folder)) return { entries: [], length };
-  const { places = {}, moved = {}, editions } = file, withdrawn = editions?.[locale]?.withdrawn ?? {};
+  const { places = {}, moved = {}, editions } = file;
   const names = chapterFiles(path.join(directory, id), locale);
   const other = open && readdirSync(folder, { withFileTypes: true }).find(item => !fromFinder(item) && !names.includes(item.name));
   if (other) fail(`${locale}/${other.name} is not a chapter. Name chapters 01.md or 01.txt`);
@@ -100,7 +100,7 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
     seen.add(number);
     if (order === texts[index - 1]?.order) fail(`${locale} shows two chapters as number ${order}. Correct places in book.json`);
     // An address keeps its text, or a saved place would open a stranger.
-    if (Object.hasOwn(moved, slug) || Object.hasOwn(withdrawn, slug)) {
+    if (Object.hasOwn(moved, slug) || movedTo(file, locale, slug) === null) {
       fail(`${locale}/${slug} was moved or withdrawn. A used number never gets another text`);
     }
   });
@@ -115,7 +115,7 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
     length.characters += characters;
     length.words += words;
     // A preface and a finished story in one piece have no number to show. What is left of a longer book is not its full text.
-    const number = order === 0 || finished && texts.length === 1 && !Object.keys(withdrawn).length ? null : order;
+    const number = order === 0 || finished && texts.length === 1 && !editions?.[locale]?.withdrawn ? null : order;
     const zh = locale === 'zh';
     return {
       bookId: id, locale, order, number, part: number === null ? 0 : 1, partTitle: null, kind: 'chapter',
@@ -133,13 +133,6 @@ export function readCover(folder: string, locale: Locale) {
 
 function readJson(file: string, fail: (problem: string) => never) {
   try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return fail(path.basename(file) + ' is missing or is not valid JSON'); }
-}
-
-function formerChapters({ moved = {} }: BookFile, record: EditionRecord | undefined, entries: readonly PreviewEntry[]): FormerChapters {
-  const withdrawn = Object.keys(record?.withdrawn ?? {});
-  const now = Object.entries(moved).flatMap(([old, target]) => entries.some(row => row.slug === target) ? [[old, target]]
-    : withdrawn.includes(target) ? [[old, null]] : []);
-  return Object.fromEntries([...now, ...withdrawn.map(old => [old, null])]);
 }
 
 function readEdition(book: Folder, locale: Locale): ShelfEdition | undefined {
@@ -161,7 +154,7 @@ function readEdition(book: Folder, locale: Locale): ShelfEdition | undefined {
   if (coverFile && statSync(coverFile).size > 1_000_000) fail('a cover must be under 1 MB');
   return {
     bookId: id, locale, title, author, notice: '', entries, about: [], line: file.line?.[locale]?.trim() || null, directory, coverFile, length, pdf,
-    chapters, finished, former: formerChapters(file, record, entries),
+    chapters, finished, former: formerChapters(file, locale, entries.map(row => row.slug)),
     published: record?.published ?? null, latestChapter: record?.latestChapter ?? null, corrected: record?.corrected ?? null,
     shelf: { title, author, licence: licenceIn(file.rights.licence, locale), cover: coverFile && `/shelf-files/${id}-${locale}${path.extname(coverFile)}` },
   };
@@ -189,6 +182,7 @@ function readShelfBook(directory: string, id: ShelfId, names: ShelfNames, open: 
     const edition = readEdition({ directory, id, file, open, fail }, locale);
     return edition ? [[locale, edition]] : [];
   }));
+  checkSpelling(numbersUsed(locales.flatMap(locale => chapterFiles(folder, locale).map(name => path.parse(name).name)), file), fail);
   return { id, category, tags, series, origin, rights: { licence: licences[licence], author, year }, file, editions };
 }
 
@@ -310,7 +304,7 @@ export function shelfNotices({ books }: Pick<Shelf, 'books'> = siteShelf()): She
     const other = editions[locale === 'zh' ? 'en' : 'zh'];
     const book = { title: file.title[locale]!, author: rights.author[locale], licence: rights.licence, cover: null };
     const to: ShelfNotice['to'] = other ? { kind: 'other-language', route: bookRoot(id, other.locale), title: other.title } : { kind: 'home', route: localePath(locale), title: null };
-    const gone = [...Object.keys(file.moved ?? {}), ...Object.keys(record.withdrawn ?? {})].map(slug => ({ route: chapter(slug), chapter: Number(slug) }));
+    const gone = Object.keys(formerChapters(file, locale, [])).map(slug => ({ route: chapter(slug), chapter: Number(slug) }));
     return [{ route: root, chapter: null }, { route: root + 'read/', chapter: null }, ...gone].map(page => ({ bookId: id, locale, book, to, ...page }));
   }));
 }

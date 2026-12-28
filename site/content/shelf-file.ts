@@ -1,6 +1,7 @@
 import { bookCatalog } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { licences } from '../config/rights.ts';
+import type { FormerChapters } from '../reading-progress/model.ts';
 import { origins, type Origin } from './shelf-list.ts';
 
 // What book.json and the three shared lists beside the books may say, and the checks on them.
@@ -174,6 +175,40 @@ export function checkNames(list: keyof ShelfNames, names: SharedNames, fail: Fai
       if (seen.has(text)) fail(`${list}.json: "${seen.get(text)}" and "${id}" have the same name`);
       seen.set(text, id);
     }
+  }
+}
+
+/**
+ * What became of a chapter number: the number that has its text now, null where the text was withdrawn, and
+ * undefined for a number with its own text or none yet. Publishing, the reader and every message ask here.
+ */
+export function movedTo({ moved = {}, editions }: Pick<BookFile, 'moved' | 'editions'>, locale: Locale, chapter: string) {
+  if (Object.hasOwn(editions?.[locale]?.withdrawn ?? {}, chapter)) return null;
+  return Object.hasOwn(moved, chapter) ? moved[chapter] : undefined;
+}
+
+/** Every old address of one language and where it leads. `present` are the chapters with a text. */
+export function formerChapters(file: Pick<BookFile, 'moved' | 'editions'>, locale: Locale, present: readonly string[]): FormerChapters {
+  const old = [...Object.keys(file.moved ?? {}), ...Object.keys(file.editions?.[locale]?.withdrawn ?? {})];
+  return Object.fromEntries(old.flatMap(chapter => {
+    const now = movedTo(file, locale, chapter), end = now && movedTo(file, locale, now) === null ? null : now!;
+    return end === null || present.includes(end) ? [[chapter, end]] : [];
+  }));
+}
+
+/** Every chapter number a book uses, in its files and in book.json. */
+export function numbersUsed(present: readonly string[], { places = {}, moved = {}, editions = {} }: Pick<BookFile, 'places' | 'moved' | 'editions'>) {
+  const withdrawn = Object.values(editions).flatMap(edition => Object.keys(edition.withdrawn ?? {}));
+  return [...present, ...withdrawn, ...Object.keys(moved), ...Object.values(moved), ...Object.keys(places)];
+}
+
+/** A chapter is its number, so 02 and 002 are the same one. A book writes each in one way, and then plain comparison is right everywhere. */
+export function checkSpelling(numbers: readonly string[], fail: Fail) {
+  const first = new Map<number, string>();
+  for (const chapter of numbers) {
+    const known = first.get(Number(chapter)) ?? chapter;
+    if (known !== chapter) fail(`chapter ${Number(chapter)} is written as ${known} and as ${chapter}. Use ${known} for its files and in book.json`);
+    first.set(Number(chapter), known);
   }
 }
 
