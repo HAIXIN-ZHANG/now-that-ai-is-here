@@ -30,14 +30,15 @@ The three books keep the same light, story-like voice. The project began as a se
 
 | What | Why | Where it stands |
 | --- | --- | --- |
-| **English editions** (first) | The author wants the missing English online before other new work | Volumes I and II have all their pieces in English. The guide has none of its 21, and 动手做 has none. A sample of three guide pieces is being written. Order below. |
+| **Pages and UI first** | The author's order, 28 December: finish the pages, then fill them with text | The update table, the English pages of 动手做 and of the guide, and the shelf, each designed and built so that text can be added later without new page work. Nothing opens empty or half filled. |
 | **One table of every update** | 最近更新 on the home page shows one row for each section, so only two rows, and 动手做 has no log at all | Being designed: the newest rows on the home page, one page with all of them, newest first, and 动手做's own list, reached from its page. Code waits for the accepted design. |
 | **Neutral examples in 动手做** | A pottery class puzzles people | 陶艺, 水彩 and 木工 become 英语, 数学 and 编程 in the practice pages and their example code. In progress locally. Stories in the books stay as they are. |
 | **Our own domain, and a site that opens in mainland China** | Many readers live in Australia and are sometimes in China, where the GitHub Pages address often fails | Later: the author is in no hurry. A domain alone may not cure it while GitHub serves the files, so choose the host together with it and test from inside China first. Bookmarks and reading places belong to the address, so the move must carry them over. |
+| **English editions** (after the pages) | The missing English comes before other new writing | Volumes I and II have all their pieces in English. The guide has none of its 21, and 动手做 has none. A sample of three guide pieces is written and waits for the author. Order below. |
 | **New chapters for the three books** | Recent events, and the near and far future | The moon chapter is final in Chinese. One more for Volume II and one for the guide are drafted. None is in a book until the author says so. |
 | **The first book on the shelf** | It opens 随便写 | Waits for the author's story or a short book the author accepts, and for the licence of shelf books |
 
-**English, in this order**
+**English text, once the pages are ready, in this order**
 
 1. **动手做, the front door:** the practice page, how to use it, and the first version of the sign-up project (25 topics). Starts when the neutral examples are settled, so nothing is translated twice.
 2. **The guide:** the preface and 19 chapters, then the coda. Chapters 18 and 19 and the coda carry the draft label in Chinese, so they come last. It can go ahead at the same time as step 1.
