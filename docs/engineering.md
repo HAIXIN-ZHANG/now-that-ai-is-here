@@ -42,6 +42,14 @@ A layer may import from the ones above it in this table, never from the ones bel
 4. Keep `visibility: 'draft'`. This hides a work from the site, not from GitHub: this repository is public, so text that must stay private does not belong here. Keep a draft's cover out of `site/public`, which is copied whole. The build stops if it finds one there.
 5. To publish, move the cover into `site/public/covers/`, change the word to `published` and run `npm run check`. The type check names the home page lists that need a line about the work. Then update the counts and lists of published books in the tests, `verify-export.ts` and `public-smoke.ts`. They are fixed on purpose, so that nothing is published by accident.
 
+**A second language is content and one record.** Every page, link, search result and check reads the register, so nothing opens until the record changes (**checked**), and then the whole edition must be there. For the English edition of the guide:
+
+1. Put the 21 texts in `book/editions/guide/en/`, `00.md` to `20.md`, and the two notes in `book/editions/about/`: `guide-en.md` and `guide-en-known-issues.md`.
+2. List them in `index.json`: one row in `books`, 21 in `entries` and two in `about`, with their SHA-256. Each text keeps the slug, kind, number, part and `draft` of the Chinese one, and has its own title, part title and label: Preface, Chapter 1 to 19, Afterword. Rows for an unregistered language are ignored.
+3. In `works.ts`, move the title and cover from `named.en` to `editions.en`, and add its short name, `scope`, `status`, `stage` and `pieces`.
+4. `drafts` in the same record names the texts that open with a draft notice, in every language. When a text is reviewed, remove it there and in both languages' rows.
+5. Correct the places that say there is no such edition: `guide-zh-known-issues.md` and `README.md`. An update note in `published-log.ts` is optional. Then add the edition to `lasting` in `public-smoke.ts`, which keeps it from disappearing later.
+
 A work opens in the shared reader below `/books/`. Another address or a new section page needs its own route and an accepted design first.
 
 **A book on the shelf is one folder, and needs no code change.** The folder name is its ID and its address, `/books/<id>/`, and never changes after publication. Private books live in `.local/shelf/` of the main checkout, which git ignores and every worktree shares. Only the server that `npm run shelf preview` starts reads that folder. A build never does (**checked**).
