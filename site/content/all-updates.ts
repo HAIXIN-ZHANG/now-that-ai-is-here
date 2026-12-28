@@ -7,7 +7,7 @@ import { inHeadingFont } from './heading-font.ts';
 import { readPracticeLog } from './practice-log.ts';
 import { listPath, practiceLists, practiceProject, type PracticeList } from './practice.ts';
 import { seriesUpdates } from './published-log.ts';
-import { shelfEdition, shelfList } from './shelf-books.ts';
+import { shelfList, siteShelf } from './shelf-books.ts';
 import { rowEdition } from './shelf-list.ts';
 
 // Everything new or changed on the site, one row for each chapter, checklist or shelf book and day.
@@ -105,12 +105,13 @@ function practiceRows(): UpdateRow[] {
 
 /** The latest chapter of each shelf book. A private book, which only a preview has, counts as new today. */
 function shelfRows(locale: Locale): UpdateRow[] {
-  const zh = locale === 'zh';
-  return shelfList(locale).books.flatMap((row): UpdateRow[] => {
+  // Read once: a preview reads the folders again at each call.
+  const zh = locale === 'zh', shelf = siteShelf(), editions = new Map(shelf.books.map(book => [book.id, book.editions]));
+  return shelfList(locale, shelf).books.flatMap((row): UpdateRow[] => {
     const { language, title, latestChapter, finished } = rowEdition(row, locale);
     // The English list has only what can be read in English.
     if (!zh && language !== 'en') return [];
-    const last = shelfEdition(row.id, language)!.entries.at(-1)!;
+    const last = editions.get(row.id)![language]!.entries.at(-1)!;
     return [{ section: 'shelf', date: latestChapter ?? new Date().toISOString().slice(0, 10), href: `${bookRoot(row.id, language)}read/${last.slug}/`,
       name: last.title, place: last.title === title ? [] : [title], kind: null,
       detail: finished ? zh ? '已完结。' : 'Finished.' : !last.number ? null : zh ? `写到第 ${last.number} 章。` : `Up to chapter ${last.number}.` }];

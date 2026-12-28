@@ -111,9 +111,11 @@ export const segments = defineRecipe({
       },
       [motion]: { transition: 'color 200ms, background-color 200ms, box-shadow 200ms' },
     },
-    // Equal parts of the width. Words that do not fit side by side take another line, and four of them make two pairs.
+    // Equal parts of the width. Words that do not fit side by side take another line.
     [phone]: {
       display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 3.25rem), 1fr))', borderRadius: 'max(26px, .75rem + 12px)', '& button': { minWidth: 0, paddingInline: '4px' },
+      // Four of them make two pairs: each takes a quarter of the width, or half once a quarter is less than a word.
+      '&[data-options="4"]': { gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(25%, (13rem - 100%) * 999, 50%), 1fr))' },
     },
   },
 });
