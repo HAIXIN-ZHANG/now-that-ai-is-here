@@ -3,7 +3,7 @@ import test from 'node:test';
 import { copyFile, mkdir, mkdtemp, writeFile, readFile, symlink, link, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { inCatalogue } from '../site/config/books.ts';
+import { hasEdition, inCatalogue } from '../site/config/books.ts';
 import { chapterManifest, chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
 import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
@@ -29,16 +29,18 @@ test('release metadata exposes only exact public identities, canonical routes an
   // The three books and the home pages have fixed counts. Shelf books come and go with their folders.
   const pages = metadata.additional.filter(page => page.kind !== 'bookshelf' && (page.bookId === 'series' || inCatalogue(page.bookId)));
   assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
-  assert.equal(pages.length, 156);
+  // An English guide adds its home, contents, 21 texts, two notes and its log.
+  const guideInEnglish = hasEdition('guide', 'en');
+  assert.equal(pages.length, 156 + (guideInEnglish ? 26 : 0));
   assert.deepEqual(pages.filter(page => page.route.endsWith('/updates/')).map(page => page.route).sort(), [
-    '/books/everyday-life/updates/', '/books/volume-one/updates/', '/updates/', '/zh/books/everyday-life/updates/',
+    '/books/everyday-life/updates/', ...guideInEnglish ? ['/books/production-guide/updates/'] : [], '/books/volume-one/updates/', '/updates/', '/zh/books/everyday-life/updates/',
     '/zh/books/production-guide/updates/', '/zh/books/volume-one/updates/', '/zh/updates/',
   ]);
-  assert.equal(pages.filter(page => page.kind === 'chapter').length, 129);
-  assert.equal(pages.filter(page => page.kind === 'home').length, 5);
+  assert.equal(pages.filter(page => page.kind === 'chapter').length, 129 + (guideInEnglish ? 21 : 0));
+  assert.equal(pages.filter(page => page.kind === 'home').length, 5 + Number(guideInEnglish));
   assert.deepEqual(pages.filter(page => page.kind === 'shelf').map(page => page.route), ['/zh/', '/zh/books/', '/', '/books/']);
-  assert.ok(!pages.some(page => page.bookId === 'guide' && page.locale !== 'zh'));
-  assert.deepEqual(pages.filter(page => page.bookId === 'guide' && page.kind === 'chapter').slice(-3).map(page => page.route),
+  assert.equal(pages.some(page => page.bookId === 'guide' && page.locale === 'en'), guideInEnglish);
+  assert.deepEqual(pages.filter(page => page.bookId === 'guide' && page.locale === 'zh' && page.kind === 'chapter').slice(-3).map(page => page.route),
     ['incident', 'fishing', 'closing'].map(slug => '/zh/books/production-guide/read/' + slug + '/'));
   assert.ok(pages.some(page => page.bookId === 'guide' && page.route === '/zh/books/production-guide/read/chapter-16/'));
   assert.ok(!pages.some(page => 'source' in page || 'title' in page));

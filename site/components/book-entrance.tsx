@@ -59,7 +59,8 @@ function companion(id: Exclude<CatalogueId, 'work'>, locale: Locale) {
   const book = previewEditions().find(edition => edition.locale === locale && edition.bookId === id);
   if (!book) throw new Error(`No ${locale} edition of ${id}`);
   const texts = previewChapters(book), edition = openEdition(id, locale);
-  const line = texts[0].tree.children.filter(node => node.type === 'paragraph').slice(0, id === 'guide' ? 2 : 1).map(nodeText).join('');
+  // The guide's first paragraph leads into a line of speech, which is the second.
+  const line = texts[0].tree.children.filter(node => node.type === 'paragraph').slice(0, id === 'guide' ? 2 : 1).map(nodeText).join(locale === 'zh' ? '' : ' ');
   return { texts, line, scope: 'status' in edition ? edition.status : bookScope(id, locale) };
 }
 

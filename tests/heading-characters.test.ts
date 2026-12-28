@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { assertDrawable, headingPages, landingHeadings } from '../scripts/heading-characters.ts';
+import { hasEdition } from '../site/config/books.ts';
 import { getMessages } from '../site/config/i18n.ts';
 import { practiceHeadings } from '../site/content/practice-directions.ts';
 import { fontCharacters, inHeadingFont } from '../site/content/heading-font.ts';
 
-test('the active reader includes five editions and both sets of part openers', async () => {
+test('the active reader includes every registered edition and both sets of part openers', async () => {
   const pages = await headingPages();
   const counts = new Map<string, number>();
   for (const [page, opening] of pages) {
@@ -18,7 +19,7 @@ test('the active reader includes five editions and both sets of part openers', a
   assert.deepEqual(Object.fromEntries(counts), {
     'read/': 51, 'zh/read/': 51, 'read/parts/': 8, 'zh/read/parts/': 8,
     'books/everyday-life/read/': 54, 'zh/books/everyday-life/read/': 54,
-    'zh/books/production-guide/read/': 21,
+    'zh/books/production-guide/read/': 21, ...hasEdition('guide', 'en') ? { 'books/production-guide/read/': 21 } : {},
   });
 });
 

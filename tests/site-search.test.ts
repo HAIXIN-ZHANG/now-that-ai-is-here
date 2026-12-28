@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadParts, searchedBooks, searchParts, type SearchPart } from '../site/components/search/load-search.ts';
 import { markMatches, searchKey, siteSearch } from '../site/components/search/site-search.ts';
-import type { ShelfId } from '../site/config/books.ts';
+import { hasEdition, type ShelfId } from '../site/config/books.ts';
 import { shelfIsOpen } from '../site/config/shelf-open.ts';
 import { bookAt, sectionAt, siteSections, type SectionId } from '../site/config/site-sections.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
@@ -13,6 +13,7 @@ import { previewChapters, previewEditions } from '../site/content/preview-books.
 import type { ShelfList } from '../site/content/shelf-list.ts';
 import { readSiteIndex, type SiteEntry } from '../site/content/site-index.ts';
 
+const guideInEnglish = hasEdition('guide', 'en');
 const all: SectionId[] = ['books', 'practice', 'shelf'];
 const emptyShelf: ShelfList = { locale: 'zh', books: [], categories: {}, tags: {}, series: {}, topics: [] };
 const editions = previewEditions();
@@ -82,8 +83,9 @@ test('books keep their chapters, sections and paragraphs, in one language only',
     assert.deepEqual([search(first.title, ['books'])[0].rows[0].href], [first.href]);
   }
   for (const [word, pattern] of [['Lin', /\blin\b/i], ['cat', /\bcat\b/i]] as const) {
-    const [{ rows }] = english(word, ['books']);
-    assert.match([rows[0].title, ...rows[0].preview].join(' '), pattern);
+    // A chapter's title may match by the beginning of a longer word, such as Link, and comes before any section.
+    const first = english(word, ['books'])[0].rows.find(row => row.kind === 'section')!;
+    assert.match([first.title, ...first.preview].join(' '), pattern);
   }
   assert.ok(english('brows', ['books'])[0].rows.length, 'the beginning of a word is enough');
   assert.deepEqual(english('课程报名系统', all), [], 'English search offers no Chinese checklist');
@@ -91,8 +93,8 @@ test('books keep their chapters, sections and paragraphs, in one language only',
 
 test('the book a reader is in comes first among equal matches', async () => {
   assert.deepEqual(searchedBooks('life', 'zh'), ['life', 'work', 'guide']);
-  assert.deepEqual(searchedBooks('work', 'en'), ['work', 'life']);
-  assert.deepEqual(searchedBooks('guide', 'en'), ['work', 'life'], 'an edition that does not exist is not asked for');
+  assert.deepEqual(searchedBooks('work', 'en'), ['work', 'life', ...guideInEnglish ? ['guide'] : []]);
+  assert.deepEqual(searchedBooks('guide', 'en'), guideInEnglish ? ['guide', 'work', 'life'] : ['work', 'life'], 'an edition that does not exist is not asked for');
   assert.deepEqual(searchedBooks('a-shelf-book' as ShelfId, 'zh'), ['a-shelf-book', 'work', 'life', 'guide']);
   const search = await searchIn('zh', 'life'), [{ rows }] = search('时间', ['books']);
   assert.ok(rows.some(row => row.href.startsWith('/zh/read/')));
@@ -105,7 +107,7 @@ test('a page asks for its own scope first, and one file that fails is asked for 
   assert.deepEqual(searchParts('zh'), ['site', 'work', 'life', 'guide']);
   assert.deepEqual(searchParts('zh', 'a-shelf-book' as ShelfId), ['a-shelf-book', 'site', 'work', 'life', 'guide']);
   // In English the site index holds the shelf alone.
-  assert.deepEqual(searchParts('en', 'guide'), shelfIsOpen ? ['site', 'work', 'life'] : ['work', 'life']);
+  assert.deepEqual(searchParts('en', 'guide'), [...guideInEnglish ? ['guide'] : [], ...shelfIsOpen ? ['site'] : [], 'work', 'life']);
   const asked: string[] = [], files: Record<string, unknown> = {
     'site-zh.json': buildSiteIndex('zh', emptyShelf), 'zh.json': buildSearchIndex(await getRevisedBook(), 'zh'), 'life-zh.json': { version: 0 },
   };

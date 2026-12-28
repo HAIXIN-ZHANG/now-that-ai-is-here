@@ -4,6 +4,7 @@ import test from 'node:test';
 import { bookCatalog } from '../site/config/books.ts';
 import { published } from '../site/config/published.ts';
 import { publishedView, register, type Work } from '../site/config/works.ts';
+import { checkEntries, type PreviewEntry } from '../site/content/preview-books.ts';
 
 // An invented work. Real unpublished text never belongs in this public repository.
 const story: Work = {
@@ -42,4 +43,25 @@ test('the site reads the current published view, and every listed text belongs t
   const index: Record<string, { bookId: string }[]> = JSON.parse(readFileSync('book/editions/index.json', 'utf8'));
   const known = new Set([...Object.keys(bookCatalog), ...Object.keys(register.works)]);
   for (const { bookId } of Object.values(index).flat()) assert.ok(known.has(bookId), bookId);
+});
+
+test('an edition opens whole, in its own words, with its drafts labelled', () => {
+  const { entries }: { entries: PreviewEntry[] } = JSON.parse(readFileSync('book/editions/index.json', 'utf8'));
+  const original = entries.filter(row => row.bookId === 'guide' && row.locale === 'zh'), drafts = register.works.guide.drafts;
+  // Invented titles. Only the places come from the real edition.
+  const english = original.map((row, order): PreviewEntry => ({ ...row, locale: 'en', title: 'Invented ' + order, source: row.source!.replace('/zh/', '/en/'),
+    label: row.kind === 'opening' ? 'Preface' : row.kind === 'closing' ? 'Afterword' : 'Chapter ' + order, partTitle: row.part === null ? null : 'Part ' + row.part + ' · Invented' }));
+  checkEntries(original, 'guide/zh', drafts);
+  checkEntries(english, 'guide/en', drafts, original);
+  const changed = (order: number, change: Partial<PreviewEntry>) => english.map((row, i) => i === order ? { ...row, ...change } : row);
+  for (const [rows, reason] of [
+    [english.slice(0, -1), /Not the pieces of the original/],
+    [changed(18, { draft: undefined }), /Invalid draft status or numbering at guide\/en\/18/],
+    [changed(5, { draft: true }), /Invalid draft status or numbering at guide\/en\/05/],
+    [changed(3, { label: '第3章' }), /numbering at guide\/en\/03/], [changed(20, { label: '尾声' }), /numbering at guide\/en\/20/],
+    [changed(2, { part: 3, partTitle: english[18].partTitle }), /numbering at guide\/en\/02/],
+    [changed(8, { partTitle: 'Part 2 · Another' }), /numbering at guide\/en\/08/],
+    [changed(4, { title: original[4].title }), /Not the piece of the original at guide\/en\/04/],
+    [english.map(row => ({ ...row, partTitle: original[row.order].partTitle })), /Not the piece of the original at guide\/en\/01/],
+  ] as const) assert.throws(() => checkEntries(rows, 'guide/en', drafts, original), reason);
 });

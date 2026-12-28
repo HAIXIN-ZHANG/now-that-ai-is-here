@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readSearchPage, verifySearchPages } from '../scripts/search-information.ts';
+import { hasEdition } from '../site/config/books.ts';
 import { homeText } from '../site/config/page-metadata.ts';
 import { shelfIsOpen } from '../site/config/shelf-open.ts';
 import { openingText, projectDescription, topicDescription } from '../site/content/page-descriptions.ts';
@@ -8,6 +9,7 @@ import { practiceLists, practiceTitle, practiceTopic } from '../site/content/pra
 import { bookData, homeData, practiceTopicData, safeJson } from '../site/content/structured-data.ts';
 import { parseMarkdown } from '../site/content/markdown.ts';
 
+const guideInEnglish = hasEdition('guide', 'en');
 const root = 'https://haixin-zhang.github.io/now-that-ai-is-here/';
 const english = root + 'books/ai-wrote-it/', chinese = root + 'zh/books/ai-wrote-it/';
 const pair = `<link rel="alternate" hrefLang="en" href="${english}"/><link rel="alternate" hrefLang="zh-Hans" href="${chinese}"/><link rel="alternate" hrefLang="x-default" href="${english}"/>`;
@@ -60,7 +62,7 @@ test('both home pages use the agreed titles and descriptions', () => {
     zh: { title: '既然 AI 已经来了：慢慢读，动手做' + (shelfIsOpen ? '，随便写' : ''),
       description: '三本写 AI 和日子的书，一套从零开始的动手清单' + (shelfIsOpen ? '，还有一个叫随便写的书架' : '') + '。慢慢读，或者挑个方向，让你的 AI 带着你做。网站免费，不用注册。' },
     en: { title: 'Now That AI Is Here: ' + (shelfIsOpen ? 'Books, Practice, Fiction & Essays' : 'books on software, work and everyday life'),
-      description: 'What happens after AI writes the code, and where does the saved time go? Two books to read in English, free and without an account.' },
+      description: `What happens after AI writes the code, and where does the saved time go? ${guideInEnglish ? 'Three' : 'Two'} books to read in English, free and without an account.` },
   });
   assert.equal(practiceTitle, '动手做：让 AI 带着你学编程');
 });
@@ -71,9 +73,9 @@ test('structured data says which books are drafts and cannot end its script earl
   assert.deepEqual(books.map(book => [book['@type'], book.name, book.creativeWorkStatus]), [
     ['Book', 'AI 写完了，能跑，然后呢？', undefined], ['Book', '省下来的时间，去哪儿了？', '试读版'], ['Book', '活交给 AI，我去钓会儿鱼', undefined],
   ]);
-  assert.equal(homeData('en').length, 3, 'the guide has no English edition to claim');
+  assert.equal(homeData('en').length, guideInEnglish ? 4 : 3, 'an edition that does not exist is not claimed');
   assert.equal(bookData('guide', 'zh')[0].creativeWorkStatus, '中文 beta');
-  assert.throws(() => bookData('guide', 'en'), /No en home for guide/);
+  if (!guideInEnglish) assert.throws(() => bookData('guide', 'en'), /No en home for guide/);
   const text = '</script><!-- & \u2028\u2029';
   assert.doesNotMatch(safeJson({ text }), /[<>&\u2028\u2029]/);
   assert.deepEqual(JSON.parse(safeJson({ text })), { text });

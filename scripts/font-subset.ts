@@ -9,7 +9,8 @@ import { brotliCompressSync, constants } from 'node:zlib';
 
 /** Source Han Serif CN Bold 2.003, from Adobe's release. The lookup numbers below belong to this file alone. */
 export const sourceSha256 = '4ee555ae58b3d22f6a95c2c494f2c36b7cccfc1d2224635f6461a03756f0e3c1';
-const lookups = { ccmp: 2, liga: 4, loclLatin: 10, loclChinese: 11, halt: 4, kern: 5 };
+const lookups = { ccmp: 2, liga: 4, proportional: 8, loclLatin: 10, loclChinese: 11, halt: 4, kern: 5 };
+const curlyQuotes = '‘’“”';
 
 type Outline = { command: 'moveTo' | 'lineTo' | 'bezierCurveTo' | 'closePath'; args: number[] };
 type SourceFont = {
@@ -78,6 +79,15 @@ function substitutions(gsub: Buffer, index: number): Rule[] {
   });
 }
 
+/**
+ * The rules that change a glyph. The source draws an apostrophe as wide as a Chinese character, and has a narrow one that
+ * a page must ask for. Here Latin text in any language but Chinese gets the narrow quotes by itself, like the other local forms.
+ */
+function formRules(gsub: Buffer, quotes: ReadonlySet<number>) {
+  const [ccmp, liga, latin, chinese] = [lookups.ccmp, lookups.liga, lookups.loclLatin, lookups.loclChinese].map(index => substitutions(gsub, index));
+  return { ccmp, liga, latin: [...latin, ...substitutions(gsub, lookups.proportional).filter(({ from }) => quotes.has(from[0]))], chinese };
+}
+
 /** The distance that the source puts between each pair of kept glyphs. The first table with a rule decides. */
 function kerning(gpos: Buffer, kept: ReadonlySet<number>) {
   const pairs = new Map<number, Map<number, number>>();
@@ -141,19 +151,19 @@ function layoutTable(rules: readonly Lookup[]) {
   return Buffer.concat([words(1, 0, ...offsets(parts, 10)), ...parts]);
 }
 
-function layoutTables(source: Buffer, glyphs: readonly Glyph[]) {
+function layoutTables(source: Buffer, glyphs: readonly Glyph[], rules: ReturnType<typeof formRules>) {
   const place = new Map(glyphs.map(({ id }, index) => [id, index + 1]));
-  const gsub = sourceTable(source, 'GSUB'), gpos = sourceTable(source, 'GPOS');
-  const rulesOf = (index: number) => substitutions(gsub, index).filter(({ from, to }) => [...from, to].every(id => place.has(id)))
+  const gpos = sourceTable(source, 'GPOS');
+  const keptOf = (all: readonly Rule[]) => all.filter(({ from, to }) => [...from, to].every(id => place.has(id)))
     .map(({ from, to }) => ({ from: from.map(id => place.get(id)!), to: place.get(to)! }));
-  const joined = (index: number) => {
-    const groups = Map.groupBy(rulesOf(index), ({ from }) => from[0]);
+  const joined = (all: readonly Rule[]) => {
+    const groups = Map.groupBy(keptOf(all), ({ from }) => from[0]);
     return byFirstGlyph(new Map([...groups].map(([first, rules]) =>
       [first, linked(rules.map(({ from, to }) => words(to, from.length, ...from.slice(1))))])));
   };
-  const local = (index: number) => {
-    const rules = rulesOf(index).sort((a, b) => a.from[0] - b.from[0]);
-    return Buffer.concat([words(2, 6 + 2 * rules.length, rules.length, ...rules.map(({ to }) => to)), coverage(rules.map(({ from }) => from[0]))]);
+  const local = (all: readonly Rule[]) => {
+    const single = keptOf(all).sort((a, b) => a.from[0] - b.from[0]);
+    return Buffer.concat([words(2, 6 + 2 * single.length, single.length, ...single.map(({ to }) => to)), coverage(single.map(({ from }) => from[0]))]);
   };
   const pairs = new Map([...kerning(gpos, new Set(place.keys()))].flatMap(([first, row]): [number, Buffer][] => {
     const values = [...row].filter(([, value]) => value).map(([second, value]) => [place.get(second)!, value]).sort((a, b) => a[0] - b[0]);
@@ -166,13 +176,13 @@ function layoutTables(source: Buffer, glyphs: readonly Glyph[]) {
     return kept.length ? [Buffer.concat([words(1, size), table.subarray(4, size), coverage(kept)])] : [];
   });
   const forms: Lookup[] = [
-    { tag: 'ccmp', type: 4, tables: [joined(lookups.ccmp)] }, { tag: 'liga', type: 4, tables: [joined(lookups.liga)] },
-    { tag: 'locl', type: 1, tables: [local(lookups.loclLatin)], language: 'latin' },
-    { tag: 'locl', type: 1, tables: [local(lookups.loclChinese)], language: 'chinese' },
+    { tag: 'ccmp', type: 4, tables: [joined(rules.ccmp)] }, { tag: 'liga', type: 4, tables: [joined(rules.liga)] },
+    { tag: 'locl', type: 1, tables: [local(rules.latin)], language: 'latin' },
+    { tag: 'locl', type: 1, tables: [local(rules.chinese)], language: 'chinese' },
   ];
-  const used = [lookups.ccmp, lookups.liga, lookups.loclLatin, lookups.loclChinese];
+  const used = [rules.ccmp, rules.liga, rules.latin, rules.chinese];
   return {
-    GSUB: layoutTable(forms.filter((_, i) => rulesOf(used[i]).length)),
+    GSUB: layoutTable(forms.filter((_, i) => keptOf(used[i]).length)),
     GPOS: layoutTable([{ tag: 'halt', type: 1, tables: half }, { tag: 'kern', type: 2, tables: [byFirstGlyph(pairs, true)] }]),
   };
 }
@@ -260,12 +270,12 @@ export function subsetFont(source: Buffer, characters: Iterable<string>, { famil
   const byCode = codes.map(code => ({ code, id: font.glyphForCodePoint(code).id }));
   // Two characters can share a drawing. Each gets its own copy, so that one table is enough to find it.
   const kept = new Set(byCode.map(({ id }) => id));
-  const gsub = sourceTable(source, 'GSUB');
-  const rules = [lookups.ccmp, lookups.liga, lookups.loclLatin, lookups.loclChinese].flatMap(index => substitutions(gsub, index));
+  const quotes = byCode.filter(({ code }) => curlyQuotes.includes(String.fromCharCode(code))).map(({ id }) => id);
+  const rules = formRules(sourceTable(source, 'GSUB'), new Set(quotes));
   // A ligature can itself be the start of another one.
   for (let before = -1; before !== kept.size;) {
     before = kept.size;
-    for (const { from, to } of rules) if (from.every(id => kept.has(id))) kept.add(to);
+    for (const { from, to } of Object.values(rules).flat()) if (from.every(id => kept.has(id))) kept.add(to);
   }
   const extras = [...kept].filter(id => !byCode.some(row => row.id === id)).sort((a, b) => a - b);
   const glyphs = [...byCode, ...extras.map(id => ({ code: null, id }))].map((row): Glyph => {
@@ -289,6 +299,6 @@ export function subsetFont(source: Buffer, characters: Iterable<string>, { famil
     // The licence keeps the name of the source for Adobe, so this version has its own.
     name: nameTable({ 0: 'Copyright 2017-2022 Adobe (http://www.adobe.com/)', 1: family, 2: 'Bold', 3: `${family} Bold ${version}`, 4: family + ' Bold',
       5: 'Version ' + version, 6: file, 13: licence, 14: 'https://openfontlicense.org/' }),
-    ...layoutTables(source, glyphs),
+    ...layoutTables(source, glyphs, rules),
   });
 }

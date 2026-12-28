@@ -38,22 +38,35 @@ function hasExpectedSlug({ bookId, slug }: PreviewEntry, order: number, last: nu
   return slug === (order === 18 ? 'incident' : order === 19 ? 'fishing' : 'chapter-' + number);
 }
 
-// The guide's last three pieces are labelled drafts; everything before them is reviewed.
-function hasExpectedStatus(row: PreviewEntry, draft: boolean) {
-  if (row.draft !== (draft ? true : undefined)) return false;
-  if (!draft) return true;
-  return row.order === 20
-    ? row.kind === 'closing' && row.number === null && row.label === '尾声' && row.part === null
-    : row.kind === 'chapter' && row.number === row.order && row.label === '第' + row.order + '章' && row.part === 3;
+const pieceLabels: Record<Locale, { opening: string; closing: string; chapter: (number: number) => string }> = {
+  zh: { opening: '序', closing: '尾声', chapter: number => '第' + number + '章' },
+  en: { opening: 'Preface', closing: 'Afterword', chapter: number => 'Chapter ' + number },
+};
+
+// A chapter is numbered by its place, and its part is that of the chapter before it or the next one.
+function hasExpectedPlace({ kind, locale, order, number, label, part, partTitle }: PreviewEntry, before?: PreviewEntry) {
+  if (kind === 'opening' || kind === 'closing') return number === null && part === null && label === pieceLabels[locale][kind];
+  if (kind === 'chapter' && (number !== order || part === null || label !== pieceLabels[locale].chapter(number))) return false;
+  if (part === null) return true;
+  return Boolean(partTitle) && (part === before?.part ? partTitle === before.partTitle : part === (before?.part ?? 0) + 1);
 }
 
-function checkEntries(entries: readonly PreviewEntry[], key: string) {
+/** A translation has the same pieces in the same places, each under a title of its own. */
+function isTranslationOf(row: PreviewEntry, original: PreviewEntry | undefined) {
+  return original !== undefined && (['slug', 'kind', 'number', 'part'] as const).every(key => row[key] === original[key]) &&
+    row.title !== original.title && (row.partTitle === null || row.partTitle !== original.partTitle);
+}
+
+/** Refuses an edition with a piece out of place, a wrong label or a draft that does not say so. */
+export function checkEntries(entries: readonly PreviewEntry[], key: string, drafts: readonly string[] = [], original?: readonly PreviewEntry[]) {
+  if (original && original.length !== entries.length) throw new Error('Not the pieces of the original in ' + key);
   if (new Set(entries.map(row => row.slug)).size !== entries.length) throw new Error('Repeated slug in ' + key);
   for (const [order, row] of entries.entries()) {
     const place = key + '/' + String(order).padStart(2, '0');
     if (!row.title || row.order !== order || !hasExpectedSlug(row, order, entries.length - 1) ||
       row.source !== place + '.md' || !row.sha256) throw new Error('Invalid chapter at ' + place);
-    if (!hasExpectedStatus(row, row.bookId === 'guide' && order >= 18)) throw new Error('Invalid draft status or numbering at ' + place);
+    if (row.draft !== (drafts.includes(row.slug) ? true : undefined) || !hasExpectedPlace(row, entries[order - 1])) throw new Error('Invalid draft status or numbering at ' + place);
+    if (original && !isTranslationOf(row, original[order])) throw new Error('Not the piece of the original at ' + place);
   }
 }
 
@@ -78,7 +91,9 @@ export function previewEditions(): CatalogueEdition[] {
       const note = bookId + '-' + locale + (row.slug === 'about' ? '' : '-known-issues');
       if (!row.sha256 || row.source !== 'about/' + note + '.md') throw new Error('Invalid note at ' + key);
     }
-    checkEntries(entries, key);
+    const { drafts }: { id: string; drafts?: readonly string[] } = bookCatalog[bookId];
+    checkEntries(entries, key, drafts,
+      locale === 'en' && hasEdition(bookId, 'zh') ? index.entries.filter(row => row.bookId === bookId && row.locale === 'zh') : undefined);
     return [{ ...book, bookId, entries, about }];
   }));
 }

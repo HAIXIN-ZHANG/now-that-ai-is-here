@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { parseBasePath, withBasePath } from '../site/config/deployment.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { themeStorageKey } from '../site/theme/runtime.ts';
-import { bookCatalog, bookRoot, inCatalogue } from '../site/config/books.ts';
+import { bookCatalog, bookRoot, bookScope, hasEdition, inCatalogue, openEdition } from '../site/config/books.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { site } from '../site/config/site.ts';
 import { bookMapPath, volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
@@ -538,8 +538,8 @@ function verifyEntrance(html: string, page: string, locale: Locale) {
   assert.ok(linked(others).every(link => !link['aria-current']), `${page}: another book marked as the current one`);
   assert.deepEqual(linked(others).map(link => link.href), [
     basePath + bookSelectionPath(locale),
-    basePath + bookCatalog.life.editions[locale].home, basePath + bookCatalog.life.editions[locale].entry + 'opening/',
-    ...(locale === 'zh' ? [basePath + bookCatalog.guide.editions.zh.home, basePath + bookCatalog.guide.editions.zh.entry + 'opening/'] : []),
+    ...companions.filter(book => hasEdition(book.id, locale)).map(book => openEdition(book.id, locale))
+      .flatMap(({ home, entry }) => [basePath + home, basePath + entry + 'opening/']),
   ], `${page}: incorrect links to the other books`);
   const entry = locale === 'en' ? chapterPath(translations[0].entry, 'en') : chapterPath(chapters[0].entry);
   const start = main.slice(main.indexOf('id="start-reading"'), main.indexOf('id="edition-title"'));
@@ -638,7 +638,7 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   const [en, zh] = locale === 'en' ? [route, '/zh' + route] : [route.slice(3), route];
   verifyFeedLink(head, page, locale === 'zh');
   const languages = refs.filter(row => row.rel === 'alternate' && row.type !== 'application/rss+xml');
-  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId === 'guide' || target || kind === 'notice' || kind === 'bookshelf' || shelf && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
+  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId !== 'series' && inCatalogue(bookId) && !hasEdition(bookId, locale === 'en' ? 'zh' : 'en') || target || kind === 'notice' || kind === 'bookshelf' || shelf && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
     page + ': incorrect edition alternates');
   if (kind === 'chapter') {
     assert.equal(meta('vctw:chapter'), route.split('/').at(-2), page);
@@ -686,7 +686,8 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
       const landing = book.id === 'work' ? book.editions[locale].home
         : additional.find(item => item.kind === 'home' && item.bookId === book.id && item.locale === locale)?.route;
       if (!landing) {
-        assert.ok(!links.some(link => link.href?.includes('/books/production-guide/')), page + ': unadmitted guide link');
+        assert.ok(!links.some(link => link.href?.includes('/' + book.path)), page + ': link to a book without an edition here: ' + book.id);
+        assert.ok(html.includes(escapeHtml(bookScope(book.id, locale))), page + ': missing the line that says so: ' + book.id);
         continue;
       }
       const first = book.id === 'work' ? chapterPath(chapters[0].entry, locale)
