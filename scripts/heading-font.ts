@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { bookCatalog, booksIn } from '../site/config/books.ts';
 import { fontCharacters, headingFontFile, headingFontLimit, shelfFontFile } from '../site/content/heading-font.ts';
-import { practiceDirections } from '../site/content/practice-directions.ts';
+import { practiceDirections, practiceHeadings } from '../site/content/practice-directions.ts';
 import { publishedLog } from '../site/content/published-log.ts';
 import { readShelf, shelfDirectory, shelfHeadings } from '../site/content/shelf-books.ts';
 import { sourceSha256 } from './font-subset.ts';
@@ -22,7 +22,7 @@ async function siteTitles() {
   const openings = [...(await headingPages()).values()].flatMap(({ title, number, chapter }) => [title, number ?? '', chapter?.label ?? '']);
   const books = Object.values(bookCatalog).flatMap(({ editions }) => Object.values(editions).map(({ title }) => title));
   const updates = booksIn('zh').flatMap(({ id }) => publishedLog({ bookId: id, locale: 'zh' }).days[0]?.updates[0].title ?? []);
-  return [...ownWords, ...openings, ...books, ...practiceDirections().map(({ name }) => name), ...updates];
+  return [...ownWords, ...openings, ...books, ...practiceDirections().map(({ name }) => name), ...practiceHeadings, ...updates];
 }
 
 const missing = (titles: readonly string[], font: ReadonlySet<string>) => titles.filter(title => [...title].some(character => !font.has(character)));

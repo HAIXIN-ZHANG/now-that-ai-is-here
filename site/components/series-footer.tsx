@@ -1,7 +1,7 @@
 'use client';
 
 import { useReaderTone } from '../theme/use-reader-tone.ts';
-import { useSyncExternalStore, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { bookCatalog, bookRoot, bookShortName, hasEdition, inCatalogue, openEdition, readingRoot, type BookId, type ShelfFacts } from '../config/books.ts';
 import { getMessages, languageSwitchTarget, localePath, type Locale } from '../config/i18n.ts';
@@ -11,17 +11,11 @@ import { shelfKinds, shelfPath } from '../config/shelf-section.ts';
 import { site } from '../config/site.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { AppearanceControl } from './appearance-control.tsx';
+import { useWide } from './ui/use-wide.ts';
 import { volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofs, volumeTwoProofLabel } from '../content/downloads.ts';
 import { withBasePath } from '../config/deployment.ts';
 import { usePathname } from 'next/navigation';
 import { seriesFooter } from '../styled-system/recipes/series-footer.js';
-
-const wide = () => matchMedia('(min-width: 768px)');
-function subscribe(change: () => void) {
-  const media = wide();
-  media.addEventListener('change', change);
-  return () => media.removeEventListener('change', change);
-}
 
 export function VolumeTwoDownload({ locale }: { locale: Locale }) {
   return <a data-volume-two-proof={locale} download
@@ -83,7 +77,7 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
   locale: Locale; bookId?: BookId; recovery?: boolean; shelf?: ShelfFacts & { alternate?: string };
 }) {
   const { tone } = useReaderTone();
-  const columns = useSyncExternalStore(subscribe, () => wide().matches, () => false);
+  const columns = useWide();
   const zh = locale === 'zh';
   const messages = getMessages(locale);
   const pathname = usePathname();

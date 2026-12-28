@@ -6,7 +6,7 @@ import { shelfName } from '../../config/shelf-section.ts';
 import { sectionName } from '../../config/sections.ts';
 import { site } from '../../config/site.ts';
 import { allPlaces, howToUsePath } from '../../content/practice.ts';
-import { listPicture, practiceDirections } from '../../content/practice-directions.ts';
+import { placePictures, practiceDirections } from '../../content/practice-directions.ts';
 import { homeData } from '../../content/structured-data.ts';
 import { landingPage } from '../../styled-system/recipes/landing-page.js';
 import { BookChoiceAnchor } from '../book-choice-anchor.tsx';
@@ -52,7 +52,6 @@ function EnglishPractice() {
 export async function LandingPage({ locale }: { locale: Locale }) {
   const zh = locale === 'zh';
   const books = await shelfItems(locale), places = zh ? allPlaces() : [];
-  const pictures = Object.fromEntries(places.map(({ list }) => [list, listPicture(list)]));
   return <SeriesPage className={landingPage()} locale={locale}>
     <StructuredData data={homeData(locale)} />
     <MovedAnchor locale={locale} />
@@ -61,7 +60,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
     <div className="landing-body">
       <section className="landing-opening">
         {zh ? <ChineseOpening /> : <EnglishOpening />}
-        <ContinueStrip locale={locale} books={books} practice={zh ? { places, pictures } : undefined} />
+        <ContinueStrip locale={locale} books={books} practice={zh ? { places, pictures: placePictures(places) } : undefined} />
       </section>
       <ArrivingSections>
         <LandingPanel id="read" title={sectionName('books', locale)} line={zh && <><span>三本书，</span><span>聊软件、工作和下班后的日子。</span></>}>

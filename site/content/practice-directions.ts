@@ -1,15 +1,16 @@
 import {
-  listPath, practiceList, practicePaths, practiceProject, practiceTopic, type PracticeList,
+  listPath, practiceFields, practiceList, practicePaths, practiceProject, practiceTopic, type PracticeList, type PracticePlace,
 } from './practice.ts';
 
-// The six ways into the practice section on the Chinese landing page. A model is a pair of files in
+// The six ways into the practice section, on the home page and on its own page. A model is a set of files in
 // site/public/practice-models. A path is a direction in practice-catalogue.json, or the starter project.
-type Direction = { model: string; name: string; note: string; path: string; unit?: string };
+// `lists` names the links on the practice page when there is more than one. The home page opens `path`.
+type Direction = { model: string; name: string; note: string; path: string; unit?: string; lists?: Record<string, string> };
 const directions: readonly Direction[] = [
   { model: 'compass', name: '还没想好', note: '从零做出一个网页', path: practiceProject.slug },
   { model: 'web-page', name: '前端', note: '喜欢界面和交互', path: 'frontend' },
-  { model: 'database', name: '后端', note: '喜欢数据和系统', path: 'backend-node', unit: '个基础主题' },
-  { model: 'layers', name: '全栈', note: '自己做完一个应用', path: 'full-stack' },
+  { model: 'database', name: '后端', note: '喜欢数据和系统', path: 'backend-node', unit: '个基础主题', lists: { 'backend-node': '用 Node.js', 'backend-python': '用 Python' } },
+  { model: 'layers', name: '全栈', note: '自己做完一个应用', path: 'full-stack', lists: { 'full-stack': '看这份清单', 'full-stack-with-ai': '再加上 AI' } },
   { model: 'chip', name: 'AI 应用', note: '想把 AI 做进产品', path: 'ai-engineer' },
   { model: 'laptop', name: '用 AI 写代码', note: '会一点，想用好它', path: 'coding-with-ai' },
 ];
@@ -29,11 +30,22 @@ export function writtenTopicsOn(slug: string): number {
   return written;
 }
 
-export const practiceDirections = () => directions.map(({ path, unit = '个主题', ...direction }) =>
-  ({ ...direction, href: listPath(path), count: `${writtenTopicsOn(path)} ${unit}` }));
+export const practiceDirections = () => directions.map(({ path, unit = '个主题', model, name, note }) =>
+  ({ model, name, note, href: listPath(path), count: `${writtenTopicsOn(path)} ${unit}` }));
+
+/** The directions on the practice page, without the starter project, which has its own card there. */
+export const directionLinks = () => directions.filter(({ path }) => path !== practiceProject.slug).map(({ model, name, path, lists = { [path]: '看这份清单' } }) =>
+  ({ model, name, links: Object.entries(lists).map(([slug, label]) => ({ href: listPath(slug), label })) }));
 
 /** The picture beside a place in this list: that of the first direction with the list. The project's own is the web page it makes. */
 export function listPicture(slug: string): string {
   const direction = directions.find(({ path }) => path !== practiceProject.slug && listsOn(path).some(list => list.slug === slug));
   return direction?.model ?? 'web-page';
 }
+
+/** The picture for each list that these places belong to. */
+export const placePictures = (places: readonly PracticePlace[]) => Object.fromEntries(places.map(({ list }) => [list, listPicture(list)]));
+
+/** What the practice page sets in the heading font. */
+export const practiceHeadings = ['动手做', '你现在在哪一步？', '从零开始', '会一点，想补缺的', '已经有方向了？', '只想补一样？', '陶艺课',
+  ...directionLinks().map(({ name }) => name), ...practiceFields];

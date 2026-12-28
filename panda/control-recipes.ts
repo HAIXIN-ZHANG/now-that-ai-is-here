@@ -126,9 +126,5 @@ export const rowList = defineRecipe({
     '& details > div > small': { display: 'inline-flex', alignItems: 'center', minHeight: touch },
     '& details > div': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '22px', paddingBottom: '8px' },
     '& details.fold-rows': { paddingInline: 0, '& > summary': { padding: '13px 18px' }, '& > div': { display: 'block', padding: 0, borderTop: hairline } },
-    '& .row-links': {
-      display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 12px', gridColumn: '1 / -1',
-      minHeight: '52px', paddingInline: '18px', font: '500 1rem/1.5 token(fonts.ui)', '& > span': { display: 'flex', flexWrap: 'wrap', gap: '0 20px' },
-    },
   },
 });

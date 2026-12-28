@@ -9,6 +9,8 @@ import { CheckBox } from '../ui/check-box.tsx';
 import { CopyButton, type CopyButtonProps } from '../ui/copy-button.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
 import { PrimaryLink } from '../ui/primary-link.tsx';
+import { useWide } from '../ui/use-wide.ts';
+import { PracticePicture } from './practice-picture.tsx';
 import { firstUnknown, mark, moveOn, rememberPlace, topicOf, usePractice } from './practice-progress.ts';
 
 const manual = { failed: '没复制成功，在下面手动复制', manual: '手动复制这段文字' };
@@ -56,10 +58,14 @@ export function useResume(places: readonly PracticePlace[]) {
   return { last, next: firstUnknown(list, known, list.indexOf(last)) };
 }
 
-export function ResumePractice({ places }: { places: readonly PracticePlace[] }) {
-  const { next: place } = useResume(places);
-  if (!place) return null;
-  return <PlaceCard action="接着来" place={place.place} title={place.title} note="只保存在这台设备上" href={place.href} />;
+/** `pictures` names the model beside a place, for each list. */
+export function PracticeStrip({ place, pictures }: { place: PracticePlace; pictures: Record<string, string> }) {
+  return <PlaceCard action="接着来" place={place.place} title={place.title} href={place.href}
+    picture={<span className="resume-model"><PracticePicture model={pictures[place.list]} /></span>} />;
+}
+export function ResumePractice({ places, pictures }: { places: readonly PracticePlace[]; pictures: Record<string, string> }) {
+  const { next } = useResume(places);
+  return next ? <PracticeStrip place={next} pictures={pictures} /> : null;
 }
 
 // The first written topic the reader has not marked as known.
@@ -89,6 +95,13 @@ export function ProjectAction({ places }: { places: readonly (PracticePlace & { 
   if (!next) return null;
   const started = at >= 0 || places.some(place => known.includes(topicOf(place.id)));
   return <PrimaryLink href={next.href}>{started ? `接着做第 ${next.position} 个` : `从第 ${next.position} 个开始`}</PrimaryLink>;
+}
+
+/** One field and its lists: open in columns, and folded on phones. */
+export function PracticeField({ name, state, open, children }: { name: string; state: string; open: boolean; children: ReactNode }) {
+  const heading = <><h3>{name}</h3><small>{state}</small></>;
+  return useWide() ? <section><div className="practice-field-name">{heading}</div>{children}</section>
+    : <details open={open}><summary className="practice-field-name">{heading}</summary>{children}</details>;
 }
 
 const wide = () => window.matchMedia('(min-width: 1000px)');
