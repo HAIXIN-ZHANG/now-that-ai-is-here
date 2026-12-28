@@ -213,6 +213,11 @@ export const globalCss = defineGlobalStyles({
     },
     '& p, & ul, & ol, & blockquote': { marginBlock: '1em' },
     '& li > p': { marginBlock: 'token(spacing.control.gap)' },
+    // A break between scenes: a line of its own in the reader's text size, with three quiet marks in the middle.
+    '& > hr': {
+      height: 'auto', marginBlock: '1em', border: 0, color: 'token(colors.fg.muted)', textAlign: 'center',
+      '&::before': { content: '"＊　＊　＊"', fontSize: '.75em' },
+    },
     '& ul, & ol': { paddingInlineStart: 'token(spacing.card.padding)' },
     '& li': { marginBlock: 'token(spacing.control.gap)' },
     '& blockquote': { marginInline: 0, paddingInlineStart: 'token(spacing.card.padding)', borderInlineStart: 'token(borderWidths.stroke.focus) solid token(colors.border.control)', color: 'token(colors.fg.muted)' },

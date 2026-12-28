@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
 import { penName } from '../site/config/rights.ts';
-import { readShelf } from '../site/content/shelf-books.ts';
+import { isSceneBreak, readShelf } from '../site/content/shelf-books.ts';
 import { newBook } from './shelf.ts';
 import { stop } from './shelf-state.ts';
 
@@ -140,8 +140,8 @@ function chapterLevel(pieces: readonly Piece[], wanted?: number) {
   return (levels.find(({ times }) => times > 1) ?? levels[0] ?? stop('No heading was found. In Word use the heading styles, in Markdown # lines, and in plain text lines such as 第一章, 第1章, 序, 番外, 尾声 or Chapter 1')).level;
 }
 
-// Markdown marks in a story are letters like any other. Only the ones that could change the text need a backslash.
-const literal = (line: string) => line.replace(/[\\`*_[\]<>&|~]/g, '\\$&').replace(/^([#+=-]|\d+(?=[.)]))/, (mark, start) => /\d/.test(start) ? start + '\\' : '\\' + mark);
+// Markdown marks in a story are letters like any other, but for a break between scenes. Only the ones that could change the text need a backslash.
+const literal = (line: string) => isSceneBreak(line) ? '***' : line.replace(/[\\`*_[\]<>&|~]/g, '\\$&').replace(/^([#+=-]|\d+(?=[.)]))/, (mark, start) => /\d/.test(start) ? start + '\\' : '\\' + mark);
 
 const bare = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 

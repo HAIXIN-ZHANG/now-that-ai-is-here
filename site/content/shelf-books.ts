@@ -47,10 +47,13 @@ export type ShelfBook = ShelfGroups & {
 };
 export type Shelf = ShelfNames & { books: ShelfBook[] };
 
+/** A break between scenes: a line of three or more of one usual mark, with or without spaces. Two dashes alone are somebody's silence. */
+export const isSceneBreak = (line: string) => /^\s*([*＊\-－—※☆★◇◆·・•])(?:\s*\1){2,}\s*$/.test(line);
+
 /** Plain text has no markup: the first line is the title and every other line is a paragraph. */
 export function plainTextToMarkdown(text: string) {
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  return lines.map((line, index) => index && /^(?:\* ?){3,}$|^-{3,}$/.test(line) ? '***'
+  return lines.map((line, index) => index && isSceneBreak(line) ? '***'
     : (index ? '' : '# ') + line.replace(/[!-/:-@[-`{-~]/g, '\\$&')).join('\n\n');
 }
 

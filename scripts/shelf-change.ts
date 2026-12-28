@@ -131,7 +131,7 @@ function chosenTexts(book: ShelfBook, wanted: readonly string[]) {
   return [...new Set(chosen)];
 }
 
-const paragraphs = (markdown: string) => new Set(markdown.split(/\n\s*\n/).slice(1).map(text => text.trim()).filter(Boolean));
+const paragraphs = (markdown: string) => new Set(markdown.split(/\n\s*\n/).slice(1).map(text => text.trim()).filter(text => text && text !== '***'));
 
 /** A number belongs to one text. The same title or a fifth of the same paragraphs makes a revision. Anything else is another chapter. */
 function isRevision(titles: readonly [string, string], files: readonly [string, string]) {

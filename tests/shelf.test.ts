@@ -12,7 +12,7 @@ import { applyChange, changedFiles, discardChange, planPublish, planWithdraw, ty
 import { titleFont } from '../scripts/shelf-font.ts';
 import { describePublish, describeWithdraw, leftToFill, notTaken } from '../scripts/shelf-report.ts';
 import { recoverShelf, requireShelf } from '../scripts/shelf-state.ts';
-import { plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
+import { isSceneBreak, plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
 import {
   booksPerBatch, filterOptions, filterShelf, moreOfTopics, readShelfAddress, rowEdition, searchShelf, seriesBooks, shelfAddress, shelfOrders,
   similarBooks, sortShelf, type RowEdition, type ShelfList, type ShelfRow,
@@ -489,6 +489,10 @@ test('one manuscript file becomes a private book, split at its headings', t => {
   const styled = word(paragraph('起雾', 'a1') + paragraph('甲 &amp; 乙。') + '<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>别给人看</w:t></w:r></w:p>' + paragraph('靠岸', 'a1') + paragraph('丙。'));
   assert.deepEqual(styled.chapters.map(({ content }) => content), ['起雾\n甲 & 乙。\n', '靠岸\n丙。\n']);
   assert.match(styled.warnings.join(), /1 pieces of hidden text/);
+  // Smaller headings make the chapter Markdown, where the marks of a break would be escaped like any other.
+  const centred = '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t>＊　＊　＊</w:t></w:r></w:p>';
+  assert.equal(word(paragraph('起雾', 'a1') + '<w:p><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:r><w:t>夜里</w:t></w:r></w:p>' + paragraph('甲。') + centred + paragraph('* * *') + paragraph('——')).chapters[0].content,
+    '# 起雾\n\n## 夜里\n\n甲。\n\n***\n\n***\n\n——\n');
   assert.deepEqual(split(word(paragraph('第一章') + paragraph('甲。') + paragraph('第二章') + paragraph('乙。'))), ['01.txt 第一章', '02.txt 第二章']);
   // The title and the author of the book are no preface, in the Title style or as plain lines. Any other words there are.
   const titled = word(paragraph('另一个书名', 'a3') + paragraph('作者：虚构作者') + paragraph('起雾', 'a1') + paragraph('甲。') + paragraph('靠岸', 'a1') + paragraph('乙。'));
@@ -657,6 +661,8 @@ test('a book that is unclear about its rights, dates or category stops the build
 test('plain text keeps its characters and its paragraphs', () => {
   assert.equal(plainTextToMarkdown('虚构的渡口\r\n\r\n　　第一段 *星号*\r\n1. 不是列表\n***\n'),
     '# 虚构的渡口\n\n第一段 \\*星号\\*\n\n1\\. 不是列表\n\n***');
+  for (const line of ['＊　＊　＊', '***', '* * *', '-----', '－－－', '— — —', '———', '※※※', '☆ ☆ ☆', '★★★', '◇　◇　◇', '◆◆◆', '···', '・・・', '• • • •']) assert.ok(isSceneBreak(line), line);
+  for (const line of ['——', '— —', '……', '………', '**', '＊　＊', '*＊*', '——嗯。', '＊注＊＊', '- - x -', '……——']) assert.ok(!isSceneBreak(line), line);
 });
 
 test('only the preview’s own development server can see private books', t => {
