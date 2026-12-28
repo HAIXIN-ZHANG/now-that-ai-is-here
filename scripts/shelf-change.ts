@@ -8,7 +8,7 @@ import { checkSpelling, locales, movedTo, numbersUsed, writtenToTheEnd, type Boo
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { parseMarkdown } from '../site/content/markdown.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
-import { holdsLock, lockShelf, oldShelf, stop, unlockShelf } from './shelf-state.ts';
+import { holdsLock, lockShelf, oldShelf, putShelfBack, stop, unlockShelf } from './shelf-state.ts';
 
 export const today = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
 export const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
@@ -20,7 +20,7 @@ export type Places = {
   titleFont?: (titles: readonly string[]) => Buffer | null;
 };
 type Files = Map<string, Buffer>;
-export type Change = { places: Places; id: string; before: Files; after: Files; book: ShelfBook; candidate: string };
+export type Change = { places: Places; id: string; before: Files; after: Files; book: ShelfBook; candidate: string; /** What gives the lock back. */ lock: string };
 
 function filesOf(directory: string): Files {
   const files: Files = new Map();
@@ -53,32 +53,33 @@ type Plan = { id: string; edit: (folder: string, shelf: string) => void };
  */
 function planChange<Prepared extends Plan>(places: Places, prepare: (open: Shelf) => Prepared): Change & Prepared {
   const { shelf, work } = places, candidate = path.join(work, 'shelf-candidate');
-  lockShelf(shelf, work);
+  const lock = lockShelf(work);
   try {
+    putShelfBack(shelf, work);
     const before = filesOf(shelf), plan = prepare(readShelf(shelf));
     rmSync(candidate, { recursive: true, force: true });
     cpSync(shelf, candidate, { recursive: true, filter: file => path.basename(file) !== '.DS_Store' });
     plan.edit(path.join(candidate, plan.id), candidate);
     if (places.titleFont) writeTitleFont(candidate, places.titleFont);
     const book = readShelf(candidate).books.find(item => item.id === plan.id)!;
-    return { ...plan, places, before, after: filesOf(candidate), book, candidate };
+    return { ...plan, places, before, after: filesOf(candidate), book, candidate, lock };
   } catch (error) {
-    discardChange({ candidate, places });
+    discardChange({ candidate, places, lock });
     throw error;
   }
 }
 
-export function discardChange({ candidate, places }: Pick<Change, 'candidate' | 'places'>) {
-  if (!holdsLock(places.work)) return;
+export function discardChange({ candidate, places, lock }: Pick<Change, 'candidate' | 'places' | 'lock'>) {
+  if (!holdsLock(places.work, lock)) return;
   rmSync(candidate, { recursive: true, force: true });
-  unlockShelf(places.work);
+  unlockShelf(places.work, lock);
 }
 
 /** Puts the checked shelf in place. If that fails, the old one goes back as it was. */
 export function applyChange(change: Change) {
-  const { places: { shelf, work }, before, after, candidate } = change;
+  const { places: { shelf, work }, before, after, candidate, lock } = change;
   const old = oldShelf(work);
-  if (!holdsLock(work)) stop('This command no longer holds the lock on book/shelf. Nothing was written. Run it again');
+  if (!holdsLock(work, lock)) stop('This command no longer holds the lock on book/shelf. Nothing was written. Run it again');
   try {
     if (!same(filesOf(shelf), before) || !same(filesOf(candidate), after)) stop('book/shelf changed in the meantime. Nothing was written. Run the command again');
     rmSync(old, { recursive: true, force: true });

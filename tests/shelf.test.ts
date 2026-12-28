@@ -313,8 +313,8 @@ test('one command at a time changes the shelf, from its first look at it to the 
   assert.throws(() => publish('boat', ['01'], '2026-01-01'), busy);
   assert.throws(() => planWithdraw(places, 'boat', ['all']), busy);
   assert.throws(() => recoverShelf(path.join(places.work, 'no-shelf'), places.work), busy);
-  discardChange({ places, candidate: path.join(places.work, 'shelf-candidate') });
-  assert.equal(readFileSync(lock, 'utf8'), String(other.pid), 'only its owner takes the lock away');
+  discardChange({ places, candidate: path.join(places.work, 'shelf-candidate'), lock: `${process.pid} another call` });
+  assert.ok(readFileSync(lock, 'utf8').startsWith(other.pid + ' '), 'only its owner takes the lock away');
   assert.equal(bytes(), before);
   writeSync(pipe, words);
   closeSync(pipe);
@@ -324,11 +324,30 @@ test('one command at a time changes the shelf, from its first look at it to the 
   publish('boat', ['01'], '2026-01-02');
   assert.deepEqual(Object.keys(readShelf(shelf).tags), ['light', 'sea'], 'neither change lost the other');
   // Nobody can tell here whether an old or unreadable lock still counts, so the author removes it.
-  for (const owner of ['', 'x', '999999']) {
+  // A process number can come round again, so this one's own number proves nothing.
+  for (const owner of ['', 'x', '999999', String(process.pid)]) {
     writeFileSync(lock, owner);
     assert.throws(() => publish('boat', ['details']), /If none is running, one was interrupted: delete .+lock and run this again/, owner);
+    assert.throws(() => recoverShelf(path.join(places.work, 'no-shelf'), places.work), /at work on book\/shelf/, owner);
     assert.equal(readFileSync(lock, 'utf8'), owner);
   }
+});
+
+test('only the call that took the lock gives it back', t => {
+  const { places, drafts, shelf, change, bytes } = folders(t), lock = path.join(places.work, 'lock');
+  newBook(drafts, shelf, 'Invented Boat', 'boat');
+  change('boat', { category: 'tales' });
+  const first = planPublish(places, 'boat', ['01']);
+  discardChange(first);
+  const second = planPublish(places, 'boat', ['01']), before = bytes(), held = readFileSync(lock, 'utf8');
+  // The same process, and the same candidate folder, but an earlier call.
+  discardChange(first);
+  assert.throws(() => applyChange(first), /no longer holds the lock/);
+  assert.throws(() => planPublish(places, 'boat', ['01']), /at work on book\/shelf/);
+  assert.throws(() => recoverShelf(path.join(places.work, 'no-shelf'), places.work), /at work on book\/shelf/);
+  assert.deepEqual([readFileSync(lock, 'utf8'), bytes()], [held, before]);
+  applyChange(second);
+  assert.deepEqual([existsSync(lock), readShelf(shelf).books.length], [false, 1]);
 });
 
 test('publishing builds the font of the shelf titles from the public ones alone', t => {

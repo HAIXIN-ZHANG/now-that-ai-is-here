@@ -1,5 +1,6 @@
 // What a shelf command that was killed can leave behind, and how the next command deals with it.
 // Nothing here reads a book, so `npm run codegen` can start with it. Run as a script, it puts the shelf back.
+import { randomUUID } from 'node:crypto';
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +14,7 @@ export const oldShelf = (folder: string) => path.join(folder, 'shelf-before');
 const lockFile = (folder: string) => path.join(folder, 'lock');
 const previewFile = path.join(work, 'preview');
 
-/** The process that holds the lock, or nothing when no one does or the file does not say. */
+/** What the lock says of its owner: a process number for the message, and a word that only the call that took it knows. */
 function lockOwner(file: string) {
   try { return readFileSync(file, 'utf8'); } catch { return ''; }
 }
@@ -21,31 +22,36 @@ function lockOwner(file: string) {
 /**
  * One command at a time, from its first look at the shelf until its change is written or dropped. The lock is
  * linked into place with its owner already in it, so nobody can see it empty. Whether an old one still counts
- * cannot be told safely from here, so nothing but its owner or the author removes it.
+ * cannot be told safely from here, so nothing but its owner or the author removes it. Returns what gives it back.
  */
-export function lockShelf(shelf: string, folder: string) {
-  const file = lockFile(folder), mine = `${file}-${process.pid}`;
+export function lockShelf(folder: string) {
+  const file = lockFile(folder), token = randomUUID(), lock = `${process.pid} ${token}`, mine = `${file}-${token}`;
   mkdirSync(folder, { recursive: true });
-  writeFileSync(mine, String(process.pid));
+  writeFileSync(mine, lock);
   try { linkSync(mine, file); } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-    const owner = Number(lockOwner(file));
+    const owner = Number.parseInt(lockOwner(file));
     stop(`Another shelf command${owner ? `, process ${owner},` : ''} is at work on book/shelf. Finish it first. If none is running, one was interrupted: delete ${file} and run this again`);
   } finally { rmSync(mine, { force: true }); }
-  // A command that was killed in the middle of the exchange left the old shelf aside. Put it back.
+  return lock;
+}
+export const holdsLock = (folder: string, lock: string) => lockOwner(lockFile(folder)) === lock;
+export function unlockShelf(folder: string, lock: string) {
+  if (holdsLock(folder, lock)) rmSync(lockFile(folder));
+}
+
+/** A command that was killed in the middle of the exchange left the old shelf aside. Whoever holds the lock puts it back. */
+export function putShelfBack(shelf: string, folder: string) {
   if (existsSync(shelf) || !existsSync(oldShelf(folder))) return false;
   renameSync(oldShelf(folder), shelf);
   return true;
-}
-export const holdsLock = (folder: string) => lockOwner(lockFile(folder)) === String(process.pid);
-export function unlockShelf(folder: string) {
-  if (holdsLock(folder)) rmSync(lockFile(folder));
 }
 
 /** Only puts an interrupted shelf back. */
 export function recoverShelf(shelf: string, folder: string) {
   if (existsSync(shelf)) return false;
-  try { return lockShelf(shelf, folder); } finally { unlockShelf(folder); }
+  const lock = lockShelf(folder);
+  try { return putShelfBack(shelf, folder); } finally { unlockShelf(folder, lock); }
 }
 
 /** Without this a build would quietly publish a site that has lost its shelf. */
