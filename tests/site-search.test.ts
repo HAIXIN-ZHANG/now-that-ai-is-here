@@ -83,8 +83,9 @@ test('books keep their chapters, sections and paragraphs, in one language only',
     assert.deepEqual([search(first.title, ['books'])[0].rows[0].href], [first.href]);
   }
   for (const [word, pattern] of [['Lin', /\blin\b/i], ['cat', /\bcat\b/i]] as const) {
-    const [{ rows }] = english(word, ['books']);
-    assert.match([rows[0].title, ...rows[0].preview].join(' '), pattern);
+    // A chapter's title may match by the beginning of a longer word, such as Link, and comes before any section.
+    const first = english(word, ['books'])[0].rows.find(row => row.kind === 'section')!;
+    assert.match([first.title, ...first.preview].join(' '), pattern);
   }
   assert.ok(english('brows', ['books'])[0].rows.length, 'the beginning of a word is enough');
   assert.deepEqual(english('课程报名系统', all), [], 'English search offers no Chinese checklist');
