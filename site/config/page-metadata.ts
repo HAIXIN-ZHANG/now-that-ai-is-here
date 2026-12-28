@@ -3,6 +3,7 @@ import { bookCatalog, inCatalogue, type BookId } from './books.ts';
 import { withBasePath } from './deployment.ts';
 import { getMessages, localePath, type Locale } from './i18n.ts';
 import { shareImage, type ShareSection } from './share-images.ts';
+import { siteSections } from './site-sections.ts';
 import { site } from './site.ts';
 
 type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' | 'bookshelf' | 'notice' }
@@ -30,13 +31,17 @@ function languageLinks(locale: Locale, route: string, alternate: string) {
 /** What the update log and the feed hold. */
 export const updatesText = { zh: '书稿修订与出版公告', en: 'Book revisions and publication notes' };
 
+const sectionNames = (locale: Locale) => siteSections(locale).map(({ name }) => name).join(locale === 'zh' ? '，' : ', ');
+const shelfName = (locale: Locale) => siteSections(locale).find(({ id }) => id === 'shelf')?.name;
+
+/** Both take in the shelf by themselves once it has a book. The English description names only what can be read in English. */
 export const homeText = {
   zh: {
-    title: '既然 AI 已经来了：慢慢读，动手做',
-    description: '三本写 AI 和日子的书，一套从零开始的动手清单。慢慢读，或者挑个方向，让你的 AI 带着你做。网站免费，不用注册。',
+    title: `${site.name.zh}：${sectionNames('zh')}`,
+    description: `三本写 AI 和日子的书，一套从零开始的动手清单${shelfName('zh') ? `，还有一个叫${shelfName('zh')}的书架` : ''}。慢慢读，或者挑个方向，让你的 AI 带着你做。网站免费，不用注册。`,
   },
   en: {
-    title: 'Now That AI Is Here: books on software, work and everyday life',
+    title: `${site.name.en}: ${shelfName('en') ? sectionNames('en') : 'books on software, work and everyday life'}`,
     description: 'What happens after AI writes the code, and where does the saved time go? Two books to read in English, free and without an account.',
   },
 };

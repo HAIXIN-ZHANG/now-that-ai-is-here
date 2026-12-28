@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readSearchPage, verifySearchPages } from '../scripts/search-information.ts';
 import { homeText } from '../site/config/page-metadata.ts';
+import { shelfIsOpen } from '../site/config/shelf-open.ts';
 import { openingText, projectDescription, topicDescription } from '../site/content/page-descriptions.ts';
 import { practiceLists, practiceTitle, practiceTopic } from '../site/content/practice.ts';
 import { bookData, homeData, practiceTopicData, safeJson } from '../site/content/structured-data.ts';
@@ -56,9 +57,9 @@ test('the export check accepts matching pages and rejects mistakes search engine
 
 test('both home pages use the agreed titles and descriptions', () => {
   assert.deepEqual(homeText, {
-    zh: { title: '既然 AI 已经来了：慢慢读，动手做',
-      description: '三本写 AI 和日子的书，一套从零开始的动手清单。慢慢读，或者挑个方向，让你的 AI 带着你做。网站免费，不用注册。' },
-    en: { title: 'Now That AI Is Here: books on software, work and everyday life',
+    zh: { title: '既然 AI 已经来了：慢慢读，动手做' + (shelfIsOpen ? '，随便写' : ''),
+      description: '三本写 AI 和日子的书，一套从零开始的动手清单' + (shelfIsOpen ? '，还有一个叫随便写的书架' : '') + '。慢慢读，或者挑个方向，让你的 AI 带着你做。网站免费，不用注册。' },
+    en: { title: 'Now That AI Is Here: ' + (shelfIsOpen ? 'Books, Practice, Fiction & Essays' : 'books on software, work and everyday life'),
       description: 'What happens after AI writes the code, and where does the saved time go? Two books to read in English, free and without an account.' },
   });
   assert.equal(practiceTitle, '动手做：让 AI 带着你学编程');
