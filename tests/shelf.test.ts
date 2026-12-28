@@ -196,6 +196,25 @@ test('a move takes exactly the same text in every language, and a revision is a 
   assert.equal(publish('boat', ['zh/03'], '2026-01-03').book.editions.zh!.corrected, '2026-01-03');
 });
 
+test('a chapter with a new number names the file that is still at the old one in the other language', t => {
+  const { places, drafts, shelf, write, change, publish } = folders(t);
+  newBook(drafts, shelf, '虚构的船', 'boat');
+  mkdirSync(path.join(drafts, 'boat/en'));
+  change('boat', { category: 'tales', title: { zh: '虚构的船', en: 'Invented Boat' } });
+  for (const [file, text] of [['zh/01', '# 相逢\n\n甲。\n'], ['en/01', '# Boat\n\nHello.\n'], ['en/02', '# Storm\n\nRain.\n']]) write(`boat/${file}.md`, text);
+  publish('boat', ['all', 'en/all'], '2026-01-01');
+  applyChange(planWithdraw(places, 'boat', ['en/01'], '2026-01-02'));
+  const rename = (from: string, to: string) => renameSync(path.join(drafts, 'boat', from), path.join(drafts, 'boat', to));
+  rename('zh/01.md', 'zh/05.md');
+  assert.throws(() => publish('boat', ['05']), /zh\/05\.md has the title of zh\/01\.md.*say so with moved in book\.json/);
+  change('boat', { moved: { '01': '05' } });
+  assert.throws(() => publish('boat', ['05']), /boat\/en\/01\.md is in the way.*Rename that file to 05\.md/);
+  // Doing what it says is enough, and the withdrawn text stays private.
+  rename('en/01.md', 'en/05.md');
+  const { editions } = publish('boat', ['05'], '2026-01-03').book;
+  assert.deepEqual([editions.zh!.former, editions.en!.former, editions.en!.entries.map(row => row.slug)], [{ '01': '05' }, { '01': null }, ['02']]);
+});
+
 test('02 and 002 are one chapter, and its address keeps the first spelling', t => {
   const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
   newBook(drafts, shelf, 'Invented Boat', 'boat');

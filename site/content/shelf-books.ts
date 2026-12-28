@@ -91,23 +91,29 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
   if (other) fail(`${locale}/${other.name} is not a chapter. Name chapters 01.md or 01.txt`);
   const files = names.map(name => ({ name, slug: name.split('.')[0], file: Number.parseInt(name) }));
   const texts = files.map(chapter => ({ ...chapter, order: chapter.file && (places[chapter.slug] ?? chapter.file) })).sort((a, b) => a.order - b.order);
-  const seen = new Set<number>(), titles = new Set<string>();
-  texts.forEach(({ slug, file: number, order }, index) => {
+  const seen = new Set<number>(), titles = new Map<string, string>();
+  texts.forEach(({ name, slug, file: number, order }, index) => {
     if (seen.has(number)) fail(`${locale} has two files for chapter ${number}`);
     seen.add(number);
     if (order === texts[index - 1]?.order) fail(`${locale} shows two chapters as number ${order}. Correct places in book.json`);
     // An address keeps its text, or a saved place would open a stranger.
-    if (Object.hasOwn(moved, slug) || movedTo(file, locale, slug) === null) {
-      fail(`${locale}/${slug} was moved or withdrawn. A used number never gets another text`);
+    // `moved` counts for both languages, so the text in the other one is often what is left at the old number.
+    if (Object.hasOwn(moved, slug)) {
+      const now = moved[slug], free = !files.some(other => other.file === Number(now));
+      fail(`${path.join(folder, name)} is in the way, because moved in book.json sends chapter ${slug} to ${now} in both languages. ` +
+        (free ? `Rename that file to ${now}${path.extname(name)}` : `${locale}/${now} is there already, so give that file a number that was never used or take it out of the folder`));
     }
+    if (movedTo(file, locale, slug) === null) fail(`${locale}/${slug} was withdrawn. A used number never gets another text`);
   });
   const entries = texts.map(({ name, slug, order }): PreviewEntry => {
     let text;
     try { text = parseText(path.join(folder, name)); }
     catch (error) { return fail(`${locale}/${name}: ${(error as Error).message}`); }
     // Two browser tabs or two search results must not read the same.
-    if (!text.title.trim() || titles.has(text.title)) fail(`${locale}/${name}: give each chapter its own title`);
-    titles.add(text.title);
+    const twin = titles.get(text.title);
+    if (twin) fail(`${locale}/${name} has the title of ${locale}/${twin}. Give each chapter its own title, or if ${slug} is that chapter with a new number, say so with moved in book.json`);
+    if (!text.title.trim()) fail(`${locale}/${name}: give each chapter its own title`);
+    titles.set(text.title, name);
     const { characters, words } = readingLength(text.tree);
     length.characters += characters;
     length.words += words;
