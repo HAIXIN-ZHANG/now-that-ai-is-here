@@ -504,6 +504,8 @@ export const semanticTokens = defineSemanticTokens({
           "_dark": "{colors.palette.darkControl}"
         }
       },
+      // The edge of a search field: 3:1 on the field and on the window around it.
+      "field": { "value": { "base": "#75839d", "_osDark": { "_system": "#6d7b94" }, "_dark": "#6d7b94" } },
       "focus": {
         "value": {
           "base": "{colors.palette.ink}",

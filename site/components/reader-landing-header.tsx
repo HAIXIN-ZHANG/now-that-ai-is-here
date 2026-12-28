@@ -19,7 +19,7 @@ function SiteMark() {
 
 const practiceSection = published.sections.practice;
 
-export function ReaderLandingHeader({ locale, directory = false, language, bookId = 'work', shelf = false, practice }: {
+export function ReaderLandingHeader({ locale, directory = false, language, bookId = 'work', practice }: {
   bookId?: BookId; locale: Locale; shelf?: boolean; directory?: boolean; language?: { href: string; label: string };
   practice?: 'page' | 'section';
 }) {
@@ -39,7 +39,7 @@ export function ReaderLandingHeader({ locale, directory = false, language, bookI
       {/* Chinese only until English checklists exist. */}
       {locale === 'zh' && <Link prefetch={false} href={practiceSection.home.zh} className="v4-home-practice"
         aria-current={practice === 'page' ? 'page' : practice ? 'true' : undefined}>{practiceSection.name.zh}</Link>}
-      <SearchControl locale={locale} bookId={bookId} series={shelf} landing />
+      <SearchControl locale={locale} bookId={bookId} />
       {(inCatalogue(bookId) ? hasEdition(bookId, alternate) : language) && <a className="v4-home-language" href={withBasePath(alternatePath, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang={alternate} lang={locale === 'zh' ? 'en' : 'zh-CN'}
         aria-label={locale === 'zh' && !languageLabel.startsWith('EN ') ? 'EN · ' + languageLabel : languageLabel}>

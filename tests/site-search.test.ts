@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { searchedBooks } from '../site/components/search/load-search.ts';
+import { markMatches, searchKey, siteSearch } from '../site/components/search/site-search.ts';
+import type { ShelfId } from '../site/config/books.ts';
+import { shelfIsOpen } from '../site/config/shelf-open.ts';
+import { bookAt, sectionAt, siteSections, type SectionId } from '../site/config/site-sections.ts';
+import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
+import { buildSearchIndex } from '../site/content/build-search-index.ts';
+import { buildSiteIndex } from '../site/content/build-site-index.ts';
+import { canonicalTopicPath, listPath, practiceLists, practicePaths, practiceTopic, writtenTopics } from '../site/content/practice.ts';
+import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
+import type { ShelfList } from '../site/content/shelf-list.ts';
+import { readSiteIndex, type SiteEntry } from '../site/content/site-index.ts';
+
+const all: SectionId[] = ['books', 'practice', 'shelf'];
+const emptyShelf: ShelfList = { locale: 'zh', books: [], categories: {}, tags: {}, series: {}, topics: [] };
+const editions = previewEditions();
+async function searchIn(locale: 'zh' | 'en', first: 'work' | 'life' | 'guide' = 'work') {
+  const books = await Promise.all(searchedBooks(first, locale).map(async id => id === 'work'
+    ? buildSearchIndex(await (locale === 'zh' ? getRevisedBook() : getReaderEnglishBook()), locale)
+    : buildSearchIndex(previewChapters(editions.find(item => item.bookId === id && item.locale === locale)!), locale, id)));
+  return siteSearch(locale, buildSiteIndex(locale, emptyShelf), books);
+}
+const chinese = await searchIn('zh'), english = await searchIn('en');
+
+test('every written checklist, path and topic is found by its title, before anything that only mentions it', () => {
+  const written = practiceLists.filter(writtenTopics);
+  const titles = [
+    { title: '课程报名系统', href: '/zh/practice/course-signup/' },
+    ...practicePaths.filter(path => path.lists.some(slug => written.some(list => list.slug === slug))).map(path => ({ title: path.name, href: listPath(path.slug) })),
+    ...written.map(list => ({ title: list.name, href: listPath(list.slug) })),
+    ...written.flatMap(list => list.topics.flatMap(({ id }) => practiceTopic(id) ? [{ title: practiceTopic(id)!.name, href: canonicalTopicPath(list, id) }] : [])),
+  ];
+  assert.ok(titles.length > 100);
+  for (const { title, href } of titles) {
+    const [group] = chinese(title, ['practice', 'books']);
+    assert.equal(group.section, 'practice', title);
+    const same = group.rows.filter(row => row.title === title);
+    assert.ok(same.some(row => row.href === href), title);
+    assert.equal(group.rows[0].title, title);
+  }
+});
+
+test('a checklist is found by its line and its steps, and an unwritten one is not found at all', () => {
+  const list = practiceLists.find(writtenTopics)!, id = list.topics.find(topic => practiceTopic(topic.id))!.id, topic = practiceTopic(id)!;
+  for (const words of [topic.line, ...topic.steps]) {
+    assert.ok(chinese(words, ['practice'])[0]?.rows.some(row => row.href === canonicalTopicPath(list, id)), words);
+  }
+  const index = buildSiteIndex('zh', emptyShelf), known = new Set(practiceLists.flatMap(item => item.topics).map(({ id: key }) => key).filter(key => practiceTopic(key)));
+  assert.equal(new Set(index.entries.filter(entry => entry.kind === 'topic').map(entry => entry.title)).size,
+    new Set([...known].map(key => practiceTopic(key)!.name)).size);
+  for (const unwritten of practiceLists.filter(item => !writtenTopics(item))) {
+    assert.ok(!index.entries.some(entry => entry.href === listPath(unwritten.slug) || entry.words.includes(unwritten.name)), unwritten.slug);
+  }
+});
+
+test('results stand in the order of the sections given, and a better match comes first in each', () => {
+  for (const order of [['books', 'practice'], ['practice', 'books']] as SectionId[][]) {
+    assert.deepEqual(chinese('数据库', order).map(group => group.section), order);
+  }
+  for (const group of chinese('页面', all)) {
+    for (const [i, row] of group.rows.entries()) assert.ok(!i || group.rows[i - 1].rank >= row.rank, row.title);
+    assert.equal(new Set(group.rows.map(row => row.href)).size, group.rows.length);
+  }
+  assert.deepEqual(chinese('   ', all), []);
+  assert.deepEqual(chinese('潜水艇', all), []);
+});
+
+test('books keep their chapters, sections and paragraphs, in one language only', async () => {
+  for (const [locale, search, word, number] of [['zh', chinese, '浏览器', '第 2 章'], ['en', english, 'browser', 'Chapter 2']] as const) {
+    const [{ rows }] = search(word, ['books']);
+    for (const row of rows) assert.equal(row.href.startsWith('/zh/'), locale === 'zh');
+    const passage = rows.find(row => row.href.includes('#passage-'))!;
+    assert.match(passage.href, /\?section=[^#]+#passage-[a-f0-9]{24}/);
+    assert.ok(markMatches(passage.preview[0], word, passage.whole).some(part => part.matched));
+    const [first] = search(number, ['books'])[0].rows;
+    assert.equal(first.kind, 'chapter');
+    assert.match(first.href, /\/read\/browser-foundations\/$/);
+    assert.ok(first.preview[0], 'a chapter shows how it begins');
+    // The chapter's own title leads to the chapter.
+    assert.deepEqual([search(first.title, ['books'])[0].rows[0].href], [first.href]);
+  }
+  for (const [word, pattern] of [['Lin', /\blin\b/i], ['cat', /\bcat\b/i]] as const) {
+    const [{ rows }] = english(word, ['books']);
+    assert.match([rows[0].title, ...rows[0].preview].join(' '), pattern);
+  }
+  assert.ok(english('brows', ['books'])[0].rows.length, 'the beginning of a word is enough');
+  assert.deepEqual(english('课程报名系统', all), [], 'English search offers no Chinese checklist');
+});
+
+test('the book a reader is in comes first among equal matches', async () => {
+  assert.deepEqual(searchedBooks('life', 'zh'), ['life', 'work', 'guide']);
+  assert.deepEqual(searchedBooks('work', 'en'), ['work', 'life']);
+  assert.deepEqual(searchedBooks('guide', 'en'), ['work', 'life'], 'an edition that does not exist is not asked for');
+  assert.deepEqual(searchedBooks('a-shelf-book' as ShelfId, 'zh'), ['a-shelf-book', 'work', 'life', 'guide']);
+  const search = await searchIn('zh', 'life'), [{ rows }] = search('时间', ['books']);
+  assert.ok(rows.some(row => row.href.startsWith('/zh/read/')));
+  const top = rows.filter(row => row.rank === rows[0].rank), other = top.findIndex(row => !row.href.startsWith('/zh/books/everyday-life/'));
+  assert.ok(other === -1 || top.slice(other).every(row => !row.href.startsWith('/zh/books/everyday-life/')));
+});
+
+const shelfBook = { section: 'shelf', kind: 'book', title: '半页纸', line: '只写了半页。', place: '随笔 · 中文', words: ['日常'], href: '/zh/books/half-a-page/' } satisfies SiteEntry;
+test('a shelf book is found by title, line and tag, and only while the shelf is a section', () => {
+  const search = siteSearch('zh', { version: 1, locale: 'zh', entries: [shelfBook] }, []);
+  for (const words of ['半页纸', '只写了', '日常']) assert.equal(search(words, all)[0].rows[0].href, shelfBook.href);
+  assert.deepEqual(search('半页纸', ['books', 'practice']), []);
+});
+
+test('the shelf is not mentioned anywhere until it has a published book', () => {
+  for (const locale of ['zh', 'en'] as const) {
+    const sections = siteSections(locale);
+    assert.deepEqual(sections.map(section => section.id), shelfIsOpen ? all : ['books', 'practice']);
+    if (shelfIsOpen) continue;
+    assert.doesNotMatch(JSON.stringify([sections, buildSiteIndex(locale)]), /随便写|Fiction|"shelf"/);
+  }
+  // Practice has no English edition, and the English page says so.
+  const practice = siteSections('en')[1];
+  assert.deepEqual([practice.href, practice.chinese, practice.line], ['/zh/practice/', true, 'No English edition yet']);
+  assert.deepEqual(buildSiteIndex('en', { ...emptyShelf, locale: 'en' }).entries, []);
+});
+
+test('a page leads with its own section and an address with its own book', () => {
+  for (const [path, section, book] of [
+    ['/zh/', undefined, undefined], ['/', undefined, undefined], ['/zh/nowhere/', undefined, undefined],
+    ['/zh/read/nowhere/', 'books', 'work'], ['/read/nowhere/', 'books', 'work'],
+    ['/zh/books/everyday-life/', 'books', 'life'], ['/books/everyday-life/read/nowhere/', 'books', 'life'],
+    ['/zh/books/production-guide/read/', 'books', 'guide'], ['/books/production-guide/', 'books', 'guide'],
+    ['/zh/practice/html/', 'practice', undefined], ['/zh/shelf/', 'shelf', undefined], ['/books/some-story/read/01/', 'shelf', undefined],
+  ] as const) {
+    assert.equal(sectionAt(path), section, path);
+    assert.equal(bookAt(path), book, path);
+  }
+  assert.equal(siteSections('zh', 'practice')[0].id, 'practice');
+  assert.equal(siteSections('zh', 'practice')[1].id, 'books');
+});
+
+test('a site index with a strange address, section or language is refused', () => {
+  const index = buildSiteIndex('zh', emptyShelf), [entry] = index.entries;
+  assert.deepEqual(readSiteIndex(JSON.parse(JSON.stringify(index)), 'zh'), index);
+  for (const wrong of [null, {}, { ...index, version: 2 }, { ...index, entries: [{ ...entry, href: 'javascript:alert(1)' }] },
+    { ...index, entries: [{ ...entry, href: '//elsewhere.example/' }] }, { ...index, entries: [{ ...entry, section: 'toString' }] },
+    { ...index, entries: [{ ...entry, words: 'steps' }] }]) assert.throws(() => readSiteIndex(wrong, 'zh'));
+  assert.throws(() => readSiteIndex(index, 'en'));
+});
+
+test('keys choose, open and close, and belong to the input method while it composes', () => {
+  assert.deepEqual(searchKey({ key: 'ArrowDown' }, 0, 3), { action: 'select', active: 1 });
+  assert.deepEqual(searchKey({ key: 'ArrowDown' }, 2, 3), { action: 'select', active: 2 });
+  assert.deepEqual(searchKey({ key: 'ArrowUp' }, 0, 3), { action: 'select', active: 0 });
+  assert.deepEqual(searchKey({ key: 'Enter' }, 0, 3), { action: 'open' });
+  assert.deepEqual(searchKey({ key: 'Escape' }, -1, 0), { action: 'close' });
+  assert.equal(searchKey({ key: 'Enter' }, -1, 3), undefined);
+  for (const key of ['ArrowDown', 'Enter', 'Tab']) assert.equal(searchKey({ key }, -1, 0), undefined);
+  for (const key of ['Escape', 'Enter', 'ArrowDown']) {
+    assert.equal(searchKey({ key, isComposing: true }, 0, 3), undefined);
+    assert.equal(searchKey({ key, keyCode: 229 }, 0, 3), undefined);
+  }
+});

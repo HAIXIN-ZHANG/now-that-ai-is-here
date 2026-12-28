@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { penName } from '../site/config/rights.ts';
+import { shelfLine, shelfName, shelfPath } from '../site/config/shelf-section.ts';
 import { readShelf, shelfDirectory, shelfHeadings, type ShelfBook } from '../site/content/shelf-books.ts';
 import { locales, shelfIdProblem, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
 import { describeImport, readManuscript, writeImport } from './shelf-import.ts';
@@ -83,7 +84,7 @@ function preview(drafts: string, port = '4400') {
   clearPreviewCache();
   const font = previewFont([...shelfHeadings(readShelf(shelfDirectory)), ...shelfHeadings({ ...names, books })]);
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', 'site', '--hostname', '127.0.0.1', '--port', port], {
-    cwd: root, stdio: 'inherit', detached: true, env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, ...font, NEXT_PUBLIC_SHELF_PREVIEW: 'yes' },
+    cwd: root, stdio: 'inherit', detached: true, env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, ...font, NEXT_PUBLIC_SHELF_PREVIEW: 'yes', NEXT_PUBLIC_SHELF_SECTION: JSON.stringify({ name: shelfName, line: shelfLine, path: shelfPath }) },
   });
   notePreview(server.pid!);
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.kill(-server.pid!, signal));

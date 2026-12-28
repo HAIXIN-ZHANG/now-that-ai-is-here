@@ -1,4 +1,4 @@
-import type { Nodes } from 'mdast';
+import type { Nodes, RootContent } from 'mdast';
 import type { BookId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { loadedChaptersForBook, type LoadedChapter } from './load-book.ts';
@@ -16,8 +16,17 @@ function publicText(node: Nodes): string {
 export function buildSearchIndex(chapters: readonly LoadedChapter[], locale: Locale, bookId: BookId = 'work'): SearchIndex {
   const entries: SearchEntry[] = [];
   for (const chapter of loadedChaptersForBook(chapters, bookId).filter(item => item.entry.locale === locale)) {
+    const blocks = chapter.tree.children;
+    // Captions and editorial navigation are consumed by the reader. Their source
+    // paragraphs never receive a passage anchor in the rendered book.
+    const anchored = (node: RootContent, position: number) => {
+      const previous = blocks[position - 1];
+      if (node.type !== 'paragraph' || previous?.type === 'paragraph' && previous.children[0]?.type === 'image') return undefined;
+      const closing = bookId === 'work' && locale === 'en' && position === blocks.length - 1 && hasEnglishClosingNavigation(node, chapterManifest);
+      return closing ? undefined : node.data?.passageId;
+    };
     let current: SearchEntry | undefined;
-    for (const node of chapter.tree.children) {
+    for (const [position, node] of blocks.entries()) {
       if (node.type === 'heading') {
         const headingId = node.data?.id;
         if (!headingId) throw new Error('Search needs the reader heading IDs');
@@ -26,33 +35,14 @@ export function buildSearchIndex(chapters: readonly LoadedChapter[], locale: Loc
           locale, sourceHash: chapter.entry.sha256, href: `${chapterPath(chapter.entry)}#${encodeURIComponent(headingId)}`, text: '',
         };
         entries.push(current);
-      } else if (current) current.text = `${current.text} ${publicText(node)}`.replace(/\s+/gu, ' ').trim();
+      } else if (current) {
+        const text = publicText(node).replace(/\s+/gu, ' ').trim();
+        if (!text) continue;
+        const start = current.text ? current.text.length + 1 : 0, id = anchored(node, position);
+        current.text = current.text ? current.text + ' ' + text : text;
+        if (id) (current.passages ??= []).push([id, start, text.length]);
+      }
     }
   }
-  // Keep the published Volume I index byte-compatible with cached clients.
   return bookId === 'work' ? { version: 1, locale, entries } : { version: 1, bookId, locale, entries };
-}
-
-// Produced only for the desktop palette. The v1 search sheets keep their existing bytes.
-export function buildPaletteIndex(chapters: readonly LoadedChapter[], locale: Locale, bookId: BookId) {
-  const index = buildSearchIndex(chapters, locale, bookId);
-  const passages: Record<string, { id: string; text: string }[]> = {};
-  for (const chapter of loadedChaptersForBook(chapters, bookId)) {
-    if (chapter.entry.locale !== locale) continue;
-    const blocks = chapter.tree.children;
-    for (const [position, node] of blocks.entries()) {
-      const previous = blocks[position - 1];
-      // Captions and editorial navigation are consumed by the reader. Their
-      // source paragraphs never receive a passage anchor in the rendered book.
-      if (previous?.type === 'paragraph' && previous.children[0]?.type === 'image') continue;
-      if (bookId === 'work' && locale === 'en' && position === blocks.length - 1 &&
-          hasEnglishClosingNavigation(node, chapterManifest)) continue;
-      if (node.type !== 'paragraph' || !node.data?.sectionId || !node.data.passageId) continue;
-      const text = publicText(node).replace(/\s+/gu, ' ').trim();
-      if (!text) continue;
-      const href = chapterPath(chapter.entry) + '#' + encodeURIComponent(node.data.sectionId);
-      (passages[href] ??= []).push({ id: node.data.passageId, text });
-    }
-  }
-  return { ...index, passages };
 }

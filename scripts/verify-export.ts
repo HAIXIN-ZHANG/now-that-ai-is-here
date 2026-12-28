@@ -29,6 +29,9 @@ import { readingParts } from '../site/content/reading-parts.ts';
 import { walkMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { readSearchIndex } from '../site/content/search.ts';
+import { buildSiteIndex } from '../site/content/build-site-index.ts';
+import { readSiteIndex } from '../site/content/site-index.ts';
+import { siteIndexFilename } from '../site/components/search/search-source.ts';
 
 import { practiceRoutes } from '../site/content/practice.ts';
 import { listedRoutes, previewRoutes } from '../site/content/preview-routes.ts';
@@ -766,6 +769,7 @@ for (const locale of ['en', 'zh'] as const) {
     const [route, fragment] = entry.href.split('#');
     const target = await readFile(path.join(output, route.slice(1), 'index.html'), 'utf8');
     assert.ok(target.includes(`id="${decodeURIComponent(fragment)}"`), `Search target missing: ${entry.href}`);
+    for (const [passage] of entry.passages ?? []) assert.ok(target.includes(`id="${passage}"`), `Search target missing: ${entry.href} ${passage}`);
     assert.ok(!entry.href.startsWith(basePath + basePath + '/') || !basePath, 'Search prefix doubled');
   }
 }
@@ -781,7 +785,15 @@ for (const edition of readerEditions()) {
     const [route, fragment] = entry.href.split('#');
     const target = await readFile(path.join(output, route.slice(1), 'index.html'), 'utf8');
     assert.ok(target.includes(`id="${decodeURIComponent(fragment)}"`), 'Search target missing: ' + entry.href);
+    for (const [passage] of entry.passages ?? []) assert.ok(target.includes(`id="${passage}"`), `Search target missing: ${entry.href} ${passage}`);
   }
+}
+
+for (const locale of ['en', 'zh'] as const) {
+  const filename = siteIndexFilename(locale);
+  const index = readSiteIndex(JSON.parse(await readFile(path.join(output, 'search-index', filename), 'utf8')), locale);
+  assert.deepEqual(index, buildSiteIndex(locale), filename);
+  for (const { href } of index.entries) await stat(path.join(output, href.slice(1), 'index.html'));
 }
 
 const headingFont = await verifyHeadingFont(output);

@@ -99,13 +99,11 @@ test('release writer requires a complete ordinary export and never overwrites ex
     await writeFile(path.join(directory, 'index.html'), 'home');
     await writeFile(path.join(directory, '404.html'), 'missing');
     await mkdir(path.join(directory, 'downloads'));
-    const extra = ['search-index/zh.json', 'search-index/en.json'], shelf: string[] = [];
+    const extra = ['zh', 'en', 'site-zh', 'site-en'].map(name => `search-index/${name}.json`);
     await mkdir(path.join(directory, 'search-index'));
     for (const { kind, bookId, locale } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
-      if (kind === 'directory') (bookId === 'series' || inCatalogue(bookId) ? extra : shelf).push('search-index/' + bookId + '-' + locale + '.json');
+      if (kind === 'directory') extra.push('search-index/' + bookId + '-' + locale + '.json');
     }
-    extra.push(...extra.map(file => file.replace('search-index/', 'search-index/palette-')));
-    extra.push(...shelf, 'search-index/suggestions-en.json', 'search-index/suggestions-zh.json');
     for (const index of extra) await writeFile(path.join(directory, index), '{}');
     for (const { route } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
       const file = route.slice(1) + 'index.html';

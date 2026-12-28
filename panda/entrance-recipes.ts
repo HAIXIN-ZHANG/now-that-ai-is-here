@@ -254,7 +254,7 @@ export const landingHeader = defineRecipe({
     '& .search-trigger': { display: 'grid', placeItems: 'center' },
     // With large text the two letters need more than the touch size, or they break apart.
     '& .appearance-trigger': { width: 'max-content', minWidth: touch, paddingInline: '.2em', flexShrink: 0 },
-    '& :is(.search-trigger-label, kbd)': { display: 'none' },
+    '& .search-trigger-label': { display: 'none' },
     '@media (scripting: none)': {
       '& .search-trigger, & .appearance-control': { display: 'none' },
     },
@@ -278,8 +278,7 @@ export const landingHeader = defineRecipe({
       '& .search-trigger': {
         display: 'inline-flex', width: 'auto', gap: '8px', paddingInline: '8px', font: 'inherit',
       },
-      '& .search-trigger::after': { content: '"搜索"' },
-      '& .search-trigger:lang(en)::after': { content: '"Search"' },
+      '& .search-trigger-label': { display: 'inline' },
     },
   },
 });
