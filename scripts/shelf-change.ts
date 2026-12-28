@@ -6,6 +6,7 @@ import type { Locale } from '../site/config/i18n.ts';
 import { chapterFiles, readableLanguages, readCover, readShelf, readText, shelfHeadings, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { checkSpelling, locales, movedTo, numbersUsed, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
+import { parseMarkdown } from '../site/content/markdown.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
 import { holdsLock, lockShelf, oldShelf, stop, unlockShelf } from './shelf-state.ts';
 
@@ -138,6 +139,13 @@ function isRevision(titles: readonly [string, string], files: readonly [string, 
   return [...before].filter(text => after.has(text)).length * 5 >= Math.min(before.size, after.size);
 }
 
+/** The text below the title, whichever computer ended its lines. */
+function bodyOf(file: string) {
+  const markdown = readText(file).markdown.replace(/\r\n?/g, '\n');
+  const title = parseMarkdown(markdown).tree.children.find(node => node.type === 'heading' && node.depth === 1)?.position;
+  return (markdown.slice(0, title?.start.offset ?? 0) + markdown.slice(title?.end.offset ?? 0)).replace(/^\n+|\n+$/g, '');
+}
+
 type Row = ShelfEdition['entries'][number];
 const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => !!open && movedTo(open.file, locale, slug) === null;
 
@@ -180,8 +188,10 @@ function checkMoves({ drafts, shelf }: Places, { id, file }: ShelfBook, open: Sh
       }
       const target = chosen.find(row => row.locale === locale && row.slug === now) ??
         stop(`${locale}/${old} moved to ${now}. Publish ${locale}/${now} in the same command: npm run shelf publish ${id} ${rows.map(row => `${row.locale}/${now}`).join(' ')}`);
-      if (!isRevision([title, target.title], [path.join(shelf, source!), path.join(drafts, target.source!)])) {
-        stop(`${locale}/${now} is not the text of ${locale}/${old}, "${title}", so its readers cannot be sent there. Correct moved in book.json`);
+      // Old links and saved places follow a move without a word, so nothing but the title may differ.
+      if (bodyOf(path.join(shelf, source!)) !== bodyOf(path.join(drafts, target.source!))) {
+        stop(`${locale}/${now} does not have exactly the text of ${locale}/${old}, "${title}", so its readers cannot be sent there. Only the title may differ.\n` +
+          `A move and a revision are two commands: publish ${locale}/${now} with the old text first, then again with the new one. If it is another chapter, correct moved in book.json`);
       }
     }
     for (const [older, target] of Object.entries(moved)) if (target === old) moved[older] = now;

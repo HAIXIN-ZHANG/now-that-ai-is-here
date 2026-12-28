@@ -155,8 +155,9 @@ test('a chapter moves only with its own text, to a number that nothing had befor
   const { '01': harbour, '02': storm, '03': morning } = texts;
   for (const wanted of ['details', '02']) refused({ '02': storm }, { '01': '02' }, [wanted], /en\/01 cannot move to 02, which was the address of another text/);
   refused({ '02': storm, '03': harbour }, { '01': '03' }, ['03', 'restore'], /en\/01 cannot move to 03/);
-  refused({ '02': storm, '05': '# Fog\n\nGrey.\n' }, { '01': '05' }, ['05'], /en\/05 is not the text of en\/01, "Harbour"/);
+  refused({ '02': storm, '05': '# Fog\n\nGrey.\n' }, { '01': '05' }, ['05'], /en\/05 does not have exactly the text of en\/01, "Harbour"/);
   refused({ '05': harbour }, { '01': '05', '02': '05' }, ['05'], /01 and 02 both move to 05/);
+  refused({ '02': storm, '05': '# Harbour\n\nA new story.\n' }, { '01': '05' }, ['05'], /en\/05 does not have exactly the text of en\/01, "Harbour"[^]*two commands/);
   refused({ '01': harbour, '02': storm, '05': morning }, { '03': '05' }, ['05'], /03 was withdrawn[^]*take it out of moved/);
   refused({ '02': storm, '05': harbour }, { '01': '05' }, ['details'], /Publish en\/05 in the same command: npm run shelf publish boat en\/05/);
   publish('boat', ['05'], '2026-01-03');
@@ -164,6 +165,32 @@ test('a chapter moves only with its own text, to a number that nothing had befor
   renameSync(path.join(drafts, 'boat/en/05.md'), path.join(drafts, 'boat/en/06.md'));
   change('boat', { moved: { '01': '06', '05': '06' } });
   assert.deepEqual(publish('boat', ['06'], '2026-01-04').book.editions.en!.former, { '01': '06', '05': '06', '03': null });
+});
+
+test('a move takes exactly the same text in every language, and a revision is a second command', t => {
+  const { drafts, shelf, write, change, publish, bytes } = folders(t);
+  newBook(drafts, shelf, '虚构的船', 'boat');
+  mkdirSync(path.join(drafts, 'boat/en'));
+  change('boat', { category: 'tales', title: { zh: '虚构的船', en: 'Invented Boat' } });
+  write('boat/zh/01.md', '# 相逢\n\n甲。\n\n乙。\n');
+  write('boat/en/01.md', '# Boat\n\nHello.\n');
+  publish('boat', ['all', 'en/01'], '2026-01-01');
+  const before = bytes();
+  change('boat', { moved: { '01': '03' } });
+  for (const locale of ['zh', 'en']) renameSync(path.join(drafts, `boat/${locale}/01.md`), path.join(drafts, `boat/${locale}/03.md`));
+  // Both once passed: the old title over a new story, and one old paragraph among new ones.
+  for (const [locale, text] of [['zh', '# 相逢\n\n新故事。\n'], ['zh', '# 陌路\n\n甲。\n\n丙。\n\n丁。\n'], ['en', '# Boat\n\nGoodbye.\n'], ['zh', '# 相逢\n\n甲。\n\n乙。\n\n丙。\n']]) {
+    const file = `boat/${locale}/03.md`, kept = readFileSync(path.join(drafts, file), 'utf8');
+    write(file, text);
+    assert.throws(() => publish('boat', ['zh/03', 'en/03']), new RegExp(`${locale}/03 does not have exactly the text of ${locale}/01`), text);
+    assert.equal(bytes(), before);
+    write(file, kept);
+  }
+  // Another title, and the line endings of another computer, leave the text as it was.
+  write('boat/zh/03.md', '# 陌路\r\n\r\n甲。\r\n\r\n乙。\r\n');
+  assert.deepEqual(publish('boat', ['zh/03', 'en/03'], '2026-01-02').book.editions.zh!.former, { '01': '03' });
+  write('boat/zh/03.md', '# 陌路\n\n甲。\n\n丙。\n\n丁。\n');
+  assert.equal(publish('boat', ['zh/03'], '2026-01-03').book.editions.zh!.corrected, '2026-01-03');
 });
 
 test('02 and 002 are one chapter, and its address keeps the first spelling', t => {

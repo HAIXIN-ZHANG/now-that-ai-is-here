@@ -57,7 +57,7 @@ A work opens in the shared reader below `/books/`. Another address or a new sect
    - `origin`: `original`, `continuation` or `translation`. The last two need a `credit` naming the source, in a language that is published. A credit is not a permission, so settle the rights first;
    - `note`: what a reader may want to know before starting, per language;
    - `places`: `{ "13": 2 }` shows `13.md` as chapter 2, for a chapter written later that belongs earlier;
-   - `moved`: `{ "03": "05" }` for a published chapter whose file has another number now, one that was never used. Publish `05` in the same command. Its old address, saved places and bookmarks lead to the new one.
+   - `moved`: `{ "03": "05" }` for a published chapter whose file has another number now, one that was never used. Publish `05` in the same command, with exactly the same text; only the title may differ. A revision is a second command. Its old address, saved places and bookmarks lead to the new one.
 4. `npm run shelf preview` shows the private books at the addresses it prints. `npm run shelf:samples 12` shows the shelf at `/zh/shelf/` with that many invented books instead, to look at 1, 3, 12 or 200. They live in a temporary folder that goes when the preview stops.
 5. `npm run shelf publish paper-boat 01 02` shows everything that becomes public and what stays private, and writes to [`book/shelf`](../book/shelf/) after a typed yes. A script adds `-- --yes`. Run it again for a later chapter or a correction, or with `details` instead of chapter numbers when only `book.json` or the cover changed.
 6. Check what a push would make public, as below. Read the list that `npm run codegen` prints, then run `npm run check`. The list, the counts, search, sitemap and release checks all follow the folders.
@@ -77,7 +77,7 @@ Publishing builds and checks the whole shelf in `.artifacts/shelf/` and exchange
 - `book/shelf` refuses an unknown field; a loose or hidden file, a link or a folder where a file belongs; a folder with a chapter's or a cover's name; any PDF, because nothing makes or serves one for these books yet; and a cover that is broken, has the wrong ending, or holds metadata or data after the picture;
 - a language without a public text takes no title, line, note, credit or cover from the private book, also after it was withdrawn, restored and withdrawn again. Its notice keeps the last title that was public. The author's name is public in both languages for every book;
 - a published number refuses a text with another title and fewer than a fifth of the same paragraphs. A text that passes counts as a revision, so a stranger under an old title is for the author to see;
-- `moved` is refused when the target was ever used in that language, when two chapters move to one number, when the text differs by the same measure, and with `details`. 02 and 002 are one chapter, and a second spelling is refused;
+- `moved` is refused when the target was ever used in that language, when two chapters move to one number, when anything but the title or the line endings differs in any language, and with `details`. 02 and 002 are one chapter, and a second spelling is refused;
 - two processes at once: the second is refused while the first one is still reading.
 
 [`release-metadata.test.ts`](../tests/release-metadata.test.ts) refuses an export whose `shelf-files/` lacks a file of the present shelf, has another content, or also holds an old cover or a note.
