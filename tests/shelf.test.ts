@@ -480,7 +480,7 @@ test('one manuscript file becomes a private book, split at its headings', t => {
   const paragraph = (words: string, style = '') => `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr><w:r><w:t>${words}</w:t></w:r></w:p>`;
   const word = (body: string) => {
     writeFileSync(path.join(inbox, 'word/document.xml'), `<w:document><w:body>${body}</w:body></w:document>`);
-    writeFileSync(path.join(inbox, 'word/styles.xml'), '<w:styles><w:style w:type="paragraph" w:styleId="a1"><w:name w:val="标题 一"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>' +
+    writeFileSync(path.join(inbox, 'word/styles.xml'), '<w:styles><w:style w:type="paragraph" w:styleId="line"><w:name w:val="Scene"/><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="auto"/></w:pBdr></w:pPr></w:style><w:style w:type="paragraph" w:styleId="a1"><w:name w:val="标题 一"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="a3"><w:name w:val="Title"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>');
     rmSync(path.join(inbox, 'd.docx'), { force: true });
     execFileSync('zip', ['-qr', 'd.docx', 'word'], { cwd: inbox });
@@ -494,6 +494,30 @@ test('one manuscript file becomes a private book, split at its headings', t => {
   assert.equal(word(paragraph('起雾', 'a1') + '<w:p><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:r><w:t>夜里</w:t></w:r></w:p>' + paragraph('甲。') + centred + paragraph('* * *') + paragraph('——')).chapters[0].content,
     '# 起雾\n\n## 夜里\n\n甲。\n\n***\n\n***\n\n——\n');
   assert.deepEqual(split(word(paragraph('第一章') + paragraph('甲。') + paragraph('第二章') + paragraph('乙。'))), ['01.txt 第一章', '02.txt 第二章']);
+  // Word turns *** or --- and Enter into the border of a paragraph, and inserts a horizontal line as a shape.
+  const side = (name: string, value = 'dotted') => `<w:${name} w:val="${value}" w:sz="24" w:space="1" w:color="auto"/>`;
+  const bordered = (words: string, sides: string, before = '') => `<w:p w:rsidR="00A1"><w:pPr>${before}<w:pBdr>${sides}</w:pBdr></w:pPr>${words && `<w:r><w:t>${words}</w:t></w:r>`}</w:p>`;
+  const below = side('bottom'), heading = '<w:pStyle w:val="a1"/>', box = ['top', 'left', 'bottom', 'right'].map(name => side(name, 'single')).join('');
+  const shape = '<w:p><w:r><w:pict w14:anchorId="1A2B3C4D"><v:rect id="_x0000_i1025" style="width:0;height:1.5pt" o:hralign="center" o:hrstd="t" o:hr="t" fillcolor="#a0a0a0" stroked="f"/></w:pict></w:r></w:p>';
+  const lines = (...body: string[]) => {
+    const { chapters: [{ content, breaks }, ...others], warnings } = word(paragraph('起雾', 'a1') + body.join('') + paragraph('靠岸', 'a1') + paragraph('丙。'));
+    assert.deepEqual([others.length, breaks], [1, content.split(/\*{3}|＊{3}/).length - 1]);
+    return [content.trim().split('\n').slice(1).join(' '), ...warnings].join(' | ');
+  };
+  const [a, b] = ['甲。', '乙。'].map(words => paragraph(words));
+  for (const [body, expected] of [
+    [[bordered('甲。', below), b], '甲。 *** 乙。'], [[a, bordered('', below), b], '甲。 *** 乙。'], [[a, bordered('乙。', side('top'))], '甲。 *** 乙。'], [[a, shape, b], '甲。 *** 乙。'],
+    [[bordered('甲。', below), bordered('', side('top')), shape, paragraph('＊＊＊'), b], '甲。 ＊＊＊ 乙。'],
+    // Word draws one line for neighbours with the same border, but an empty paragraph between them parts them.
+    [[bordered('甲。', below), bordered('乙。', below), a], '甲。 乙。 *** 甲。'], [[bordered('甲。', below), '<w:p w:rsidR="00A1"/>', bordered('乙。', below), a], '甲。 *** 乙。 *** 甲。'],
+    [[shape, bordered('甲。', side('top')), bordered('乙。', below)], '甲。 乙。'],
+    [[paragraph('甲。', 'line'), b], '甲。 *** 乙。'], [[bordered('甲。', side('bottom', 'nil'), '<w:pStyle w:val="line"/>'), b], '甲。 乙。'],
+    [[a, '<w:p><w:pPr><w:pPrChange w:id="1" w:author="x"><w:pPr><w:pBdr>' + below + '</w:pBdr></w:pPr></w:pPrChange></w:pPr><w:r><w:t>乙。</w:t></w:r></w:p>', a], '甲。 乙。 甲。'],
+    [[a, bordered('框。', box), bordered('框。', box), b], '甲。 框。 框。 乙。 | Not taken over: 1 frames drawn around text. The text is there, and a frame is no break'],
+  ] as const) assert.equal(lines(...body), expected);
+  const underlined = word(bordered('虚构的雾', below) + bordered('作者：虚构作者', side('bottom', 'single')) + bordered('起雾', below, heading) + bordered('甲。', below) + b + bordered('靠岸', below, heading) + paragraph('丙。'));
+  assert.deepEqual(underlined.chapters.map(({ content }) => content), ['起雾\n甲。\n***\n乙。\n', '靠岸\n丙。\n'], 'the line below a heading or the book’s title is no break');
+  assert.match(describeImport({ ...book, ...underlined }), /2 texts, 1 break between scenes\n {2}01.txt {2}起雾 {2}4 characters, 1 break between scenes {2}甲/);
   // The title and the author of the book are no preface, in the Title style or as plain lines. Any other words there are.
   const titled = word(paragraph('另一个书名', 'a3') + paragraph('作者：虚构作者') + paragraph('起雾', 'a1') + paragraph('甲。') + paragraph('靠岸', 'a1') + paragraph('乙。'));
   assert.deepEqual([split(titled), titled.warnings], [['01.txt 起雾', '02.txt 靠岸'], ['Left out: 另一个书名 / 作者：虚构作者, which only names the book or its author']]);
