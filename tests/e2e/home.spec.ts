@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { shelfOpen } from '../../site/config/published.ts';
+import { hasEdition } from '../../site/config/books.ts';
 import { allPlaces } from '../../site/content/practice.ts';
 import { practiceDirections } from '../../site/content/practice-directions.ts';
 import { at, computer, expect, expectReadable, largeText, open, phone, readOn, store, test } from './reader.ts';
@@ -24,6 +25,7 @@ test('each book opens from the home page, and its cover page opens the first tex
     ['/zh/', 'life', '/zh/books/everyday-life/read/opening/', '/zh/books/everyday-life/read/'],
     ['/', 'life', '/books/everyday-life/read/opening/', '/books/everyday-life/read/'],
     ['/zh/', 'guide', '/zh/books/production-guide/read/opening/', '/zh/books/production-guide/read/'],
+    ...hasEdition('guide', 'en') ? [['/', 'guide', '/books/production-guide/read/opening/', '/books/production-guide/read/'] as const] : [],
   ] as const) {
     await open(page, home);
     await expect(page.locator('#books li[data-edition]')).toHaveCount(3);

@@ -9,7 +9,7 @@ import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '..
 import { getMessages, localePath } from '../site/config/i18n.ts';
 import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
 import { site } from '../site/config/site.ts';
-import { bookRoot } from '../site/config/books.ts';
+import { bookCatalog, bookRoot, hasEdition } from '../site/config/books.ts';
 import { shelfPath } from '../site/config/shelf-section.ts';
 import { shelfEditions } from '../site/content/shelf-books.ts';
 
@@ -18,8 +18,8 @@ const english = getMessages('en');
 const availability = '51 pieces in each language.';
 const workHome = { en: '/books/ai-wrote-it/', zh: '/zh/books/ai-wrote-it/' };
 const companionPath = 'books/everyday-life/';
-const guidePath = '/zh/books/production-guide/';
-const guide = pagesBasePath + guidePath;
+const guidePath = 'books/production-guide/';
+const guide = pagesBasePath + localePath('zh', guidePath);
 const companionTitles = { en: 'Where Does the Saved Time Go?', zh: '省下来的时间，去哪儿了？' };
 
 type FixtureResponse = { body: string; binary?: Buffer; type: string; status: number };
@@ -71,7 +71,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const life = localePath(locale, companionPath);
     const first = (locale === 'en' ? metadata.english : metadata.chapters)[0].route;
     const link = (path: string, attrs = '') => `<a${attrs} href="${pagesBasePath}${path}">Read</a>`;
-    const books = [home, life, ...(locale === 'zh' ? [guidePath] : [])];
+    const books = [home, life, ...(hasEdition('guide', locale) ? [localePath(locale, guidePath)] : [])];
     const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.home}" class="v4-home-brand" href="${pagesBasePath}${front}"><svg class="v4-home-mark" aria-hidden="true"><path d="M0 0"></path></svg>${series}</a></header>`;
     function cards(current?: string) {
       return books.filter(book => book !== current).map(book => {
@@ -92,7 +92,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="landing-books">${cards()}</nav></html>`);
     for (const route of books.slice(1)) {
       const isLife = route === life;
-      const title = isLife ? companionTitles[locale] : '活交给 AI，我去钓会儿鱼';
+      const title = isLife ? companionTitles[locale] : bookCatalog.guide.editions[locale].title;
       const directory = route + 'read/';
       const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
       set(route, `<html lang="${messages.lang}"><head><title>${title}</title></head><body>
@@ -106,9 +106,9 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
         const previous = i ? link(chapters[i - 1].route, ' rel="prev"') : '';
         const next = chapters[i + 1] ? link(chapters[i + 1].route, ' rel="next"') : '';
         const pair = locale === 'en' ? 'zh' : 'en';
-        const sibling = isLife ? link(localePath(pair, companionPath + 'read/' + slug + '/'), ' hrefLang="' + pair + '"') : '';
+        const sibling = isLife || hasEdition('guide', pair) ? link(localePath(pair, (isLife ? companionPath : guidePath) + 'read/' + slug + '/'), ' hrefLang="' + pair + '"') : '';
         const note = !isLife && ['incident', 'fishing', 'closing'].includes(slug)
-          ? '<aside class="reader-adaptation-note">初稿 · 作者修订中</aside>' : '';
+          ? `<aside class="reader-adaptation-note">${messages.draftNotice}</aside>` : '';
         set(chapter.route, `<html lang="${messages.lang}"><article data-chapter-id="${slug}" data-source-sha256="${chapter.sha256}">
           <h1 id="heading">Title</h1>${note}</article>${previous}${next}${sibling}${issues(route)}</html>`);
         return { chapterId: slug, chapterTitle: 'Title', headingId: 'heading', headingTitle: 'Title',
@@ -183,10 +183,10 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
     // A shelf with books adds its own page. Each edition adds its home, its contents, and its first and last chapter.
     const shelf = shelfEditions();
     const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), shelf.length ? 1 : 0);
-    const routes = 2 + chapters.length + english.length + 154 + practiceRoutes().length + sampled;
+    const routes = 2 + chapters.length + english.length + 154 + (hasEdition('guide', 'en') ? 26 : 0) + practiceRoutes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
-    // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.
-    assert.equal(result.requests, routes + 13 + shelf.length);
+    // Metadata + four PDFs + reading routes + two assets + an index for each edition + actual 404.
+    assert.equal(result.requests, routes + 13 + Number(hasEdition('guide', 'en')) + shelf.length);
     await assert.rejects(smokePublicRelease({ url, commit: 'a'.repeat(40) }), /identity/);
   });
 });
@@ -229,6 +229,14 @@ test('public smoke rejects a release that is wrong, incomplete or out of date', 
       const doc = docs.get(guide + 'read/incident/')!;
       doc.body = doc.body.replace('初稿 · 作者修订中', '');
     }, /missing draft notice/],
+    ['a draft notice on a reviewed text', docs => {
+      const doc = docs.get(guide + 'read/chapter-01/')!;
+      doc.body = doc.body.replace('</article>', '<aside class="reader-adaptation-note">初稿 · 作者修订中</aside></article>');
+    }, /unexpected draft notice/],
+    ['English page leading to the Chinese guide', docs => { docs.get(enRoute + 'read/')!.body += `<a href="${guide}">Guide</a>`; }, /unexpected link to guide in zh/],
+    ...hasEdition('guide', 'en') ? [] : [['link to an edition that is not registered', docs => {
+      docs.get(guide + 'updates/')!.body += `<a href="${pagesBasePath}/${guidePath}">English</a>`;
+    }, /unexpected link to guide in en/] satisfies [string, AlterFixture, RegExp]],
     ['missing English afterword in search', docs => {
       const doc = docs.get(pagesBasePath + '/search-index/life-en.json')!;
       const index = JSON.parse(doc.body);

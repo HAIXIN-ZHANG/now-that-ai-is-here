@@ -3,6 +3,7 @@ import test from 'node:test';
 import { changes, sectionUpdates } from '../scripts/edition-updates.ts';
 import { updatesFeed } from '../site/content/updates-feed.ts';
 import { seriesUpdates } from '../site/content/published-log.ts';
+import { hasEdition } from '../site/config/books.ts';
 import { readingMetadata } from '../site/config/page-metadata.ts';
 import { changedSinceVisit, updateDays } from '../site/content/edition-updates.ts';
 import { getRevisedBook, getReaderEnglishBook } from '../site/content/book.ts';
@@ -47,7 +48,7 @@ test('RSS includes the dated releases and only the public log for that language'
     assert.deepEqual(links, [prefix + '/', ...rows.map(row => base + row.href)]);
     assert.ok(links.includes(prefix + '/books/everyday-life/about/'));
     if (locale === 'zh') assert.match(feed, /第 18、19 章和尾声.*这三篇都是初稿/);
-    else assert.doesNotMatch(feed, /production-guide|初稿/);
+    else assert.doesNotMatch(feed, hasEdition('guide', 'en') ? /初稿/ : /production-guide|初稿/);
   }
 });
 
