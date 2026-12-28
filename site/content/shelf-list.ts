@@ -52,6 +52,9 @@ export function rowEdition({ editions }: Pick<ShelfRow, 'editions'>, locale: Loc
   return (editions[language ?? locale] ?? editions[locale] ?? editions.zh ?? editions.en)!;
 }
 
+/** A book written to the end that lacks a withdrawn chapter is neither finished nor ongoing. */
+export const isOngoing = ({ finished, missing }: Pick<RowEdition, 'finished' | 'missing'>) => !finished && !missing;
+
 const orders = ['updated', 'newest'] as const;
 /** `updated` puts the latest new chapter first and is the usual order; a correction moves nothing. `newest` puts the latest arrival first. */
 export type ShelfOrder = typeof orders[number];

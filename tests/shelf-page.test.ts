@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type { ShelfId } from '../site/config/books.ts';
 import { shelfKinds } from '../site/config/shelf-section.ts';
-import type { RowEdition, ShelfList, ShelfRow } from '../site/content/shelf-list.ts';
+import { isOngoing, type RowEdition, type ShelfList, type ShelfRow } from '../site/content/shelf-list.ts';
 import { languageMark, lengthText, missingText, shelfAnswer } from '../site/content/shelf-text.ts';
 
 const edition = (id: string, language: 'zh' | 'en', title: string, line = ''): RowEdition => ({
@@ -35,6 +35,7 @@ test('a short story says its reading time, everything else its chapters, and a l
   assert.equal(lengthText({ chapters: 1, minutes: 7, finished: false }, 'novels', 'zh'), '1 章');
   assert.deepEqual([missingText(1, 'zh'), missingText(1, 'en'), missingText(2, 'en')],
     ['已写完，暂缺 1 章', 'Written to the end, 1 chapter missing for now', 'Written to the end, 2 chapters missing for now']);
+  assert.deepEqual([{ finished: false, missing: 0 }, { finished: false, missing: 1 }, { finished: true, missing: 0 }].map(isOngoing), [true, false, false]);
   assert.equal(lengthText({ chapters: 24, minutes: 90, finished: true }, 'novels', 'en'), '24 chapters');
   const zh = edition('a', 'zh', '甲'), en = edition('a', 'en', 'A');
   assert.equal(languageMark({ editions: { zh } }, zh, 'zh'), null);

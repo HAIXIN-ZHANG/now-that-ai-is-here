@@ -5,7 +5,7 @@ import { inHeadingFont } from '../../content/heading-font.ts';
 import { nodeText } from '../../content/markdown.ts';
 import { readingLocator } from '../../content/reading-locator.ts';
 import { editionChapters, shelfList, type ShelfEdition } from '../../content/shelf-books.ts';
-import { moreOfTopics, rowEdition, seriesBooks, shelfAddress, similarBooks } from '../../content/shelf-list.ts';
+import { isOngoing, moreOfTopics, rowEdition, seriesBooks, shelfAddress, similarBooks } from '../../content/shelf-list.ts';
 import { lengthText, shelfStatus } from '../../content/shelf-text.ts';
 import { bookData } from '../../content/structured-data.ts';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
@@ -59,7 +59,7 @@ export function ShelfBookPage({ edition, alternate }: { edition: ShelfEdition; a
     <BookPage locale={locale} title={title} readingFont={titles[bookId]?.[locale]?.readingFont} line={line}
       back={zh ? <BackLink href={shelfPath}>{shelfName.zh}</BackLink> : <><BackLink href={bookSelectionPath('en')}>{getMessages('en').books}</BackLink>{toShelf}</>}
       cover={<BookCover book={{ id: bookId, author: own.author, cover: own.cover }} title={titles[bookId]?.[locale] ?? null} eager />}
-      facts={<>{!finished && !missing && <><b className="shelf-ongoing">{shelfStatus[locale].ongoing}</b>{' '}</>}{facts.join(' · ')}</>}
+      facts={<>{isOngoing(edition) && <><b className="shelf-ongoing">{shelfStatus[locale].ongoing}</b>{' '}</>}{facts.join(' · ')}</>}
       details={<>
         <p className="visually-hidden">{own.author}</p>
         {own.credit && <p className="book-note">{own.credit}</p>}

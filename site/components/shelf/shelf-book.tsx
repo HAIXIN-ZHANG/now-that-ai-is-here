@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Locale } from '../../config/i18n.ts';
 import type { CoverTitle } from '../../content/shelf-cover.ts';
-import { rowEdition, type MatchReason, type RowEdition, type ShelfList, type ShelfRow } from '../../content/shelf-list.ts';
+import { isOngoing, rowEdition, type MatchReason, type RowEdition, type ShelfList, type ShelfRow } from '../../content/shelf-list.ts';
 import { languageMark, lengthText, shelfStatus } from '../../content/shelf-text.ts';
 import { BookCover } from './book-cover.tsx';
 
@@ -34,9 +34,9 @@ export function BookFacts({ row, edition, names, language = true, reasons = [], 
   const { locale } = names, mark = language ? languageMark(row, edition, locale) : null;
   const category = row.category && names.categories[row.category];
   const also = reasons.filter(({ field }) => field === 'tag' || field === 'series');
-  return <p className="shelf-facts" data-ongoing={!edition.finished || undefined}>
+  return <p className="shelf-facts" data-ongoing={isOngoing(edition) || undefined}>
     <span>
-      {!edition.finished && <><b className="shelf-ongoing">{shelfStatus[locale].ongoing}</b>{' '}</>}
+      {isOngoing(edition) && <><b className="shelf-ongoing">{shelfStatus[locale].ongoing}</b>{' '}</>}
       <span className="shelf-length">
         {category && <Marked text={category} parts={reasons.find(({ field }) => field === 'category')?.matched} />}
         {!onlyKind && (category ? ' · ' : '') + lengthText(edition, row.category, locale)}
@@ -93,8 +93,8 @@ export function BooksBeside({ id, title, readingFont, books, level = 'h3', more,
         <span className="shelf-small-cover"><BookCover book={{ id: row.id, author: edition.author, cover: edition.cover }} title={titles[row.id]?.[edition.language] ?? null} /></span>
         <div>
           <BookTitle row={row} level={level} {...rest} />
-          {(mark || language || !edition.finished) && <p className="shelf-facts">
-            {!edition.finished && <b className="shelf-ongoing">{shelfStatus[names.locale].ongoing}</b>}
+          {(mark || language || isOngoing(edition)) && <p className="shelf-facts">
+            {isOngoing(edition) && <b className="shelf-ongoing">{shelfStatus[names.locale].ongoing}</b>}
             {mark && <span>{mark}</span>}
             {language && <span className="shelf-language"><span aria-hidden="true">{language.mark}</span><span className="visually-hidden">{language.name}</span></span>}
           </p>}

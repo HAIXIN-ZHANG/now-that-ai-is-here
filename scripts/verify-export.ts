@@ -159,14 +159,14 @@ const actualPages = (await readdir(output, { recursive: true })).filter(file => 
 // Volume I's introduction is checked both as a page of the volume and as a release record.
 assert.deepEqual(actualPages.sort(), [...new Set([...pages.map(([page]) => page), ...additional.map(item => item.route.slice(1) + 'index.html')]), ...frameworkPages, ...trialPages.map(page => 'beta/' + page)].sort(),
   'Unexpected public page inventory');
-// A shelf book without a cover shares no picture. Showing another book's would mislead.
-const coverless = new Set(additional.filter(({ bookId, locale }) => bookId !== 'series' && !inCatalogue(bookId) &&
+// A shelf book without a cover shares no picture, because another book's would mislead. Neither does a notice: its text is gone.
+const pictureless = new Set(additional.filter(({ bookId, locale, kind }) => kind === 'notice' || bookId !== 'series' && !inCatalogue(bookId) &&
   !shelfEdition(bookId, locale)?.shelf.cover).map(item => item.route.slice(1) + 'index.html'));
 // The trial has its own "Archived preview" label. Chapters also discuss
 // document previews. Only private release markers are invalid on public pages.
 for (const file of actualPages) {
   const html = await readFile(path.join(output, file), 'utf8');
-  if (file !== '404.html' && !frameworkPages.includes(file) && !file.startsWith('beta/') && !coverless.has(file)) {
+  if (file !== '404.html' && !frameworkPages.includes(file) && !file.startsWith('beta/') && !pictureless.has(file)) {
     const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
     const image = [...head.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag))
       .find(meta => meta.property === 'og:image')?.content;
@@ -630,7 +630,8 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   for (const platform of ['og', 'twitter']) {
     assert.equal(meta(platform + ':title'), escapeHtml(expected).replaceAll('&amp;', '&'), page);
     assert.equal(meta(platform + ':description'), meta('description'), page);
-    if (shelf) assert.equal(meta(platform + ':image'), shelf.cover ? canonicalUrl(shelf.cover) : undefined, page);
+    if (kind === 'notice') assert.equal(meta(platform + ':image'), undefined, page);
+    else if (shelf) assert.equal(meta(platform + ':image'), shelf.cover ? canonicalUrl(shelf.cover) : undefined, page);
     else if (bookId !== 'series' && inCatalogue(bookId)) assert.equal(meta(platform + ':image'), canonicalUrl(bookCatalog[bookId].editions[locale].readerCover), page);
   }
   const [en, zh] = locale === 'en' ? [route, '/zh' + route] : [route.slice(3), route];
