@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { hasEdition } from '../config/books.ts';
 import type { ReaderScope } from '../config/reader-scope.ts';
 import { volumeTwoProofLabel } from './downloads.ts';
 import { previewRoot } from './preview-books.ts';
@@ -27,7 +28,8 @@ const releases: readonly ReleaseNote[] = [
 const updates = [...chapters, ...releases];
 
 const ids = new Set<string>();
-for (const { eventId, chapterId } of updates) {
+for (const { eventId, chapterId, bookId, locale } of updates) {
+  if (!hasEdition(bookId, locale)) throw new Error(`An update names an edition that is not registered: ${bookId}/${locale}`);
   const pattern = chapterId ? /^[0-9a-f]{64}$/ : /^[a-z0-9-]+$/;
   if (!eventId || !pattern.test(eventId) || ids.has(eventId)) throw new Error('Invalid or duplicate update ID');
   ids.add(eventId);

@@ -36,6 +36,8 @@ export type Work = {
   revision: string;
   rights: Rights;
   original: Locale;
+  /** The slugs of texts that still open with a draft notice, in every language. */
+  drafts?: readonly string[];
   editions: Partial<Record<Locale, Edition>>;
   /** In a language without an edition, lists name the work and offer no link. */
   named: Partial<Record<Locale, Name>>;
@@ -58,6 +60,7 @@ export const register: Register = {
       revision: '2026-12-21',
       rights: { licence: ccBySa, author: penName, year: 2026 },
       original: 'zh',
+      drafts: ['incident', 'fishing', 'closing'],
       editions: {
         zh: {
           title: '活交给 AI，我去钓会儿鱼',
@@ -122,8 +125,8 @@ export function publishedView({ sections, works }: Register) {
     Object.entries(items).filter(([, item]) => item.visibility === 'published');
   return {
     sections: Object.fromEntries(published(sections).map(([id, { name, home }]) => [id, { id, name, ...(home ? { home } : {}) }])),
-    works: Object.fromEntries(published(works).map(([id, { section, path, revision, rights, original, editions, named }]) => [id, {
-      id, section, path, revision, rights, original,
+    works: Object.fromEntries(published(works).map(([id, { section, path, revision, rights, original, drafts, editions, named }]) => [id, {
+      id, section, path, revision, rights, original, ...(drafts ? { drafts } : {}),
       editions: Object.fromEntries(locales.map(locale => {
         const home = (locale === 'zh' ? '/zh/' : '/') + path;
         return [locale, editions[locale] ? { ...editions[locale], home, entry: home + 'read/' } : named[locale]];
