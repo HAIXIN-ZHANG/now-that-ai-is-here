@@ -1,39 +1,28 @@
-import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 
-const messages = {
-  en: {
-    title: 'Search chapters', close: 'Close', clear: 'Clear search', placeholder: 'Search chapters…',
-    scope: 'Search language: English · Published English text only', ready: 'Search published chapters', hint: 'Type a word or phrase.',
-    loading: 'Preparing search…', empty: 'No matching published content', fewer: 'Try fewer words, or clear your search.',
-    failed: 'Search is unavailable', retryHint: 'Your query is retained. Try again or browse available chapters.', retry: 'Try again',
-    unavailable: 'No English chapter text is available to search yet.', browse: 'Browse English chapters',
-    results: 'matches · English chapters', chapterResult: 'Chapter', sectionResult: 'Section',
-  },
-  zh: {
-    title: '搜索章节', close: '关闭', clear: '清除搜索', placeholder: '搜索章节…',
-    scope: '搜索语言：中文 · 只搜索已公开正文', ready: '搜索已提供的章节', hint: '输入词语或短语。',
-    loading: '正在准备搜索…', empty: '没有匹配的公开内容', fewer: '试试更少的词语，或清除搜索。',
-    failed: '搜索暂时不可用', retryHint: '已保留搜索内容。请重试，或查看可阅读章节。', retry: '重试',
-    unavailable: '目前没有可搜索的英文正文。', browse: '查看可阅读章节', results: '条匹配 · 中文完整版', chapterResult: '章节入口', sectionResult: '小节',
-  },
-} satisfies Record<Locale, Record<string, string>>;
+const chinese = {
+  /** `name` is what a screen reader hears. The shelf has a field of its own, for its books only. */
+  title: '搜索', name: '搜索全站', close: '关闭', clear: '清空搜索', placeholder: '输入词语或短语。', scope: '仅搜中文',
+  loading: '正在准备搜索…', rest: '其他部分还在准备…',
+  failed: '已保留搜索内容。请重试，或打开目录。', failedHere: '已保留搜索内容。请重试，或选一个栏目。',
+  missing: (parts: string) => `${parts}暂时搜不了。`, noneElsewhere: (parts: string, words: string) => `${parts}暂时搜不了，其余部分没有“${words}”。`,
+  retry: '重试', contents: '打开目录',
+  sections: '网站的栏目', none: (words: string) => `没有找到“${words}”`,
+  results: (count: number) => `找到 ${count} 条`, more: (count: number) => `再看 ${count} 条`,
+  select: '选择', open: '打开',
+  start: '开始阅读', passage: '跳到原文', list: '看这份清单', project: '从第 1 版开始',
+};
 
-export function searchMessages(locale: Locale, bookId: BookId = 'work') {
-  const shared = messages[locale];
-  if (bookId === 'work') return shared;
-  if (locale === 'en') return {
-    ...shared, title: 'Search essays', placeholder: 'Search essays…',
-    scope: 'Search scope: English essays in this book', ready: 'Search this book',
-    empty: 'No matching essays', unavailable: 'No essays are available to search yet.',
-    retryHint: 'Your query is retained. Try again or open the contents.', browse: 'Open contents',
-    results: 'matches · English essays', chapterResult: 'Essay',
-  };
-  const noun = bookId === 'life' ? '篇目' : '章节';
-  return {
-    ...shared, title: '搜索' + noun, placeholder: '搜索' + noun + '…',
-    scope: '搜索范围：本书中文正文', ready: '搜索本书', empty: '本书中没有匹配的内容',
-    unavailable: '目前没有可搜索的正文。', results: '条匹配 · 本书中文正文',
-    retryHint: '已保留搜索内容。请重试，或打开目录。', browse: '打开目录', chapterResult: noun,
-  };
-}
+const english: typeof chinese = {
+  title: 'Search', name: 'Search the whole site', close: 'Close', clear: 'Clear search', placeholder: 'Type a word or phrase', scope: 'English only',
+  loading: 'Preparing search…', rest: 'Still preparing the rest…',
+  failed: 'Your words are kept. Try again, or open the contents.', failedHere: 'Your words are kept. Try again, or choose a section.',
+  missing: parts => `${parts} cannot be searched right now.`, noneElsewhere: (parts, words) => `${parts} cannot be searched right now, and the rest has no “${words}”.`,
+  retry: 'Try again', contents: 'Open contents',
+  sections: 'Sections of this site', none: words => `No results for “${words}” in English`,
+  results: count => count === 1 ? '1 result' : `${count} results`, more: count => `Show ${count} more`,
+  select: 'Select', open: 'Open',
+  start: 'Start reading', passage: 'Go to passage', list: 'Open this checklist', project: 'Start with version 1',
+};
+
+export const searchMessages = (locale: Locale) => locale === 'zh' ? chinese : english;

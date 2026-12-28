@@ -2,18 +2,18 @@
 
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import Link from 'next/link';
-import { bookCatalog, bookShortName, readingRoot, type BookId } from '../../config/books.ts';
+import { bookCatalog, bookShortName, readingRoot, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { Button } from '../ui/button.tsx';
 
 export type OutlineRow = { label: string; title: string; href: string; draft?: true };
-const panelId = (id: BookId) => 'outline-' + id;
-const buttonId = (id: BookId) => panelId(id) + '-button';
+const panelId = (id: CatalogueId) => 'outline-' + id;
+const buttonId = (id: CatalogueId) => panelId(id) + '-button';
 
 /** Shows one book's outline at a time. Closing it, or pressing Escape inside its book, returns focus to the button that opened it. */
 export function useBookOutline() {
-  const [shown, show] = useState<BookId | null>(null);
+  const [shown, show] = useState<CatalogueId | null>(null);
   useEffect(() => {
     const panel = shown && document.getElementById(panelId(shown));
     // On a phone the outline can open below the window. Bring in just enough of the page to show it.
@@ -21,18 +21,18 @@ export function useBookOutline() {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     panel.scrollIntoView({ block: 'nearest', behavior: calm ? 'instant' : 'smooth' });
   }, [shown]);
-  function close(id: BookId) {
+  function close(id: CatalogueId) {
     show(null);
     document.getElementById(buttonId(id))?.focus();
   }
   return {
     shown, close,
-    toggle: (id: BookId) => (event: MouseEvent<HTMLElement>) => {
+    toggle: (id: CatalogueId) => (event: MouseEvent<HTMLElement>) => {
       // Safari does not focus a button that is clicked, and Escape would then not reach this book.
       event.currentTarget.focus({ preventScroll: true });
       show(shown === id ? null : id);
     },
-    closeOnEscape: (id: BookId) => (event: KeyboardEvent) => { if (shown === id && event.key === 'Escape') close(id); },
+    closeOnEscape: (id: CatalogueId) => (event: KeyboardEvent) => { if (shown === id && event.key === 'Escape') close(id); },
   };
 }
 
@@ -61,7 +61,7 @@ function cutThroughRow(list: HTMLDivElement | null) {
 }
 
 /** Without JavaScript the same place links to the book's own contents page. */
-export function OutlineButton({ id, locale, open, onClick }: { id: BookId; locale: Locale; open: boolean; onClick: (event: MouseEvent<HTMLElement>) => void }) {
+export function OutlineButton({ id, locale, open, onClick }: { id: CatalogueId; locale: Locale; open: boolean; onClick: (event: MouseEvent<HTMLElement>) => void }) {
   const label = locale === 'zh' ? '目录' : 'Contents';
   const name = label + ' · ' + bookCatalog[id].editions[locale]!.title;
   return <>
@@ -73,7 +73,7 @@ export function OutlineButton({ id, locale, open, onClick }: { id: BookId; local
 }
 
 export function BookOutline({ id, locale, rows, open, onClose }: {
-  id: BookId; locale: Locale; rows: readonly OutlineRow[]; open: boolean; onClose: () => void;
+  id: CatalogueId; locale: Locale; rows: readonly OutlineRow[]; open: boolean; onClose: () => void;
 }) {
   const zh = locale === 'zh';
   return <div className="shelf-outline" id={panelId(id)} hidden={!open}>

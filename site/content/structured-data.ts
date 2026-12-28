@@ -1,9 +1,12 @@
-import { bookCatalog, type BookId } from '../config/books.ts';
+import { bookCatalog, bookRoot, booksIn, inCatalogue, openEdition, type BookId } from '../config/books.ts';
+import { penName } from '../config/rights.ts';
 import { getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { publicUrl, searchLanguage } from '../config/page-metadata.ts';
+import { shelfName, shelfPath } from '../config/shelf-section.ts';
 import { site } from '../config/site.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { chapterNumber } from './manifest.ts';
+import { shelfEdition } from './shelf-books.ts';
 import { canonicalTopicPath, listPath, listPlaces, practiceHome, practiceRoot, type PracticeList, type PracticePath, type PracticeTopic } from './practice.ts';
 
 // Facts for search engines, in schema.org terms. Each one is also visible on its page.
@@ -12,11 +15,28 @@ type Node = Record<string, unknown> & { '@type': string };
 type Step = { name: string; route: string };
 type Chapter = Pick<LoadedChapter, 'entry' | 'title'>;
 
-const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
 const reference = (route: string, name: string) => publicUrl(route) + '#' + name;
 
-function author(locale: Locale): Node {
-  return { '@type': 'Person', '@id': reference('/', 'author'), name: getMessages(locale).authorName };
+/** The pen name is one person in both languages. Someone else is named without that identity. */
+function author(locale: Locale, name: string = penName[locale]): Node {
+  return { '@type': 'Person', ...(name === penName[locale] ? { '@id': reference('/', 'author') } : {}), name };
+}
+
+/** What a page may state about its book, whether the catalogue or the shelf holds it. */
+function facts(bookId: BookId, locale: Locale) {
+  if (inCatalogue(bookId)) {
+    const { rights: { author, licence }, editions } = bookCatalog[bookId];
+    return { title: editions[locale].title, home: openEdition(bookId, locale).home, cover: editions[locale].readerCover, author: author[locale], licence };
+  }
+  const edition = shelfEdition(bookId, locale);
+  if (!edition) throw new Error(`No ${locale} edition of ${bookId}`);
+  return { ...edition.shelf, home: bookRoot(bookId, locale) };
+}
+
+/** A work states its own author and licence. One that keeps all rights has no licence address to give. */
+function rights(bookId: BookId, locale: Locale) {
+  const { author: name, licence } = facts(bookId, locale);
+  return { author: author(locale, name), inLanguage: searchLanguage[locale], ...(licence.url ? { license: licence.url } : {}) };
 }
 
 /** The same project in both languages, so both home pages describe one site. */
@@ -27,24 +47,19 @@ function website(): Node {
   };
 }
 
-const bookHome = (bookId: BookId, locale: Locale) => {
-  const edition = bookCatalog[bookId].editions[locale];
-  if (!('home' in edition)) throw new Error(`No ${locale} home for ${bookId}`);
-  return edition.home;
-};
+const bookHome = (bookId: BookId, locale: Locale) => facts(bookId, locale).home;
 
 const bookReference = (bookId: BookId, locale: Locale): Node => ({
   '@type': 'Book', '@id': reference(bookHome(bookId, locale), 'book'),
-  name: bookCatalog[bookId].editions[locale].title, url: publicUrl(bookHome(bookId, locale)),
+  name: facts(bookId, locale).title, url: publicUrl(bookHome(bookId, locale)),
 });
 
 /** A book as its own page or a shelf shows it. `status` is the trial label beside it, when there is one. */
-const book = (bookId: BookId, locale: Locale, status?: string): Node => ({
-  ...bookReference(bookId, locale), author: author(locale), inLanguage: searchLanguage[locale], license,
-  image: publicUrl(bookCatalog[bookId].editions[locale].readerCover),
+const book = (bookId: BookId, locale: Locale, status?: string, { cover } = facts(bookId, locale)): Node => ({
+  ...bookReference(bookId, locale), ...rights(bookId, locale),
+  ...(cover ? { image: publicUrl(cover) } : {}),
   ...(status ? { creativeWorkStatus: status } : {}),
 });
-const trial = { zh: '试读版', en: 'Beta' } as const;
 
 function breadcrumbs(locale: Locale, steps: readonly Step[]): Node {
   return {
@@ -55,14 +70,14 @@ function breadcrumbs(locale: Locale, steps: readonly Step[]): Node {
   };
 }
 
-const bookStep = (bookId: BookId, locale: Locale): Step => ({ name: bookCatalog[bookId].editions[locale].title, route: bookHome(bookId, locale) });
+const bookStep = (bookId: BookId, locale: Locale): Step => ({ name: facts(bookId, locale).title, route: bookHome(bookId, locale) });
 
 export const homeData = (locale: Locale): Node[] =>
-  [website(), book('work', locale), book('life', locale, trial[locale]), ...(locale === 'zh' ? [book('guide', locale)] : [])];
+  [website(), ...booksIn(locale).map(({ id }) => book(id, locale, id === 'life' ? bookCatalog.life.editions[locale].stage : undefined))];
 
 export function bookData(bookId: BookId, locale: Locale): Node[] {
-  const status = { work: undefined, life: trial[locale], guide: '中文 beta' }[bookId];
-  return [book(bookId, locale, status), breadcrumbs(locale, [bookStep(bookId, locale)])];
+  const edition = inCatalogue(bookId) ? openEdition(bookId, locale) : null;
+  return [book(bookId, locale, edition && 'stage' in edition ? edition.stage : undefined), breadcrumbs(locale, [bookStep(bookId, locale)])];
 }
 
 export const pageData = (bookId: BookId, locale: Locale, page: Step): Node[] =>
@@ -75,25 +90,28 @@ const chapterReference = ({ entry, title }: Chapter, route: string): Node => {
 
 /** A book's contents page: the book and every piece the page lists. */
 export const contentsData = (bookId: BookId, locale: Locale, page: Step, chapters: readonly (Chapter & { route: string })[]): Node[] => [
-  { ...bookReference(bookId, locale), author: author(locale), inLanguage: searchLanguage[locale], license, hasPart: chapters.map(chapter => chapterReference(chapter, chapter.route)) },
+  { ...bookReference(bookId, locale), ...rights(bookId, locale), hasPart: chapters.map(chapter => chapterReference(chapter, chapter.route)) },
   ...pageData(bookId, locale, page),
 ];
 
 export function chapterData(chapter: Chapter, route: string, locale: Locale, draft = false): Node[] {
   const { bookId } = chapter.entry;
   return [{
-    ...chapterReference(chapter, route), isPartOf: bookReference(bookId, locale), author: author(locale),
-    inLanguage: searchLanguage[locale], license,
+    ...chapterReference(chapter, route), isPartOf: bookReference(bookId, locale), ...rights(bookId, locale),
     ...(draft ? { creativeWorkStatus: '初稿 · 作者修订中' } : {}),
   }, ...pageData(bookId, locale, { name: chapter.title, route })];
 }
 
 const practiceStep: Step = { name: '动手做', route: practiceRoot };
-const practiceCollection = (name: string, route: string): Node =>
+const collection = (name: string, route: string): Node =>
   ({ '@type': 'CollectionPage', '@id': publicUrl(route), name, url: publicUrl(route), inLanguage: searchLanguage.zh });
 
+/** The shelf states only itself. Every book's own page has the facts about that book. */
+export const shelfData = (): Node[] =>
+  [{ ...collection(shelfName.zh, shelfPath), author: author('zh') }, breadcrumbs('zh', [{ name: shelfName.zh, route: shelfPath }])];
+
 export const practiceIndexData = (): Node[] =>
-  [{ ...practiceCollection(practiceStep.name, practiceRoot), author: author('zh') }, breadcrumbs('zh', [practiceStep])];
+  [{ ...collection(practiceStep.name, practiceRoot), author: author('zh') }, breadcrumbs('zh', [practiceStep])];
 
 export const practicePageData = (page: Step): Node[] => [breadcrumbs('zh', [practiceStep, page])];
 
@@ -102,8 +120,8 @@ export function practiceListData(item: PracticeList | PracticePath, lists: reado
   const route = listPath(item.slug);
   const parts = 'topics' in item
     ? listPlaces(item).filter(place => item.topics.some(topic => topic.id === place.topic)).map(place => ({ '@type': 'LearningResource', name: place.title, url: publicUrl(canonicalTopicPath(item, place.topic)) }))
-    : lists.map(list => practiceCollection(list.name, listPath(list.slug)));
-  return [{ ...practiceCollection(item.name, route), author: author('zh'), ...(parts.length ? { hasPart: parts } : {}) },
+    : lists.map(list => collection(list.name, listPath(list.slug)));
+  return [{ ...collection(item.name, route), author: author('zh'), ...(parts.length ? { hasPart: parts } : {}) },
     ...practicePageData({ name: item.name, route })];
 }
 
@@ -118,7 +136,7 @@ export function practiceTopicData(from: PracticeList, topic: PracticeTopic): Nod
     '@type': 'LearningResource', '@id': reference(route, 'topic'), name: topic.name, url: publicUrl(route), description: plain(topic.line),
     inLanguage: searchLanguage.zh, author: author('zh'), teaches: topic.goals.map(goal => plain(goal.text)),
     ...(minutes ? { timeRequired: `PT${minutes}M` } : {}),
-    isPartOf: practiceCollection(list.name, listPath(list.slug)),
+    isPartOf: collection(list.name, listPath(list.slug)),
   }, breadcrumbs('zh', [practiceStep, { name: list.name, route: listPath(list.slug) }, { name: topic.name, route }])];
 }
 

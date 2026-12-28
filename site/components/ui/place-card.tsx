@@ -1,16 +1,18 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { resumeCard } from '../../styled-system/recipes/resume-card.js';
 import { followLight } from './follow-light.ts';
 
-type Place = { action?: string; place: string; title: string; note?: string | null };
+type Place = { action?: string; place: string; title: string; note?: string | null; picture?: ReactNode };
 
 /** The words and arrow on a glass card. The caller supplies the link around them. */
-export function PlaceCardBody({ action, place, title, note }: Place) {
+export function PlaceCardBody({ action, place, title, note, picture }: Place) {
   return <>
+    {picture && <span className="resume-picture" aria-hidden="true">{picture}</span>}
     <span className="resume-text">
-      <span className="resume-place">{action && <><b>{action}</b> · </>}{place}</span>
+      <span className="resume-place">{action && <><b>{action}</b> · </>}{place.replace(/第 (\d+) /g, '第\u00a0$1\u00a0')}</span>
       <strong>{title}</strong>
       {note && <span className="resume-note">{note}</span>}
     </span>

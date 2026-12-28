@@ -1,7 +1,7 @@
-import { bookCatalog, type BookId } from './books.ts';
+import { bookCatalog, type CatalogueId } from './books.ts';
 import type { Locale } from './i18n.ts';
 
-export type ShareSection = 'home' | 'practice' | BookId;
+export type ShareSection = 'home' | 'practice' | CatalogueId;
 type SharePicture = { file: string; alt: string };
 
 /** Every landscape picture is this size. Chat apps and search results crop anything else. */

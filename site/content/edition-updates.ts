@@ -1,9 +1,9 @@
-import type { BookId } from '../config/books.ts';
+import type { BookId, CatalogueId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 
 export type EditionUpdate = {
   eventId: string;
-  bookId: BookId;
+  bookId: CatalogueId;
   locale: Locale;
   chapterId: string;
   title: string;

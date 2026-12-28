@@ -1,26 +1,20 @@
 import { defineRecipe } from '@pandacss/dev';
-import { layer, touch, uiFont } from './foundations.ts';
+import { layer, radius, touch, uiFont } from './foundations.ts';
 
-// The three reading routes: their cards on the home page and the status line inside a chapter.
-const face = 'var(--v4-home-reading-face)';
-const ring = {
-  outline: 'token(borderWidths.stroke.focus) solid token(colors.fg.link)', outlineOffset: '2px',
-} as const;
+// The three reading routes: their cards on Volume I's page and the status line inside a chapter.
+const face = 'var(--serif)';
 
 export const studyRoutes = defineRecipe({
   className: 'study-routes',
   base: {
-    gridColumn: '1 / -1', minWidth: 0, marginBlock: '36px 28px', scrollMarginTop: '80px', overflowWrap: 'anywhere',
-    // A returning reader's hero has a row gap of its own.
-    '[data-returning="true"] > &': { marginBlockEnd: '14px' },
-    '& + .v4-home-secondary': { gridColumn: '1 / -1' },
-    '& :is(h2, h3)': { color: 'token(colors.fg.default)', font: `700 1.125rem/1.45 ${face}`, margin: 0 },
+    minWidth: 0, scrollMarginTop: '80px', overflowWrap: 'anywhere',
+    '& h3': { font: '700 1.125rem/1.45 token(fonts.heading)', color: 'token(colors.fg.default)' },
     '& .study-route-cards': {
       display: 'grid', alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: '16px', marginTop: '18px',
     },
     '& .study-route-card': {
-      position: 'relative', background: 'token(colors.bg.subtle)', padding: '7px 14px 4px',
-      borderRadius: 'token(radii.shape.panel)', color: 'token(colors.fg.muted)', font: uiFont('label', 1.45, 500),
+      position: 'relative', background: 'token(colors.bg.inset)', padding: '12px 20px 8px',
+      borderRadius: radius.large, color: 'token(colors.fg.muted)', font: uiFont('label', 1.45, 500),
     },
     '& :is(.study-route-title, summary)': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 8px', minHeight: touch,
@@ -38,7 +32,7 @@ export const studyRoutes = defineRecipe({
       cursor: 'pointer', listStyle: 'none',
       '&::-webkit-details-marker': { display: 'none' },
       // The whole card toggles the chapter list, except its direct links.
-      '&::before': { content: '""', position: 'absolute', inset: 0, borderRadius: 'token(radii.shape.panel)' },
+      '&::before': { content: '""', position: 'absolute', inset: 0, borderRadius: radius.large },
     },
     '& :is(.study-route-expand, .study-route-fold)': { color: 'token(colors.fg.link)' },
     '& details:not([open]) .study-route-fold, & details[open] .study-route-expand': { display: 'none' },
@@ -50,14 +44,11 @@ export const studyRoutes = defineRecipe({
     },
     '& li span': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.4, 500) },
     '& a:hover, & summary:hover span:last-of-type, & summary:hover .study-route-expand': { textDecoration: 'underline' },
-    '& :is(a, summary):focus-visible': ring,
     '@media (min-width: 900px)': {
-      marginBlockStart: '52px',
-      '[data-returning="true"] > &': { marginBlock: '36px 10px' },
       '& .study-route-cards': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
       // Reserve two lines for English promises. An open list affects its own card only.
-      '.v4-en-home & p': { minBlockSize: '2lh' },
-      '.v4-en-home & summary': { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto' },
+      '&:lang(en) p': { minBlockSize: '2lh' },
+      '&:lang(en) summary': { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto' },
     },
   },
 });
@@ -81,7 +72,6 @@ export const routeStatus = defineRecipe({
       minHeight: touch, minWidth: '100px', background: 'none', border: 'none', color: 'token(colors.fg.link)',
       font: 'inherit', cursor: 'pointer',
       '&:hover': { textDecoration: 'underline' },
-      '&:focus-visible': ring,
     },
     '& + .chapter-opener :is(.chapter-number, .chapter-part-label)': { display: 'none' },
     '& + .chapter-opener h1': { textAlign: 'start' },

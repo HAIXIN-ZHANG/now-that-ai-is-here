@@ -28,9 +28,10 @@ export function chapterStops(study: Study, chapterId: string, locale: Locale) {
 
 export function StudyRoutes({ study, locale }: { study: Study; locale: Locale }) {
   const zh = locale === 'zh';
+  const heading = zh ? '阅读路线' : 'Reading routes';
   const start = zh ? '开始这条路线' : 'Start this route';
   return <nav id="reading-routes" className={studyRoutes()} aria-labelledby="reading-routes-heading">
-    <h2 id="reading-routes-heading">{zh ? '阅读路线' : 'Reading routes'}</h2>
+    <h2 id="reading-routes-heading">{heading}</h2>
     <div className="study-route-cards">
       {Object.entries(study.routes).map(([key, { name, promise, chapterIds }]) => {
         const chapters = chapterIds.map(id => destination(study, key, id));

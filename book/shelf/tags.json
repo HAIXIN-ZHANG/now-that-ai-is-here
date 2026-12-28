@@ -1,0 +1,9 @@
+{
+  "science-fiction": { "zh": "科幻", "en": "Science fiction", "topic": true },
+  "mystery": { "zh": "悬疑", "en": "Mystery", "topic": true },
+  "fantasy": { "zh": "奇幻", "en": "Fantasy", "topic": true },
+  "history": { "zh": "历史", "en": "History", "topic": true },
+  "romance": { "zh": "言情", "en": "Romance", "topic": true },
+  "work-life": { "zh": "职场", "en": "Work life", "topic": true },
+  "everyday-life": { "zh": "日常", "en": "Everyday life", "topic": true }
+}

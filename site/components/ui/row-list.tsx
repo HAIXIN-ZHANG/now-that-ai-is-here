@@ -29,8 +29,3 @@ export function FoldRow({ title, note, more, less, open, rows, empty, children }
     <div>{children}</div>
   </details></li>;
 }
-
-/** A name with one or more links at the end of its row. */
-export function LinksRow({ title, children }: { title: string; children: ReactNode }) {
-  return <li><div className="row-links"><span>{title}</span><span>{children}</span></div></li>;
-}

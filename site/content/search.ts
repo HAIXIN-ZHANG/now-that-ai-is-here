@@ -6,6 +6,8 @@ import type { Locale } from '../config/i18n.ts';
 export type SearchEntry = {
   chapterId: string; chapterTitle: string; headingId: string; headingTitle: string;
   locale: Locale; sourceHash: string; href: string; text: string;
+  /** The paragraphs a link can open: the anchor, and where its words lie in `text`. */
+  passages?: [id: string, start: number, length: number][];
 };
 export type SearchIndex = { version: 1; bookId?: BookId; locale: Locale; entries: SearchEntry[] };
 export type SearchResult = { kind: 'chapter' | 'section'; href: string; entry: SearchEntry; excerpt: string; score: number };
@@ -67,7 +69,8 @@ export function highlightSearch(value: string, query: string): SearchFragment[] 
   return fragments;
 }
 
-function searchExcerpt(value: string, query: string): string {
+/** The words around the first match. */
+export function searchExcerpt(value: string, query: string): string {
   const segments = [...graphemes.segment(value)], first = matchRanges(value, query)[0];
   const hit = first ? segments.findIndex(segment => segment.index === first.start) : 0;
   const lastHit = first ? segments.findIndex(segment => segment.index + segment.segment.length === first.end) + 1 : 0;
@@ -88,13 +91,13 @@ export function searchEntries(index: SearchIndex, query: string, locale: Locale,
     const heading = normalizeSearch(entry.headingTitle), chapter = normalizeSearch(entry.chapterTitle), text = normalizeSearch(entry.text);
     const byNumber = requested?.id === entry.chapterId;
     const byTopic = bookId === 'work' && Object.hasOwn(chapterTopics, entry.chapterId) && chapterTopics[entry.chapterId][locale].includes(phrase);
+    const titled = terms.every(term => chapter.includes(term));
     const ownMatch = requested ? `${heading} ${text}`.includes(phrase) : terms.every(term => `${heading} ${text}`.includes(term));
-    const inherited = !ownMatch && terms.every(term => chapter.includes(term));
-    if ((byNumber || byTopic || inherited) && !groupedChapters.has(entry.chapterId)) {
+    if ((byNumber || byTopic || titled) && !groupedChapters.has(entry.chapterId)) {
       groupedChapters.add(entry.chapterId);
       found.push({ kind: 'chapter', href: entry.href.split('#')[0], entry, excerpt: '', score: byNumber ? 400 : byTopic ? 300 : 200 });
     }
-    if (!ownMatch && (requested || inherited || !terms.every(term => `${heading} ${chapter} ${text}`.includes(term)))) continue;
+    if (!ownMatch && (requested || titled || !terms.every(term => `${heading} ${chapter} ${text}`.includes(term)))) continue;
     const score = (heading === phrase ? 100 : 0) + (heading.includes(phrase) ? 20 : 0) +
       terms.reduce((total, term) => total + (heading.includes(term) ? 8 : 0) + (chapter.includes(term) ? 3 : 0) + (text.includes(term) ? 1 : 0), 0);
     found.push({ kind: 'section', href: entry.href, entry, get excerpt() { return searchExcerpt(entry.text, query); }, score });
@@ -102,17 +105,11 @@ export function searchEntries(index: SearchIndex, query: string, locale: Locale,
   return found.sort((a, b) => Number(a.kind === 'section') - Number(b.kind === 'section') || b.score - a.score);
 }
 
-export function groupSearchMatches(matches: readonly SearchResult[]) {
-  const groups = new Map<string, SearchResult[]>();
-  for (const match of matches) {
-    const group = groups.get(match.entry.chapterId);
-    if (group) group.push(match);
-    else groups.set(match.entry.chapterId, [match]);
-  }
-  return [...groups.values()];
-}
+const isPassage = (value: unknown, text: string) => Array.isArray(value) && value.length === 3 &&
+  /^passage-[a-f0-9]{24}(?:-\d+)?$/.test(value[0]) && Number.isSafeInteger(value[1]) && Number.isSafeInteger(value[2]) &&
+  value[1] >= 0 && value[2] > 0 && value[1] + value[2] <= text.length;
 
-export function readSearchIndex(value: unknown, locale: Locale, bookId: BookId = 'work', trial = false): SearchIndex {
+export function readSearchIndex(value: unknown, locale: Locale, bookId: BookId = 'work'): SearchIndex {
   if (!value || typeof value !== 'object' || !('version' in value) || value.version !== 1 ||
     ('bookId' in value ? value.bookId : 'work') !== bookId ||
     !('locale' in value) || value.locale !== locale || !('entries' in value) || !Array.isArray(value.entries)) throw new Error('Invalid search index');
@@ -122,8 +119,9 @@ export function readSearchIndex(value: unknown, locale: Locale, bookId: BookId =
     if (!entry || typeof entry !== 'object' || ['chapterId', 'chapterTitle', 'headingId', 'headingTitle', 'sourceHash', 'href', 'text'].some(key => typeof entry[key] !== 'string') ||
       entry.locale !== locale || !/^[a-f0-9]{64}$/.test(entry.sourceHash) ||
       !ownsChapter(scope, entry.href.split('#')[0]) || entry.href.split('#').length !== 2 ||
-      (!trial && entry.href.startsWith(prefix + 'preview-')) ||
-      entry.href.split('#')[1] !== encodeURIComponent(entry.headingId)) throw new Error('Invalid search entry');
+      entry.href.startsWith(prefix + 'preview-') ||
+      entry.href.split('#')[1] !== encodeURIComponent(entry.headingId) ||
+      'passages' in entry && !(Array.isArray(entry.passages) && entry.passages.every((row: unknown) => isPassage(row, entry.text)))) throw new Error('Invalid search entry');
   }
   return value as SearchIndex;
 }

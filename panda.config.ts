@@ -1,7 +1,7 @@
 import { defineConfig } from '@pandacss/dev';
 import { tokens, semanticTokens, textStyles } from './panda/tokens.ts';
 import { globalCss } from './panda/global-styles.ts';
-import { action, readingNavigation, callout, codeBlock, comparison, searchSuggestions } from './panda/recipes.ts';
+import { action, readingNavigation, callout, codeBlock, comparison } from './panda/recipes.ts';
 import {
   chapterEdition, chineseDestinations, editionReference, footerTrigger,
   glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
@@ -11,20 +11,22 @@ import {
   readerReport, recoveryNotice, reportTrigger,
 } from './panda/passage-recipes.ts';
 import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
-import { checkBox, copyField, primaryAction, rowList, textAction } from './panda/control-recipes.ts';
-import { practicePage, practicePanel } from './panda/practice-recipes.ts';
-import { desktopPalette, searchDialog } from './panda/search-recipes.ts';
+import { checkBox, copyField, primaryAction, quietAction, rowList, textAction } from './panda/control-recipes.ts';
+import { practiceIndex, practicePage, practicePanel } from './panda/practice-recipes.ts';
+import { searchDialog, sectionLinks } from './panda/search-recipes.ts';
 import {
-  bookShelf, entryPage, homePage, landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
+  landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
+import { bookPage, otherBooks } from './panda/book-recipes.ts';
 import { landingPage } from './panda/landing-recipes.ts';
+import { bookCover, homeShelf, shelfBook, shelfPage, shelfSheet } from './panda/shelf-recipes.ts';
 
 import {
   adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
   openingTitles, passageTools, shortReading,
 } from './panda/chapter-recipes.ts';
 import {
-  chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,
+  chapterRows, chineseOriginals, contentsPage, englishNavigation, notePage, pageColumn,
 } from './panda/directory-recipes.ts';
 import {
   bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
@@ -47,6 +49,8 @@ export default defineConfig({
     // A system fallback belongs on the document, never on unmarked descendants.
     system: ':root:not([data-theme]) &',
     osDark: '@media (prefers-color-scheme: dark)',
+    english: '[lang|="en"] &',
+    chinese: '[lang|="zh"] &',
   },
   theme: {
     extend: {
@@ -59,6 +63,7 @@ export default defineConfig({
           '48%, 62%': { transform: 'translateY(10px) scale(.9) rotate(9deg)' },
           '100%': { transform: 'none' },
         },
+        'shelf-menu': { from: { opacity: '0', transform: 'translateY(-6px) scale(.98)' }, to: { opacity: '1', transform: 'none' } },
         'passage-arrival': {
           '75%': { background: 'token(colors.bg.selected)' },
           to: { background: 'transparent' },
@@ -83,18 +88,18 @@ export default defineConfig({
       recipes: {
         action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
-        bookShelf, entryPage, homePage, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
+        bookCover, homeShelf, shelfBook, shelfPage, shelfSheet, bookPage, otherBooks, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
-        desktopPalette, searchDialog, readingNavigation, practicePage, practicePanel,
-        checkBox, copyField, primaryAction, rowList, textAction,
+        searchDialog, sectionLinks, readingNavigation, practiceIndex, practicePage, practicePanel,
+        checkBox, copyField, primaryAction, quietAction, rowList, textAction,
         adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
         openingTitles, passageTools, shortReading,
-        chapterRows, chineseOriginals, directoryLayout, directoryPage, englishNavigation, notePage, pageColumn,
+        chapterRows, chineseOriginals, contentsPage, englishNavigation, notePage, pageColumn,
         bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
         readingSizes, textPopover, textSettings,
       },
-      slotRecipes: { callout, codeBlock, comparison, searchSuggestions },
+      slotRecipes: { callout, codeBlock, comparison },
       breakpoints: { tablet: '768px', compact: '900px', wide: '1200px' },
     },
   },

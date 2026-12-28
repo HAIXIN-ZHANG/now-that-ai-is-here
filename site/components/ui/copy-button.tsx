@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { copyField } from '../../styled-system/recipes/copy-field.js';
 import { primaryAction } from '../../styled-system/recipes/primary-action.js';
+import { quietAction } from '../../styled-system/recipes/quiet-action.js';
 import { textAction } from '../../styled-system/recipes/text-action.js';
 import { Button } from './button.tsx';
 import { copyText } from './copy-text.ts';
@@ -29,7 +30,7 @@ export function CopyButton({ children, source, labels, primary = false, label, o
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => { if (manual) { field.current?.focus(); field.current?.select(); } }, [manual]);
   return <>
-    <Button visual={null} className={primary ? primaryAction() : textAction()} aria-label={message ? undefined : label} onPointerMove={primary ? followLight : undefined} onClick={async () => {
+    <Button visual={null} className={!primary ? textAction() : message === labels.copied ? quietAction() : primaryAction()} aria-label={message ? undefined : label} onPointerMove={primary ? followLight : undefined} onClick={async () => {
       const text = 'text' in source ? source.text : document.getElementById(source.from)?.textContent ?? '';
       const copied = await copyText(text);
       if (copied) onCopied?.();

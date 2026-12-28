@@ -19,7 +19,7 @@ export function VolumePartOpener({ source, chapters, locale = 'zh' }: {
 }) {
   const en = locale === 'en';
   const contents = en ? 'Back to contents' : '返回目录';
-  return <SeriesPage locale={locale} className={volumePage()}><ReaderLandingHeader locale={locale} language={{ href: volumePartPath(source.part, locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
+  return <SeriesPage locale={locale} className={volumePage()}><ReaderLandingHeader locale={locale} language={volumePartPath(source.part, locale === 'zh' ? 'en' : 'zh')} />
   <VolumePartSurface>
     <BackLink prefetch="auto" href={localePath(locale, 'read/')} aria-label={contents}>{en ? 'Contents' : '目录'}</BackLink>
     <article className="volume-part-body" data-map-locale={locale} aria-labelledby="volume-part-title">

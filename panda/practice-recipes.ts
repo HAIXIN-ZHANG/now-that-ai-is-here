@@ -1,14 +1,32 @@
 import { defineRecipe } from '@pandacss/dev';
-import { hairline, layer, radius, touch, uiFont } from './foundations.ts';
+import { elevation, focusRing, frameSides, hairline, motion, openingRow, phone, pointer, radius, tablet, tint, touch, uiFont, wide } from './foundations.ts';
 
 // Practice: the index, how-to-use, project, direction and list pages in the shared page column, and a page for each topic.
 const serif = 'token(fonts.readingChinese)';
+const heading = 'token(fonts.heading)';
 const muted = { color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) } as const;
 const card = { borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)' } as const;
 
 const marker = {
   display: 'grid', placeItems: 'center', width: '28px', height: '28px', border: '1px solid token(colors.border.control)', borderRadius: '50%',
   color: 'token(colors.fg.link)', font: uiFont('footnote', 1, 600),
+} as const;
+
+// A picture of the first version, in the paper of its page.
+const preview = {
+  display: 'grid', gap: '4px', width: '228px', padding: '20px', borderRadius: radius.large, background: 'token(colors.bg.canvas)',
+  font: uiFont('label', 1.57), boxShadow: '0 1px 2px token(colors.glass.shade), 0 12px 30px -12px token(colors.glass.shade)',
+  '& strong': { font: `700 1.125rem/1.45 ${heading}` },
+  '& span': { color: 'token(colors.fg.muted)' },
+  '& .practice-preview-seats': { color: 'inherit', fontWeight: 500 },
+  '& .practice-preview-label': { marginTop: '10px' },
+  '& .practice-preview-field': {
+    padding: '8px 12px', border: hairline, borderRadius: '10px', color: 'inherit', font: '400 1rem/1.5 token(fonts.ui)',
+  },
+  '& .practice-preview-action': {
+    display: 'grid', placeItems: 'center', minHeight: touch, marginTop: '12px', borderRadius: '22px', background: 'token(colors.bg.subtle)',
+    color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 700),
+  },
 } as const;
 
 export const practicePage = defineRecipe({
@@ -34,60 +52,13 @@ export const practicePage = defineRecipe({
     '& .row-list + .practice-notes': { marginTop: '16px' },
     '& .practice-text': { font: '400 1rem/1.75 token(fonts.ui)' },
 
-    // Index: where the reader is now.
-    '& :is(.practice-start, .practice-gap)': {
-      ...card, '& h3': { font: `700 1.125rem/1.45 ${serif}`, letterSpacing: 0 }, '& p': muted,
-    },
-    '& .practice-start': {
-      padding: '18px 18px 20px',
-      '& h3': { fontSize: '1.25rem', lineHeight: 1.5 }, '& p': { marginTop: '4px', fontSize: '1rem', lineHeight: 1.625 },
-      '& .practice-preview': { display: 'none' },
-      '@media (min-width: 768px)': {
-        display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: '32px', padding: '24px',
-        '& .practice-preview': { display: 'grid' }, '& .primary-action': { width: 'fit-content' },
-      },
-    },
-    '& .practice-gap': { marginTop: '16px', padding: '16px 18px 8px', '& p': { marginTop: '4px' } },
-    '& .practice-gap + .practice-note': { marginTop: '12px' },
-    '& .practice-track': {
-      display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', margin: '16px 0 18px', counterReset: 'version',
-      '& li': {
-        position: 'relative', display: 'grid', justifyItems: 'center', gap: '8px', counterIncrement: 'version', color: 'token(colors.fg.muted)',
-        font: uiFont('label', 1.43), textAlign: 'center',
-      },
-      '& li::before': {
-        ...marker, content: 'counter(version)', zIndex: layer.raised, borderColor: 'token(colors.border.default)', background: 'token(colors.bg.canvas)',
-        color: 'token(colors.fg.muted)',
-      },
-      '& li + li::after': {
-        content: '""', position: 'absolute', top: '14px', insetInlineEnd: 'calc(50% + 14px)', width: 'calc(100% - 28px)', borderTop: hairline,
-      },
-      '& li:first-child': { color: 'inherit', fontWeight: 700 },
-      '& li:first-child::before': {
-        borderColor: 'token(colors.accent.default)', background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
-      },
-    },
-    '& .practice-preview': {
-      display: 'grid', gap: '4px', width: '228px', padding: '20px', borderRadius: radius.large, background: 'token(colors.bg.canvas)',
-      font: uiFont('label', 1.57), boxShadow: '0 1px 2px token(colors.glass.shade), 0 12px 30px -12px token(colors.glass.shade)',
-      '& strong': { font: `700 1.125rem/1.45 ${serif}` },
-      '& span': { color: 'token(colors.fg.muted)' },
-      '& .practice-preview-seats': { color: 'inherit', fontWeight: 500 },
-      '& .practice-preview-label': { marginTop: '10px' },
-      '& .practice-preview-field': {
-        padding: '8px 12px', border: hairline, borderRadius: '10px', color: 'inherit', font: '400 1rem/1.5 token(fonts.ui)',
-      },
-      '& .practice-preview-action': {
-        display: 'grid', placeItems: 'center', minHeight: touch, marginTop: '12px', borderRadius: '22px', background: 'token(colors.bg.subtle)',
-        color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 700),
-      },
-    },
+    '& .practice-preview': preview,
 
     // Project: version 1 in full, the later ones named.
     '& .practice-version': {
       ...card, display: 'grid', justifyItems: 'center', gap: '24px', marginTop: '28px', padding: '20px 18px 24px',
       '& > div:first-child': { display: 'grid', gap: '4px', width: '100%' },
-      '& h2': { margin: 0, font: `700 1.5rem/1.42 ${serif}` },
+      '& h2': { margin: 0, font: `700 1.5rem/1.42 ${heading}` },
       '& p': { font: '400 1rem/1.625 token(fonts.ui)' },
       '& p:first-child': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57, 500) },
       '& p:last-child': muted,
@@ -129,10 +100,6 @@ export const practicePage = defineRecipe({
       '& h2': { margin: 0 },
     },
 
-    '& :is(a, summary, pre):focus-visible': {
-      outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '2px',
-    },
-
     '& .practice-steps': {
       display: 'grid', counterReset: 'step',
       '& li': {
@@ -152,7 +119,7 @@ export const practicePage = defineRecipe({
       '& li': { paddingBottom: '24px' },
       '& li::before': { borderColor: 'token(colors.border.default)', color: 'token(colors.fg.muted)' },
       '& li > div': { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'baseline', gap: '2px 12px' },
-      '& h3': { font: `700 1.125rem/1.45 ${serif}`, letterSpacing: 0 },
+      '& h3': { font: `700 1.125rem/1.45 ${heading}`, letterSpacing: 0 },
       '& p': { gridColumn: '1 / -1' },
       '& p:last-child': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57) },
     },
@@ -231,7 +198,7 @@ export const practicePage = defineRecipe({
         '& > span:first-child': { color: 'token(colors.fg.muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
       },
       '& li > div': { color: 'token(colors.fg.muted)' },
-      '& li > a:hover': { background: 'token(colors.bg.hover)' },
+      '& li > a': tint,
       '& li > a[aria-current]': {
         background: 'token(colors.bg.selected)', color: 'token(colors.fg.link)', fontWeight: 700,
         '& > span:first-child': { color: 'inherit' },
@@ -255,16 +222,163 @@ export const practicePage = defineRecipe({
   },
 });
 
-// The home page entry, between the reading routes and the shelf.
+const sheet = { borderRadius: radius.large, background: 'token(colors.bg.surface)', boxShadow: elevation.card } as const;
+const ground = 'token(colors.bg.inset)';
+
+const startingPoints = {
+  '& .practice-choices': {
+    display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 384px', gap: '24px', [tablet]: { gridTemplateColumns: 'minmax(0, 1fr)' },
+    [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', gap: '14px' },
+    '& h3': { font: `700 1.75rem/1.43 ${heading}`, [phone]: { fontSize: '1.375rem' } },
+    '& p': { marginTop: '18px', color: 'token(colors.fg.muted)', font: '400 1.0625rem/1.65 token(fonts.ui)', textWrap: 'pretty', [phone]: { marginTop: '12px' } },
+  },
+  // The picture stands on its own ground at the end of the card.
+  '& .practice-start': {
+    ...sheet, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 288px', alignItems: 'center', background: `linear-gradient(to left, ${ground} 288px, token(colors.bg.surface) 0)`,
+    '& > div:first-child': { containerType: 'inline-size', padding: '40px', [tablet]: { padding: '32px' } },
+    '& .practice-preview': { ...preview, justifySelf: 'center', background: 'color-mix(in srgb, token(colors.bg.surface) 60%, token(colors.bg.subtle))' },
+    '& .primary-action': { width: 'fit-content', minHeight: '52px', borderRadius: 'token(radii.full)' },
+    [tablet]: { gridTemplateColumns: 'minmax(0, 1fr) 264px', background: `linear-gradient(to left, ${ground} 264px, token(colors.bg.surface) 0)` },
+    [phone]: { display: 'block', background: 'token(colors.bg.surface)', '& > div:first-child': { padding: '20px 22px 22px' }, '& .practice-preview': { display: 'none' } },
+  },
+  '& .practice-track': {
+    display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr)) auto', columnGap: '4px', margin: '18px 0', counterReset: 'version',
+    '& li': {
+      position: 'relative', display: 'grid', justifyItems: 'start', gap: '8px', counterIncrement: 'version', color: 'token(colors.fg.muted)', font: uiFont('label', 1.43),
+    },
+    '& li::before': {
+      ...marker, content: 'counter(version)', borderColor: 'token(colors.border.default)', background: ground, color: 'token(colors.fg.muted)',
+    },
+    '& li:not(:last-child)::after': { content: '""', position: 'absolute', top: '14px', insetInline: '34px 2px', borderTop: hairline },
+    '& li:first-child': { color: 'inherit', fontWeight: 700 },
+    '& li:first-child::before': {
+      borderColor: 'token(colors.accent.default)', background: 'token(colors.accent.default)', color: 'token(colors.onAccent)',
+    },
+    // With large text five names in one row would break into single characters.
+    '@container (width < 14rem)': {
+      gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '8px',
+      '& li': { gridTemplateColumns: 'auto minmax(0, 1fr)', alignItems: 'center' }, '& li:not(:last-child)::after': { display: 'none' },
+    },
+  },
+  '& .practice-gap': {
+    ...sheet, padding: '38px 32px 26px',
+    '& p': { marginTop: '8px' }, '& .practice-topics': { marginTop: '20px' },
+    [tablet]: {
+      display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gridTemplateRows: 'auto auto 1fr', columnGap: '40px', padding: '28px 32px',
+      '& h3': { fontSize: '1.5rem' }, '& > *': { gridColumn: 1, justifySelf: 'start' }, '& .practice-topics': { gridArea: '1 / 2 / -1 / 3', justifySelf: 'stretch', marginTop: 0 },
+    },
+    [phone]: { padding: '20px 22px 12px', '& h3': { fontSize: '1.25rem' }, '& .practice-topics': { display: 'none' } },
+  },
+} as const;
+
+const directions = {
+  '& .practice-directions': {
+    display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '24px',
+    '& > li': { ...sheet, padding: '20px 22px 16px' },
+    '& img': { display: 'block', width: 'auto', height: '124px', maxWidth: '100%', marginInline: 'auto', objectFit: 'contain' },
+    '& h3': { textStyle: 'item-title', marginTop: '12px' },
+    '& p': { display: 'grid', justifyItems: 'start' },
+    [tablet]: {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      '& > li': { display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignContent: 'center', columnGap: '14px', padding: '16px' },
+      '& > li:last-child:nth-child(odd)': { gridColumn: '1 / -1' },
+      '& img': { gridRow: '1 / span 2', height: 'auto', alignSelf: 'center' }, '& h3': { marginTop: 0, alignSelf: 'end' },
+      '& p': { display: 'flex', flexWrap: 'wrap', columnGap: '18px' },
+    },
+    // A card with one link opens as a whole.
+    [wide]: {
+      '& > li:has(p > a:only-child)': {
+        position: 'relative', '& a::after': { content: '""', position: 'absolute', inset: 0, borderRadius: radius.large }, '& a:active': { background: 'none', boxShadow: 'none' },
+        '& a:focus-visible': { outline: 'none', '&::after': focusRing },
+        [pointer]: { '&:hover:not(:active)': { boxShadow: elevation.cardHover } },
+        '&:active': { backgroundImage: 'linear-gradient(token(colors.state.pressed) 0 0)' },
+        [motion]: { transition: 'box-shadow 300ms' },
+      },
+    },
+    // On phones the directions are the rows of one card.
+    [phone]: {
+      ...sheet, display: 'block',
+      '& > li': {
+        display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 12px', minHeight: '52px', padding: '4px 18px',
+        borderRadius: 0, background: 'none', boxShadow: 'none', '& + li': { borderTop: hairline },
+      },
+      '& img': { display: 'none' }, '& h3': { marginTop: 0, font: '500 1rem/1.5 token(fonts.ui)' },
+      '& p': { display: 'flex', flexWrap: 'wrap', columnGap: '20px' },
+    },
+  },
+} as const;
+
+const fields = {
+  '& .practice-topics': {
+    '& li + li': { borderTop: hairline },
+    '& :is(a, li > span)': { display: 'flex', minHeight: touch, color: 'inherit', font: '500 1rem/1.5 token(fonts.ui)' }, '& a': openingRow,
+    '& li > span': { alignItems: 'center', justifyContent: 'space-between', gap: '12px', color: 'token(colors.fg.muted)' },
+    '& small': { flex: 'none' },
+  },
+  '& .practice-field-name': {
+    display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', '& h3': { textStyle: 'item-title' }, '& small': { flex: 'none' },
+  },
+  '& .practice-fields': {
+    // Each card takes as many short rows as its lists need, so that the next field stands right below it, in the order of the page.
+    [wide]: {
+      display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridAutoFlow: 'dense', gridAutoRows: 'minmax(4px, auto)', columnGap: '24px', marginBottom: '-24px',
+      '& > li': { ...sheet, alignSelf: 'start', gridRow: 'span calc(11 * var(--lists) + 26)', gridColumn: 3, marginBottom: '24px', padding: '24px 28px 18px' },
+      '& > li:nth-child(3n + 1)': { gridColumn: 1 }, '& > li:nth-child(3n + 2)': { gridColumn: 2 },
+      '& .practice-field-name': { marginBottom: '8px', cursor: 'default', pointerEvents: 'none', listStyle: 'none' },
+      '& details::details-content': { contentVisibility: 'visible' },
+    },
+    [tablet]: {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      '& > li:nth-child(odd)': { gridColumn: 1 }, '& > li:nth-child(even)': { gridColumn: 2 },
+    },
+    [phone]: {
+      ...sheet, '& > li': { paddingInline: '18px', '& + li': { borderTop: hairline } },
+      '& .practice-field-name': {
+        alignItems: 'center', minHeight: '52px', cursor: 'pointer', listStyle: 'none', '&::-webkit-details-marker': { display: 'none' },
+        '& h3': { flex: 1, font: '500 1rem/1.5 token(fonts.ui)' }, '&::after': { content: '"+"', color: 'token(colors.fg.muted)', font: '500 1.125rem/1 token(fonts.ui)' },
+      },
+      '& details[open] > .practice-field-name::after': { content: '"−"' },
+      '& .practice-topics': { paddingBottom: '8px' },
+    },
+  },
+} as const;
+
+export const practiceIndex = defineRecipe({
+  className: 'practice-index',
+  base: {
+    '& .practice-body': {
+      paddingInline: frameSides, paddingBlock: '56px', overflowWrap: 'anywhere', color: 'token(colors.fg.default)',
+      [tablet]: { paddingTop: '44px' }, [phone]: { paddingBlock: '26px 36px' },
+      '& :where(h1, h2, h3, p, ul, ol)': { margin: 0, padding: 0 }, '& :where(ul, ol)': { listStyle: 'none' },
+      '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.43) },
+      '& h2': { textStyle: 'list-heading', marginBottom: '24px', scrollMarginBlockStart: '5rem', [phone]: { marginBottom: '16px' } },
+      '& > section': { marginTop: '56px', [phone]: { marginTop: '44px' } },
+    },
+    '& .practice-opening': {
+      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'end', columnGap: '24px',
+      '& h1': { textStyle: 'section-title' },
+      '& p': { textStyle: 'lead', marginTop: '12px', maxWidth: '40em', color: 'token(colors.fg.muted)' },
+      '& .text-action': { marginTop: '12px', fontSize: '1rem' },
+      '& .resume-card': { width: '384px' },
+      [tablet]: { gridTemplateColumns: 'minmax(0, 1fr)', '& p': { maxWidth: '32em' }, '& .resume-card': { width: 'auto', marginTop: '20px' } },
+      [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', '& .resume-card': { width: 'auto', marginTop: '20px' } },
+    },
+    ...startingPoints, ...directions, ...fields,
+    '& .text-action': { fontSize: '1rem' },
+    '& :is(.practice-later, .practice-notes)': { marginTop: '24px', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6), [phone]: { marginTop: '18px' } },
+    '& .practice-notes': { maxWidth: '720px', marginTop: '56px', [phone]: { marginTop: '44px' } },
+    '@media (forced-colors: active)': { '& :is(.practice-choices > div, .practice-directions > li, .practice-fields > li)': { border: '1px solid CanvasText' } },
+  },
+});
+
+// On Volume I's page, between the reading routes and the other two books.
 export const practicePanel = defineRecipe({
   className: 'practice-panel',
   base: {
-    marginTop: '40px',
-    '& h2': { margin: '0 0 16px', font: `700 1.125rem/1.45 ${serif}`, letterSpacing: 0 },
     '& a': { color: 'token(colors.fg.link)', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
-    '& h2 a': { display: 'inline-flex', alignItems: 'center', gap: '.25em', minHeight: touch, marginBlock: '-9px', color: 'inherit' },
+    '& h2 a': { display: 'inline-flex', alignItems: 'center', gap: '.25em', minHeight: touch },
     '& .practice-panel-card': {
-      ...card, display: 'grid', padding: '16px 16px 8px',
+      display: 'grid', marginTop: '8px', padding: '16px 20px 8px', borderRadius: radius.large, background: 'token(colors.bg.inset)',
       '& p': { display: 'grid', gap: '2px', margin: 0 },
       '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57), '& span': { display: 'inline-block' } },
       '& strong': { font: `700 1.125rem/1.45 ${serif}` },
@@ -272,7 +386,6 @@ export const practicePanel = defineRecipe({
       '& div a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, font: uiFont('subhead', 1.45, 500) },
     },
     '@media (min-width: 768px)': {
-      marginTop: '52px',
       '& .practice-panel-card': {
         gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: '20px', padding: '16px 20px', '& div': { marginTop: 0 },
       },

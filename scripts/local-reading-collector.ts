@@ -34,12 +34,12 @@ export function installLocalReadingCollector(window: Window & typeof globalThis,
         return article?.getAttribute(attribute) === route.chapterId &&
           document.documentElement.lang === (route.locale === 'zh' ? 'zh-CN' : 'en');
       }
-      return !!document.querySelector(route.surface === 'home' ? '.v4-en-home, .v4-zh-home, .home-layout'
-        : route.surface === 'contents' ? '.reading-index' : '.companion-overview');
+      return !!document.querySelector(route.surface === 'home' ? '.book-page'
+        : route.surface === 'contents' ? '.contents-page' : '.companion-overview');
     }
 
     function endVisible() {
-      const end = document.querySelector('.reading-index > a:last-child')?.getBoundingClientRect();
+      const end = document.querySelector('.contents-main > p:last-child')?.getBoundingClientRect();
       return !!end && end.top >= 0 && end.bottom <= window.innerHeight;
     }
 

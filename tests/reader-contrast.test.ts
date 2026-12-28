@@ -9,8 +9,9 @@ const panda = await import(new URL('../panda/tokens.ts', import.meta.url).href);
 const { landingPalette, readerPaletteCss } = await import(new URL('../panda/reader-palettes.ts', import.meta.url).href);
 const palette: Record<string, { value: string }> = panda.tokens.colors.palette;
 type Role = { value: { base: string; _dark: string } };
-const { fg, bg, onAccent }: {
-  fg: Record<'default' | 'muted', Role>; bg: Record<'canvas' | 'surface' | 'subtle', Role>; onAccent: Role;
+const { fg, bg, border, onAccent }: {
+  fg: Record<'default' | 'muted', Role>; bg: Record<'canvas' | 'surface' | 'subtle' | 'inset' | 'footer', Role>;
+  border: Record<'field', Role>; onAccent: Role;
 } = panda.semanticTokens.colors;
 
 // Read the rules Panda receives, so a wrong selector fails here as well as a wrong colour.
@@ -70,17 +71,44 @@ test('reader text and controls meet 4.5:1 across all 24 tone and accent combinat
   }
 });
 
+test('the edge of a field meets 3:1 on every ground it stands on', () => {
+  for (const mode of ['base', '_dark'] as const) {
+    const colors: Record<string, string> = landingPalette[mode];
+    for (const ground of [resolvePalette(bg.canvas.value[mode]), colors['bg-canvas'], colors['bg-surface'], bg.inset.value[mode]]) {
+      const edge = border.field.value[mode], ratio = contrast(edge, ground);
+      assert.ok(ratio >= 3, [mode, edge, ground, ratio].join(' '));
+    }
+  }
+});
+
 test('the Chinese landing page and its footer meet 4.5:1 with every accent, light and dark', () => {
   for (const mode of ['base', '_dark'] as const) {
     const colors: Record<string, string> = landingPalette[mode];
-    for (const ground of ['bg-canvas', 'bg-surface', 'bg-subtle']) {
+    const grounds = { ...Object.fromEntries(['bg-canvas', 'bg-surface', 'bg-subtle'].map(role => [role, colors[role]])),
+      inset: bg.inset.value[mode], footer: bg.footer.value[mode] };
+    for (const [ground, background] of Object.entries(grounds)) {
       const families: Record<string, { fg: { value: string }; fgDark: { value: string } }> = panda.tokens.colors.families;
       const texts = [colors['fg-default'], colors['fg-muted'],
         ...Object.values(families).map(accent => accent[mode === 'base' ? 'fg' : 'fgDark'].value)];
       for (const text of texts) {
-        const ratio = contrast(text, colors[ground]);
-        assert.ok(ratio >= 4.5, [mode, ground, text, colors[ground], ratio].join(' '));
+        const ratio = contrast(text, background);
+        assert.ok(ratio >= 4.5, [mode, ground, text, background, ratio].join(' '));
       }
+    }
+  }
+});
+
+test('the edge of a search field meets 3:1 on the field and around it, and a chosen result keeps its text at 4.5:1', () => {
+  const field: Role = panda.semanticTokens.colors.border.field;
+  const channels = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
+  const mix = (top: string, share: number, ground: string) => '#' + channels(top)
+    .map((value, i) => Math.round(value * share + channels(ground)[i] * (1 - share)).toString(16).padStart(2, '0')).join('');
+  for (const mode of ['base', '_dark'] as const) {
+    const colors = landingPalette[mode], accent = panda.tokens.colors.families.blue[mode === 'base' ? 'fg' : 'fgDark'].value;
+    for (const ground of ['bg-canvas', 'bg-surface']) assert.ok(contrast(field.value[mode], colors[ground]) >= 3, mode + ' ' + ground);
+    for (const text of [colors['fg-default'], colors['fg-muted'], accent]) {
+      const ratio = contrast(text, mix(accent, .12, colors['bg-surface']));
+      assert.ok(ratio >= 4.5, [mode, text, ratio].join(' '));
     }
   }
 });

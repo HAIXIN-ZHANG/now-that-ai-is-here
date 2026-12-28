@@ -119,7 +119,7 @@ export function VolumeBookMap({ source, chapters, locale = 'zh' }: {
   }
   function labelFor(part: VolumePart) { return source.sections[part - 1].label; }
 
-  return <SeriesPage locale={locale} className={volumePage()}><ReaderLandingHeader locale={locale} language={{ href: bookMapPath(locale === 'zh' ? 'en' : 'zh'), label: locale === 'zh' ? 'English' : '中文' }} />
+  return <SeriesPage locale={locale} className={volumePage()}><ReaderLandingHeader locale={locale} language={bookMapPath(locale === 'zh' ? 'en' : 'zh')} />
   <div className={"volume-map-shell " + pageColumn()} data-map-locale={locale} data-reader-tone={tone}>
     <BackLink native href={back} aria-label={label} title={label}
       onClick={event => {

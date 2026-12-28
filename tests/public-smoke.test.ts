@@ -9,6 +9,9 @@ import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '..
 import { getMessages, localePath } from '../site/config/i18n.ts';
 import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
 import { site } from '../site/config/site.ts';
+import { bookRoot } from '../site/config/books.ts';
+import { shelfPath } from '../site/config/shelf-section.ts';
+import { shelfEditions } from '../site/content/shelf-books.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
@@ -42,7 +45,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const landing = Object.values(workHome).includes(route);
     const opening = route === workHome.en ? metadata.english[0].route : metadata.chapters[0].route;
     set(route, `<html lang="${lang}"><link rel="stylesheet" href="${pagesBasePath}/style.css"><script src="${pagesBasePath}/app.js"></script>
-      ${landing ? `<a class="v4-home-primary" href="${pagesBasePath}${opening}">Start reading</a>` : ''}
+      ${landing ? `<a class="primary-action book-start" href="${pagesBasePath}${opening}">Start reading</a>` : ''}
       ${chapter ? `<article data-chapter-id="${chapter.id}" data-source-sha256="${chapter.sha256}"><h2 id="heading">中文</h2></article>${issues('/zh/books/volume-one/')}` : ''}</html>`);
   }
   const directoryLink = ({ route }: { route: string }) => `<a aria-describedby="directory-availability" href="${pagesBasePath}${route}">Chapter</a>`;
@@ -71,8 +74,8 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const books = [home, life, ...(locale === 'zh' ? [guidePath] : [])];
     const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.home}" class="v4-home-brand" href="${pagesBasePath}${front}"><svg class="v4-home-mark" aria-hidden="true"><path d="M0 0"></path></svg>${series}</a></header>`;
     function cards(current?: string) {
-      return books.filter(book => book !== current || book === home).map(book => {
-        const card = link(book, book === current ? ' aria-current="page"' : '') +
+      return books.filter(book => book !== current).map(book => {
+        const card = link(book) +
           link(book === home ? first : book + 'read/opening/');
         if (current) return card;
         const directory = book === home ? localePath(locale, 'read/') : book + 'read/';
@@ -85,8 +88,8 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const landing = documents.get(pagesBasePath + home)!;
     landing.body = landing.body.replace('</html>', `
       <header class="site-header"><a class="books-link" href="${pagesBasePath}${front}#books">${messages.books}</a></header>
-      ${header}<nav id="books" class="v4-home-shelf">${link(front + '#books')}${cards(home)}</nav></html>`);
-    for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="${locale === 'zh' ? 'landing-books' : 'entry-list'}">${cards()}</nav></html>`);
+      ${header}<nav id="books" class="other-books">${link(front + '#books')}${cards(home)}</nav></html>`);
+    for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="landing-books">${cards()}</nav></html>`);
     for (const route of books.slice(1)) {
       const isLife = route === life;
       const title = isLife ? companionTitles[locale] : '活交给 AI，我去钓会儿鱼';
@@ -94,8 +97,8 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
       set(route, `<html lang="${messages.lang}"><head><title>${title}</title></head><body>
         ${header}
-        <main><h1>${title}</h1>${link(directory + 'opening/', ' class="entry-primary"')}${link(directory)}
-          <nav id="books" class="v4-home-shelf">${link(front + '#books')}${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
+        <main><h1>${title}</h1>${link(directory + 'opening/', ' class="primary-action book-start"')}${link(directory)}
+          <nav id="books" class="other-books">${link(front + '#books')}${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
         </body></html>`);
       set(directory, `<html lang="${messages.lang}">${chapters.map(row => link(row.route)).join('')}</html>`);
       const entries = chapters.map((chapter, i) => {
@@ -123,6 +126,20 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
         <footer class="series-footer">${proof(`${name}<small>${detail}</small>`)}</footer></html>`);
     }
   }
+  // Whatever the shelf publishes today, in the plainest page that satisfies the check.
+  for (const { bookId, locale, title, entries } of shelfEditions()) {
+    const home = bookRoot(bookId, locale), html = `<html lang="${getMessages(locale).lang}">`;
+    const routes = entries.map(row => home + 'read/' + row.slug + '/');
+    const link = (route: string, attrs = '') => `<a${attrs} href="${pagesBasePath}${route}">Read</a>`;
+    set(home, `${html}<title>${escapeHtml(title)}</title>${link(home + 'read/')}${routes.map(route => link(route)).join('')}</html>`);
+    set(home + 'read/', html + routes.map(route => link(route)).join('') + '</html>');
+    for (const [i, { slug, sha256 }] of entries.entries()) set(routes[i], `${html}<article data-chapter-id="${slug}" data-source-sha256="${sha256}">
+      <h1 id="heading">Title</h1></article>${i ? link(routes[i - 1], ' rel="prev"') : ''}${routes[i + 1] ? link(routes[i + 1], ' rel="next"') : ''}</html>`);
+    set(`/search-index/${bookId}-${locale}.json`, JSON.stringify({ version: 1, bookId, locale, entries: entries.map((row, i) => ({
+      chapterId: row.slug, chapterTitle: 'Title', headingId: 'heading', headingTitle: 'Title', locale, sourceHash: row.sha256, href: routes[i] + '#heading', text: 'Text',
+    })) }), 'application/json');
+  }
+  if (shelfEditions().length) set(shelfPath, `<html lang="zh-CN">${shelfEditions().map(({ bookId, locale }) => `<a href="${pagesBasePath}${bookRoot(bookId, locale)}">Read</a>`).join('')}</html>`);
   for (const { route, title, canonical } of practiceRoutes()) {
     const topic = route.split('/').length === 6 ? practiceTopic(route.split('/')[4]) : null;
     set(route, `<html lang="zh-CN"><head><title>${title} | 既然 AI 已经来了</title><link rel="canonical" href="${site.publicOrigin}${pagesBasePath}${canonical}"/></head>
@@ -163,10 +180,13 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
     const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
-    const routes = 2 + chapters.length + english.length + 154 + practiceRoutes().length;
+    // A shelf with books adds its own page. Each edition adds its home, its contents, and its first and last chapter.
+    const shelf = shelfEditions();
+    const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), shelf.length ? 1 : 0);
+    const routes = 2 + chapters.length + english.length + 154 + practiceRoutes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.
-    assert.equal(result.requests, routes + 13);
+    assert.equal(result.requests, routes + 13 + shelf.length);
     await assert.rejects(smokePublicRelease({ url, commit: 'a'.repeat(40) }), /identity/);
   });
 });

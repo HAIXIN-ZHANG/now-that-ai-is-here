@@ -1,6 +1,7 @@
 import { completeEnglishEdition, englishChapterForSlug, englishOverviewStatus, originalEnglishPath } from '../content/english-edition.ts';
 import type { AccentPreference } from '../theme/runtime.ts';
 import { bookCatalog } from './books.ts';
+import { penName } from './rights.ts';
 
 export const defaultLocale = 'en';
 
@@ -26,9 +27,6 @@ type Messages = {
   browse: string;
   repository: string;
   reading: string;
-  emptyTitle: string;
-  emptyDescription: string;
-  suggest: string;
   missing: string;
   missingDescription: string;
   back: string;
@@ -46,14 +44,12 @@ type Messages = {
   systemAppearanceHint: string;
   explicitAppearanceHint: string;
   availableNotice: (count: number) => string;
-  englishUnavailable: string;
   chapterAvailability: string;
   readOriginal: string;
   pagination: { label: string; previous: string; next: string; last: string; lastAvailable: string; directory: string };
   chapterLabels: Readonly<Record<string, string>>;
-  startReading: string;
   chapterBenefits: Readonly<Record<string, string>>;
-  directory: { title: string; available: string; planned: string; rowAction: string };
+  directory: { title: string };
   continueReading: { title: string; lastRead: string; return: string; resume: string; restart: string; local: string; shared: string; fallback: string };
 };
 
@@ -70,15 +66,12 @@ const messages = {
     skip: 'Skip to content',
     feedback: 'Questions & corrections',
     authorLabel: 'Author: ',
-    authorName: 'Jar & Prince Explore the World',
+    authorName: penName.en,
     authorCaption: 'Author',
     bookInformation: 'Book information',
     browse: 'Browse chapters',
     repository: 'View on GitHub',
     reading: 'READ',
-    emptyTitle: 'Chapters are on their way',
-    emptyDescription: 'No chapters are available to read yet. They will appear here when ready.',
-    suggest: 'Ask a question or suggest a topic',
     missing: 'This page seems to have wandered off',
     missingDescription: 'The link may be old, or the chapter may have moved. The book and its contents are still here.',
     back: 'Back to home',
@@ -95,7 +88,6 @@ const messages = {
     systemAppearanceHint: 'Follow device appearance.',
     explicitAppearanceHint: 'This site uses your selected appearance instead of the device setting.',
     availableNotice: bookCatalog.work.editions.en.availability,
-    englishUnavailable: 'Full entries contain the complete English text. Overviews link to the full chapters in Chinese.',
     chapterAvailability: englishOverviewStatus,
     readOriginal: 'Read the Chinese original',
     pagination: { label: 'Chapter navigation', previous: 'Previous chapter', next: 'Next chapter', last: 'End of book', lastAvailable: 'Last available chapter', directory: 'Browse chapters' },
@@ -105,8 +97,7 @@ const messages = {
       F01: 'How the Browser Builds a Page',
       P810: 'What Do We Do After AI Finishes Writing the Code?',
     },
-    startReading: 'Start reading',
-    directory: { title: 'Contents', available: 'English chapters and overviews', planned: 'Coming in the book', rowAction: 'Overview' },
+    directory: { title: 'Contents' },
     continueReading: {
       title: 'Continue reading', lastRead: 'Last read:', return: 'Return to your chapter',
       resume: 'Continue reading', restart: 'Open chapter start',
@@ -133,15 +124,12 @@ const messages = {
     skip: '跳到正文',
     feedback: '提问与纠错',
     authorLabel: '作者：',
-    authorName: '缸子太子与世界',
+    authorName: penName.zh,
     authorCaption: '作者',
     bookInformation: '本书信息',
     browse: '查看章节目录',
     repository: '在 GitHub 查看项目',
     reading: '阅读',
-    emptyTitle: '章节准备中',
-    emptyDescription: '目前还没有可阅读的章节。内容整理完成后，将在这里列出。',
-    suggest: '向我们提问或提出建议',
     missing: '这一页好像走丢了',
     missingDescription: '链接可能是旧的，或者章节换了位置。书还在，目录也在。',
     back: '返回首页',
@@ -158,13 +146,11 @@ const messages = {
     systemAppearanceHint: '跟随设备的外观设置。',
     explicitAppearanceHint: '本网站使用所选外观，不再跟随系统。',
     availableNotice: bookCatalog.work.editions.zh.availability,
-    englishUnavailable: '部分章节另有英文版。',
     chapterAvailability: '中文 · 已审阅草稿',
     readOriginal: '阅读中文原稿',
     pagination: { label: '前后章节', previous: '上一章', next: '下一章', last: '全书完', lastAvailable: '已到当前最后一章', directory: '返回可阅读章节' },
     chapterLabels: {},
-    startReading: '从这里开始读',
-    directory: { title: '浏览章节', available: '可阅读的中文章节', planned: '后续主题', rowAction: '中文' },
+    directory: { title: '浏览章节' },
     continueReading: {
       title: '继续上次阅读', lastRead: '上次读到：', return: '回到上次位置',
       resume: '继续上次阅读', restart: '从本章开头读起',
@@ -203,8 +189,8 @@ export function languageSwitchTarget(pathname: string, locale: Locale, basePath:
   if (locale === 'zh' && /^\/zh\/read\/(?:parts\/[1-8]|map)\/?$/.test(path)) {
     return { href: path.slice(3), text: 'English', ariaLabel: '打开对应英文页面' };
   }
-  // The practice section has no English edition yet.
-  if (locale === 'zh' && /^\/zh\/practice(?:\/|$)/.test(path)) {
+  // The practice section and the shelf's own page have no English edition.
+  if (locale === 'zh' && /^\/zh\/(?:practice(?:\/|$)|shelf\/?$)/.test(path)) {
     return { href: '/', text: messages.switchText, ariaLabel: messages.switchHomeLabel };
   }
   // The old bookshelf address shows the home page.

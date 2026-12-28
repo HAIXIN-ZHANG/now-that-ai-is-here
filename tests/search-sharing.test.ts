@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadBook } from '../site/content/load-book.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
-import { normalizeSearch, searchEntries, groupSearchMatches, readSearchIndex, highlightSearch, type SearchIndex } from '../site/content/search.ts';
+import { normalizeSearch, searchEntries, readSearchIndex, highlightSearch, type SearchIndex } from '../site/content/search.ts';
 import { canOpenCorrection, sectionUrl, correctionUrl, reportLocation, reportBook } from '../site/components/reading/sharing.ts';
 
 const chapters = await loadBook();
@@ -26,7 +26,15 @@ test('static indexes contain only approved public sections, real IDs and source 
     assert.ok(chapter.headingIds.includes(entry.headingId));
     assert.equal(decodeURIComponent(entry.href.split('#')[1]), entry.headingId);
     assert.equal(entry.href.split('#')[0], `/zh/read/${chapter.entry.slug}/`);
-    assert.deepEqual(Object.keys(entry).sort(), ['chapterId', 'chapterTitle', 'headingId', 'headingTitle', 'locale', 'sourceHash', 'href', 'text'].sort());
+    assert.deepEqual(Object.keys(entry).filter(key => key !== 'passages').sort(), ['chapterId', 'chapterTitle', 'headingId', 'headingTitle', 'locale', 'sourceHash', 'href', 'text'].sort());
+    // A passage is a whole paragraph of the section, and the paragraphs follow each other.
+    let end = 0;
+    for (const [id, start, length] of entry.passages ?? []) {
+      assert.match(id, /^passage-/);
+      assert.ok(start === 0 || entry.text[start - 1] === ' ');
+      assert.ok(start >= end && (start + length === entry.text.length || entry.text[start + length] === ' '));
+      end = start + length;
+    }
   }
   assert.doesNotMatch(JSON.stringify(chinese), /book\/(?:drafts|revisions)|docs\/|\.local|待 review|frontmatter/);
   assert.match(JSON.stringify(chinese), /作者：缸子太子与世界/);
@@ -106,6 +114,8 @@ test('malformed, wrong-language or unsafe fetched index data is rejected for ret
     { ...chinese, entries: [{ ...chinese.entries[0], href: 'javascript:alert(1)' }] },
     { ...chinese, entries: [{ ...chinese.entries[0], sourceHash: 'unreviewed' }] },
     { ...chinese, entries: [{ ...chinese.entries[0], headingId: 'different' }] },
+    { ...chinese, entries: [{ ...chinese.entries[0], passages: [['passage-' + 'a'.repeat(24), 0, chinese.entries[0].text.length + 1]] }] },
+    { ...chinese, entries: [{ ...chinese.entries[0], passages: [['main', 0, 1]] }] },
   ]) assert.throws(() => readSearchIndex(value, 'zh'));
 });
 
@@ -170,7 +180,8 @@ test('an exact real chapter title groups only inherited hits and retains the act
   assert.equal(JSON.stringify(chinese), original, 'presentation grouping must not mutate the index/schema');
   assert.deepEqual(readSearchIndex(JSON.parse(original), 'zh'), chinese);
   const signup = searchEntries(chinese, '报名', 'zh');
-  assert.equal(signup.length, 112);
+  // Every section that holds the word, and every chapter whose title does.
+  assert.equal(signup.length, 113);
   assert.ok(signup.every(result => result.href === (result.kind === 'section' ? result.entry.href : result.entry.href.split('#')[0])));
 });
 
@@ -202,9 +213,9 @@ test('displayed chapter numbers take precedence over mentions and never include 
     }
   }
   for (const query of ['事务', '超额报名', '并发', '最后一把椅子']) {
-    const groups = groupSearchMatches(searchEntries(chinese, query, 'zh'));
-    assert.equal(groups[0][0].entry.chapterId, 'p4-roll-call');
-    assert.equal(groups[0].filter(result => result.kind === 'chapter').length, 1);
-    assert.equal(new Set(groups.map(group => group[0].entry.chapterId)).size, groups.length);
+    const results = searchEntries(chinese, query, 'zh'), chapters = results.filter(result => result.kind === 'chapter');
+    assert.equal(results[0].kind, 'chapter');
+    assert.equal(results[0].entry.chapterId, 'p4-roll-call');
+    assert.equal(new Set(chapters.map(({ entry }) => entry.chapterId)).size, chapters.length);
   }
 });

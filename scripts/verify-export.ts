@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
 import { parseBasePath, withBasePath } from '../site/config/deployment.ts';
-import { bookSelectionPath, getMessages, type Locale } from '../site/config/i18n.ts';
+import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
 import { themeStorageKey } from '../site/theme/runtime.ts';
-import { bookCatalog } from '../site/config/books.ts';
+import { bookCatalog, bookRoot, inCatalogue } from '../site/config/books.ts';
 import { seriesMetadataName } from '../site/config/page-metadata.ts';
 import { site } from '../site/config/site.ts';
 import { bookMapPath, volumeMapPath, volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
-import { englishAvailability, englishEditionCounts, englishOverviewLabel, englishIsComplete, englishReadingRange, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
+import { englishAvailability, englishEditionCounts, englishIsComplete, englishOverviewLabel, englishReadingRange, hasEnglishEdition, hasOriginalEnglish, originalEnglishPath, revisedEnglish } from '../site/content/english-edition.ts';
 import { getEnglishBook, getOriginalBook, getReaderEnglishBook, getReaderEnglishProofs, getRevisedBook } from '../site/content/book.ts';
 import { chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
@@ -29,10 +29,15 @@ import { readingParts } from '../site/content/reading-parts.ts';
 import { walkMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { readSearchIndex } from '../site/content/search.ts';
+import { buildSiteIndex } from '../site/content/build-site-index.ts';
+import { readSiteIndex } from '../site/content/site-index.ts';
+import { siteIndexFilename } from '../site/components/search/search-source.ts';
 
 import { practiceRoutes } from '../site/content/practice.ts';
-import { previewRoutes } from '../site/content/preview-routes.ts';
-import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
+import { listedRoutes, previewRoutes } from '../site/content/preview-routes.ts';
+import { shelfOpen } from '../site/config/published.ts';
+import { editionChapters, readerEditions, shelfEdition, shelfEditions, shelfNotices } from '../site/content/shelf-books.ts';
+import { shelfName, shelfPath } from '../site/config/shelf-section.ts';
 
 const additional = previewRoutes();
 const output = fileURLToPath(new URL('../site/out/', import.meta.url));
@@ -154,11 +159,14 @@ const actualPages = (await readdir(output, { recursive: true })).filter(file => 
 // Volume I's introduction is checked both as a page of the volume and as a release record.
 assert.deepEqual(actualPages.sort(), [...new Set([...pages.map(([page]) => page), ...additional.map(item => item.route.slice(1) + 'index.html')]), ...frameworkPages, ...trialPages.map(page => 'beta/' + page)].sort(),
   'Unexpected public page inventory');
+// A shelf book without a cover shares no picture, because another book's would mislead. Neither does a notice: its text is gone.
+const pictureless = new Set(additional.filter(({ bookId, locale, kind }) => kind === 'notice' || bookId !== 'series' && !inCatalogue(bookId) &&
+  !shelfEdition(bookId, locale)?.shelf.cover).map(item => item.route.slice(1) + 'index.html'));
 // The trial has its own "Archived preview" label. Chapters also discuss
 // document previews. Only private release markers are invalid on public pages.
 for (const file of actualPages) {
   const html = await readFile(path.join(output, file), 'utf8');
-  if (file !== '404.html' && !frameworkPages.includes(file) && !file.startsWith('beta/')) {
+  if (file !== '404.html' && !frameworkPages.includes(file) && !file.startsWith('beta/') && !pictureless.has(file)) {
     const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
     const image = [...head.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag))
       .find(meta => meta.property === 'og:image')?.content;
@@ -471,7 +479,7 @@ for (const [page, language, title, alternatePath] of pages) {
     const locale = language === 'en' ? 'en' : 'zh';
     const expected = locale === 'en' ? english : chapters;
     for (const part of readingParts(expected.map(chapter => chapter.entry), locale)) {
-      const heading = html.match(new RegExp(`<h3 id="${part.id}">([\\s\\S]*?)</h3>`))?.[1];
+      const heading = html.match(new RegExp(`<h2 id="${part.id}">([\\s\\S]*?)</h2>`))?.[1];
       assert.ok(heading?.includes(escapeHtml(part.title)), `${page}: reading part absent`);
     }
     const chapterLists = [...html.matchAll(/<ol class="available-chapters[^"]*"[^>]*>([\s\S]*?)<\/ol>/g)];
@@ -512,50 +520,40 @@ for (const [page, language, title, alternatePath] of pages) {
   await verifyLocalLinks(html, links, page);
 }
 
-// Volume I's introduction: its cover, the first chapter and the other two books.
-function verifyIntroduction(html: string, page: string, locale: Locale) {
-  const messages = getMessages(locale);
-  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${page}: home requires one real H1`);
-  assert.ok(html.includes(escapeHtml(messages.description)), `${page}: approved home description changed`);
-  const hero = html.match(/<section class="v4-home-hero"[^>]*>([\s\S]*?)<\/section>/)?.[1];
-  assert.ok(hero, `${page}: V4 reading entry missing`);
-  const cover = [...hero.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag)).find(image => image.class === 'v4-cover');
-  assert.ok(cover && hero.includes('id="book-title"'), `${page}: V4 cover or book title missing`);
-  assert.equal(cover.src, basePath + bookCatalog.work.editions[locale].readerCover, `${page}: wrong Volume I cover`);
-  const shelf = html.match(/<nav class="v4-home-shelf"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
-  assert.ok(shelf, `${page}: missing three-book shelf`);
-  const shelfCovers = [...shelf.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag))
-    .filter(image => image.class === 'v4-shelf-cover');
-  assert.deepEqual(shelfCovers.map(image => [image['data-book'], image.src]),
-    Object.values(bookCatalog).map(book => [book.id, basePath + book.editions[locale].readerCover]),
-    `${page}: incorrect book selection covers`);
-  const shelfLinks = [...shelf.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
-  const start = locale === 'en' ? chapterPath(translations[0].entry, 'en') : chapterPath(chapters[0].entry);
-  assert.deepEqual(shelfLinks.map(link => [link.href, link['aria-current']]), [
-    [basePath + bookSelectionPath(locale), undefined],
-    [basePath + bookCatalog.work.editions[locale].home, 'page'],
-    [basePath + start, undefined],
-    [basePath + bookCatalog.life.editions[locale].home, undefined],
-    [basePath + bookCatalog.life.editions[locale].entry + 'opening/', undefined],
-    ...(locale === 'zh' ? [[basePath + bookCatalog.guide.editions.zh.home, undefined],
-      [basePath + bookCatalog.guide.editions.zh.entry + 'opening/', undefined]] : []),
-  ], `${page}: incorrect book selection routes`);
-  const heroLinks = [...hero.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+// Volume I's entrance: its cover, the first chapter, the contents and the other two books.
+function verifyEntrance(html: string, page: string, locale: Locale) {
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${page}: a book's page requires one real H1`);
+  assert.ok(html.includes(escapeHtml(getMessages(locale).description)), `${page}: approved description changed`);
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  const cover = /<div class="tilting-cover"[\s\S]*?(<img\b[^>]*>)/.exec(main)?.[1];
+  assert.ok(cover && main.includes('id="book-title"') && main.includes('id="reading-routes"'), `${page}: cover, title or reading routes missing`);
+  assert.equal(attributes(cover).src, basePath + bookCatalog.work.editions[locale].readerCover, `${page}: wrong Volume I cover`);
+  const others = main.match(/<nav class="other-books" id="books"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(others, `${page}: missing the other two books`);
+  const companions = Object.values(bookCatalog).filter(book => book.id !== 'work');
+  assert.deepEqual([...others.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag)).map(image => [image['data-book'], image.src]),
+    companions.map(book => [book.id, basePath + book.editions[locale].readerCover]), `${page}: incorrect covers of the other books`);
+  const linked = (part: string) => [...part.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  assert.ok(linked(others).every(link => !link['aria-current']), `${page}: another book marked as the current one`);
+  assert.deepEqual(linked(others).map(link => link.href), [
+    basePath + bookSelectionPath(locale),
+    basePath + bookCatalog.life.editions[locale].home, basePath + bookCatalog.life.editions[locale].entry + 'opening/',
+    ...(locale === 'zh' ? [basePath + bookCatalog.guide.editions.zh.home, basePath + bookCatalog.guide.editions.zh.entry + 'opening/'] : []),
+  ], `${page}: incorrect links to the other books`);
   const entry = locale === 'en' ? chapterPath(translations[0].entry, 'en') : chapterPath(chapters[0].entry);
-  assert.ok(heroLinks.some(link => link.class === 'v4-home-primary' && link.href === basePath + entry),
-    `${page}: default reading action does not open the first same-edition chapter`);
-  assert.ok(heroLinks.some(link => link.href === basePath + bookCatalog.work.editions[locale].entry),
-    `${page}: missing real same-edition contents entry to the available chapters`);
-  assert.match(html, /<nav[^>]*id="books"/, `${page}: book-selection destination missing`);
+  const start = main.slice(main.indexOf('id="start-reading"'), main.indexOf('id="edition-title"'));
+  assert.deepEqual(linked(start).map(link => link.href), [basePath + entry, basePath + bookCatalog.work.editions[locale].entry],
+    `${page}: expected the first chapter and the contents of the same edition`);
+  assert.match(linked(start)[0].class, /\bprimary-action\b/, `${page}: the first chapter must be the strong action`);
+  assert.deepEqual(linked(html.slice(0, html.indexOf('<main'))).concat(linked(main)).filter(link => link['aria-current']).map(link => [link.href, link['aria-current']]),
+    [[basePath + localePath(locale) + '#read', 'true']], `${page}: the header must mark the books' section and nothing else`);
   assert.ok(!html.includes('figma.com/api/mcp/asset/'), `${page}: expiring design URL exposed`);
+  const text = main.replace(/<!--[^]*?-->|<[^>]+>/g, '');
+  assert.ok(text.includes(escapeHtml(bookCatalog.work.editions[locale].availability((locale === 'en' ? translations : chapters).length))), `${page}: the number of chapters is incorrect`);
   if (locale === 'en') {
-    assert.equal(heroLinks.filter(link => link.href === basePath + bookCatalog.work.editions.en.entry).length, 1,
-      'English home: expected one contents action in the reader introduction');
-    const heroText = hero.replace(/<!--[^]*?-->|<[^>]+>/g, '');
-    assert.equal(heroText.includes(`Available in English: ${englishReadingRange(availability)}.`), !englishIsComplete(availability),
+    assert.equal(text.includes(`Available in English: ${englishReadingRange(availability)}.`), !englishIsComplete(availability),
       `${page}: English range note does not match availability`);
-    assert.ok(heroText.includes(`Contents · ${translations.length}`), `${page}: English contents count is incorrect`);
-    assert.equal(heroText.includes(`Also available: ${englishOverviewLabel(availability.overview)}.`), availability.overview > 0,
+    assert.equal(text.includes(`Also available: ${englishOverviewLabel(availability.overview)}.`), availability.overview > 0,
       `${page}: English overview count is incorrect`);
   }
 }
@@ -602,10 +600,15 @@ for (const route of practicePages) {
 assert.ok(borrowed.size >= 7, 'The project must keep its first seven borrowed topics');
 const sitemap = await readFile(path.join(output, 'sitemap.xml'), 'utf8');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-assert.deepEqual(locations.sort(), [...new Set([...expectedRoutes.filter(route => !borrowed.has(route)), ...additional.filter(item => !item.canonical).map(item => item.route)])].map(canonicalUrl).sort(),
+assert.deepEqual(locations.sort(), [...new Set([...expectedRoutes.filter(route => !borrowed.has(route)), ...listedRoutes().map(item => item.route)])].map(canonicalUrl).sort(),
   'Sitemap must match every indexable page exactly once, excluding archives, old addresses, borrowed practice topics, 404s and reserved slots');
 
+// A shelf book is checked against its own folder, so adding one changes nothing here.
+assert.equal(shelfOpen, shelfEditions().length > 0, 'The browser must be told that the shelf is open exactly when it has a book');
+const notices = new Map(shelfNotices().map(({ route, to }) => [route, to.route]));
+const additionalRoutes = new Set(additional.filter(item => item.kind !== 'notice').map(item => item.route));
 for (const { route, bookId, locale, title: expected, kind, sha256, canonical: target } of additional) {
+  const shelf = kind !== 'notice' && bookId !== 'series' && !inCatalogue(bookId) ? shelfEdition(bookId, locale)?.shelf : undefined;
   const page = route.slice(1) + 'index.html';
   const html = await readFile(path.join(output, page), 'utf8');
   const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
@@ -622,17 +625,19 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   assert.equal(meta('vctw:book'), bookId, page);
   assert.equal(meta('vctw:edition'), locale, page);
   assert.equal(meta('vctw:surface'), kind, page);
-  assert.ok(!meta('robots')?.includes('noindex'), page);
+  assert.equal(meta('robots')?.includes('noindex') ?? false, kind === 'notice', page);
   assert.ok(meta('description')?.trim(), page + ': missing description');
   for (const platform of ['og', 'twitter']) {
     assert.equal(meta(platform + ':title'), escapeHtml(expected).replaceAll('&amp;', '&'), page);
     assert.equal(meta(platform + ':description'), meta('description'), page);
-    if (bookId !== 'series') assert.equal(meta(platform + ':image'), canonicalUrl(bookCatalog[bookId].editions[locale].readerCover), page);
+    if (kind === 'notice') assert.equal(meta(platform + ':image'), undefined, page);
+    else if (shelf) assert.equal(meta(platform + ':image'), shelf.cover ? canonicalUrl(shelf.cover) : undefined, page);
+    else if (bookId !== 'series' && inCatalogue(bookId)) assert.equal(meta(platform + ':image'), canonicalUrl(bookCatalog[bookId].editions[locale].readerCover), page);
   }
   const [en, zh] = locale === 'en' ? [route, '/zh' + route] : [route.slice(3), route];
   verifyFeedLink(head, page, locale === 'zh');
   const languages = refs.filter(row => row.rel === 'alternate' && row.type !== 'application/rss+xml');
-  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId === 'guide' || target ? [] : languageLinks(en, zh),
+  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId === 'guide' || target || kind === 'notice' || kind === 'bookshelf' || shelf && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
     page + ': incorrect edition alternates');
   if (kind === 'chapter') {
     assert.equal(meta('vctw:chapter'), route.split('/').at(-2), page);
@@ -655,9 +660,24 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
       assert.ok(Object.hasOwn(attrs, 'download'), page + ': missing proof download behavior');
     }
   }
-  if (kind === 'home' || kind === 'shelf') {
+  // An old address says where the reader can go, and holds no text of the book.
+  if (kind === 'notice') assert.ok(links.some(link => link.href === basePath + notices.get(route)) && !html.includes('data-source-sha256'), page + ': a notice must only lead on');
+  else if (shelf) {
+    const other = locale === 'en' ? zh : en;
+    // The books beside this one can be in the other language, so only a link to this book's own other edition counts.
+    assert.equal(links.some(link => link.hreflang === (locale === 'en' ? 'zh' : 'en') && link.href === basePath + other), additionalRoutes.has(other), page + ': wrong language link');
+    const chapterLinks = kind === 'chapter' ? [] : additional
+      .filter(item => item.kind === 'chapter' && item.bookId === bookId && item.locale === locale).map(item => basePath + item.route);
+    for (const href of chapterLinks) assert.ok(links.some(link => link.href === href), page + ': missing link to ' + href);
+    if (kind !== 'chapter') assert.ok(html.includes('© <!-- -->' + escapeHtml(shelf.author)) && html.includes('>' + escapeHtml(shelf.licence.name) + '<'), page + ': wrong rights');
+  } else if (kind === 'bookshelf') {
+    // Without JavaScript too, every published book is one link away.
+    for (const id of new Set(shelfEditions().map(item => item.bookId))) assert.ok(links.some(link =>
+      link.href === basePath + bookRoot(id, 'zh') || link.href === basePath + bookRoot(id, 'en')), page + ': no link to ' + id);
+  } else if (kind === 'home' || kind === 'shelf') {
     assert.ok(html.includes('id="main"') && html.includes('btf-theme-bootstrap'), page + ': missing reader shell');
     const hrefs = new Set(links.map(link => link.href));
+    if (kind === 'shelf') assert.equal(hrefs.has(basePath + shelfPath), shelfEditions().length > 0, page + ': the way to the shelf must be there exactly while it has a book');
     for (const book of Object.values(bookCatalog)) {
       const landing = book.id === 'work' ? book.editions[locale].home
         : additional.find(item => item.kind === 'home' && item.bookId === book.id && item.locale === locale)?.route;
@@ -665,10 +685,12 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
         assert.ok(!links.some(link => link.href?.includes('/books/production-guide/')), page + ': unadmitted guide link');
         continue;
       }
-      const first = book.id === 'work' ? chapterPath(chapters[0].entry, locale) : landing + 'read/opening/';
+      const first = book.id === 'work' ? chapterPath(chapters[0].entry, locale)
+        : additional.find(item => item.kind === 'chapter' && item.bookId === book.id && item.locale === locale)?.route;
+      assert.ok(first, page + ': no first text for ' + book.id);
       assert.ok(hrefs.has(basePath + landing) && hrefs.has(basePath + first), page + ': missing home or first text for ' + book.id);
     }
-    if (bookId === 'work') verifyIntroduction(html, page, locale);
+    if (bookId === 'work') verifyEntrance(html, page, locale);
     if (kind === 'home') {
       assert.ok(hrefs.has(basePath + (bookId === 'work' ? bookCatalog.work.editions[locale].entry : route + 'read/')) && html.includes('class="search-dialog"'), page + ': missing contents or search');
     }
@@ -738,22 +760,38 @@ for (const locale of ['en', 'zh'] as const) {
     const [route, fragment] = entry.href.split('#');
     const target = await readFile(path.join(output, route.slice(1), 'index.html'), 'utf8');
     assert.ok(target.includes(`id="${decodeURIComponent(fragment)}"`), `Search target missing: ${entry.href}`);
+    for (const [passage] of entry.passages ?? []) assert.ok(target.includes(`id="${passage}"`), `Search target missing: ${entry.href} ${passage}`);
     assert.ok(!entry.href.startsWith(basePath + basePath + '/') || !basePath, 'Search prefix doubled');
   }
 }
 
-for (const edition of previewEditions()) {
+for (const edition of readerEditions()) {
   const { bookId, locale } = edition;
   const filename = bookId + '-' + locale + '.json';
   const index = readSearchIndex(JSON.parse(await readFile(path.join(output, 'search-index', filename), 'utf8')), locale, bookId);
-  const source = previewChapters(edition);
+  const source = editionChapters(edition);
   assert.deepEqual(index, buildSearchIndex(source, locale, bookId), filename);
   assert.equal(new Set(index.entries.map(entry => entry.chapterId)).size, source.length, filename);
   for (const entry of index.entries) {
     const [route, fragment] = entry.href.split('#');
     const target = await readFile(path.join(output, route.slice(1), 'index.html'), 'utf8');
     assert.ok(target.includes(`id="${decodeURIComponent(fragment)}"`), 'Search target missing: ' + entry.href);
+    for (const [passage] of entry.passages ?? []) assert.ok(target.includes(`id="${passage}"`), `Search target missing: ${entry.href} ${passage}`);
   }
+}
+
+for (const locale of ['en', 'zh'] as const) {
+  const filename = siteIndexFilename(locale);
+  const index = readSiteIndex(JSON.parse(await readFile(path.join(output, 'search-index', filename), 'utf8')), locale);
+  assert.deepEqual(index, buildSiteIndex(locale), filename);
+  for (const { href } of index.entries) await stat(path.join(output, href.slice(1), 'index.html'));
+}
+
+// Every public script counts, also one that no page loads.
+if (!shelfOpen) for (const file of await readdir(path.join(output, '_next/static'), { recursive: true })) {
+  if (!file.endsWith('.js')) continue;
+  const script = await readFile(path.join(output, '_next/static', file), 'utf8');
+  assert.ok(!Object.values(shelfName).some(name => script.includes(name)), file + ': a script names the closed shelf');
 }
 
 const headingFont = await verifyHeadingFont(output);

@@ -15,7 +15,8 @@ export async function shelfItems(locale: Locale): Promise<ShelfItem[]> {
     outline: volumeParts.map(part => ({
       label: String(part).padStart(2, '0'), title: readingPartTitle(part, locale).split(' · ')[1], href: volumePartPath(part, locale),
     })) }];
-  for (const id of ['life', 'guide'] as const) {
+  for (const { id, section } of Object.values(bookCatalog)) {
+    if (id === 'work' || section !== 'books') continue;
     const book = previewEditions().find(edition => edition.locale === locale && edition.bookId === id);
     cards.push({ id, home: book ? previewRoot(id, locale) : null, chapters: book ? previewChapters(book).map(readingLocator) : [],
       outline: !book ? [] : book.entries.flatMap((entry, index) => {

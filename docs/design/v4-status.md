@@ -35,6 +35,8 @@ The author wants a modern, high-quality, Apple-like feel.
 
 Added since: the new Chinese shelf, Figma page 19, section `1199:390`, accepted by the author on 25 December 2026. It is replaced by the Chinese landing page, page `1156:5828`, section `1224:1016`, accepted on 26 December 2026 and built in its launch state N5-03, without the story shelf.
 
+On 28 December 2026 the author accepted the design for all three sections, which now governs the pages around the reader: Figma page “22 · Site / Three sections · Accepted 28 Dec 2026” ([rules](../product/volume-one-public-edition.md#three-sections)).
+
 The [figure format](v4/figure-format.md) adds the rules for numbering figures, tables and code and for drawing SVG figures. It does not change the accepted design, so the published copy needs no update. The design page's own 图 2-1 is drawn for a 390 px screen; start new figures from the sample in the figure format.
 
 The design page also holds the V3.1 → V4 change table, the layout, type and motion rules, and the acceptance table for [T-010](../tasks/T-010-v4-reader.md). The same page is published as an author-private artifact (https://claude.ai/artifact/Mi5obCcxQMJBLMHL9Tw2Fp, version 7); edit both together.

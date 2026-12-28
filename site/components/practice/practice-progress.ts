@@ -5,6 +5,8 @@ import type { PracticePlace } from '../../content/practice.ts';
 
 // Topic ids do not depend on language, so one record serves every edition. It never leaves the device.
 const key = 'vctw.practice.v1';
+// When the last place was kept. It has a key of its own, so that the record above stays as every version wrote it.
+const activityKey = key + '.activity';
 const changeEvent = 'practice-progress-change';
 type Progress = { last: string | null; known: readonly string[]; checked: readonly string[] };
 const empty: Progress = { last: null, known: [], checked: [] };
@@ -42,14 +44,26 @@ function write(next: Progress) {
 }
 
 function subscribe(update: () => void) {
-  function external(event: StorageEvent) { if (event.key === key || event.key === null) update(); }
+  function external(event: StorageEvent) { if (event.key === key || event.key === activityKey || event.key === null) update(); }
   window.addEventListener(changeEvent, update);
   window.addEventListener('storage', external);
   return () => { window.removeEventListener(changeEvent, update); window.removeEventListener('storage', external); };
 }
 
 export const usePractice = () => useSyncExternalStore(subscribe, read, () => empty);
-export const rememberPlace = (id: string) => write({ ...read(), last: id });
+export function rememberPlace(id: string) {
+  try { window.localStorage.setItem(activityKey, JSON.stringify({ last: id, readAt: Date.now() })); }
+  catch { /* Only the order of two places on the home page depends on it. */ }
+  write({ ...read(), last: id });
+}
+function readAt(): number {
+  try {
+    const { last, readAt } = JSON.parse(window.localStorage.getItem(activityKey) ?? '{}');
+    return last === read().last && Number.isSafeInteger(readAt) && readAt <= Date.now() ? readAt : 0;
+  } catch { return 0; }
+}
+/** When the reader last moved the practice place, or 0 for a place from before this was kept. */
+export const usePracticeReadAt = () => useSyncExternalStore(subscribe, readAt, () => 0);
 /** One topic can be opened from its checklist or from the project. The part after the slash names the topic. */
 export const topicOf = (place: string) => place.slice(place.lastIndexOf('/') + 1);
 /** The first topic not marked as known, from a position onwards and then from the start. An earlier shared prompt counts only for a reader who is on it. */

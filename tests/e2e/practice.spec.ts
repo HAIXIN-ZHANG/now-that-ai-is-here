@@ -86,7 +86,7 @@ test('a finished list offers nothing to go on with', async ({ page }) => {
 
 test('lists and topics that are not written say so and lead nowhere', async ({ page }) => {
   await open(page, '/zh/practice/');
-  await expect(page.getByText('FastAPI（还没写）').first()).toBeAttached();
+  await expect(page.locator('li', { hasText: 'FastAPI' }).last()).toHaveText('FastAPI还没写');
   await expect(page.getByRole('link', { name: 'FastAPI', exact: true })).toHaveCount(0);
   await open(page, '/zh/practice/aws/');
   const missing = practiceList('aws').topics.find(topic => !practiceTopic(topic.id))!;

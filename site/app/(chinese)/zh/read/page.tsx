@@ -10,7 +10,6 @@ import { StructuredData } from '../../../../components/structured-data.tsx';
 import { localEntries } from '../../../../content/local-edition.ts';
 import { chapterPath } from '../../../../content/manifest.ts';
 import { contentsData } from '../../../../content/structured-data.ts';
-import { directoryPage } from '../../../../styled-system/recipes/directory-page.js';
 
 const messages = getMessages('zh');
 const route = bookCatalog.work.editions.zh.entry;
@@ -20,9 +19,9 @@ export const metadata = readingMetadata('zh', 'work', { kind: 'directory', route
 
 export default async function Chapters() {
   const chapters = await getRevisedBook();
-  return <SeriesPage locale="zh" className={directoryPage()}>
+  return <SeriesPage locale="zh">
     <StructuredData data={contentsData('work', 'zh', { name: '目录', route }, chapters.map(chapter => ({ ...chapter, route: chapterPath(chapter.entry) })))} />
-    <ReaderLandingHeader locale="zh" directory />
+    <ReaderLandingHeader locale="zh" language={bookCatalog.work.editions.en.entry} />
     <ReadingIndex locale="zh" localChapters={chapters} mapLink={<Link prefetch={false} href="/zh/read/map/">全书地图</Link>} />
   </SeriesPage>;
 }

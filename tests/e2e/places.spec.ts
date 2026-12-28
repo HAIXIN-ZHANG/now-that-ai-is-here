@@ -162,7 +162,7 @@ test.describe('Continue reading', () => {
     await open(page, browser);
     const section = await page.locator('article h2').nth(1).getAttribute('id');
     await open(page, browser + '#' + encodeURIComponent(section!));
-    await page.getByRole('button', { name: '搜索章节', exact: true }).press('Enter');
+    await page.getByRole('button', { name: '搜索全站', exact: true }).press('Enter');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: '阅读设置', exact: true }).press('Enter');
     await page.keyboard.press('Escape');
@@ -375,7 +375,7 @@ test.describe('Back and reload', () => {
     await page.evaluate(async () => {
       document.querySelector('#books')!.scrollIntoView({ behavior: 'instant' });
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      document.querySelector<HTMLAnchorElement>('.v4-home-practice')!.click();
+      document.querySelector<HTMLAnchorElement>('.v4-home-sections a[href$="/practice/"]')!.click();
     });
     await expect(page).toHaveURL(at('/zh/practice/'));
     await page.goBack();
@@ -430,6 +430,11 @@ test.describe('saved links and earlier versions', () => {
       await expect(page, saved).toHaveURL(at(opens));
       await expect(page.locator('#' + opens.split('#')[1]), saved).toBeInViewport();
     }
+    await page.setViewportSize(phone);
+    await page.goto('about:blank');
+    await page.goto(at('/zh/#start-reading'));
+    await expect(page).toHaveURL(at(work + '#start-reading'));
+    await expectReadable(page.locator('#start-reading').getByRole('link', { name: '开始阅读' }));
     // The home page passed the reader on, so Back leaves both pages.
     await page.goBack();
     await expect(page).toHaveURL('about:blank');
@@ -479,7 +484,7 @@ test.describe('saved links and earlier versions', () => {
 
   test('a link focused before the saved place arrives still does what it said', async ({ page }) => {
     const key = readingKey('life', 'zh');
-    for (const [path, link] of [['/zh/', '#start-life'], ['/zh/books/everyday-life/', '.entry-primary']] as const) {
+    for (const [path, link] of [['/zh/', '#start-life'], ['/zh/books/everyday-life/', '.book-start']] as const) {
       await open(page, path);
       await store(page, { [key]: place('essay-05', essays.find(entry => entry.slug === 'essay-05')!.sha256!) });
       let release!: () => void;
@@ -504,8 +509,12 @@ test('a returning reader on a phone sees both buttons whole: go on, and start ag
   await page.setViewportSize(phone);
   await open(page, '/books/everyday-life/read/essay-46/');
   await readOn(page);
-  await open(page, '/');
-  const row = page.locator('#books [data-edition="life"] .shelf-actions');
+  // Volume I's page lists the other books with both buttons. The home page offers one per book.
+  await open(page, '/books/ai-wrote-it/');
+  const row = page.locator('#books [data-edition="life"]');
   for (const name of [/^Continue/, /^Start again/]) await row.getByRole('link', { name }).scrollIntoViewIfNeeded();
   for (const name of [/^Continue/, /^Start again/]) await expectReadable(row.getByRole('link', { name }));
+  await open(page, '/');
+  await row.getByRole('link', { name: /^Continue/ }).scrollIntoViewIfNeeded();
+  await expectReadable(row.getByRole('link', { name: /^Continue/ }));
 });

@@ -1,4 +1,4 @@
-import { PracticeIndex } from '../../../../components/practice/practice-pages.tsx';
+import { PracticeIndex } from '../../../../components/practice/practice-index.tsx';
 import { StructuredData } from '../../../../components/structured-data.tsx';
 import { practiceIndexData } from '../../../../content/structured-data.ts';
 import { practiceMetadata } from '../../../../content/practice-metadata.ts';

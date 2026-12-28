@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef } from 'react';
 import { action } from '../../styled-system/recipes/action.js';
 
-export type ButtonProps = ComponentPropsWithRef<'button'> & { visual?: 'primary' | 'quiet' | 'toolbar' | 'search' | null };
+export type ButtonProps = ComponentPropsWithRef<'button'> & { visual?: 'primary' | 'quiet' | 'toolbar' | null };
 
 // A null visual leaves the whole appearance to the caller's own recipe.
 

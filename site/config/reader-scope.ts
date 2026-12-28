@@ -1,4 +1,4 @@
-import { readingRoot, type BookId, type ShelfBookId } from './books.ts';
+import { readingRoot, type BookId } from './books.ts';
 import type { Locale } from './i18n.ts';
 import { site } from './site.ts';
 
@@ -16,7 +16,7 @@ export function ownsChapter(scope: ReaderScope, path: string) {
 
 // Volume I predates scoped keys. Keep its progress separate by language and
 // its mixed bookmark array in place, including the original deployment suffix.
-export function bookmarkStorageKey(bookId: ShelfBookId, locale: Locale, prefix: string) {
+export function bookmarkStorageKey(bookId: BookId, locale: Locale, prefix: string) {
   return 'vctw.reader-bookmarks.v1' + (bookId === 'work' ? '' : '.' + bookId + '.' + locale) + prefix;
 }
 

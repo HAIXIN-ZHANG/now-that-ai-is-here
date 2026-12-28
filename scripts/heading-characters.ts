@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { brotliDecompressSync } from 'node:zlib';
 import { volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { getReaderEnglishProofs, getRevisedBook } from '../site/content/book.ts';
+import { fontCharacters, headingFontFile, subsetBytes } from '../site/content/heading-font.ts';
 import { chapterNumber, chapterPath } from '../site/content/manifest.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { readingPartTitle } from '../site/content/reading-parts.ts';
@@ -87,42 +87,20 @@ export function openingText(page: string, html: string, opening: Opening): strin
   return expected.map(([, text]) => text);
 }
 
-/** Everything the Chinese landing page sets in the heading font: its titles and the day of each update. */
+/** Everything the Chinese landing page sets in the heading font: its titles and the day of each update. A title marked for the reading font is counted and left out. */
 export function landingHeadings(html: string): string[] {
   assert.ok(html.includes('<html lang="zh-CN"'), landingPage + ': wrong language');
   const start = html.indexOf('class="landing-body"'), end = html.indexOf('<footer', start);
   assert.ok(start > 0 && end > start, landingPage + ': missing page body');
-  const headings = [...html.slice(start, end).matchAll(/<(h[1-3])\b[^>]*>([\s\S]*?)<\/\1>|<time\b[^>]*>[\s\S]*?<b>(\d+)<\/b>/g)]
-    .map(([, , title, day]) => (day ?? title).replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'")
+  const found = [...html.slice(start, end).matchAll(/<(h[1-3])\b([^>]*)>([\s\S]*?)<\/\1>|<time\b[^>]*>[\s\S]*?<b>(\d+)<\/b>/g)];
+  const headings = found.filter(([, , attributes]) => !attributes?.includes('data-reading-font'))
+    .map(([, , , title, day]) => (day ?? title).replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'")
       .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'));
-  // The opening, three sections, three books, six directions, and a day and a title for each of three updates.
-  assert.equal(headings.length, 19, landingPage + ': unexpected number of headings');
+  // The opening, three sections, three books, six directions, and a day and a title for each of two updates.
+  // While the shelf has a book, it adds the title of its section and an update. The drawn covers there are pictures.
+  assert.equal(found.length, 17 + 3 * Number(html.includes('id="shelf-title"')), landingPage + ': unexpected number of headings');
   assert.ok(headings.every(text => text.trim()), landingPage + ': empty heading');
   return headings;
-}
-
-/** The characters a WOFF2 subset can draw, read from its own character table. */
-export function fontCharacters(bytes: Buffer) {
-  subsetBytes(bytes);
-  let at = 48, before = 0, start = -1;
-  for (let i = 0; i < bytes.readUInt16BE(12); i++) {
-    const flags = bytes[at++];
-    assert.ok(flags < 63, 'Transformed or custom font table');
-    if (flags === 0) start = before;
-    let length = 0, byte;
-    do { byte = bytes[at++]; length = length * 128 + (byte & 127); } while (byte & 128);
-    before += length;
-  }
-  assert.ok(start >= 0, 'Font has no character table');
-  const cmap = brotliDecompressSync(bytes.subarray(at, at + bytes.readUInt32BE(20))).subarray(start);
-  const table = cmap.subarray(cmap.readUInt32BE(8)), segments = table.readUInt16BE(6) / 2;
-  assert.equal(table.readUInt16BE(0), 4, 'Unexpected character table');
-  const characters = new Set<string>();
-  for (let i = 0; i < segments; i++) {
-    const last = table.readUInt16BE(14 + 2 * i);
-    for (let code = table.readUInt16BE(16 + 2 * (segments + i)); code <= last && code < 0xffff; code++) characters.add(String.fromCharCode(code));
-  }
-  return characters;
 }
 
 /** Stops with the title and the characters it needs, before a reader sees two typefaces in one line. */
@@ -130,7 +108,7 @@ export function assertDrawable(texts: Iterable<string>, font: ReadonlySet<string
   for (const text of texts) {
     const missing = [...new Set(text)].filter(character => !font.has(character));
     assert.ok(!missing.length, `${page}: the heading font has no ${missing.join(' ')} for “${text}”. ` +
-      'Add the characters to VibeHeadingSerif-Bold.woff2 (docs/engineering.md) or reword the title.');
+      'Run npm run heading-font on the computer that has the source font (docs/engineering.md), or reword the title.');
   }
 }
 
@@ -155,19 +133,10 @@ export function collectCharacters(directory: string, pages: ReadonlyMap<string, 
 
 /** Every exported heading in the bundled font, checked against the font itself. */
 export async function verifyHeadingFont(directory: string) {
-  const font = fontCharacters(readFileSync(path.join(directory, 'fonts/VibeHeadingSerif-Bold.woff2')));
+  const font = fontCharacters(readFileSync(path.join(directory, 'fonts', path.basename(headingFontFile))));
   const { pages } = collectCharacters(directory, await headingPages(), font);
   assertDrawable(landingHeadings(readFileSync(path.join(directory, landingPage), 'utf8')), font, landingPage);
   return { pages: pages + 1, characters: font.size };
-}
-
-// A file-size preflight only. Browser loading, glyph coverage and first-load transfer need separate checks.
-export function subsetBytes(bytes: Buffer) {
-  assert.ok(bytes.length <= 150_000, 'Heading WOFF2 exceeds 150000 bytes');
-  assert.ok(bytes.length > 48 && bytes.toString('latin1', 0, 4) === 'wOF2' &&
-    bytes.readUInt32BE(8) === bytes.length && bytes.readUInt16BE(12) > 0 &&
-    bytes.readUInt32BE(20) > 0 && bytes.readUInt32BE(20) <= bytes.length - 48, 'Invalid WOFF2 header');
-  return bytes.length;
 }
 
 if (import.meta.main) {

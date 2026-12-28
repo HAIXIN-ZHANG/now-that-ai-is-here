@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useReadingRoute } from './reading-route.tsx';
 import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
 import { useLayoutEffect, useRef } from 'react';
-import { bookCatalog, readingRoot, type BookId } from '../../config/books.ts';
+import { bookCatalog, inCatalogue, readingRoot, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
+import type { FormerChapters } from '../../reading-progress/model.ts';
 import { getMessages } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { site } from '../../config/site.ts';
@@ -33,6 +34,10 @@ import { readerDock } from '../../styled-system/recipes/reader-dock.js';
 
 export type ReaderChapter = {
   bookId: BookId;
+  /** Set for a shelf book, which the catalogue does not list. */
+  bookTitle?: string;
+  /** Numbers of a shelf book's chapters that moved or were withdrawn. */
+  former?: FormerChapters;
   title: string;
   sourceHash: string;
   language?: ChapterLanguage;
@@ -63,7 +68,7 @@ export function ReaderContentsLinks({ locale }: { locale: Locale }) {
 function HeaderTitle({ locale, chapter }: { locale: Locale; chapter: ReaderChapter }) {
   const messages = getMessages(locale);
   const work = chapter.bookId === 'work';
-  const title = bookCatalog[chapter.bookId].editions[locale].title;
+  const title = inCatalogue(chapter.bookId) ? bookCatalog[chapter.bookId].editions[locale].title : chapter.bookTitle;
   const route = useReadingRoute();
   const routeTitle = route && (route.left ? chromeMessages(locale).chapter(route.stop.number) : route.stop.progress);
   return <Link prefetch={work ? false : undefined} className="reader-header-title" href={work ? bookCatalog.work.editions[locale].home : readingRoot(chapter.bookId, locale)} aria-label={`${routeTitle || `${title} ${chapter.title}`} · ${work ? messages.bookHome : messages.contents}`}>
@@ -202,9 +207,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
   const folded = collapsed && !showNext;
   const progressInDock = phone && contentsMode === 'sheet' && progress > 0 && !showNext;
   return <header ref={header} className={'site-header ' + readerHeader()}>
-    <div className="reader-header-books"><BooksLink prefetch={work ? false : undefined} locale={locale}>
-      <ReaderIcon name="back" /><span>{getMessages(locale).books}</span>
-    </BooksLink></div>
+    <div className="reader-header-books"><BooksLink locale={locale} bookId={chapter.bookId} bookTitle={chapter.bookTitle} /></div>
     <HeaderTitle locale={locale} chapter={chapter} />
     <div ref={dockShell} className={readerDock()} data-collapsed={folded} data-next-mode={showNext}>
       <div ref={dock} className="reading-tools reader-dock-controls" role="navigation" aria-label={m.tools} inert={collapsed || showNext}>
@@ -223,7 +226,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
         <div ref={settingsControl} {...settingsFocus}>
           <SettingsControl locale={locale} mobile={mobile} />
         </div>
-        <ReaderBookmarkList locale={locale} bookmarks={bookmarks} continuation={continuation} sheet={mobile} />
+        <ReaderBookmarkList locale={locale} bookmarks={bookmarks} continuation={continuation} sheet={mobile} former={chapter.former} />
       </div>
       {next && <EndDock locale={locale} next={next} shown={showNext} showTools={event => { showTools(event); restoreTools(); }} />}
       {/* One number stays mounted across both dock states. */}

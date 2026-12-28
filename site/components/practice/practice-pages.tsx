@@ -4,7 +4,7 @@ import { site } from '../../config/site.ts';
 import { localEntries } from '../../content/local-edition.ts';
 import { chapterNumber, chapterPath } from '../../content/manifest.ts';
 import {
-  allPlaces, howToUsePath, listPath, listPlaces, listState, overviewPrompt, placeId, practiceFields, practiceFolder, practiceList, practiceLists,
+  listPath, listPlaces, overviewPrompt, placeId, practiceFolder, practiceList,
   practiceProject, practiceRoot, practiceTopic, roughTime, stagesOf, stageTime, topicPath, writtenTopics,
   type PaidService, type PracticeList, type PracticePath, type PracticeTopic,
 } from '../../content/practice.ts';
@@ -15,10 +15,11 @@ import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { textAction } from '../../styled-system/recipes/text-action.js';
 import { BackLink } from '../ui/back-link.tsx';
-import { FoldRow, LinksRow, Row, RowList } from '../ui/row-list.tsx';
+import { FoldRow, Row, RowList } from '../ui/row-list.tsx';
 import {
-  CopyLine, CopyPrompt, KnownCount, KnownMark, NextTopic, OpenProject, PracticeMark, ProjectAction, ResumePractice, StartHere, TopicContents,
+  CopyLine, CopyPrompt, KnownCount, KnownMark, NextTopic, PracticeMark, ProjectAction, StartHere, TopicContents,
 } from './practice-controls.tsx';
+import { SignUpPreview } from './sign-up-preview.tsx';
 
 const paidTag: Record<PaidService, string> = { aws: '要 AWS 账户，可能收费', ai: '要 AI API，另外收费' };
 // Readers use their own accounts. Say what it can cost before they start.
@@ -54,93 +55,18 @@ function CostNotice({ service }: { service: PaidService }) {
   </section>;
 }
 
-function TextLink({ href, label, children }: { href: string; label?: string; children: ReactNode }) {
-  return <Link prefetch={false} className={textAction()} href={href} aria-label={label}>{children}</Link>;
-}
-
 export const withCode = (text: string) => text.split('`').map((part, index) => index % 2 ? <code key={index}>{part}</code> : part);
 
-export function PracticeFrame({ children, back, index, topic }: {
-  children: ReactNode; back: { href: string; label: string }; index?: boolean; topic?: boolean;
+export function PracticeFrame({ children, back, topic }: {
+  children: ReactNode; back: { href: string; label: string }; topic?: boolean;
 }) {
   return <SeriesPage locale="zh">
-    <ReaderLandingHeader locale="zh" practice={index ? 'page' : 'section'} />
+    <ReaderLandingHeader locale="zh" section="practice" />
     <div className={pageColumn() + ' ' + practicePage()} data-topic={topic || undefined}>
       <BackLink href={back.href}>{back.label}</BackLink>
       {children}
     </div>
   </SeriesPage>;
-}
-
-// A drawing of what version 1 looks like, not a form.
-function SignUpPreview() {
-  return <div className="practice-preview" role="img" aria-label="示意图：一张课程卡片，陶艺课，周日 10:00，还剩 3 个位子，下面填名字，按报名">
-    <strong>陶艺课</strong>
-    <span>周日 10:00</span>
-    <span className="practice-preview-seats">还剩 3 个位子</span>
-    <span className="practice-preview-label">名字</span>
-    <span className="practice-preview-field">小林</span>
-    <span className="practice-preview-action">报名</span>
-  </div>;
-}
-
-const directions: { name: string; links: [slug: string, label: string][] }[] = [
-  { name: '前端', links: [['frontend', '看这份清单']] },
-  { name: '后端', links: [['backend-node', '用 Node.js'], ['backend-python', '用 Python']] },
-  { name: '全栈', links: [['full-stack', '看这份清单'], ['full-stack-with-ai', '再加上 AI']] },
-  { name: 'AI Engineer', links: [['ai-engineer', '看这份清单']] },
-  { name: '只想用好 AI 写代码', links: [['coding-with-ai', '看这份清单']] },
-];
-
-function fieldState(lists: PracticeList[]) {
-  const written = lists.filter(list => listState(list) === 'written').length;
-  if (written) return `写好 ${written} 份`;
-  return lists.some(list => listState(list) === 'started') ? '写了开头' : '还没写';
-}
-
-export function PracticeIndex() {
-  const project = practiceProject;
-  const places = allPlaces();
-  return <PracticeFrame index back={{ href: '/zh/', label: '首页' }}>
-    <h1>动手做</h1>
-    <p className="practice-dek">书里的事，自己做一遍。挑一个主题，把 prompt 贴给你的 AI，它一步一步带你做。</p>
-    <TextLink href={howToUsePath}>第一次来？先看怎么用</TextLink>
-    <ResumePractice places={places} />
-    <section aria-labelledby="where">
-      <h2 id="where">你现在在哪一步？</h2>
-      <div className="practice-start">
-        <div>
-          <h3>从零开始</h3>
-          <p>做一个课程报名系统。先做出能打开的网页，再一版一版加。</p>
-          <ol className="practice-track">{project.versions.map(version => <li key={version.name}>{version.name}</li>)}</ol>
-          <OpenProject list={project.slug} href={listPath(project.slug)} places={places} />
-        </div>
-        <SignUpPreview />
-      </div>
-      <div className="practice-gap">
-        <h3>会一点，想补缺的</h3>
-        <p>学过，但 Git、SQL 总有一块不踏实。</p>
-        <a className={textAction()} href="#fields">挑一样来补</a>
-      </div>
-      <p className="practice-note">以后写：想做得稳、想练取舍、在找工作。</p>
-    </section>
-    <section aria-labelledby="directions">
-      <h2 id="directions">已经有方向了？</h2>
-      <RowList>{directions.map(({ name, links }) => <LinksRow key={name} title={name}>{links.map(([slug, label]) =>
-        <TextLink key={slug} href={listPath(slug)} label={`${name} · ${label}`}>{label}</TextLink>)}</LinksRow>)}</RowList>
-    </section>
-    <section aria-labelledby="fields">
-      <h2 id="fields">只想补一样？</h2>
-      <RowList>{practiceFields.map((field, index) => {
-        const lists = practiceLists.filter(list => list.field === field);
-        return <FoldRow key={field} title={field} more={fieldState(lists)} empty={lists.every(list => listState(list) === 'empty')} less="收起" open={index === 0}>
-          {lists.map(list => listState(list) === 'empty' ? <small key={list.slug}>{list.name}（还没写）</small>
-            : <TextLink key={list.slug} href={listPath(list.slug)}>{list.name}</TextLink>)}
-        </FoldRow>;
-      })}</RowList>
-    </section>
-    <p className="practice-notes">推荐用付费版的 Codex 或 Claude。免费版和别的 AI 也可以试，用量可能不够一次做完。AWS 和 AI API 另外收费，清单里会标出来。</p>
-  </PracticeFrame>;
 }
 
 export function PracticeProjectPage() {

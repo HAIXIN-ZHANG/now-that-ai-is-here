@@ -1,6 +1,8 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { bookRoot } from '../../site/config/books.ts';
 import { localEntries } from '../../site/content/local-edition.ts';
+import { shelfEditions } from '../../site/content/shelf-books.ts';
 import { readingKey } from '../../site/reading-progress/store.ts';
 import {
   byId, computer, expect, expectNoSidewaysScroll, expectReadable, largeText, open, phone, place, readOn, ready, store, tabKey, test,
@@ -9,6 +11,10 @@ import {
 const chapter = '/zh/read/browser-foundations/';
 const pageKinds = ['/zh/', '/', '/zh/books/ai-wrote-it/', '/zh/books/everyday-life/', '/zh/read/', '/zh/read/map/', chapter, '/zh/books/volume-one/updates/',
   '/zh/practice/', '/zh/practice/course-signup/', '/zh/practice/how-to-use/', '/zh/practice/git-and-github/', '/zh/practice/calling-models/ai-api-01-first-call/'];
+
+// The shelf, and one book in each language, as soon as they exist.
+const shelfPages = [...shelfEditions().length ? ['/zh/shelf/'] : [],
+  ...(['zh', 'en'] as const).flatMap(language => shelfEditions().find(({ locale }) => locale === language) ?? []).map(({ bookId, locale }) => bookRoot(bookId, locale))];
 
 async function scan(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -22,7 +28,7 @@ test.describe('the automatic scan finds no serious fault', () => {
 
   for (const [name, paths] of Object.entries({
     'home and book pages': pageKinds.slice(0, 4), 'contents, chapters and updates': [...pageKinds.slice(4, 8), '/zh/read/p5-opening-time/'],
-    'practice pages': pageKinds.slice(8),
+    'practice pages': pageKinds.slice(8), 'the shelf': shelfPages,
   })) {
     test('in ' + name, async ({ page }) => {
       for (const path of paths) {
@@ -37,7 +43,7 @@ test.describe('the automatic scan finds no serious fault', () => {
     const { id, sha256 } = localEntries.find(entry => entry.id === 'F01')!;
     await open(page, '/zh/');
     await store(page, { [readingKey('work', 'zh')]: place(id, sha256) });
-    for (const path of ['/zh/', chapter, '/zh/practice/']) {
+    for (const path of ['/zh/', chapter, '/zh/practice/', ...shelfPages]) {
       await open(page, path);
       await scan(page, path + ' in dark');
     }
@@ -45,12 +51,28 @@ test.describe('the automatic scan finds no serious fault', () => {
 
   test('in the panels of a chapter', async ({ page }) => {
     await open(page, chapter);
-    for (const name of ['目录', '搜索章节', '阅读设置', '书签']) {
+    for (const name of ['目录', '搜索全站', '阅读设置', '书签']) {
       await page.locator('.reader-dock').getByRole('button', { name, exact: true }).click();
       await expect(page.locator('dialog[open]')).toBeVisible();
       await scan(page, name);
       await page.keyboard.press('Escape');
       await expect(page.locator('dialog[open]')).toHaveCount(0);
+    }
+  });
+
+  test('in search and on a missing page, on a phone and a computer, light and dark', async ({ page, allowStatus }) => {
+    allowStatus(404);
+    for (const [size, colorScheme] of [[phone, 'light'], [computer, 'dark']] as const) {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      await open(page, '/zh/practice/nowhere/');
+      await scan(page, 'a missing page in ' + colorScheme);
+      await page.locator('.search-trigger:visible').click();
+      for (const words of ['', '报名', '潜水艇']) {
+        await page.getByRole('combobox').fill(words);
+        await expect(page.locator('dialog[open]').getByRole('status')).toHaveText(words === '报名' ? /^找到/ : words ? /^没有找到/ : '');
+        await scan(page, `search for “${words}” in ${colorScheme}`);
+      }
     }
   });
 });
@@ -80,7 +102,7 @@ for (const size of [phone, computer]) {
     const small = size === phone, dock = page.locator('.reader-dock');
     const panels = [
       [small ? dock.locator('.reader-contents .reader-dock-action') : page.locator('[data-wide-contents-trigger]'), page.getByRole('navigation', { name: '本章目录', exact: true })],
-      [dock.locator('.search-trigger'), page.getByRole('searchbox')],
+      [dock.locator('.search-trigger'), page.getByRole('combobox')],
       [dock.getByRole('button', { name: '阅读设置', exact: true }).filter({ visible: true }), page.getByRole('slider', { name: '字号' })],
       [dock.getByRole('button', { name: /^书签/ }), page.getByRole('dialog', { name: '书签', exact: true })],
       [page.locator('.chapter-language-trigger'), page.getByRole('dialog', { name: '阅读语言' })],

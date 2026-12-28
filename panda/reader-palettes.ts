@@ -42,7 +42,7 @@ export const landingPalette: { base: Roles; _dark: Roles } = {
     'fg-default': '#1d2433', 'fg-muted': '#536075', 'border-default': '#d9e0ea',
   },
   _dark: {
-    'bg-canvas': '#11151c', 'bg-surface': '#1c222d', 'bg-subtle': '#171b24',
+    'bg-canvas': '#11151c', 'bg-surface': '#1c222d', 'bg-subtle': '#222834',
     'fg-default': '#e8ecf4', 'fg-muted': '#a9b3c4', 'border-default': '#39424f',
   },
 };
@@ -59,26 +59,31 @@ const onPaper = (tone: string) => [
 ];
 const roles = (values: Record<string, string>) =>
   Object.fromEntries(Object.entries(values).map(([role, value]) => ['--colors-' + role, value]));
+// The footer keeps to a paper tone the reader has chosen.
+const toneRoles = (tone: Roles) => roles({ ...tone, 'bg-footer': tone['bg-subtle'] });
 const accentRoles = (value: string) => roles({ 'accent-default': value, 'fg-link': value });
 const dark = (selector: string) => '[data-theme="dark"] ' + selector;
+
+// What stands on white panels: the home page, the shelf, the practice page, and the search window over any page.
+const panelPages = ':is(.landing-page, .shelf-page, .practice-index, .search-dialog)';
 
 export const readerPaletteCss = {
   // Reader and series pages share one paper palette, including cross-tab changes.
   [onPaper('').join(', ')]: { background: 'token(colors.bg.canvas)' },
   [onPaper('')[1]]: { color: 'token(colors.fg.default)' },
   ...Object.fromEntries(Object.entries(paperTones).flatMap(([name, tone]) => [
-    [onPaper(`="${name}"`).join(', '), roles(tone.base)],
-    [onPaper(`="${name}"`).map(dark).join(', '), roles(tone._dark)],
+    [onPaper(`="${name}"`).join(', '), toneRoles(tone.base)],
+    [onPaper(`="${name}"`).map(dark).join(', '), toneRoles(tone._dark)],
   ])),
   ...Object.fromEntries(Object.entries(readerAccents).flatMap(([name, accent]) => {
     const selector = `.chapter-layout[data-reader-accent="${name}"]`;
     return [[selector, accentRoles(accent.base)], [dark(selector), accentRoles(accent._dark)]];
   })),
   // One class, so any chosen tone above outranks it.
-  ...Object.fromEntries([['.landing-page', roles(landingPalette.base)], [dark('.landing-page'), roles(landingPalette._dark)]]),
+  ...Object.fromEntries([[panelPages, roles(landingPalette.base)], [dark(panelPages), roles(landingPalette._dark)]]),
   // Before the theme starts, or without JavaScript, the server supplies the default blue.
   '@media (prefers-color-scheme: dark)': {
-    ':root:not([data-theme]) .landing-page': roles(landingPalette._dark),
+    ...Object.fromEntries([[':root:not([data-theme]) ' + panelPages, roles(landingPalette._dark)]]),
     ':root:not([data-theme]) .chapter-layout[data-reader-accent="blue"]': accentRoles(readerAccents.blue._dark),
   },
 };

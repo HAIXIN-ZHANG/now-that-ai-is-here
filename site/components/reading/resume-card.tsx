@@ -1,19 +1,25 @@
 'use client';
 
-import type { SyntheticEvent } from 'react';
-import type { BookId } from '../../config/books.ts';
+import type { ReactNode, SyntheticEvent } from 'react';
+import { inCatalogue, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { resumeCard } from '../../styled-system/recipes/resume-card.js';
-import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { followLight } from '../ui/follow-light.ts';
 import { PlaceCardBody } from '../ui/place-card.tsx';
 
 type Saved = { chapter: ReadingLocator; heading?: { title: string }; stale: boolean; nearby: boolean; recovered?: unknown };
 
+// A shelf chapter states its own number, and the last one published need not be the end.
+function shelfPlace(chapters: readonly ReadingLocator[], locale: Locale, { chapterId, number } = chapters[0]) {
+  const zh = locale === 'zh';
+  return number ? zh ? `第 ${number} 章` : `Chapter ${number}` : Number(chapterId) ? zh ? '正文' : 'Text' : zh ? '序' : 'Preface';
+}
+
 export function placeLabel(item: { id: BookId; chapters: readonly ReadingLocator[] }, locale: Locale, chapter?: ReadingLocator) {
   const zh = locale === 'zh';
+  if (!inCatalogue(item.id)) return shelfPlace(item.chapters, locale, chapter);
   const number = chapter && item.chapters.indexOf(chapter);
   return number && number !== item.chapters.length - 1
     ? zh ? '第 ' + number + (item.id === 'life' ? ' 篇' : ' 章')
@@ -31,7 +37,7 @@ export function resumeNote(saved: Saved, locale: Locale) {
 }
 
 export type ResumeCardContent = {
-  book: BookId; locale: Locale; saved: Saved; place: string; note?: string | null; cover?: boolean;
+  saved: Saved; place: string; /** The chapter's own title when left out. */ title?: string; note?: string | null; picture?: ReactNode;
 };
 
 /**
@@ -43,10 +49,9 @@ export function ReadingLink({ href, locale, label, className, onClick, card }: {
   onClick?: (event: SyntheticEvent) => void; card?: ResumeCardContent | false | null;
 }) {
   if (!card) return <a className={className} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>{label}</a>;
-  const { book, saved, place, note, cover } = card;
+  const { saved, place, title = saved.chapter.title, note, picture } = card;
   const action = saved.stale ? getMessages(locale).continueReading.restart : locale === 'zh' ? '接着读' : 'Continue';
   return <a className={resumeCard()} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>
-    {cover && <ReaderBookCover book={book} locale={locale} eager />}
-    <PlaceCardBody action={action} place={place} title={saved.chapter.title} note={note} />
+    <PlaceCardBody picture={picture} action={action} place={place} title={title} note={note} />
   </a>;
 }

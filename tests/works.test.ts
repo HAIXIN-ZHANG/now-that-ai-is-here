@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { bookCatalog } from '../site/config/books.ts';
+import { published } from '../site/config/published.ts';
+import { publishedView, register, type Work } from '../site/config/works.ts';
+
+// An invented work. Real unpublished text never belongs in this public repository.
+const story: Work = {
+  ...register.works.guide, path: 'books/paper-boat/', revision: '2026-01-01',
+  rights: { licence: { name: 'All rights reserved', url: null }, author: { zh: '虚构作者', en: 'Nobody Real' }, year: 2026 },
+  editions: { zh: { title: '虚构的纸船', shortName: '纸船', scope: '虚构短篇', status: '一篇', pieces: 1, readerCover: '/covers/paper-boat.webp' } },
+  named: { en: { title: 'The Invented Paper Boat', shortName: 'Boat', scope: 'Invented', readerCover: '/covers/paper-boat-en.webp' } },
+};
+const having = (change: Partial<Work>) => ({ ...register, works: { ...register.works, 'paper-boat': { ...story, ...change } } });
+const words = /paper-boat|纸船|Paper Boat|虚构|Nobody Real/;
+
+test('a draft leaves the published view exactly as it was, and publishing it is one word', () => {
+  assert.deepEqual(publishedView(having({ visibility: 'draft' })), publishedView(register));
+  assert.match(JSON.stringify(publishedView(having({}))), words);
+  const hidden = { sections: { ...register.sections, stories: { ...register.sections.books, visibility: 'draft' as const } }, works: register.works };
+  assert.deepEqual(publishedView(hidden), publishedView(register));
+  assert.throws(() => publishedView({ ...hidden, works: { boat: { ...story, section: 'stories' } } }), /section is not published/);
+});
+
+test('a work without its own rights stops the build, even as a draft', () => {
+  const { licence, author, year } = story.rights;
+  for (const rights of [undefined, {}, { author, year }, { licence, year }, { licence, author }, { licence: { name: 'Unclear' }, author, year }]) {
+    assert.throws(() => publishedView(having({ visibility: 'draft', rights: rights as Work['rights'] })), /"paper-boat": declare its own licence/);
+  }
+  assert.equal(publishedView(having({})).works['paper-boat'].rights.licence.url, null, 'never the books’ licence');
+});
+
+test('an ID or address that is already in use is refused', () => {
+  assert.throws(() => publishedView(having({ path: 'books/production-guide/' })), /another work has this path/);
+  assert.throws(() => publishedView(having({ path: 'books/everyday-life/' })), /belongs to a book/);
+  assert.throws(() => publishedView({ ...register, works: { life: story } }), /belongs to a book/);
+});
+
+test('the site reads the current published view, and every listed text belongs to a registered work', () => {
+  assert.deepEqual(published, publishedView(register), 'run npm run codegen');
+  const index: Record<string, { bookId: string }[]> = JSON.parse(readFileSync('book/editions/index.json', 'utf8'));
+  const known = new Set([...Object.keys(bookCatalog), ...Object.keys(register.works)]);
+  for (const { bookId } of Object.values(index).flat()) assert.ok(known.has(bookId), bookId);
+});

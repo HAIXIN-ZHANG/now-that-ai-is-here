@@ -1,0 +1,9 @@
+// The config of `npm run typecheck`. It reads the route types that `next typegen` has just written.
+// A running preview keeps a second copy in .next/dev and points next-env.d.ts at it. Both together declare every route
+// twice, so neither belongs here. "types" loads what next-env.d.ts would load. Next keeps tsconfig.json for itself.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["next", "next/image-types/global"] },
+  "include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["../node_modules", "out", "next-env.d.ts"]
+}

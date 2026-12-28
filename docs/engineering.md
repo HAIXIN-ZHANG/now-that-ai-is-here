@@ -32,6 +32,62 @@ A layer may import from the ones above it in this table, never from the ones bel
 | Features | `site/components` | Reading, search, practice and page parts |
 | Pages | `site/app` | Routes, metadata and the document frame |
 
+### Add a work
+
+[`works.ts`](../site/config/works.ts) registers every section and every work except Volumes I and II, which [`books.ts`](../site/config/books.ts) still describes. `npm run codegen` checks it and writes the published part to `published.ts`. The site imports only that part (**checked**), so a draft cannot reach a page or a browser script.
+
+1. Add the record to `works`. Its key is the stable ID. The ID and `path` never change after publication, because links, reading places and bookmarks use them. Title, order and section can change.
+2. Declare the work's own `rights`: licence, author and year. Without them the build stops, for a draft too. Nothing inherits the books' licence.
+3. Put the texts in `book/editions/<id>/<language>/` and the two notes in `book/editions/about/`, and list them all in [`index.json`](../book/editions/index.json) with their SHA-256.
+4. Keep `visibility: 'draft'`. This hides a work from the site, not from GitHub: this repository is public, so text that must stay private does not belong here. Keep a draft's cover out of `site/public`, which is copied whole. The build stops if it finds one there.
+5. To publish, move the cover into `site/public/covers/`, change the word to `published` and run `npm run check`. The type check names the home page lists that need a line about the work. Then update the counts and lists of published books in the tests, `verify-export.ts` and `public-smoke.ts`. They are fixed on purpose, so that nothing is published by accident.
+
+A work opens in the shared reader below `/books/`. Another address or a new section page needs its own route and an accepted design first.
+
+**A book on the shelf is one folder, and needs no code change.** The folder name is its ID and its address, `/books/<id>/`, and never changes after publication. Private books live in `.local/shelf/` of the main checkout, which git ignores and every worktree shares. Only the server that `npm run shelf preview` starts reads that folder. A build never does (**checked**).
+
+1. `npm run shelf new "书名" paper-boat` makes the private folder. The address is optional, but choose it before publishing. With a finished manuscript, start with `npm run shelf import ~/Desktop/story.docx "书名" paper-boat` instead. It shows how it would split the file, writes the private book after a typed yes, and never changes the file:
+   - Word (`.docx`) splits at heading styles, Markdown at `#` headings outside code blocks. The chapters are the highest level that has more than one heading, and `level=2` chooses another. A Word file without heading styles and plain text split at lines such as 第一章, 序, 番外 or Chapter 1;
+   - text before the first heading becomes the preface. Lines there that only name the book or its author, or use Word's Title style, are left out and listed. Bold, italics, footnotes and tables in Word are lost, and the command counts them;
+   - it stops at an empty chapter, two chapters with one title, and any picture, because a chapter cannot hold one.
+2. Write one file per chapter and language: `zh/01.md`, `en/01.md`. The number is the chapter's address for good, and `00` is a preface. The first line is the title. A `.txt` file works too, one paragraph per line. The commands name every file they do not take, such as `1.md`, and the name it needs. One language is enough.
+3. Fill in `book.json`: a one-line description per language, `category`, `finished` (`true` once the last chapter is written, or `{ "zh": true, "en": false }`), and the book's own `rights`. Missing rights stop the build. A cover is optional: `cover.webp`, or `cover-zh.webp` and `cover-en.webp`, below 1 MB. These are optional too:
+   - `tags`: up to six keys, such as `["mystery", "history"]`;
+   - `series`: `{ "id": "harbour", "place": 2 }`;
+   - `origin`: `original`, `continuation` or `translation`. The last two need a `credit` naming the source, in a language that is published. A credit is not a permission, so settle the rights first;
+   - `note`: what a reader may want to know before starting, per language;
+   - `places`: `{ "13": 2 }` shows `13.md` as chapter 2, for a chapter written later that belongs earlier;
+   - `moved`: `{ "03": "05" }` for a published chapter whose file has another number now, one that was never used. Publish `05` in the same command, with exactly the same text; only the title may differ. A revision is a second command. Its old address, saved places and bookmarks lead to the new one.
+4. `npm run shelf preview` shows the private books at the addresses it prints. `npm run shelf:samples 12` shows the shelf at `/zh/shelf/` with that many invented books instead, to look at 1, 3, 12 or 200. They live in a temporary folder that goes when the preview stops.
+5. `npm run shelf publish paper-boat 01 02` shows everything that becomes public and what stays private, and writes to [`book/shelf`](../book/shelf/) after a typed yes. A script adds `-- --yes`. Run it again for a later chapter or a correction, or with `details` instead of chapter numbers when only `book.json` or the cover changed.
+6. Check what a push would make public, as below. Read the list that `npm run codegen` prints, then run `npm run check`. The list, the counts, search, sitemap and release checks all follow the folders.
+
+Names live once, in Chinese and English, beside the books. [`categories.json`](../book/shelf/categories.json) holds the shelf's three categories. `tags.json` and `series.json` can also have a copy in the private folder: publishing a book copies only the names it uses. An unknown key stops with the closest ones, and `npm run shelf tags` counts the books behind each. Tags marked `topic` in [`tags.json`](../book/shelf/tags.json) are the few that the shelf's filter offers, so adding one is a deliberate edit there. Every other tag is free: `npm run shelf tags moving 搬家 "Moving house"` adds one. Change a name freely; it is never part of an address, a reading place or a bookmark. Languages, chapters, length, and reading time are read from the files, so never type them.
+
+**Nothing in this repository is private.** A file here can be read by anyone from the moment it is pushed, whatever the site shows, and Git keeps it after a later deletion. A check on GitHub comes too late. So before every push with a book in it:
+
+1. `git status --short book/shelf` and `git diff --staged --stat` list only files that `publish` named.
+2. `git diff --staged` shows only text, names and notes you want strangers to read. Look at each cover too.
+3. The commits not pushed yet are clean as well: `git log --stat origin/main..HEAD -- book/shelf`. Removing a file in a later commit does not remove it from an earlier one.
+
+Publishing builds and checks the whole shelf in `.artifacts/shelf/` and exchanges it at the end, so a failure changes nothing. One command at a time works on it: `.artifacts/shelf/lock` names its process from the first look at the public shelf until the change is written or refused. Only the call that took it gives it back; the process number is there for the message alone. A killed command leaves that file, and the next one says to delete it, because it cannot tell safely whether it still counts. If the exchange itself was interrupted, `npm run codegen` stops too, and after that `npm run shelf` puts the old shelf back. Copy nothing into `book/shelf` by hand. The private preview keeps copies of its pages in `site/.next/dev`. It clears them when it stops, and after a killed preview the next build or check does.
+
+[`shelf.test.ts`](../tests/shelf.test.ts) covers these cases with invented books. Nothing beyond them is promised:
+
+- `book/shelf` refuses an unknown field; a loose or hidden file, a link or a folder where a file belongs; a folder with a chapter's or a cover's name; any PDF, because nothing makes or serves one for these books yet; and a cover that is broken, has the wrong ending, or holds metadata or data after the picture;
+- a language without a public text takes no title, line, note, credit or cover from the private book, also after it was withdrawn, restored and withdrawn again. Its notice keeps the last title that was public. The author's name is public in both languages for every book;
+- a published number refuses a text with another title and fewer than a fifth of the same paragraphs. A text that passes counts as a revision, so a stranger under an old title is for the author to see;
+- `moved` is refused when the target was ever used in that language, when two chapters move to one number, when anything but the title or the line endings differs in any language, and with `details`. 02 and 002 are one chapter, and a second spelling is refused;
+- two processes at once: the second is refused while the first one is still reading.
+
+[`release-metadata.test.ts`](../tests/release-metadata.test.ts) refuses an export whose `shelf-files/` lacks a file of the present shelf, has another content, or also holds an old cover or a note.
+
+A language counts as finished for readers when its last chapter is written and every chapter is out. While a written chapter is withdrawn it is not, and its page says that the book is written to the end with chapters missing for now. Restoring them, or deleting them from the private folder and publishing `details`, makes it finished again. Each language has its own dates for its first chapter, its latest new chapter and its latest correction. A new chapter takes an unused number, and `places` says where it stands.
+
+**To take something back**, run `npm run shelf withdraw paper-boat 04`, with `en/04` for one language or `all` for the whole book. It removes the texts. A whole book also loses its cover, description, search and sitemap entries. The addresses stay with a short notice, their numbers are never used again, and saved places and bookmarks lead to the notice or the book. This takes effect with the next release. It does not take back what was already pushed: the text stays in Git history and in every copy made since. To bring the same text back to its address, run `npm run shelf publish paper-boat 04 restore`, or `all restore` for everything withdrawn. Old links, saved places and bookmarks work again, and it counts as a correction. **The command does not check that it is the same text.** The withdrawn one is gone, so that rests on the author, and the listing says so.
+
+The shelf opens by itself with its first published book, and closes when the last one is withdrawn. `codegen` tells browser code only yes or no, as `shelfIsOpen`. The page `/zh/shelf/` shares its [route file](<../site/app/(preview-zh)/zh/[[...section]]/page.tsx>) with the Chinese home page, because an export refuses a route without a page. `shelfList()` in [`shelf-books.ts`](../site/content/shelf-books.ts) gives it its rows, and [`shelf-list.ts`](../site/content/shelf-list.ts) sorts, filters and searches them in the browser.
+
 ### Design system
 
 [Figma](decisions/pdr-011-figma-first.md) decides how something looks. Code gives each decision one name.
@@ -40,7 +96,7 @@ A layer may import from the ones above it in this table, never from the ones bel
 | --- | --- |
 | [`tokens.ts`](../panda/tokens.ts) | Colour, type, spacing, size and motion roles |
 | [`reader-palettes.ts`](../panda/reader-palettes.ts) | Paper tones and accents, with their contrast checked by tests |
-| [`foundations.ts`](../panda/foundations.ts) | Elevation, dialog shade, stacking order, easing and other values that recipes share |
+| [`foundations.ts`](../panda/foundations.ts) | Elevation, dialog shade, stacking order, easing, the hover, pressed and focus states, and other values that recipes share |
 | `*-recipes.ts` | The look of one component or page part, using the names above |
 
 - Recipes hold no raw colours, including named ones such as `black`, and no numeric stacking order (**checked**). Name the value first, by what it is for.
@@ -116,7 +172,7 @@ Each build replaces `site/out/`, and the browser tests use the export that is th
 | --- | --- |
 | `@safari` | Depends on the browser: Back, reload, saved places, search, menus and touch. The short Safari run. |
 | `@smoke` | The essential journeys. CI also runs them at the root address. |
-| `@local` | Left out of CI for pull requests and `main`. Only the computer sweep with 200% text. |
+| `@local` | Left out of CI for pull requests and `main`. The computer sweep with 200% text, and the shelf page with sample books, which starts a development server on 4402. |
 
 Add a test when a reader would notice the fault and no other test would. Use one phone size and one computer size from the [shared helpers](../tests/e2e/reader.ts), and one book and language, unless the case is truly different. Prefer the export check or a unit test when no browser is needed.
 
@@ -136,7 +192,9 @@ Start with the first failure and its trace in `.artifacts/playwright/`, and keep
 
 - CI follows the [browser matrix](release.md#browser-checks-while-the-design-evolves). Check all three jobs in the same attempt.
 - Nothing automatic measures page weight, font loading, layout shift or animation. When a change could affect them, check it by hand. Colour contrast is checked from the tokens and by the automatic accessibility scan. Investigate its serious and critical findings.
-- `verify:export` checks that the heading font has every character of the chapter openers, part openers and Chinese landing page headings. If a new title needs more, rebuild the subset from Source Han Serif CN Bold with the present characters plus the missing ones, or reword the title. Existing outlines, widths and layout rules must come out unchanged. Keep the internal name “Vibe Heading Serif” and the OFL text verbatim, and stay under 150,000 bytes.
+- The heading font is a subset of Source Han Serif CN Bold 2.003 in two files. The first, [`VibeHeadingSerif-Bold.woff2`](../site/public/fonts/), holds the characters of the site's own titles and stays under 150,000 bytes. The second, `book/shelf/titles.woff2`, holds what the published shelf titles need besides. Only pages that show shelf titles name it, with a `unicode-range`, so a browser loads it only for its own characters. The same titles always give the same bytes. The [writer](../scripts/font-subset.ts) uses the font reader inside the locked Next.js.
+- `npm run shelf publish` and `withdraw` build the second file as part of the same change, from public titles alone. The shelf refuses a file with any other character, because it could come from a private title. `npm run heading-font` builds both files again, and is needed only when a title of the three books, the landing page, the practice page or the reading routes changes. The source font stays outside the repository: put it in `.local/fonts/` of the main checkout or name the file. The command stops unless its SHA-256 matches.
+- Without the source font, or for a character that it lacks, a shelf title is set whole in the reading font, never half in each. `npm run heading-font -- --check` lists those titles. The private preview builds a file of its own in `.artifacts/shelf/`, and removes it when it stops. `verify:export` checks the titles of the three books and the landing page. The name “Vibe Heading Serif” is ours because the licence reserves “Source”. Keep the OFL text verbatim beside the font.
 - `verify:export` also reads what search engines and chat apps read, from the exported HTML alone ([check](../scripts/search-information.ts)). Every canonical page needs its own title and a description. Language links must point both ways. Structured data must be valid, escaped, linked to published pages and visible on the page. It must never claim ratings, dates, prices, ISBNs or a course.
 - A section can have its own 1200 × 630 sharing picture in PNG or JPEG. Put it in `site/public/share/` and name it in [`share-images.ts`](../site/config/share-images.ts). Until then the section shares its book cover.
 - The Safari run is local, outside CI. The places that need it are in [`places.spec.ts`](../tests/e2e/places.spec.ts). After a reload or Back, the reader corrects a stale position only for the same history entry and URL. What the reader does first takes priority. Without the Navigation API or access to `sessionStorage`, the browser restores the position itself and can lose a recent scroll.
@@ -228,3 +286,4 @@ These checks are for changes to `book/practice/zh`. They need no extra tools.
 - **A topic moved to another folder:** the page row (`where`), the prompt and the previous topic's closing line must agree. The unit test compares only the first two.
 - **Clean installs from npm:** do them only when a tool's major version, a scaffold command or a configuration text changes, not on every release. Record versions, output and behaviour.
 - **Length:** the shared rules stay at about 2,500 characters. A new rule replaces or merges an old one.
+- **New topics go live:** name one of them and the day in `practiceRelease` in [`home-updates.ts`](../site/content/home-updates.ts). The home page's latest updates show it. A re-check of old topics is no news.

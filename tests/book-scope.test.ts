@@ -4,7 +4,7 @@ import { chapterManifest } from '../site/content/manifest.ts';
 import { parseMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { readSearchIndex, searchEntries } from '../site/content/search.ts';
-import { indexFilename, searchSource } from '../site/components/search/search-source.ts';
+import { indexFilename } from '../site/components/search/search-source.ts';
 import { generateStaticParams } from '../site/app/search-index/[locale]/route.ts';
 import { bookmarkStorageKey, chapterRoot, type ReaderScope } from '../site/config/reader-scope.ts';
 import { changeBookmark, loadBookmarks, subscribeBookmarks } from '../site/components/reading/bookmark-store.ts';
@@ -33,7 +33,6 @@ test('search scopes identical IDs, paths, topics and language to the selected ed
   for (const book of ['work', 'life', 'guide'] as const) {
     for (const locale of ['zh', 'en'] as const) {
       const name = indexFilename(book, locale);
-      assert.equal(searchSource(locale, book).path, '/search-index/' + name);
       names.add(name);
     }
   }

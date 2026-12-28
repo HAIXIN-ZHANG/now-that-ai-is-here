@@ -10,7 +10,6 @@ import { getReaderEnglishBook } from '../../../content/book.ts';
 import { localEntries } from '../../../content/local-edition.ts';
 import { chapterPath } from '../../../content/manifest.ts';
 import { contentsData } from '../../../content/structured-data.ts';
-import { directoryPage } from '../../../styled-system/recipes/directory-page.js';
 import { readingMetadata } from '../../../config/page-metadata.ts';
 
 const messages = getMessages('en');
@@ -21,9 +20,9 @@ export const metadata = readingMetadata('en', 'work', { kind: 'directory', route
 
 export default async function Chapters() {
   const chapters = await getReaderEnglishBook();
-  return <SeriesPage locale="en" className={directoryPage()}>
+  return <SeriesPage locale="en">
     <StructuredData data={contentsData('work', 'en', { name: messages.directory.title, route }, chapters.map(chapter => ({ ...chapter, route: chapterPath(chapter.entry, 'en') })))} />
-    <ReaderLandingHeader locale="en" directory />
+    <ReaderLandingHeader locale="en" language={bookCatalog.work.editions.zh.entry} />
     <ReadingIndex locale="en" mapLink={<VolumeMapLink path={bookMapPath('en')}>A map of the book</VolumeMapLink>} />
   </SeriesPage>;
 }

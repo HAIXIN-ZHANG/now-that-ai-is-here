@@ -4,7 +4,14 @@ export type ReadingLocator = {
   chapterId: string; title: string; href: string; sourceHash: string;
   previous?: { sourceHash: string; verified: readonly string[] };
   headings: readonly { id: string; title: string }[];
+  /** The number shown for a shelf chapter, or null for a preface and a book in one piece. Its address can hold another. */
+  number?: number | null;
 };
+/**
+ * Chapter numbers of a shelf book that were published and have no text of their own now: the number that
+ * has the text, or null where it was withdrawn. No number is ever given to another text.
+ */
+export type FormerChapters = Readonly<Record<string, string | null>>;
 export type ReadingPoint = { passageId: string | null; fraction: number };
 export type ReadingPosition = { version: 1; chapterId: string; headingId: string | null; sourceHash: string; point?: ReadingPoint };
 const passagePattern = /^passage-[a-f0-9]{24}(?:-[1-9]\d{0,5})?$/;
@@ -31,9 +38,16 @@ export function parseReadingPosition(raw: string | null): ReadingPosition | null
   } catch { return null; }
 }
 
-export function resolveReadingPosition(raw: string | null, chapters: readonly ReadingLocator[], scope?: ReaderScope) {
+/** The withdrawn chapter that a saved place names. The place itself stays stored until the reader opens another chapter. */
+export function withdrawnChapter(raw: string | null, former: FormerChapters = {}) {
+  const id = parseReadingPosition(raw)?.chapterId;
+  return id && Object.hasOwn(former, id) && former[id] === null ? id : null;
+}
+
+export function resolveReadingPosition(raw: string | null, chapters: readonly ReadingLocator[], scope?: ReaderScope, former: FormerChapters = {}) {
   const position = parseReadingPosition(raw);
-  const chapter = position && chapters.find(item => item.chapterId === position.chapterId && (!scope || ownsChapter(scope, item.href)));
+  const id = position && Object.hasOwn(former, position.chapterId) ? former[position.chapterId] : position?.chapterId;
+  const chapter = position && chapters.find(item => item.chapterId === id && (!scope || ownsChapter(scope, item.href)));
   if (!position || !chapter) return null;
   const heading = chapter.sourceHash === position.sourceHash
     ? chapter.headings.find(item => item.id === position.headingId) : undefined;

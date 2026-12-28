@@ -6,8 +6,10 @@ import hooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 // A layer never imports from a row below its own in the Layers table of docs/engineering.md.
+// No page or component reads the register of works either: its drafts would reach the browser.
+const register = { regex: '(?:^|/)works\\.ts$', message: 'This file holds drafts. Read published.ts or books.ts.' };
 const layerRule = (message: string, regex: string): Linter.RulesRecord => ({
-  'no-restricted-imports': ['error', { patterns: [{ regex, message }] }],
+  'no-restricted-imports': ['error', { patterns: [{ regex, message }, register] }],
 });
 
 export default defineConfig([
@@ -41,6 +43,10 @@ export default defineConfig([
       'max-lines-per-function': ['error', { max: 170, skipBlankLines: true, skipComments: true }],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
     },
+  },
+  {
+    files: ['site/app/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [register] }] },
   },
   {
     files: ['site/{config,content,reading-progress,theme}/**/*.{ts,tsx}'],

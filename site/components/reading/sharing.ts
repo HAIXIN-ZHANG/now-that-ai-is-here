@@ -1,16 +1,17 @@
-import { bookCatalog, type BookId } from '../../config/books.ts';
+import { bookCatalog, inCatalogue, type BookId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { revisedPdfReference } from '../../content/downloads.ts';
 import { site } from '../../config/site.ts';
 
 export type SharingContext = {
   chapterId: string; chapterTitle: string; sourceHash: string;
-  locale?: 'zh' | 'en'; bookId?: BookId; chapterNumber?: number;
+  locale?: 'zh' | 'en'; bookId?: BookId; bookTitle?: string; chapterNumber?: number;
   publicPath?: string; localPreview?: boolean;
 };
 
 export function reportBook(context: SharingContext) {
-  return bookCatalog[context.bookId ?? 'work'].editions[context.locale ?? 'zh'].title;
+  const { bookId = 'work', locale = 'zh', bookTitle } = context;
+  return inCatalogue(bookId) ? bookCatalog[bookId].editions[locale].title : bookTitle;
 }
 
 // New editions may generate a public correction draft only on the exact published page.

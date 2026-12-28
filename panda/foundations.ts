@@ -6,6 +6,46 @@ import { paperTones, readerAccents } from './reader-palettes.ts';
 
 export const touch = 'token(sizes.size.actionMin)';
 export const hairline = 'token(borderWidths.stroke.subtle) solid token(colors.border.default)';
+// The widths at which every page changes its layout, and what the reader's device can do.
+export const phone = '@media (max-width: 767px)';
+export const wide = '@media (min-width: 768px)';
+export const tablet = '@media (min-width: 768px) and (max-width: 1100px)';
+export const narrow = '@media (max-width: 1100px)';
+export const motion = '@media (prefers-reduced-motion: no-preference)';
+export const pointer = '@media (hover: hover)';
+
+/** Keeps content on the frame: 1200px wide in the middle, or the full width less the least space at the sides. */
+export const frameSides = 'max(token(spacing.frame.side), (100% - token(sizes.size.frame)) / 2)';
+
+// The states that the shared parts of every section have. Nothing changes its size on hover. Accepted design: Figma 1293:4818 and 1293:5135.
+/** The keyboard's ring. global-styles.ts draws it around every control; a part that shows it somewhere else uses this. */
+export const focusRing = { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '3px' } as const;
+/** The tint of a row or a control under the pointer and while it is pressed. */
+export const tint = {
+  [pointer]: { '&:hover:not(:active)': { background: 'token(colors.state.hover)' } }, '&:active': { background: 'token(colors.state.pressed)' },
+} as const;
+/** A row that opens something. Its tint reaches a little past the words, which keep their place. */
+export const openingRow = {
+  ...tint, '&:active': { ...tint['&:active'], boxShadow: 'none' }, marginInline: '-12px', paddingInline: '12px', borderRadius: '12px', textDecoration: 'none',
+} as const;
+/** A search field. The part that shows it adds its place, its padding and its ground. */
+export const searchInput = {
+  appearance: 'none', display: 'block', width: '100%', border: 0, borderRadius: 'token(radii.full)', color: 'inherit',
+  '&:focus-visible': { outlineOffset: '-1px' },
+  [pointer]: { '&:hover:not(:focus)': { backgroundImage: 'linear-gradient(token(colors.state.hover) 0 0)' } },
+  '&::placeholder': { color: 'token(colors.fg.muted)', opacity: 1, fontWeight: 400 }, '&::-webkit-search-cancel-button': { display: 'none' },
+  '@media (forced-colors: active)': { border: '1px solid FieldText' },
+} as const;
+/** A title that is a link: 44px to touch, while the title keeps its own height. */
+export const titleLink = {
+  display: 'inline-block', paddingBlock: '9px', marginBlock: '-9px', borderRadius: '8px', color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' },
+} as const;
+/** A link or button that is only words. While it is pressed the words turn dark, because the accent is too weak on that ground. */
+export const textLink = {
+  textDecoration: 'none', borderRadius: '8px', '&:hover': { textDecoration: 'underline' },
+  '&:active': { color: 'token(colors.fg.default)', background: 'token(colors.state.pressed)', boxShadow: '0 0 0 4px token(colors.state.pressed)' },
+} as const;
+
 export const uiFont = (size: 'caption' | 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
   `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 
@@ -27,11 +67,19 @@ export const elevation = {
   reportSheet: '0 -12px 32px rgb(0 0 0 / .12)',
   languageSheet: '0 -12px 32px rgb(0 0 0 / .16)',
   shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
-  panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.rim), 0 24px 60px -30px token(colors.panel.shade)',
+  panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 24px 60px -30px token(colors.panel.shade)',
+  card: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 10px 26px -16px token(colors.panel.shade)',
+  cardHover: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 18px 36px -16px token(colors.panel.shade)',
+  strip: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 14px 30px -14px token(colors.panel.shade)',
+  stripHover: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 4px 8px token(colors.panel.near), 0 24px 40px -16px token(colors.panel.shade)',
+  groove: 'inset 0 1px 2px token(colors.panel.rim), 0 0 0 1px token(colors.panel.rim)',
+  raisedOption: '0 6px 14px -6px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
+  searchField: 'inset 0 1px 3px token(colors.panel.rim), 0 0 0 1px token(colors.border.field), 0 6px 14px -8px token(colors.panel.lift)',
+  quietCapsule: '0 6px 14px -8px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
+  lightCapsule: '0 12px 28px -10px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
+  choiceMenu: '0 18px 40px -14px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 80%, transparent)',
   standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',
   updateCover: '0 1px 2px rgb(20 30 50 / .2), 0 10px 18px -8px rgb(20 30 50 / .45)',
-  homeCover: '0 15px 28px rgb(16 53 123 / .3)',
-  homeCoverCompact: '0 6px 14px rgb(16 53 123 / .2)',
 } as const;
 
 // The shade behind an open dialog.
@@ -82,11 +130,10 @@ export const swatch = {
   modeEdge: '#83858b',
 } as const;
 
-// The home cover: page edges down its side, the glint across it and the rule beside its quote.
-export const homeCover = {
+// A cover that turns towards the pointer: page edges down its side and the glint across it.
+export const turningCover = {
   pageEdges: '3px 0 #faf9f5, 4px 0 #bbb, 6px 0 #fff, 7px 0 #5558',
   glint: 'radial-gradient(ellipse at var(--cover-glint, 50%) 20%, #fff4, transparent 70%)',
-  quoteRule: readerAccents.blue.base,
 } as const;
 
 // A book standing on the landing page: the fold beside its spine, the light that crosses the cover as it turns,
@@ -95,4 +142,14 @@ export const standingBook = {
   light: 'linear-gradient(90deg, rgb(255 255 255 / .28) 0, rgb(0 0 0 / .12) 3%, rgb(0 0 0 / .02) 5%, transparent 7%), linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .26) 48%, transparent 66%)',
   pages: 'repeating-linear-gradient(90deg, #f4f0e6 0 1px, rgb(120 108 80 / .32) 1px 2px)',
   shade: 'radial-gradient(50% 50% at 50% 50%, token(colors.panel.bookShade), transparent)',
+} as const;
+
+// The front of a shelf book: the fold beside its spine and a fine paper grain, one small tile that the browser draws once.
+// `ledge` is the board it stands on.
+const grain = "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 .07'/></filter><rect width='160' height='160' filter='url(#g)'/></svg>";
+export const shelfCover = {
+  spine: 'linear-gradient(90deg, rgb(0 0 0 / .1), rgb(255 255 255 / .16) 1.8%, rgb(0 0 0 / .15) 3.6%, rgb(0 0 0 / .03) 5.6%, transparent 7.2%)',
+  contact: '0 0 0 1px rgb(20 30 50 / .06), 0 1px 3px rgb(20 30 50 / .16)',
+  ledge: 'linear-gradient(token(colors.panel.ledge), token(colors.panel.ledgeFront))',
+  grain: `url("data:image/svg+xml,${encodeURIComponent(grain)}")`,
 } as const;

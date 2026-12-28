@@ -10,6 +10,7 @@ site/.next/
 site/out/
 site/next-env.d.ts
 site/styled-system/
+site/config/published.ts
 *.tsbuildinfo
 coverage/
 .artifacts/

@@ -28,7 +28,7 @@ export function volumeOneDownloadLinks(locale: Locale) {
       path: revisedVolumeOnePdf.path,
       label: zh ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}，不含网页版第 5、43–46、48 章的新修订）`
         : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}). Excludes web revisions to Chapters 5, 43–46 and 48.`,
-      name: zh ? '第一册 · 修订版' : 'Volume I · Chinese revised edition',
+      name: zh ? 'PDF · 第一册 · 修订版' : 'PDF · Volume I · Chinese revised edition',
       detail: zh ? `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · 含${revisedPdfPrint.zh}，不含网页版第 5、43–46、48 章的新修订`
         : `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}. Excludes web revisions to Chapters 5, 43–46 and 48.`,
     },
@@ -37,7 +37,7 @@ export function volumeOneDownloadLinks(locale: Locale) {
       path: volumeOnePdf.path,
       label: zh ? `下载初版 A5 PDF（${volumeOnePdf.pages} 页，与网页修订版不同）`
         : `A5 PDF · Chinese first edition (${volumeOnePdf.pages} pages)`,
-      name: zh ? '第一册 · 初版' : 'Volume I · Chinese first edition',
+      name: zh ? 'PDF · 第一册 · 初版' : 'PDF · Volume I · Chinese first edition',
       detail: zh ? `A5 · ${volumeOnePdf.pages} 页 · 与网页修订版不同` : `A5 · ${volumeOnePdf.pages} pages`,
     },
   ] as const;
@@ -63,6 +63,6 @@ export function volumeTwoProofLabel(locale: Locale) {
 
 export function volumeTwoProofDownload(locale: Locale) {
   const { path, pages } = volumeTwoProofs[locale];
-  return locale === 'zh' ? { path, name: '第二册 · 校样版', detail: `A5 · ${pages} 页` }
-    : { path, name: 'Volume II · Proof', detail: `A5 · ${pages} pages` };
+  return locale === 'zh' ? { path, name: 'PDF · 第二册 · 校样版', detail: `A5 · ${pages} 页` }
+    : { path, name: 'PDF · Volume II · Proof', detail: `A5 · ${pages} pages` };
 }
