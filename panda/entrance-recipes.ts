@@ -35,8 +35,12 @@ const sectionRow = 'max(44px, 2rem)';
 export const landingHeader = defineRecipe({
   className: 'v4-home-bar',
   base: {
+    // Three names with large text take two lines on a phone. This is the window they need for one: their letters, then the room around them.
+    '--one-line': '0px',
+    '&:has(.v4-home-sections a:nth-child(3))': { '--one-line': 'calc(13rem + 40px + 2 * token(spacing.frame.side))', '&:lang(zh)': { '--one-line': 'calc(8.5rem + 40px + 2 * token(spacing.frame.side))' } },
+    '--names': `clamp(${sectionRow}, (var(--one-line) - 100vw) * 9999, 2 * ${sectionRow})`,
     // The second row's height, or 0 where there is one row. A container cannot ask about itself, so this reads the window.
-    '--second': `clamp(0px, (${oneRow} - 100vw) * 9999, ${sectionRow})`,
+    '--second': `clamp(0px, (${oneRow} - 100vw) * 9999, var(--names))`,
     position: 'sticky', top: 'calc(-1 * var(--second))', zIndex: layer.siteHeader, container: 'home-bar / inline-size',
     font: '500 1rem/1.375 token(fonts.ui)', borderBottom: hairline,
     // On phones the second row is shared out. A wider window with large text keeps its names together.
@@ -105,7 +109,7 @@ export const landingHeader = defineRecipe({
     '@media (scripting: none)': { '& .search-trigger, & .appearance-control': { display: 'none' } },
     [`@container home-bar (width < ${oneRow})`]: {
       '& .v4-home-row': {
-        gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateRows: `max(56px, 2.25rem) ${sectionRow}`, fontSize: '.9375rem',
+        gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateRows: 'max(56px, 2.25rem) minmax(var(--names), auto)', fontSize: '.9375rem',
         // The first row stays at the top of the window and slides over the second.
         '& > :not(.v4-home-sections), &::before': { position: 'sticky', top: 0 },
         '&::before': { zIndex: layer.raised },
@@ -115,15 +119,15 @@ export const landingHeader = defineRecipe({
       '& .v4-home-mark': { width: 'max(24px, 1.5rem)' },
       '& .v4-home-tools': { gridColumn: 2 },
       '& .v4-home-sections': {
-        gridArea: '2 / 1 / 3 / -1', zIndex: 'auto', gap: 0, marginInline: '-10px', background: 'token(colors.bg.canvas)', overflowX: 'auto', scrollbarWidth: 'none',
-        '& a': { flex: 'var(--share) 0 auto', justifyContent: 'center', minHeight: '100%' },
+        gridArea: '2 / 1 / 3 / -1', zIndex: 'auto', flexWrap: 'wrap', gap: 0, marginInline: '-10px', background: 'token(colors.bg.canvas)',
+        '& a': { flex: 'var(--share) 1 auto', justifyContent: 'center', minHeight: sectionRow, whiteSpace: 'normal' },
       },
     },
     '@container home-bar (width >= 64rem)': {
       '& .search-trigger-label': { display: 'inline' },
       '& .v4-home-tools': { gap: '8px' },
     },
-    '@container home-bar (width < 11rem)': { '& .v4-home-sections': { marginInline: 0, gap: '4px', '& a': { paddingInline: '1px' } } },
+    '@container home-bar (width < 11rem)': { '& .v4-home-sections': { marginInline: 0, gap: '0 4px', '& a': { paddingInline: '1px' } } },
     [`@container home-bar (${oneRow} <= width < 64rem)`]: { '& .v4-home-sections': { gap: '4px' } },
   },
 });

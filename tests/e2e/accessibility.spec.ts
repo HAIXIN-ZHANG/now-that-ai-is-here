@@ -184,6 +184,8 @@ for (const [size, percent, tag] of [[phone, 100, '@smoke'], [phone, 200, '@safar
       await largeText(page, percent);
       await expectNoSidewaysScroll(page, path);
       await expectReadable(page.locator('h1'), path);
+      // A sideways scroll inside the header would hide a name without a sign of it.
+      expect(await page.locator('.v4-home-sections').evaluateAll(rows => rows.every(row => row.scrollWidth <= row.clientWidth)), path + ': the section names in the header').toBe(true);
     }
     // A section reached from a link stands clear of the header and the tools.
     await open(page, chapter);
