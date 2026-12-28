@@ -306,7 +306,9 @@ test.describe('on a phone', () => {
     await open(page, '/zh/');
     await trigger(page).tap();
     const box = (await page.locator('dialog[open]').boundingBox())!;
-    expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, phone.width, phone.height]);
+    // As wide as the page: a browser with a classic scrollbar keeps a strip beside both.
+    const { width } = (await page.locator('html').boundingBox())!;
+    expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, width, phone.height]);
     await expectNoSidewaysScroll(page);
     await field(page).fill('浏览器');
     await expect(said(page)).toHaveText(/^找到/);
