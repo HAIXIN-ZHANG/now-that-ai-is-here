@@ -69,7 +69,7 @@ try {
   await session('entry-to-body', async page => {
     await page.goto(zh); await settled(page);
     const timeOrigin = await page.evaluate(() => globalThis.performance.timeOrigin);
-    await page.getByRole('link', { name: '查看章节目录', exact: true }).click();
+    await page.getByRole('main').getByRole('link', { name: '目录', exact: true }).click();
     await expect(page.locator('.contents-page')).toBeVisible(); await settled(page);
     assert.equal(await page.evaluate(() => globalThis.performance.timeOrigin), timeOrigin, 'normal Next client navigation');
     await page.locator('.available-chapters').getByRole('link', { name: /AI 写完以后/ }).click();
@@ -95,16 +95,16 @@ try {
     await page.goto(basePath + '/read/');
     await expect(page.locator('.contents-main > p:last-child')).toBeInViewport({ ratio: 1 });
     await settled(page);
-  }, { height: 2400 });
+  }, { height: 7000 });
   await session('direct-deep-link', async page => {
     await page.goto(ai + '#' + encodeURIComponent('三个人说的好了'));
     await readChapter(page); await settled(page);
     await page.reload(); await readChapter(page); await settled(page);
     await page.keyboard.press('PageDown');
   });
-  await session('untranslated', async page => {
-    await page.goto(basePath + '/read/'); await settled(page);
-    await page.locator('.available-chapters a[href*="after-ai-finishes"]').first().click();
+  // The two English overviews are kept at their old addresses only, and the measurement leaves those out.
+  await session('archived-overview', async page => {
+    await page.goto(basePath + '/read/original-after-ai-finishes/'); await settled(page);
     await expect(page.locator('[data-chapter-overview="P810"]')).toBeVisible(); await settled(page);
   });
   await session('english-body', async page => {
@@ -113,6 +113,8 @@ try {
   });
   await session('pdf-link', async page => {
     await page.goto(zh); await settled(page);
+    // At this width the footer keeps its links folded.
+    await page.locator('.series-footer summary').first().click();
     const file = page.waitForEvent('download');
     await page.locator('.series-footer a[download][data-pdf-edition="revised"]').click();
     await file;
@@ -143,15 +145,15 @@ try {
     await expect(endLink).toBeInViewport({ ratio: 1 });
   }, { hasTouch: true });
 
-  for (const name of ['denied', 'failed-write', 'failed-http', 'fresh-context']) assert.equal(sessions.get(name), null, name);
+  for (const name of ['archived-overview', 'denied', 'failed-write', 'failed-http', 'fresh-context']) assert.equal(sessions.get(name), null, name);
   const report = summarizeReading([...sessions.values()]);
   assert.deepEqual(report, {
-    measurableSessions: 8, bodyOpenSessions: 3, entrySessions: 6,
-    entrySessionsOpeningBody: 1, entryToBodyRate: 1/6,
+    measurableSessions: 7, bodyOpenSessions: 3, entrySessions: 5,
+    entrySessionsOpeningBody: 1, entryToBodyRate: 1/5,
     contentsEndReachedSessions: 2, contentsEndInitiallyVisibleSessions: 1,
     pdfLinkClicks: 1, chapterBodyPageViews: { 'P810:zh': 5, 'F01:zh': 1, 'opening:en': 1 },
-    chapterOverviewPageViews: { 'P810:en': 1 },
-    entrySources: { unknown: 8, 'same-origin': 0, 'other-origin': 0 },
+    chapterOverviewPageViews: {},
+    entrySources: { unknown: 7, 'same-origin': 0, 'other-origin': 0 },
   }, JSON.stringify(Object.fromEntries(sessions)));
   assert.equal(summarizeReading([sessions.get('direct-deep-link')]).entryToBodyRate, null);
   console.log(JSON.stringify({ synthetic: true, basePath: basePath || '/', fixtures: Object.fromEntries(sessions), report, zeroDenominatorRate: null }, null, 2));

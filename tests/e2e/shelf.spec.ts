@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { bookRoot, type ShelfId } from '../../site/config/books.ts';
 import { bookmarkStorageKey } from '../../site/config/reader-scope.ts';
-import { editionChapters, shelfEdition, shelfNotices } from '../../site/content/shelf-books.ts';
+import { editionChapters, shelfEdition, shelfList, shelfNotices } from '../../site/content/shelf-books.ts';
 import { readingKey } from '../../site/reading-progress/store.ts';
-import { at, expect, open, phone, place, prefix, readOn, ready, savedPlace, store, stored, test } from './reader.ts';
+import { at, computer, expect, open, phone, place, prefix, readOn, ready, savedPlace, store, stored, test } from './reader.ts';
 
 // Runs on whatever the shelf holds: each test waits for a book with a chapter that moved or was withdrawn.
 const chapters = shelfNotices().filter(({ chapter, to }) => chapter !== null && (to.kind === 'chapter' || to.kind === 'book'));
@@ -17,6 +17,8 @@ for (const [kind, name] of [['book', 'a withdrawn'], ['chapter', 'a renumbered']
   test(name + ' chapter keeps the saved place and the bookmark, and never opens another text', { tag: '@safari' }, async ({ page }) => {
     const notice = chapters.find(({ to }) => to.kind === kind);
     test.skip(!notice, 'No such chapter on the shelf');
+    // On a phone the way to the next chapter stands over the tools as soon as a very short chapter opens.
+    await page.setViewportSize(computer);
     const { bookId, locale, route, to } = notice!, zh = locale === 'zh';
     const home = bookRoot(bookId, locale), directory = home + 'read/', old = route.split('/').at(-2)!;
     const now = editionChapters(shelfEdition(bookId, locale)!).find(({ entry }) => to.route.endsWith(`/${entry.slug}/`));
@@ -60,6 +62,8 @@ for (const [kind, name] of [['book', 'a withdrawn'], ['chapter', 'a renumbered']
 // The shelf page needs books, so this journey opens the sample shelf on a server of its own.
 test.describe('the sample shelf', { tag: '@local' }, () => {
   const port = 4402, origin = `http://127.0.0.1:${port}`, shelf = origin + at('/zh/shelf/');
+  // The sample shelf also holds the published books.
+  const all = `${60 + shelfList('zh').books.length} 本`;
   let samples: ChildProcess;
   test.beforeAll(async () => {
     samples = spawn(process.execPath, ['scripts/shelf-samples.ts', '60', String(port)], { stdio: 'ignore' });
@@ -75,7 +79,7 @@ test.describe('the sample shelf', { tag: '@local' }, () => {
     const count = page.locator('.shelf-count'), books = page.locator('.shelf-panel .shelf-books [data-book]');
     const sheet = page.getByRole('dialog', { name: '筛选' }), topic = sheet.getByRole('button', { name: '科幻' });
     await page.goto(shelf);
-    await expect(count).toHaveText('60 本');
+    await expect(count).toHaveText(all);
     await expect(books).toHaveCount(24);
 
     // Closing the sheet drops the choice. Only its own button applies it.
@@ -91,7 +95,7 @@ test.describe('the sample shelf', { tag: '@local' }, () => {
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(shelf + '?tag=science-fiction');
     const filtered = await count.innerText();
-    expect(filtered).not.toBe('60 本');
+    expect(filtered).not.toBe(all);
 
     // A search inside the filter that finds nothing offers a way back for each condition.
     await page.getByRole('searchbox').fill('不存在的书名');
@@ -100,7 +104,7 @@ test.describe('the sample shelf', { tag: '@local' }, () => {
     await page.getByRole('button', { name: '清空搜索' }).last().click();
     await expect(count).toHaveText(filtered);
     await page.getByRole('button', { name: /取消筛选.*科幻/ }).click();
-    await expect(count).toHaveText('60 本');
+    await expect(count).toHaveText(all);
     await page.goBack();
     await expect(count).toHaveText(filtered);
 
