@@ -13,11 +13,11 @@ You leave a note on the counter. “Still short of 6.”
 
 The afternoon shift leaves you a note in return. “Of what?”
 
-That's the person to think of when you name a variable. After a weekend away, it'll probably be you.
+That’s the person to think of when you name a variable. After a weekend away, it’ll probably be you.
 
 ### Give it a name once
 
-Everyone is bringing something to Saturday's picnic. You're keeping track of how many cups are still missing. Save these lines in `picnic.mjs` and run `node picnic.mjs` in the same directory. Each example stands alone. Replace the old one before you try the next.
+Everyone is bringing something to Saturday’s picnic. You’re keeping track of how many cups are still missing. Save these lines in `picnic.mjs` and run `node picnic.mjs` in the same directory. A file ending in `.mjs` is JavaScript too. For now, treat it just like `.js`. Each example stands alone. Replace the old one before you try the next.
 
 ```js
 const item = 'cups';
@@ -36,9 +36,9 @@ cups 2
 
 `item` and `missing` are variable names. Declare a name with `const` or `let`. The equals sign assigns the value on the right to that name. `console.log` prints its arguments in the terminal. Give it these two values separated by a comma and you get a space between them on the screen.
 
-Somebody brings four cups. As an equation, `missing = missing - 4` looks hopeless. Cover up the left side with your hand. On the right, take the current value, 6, and subtract 4. Lift your hand. The result, 2, is what you'll get next time you ask for `missing`. The first line of output stays put. Nobody goes back with an eraser.
+Somebody brings four cups. As an equation, `missing = missing - 4` looks hopeless. Cover up the left side with your hand. On the right, take the current value, 6, and subtract 4. Lift your hand. The result, 2, is what you’ll get next time you ask for `missing`. The first line of output stays put. Nobody goes back with an eraser.
 
-Leave off `let` when assigning again. Declaring the same name twice in the same scope would stop the file before the first print. Try changing the original `let` to `const` instead. The first print works. The error comes when you try to assign a new value. A name declared with `const` can't be reassigned. Start with that and use `let` when you know you'll need to reassign.
+Leave off `let` when assigning again. Declaring the same name twice in the same scope would stop the file before the first print. Try changing the original `let` to `const` instead. The first print works. The error comes when you try to assign a new value. A name declared with `const` can’t be reassigned. Start with that and use `let` when you know you’ll need to reassign.
 
 ### Two identical notes
 
@@ -62,11 +62,11 @@ number string
 8
 ```
 
-The first line looks fine. By the second line we're out by more than fifty cups.
+The first line looks fine. By the second line we’re out by more than fifty cups.
 
 `6` is a number. `'6'` is a piece of text, a string, just like `'cups'` or a phone number in quotes. With two numbers here, plus does arithmetic. Give it a string on either side and it joins the pieces as text. On the third line `typeof` asks for the type of each value, the detail the first line left out.
 
-The `value` of an ordinary text input on a web page is a string, even if somebody typed a single digit. Once you've checked that it's a number you want, convert it with `Number` before doing the sum. As for phone numbers, when did you last add two of those together?
+The `value` of an ordinary text input on a web page is a string, even if somebody typed a single digit. Once you’ve checked that it’s a number you want, convert it with `Number` before doing the sum. As for phone numbers, when did you last add two of those together?
 
 ### “No” and “Haven’t asked yet”
 
@@ -89,13 +89,13 @@ undefined
 null
 ```
 
-Have the cups been packed? A boolean gives you two possible answers, `true` and `false`. Put quotes around `false` and you've got five letters. They print just like the boolean here, but the types tell a different story.
+Have the cups been packed? A boolean gives you two possible answers, `true` and `false`. Put quotes around `false` and you’ve got five letters. They print just like the boolean here, but the types tell a different story.
 
-`let driver;` declares a name without giving it a value. Reading it gives you `undefined`. Misspell the name and try to read a variable you never declared and you'll get an error.
+`let driver;` declares a name without giving it a value. Reading it gives you `undefined`. Misspell the name and try to read a variable you never declared and you’ll get an error.
 
-Later you find out nobody's driving. Everyone's taking the train. Here we've chosen `null` to mean “asked and confirmed there's nobody”. That's an agreement between people. The program doesn't make the phone call. Check what other people mean by `null` before relying on it in their data.
+Later you find out nobody’s driving. Everyone’s taking the train. Here we’ve chosen `null` to mean “asked and confirmed there’s nobody”. That’s an agreement between people. The program doesn’t make the phone call. Check what other people mean by `null` before relying on it in their data.
 
-On Saturday, look at `missing`. If the cups are all accounted for, hang on to that zero. The next page has a surprisingly convenient way to lose it.
+On Saturday, look at `missing`. If the cups are all accounted for, hang on to that zero. When we get to conditions, there’s a surprisingly convenient way to lose it.
 
 ## Topic · Variables and basic types
 

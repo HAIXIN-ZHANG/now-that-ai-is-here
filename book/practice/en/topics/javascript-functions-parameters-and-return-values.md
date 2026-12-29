@@ -11,7 +11,7 @@ checked: 2026-12-24
 
 The laundry wipes the price board clean. The new sign says “Drying, $4 a basket”.
 
-The till gets the new price. So does the booking page. At the end of the month the hotel manager opens his invoice and smiles. He's still on the old rate.
+The till gets the new price. So does the booking page. At the end of the month the hotel manager opens his invoice and smiles. He’s still on the old rate.
 
 Write a rule in three places and one copy will be remarkably good at hiding on the day the price changes.
 
@@ -37,15 +37,15 @@ It prints:
 36
 ```
 
-From `function` to the closing brace we've defined a function. Its name is `dryerFee`. The `order` in parentheses is a parameter. We don't know which customer we'll be serving yet, so we give the incoming order a name we can use inside.
+From `function` to the closing brace we’ve defined a function. Its name is `dryerFee`. The `order` in parentheses is a parameter. We don’t know which customer we’ll be serving yet, so we give the incoming order a name we can use inside.
 
-At `dryerFee(home)` we actually ask it to do the job. That's a call. This time the argument we supply is `home`. Inside the function that order goes by the name `order`. Read the two baskets, multiply by four and `return` sends 8 back to the point of the call. Outside, `bill` gets the number and we can add a three-dollar collection fee.
+At `dryerFee(home)` we actually ask it to do the job. That’s a call. This time the argument we supply is `home`. Inside the function that order goes by the name `order`. Read the two baskets, multiply by four and `return` sends 8 back to the point of the call. Outside, `bill` gets the number and we can add a three-dollar collection fee.
 
-The second call supplies the hotel's order. It's still called `order` inside, but this time it has nine baskets. Each call gets its own parameters. Try swapping the order of the calls and see whether that saves the hotel any money.
+The second call supplies the hotel’s order. It’s still called `order` inside, but this time it has nine baskets. Each call gets its own parameters. Try swapping the order of the calls and see whether that saves the hotel any money.
 
-### Calling out the total doesn't put it in the till
+### Calling out the total doesn’t put it in the till
 
-One day you tire of repeating the print instruction. You move it inside the function and take out `return` while you're there. A perfectly legible 8 appears in the terminal. Look one line further down.
+One day you tire of repeating the print instruction. You move it inside the function and take out `return` while you’re there. A perfectly legible 8 appears in the terminal. Look one line further down.
 
 ```js
 function dryerFee(order) {
@@ -66,11 +66,11 @@ The first line came from `console.log` inside the function. Everyone standing at
 
 A quick way to trace a screen full of numbers is to label the outer print, like `console.log('bill', bill)`. Now you can tell what the assistant called out from what went into the ledger.
 
-Once the function hands back a number, the till can print it, the phone can display it and the monthly invoice can add it to other charges. As long as they all use the same function, there's one place to look when the price changes.
+Once the function hands back a number, the till can print it, the phone can display it and the monthly invoice can add it to other charges. As long as they all use the same function, there’s one place to look when the price changes.
 
 ### Should the wool jumper go in?
 
-An accurate bill won't save a jumper. This dryer takes up to six kilograms and some fabrics have to go on the line. The assistant wants to ask one question first. Can this load go in?
+An accurate bill won’t save a jumper. This dryer takes up to six kilograms and some fabrics have to go on the line. The assistant wants to ask one question first. Can this load go in?
 
 ```js
 function canDry(machine, load) {
@@ -98,11 +98,11 @@ false
 false
 ```
 
-There are two parameters this time. Position matters. The first gets the machine details and the second gets the load. Pass them backwards and the program won't spot the word `fabric` and kindly swap them for you.
+There are two parameters this time. Position matters. The first gets the machine details and the second gets the load. Pass them backwards and the program won’t spot the word `fabric` and kindly swap them for you.
 
 Check the weight first. Too heavy? `return false` ends this call immediately. It never gets as far as the fabric. For lighter loads and those right on the limit, `includes` asks whether the fabric appears on the list. If it does, the call ends there too. Only a load that gets to the last line earns a `true`. The caller can use that boolean in an `if`.
 
-The last bag of wool is both too heavy and too delicate. Test only that bag and you could leave out the fabric check entirely and still get the right answer. Bring a light bag of wool as well. It has to get past the scales before you can tell whether anyone's checking the labels.
+The last bag of wool is both too heavy and too delicate. Test only that bag and you could leave out the fabric check entirely and still get the right answer. Bring a light bag of wool as well. It has to get past the scales before you can tell whether anyone’s checking the labels.
 
 ## Topic · Functions: what goes in, what comes back
 
@@ -148,7 +148,7 @@ Changing the records and writing user-facing error messages.
 |---|---|---|
 | 1 | Write seatsLeft(course) and use it for both courses | Print 1 and 0 with only one subtraction in the file |
 | 2 | Replace return with console.log and examine the caller's value | Print left after const left = seatsLeft(english), see undefined and restore return |
-| 3 | Write canSignUp(course, name) yourself | Test available, full, already enrolled and both full and enrolled |
+| 3 | Write canSignUp(course, name) yourself | Test available, full, already enrolled and both full and enrolled. Only the first gives true |
 
 ### Tutor notes and answer key (for the AI only)
 

@@ -1,6 +1,6 @@
 ---
 name: Objects, and values that aren’t there
-line: The teacher hasn't been chosen. Why won't the page open?
+line: The teacher hasn’t been chosen. Why won’t the page open?
 need: Arrays and loops
 time: 25 min
 out: A course record that copes with a missing teacher
@@ -15,7 +15,7 @@ They look identical. Your upstairs neighbour is missing one. You find this entry
 
 ### Give each detail a name
 
-Let's rewrite the entry. Save each example on its own in `box.mjs` and run `node box.mjs`.
+Let’s rewrite the entry. Save each example on its own in `box.mjs` and run `node box.mjs`.
 
 ```js
 const box = {
@@ -38,13 +38,13 @@ K7 5 true
 
 The braces enclose an object. Each entry is a property, with a name before the colon and a value after it. `kg: 4` saves you having to guess again next time you move. The value of `owner` is itself an object, keeping the surname and location together.
 
-Read from the left. `box.owner` gets the owner's record. One step further, `.surname` gets the surname. Each dot takes one step. There's no need to remember the position of the surname. Move `kg` to the bottom and you'll still get 4. Mind the commas when you move it.
+Read from the left. `box.owner` gets the owner’s record. One step further, `.surname` gets the surname. Each dot takes one step. There’s no need to remember the position of the surname. Move `kg` to the bottom and you’ll still get 4. Mind the commas when you move it.
 
 The last two assignments do different jobs. Weigh the box again and update the existing `kg`. Return the kettle and add a new property called `delivered`. The name `box` still refers to the same object, so `const` is fine.
 
 ### The error mentions a surname. The whole person is missing
 
-The other kettle's box has no owner on the label. Take just one step.
+The other kettle’s box has no owner on the label. Take just one step.
 
 ```js
 const box = { code: 'K8' };
@@ -57,9 +57,9 @@ It prints:
 undefined
 ```
 
-The box exists. There's no `owner` property, so you get `undefined`. What happens if you try `box.owner.surname`? Replace the last line above with `console.log(box.owner.surname);` and run it. The program stops at the second dot. Node's `TypeError` includes the words `Cannot read properties of undefined (reading 'surname')`.
+The box exists. There’s no `owner` property, so you get `undefined`. What happens if you try `box.owner.surname`? Replace the last line above with `console.log(box.owner.surname);` and run it. The program stops at the second dot. Node’s `TypeError` includes the words `Cannot read properties of undefined (reading 'surname')`.
 
-It's tempting to concentrate on `surname` in parentheses and check your spelling. Read the first part too. When the program reached for the surname, what it had in hand was `undefined`. Cover the last dot and everything after it. What's left on the page? We've just printed it. `box.owner` was already missing.
+It’s tempting to concentrate on `surname` in parentheses and check your spelling. Read the first part too. When the program reached for the surname, what it had in hand was `undefined`. Cover the last dot and everything after it. What’s left on the page? We’ve just printed it. `box.owner` was already missing.
 
 What if the label gives a location and only the surname is missing?
 
@@ -74,11 +74,11 @@ It prints:
 undefined
 ```
 
-This time there's an object to the left of the second dot. You can ask it for a surname. It just doesn't have one. Neither kettle can tell us a surname, but the program gets further with this one.
+This time there’s an object to the left of the second dot. You can ask it for a surname. It just doesn’t have one. Neither kettle can tell us a surname, but the program gets further with this one.
 
 ### Which part may be missing?
 
-We're printing a list of unclaimed boxes. You can log a box before you know who owns it. Even with an owner on file, you might be missing the surname. Print a question mark in either case.
+We’re printing a list of unclaimed boxes. You can log a box before you know who owns it. Even with an owner on file, you might be missing the surname. Print a question mark in either case.
 
 ```js
 const boxes = [
@@ -101,9 +101,9 @@ K9 ?
 
 `?.` is optional chaining. If `owner` is `null` or `undefined`, the chain stops there and gives you `undefined` without trying to read a surname. With an object it reads the property as usual. Then `??` supplies a question mark only for `null` or `undefined`. An empty string would still leave a blank on the paper. That needs a separate check.
 
-Why not put `?.` everywhere? Try misspelling `owner` as `owenr`. The program politely finishes with a list full of question marks. Even the kettle you've already taken upstairs is waiting to be claimed again.
+Why not put `?.` everywhere? Try misspelling `owner` as `owenr`. The program politely finishes with a list full of question marks. Even the kettle you’ve already taken upstairs is waiting to be claimed again.
 
-Every entry here ought to be a box, so we kept `box.owner` at the start. If the entire box goes missing, we'd like to hear about it early.
+Every entry here ought to be a box, so we kept `box.owner` at the start. If the entire box goes missing, we’d like to hear about it early.
 
 ## Topic · Objects, and values that aren’t there
 

@@ -9,11 +9,11 @@ checked: 2026-12-24
 ---
 ## Explanation
 
-At bedtime you set the snooze interval to zero. Tomorrow you'll get up at the first alarm. You've made up your mind.
+At bedtime you set the snooze interval to zero. Tomorrow you’ll get up at the first alarm. You’ve made up your mind.
 
 The alarm goes off. Seven minutes later, it goes off again.
 
-Your phone saved the zero. The code that reads the setting decided you'd left it blank and kindly gave you seven minutes. The one morning you didn't want a favour.
+Your phone saved the zero. The code that reads the setting decided you’d left it blank and kindly gave you seven minutes. The one morning you didn’t want a favour.
 
 ### What question did you ask?
 
@@ -38,7 +38,7 @@ It prints:
 
 Look at `if (saved)`. Ordinary positive and negative numbers count as true here. Zero counts as false. So do an empty string and `undefined`. Several quite different answers have just walked out through the same door.
 
-Let's agree that only a setting that's never been saved comes back as `undefined`.
+Let’s agree that only a setting that’s never been saved comes back as `undefined`.
 
 ```js
 const saved = 0;
@@ -65,7 +65,7 @@ The shorter spelling below it, `??`, takes the fallback on the right only when t
 
 ### One fewer equals sign buys a lot of leeway
 
-Now the settings page sends the minutes as text from an input box. Before we do any arithmetic, let's see whether the two sides recognise each other.
+Now the settings page sends the minutes as text from an input box. Before we do any arithmetic, let’s see whether the two sides recognise each other.
 
 ```js
 const typed = '07';
@@ -84,9 +84,9 @@ true
 true
 ```
 
-`==` tests loose equality. With a string on one side and a number on the other, it converts the string to a number before comparing. There goes the leading zero. Try converting a string of spaces to a number too. If you're investigating exactly what somebody typed, changing it before you compare can make for a very short investigation.
+`==` tests loose equality. With a string on one side and a number on the other, it converts the string to a number before comparing. There goes the leading zero. Try converting a string of spaces to a number too. If you’re investigating exactly what somebody typed, changing it before you compare can make for a very short investigation.
 
-`===` tests strict equality. Different types won't match. `!==` asks whether the two values differ under the same rules. Start with those two. When you need minutes as a number, check the format and convert the text where you read the input. The next bit of code can get on with the arithmetic.
+`===` tests strict equality. Different types won’t match. `!==` asks whether the two values differ under the same rules. Start with those two. When you need minutes as a number, check the format and convert the text where you read the input. The next bit of code can get on with the arithmetic.
 
 A single `=` assigns a value. Put that inside a condition and the program may run quite happily, changing the very thing you meant to inspect.
 
@@ -111,7 +111,7 @@ It prints:
 Are you sure?
 ```
 
-An `else if` gets a turn only if the earlier branch didn't. Read down the chain. The first matching branch runs and the rest are skipped. Put “set the timer for anything above zero” before “warn above half an hour” and the forty-minute sleeper sails straight through. The warning never gets a look in.
+An `else if` gets a turn only if the earlier branch didn’t. Read down the chain. The first matching branch runs and the rest are skipped. Put “set the timer for anything above zero” before “warn above half an hour” and the forty-minute sleeper sails straight through. The warning never gets a look in.
 
 Change 35 to 30 and then 31. The rule says “more than”. The person who wants exactly half an hour is the one most likely to catch a stray equals sign.
 

@@ -153,7 +153,7 @@ console.log(maths.seats - maths.signed.length);
 |---|---|---|
 | 1 | 写函数 `seatsLeft(course)`，两门课都用它算 | 打印出 1 和 0，减法只写了一次 |
 | 2 | 把 `return` 换成 `console.log`，再写 `const left = seatsLeft(english)` 并打印 `left` | 看到 `left` 是 `undefined`，说得出为什么，然后改回来 |
-| 3 | 自己写 `canSignUp(course, name)`：满员不行，已经报过也不行，其余可以 | 四种情况都试过：有位、满员、报过的、满员又报过的 |
+| 3 | 自己写 `canSignUp(course, name)`：满员不行，已经报过也不行，其余可以 | 四种情况都试过：有位、满员、报过的、满员又报过的，只有第一种是 `true` |
 
 ### 每步怎么带（只给 AI 看）
 

@@ -66,7 +66,7 @@ Can you run Node? Have you read a stack trace?
 
 ### Starting code
 
-Copy signup.mjs exactly into your separate js-practice folder. Run node signup.mjs. There is more than one mistake. Don't reveal them yet.
+Copy signup.mjs exactly into your separate js-practice folder. Run node signup.mjs. There is more than one mistake. Don't reveal them yet. When it works, it should print “English places left: 1”, then “Maths places left: 0”.
 
 ```js
 const courses = [
@@ -135,7 +135,7 @@ Listen for: No. Maths came first. Keep that clue.
 
 **Step 3**
 
-The TypeError points to reading name, but trace course back through the call stack. IDs start at one here. Positions start at zero. Ask me to loop over courses and match course.id === id.
+The TypeError points to reading name, but trace course back through the call stack. IDs start at one here. Positions start at zero. Ask me to loop over courses and match course.id === id. If I settle for courses[id - 1], have me put Maths first in the list and run it again.
 
 Ask before moving on: Would optional chaining alone fix this?
 

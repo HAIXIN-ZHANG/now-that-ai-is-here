@@ -1,6 +1,6 @@
 ---
 name: Arrays and loops
-line: Three courses. Surely we don't need three print statements.
+line: Three courses. Surely we don’t need three print statements.
 need: Use an if statement
 time: 25 min
 out: A count of full courses
@@ -34,11 +34,11 @@ undefined
 pen
 ```
 
-Square brackets hold the items together and commas separate them. This is an array. Each item here is a string, in packing order. Another roll of tape can go on the list too. Arrays don't mind duplicates.
+Square brackets hold the items together and commas separate them. This is an array. Each item here is a string, in packing order. Another roll of tape can go on the list too. Arrays don’t mind duplicates.
 
 Put the same brackets after `box` and they do a different job. Supply an index to get the value at that position. Starting at the beginning, you move zero places to reach the tape. Its index is 0. Move two places and you reach the pen.
 
-`length` tells you how many items this list contains. That's one more than the last index. Subtract one to get the last item as we did above. The advantage shows up when you rescue the pen. Remove the trailing `, 'pen'` and run it again. The final line follows the change.
+`length` tells you how many items this list contains. That’s one more than the last index. Subtract one to get the last item as we did above. The advantage shows up when you rescue the pen. Remove the trailing `, 'pen'` and run it again. The final line follows the change.
 
 The line before it reaches beyond the list. The program carries on, handing back `undefined`. If you ever see “Box 4: undefined” printed neatly on a page, count the boxes on the list first.
 
@@ -61,15 +61,15 @@ pen
 gloves
 ```
 
-`push` adds an item at the end. The earlier ones stay put. How can you add to `box` when it's declared with `const`? You're holding the original list and adding a line. Assigning a different list to `box` would run into the restriction.
+`push` adds an item at the end. The earlier ones stay put. How can you add to `box` when it’s declared with `const`? You’re holding the original list and adding a line. Assigning a different list to `box` would run into the restriction.
 
 `for (const item of box)` starts at the beginning and takes one thing at a time. It calls that thing `item` for this turn. Everything between the braces happens before it picks up the next thing. Each turn gets its own `item`, so `const` works nicely. An empty list takes no turns at all.
 
-Move the line that adds the gloves below the loop. The gloves still end up in the box. They're missing from the printed list. Check where the gloves were when the printer started.
+Move the line that adds the gloves below the loop. The gloves still end up in the box. They’re missing from the printed list. Check where the gloves were when the printer started.
 
 ### How many “Team lift” stickers?
 
-The movers want a sticker on every box over 12 kilograms. You've written down the weights. How many stickers should you take downstairs?
+The movers want a sticker on every box over 12 kilograms. You’ve written down the weights. How many stickers should you take downstairs?
 
 ```js
 const weights = [8, 17, 12, 14, 6];
@@ -88,11 +88,11 @@ It prints:
 2
 ```
 
-Follow along with a pencil. The first box is light. The next earns a mark. Exactly twelve doesn't count under the word “over”. The fourth earns another mark and the last is light. We're counting boxes, so each mark adds one, regardless of the weight.
+Follow along with a pencil. The first box is light. The next earns a mark. Exactly twelve doesn’t count under the word “over”. The fourth earns another mark and the last is light. We’re counting boxes, so each mark adds one, regardless of the weight.
 
-Keep `labels` outside the loop so the running count survives from one box to the next. Start every turn with a fresh sheet and a zero and all you'll remember is the last box. Try moving the print inside the loop, just after the check, to see the count develop. Move it back afterwards or the movers might think you're planning five trips downstairs.
+Keep `labels` outside the loop so the running count survives from one box to the next. Start every turn with a fresh sheet and a zero and all you’ll remember is the last box. Try moving the print inside the loop, just after the check, to see the count develop. Move it back afterwards or the movers might think you’re planning five trips downstairs.
 
-Now there's a list of contents and another of weights. Once you need to keep a box number, a weight and a destination room together, remembering which position means what gets a little precarious.
+Now there’s a list of contents and another of weights. Once you need to keep a box number, a weight and a destination room together, remembering which position means what gets a little precarious.
 
 ## Topic · Arrays and loops
 
