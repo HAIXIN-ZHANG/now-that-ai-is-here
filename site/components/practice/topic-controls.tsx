@@ -15,7 +15,7 @@ type Parts = { work: string; help: string };
 
 /** The way past the text. Once the reader has the prompt, it leads to the help instead. */
 export function TopicJump({ topic, hasText, parts, locale }: { topic: string; hasText: boolean; parts: Parts } & InLocale) {
-  const copied = useCopied(topic), words = practiceWords[locale].topic;
+  const copied = useCopied(topic, locale), words = practiceWords[locale].topic;
   if (!copied && !hasText) return null;
   return <a className={textAction() + ' topic-jump'} href={'#' + (copied ? parts.help : parts.work)}>
     {copied ? words.toHelp : words.toWork} <span aria-hidden="true">↓</span>
@@ -27,13 +27,13 @@ export function TopicPrompt({ topic, place, prompt, preview, id, parts, locale }
   topic: string; place: string; prompt: string; preview: readonly string[]; id: string; parts: Parts;
 } & InLocale) {
   const [open, setOpen] = useState(false);
-  const copied = useCopied(topic), words = practiceWords[locale].topic;
+  const copied = useCopied(topic, locale), words = practiceWords[locale].topic;
   return <div className="topic-prompt" data-open={open || undefined}>
     <p className="topic-prompt-name"><span>{words.prompt}</span> <span>{words.promptLength(prompt)}</span></p>
     <div className="topic-prompt-preview" aria-hidden="true">{preview.map(line => <p key={line}>{line}</p>)}</div>
     <pre id={id} tabIndex={0} aria-label={words.wholePrompt}>{prompt}</pre>
     <div className="topic-prompt-actions">
-      <CopyPrompt primary source={{ from: id }} onCopied={() => rememberCopy(topic, place)} locale={locale}>{words.copyPrompt}</CopyPrompt>
+      <CopyPrompt primary source={{ from: id }} onCopied={() => rememberCopy(topic, place, locale)} locale={locale}>{words.copyPrompt}</CopyPrompt>
       <Button visual={null} className={textAction() + ' topic-prompt-toggle'} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         {open ? words.closePrompt : words.openPrompt}
       </Button>

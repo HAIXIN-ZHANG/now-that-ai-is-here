@@ -174,6 +174,9 @@ test('an English learner copies a prompt, resumes and switches language on the s
   await expect(page).toHaveURL(at(route));
   await page.locator('.v4-home-language').click();
   await expect(page).toHaveURL(at(first));
+  // The Chinese prompt has not been copied yet, so its page still leads there.
+  await expect(page.getByRole('link', { name: '直接动手' })).toBeVisible();
   await page.locator('.v4-home-language').click();
   await expect(page).toHaveURL(at(route));
+  await expect(page.getByRole('link', { name: 'Stuck? Get a line to paste' })).toBeVisible();
 });
