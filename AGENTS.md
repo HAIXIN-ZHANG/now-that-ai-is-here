@@ -15,13 +15,14 @@ The [roadmap](docs/roadmap.md) sets the order of work, the [decision records](do
 
 | Work | Tool today | Recommended strength |
 | --- | --- | --- |
-| **Main work:** plans, builds, writes, draws, tests and fixes | Claude, in one session with its own subagents | The main model at high effort. Medium or a smaller model for simple, mechanical jobs |
+| **Main work:** plans, builds, writes, draws, tests and fixes | Claude. One main session plans, checks and combines; each lasting line of work has its own session | The main model at high effort. Medium or a smaller model for simple, mechanical jobs |
 | **Review:** reads, tests and reports, and changes nothing | Codex, in one session with its own subagents | The main model at high effort |
 
 The author decides goals, voice, scope and publication, and can swap the tools in a sentence. Update this table when that happens.
 
-- **Each tool runs its own work.** It decides how to split a job and starts subagents without asking. Opening another session needs the author's yes.
-- **Whoever made a thing does not have the last word on it.** The main session checks what its subagents made by reading the change itself. Codex reviews before every release and before anything hard to undo. If no reviewer is available, say what was not checked and let the author decide.
+- **Lasting work gets its own session**, such as the books, the study topics or the component library, so that the author can open it and give notes there. Short jobs stay in the session or go to a subagent. The author asked for this on 29 December 2026. Open a session for a new line of work only when they agree to it.
+- **Each session has its own worktree and branch.** It reports to the main session, which reads the change, runs the checks and combines it.
+- **Whoever made a thing does not have the last word on it.** The main session checks what the others made by reading the change itself. Codex reviews before every release and before anything hard to undo. If no reviewer is available, say what was not checked and let the author decide.
 - **The two tools pass notes in `mailbox/`** in the author's main checkout: Claude writes `to-execution.md` and Codex writes `to-direction.md`. The author says when to read it.
 - **Tell the author everything in the chat:** the result, what was not checked, and any decision with a recommendation.
 
