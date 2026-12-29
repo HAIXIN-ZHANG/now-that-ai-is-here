@@ -16,7 +16,7 @@
 
 ### Slices
 
-Eight slices, one pull request each, in this order. Each slice must be accepted before the next one starts, unless the Tech Lead plans two that do not overlap and the Designer agrees. Every slice is a [checkpoint](../collaboration.md#checkpoints). Slices 1, 5 and 6 also stop after their first working screen ([stage 5.2](../roadmap.md#phase-1-milestones)).
+Eight slices, one pull request each, in this order. Each slice must be accepted before the next one starts, unless the Tech Lead plans two that do not overlap and the Designer agrees. Every slice is a [checkpoint](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md#checkpoints). Slices 1, 5 and 6 also stop after their first working screen ([stage 5.2](../roadmap.md#phase-1-milestones)).
 
 | # | Slice | Design frames | PRD | Main files, as far as can be seen today |
 | --- | --- | --- | --- | --- |

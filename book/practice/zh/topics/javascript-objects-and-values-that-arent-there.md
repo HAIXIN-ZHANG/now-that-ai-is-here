@@ -7,6 +7,104 @@ out: 一门课的完整记录，缺了老师也不崩
 where: js-practice
 checked: 2026-12-24
 ---
+## 讲解
+
+搬到新家，第一件拆出来的是烧水壶。挺好。第二件也是烧水壶。
+
+两只壶长得一样，楼上的邻居正在找其中一只。你翻出搬家那天的记录，看见一行 `['K7', 4, 'Lee', 'upstairs']`。这个 4，是四公斤，还是四楼？
+
+### 给每样东西贴上自己的名字
+
+把记录改写一下。下面每段都能单独存进 `box.mjs`，用 `node box.mjs` 运行。
+
+```js
+const box = {
+  code: 'K7',
+  kg: 4,
+  owner: { surname: 'Lee', floor: 'upstairs' }
+};
+console.log(box.kg, box.owner.surname);
+box.kg = 5;
+box.delivered = true;
+console.log(box.code, box.kg, box.delivered);
+```
+
+打印出来：
+
+```text
+4 Lee
+K7 5 true
+```
+
+这一对大括号圈起来的，就是一个对象（object）。里面一项一项叫属性，冒号前面是属性名，后面是值。`kg: 4` 写得很省事，省得你明年搬家再猜一次。`owner` 的值又是一个对象，可以把姓氏和住处收在一起。
+
+读的时候从左往右。`box.owner` 先取出物主的那份记录，再往下走一步，`.surname` 拿到姓。两个点各走了一步，中间没有任何地方需要记住姓氏排第几。把 `kg` 那行挪到最下面，照样能取到 4，别忘了把逗号也安排好。
+
+后面两个等号各管一件事。重称一次，改写原有的 `kg`。把壶送回去，添上原来没有的 `delivered`。从头到尾 `box` 都指着这一个对象，所以这里用 `const` 没有妨碍。
+
+### 报错说的是姓，丢的却是整个人
+
+另一只壶的箱子上没写物主。先只走一步。
+
+```js
+const box = { code: 'K8' };
+console.log(box.owner);
+```
+
+打印出来：
+
+```text
+undefined
+```
+
+箱子在，上面没有 `owner` 这项。取出来是 `undefined`。你接着要是问 `box.owner.surname` 呢？把上一段最后一行换成 `console.log(box.owner.surname);`，试一次。程序会在第二个点号这里停下来。Node 报的 `TypeError` 里有一句 `Cannot read properties of undefined (reading 'surname')`。
+
+读报错的时候，最容易盯着括号里的 `surname`，赶紧查姓氏拼对了没有。可它说的是，正要读姓氏的时候，手里这份东西居然是 `undefined`。把最后那个点和它后面的字暂时遮住，看看左边剩什么。刚才打印过，`box.owner` 已经没值了。
+
+假如箱子上写了住处，单单没写姓，也会这样吗？
+
+```js
+const box = { code: 'K9', owner: { floor: 'upstairs' } };
+console.log(box.owner.surname);
+```
+
+打印出来：
+
+```text
+undefined
+```
+
+这回第二个点左边有个对象，所以读得下去。它只是答不上姓什么。两只壶都不知道姓，程序能走到的地方却不同。
+
+### 哪一层可以空着
+
+要打印一张待认领清单。物主暂时不知道，允许先记箱号。物主知道了，姓氏也有可能没记。这两种都先印个问号。
+
+```js
+const boxes = [
+  { code: 'K7', owner: { surname: 'Lee' } },
+  { code: 'K8' },
+  { code: 'K9', owner: { floor: 'upstairs' } }
+];
+for (const box of boxes) {
+  console.log(box.code, box.owner?.surname ?? '?');
+}
+```
+
+打印出来：
+
+```text
+K7 Lee
+K8 ?
+K9 ?
+```
+
+`?.` 叫可选链。读到 `owner`，发现它是 `null` 或 `undefined`，就在这里停下这条链，交回 `undefined`，不再往下问姓。拿到的是对象，就照常取属性。`??` 接在后面，左边没有值（`null` 或 `undefined`）才用问号。若有人填的是空字符串，纸上还会空着，得另想办法检查。
+
+那干脆每一步都写 `?.` 好了？试着把 `owner` 拼成 `owenr`。整张清单全是问号，程序却客客气气地跑完了。连刚才已经送回楼上的那只壶，也重新等人认领。
+
+这份清单里，每一项都该是个箱子，所以开头仍然用 `box.owner`。哪天连箱子都没有，最好让人早点发现。
+
 ## 主题 · 对象，和取不到值的时候
 
 ### 开始前问
@@ -22,7 +120,7 @@ checked: 2026-12-24
 `course.mjs`：
 
 ```js
-const course = { id: 1, name: '陶艺', seats: 10 };
+const course = { id: 1, name: '英语', seats: 10 };
 console.log(course.name);
 ```
 
@@ -60,7 +158,7 @@ class、原型、`this`。
 **第 1 步**
 - 先讲：对象（object）把一件东西的几个特点放在一起，每个特点有名字。
 - 提示：① `teacher: { name: '王老师' }`，和前一项用逗号隔开。 ② 一层一层取：`course.teacher.name`。 ③ 改：`course.seats = 8`。
-- 过关前问：为什么不用数组 `[1, '陶艺', 10]` 存一门课？
+- 过关前问：为什么不用数组 `[1, '英语', 10]` 存一门课？
 - 参考答案：要记住第几个是什么，换了顺序就错。对象有名字，看得懂。
 
 **第 2 步**

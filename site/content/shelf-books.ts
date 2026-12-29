@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync, type Dirent } from 'no
 import path from 'node:path';
 import { bookRoot, type ShelfFacts, type ShelfId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
+import { shelfKinds } from '../config/shelf-section.ts';
 import { licenceIn, licences, type Rights } from '../config/rights.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { fontCharacters, shelfFontFile } from './heading-font.ts';
@@ -10,11 +11,10 @@ import { parseMarkdown } from './markdown.ts';
 import { pictureProblem } from './picture-file.ts';
 import { minutesToRead, readingLength, type ReadingLength } from './reading-time.ts';
 import {
-  checkFile, checkNames, checkSpelling, completeness, formerChapters, locales, movedTo, numbersUsed, shelfIdProblem,
+  checkFile, checkNames, checkSpelling, completeness, locales, numbersUsed, shelfIdProblem, withdrawnChapters,
   type BookFile, type Fail, type Names, type ShelfNames, type SharedNames,
 } from './shelf-file.ts';
 import { sortShelf, type Origin, type RowEdition, type ShelfGroups, type ShelfList, type ShelfRow } from './shelf-list.ts';
-import type { FormerChapters } from '../reading-progress/model.ts';
 import { checkSourceLinks, previewChapters, previewEditions, type CatalogueEdition, type PreviewEdition, type PreviewEntry } from './preview-books.ts';
 
 // One folder is one book:
@@ -37,7 +37,8 @@ export type ShelfEdition = PreviewEdition & {
   length: ReadingLength;
   /** Its chapters, a preface not counted. */
   chapters: number;
-  former: FormerChapters;
+  /** The numbers that were public and have no text now. */
+  withdrawn: readonly string[];
 } & Pick<RowEdition, 'finished' | 'missing' | 'published' | 'latestChapter' | 'corrected'>;
 export type ShelfBook = ShelfGroups & {
   id: ShelfId; origin: Origin; rights: Rights; file: BookFile;
@@ -46,10 +47,13 @@ export type ShelfBook = ShelfGroups & {
 };
 export type Shelf = ShelfNames & { books: ShelfBook[] };
 
+/** A break between scenes: a line of three or more of one usual mark, with or without spaces. Two dashes alone are somebody's silence. */
+export const isSceneBreak = (line: string) => /^\s*([*＊\-－—※☆★◇◆·・•])(?:\s*\1){2,}\s*$/.test(line);
+
 /** Plain text has no markup: the first line is the title and every other line is a paragraph. */
 export function plainTextToMarkdown(text: string) {
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  return lines.map((line, index) => index && /^(?:\* ?){3,}$|^-{3,}$/.test(line) ? '***'
+  return lines.map((line, index) => index && isSceneBreak(line) ? '***'
     : (index ? '' : '# ') + line.replace(/[!-/:-@[-`{-~]/g, '\\$&')).join('\n\n');
 }
 
@@ -85,34 +89,34 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
   const length: ReadingLength = { characters: 0, words: 0 };
   const folder = path.join(directory, id, locale);
   if (!existsSync(folder)) return { entries: [], length };
-  const { places = {}, moved = {}, editions } = file;
+  const { places = {} } = file, withdrawn = withdrawnChapters(file, locale);
   const names = chapterFiles(path.join(directory, id), locale);
   const other = open && readdirSync(folder, { withFileTypes: true }).find(item => !fromFinder(item) && !names.includes(item.name));
   if (other) fail(`${locale}/${other.name} is not a chapter. Name chapters 01.md or 01.txt`);
   const files = names.map(name => ({ name, slug: name.split('.')[0], file: Number.parseInt(name) }));
   const texts = files.map(chapter => ({ ...chapter, order: chapter.file && (places[chapter.slug] ?? chapter.file) })).sort((a, b) => a.order - b.order);
-  const seen = new Set<number>(), titles = new Set<string>();
+  const seen = new Set<number>(), titles = new Map<string, string>();
   texts.forEach(({ slug, file: number, order }, index) => {
     if (seen.has(number)) fail(`${locale} has two files for chapter ${number}`);
     seen.add(number);
     if (order === texts[index - 1]?.order) fail(`${locale} shows two chapters as number ${order}. Correct places in book.json`);
     // An address keeps its text, or a saved place would open a stranger.
-    if (Object.hasOwn(moved, slug) || movedTo(file, locale, slug) === null) {
-      fail(`${locale}/${slug} was moved or withdrawn. A used number never gets another text`);
-    }
+    if (withdrawn.includes(slug)) fail(`${locale}/${slug} was withdrawn. A used number never gets another text`);
   });
   const entries = texts.map(({ name, slug, order }): PreviewEntry => {
     let text;
     try { text = parseText(path.join(folder, name)); }
     catch (error) { return fail(`${locale}/${name}: ${(error as Error).message}`); }
     // Two browser tabs or two search results must not read the same.
-    if (!text.title.trim() || titles.has(text.title)) fail(`${locale}/${name}: give each chapter its own title`);
-    titles.add(text.title);
+    const twin = titles.get(text.title);
+    if (twin) fail(`${locale}/${name} has the title of ${locale}/${twin}. Give each chapter its own title. A published chapter keeps its number: to give it another, withdraw it first`);
+    if (!text.title.trim()) fail(`${locale}/${name}: give each chapter its own title`);
+    titles.set(text.title, name);
     const { characters, words } = readingLength(text.tree);
     length.characters += characters;
     length.words += words;
     // A preface and a finished story in one piece have no number to show. What is left of a longer book is not its full text.
-    const number = order === 0 || finished && texts.length === 1 && !editions?.[locale]?.withdrawn ? null : order;
+    const number = order === 0 || finished && texts.length === 1 && !withdrawn.length ? null : order;
     const zh = locale === 'zh';
     return {
       bookId: id, locale, order, number, part: number === null ? 0 : 1, partTitle: null, kind: 'chapter',
@@ -148,7 +152,7 @@ function readEdition(book: Folder, locale: Locale): ShelfEdition | undefined {
   if (coverFile && statSync(coverFile).size > 1_000_000) fail('a cover must be under 1 MB');
   return {
     bookId: id, locale, title, author, notice: '', entries, about: [], line: file.line?.[locale]?.trim() || null, directory, coverFile, length,
-    chapters, finished, missing, former: formerChapters(file, locale, entries.map(row => row.slug)),
+    chapters, finished, missing, withdrawn: withdrawnChapters(file, locale),
     published: record?.published ?? null, latestChapter: record?.latestChapter ?? null, corrected: record?.corrected ?? null,
     shelf: { title, author, licence: licenceIn(file.rights.licence, locale), cover: coverFile && `/shelf-files/${id}-${locale}${path.extname(coverFile)}` },
   };
@@ -256,6 +260,13 @@ export function readableBooks({ books }: Pick<Shelf, 'books'>) {
   return books.filter(({ editions }) => locales.some(locale => editions[locale]));
 }
 
+/** The kinds of text that the footer lists: in Chinese those on the shelf's page, which shows both languages, and in English those with a book in English. */
+export function kindsWithBooks({ books }: Pick<Shelf, 'books'>): Record<Locale, { id: string; name: string }[]> {
+  const kinds = (locale: Locale) => shelfKinds.filter(({ id }) => readableBooks({ books }).some(book => book.category === id && (locale === 'zh' || book.editions.en)))
+    .map(({ id, name }) => ({ id, name: name[locale] }));
+  return { zh: kinds('zh'), en: kinds('en') };
+}
+
 let built: Shelf | undefined;
 
 /** The shelf this site shows. A preview adds the private books. */
@@ -278,26 +289,22 @@ export function shelfEdition(id: string, locale: Locale) {
 /** An address that was published and has no text of its own now. It opens a short notice. */
 export type ShelfNotice = {
   bookId: ShelfId; locale: Locale; route: string; book: ShelfFacts;
-  /** The chapter's old number, or null for a whole book. */
+  /** The withdrawn chapter's number, or null for a whole book. */
   chapter: number | null;
-  /** Where to go from here: the chapter's new place, the book's own page, its other language or the home page. */
-  to: { kind: 'chapter' | 'book' | 'other-language' | 'home'; route: string; title: string | null };
+  /** Where to go from here: the book's own page, its other language or the home page. */
+  to: { kind: 'book' | 'other-language' | 'home'; route: string; title: string | null };
 };
 
 export function shelfNotices({ books }: Pick<Shelf, 'books'> = siteShelf()): ShelfNotice[] {
   return books.flatMap(({ id, file, rights, editions }) => locales.flatMap((locale): ShelfNotice[] => {
     const edition = editions[locale], root = bookRoot(id, locale);
-    const chapter = (slug: string) => `${root}read/${slug}/`;
-    if (edition) return Object.entries(edition.former).map(([old, now]) => ({
-      bookId: id, locale, book: edition.shelf, route: chapter(old), chapter: Number(old),
-      to: now ? { kind: 'chapter', route: chapter(now), title: edition.entries.find(row => row.slug === now)!.title } : { kind: 'book', route: root, title: edition.title },
-    }));
+    const gone = withdrawnChapters(file, locale).map(slug => ({ route: `${root}read/${slug}/`, chapter: Number(slug) }));
+    if (edition) return gone.map(page => ({ bookId: id, locale, book: edition.shelf, to: { kind: 'book', route: root, title: edition.title }, ...page }));
     const record = file.editions?.[locale];
     if (!record) return [];
     const other = editions[locale === 'zh' ? 'en' : 'zh'];
     const book = { title: file.title[locale]!, author: rights.author[locale], licence: rights.licence, cover: null };
     const to: ShelfNotice['to'] = other ? { kind: 'other-language', route: bookRoot(id, other.locale), title: other.title } : { kind: 'home', route: localePath(locale), title: null };
-    const gone = Object.keys(formerChapters(file, locale, [])).map(slug => ({ route: chapter(slug), chapter: Number(slug) }));
     return [{ route: root, chapter: null }, { route: root + 'read/', chapter: null }, ...gone].map(page => ({ bookId: id, locale, book, to, ...page }));
   }));
 }

@@ -1,6 +1,6 @@
 import { defineGlobalStyles } from '@pandacss/dev';
 import { readerPaletteCss } from './reader-palettes.ts';
-import { elevation, focusRing, layer, radius } from './foundations.ts';
+import { alsoHovered, colourChange, current, elevation, focusRing, layer, pointer, radius, reach, row, size, states, textLink } from './foundations.ts';
 
 // Shared document foundation; reused reading controls are defined in recipes.ts.
 export const globalCss = defineGlobalStyles({
@@ -19,7 +19,7 @@ export const globalCss = defineGlobalStyles({
     '@media (max-width: 767px)': { textStyle: 'mobile-body' },
   },
   a: { color: 'token(colors.fg.link)', textUnderlineOffset: '0.25em' },
-  'a:hover': { color: 'token(colors.accent.hover)' },
+  [pointer]: { 'a:hover': { color: 'token(colors.accent.hover)' }, '.button:hover': { backgroundColor: 'token(colors.accent.surfaceHover)', color: 'token(colors.fg.onAccent)' } },
   // Clear the browser's grey box. A button takes its look from its own recipe.
   ':where(button)': { border: 0, background: 'none' },
   ':where(a, button, input, select, textarea, summary, pre, [tabindex]):focus-visible': focusRing,
@@ -33,10 +33,10 @@ export const globalCss = defineGlobalStyles({
     '@media (max-width: 360px)': { width: 'calc(100% - token(spacing.layout.gutterNarrow) * 2)' },
   },
   '.books-link': {
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 'token(sizes.size.actionMin)',
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
     minWidth: 'token(sizes.size.actionMin)', paddingInline: 'token(spacing.control.gap)', textStyle: 'ui',
-    textDecoration: 'none', color: 'token(colors.fg.link)', whiteSpace: 'nowrap',
-    '&:hover': { textDecoration: 'underline' },
+    color: 'token(colors.fg.link)', whiteSpace: 'nowrap',
+    ...textLink,
   },
   '.chapter-overview': {
     maxWidth: '42rem', marginInline: 'auto', paddingBlock: 'clamp(28px, 7vw, 88px)', overflowWrap: 'anywhere',
@@ -62,7 +62,7 @@ export const globalCss = defineGlobalStyles({
   '.section-action-controls': { display: 'flex', flexWrap: 'wrap', gap: 'token(spacing.control.gap)' },
   '.chapter-prose .section-copy-status': { marginBlock: 'token(spacing.control.gap)', textStyle: 'small' },
   '.section-copy-status:not(:empty)': {
-    width: 'fit-content', padding: '8px 20px', borderRadius: radius.large, color: 'token(colors.fg.default)', background: 'token(colors.bg.surface)', boxShadow: elevation.lightCapsule,
+    width: 'fit-content', padding: '8px 20px', borderRadius: radius.large, color: 'token(colors.fg.default)', background: 'token(colors.bg.surface)', boxShadow: elevation.window,
   },
   // A cover keeps its place in grey until its picture is there.
   'img[data-book]': { background: 'token(colors.bg.waiting)' },
@@ -79,18 +79,19 @@ export const globalCss = defineGlobalStyles({
     width: 'min(34rem, calc(100vw - token(spacing.layout.gutterNarrow) * 2))', containerType: 'inline-size',
     maxHeight: 'calc(100svh - 8rem)', overflowY: 'auto',
     padding: 'token(spacing.card.padding)', color: 'token(colors.fg.default)', backgroundColor: 'token(colors.bg.surface)',
-    borderWidth: 'token(borderWidths.stroke.subtle)', borderStyle: 'solid', borderColor: 'token(colors.border.control)', borderRadius: 'token(radii.shape.card)',
+    border: 0, borderRadius: 'token(radii.shape.panel)', boxShadow: elevation.window, '@media (forced-colors: active)': { border: '1px solid CanvasText' },
     '& fieldset + fieldset': { marginTop: 'token(spacing.card.padding)' },
     '& fieldset': { border: 0, padding: 0, margin: 0, minWidth: 0 },
     '& legend': { textStyle: 'ui', fontWeight: 600, marginBottom: 'token(spacing.control.gap)' },
   },
-  '.appearance-options': { display: 'flex', flexWrap: 'wrap', backgroundColor: 'token(colors.bg.subtle)', borderRadius: 'token(radii.shape.pill)' },
+  // The same groove as every other choice out of a few.
+  '.appearance-options': { display: 'flex', flexWrap: 'wrap', rowGap: '6px', padding: '3px', backgroundColor: 'token(colors.panel.groove)', borderRadius: '22px', boxShadow: elevation.groove },
   '.appearance-hint': { margin: 0, marginTop: 'token(spacing.card.gap)', color: 'token(colors.fg.muted)', textStyle: 'small' },
   '.appearance-option': {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '1 1 auto', gap: 'token(spacing.control.gap)', minHeight: 'token(sizes.size.actionMin)',
-    paddingInline: 'token(spacing.control.gap)', borderRadius: 'token(radii.shape.pill)', cursor: 'pointer', textStyle: 'ui',
-    '&:hover': { backgroundColor: 'token(colors.bg.hover)' },
-    '&:has(input:checked)': { backgroundColor: 'token(colors.bg.selected)', color: 'token(colors.fg.link)' },
+    display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '1 1 auto', gap: 'token(spacing.control.gap)', minHeight: size.choice, ...reach('-3px 0'),
+    paddingInline: 'token(spacing.control.gap)', borderRadius: 'token(radii.shape.pill)', cursor: 'pointer', textStyle: 'ui', color: 'token(colors.fg.muted)', transition: colourChange,
+    [pointer]: { '&:hover': { color: 'token(colors.fg.default)' } },
+    '&:has(input:checked)': { backgroundColor: 'token(colors.panel.raised)', color: 'token(colors.fg.default)', boxShadow: elevation.quiet, fontWeight: 600 },
     '& input': { margin: 0, accentColor: 'token(colors.accent.default)' },
   },
   '.accent-options': { display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 'token(spacing.control.gap)', '@container (max-width: 26em)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }, '@container (max-width: 16em)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } },
@@ -152,10 +153,8 @@ export const globalCss = defineGlobalStyles({
     '@media (max-width: 1199px)': { maxWidth: 'min(34em, token(sizes.size.readerMeasure))' },
   },
   '.book-info': { flex: 'none', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'token(spacing.1)', paddingTop: 'calc(token(spacing.3) + token(spacing.1) / 2)', paddingBottom: 'token(spacing.2)', borderTop: 'token(borderWidths.stroke.subtle) solid token(colors.border.default)', textStyle: 'small', color: 'token(colors.fg.muted)', overflowWrap: 'anywhere',
-    '& > a': { display: 'inline-flex', alignItems: 'center', gap: 'calc(token(spacing.1) * 1.5)', minHeight: 'token(sizes.size.actionMin)', maxWidth: '100%', paddingInline: 'token(spacing.2)', alignSelf: 'flex-start', fontWeight: 500, lineHeight: '19px', color: 'token(colors.fg.muted)', textDecoration: 'none', borderRadius: '8px',
+    '& > a': { display: 'inline-flex', alignItems: 'center', gap: 'calc(token(spacing.1) * 1.5)', ...row, maxWidth: '100%', paddingInline: 'token(spacing.2)', alignSelf: 'flex-start', fontWeight: 500, lineHeight: '19px', color: 'token(colors.fg.muted)',
       '& > span:last-child': { minWidth: 0 },
-      '&:hover': { backgroundColor: 'token(colors.bg.selected)', color: 'token(colors.fg.default)', textDecoration: 'none' },
-      '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.accent.default)', outlineOffset: 'token(spacing.focus.inset)', backgroundColor: 'token(colors.bg.selected)', color: 'token(colors.fg.default)' },
       '@media (forced-colors: active)': { color: 'LinkText', '&:focus-visible': { outlineColor: 'Highlight' } },
     },
   },
@@ -164,8 +163,8 @@ export const globalCss = defineGlobalStyles({
   '.book-info-name': { minWidth: 0, textStyle: 'ui', lineHeight: '22px', color: 'token(colors.fg.default)' },
   '.book-info-icon': { display: 'inline-block', flexShrink: 0, width: '18px', height: '18px', backgroundColor: 'currentColor', maskPosition: 'center', maskSize: 'contain', maskRepeat: 'no-repeat', '@media (forced-colors: active)': { forcedColorAdjust: 'none' } },
   '.reader-book-navigation .book-info': { marginTop: 'token(spacing.control.paddingInline)' },
-  '.book-overview': { display: 'flex', alignItems: 'center', minHeight: 'token(sizes.size.actionMin)', paddingInline: 'token(spacing.control.gap)', textStyle: 'ui', color: 'token(colors.fg.default)', textDecoration: 'none' },
-  '.appearance-control:has(.appearance-panel:popover-open) .appearance-trigger': { backgroundColor: 'token(colors.bg.selected)', color: 'token(colors.fg.default)' },
+  '.book-overview': { ...row, display: 'flex', alignItems: 'center', paddingInline: 'token(spacing.control.gap)', textStyle: 'ui', color: 'token(colors.fg.default)' },
+  [`.appearance-control:has(.appearance-panel:popover-open) .appearance-trigger${alsoHovered}`]: { ...current, fontWeight: 'inherit' },
   '.reading-tools': {
     display: 'flex', position: 'sticky', top: 'var(--reader-sticky-header)', zIndex: layer.above, alignItems: 'center',
     flexWrap: 'wrap', gap: 'token(spacing.control.gap)', paddingBlock: 'token(spacing.1)',
@@ -175,15 +174,13 @@ export const globalCss = defineGlobalStyles({
   '.reading-disclosure': {
     minWidth: 0, maxWidth: '100%',
     '& summary': {
-      display: 'flex', alignItems: 'center', gap: 'token(spacing.2)', cursor: 'pointer', minHeight: 'token(sizes.size.actionMin)', paddingBlock: 'token(spacing.1)', paddingInline: 'token(spacing.3)',
+      display: 'flex', alignItems: 'center', gap: 'token(spacing.2)', cursor: 'pointer', ...states(), minHeight: size.row, paddingBlock: 'token(spacing.1)', paddingInline: 'token(spacing.3)',
       color: 'token(colors.fg.default)', backgroundColor: 'token(colors.bg.subtle)', textStyle: 'ui', fontSize: '0.875rem', lineHeight: '1.375rem', borderWidth: 'token(borderWidths.stroke.subtle)', borderStyle: 'solid',
       borderColor: 'transparent', borderRadius: 'token(radii.shape.control)', listStyle: 'none',
       '&::marker': { content: '""' }, '&::-webkit-details-marker': { display: 'none' },
-      '&:hover': { backgroundColor: 'token(colors.bg.hover)' },
-      '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.accent.default)', outlineOffset: 'token(spacing.focus.inset)' },
       '@media (forced-colors: active)': { color: 'ButtonText', borderColor: 'ButtonText', '&:focus-visible': { outlineColor: 'Highlight' } },
     },
-    '&[open] summary': { backgroundColor: 'token(colors.bg.selected)' },
+    [`&[open] summary${alsoHovered}`]: { ...current, fontWeight: 'inherit' },
   },
   '.reading-disclosure-icon': { display: 'inline-block', flexShrink: 0, width: '18px', height: '18px', backgroundColor: 'currentColor', maskPosition: 'center', maskSize: 'contain', maskRepeat: 'no-repeat', '@media (forced-colors: active)': { forcedColorAdjust: 'none' } },
   '.disclosure-label': { minWidth: 0, overflowWrap: 'anywhere' },
@@ -213,14 +210,19 @@ export const globalCss = defineGlobalStyles({
     },
     '& p, & ul, & ol, & blockquote': { marginBlock: '1em' },
     '& li > p': { marginBlock: 'token(spacing.control.gap)' },
+    // A break between scenes: a line of its own in the reader's text size, with three quiet marks in the middle.
+    '& > hr': {
+      height: 'auto', marginBlock: '1em', border: 0, color: 'token(colors.fg.muted)', textAlign: 'center',
+      '&::before': { content: '"＊　＊　＊"', fontSize: '.75em' },
+    },
     '& ul, & ol': { paddingInlineStart: 'token(spacing.card.padding)' },
     '& li': { marginBlock: 'token(spacing.control.gap)' },
     '& blockquote': { marginInline: 0, paddingInlineStart: 'token(spacing.card.padding)', borderInlineStart: 'token(borderWidths.stroke.focus) solid token(colors.border.control)', color: 'token(colors.fg.muted)' },
     '& :not(pre) > code': { textStyle: 'mono', backgroundColor: 'token(colors.bg.subtle)', borderRadius: 'token(radii.shape.label)', paddingInline: 'token(spacing.1)' },
-    '& .heading-link': { color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+    '& .heading-link': { color: 'inherit', textDecoration: 'none', [pointer]: { '&:hover': { textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '4px' } } },
     '& a:not(.heading-link):not(.section-actions a)': {
       font: 'inherit', color: 'token(colors.fg.proseLink)', marginInline: '0.075em', textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '3px',
-      '&:hover': { color: 'token(colors.fg.default)', textDecorationThickness: '2px' },
+      '&:hover': { color: 'token(colors.fg.default)' },
       '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.accent.default)', outlineOffset: '2px', borderRadius: '2px' },
       '@media (forced-colors: active)': { color: 'LinkText', '&:hover': { color: 'LinkText' }, '&:focus-visible': { outlineColor: 'Highlight' } },
     },
@@ -274,10 +276,9 @@ export const globalCss = defineGlobalStyles({
     paddingBlock: 'token(spacing.control.paddingBlock)', borderRadius: 'token(radii.shape.control)',
     backgroundColor: 'token(colors.accent.surface)', color: 'token(colors.fg.onAccent)', border: 'token(borderWidths.stroke.subtle) solid token(colors.border.control)', textDecoration: 'none', textStyle: 'ui',
   },
-  '.button:hover': { backgroundColor: 'token(colors.accent.surfaceHover)', color: 'token(colors.fg.onAccent)' },
   '.volume-one-downloads': { display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 14px',
     minWidth: 0, maxWidth: '100%',
-    '& > a': { display: 'inline-flex', alignItems: 'center', minHeight: '44px', maxWidth: '100%' },
+    '& > a': { display: 'inline-flex', alignItems: 'center', minHeight: size.link, maxWidth: '100%' },
     '& > [data-pdf-edition="revised"]': { color: 'token(colors.fg.link)', fontWeight: 650 },
   },
   '.text-link': { textStyle: 'ui' },
@@ -290,7 +291,7 @@ export const globalCss = defineGlobalStyles({
   },
   '.footer-identity': { display: 'grid', gap: 'calc(token(spacing.1) / 2)', minWidth: 0, maxWidth: '100%', '& > p:first-child': { textStyle: 'ui', lineHeight: '22px', color: 'token(colors.fg.default)' } },
   '.site-footer p': { margin: 0, overflowWrap: 'anywhere' },
-  '.site-footer > a': { display: 'inline-flex', alignItems: 'center', minHeight: '44px', maxWidth: '100%', overflowWrap: 'anywhere' },
+  '.site-footer > a': { display: 'inline-flex', alignItems: 'center', minHeight: size.link, maxWidth: '100%', overflowWrap: 'anywhere' },
   '.skip-link': {
     position: 'fixed', top: 'token(spacing.control.paddingBlock)', left: 'token(spacing.control.paddingInline)',
     paddingBlock: 'token(spacing.control.gap)', paddingInline: 'token(spacing.control.paddingInline)',

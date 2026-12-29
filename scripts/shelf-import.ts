@@ -3,16 +3,17 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fromMarkdown } from 'mdast-util-from-markdown';
 import type { Locale } from '../site/config/i18n.ts';
 import { penName } from '../site/config/rights.ts';
-import { readShelf } from '../site/content/shelf-books.ts';
+import { isSceneBreak, plainTextToMarkdown, readShelf } from '../site/content/shelf-books.ts';
 import { newBook } from './shelf.ts';
 import { stop } from './shelf-state.ts';
 
 /** A heading has a level from 1. Everything else is body text, level 0: a paragraph, or a line of Markdown as it stands. */
-type Piece = { level: number; text: string; title?: boolean };
+type Piece = { level: number; text: string; title?: boolean; /** A break that Word shows as a line, without marks of its own. */ drawn?: boolean };
 type Manuscript = { pieces: Piece[]; markdown: boolean; warnings: string[] };
-type Chapter = { file: string; title: string; content: string; characters: number };
+type Chapter = { file: string; title: string; content: string; characters: number; breaks: number };
 export type Import = { drafts: string; shelf: string; title: string; address?: string; chapters: Chapter[]; warnings: string[] };
 
 const number = '[0-9０-９零〇○一二三四五六七八九十百千两]+';
@@ -70,6 +71,24 @@ const plain = (xml: string) => xml.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, 
 const attribute = (xml: string, tag: string) => xml.match(new RegExp(`<w:${tag}\\s[^>]*?w:val="([^"]*)"`))?.[1];
 const isOn = (xml: string, tag: string) => new RegExp(`<w:${tag}(?:\\s*/|\\s+w:val="(?!0|false|none)[^"]*"\\s*/)>`).test(xml);
 
+const drawnBreak: Piece = { level: 0, text: '***', drawn: true };
+// Stands for that line while a paragraph's words are put together. No manuscript holds this character.
+const lineMark = '\uE000';
+// The horizontal line that Word inserts is a shape with this mark (o:hr), so it is no picture.
+const lineShape = /<w:pict\b[^>]*>(?:(?!<\/w:pict>)[\s\S])*?\so:hr="(?:t|true)"[\s\S]*?<\/w:pict>/g;
+
+/** Two breaks side by side are one, and a chapter neither starts nor ends with one that Word only draws. */
+function withoutSpareBreaks(body: readonly Piece[]) {
+  const kept: Piece[] = [];
+  for (const piece of body) {
+    const last = kept.at(-1);
+    if (piece.drawn && (!last || !last.level && isSceneBreak(last.text))) continue;
+    if (last?.drawn && !piece.level && isSceneBreak(piece.text)) kept.pop();
+    kept.push(piece);
+  }
+  return kept.at(-1)?.drawn ? kept.slice(0, -1) : kept;
+}
+
 // macOS textutil turns every Word heading into an ordinary paragraph, so the levels are read from the file itself.
 function readWord(file: string): Manuscript {
   const part = (name: string) => {
@@ -77,9 +96,11 @@ function readWord(file: string): Manuscript {
   };
   const document = part('word/document.xml');
   // Text that was dragged elsewhere is there twice while changes are tracked.
-  const current = document.replace(/<w:moveFrom(?:\s[^>]*)?(?<!\/)>[\s\S]*?<\/w:moveFrom>/g, '');
+  const current = document.replace(/<w:moveFrom(?:\s[^>]*)?(?<!\/)>[\s\S]*?<\/w:moveFrom>/g, '')
+    // The look a paragraph had before a tracked change.
+    .replace(/<w:pPrChange\b[\s\S]*?<\/w:pPrChange>/g, '').replace(lineShape, '<w:hr/>');
   if (!document) stop('This is not a Word .docx file. In Word, choose Save As and .docx');
-  if (/<w:(?:drawing|pict|object)\b/.test(document)) stop('The document holds pictures or text boxes. A chapter cannot hold them. Take them out first');
+  if (/<w:(?:drawing|pict|object)\b/.test(document.replace(lineShape, ''))) stop('The document holds pictures or text boxes. A chapter cannot hold them. Take them out first');
   const styles = new Map([...part('word/styles.xml').matchAll(/<w:style\s[^>]*?w:styleId="([^"]*)"[^>]*>([\s\S]*?)<\/w:style>/g)].map(([, id, xml]) => [id, xml]));
   function styleLevel(id: string | undefined, depth = 0): number {
     const xml = id === undefined ? undefined : styles.get(id);
@@ -87,27 +108,45 @@ function readWord(file: string): Manuscript {
     const outline = attribute(xml, 'outlineLvl'), byName = attribute(xml, 'name')?.match(/^heading (\d)$/i)?.[1];
     return outline !== undefined ? (Number(outline) + 1) % 10 : byName ? Number(byName) : styleLevel(attribute(xml, 'basedOn'), depth + 1);
   }
+  /** One side of a paragraph's border, its own or else its style's. Word writes nil or none to take a side away. */
+  function border(side: string, xml: string, parent = 'pStyle', depth = 0): string {
+    const [own] = xml.match(/<w:pBdr>[\s\S]*?<\/w:pBdr>/)?.[0].match(new RegExp(`<w:(?:${side})\\s[^>]*>`)) ?? [];
+    if (own) return /w:val="(?:nil|none)"/.test(own) ? '' : own;
+    const style = styles.get(attribute(xml, parent) ?? '');
+    return style && depth < 10 ? border(side, style, 'basedOn', depth + 1) : '';
+  }
   // Word calls these two styles by their English names in every language. One that is used again and again is no book title.
   const titleStyle = [...styles].filter(([id, xml]) => /^(?:sub)?title$/i.test(attribute(xml, 'name') ?? '') && document.split(`<w:pStyle w:val="${id}"`).length === 2).map(([id]) => id);
-  let styled = 0, hidden = 0;
-  const pieces = [...current.matchAll(/<w:p(?:\s[^>]*)?(?<!\/)>([\s\S]*?)<\/w:p>/g)].flatMap(([, xml]): Piece[] => {
-    const properties = xml.match(/<w:pPr>[\s\S]*?<\/w:pPr>/)?.[0] ?? '', own = attribute(properties, 'outlineLvl');
+  let styled = 0, hidden = 0, frames = 0;
+  // An empty paragraph can be a single tag. It still stands between two others.
+  const paragraphs = [...current.matchAll(/<w:p(?:\s[^>]*)?\/?(?:(?<=\/)>|(?<!\/)>([\s\S]*?)<\/w:p>)/g)].map(([, xml = '']) => {
+    const properties = xml.match(/<w:pPr>[\s\S]*?<\/w:pPr>/)?.[0] ?? '', outline = attribute(properties, 'outlineLvl');
     const style = attribute(properties, 'pStyle'), title = style !== undefined && titleStyle.includes(style);
-    const level = title ? 0 : own !== undefined ? (Number(own) + 1) % 10 : styleLevel(style);
+    const level = title ? 0 : outline !== undefined ? (Number(outline) + 1) % 10 : styleLevel(style);
     const text = [...xml.matchAll(/<w:r(?:\s[^>]*)?>([\s\S]*?)<\/w:r>/g)].map(([, run]) => {
       const look = run.match(/<w:rPr>[\s\S]*?<\/w:rPr>/)?.[0] ?? '';
       if (isOn(look, 'vanish')) { hidden++; return ''; }
-      const words = [...run.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:(tab|br|cr|noBreakHyphen)\b[^>]*\/>/g)]
-        .map(([, letters, mark]) => letters !== undefined ? plain(letters) : mark === 'tab' ? ' ' : mark === 'noBreakHyphen' ? '-' : '\n').join('');
+      const words = [...run.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:(tab|br|cr|noBreakHyphen|hr)\b[^>]*\/>/g)]
+        .map(([, letters, mark]) => letters !== undefined ? plain(letters) : mark === 'tab' ? ' ' : mark === 'noBreakHyphen' ? '-' : mark === 'hr' ? level || title ? '' : `\n${lineMark}\n` : '\n').join('');
       if (!level && !title && words.trim() && (isOn(look, 'b') || isOn(look, 'i') || isOn(look, 'u'))) styled++;
       return words;
     }).join('');
-    return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => ({ level, text: line, title }));
+    const own = text.split('\n').map(words => words.trim()).filter(Boolean).map((words): Piece => words === lineMark ? drawnBreak : { level, text: words, title });
+    // A border below a heading or a title belongs to it.
+    const [top, bottom, left, right, between] = ['top', 'bottom', 'left|start', 'right|end', 'between'].map(side => level || title ? '' : border(side, properties));
+    return { own, top, bottom, between, frame: top && bottom && left && right, look: top + bottom + left + right + between && [top, bottom, left, right, between, properties.match(/<w:ind\s[^>]*>/)?.[0]].join() };
+  });
+  // Typed marks such as *** become a border in Word. Paragraphs with the same border share it: the line is above the first and below the last.
+  const pieces = paragraphs.flatMap(({ own, top, bottom, between, frame, look }, index): Piece[] => {
+    const first = !look || paragraphs[index - 1]?.look !== look, last = !look || paragraphs[index + 1]?.look !== look;
+    if (frame) { if (first) frames++; return own; }
+    return [...top && first ? [drawnBreak] : [], ...own, ...(last ? bottom : between) ? [drawnBreak] : []];
   });
   const count = (tag: string) => document.match(new RegExp(`<w:${tag}[\\s/>]`, 'g'))?.length ?? 0;
   const left: [number, string][] = [
     [styled, 'passages in bold, italic or underline, now plain'], [hidden, 'pieces of hidden text'], [count('footnoteReference') + count('endnoteReference'), 'footnotes or endnotes'],
     [count('commentReference'), 'comments'], [count('del'), 'deletions that were still marked'], [count('tbl'), 'tables, now one paragraph per cell'],
+    [frames, 'frames drawn around text. The text is there, and a frame is no break'],
   ];
   const warnings = left.filter(([times]) => times).map(([times, what]) => `Not taken over: ${times} ${what}`);
   if (count('ins')) warnings.push('Marked insertions were taken as accepted');
@@ -140,8 +179,8 @@ function chapterLevel(pieces: readonly Piece[], wanted?: number) {
   return (levels.find(({ times }) => times > 1) ?? levels[0] ?? stop('No heading was found. In Word use the heading styles, in Markdown # lines, and in plain text lines such as 第一章, 第1章, 序, 番外, 尾声 or Chapter 1')).level;
 }
 
-// Markdown marks in a story are letters like any other. Only the ones that could change the text need a backslash.
-const literal = (line: string) => line.replace(/[\\`*_[\]<>&|~]/g, '\\$&').replace(/^([#+=-]|\d+(?=[.)]))/, (mark, start) => /\d/.test(start) ? start + '\\' : '\\' + mark);
+// Markdown marks in a story are letters like any other, but for a break between scenes. Only the ones that could change the text need a backslash.
+const literal = (line: string) => isSceneBreak(line) ? '***' : line.replace(/[\\`*_[\]<>&|~]/g, '\\$&').replace(/^([#+=-]|\d+(?=[.)]))/, (mark, start) => /\d/.test(start) ? start + '\\' : '\\' + mark);
 
 const bare = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
@@ -153,7 +192,7 @@ function isByline(line: string) {
 
 /** Takes the book's title and author off the top. The site shows both by itself, so they are no preface. */
 function withoutTitleLines(pieces: readonly Piece[], title: string, warnings: string[]) {
-  const filled = pieces.filter(piece => piece.text.trim()), names: string[] = [];
+  const filled = pieces.filter(piece => piece.text.trim() && !piece.drawn), names: string[] = [];
   for (const [index, piece] of filled.entries()) {
     const line = piece.text.replace(/^[\s*_]+|[\s*_]+$/g, ''), next = filled[index + 1];
     // A story can start with its own title as a heading. It only names the book when another heading of its kind follows at once.
@@ -177,18 +216,19 @@ export function readManuscript(file: string, bookTitle: string, level?: number) 
     else if (piece.level && piece.level < top) {
       warnings.push(`Left out: the heading ${piece.text}, which stands above the chapters`);
       above = parts.length > 1 ? piece.text : null;
-    } else if (above && piece.text.trim()) stop(`The text right below ${above} belongs to no chapter. Give it a heading of its own`);
+    } else if (above && piece.text.trim() && !piece.drawn) stop(`The text right below ${above} belongs to no chapter. Give it a heading of its own`);
     else parts.at(-1)!.body.push(piece);
   }
+  for (const part of parts) part.body = withoutSpareBreaks(part.body);
   const [front, ...rest] = parts;
-  const hasFront = front.body.some(piece => piece.text.trim());
+  const isText = ({ text }: Piece) => text.trim() && !isSceneBreak(text), hasFront = front.body.some(isText);
   const [first] = rest, preface = !hasFront && opening.test(first.heading!) && rest.length > 1;
   if (hasFront && opening.test(first.heading!)) stop(`There is text before ${first.heading}. Give it a heading of its own or take it out`);
   if (hasFront) warnings.push('The text before the first heading becomes the preface, 00');
 
   const chapters = (hasFront ? parts : rest).map(({ heading, body }, index): Chapter => {
     const place = hasFront || preface ? index : index + 1;
-    const text = body.map(piece => piece.text).join('\n').trim();
+    const text = body.filter(isText).map(piece => piece.text).join('\n').trim();
     if (!text) stop(`${heading} has no text below it`);
     const says = heading && chapterNumber(heading);
     if (says && says !== place) warnings.push(`${heading} becomes chapter ${place}`);
@@ -196,9 +236,10 @@ export function readManuscript(file: string, bookTitle: string, level?: number) 
     const title = heading === null ? zh ? '序' : 'Preface' : heading.replace(numbered, '').trim() || heading;
     const useMarkdown = markdown || body.some(piece => piece.level);
     const lines = body.map(piece => piece.level ? '#'.repeat(piece.level - top + 1) + ' ' + (markdown ? piece.text : literal(piece.text)) : markdown ? piece.text : useMarkdown ? literal(piece.text) : piece.text);
+    const content = useMarkdown ? `# ${markdown ? title : literal(title)}\n\n${lines.join(markdown ? '\n' : '\n\n').trim()}\n` : [title, ...lines].join('\n') + '\n';
     return {
-      file: String(place).padStart(2, '0') + (useMarkdown ? '.md' : '.txt'), title, characters: text.replace(/\s/g, '').length,
-      content: useMarkdown ? `# ${markdown ? title : literal(title)}\n\n${lines.join(markdown ? '\n' : '\n\n').trim()}\n` : [title, ...lines].join('\n') + '\n',
+      file: String(place).padStart(2, '0') + (useMarkdown ? '.md' : '.txt'), title, characters: text.replace(/\s/g, '').length, content,
+      breaks: fromMarkdown(useMarkdown ? content : plainTextToMarkdown(content)).children.filter(({ type }) => type === 'thematicBreak').length,
     };
   });
   const twice = chapters.find(({ title }, index) => chapters.findIndex(other => other.title === title) !== index);
@@ -208,8 +249,9 @@ export function readManuscript(file: string, bookTitle: string, level?: number) 
 
 export function describeImport({ chapters, warnings, title }: Import) {
   const start = (content: string) => content.split('\n').slice(1).join(' ').trim().slice(0, 24);
-  return [`${title}: ${chapters.length} texts`,
-    ...chapters.map(({ file, title: name, characters, content }) => `  ${file}  ${name}  ${characters} characters  ${start(content)}…`),
+  const breaks = (count: number) => `${count} ${count === 1 ? 'break' : 'breaks'} between scenes`;
+  return [`${title}: ${chapters.length} texts, ${breaks(chapters.reduce((sum, chapter) => sum + chapter.breaks, 0))}`,
+    ...chapters.map(({ file, title: name, characters, breaks: count, content }) => `  ${file}  ${name}  ${characters} characters${count ? ', ' + breaks(count) : ''}  ${start(content)}…`),
     ...warnings.map(text => '  ! ' + text)].join('\n');
 }
 

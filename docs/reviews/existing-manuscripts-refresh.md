@@ -1,6 +1,6 @@
 # Existing manuscript refresh — Coordinator manuscript review
 
-Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Accepted: the five existing sources and narrow identity metadata. Writer task closed. Reader intake, V2 implementation and publication remain separate.** [Writer handoff](../handoffs/writer/existing-manuscripts-refresh.md), submitted SHA256 `09914332e6d8aec0b7e02b7aa366942c4cc4c6ee3b6d12266557353a929093bd`.
+Date/reviewer: 2026-11-18 Australia/Perth; Coordinator. **Accepted: the five existing sources and narrow identity metadata. Writer task closed. Reader intake, V2 implementation and publication remain separate.** [Writer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/handoffs/writer/existing-manuscripts-refresh.md), submitted SHA256 `09914332e6d8aec0b7e02b7aa366942c4cc4c6ee3b6d12266557353a929093bd`.
 
 ## Actual source and full reading
 

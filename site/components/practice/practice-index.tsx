@@ -1,87 +1,158 @@
 import type { CSSProperties } from 'react';
-import {
-  allPlaces, howToUsePath, listPath, listState, practiceFields, practiceList, practiceLists, practiceProject, type PracticeList,
-} from '../../content/practice.ts';
-import { directionLinks, placePictures, practiceHeadings } from '../../content/practice-directions.ts';
+import Link from 'next/link';
+import { englishPractice, practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
+import { sectionName } from '../../config/site-sections.ts';
+import { updatesName, updatesPath } from '../../config/updates-address.ts';
+import { practiceUpdates } from '../../content/all-updates.ts';
+import { practiceEditions, practicePair, type PracticeList, type PracticePlace } from '../../content/practice.ts';
+import { projectChapters } from './practice-pages.tsx';
+import { directionLinks, placePictures } from '../../content/practice-directions.ts';
 import { practiceIndex } from '../../styled-system/recipes/practice-index.js';
 import { textAction } from '../../styled-system/recipes/text-action.js';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { TextLink } from '../ui/text-link.tsx';
+import { monthAndDay, UpdateChange } from '../updates/update-text.tsx';
 import { OpenProject, PracticeField, ResumePractice } from './practice-controls.tsx';
 import { PracticePicture } from './practice-picture.tsx';
 import { SignUpPreview } from './sign-up-preview.tsx';
 
-const [title, where, fromZero, fillGap, hasDirection, onlyOne] = practiceHeadings;
+type InLocale = { locale: PracticeLocale };
 
-function fieldState(lists: PracticeList[]) {
+function fieldState(lists: PracticeList[], locale: PracticeLocale) {
+  const { front, notWritten } = practiceWords[locale];
+  const { listState, writtenTopics } = practiceEditions[locale];
   const written = lists.filter(list => listState(list) === 'written').length;
-  if (written) return `写好 ${written} 份`;
-  return lists.some(list => listState(list) === 'started') ? '写了开头' : '还没写';
+  if (written) return front.writtenLists(written);
+  return lists.some(list => listState(list) === 'started') ? front.startedLists(lists.reduce((sum, list) => sum + writtenTopics(list), 0)) : notWritten;
 }
 
-function StartingPoints({ places }: { places: ReturnType<typeof allPlaces> }) {
-  const { slug, versions } = practiceProject;
+function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLocale) {
+  const words = practiceWords[locale].front;
+  const { project, lists, listPath, roughTime } = practiceEditions[locale];
+  const { slug, versions } = project;
+  const gaps = ['git-and-github', 'sql-and-postgres', 'debugging'].flatMap(id => lists.filter(list => list.slug === id));
+  if (locale === 'en' && !lists.length) {
+    const time = roughTime(project, { start: 1, end: project.topics.length });
+    return <section className="practice-choices practice-single" aria-labelledby="project">
+      <div className="practice-start">
+        <div>
+          <h2 id="project">{englishPractice.build}</h2>
+          <p>{englishPractice.buildLine}</p>
+          {time && <p>{englishPractice.buildTime(time)}</p>}
+          <OpenProject list={slug} href={listPath(slug)} places={places} locale={locale} />
+        </div>
+        <SignUpPreview locale={locale} />
+      </div>
+    </section>;
+  }
   return <section aria-labelledby="where">
-    <h2 id="where">{where}</h2>
+    <h2 id="where">{words.where}</h2>
     <div className="practice-choices">
       <div className="practice-start">
         <div>
-          <h3>{fromZero}</h3>
-          <p>做一个课程报名系统。先做出能打开的网页，再一版一版加。</p>
-          <ol className="practice-track">{versions.map(({ name }) => <li key={name}>{name}</li>)}</ol>
-          <OpenProject list={slug} href={listPath(slug)} places={places} />
+          <h3>{words.fromZero}</h3>
+          <p>{words.fromZeroLine}</p>
+          {versions.length > 0 && <ol className="practice-track">{versions.map(({ name }) => <li key={name}>{name}</li>)}</ol>}
+          <OpenProject list={slug} href={listPath(slug)} places={places} locale={locale} />
         </div>
-        <SignUpPreview />
+        <SignUpPreview locale={locale} />
       </div>
       <div className="practice-gap">
-        <h3>{fillGap}</h3>
-        <p>学过，但 Git、SQL 总有一块不踏实。</p>
-        <ul className="practice-topics">{['git-and-github', 'sql-and-postgres', 'debugging'].map(practiceList).map(list =>
-          <li key={list.slug}><TextLink href={listPath(list.slug)}>{list.name}</TextLink></li>)}</ul>
-        <a className={textAction()} href="#fields">挑一样来补 <span aria-hidden="true">›</span></a>
+        <h3>{words.fillGap}</h3>
+        <p>{words.fillGapLine(gaps.some(list => list.slug === 'sql-and-postgres'))}</p>
+        {gaps.length > 0 && <ul className="practice-topics">{gaps.map(list =>
+          <li key={list.slug}><TextLink href={listPath(list.slug)}>{list.name}</TextLink></li>)}</ul>}
+        <a className={textAction()} href="#fields">{words.pickOne} <span aria-hidden="true">›</span></a>
       </div>
     </div>
-    <p className="practice-later">以后写：想做得稳、想练取舍、在找工作。</p>
+    {words.later && <p className="practice-later">{words.later}</p>}
   </section>;
 }
 
-function Field({ name, open }: { name: string; open: boolean }) {
+function Field({ name, open, locale }: { name: string; open: boolean } & InLocale) {
+  const { lists: practiceLists, listState, listPath } = practiceEditions[locale];
   const lists = practiceLists.filter(list => list.field === name);
-  return <li style={{ '--lists': lists.length } as CSSProperties}><PracticeField name={name} state={fieldState(lists)} open={open}>
-    <ul className="practice-topics">{lists.map(list => <li key={list.slug}>{listState(list) === 'empty' ? <span>{list.name}<small>还没写</small></span>
+  return <li style={{ '--lists': lists.length } as CSSProperties}><PracticeField name={name} state={fieldState(lists, locale)} open={open}>
+    <ul className="practice-topics">{lists.map(list => <li key={list.slug}>{listState(list) === 'empty' ? <span>{list.name}<small>{practiceWords[locale].notWritten}</small></span>
       : <TextLink href={listPath(list.slug)}>{list.name}</TextLink>}</li>)}</ul>
   </PracticeField></li>;
 }
 
-/** The first page of 动手做. Accepted Figma frames 1284:4394, 1284:4746 and 1284:4959. */
-export function PracticeIndex() {
-  const places = allPlaces();
-  return <SeriesPage className={practiceIndex()} locale="zh">
-    <ReaderLandingHeader locale="zh" section="practice" entrance />
+function NewestUpdates({ locale }: InLocale) {
+  const words = practiceWords[locale].front;
+  return <section aria-labelledby="updates">
+    <h2 id="updates">{words.updates}</h2>
+    <ul className="practice-updates">{practiceUpdates().map(row => <li key={row.date + row.href}><Link prefetch={false} href={row.href}>
+      <strong>{row.name}</strong>{' '}
+      <span className="update-change"><UpdateChange row={row} /></span>{' '}
+      <time dateTime={row.date}>{monthAndDay(row.date, locale)}</time>
+    </Link></li>)}</ul>
+    <TextLink href={updatesPath(locale, 'practice')}>{words.allUpdates(sectionName('practice', locale), updatesName[locale])} <span aria-hidden="true">›</span></TextLink>
+  </section>;
+}
+
+/** Before the directions open, each stage goes straight to its first topic. */
+function ProjectStages() {
+  const { project, topicPath } = practiceEditions.en;
+  return <section aria-labelledby="stages">
+    <h2 id="stages">{englishPractice.stages}</h2>
+    <ol className="practice-front-stages">{project.stages.map(({ name, start, end, result }, i) =>
+      <li key={name}><Link prefetch={false} href={topicPath(project, project.topics[start - 1].id)}>
+        <span aria-hidden="true">{i + 1}</span>
+        <strong>{name}</strong>
+        <small>{result}</small>
+        <span>{practiceWords.en.topics(end - start + 1)} <span aria-hidden="true">›</span></span>
+      </Link></li>)}</ol>
+  </section>;
+}
+
+function RelatedChapters() {
+  return <section aria-labelledby="chapters">
+    <h2 id="chapters">{practiceWords.en.project.chapters}</h2>
+    <ul className="practice-front-chapters">{projectChapters('en').map(({ id, title, href, number }) =>
+      <li key={id}><Link prefetch={false} href={href}>
+        <small>{englishPractice.chapterPlace(number)}</small>
+        <strong>{title}</strong>
+        <span><span>{englishPractice.readChapter} </span><span aria-hidden="true">›</span></span>
+      </Link></li>)}</ul>
+  </section>;
+}
+
+/** Accepted Chinese frames 1284:4394, 1284:4746 and 1284:4959, and English A–C on page 25. */
+export function PracticeIndex({ locale }: InLocale) {
+  const words = practiceWords[locale].front;
+  const { root, allPlaces, fields, guide, moreInChinese } = practiceEditions[locale];
+  const places = allPlaces(), directions = directionLinks(locale);
+  const frontDoor = locale === 'en' && !directions.length;
+  return <SeriesPage className={practiceIndex()} locale={locale}>
+    <ReaderLandingHeader locale={locale} language={practicePair(locale, root)} section="practice" entrance />
     <div className="practice-body">
       <div className="practice-opening">
         <div>
-          <h1>{title}</h1>
-          <p>书里的事，自己做一遍。挑一个主题，把 prompt 贴给你的 AI，它一步一步带你做。</p>
-          <TextLink href={howToUsePath}>第一次来？先看怎么用</TextLink>
+          <h1>{words.title}</h1>
+          <p>{words.lead}</p>
+          <TextLink href={guide}>{words.howToUse}</TextLink>
         </div>
-        <ResumePractice places={places} pictures={placePictures(places)} />
+        <ResumePractice places={places} pictures={placePictures(places, locale)} locale={locale} />
       </div>
-      <StartingPoints places={places} />
-      <section aria-labelledby="directions">
-        <h2 id="directions">{hasDirection}</h2>
-        <ul className="practice-directions">{directionLinks().map(({ model, name, links }) => <li key={name}>
+      <StartingPoints places={places} locale={locale} />
+      {frontDoor ? <ProjectStages /> : <section aria-labelledby="directions">
+        <h2 id="directions">{words.hasDirection}</h2>
+        <ul className="practice-directions">{directions.map(({ model, name, links }) => <li key={name}>
           <PracticePicture model={model} />
           <h3>{name}</h3>
           <p>{links.map(({ href, label }) => <TextLink key={href} href={href} label={`${name} · ${label}`}>{label}</TextLink>)}</p>
         </li>)}</ul>
-      </section>
-      <section aria-labelledby="fields">
-        <h2 id="fields">{onlyOne}</h2>
-        <ul className="practice-fields">{practiceFields.map((name, i) => <Field key={name} name={name} open={i === 0} />)}</ul>
-      </section>
-      <p className="practice-notes">推荐用付费版的 Codex 或 Claude。免费版和别的 AI 也可以试，用量可能不够一次做完。AWS 和 AI API 另外收费，清单里会标出来。</p>
+      </section>}
+      {fields.length > 0 && <section aria-labelledby="fields">
+        <h2 id="fields">{words.onlyOne}</h2>
+        <ul className="practice-fields">{fields.map((name, i) => <Field key={name} name={name} open={i === 0} locale={locale} />)}</ul>
+      </section>}
+      {frontDoor && <RelatedChapters />}
+      {locale === 'zh' && <NewestUpdates locale={locale} />}
+      <p className="practice-notes">{words.costs}</p>
+      {moreInChinese && <TextLink href={practiceEditions.zh.root + '#fields'} hrefLang="zh-CN">{englishPractice.inChinese} <span aria-hidden="true">›</span></TextLink>}
     </div>
   </SeriesPage>;
 }

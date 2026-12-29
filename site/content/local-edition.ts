@@ -1,5 +1,7 @@
 import type { ChapterEntry } from './manifest.ts';
-export const localEntries: readonly ChapterEntry[] = [
+import { sourceDigest } from './source-digest.ts';
+
+const entries: readonly Omit<ChapterEntry, 'sha256'>[] = [
   {
     "id": "opening",
     "bookId": "work",
@@ -9,7 +11,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 1,
     "part": 0,
     "source": "book/revisions/zh/volume-one-r3-depth/00-before-we-start.md",
-    "sha256": "a90efbcd0b6fba13f0d1d524e0efc75913d7103e3b49bb28fd617900cc80cb7b",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "c898c81e448d4e18c5f51e5ed9d97cda5e80688b",
@@ -24,7 +25,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 2,
     "part": 1,
     "source": "book/revisions/zh/volume-one-r3-depth/01-a-page-and-a-system.md",
-    "sha256": "870108e1fdedc369abd78fbe4bf43b7fc2277f2f3beedf5259aca8b5b2b56ff6",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "7abb88c79bd6cecd883a5e3a7f8495aa42d1196b",
@@ -39,7 +39,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 3,
     "part": 1,
     "source": "book/revisions/zh/volume-one-r3-depth/02-browser-foundations.md",
-    "sha256": "62ceacf5a35671e6bd1c5c9868d1791efb5888115b6dfd48f4dec153ab2f7c83",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "7abb88c79bd6cecd883a5e3a7f8495aa42d1196b",
@@ -54,7 +53,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 4,
     "part": 1,
     "source": "book/revisions/zh/volume-one-r3-depth/p1-course-boundaries.md",
-    "sha256": "d01bf74674ae8fa5a80d95265e2bd904f7f49281281798247279df02df96a6e7",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -69,7 +67,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 5,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/p2-course-card.md",
-    "sha256": "9b142c0090b67531e19b76d7e7c603f1238f7fefe330a2b1e44ee18d2b492313",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -84,7 +81,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 6,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/p2-one-less-click.md",
-    "sha256": "c66280d9445936610244dd72558639c4c8fb78e37fe49f76c3e6bbc3b67cd9cf",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3529e23f2dcd682f12e0cad02c2bb62a220c7049",
@@ -99,7 +95,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 7,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/05-enrolment-controls.md",
-    "sha256": "4f897147cec8db2c4f456a266574191ee07e891cfa3b835485909d391e5d8b4f",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -114,7 +109,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 8,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/06-colour-token-intent.md",
-    "sha256": "00df389588866a7c028a5bb7a620b40a8deb8b8ab69f7fe66750f3e228e75c68",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -129,7 +123,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 9,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/p2-component-state.md",
-    "sha256": "bec87ab8a384e422f831b7811aa81de37127c4b1dd4ba96972596f0e27b36ef1",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -144,7 +137,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 10,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/p2-form-wait.md",
-    "sha256": "d9a830622fadb533eb6cf0cdc6bbf2fda2873e3397d3804271fbabe6e6e5d6d8",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "47215181601ef39679cd0105f1ad933bd710c8cf",
@@ -159,7 +151,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 11,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/p2-two-windows.md",
-    "sha256": "28dab667d83895adaf4486e61ff2f69f70a32b3366a748489764a7e4a842af3d",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3529e23f2dcd682f12e0cad02c2bb62a220c7049",
@@ -174,7 +165,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 12,
     "part": 2,
     "source": "book/revisions/zh/volume-one-r3-depth/p2-first-screen.md",
-    "sha256": "0a1a3df2177748d1e5639cf1be3b88b2ff374c12300505d7774e5aec19956c6f",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -189,7 +179,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 13,
     "part": 3,
     "source": "book/revisions/zh/volume-one-r3-depth/p3-request.md",
-    "sha256": "cc02f3c0e6e77b1822e454267fc69348ad9e36cdf14b49299e1789beeb661a87",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "263662ba61abe7d07d339b8b2da7950f47652cc4",
@@ -204,7 +193,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 14,
     "part": 3,
     "source": "book/revisions/zh/volume-one-r3-depth/04-api-contract.md",
-    "sha256": "1fc1da2e8c073643c532baa4993d2be5df9ce485a51aee5a83a8ef1d104acb25",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "e5e49f8945f6007021e9cfb69f09c7010aa6e3f8",
@@ -219,7 +207,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 15,
     "part": 3,
     "source": "book/revisions/zh/volume-one-r3-depth/p3-turn-page.md",
-    "sha256": "f3b77f76191c46cebb2a7ec9e9de3cdc92b5f15f997a6e5c4e86e11b1e282e14",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3bb261e93643bfeceac773a8fc286776f6106ba0",
@@ -234,7 +221,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 16,
     "part": 3,
     "source": "book/revisions/zh/volume-one-r3-depth/p3-private-handout.md",
-    "sha256": "f68184dbd0388988190373445f983795c91b8e967ea1a54bb02c7854426c3cb6",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "0b73de851a0a97edd0d9217e661ee950b7b8bed0",
@@ -249,7 +235,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 17,
     "part": 3,
     "source": "book/revisions/zh/volume-one-r3-depth/p3-callback.md",
-    "sha256": "034911ab1f0195b2b0f18069a77338ebe0145ba8d687ee4ea691c201b7fd7a2a",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "8feaa345220a73ea085b73cb8d67784b87cd8370",
@@ -264,7 +249,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 18,
     "part": 3,
     "source": "book/revisions/zh/volume-one-r3-depth/p3-new-file.md",
-    "sha256": "42b77e387d8acef258a778e3da4d235c1349cdddac4006fcc899933ffcc36c56",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "619dfaf6ae617bd8a3f62dcab83a84e5797b53ac",
@@ -279,7 +263,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 19,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-derived.md",
-    "sha256": "e5eb1810c9bda927d93dcbaa60767799c06f8afb7e7971b2b621c9c2c0eeedd2",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "ec21f0c04a25fe8aea7ec44c35817685958c7f73",
@@ -294,7 +277,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 20,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-enrolment-events.md",
-    "sha256": "856da77c5567f24887c1d54155cf2fdc87d25e5bf729d0e034272eace112b703",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "2388347229bc4ab3e0512c1ad0b345a8e11fb15b",
@@ -309,7 +291,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 21,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-last-seat.md",
-    "sha256": "5a04f8e2321ef28c79d3c08ebc50a03be08c6fecea8a422d963953262905d7aa",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3529e23f2dcd682f12e0cad02c2bb62a220c7049",
@@ -324,7 +305,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 22,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-roll-call.md",
-    "sha256": "254738d8d46597d2f21d93b4f5b63d62d1ce9b22ff34fabbf2de9f86912b832e",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "526b1fa20fae58aaa8c237c7ba9821f98c4d11f8",
@@ -339,7 +319,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 23,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-who-owns-the-row.md",
-    "sha256": "2c0254a151714271cec51fde63c81de3d476980aa0974a9e095310a54b580f0e",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "82c0cab8239f2163ed27a2b86d9be6719bfd1abb",
@@ -354,7 +333,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 24,
     "part": 4,
     "source": "book/revisions/zh/volume-one-r3-depth/p4-sunday-report.md",
-    "sha256": "5d9939d713029117f526212f6959e7e31664eec10a67c45d815dcdb62f87355f",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "ca627017418be2abe8ffbe701124bb44235c1879",
@@ -369,7 +347,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 25,
     "part": 5,
     "source": "book/revisions/zh/volume-one-r3-depth/p5-opening-time.md",
-    "sha256": "d5f3eaf19550a3d61342be27ca9772c44cf8742bf55b1108aeee767666c8c8af",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "8f73f4c7786065716d5d9254f5dd4a03816184ff",
@@ -384,7 +361,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 26,
     "part": 5,
     "source": "book/revisions/zh/volume-one-r3-depth/p5-first-minute.md",
-    "sha256": "dce6149f98a853f4ba179b0e5663a0174cebc89399f8132609f44235e17da9d0",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "fa57e5b0b381de08ef4dd66952ef2dffaaf2b32e",
@@ -399,7 +375,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 27,
     "part": 5,
     "source": "book/revisions/zh/volume-one-r3-depth/p5-receipt.md",
-    "sha256": "7060ad233fba24ccc43a6237d2888588ed27c2d322c14772be2ef410fd5118ff",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "fdbdb0d5e1eb4b325faf909f07dbb9d2a35b20d7",
@@ -414,7 +389,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 28,
     "part": 5,
     "source": "book/revisions/zh/volume-one-r3-depth/p5-handout-job.md",
-    "sha256": "2e63a37b353112174ef078c37ac84de310c1739a5b8a1be4e8469db38604dfce",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -429,7 +403,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 29,
     "part": 5,
     "source": "book/revisions/zh/volume-one-r3-depth/p5-two-imports.md",
-    "sha256": "65c2321b20359b656f11eddd173aa9188076ec3cec86f8e2b7532ba661033d7e",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "fd426420e3ef0bbca2a78878ed63a35a6f3d6540",
@@ -444,7 +417,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 30,
     "part": 5,
     "source": "book/revisions/zh/volume-one-r3-depth/p5-replay.md",
-    "sha256": "b060bd1f5269105acb10c3face314121ab09ee24799e59a7d7276f66900109cb",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "3f061fab31bdbad2a70565d8306dc7bf59a405d9",
@@ -459,7 +431,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 31,
     "part": 6,
     "source": "book/revisions/zh/volume-one-r3-depth/p6-room.md",
-    "sha256": "70114d9fbc9f71637ce36be63f99d4b4a6d0a945c368528e0dd8e7b366851840",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "99d9f4e60ae01999f652b9ff75dfcaeea2e9a169",
@@ -474,7 +445,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 32,
     "part": 6,
     "source": "book/revisions/zh/volume-one-r3-depth/p6-recoverable-worker.md",
-    "sha256": "1fa1c7758dead5e172e138e13fbd10fa791210d3e5ffde4692ade18a325cbd03",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "7abb88c79bd6cecd883a5e3a7f8495aa42d1196b",
@@ -489,7 +459,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 33,
     "part": 6,
     "source": "book/revisions/zh/volume-one-r3-depth/p6-converter-change.md",
-    "sha256": "373ecebe58158615451c2b7095182a9875496f8f9a149da49690701752eda253",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "43594257e3115190d1090dca218a6a7db3398ffc",
@@ -504,7 +473,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 34,
     "part": 6,
     "source": "book/revisions/zh/volume-one-r3-depth/p6-cost.md",
-    "sha256": "a7fea33f9f62ffa7ea6f9f753c1472b2bbcc27a268a4e067d434b56730ef1e8e",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "370374b8f0e8552e5d23d8102d5815d19412aaa8",
@@ -519,7 +487,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 35,
     "part": 6,
     "source": "book/revisions/zh/volume-one-r3-depth/p6-compatible-change.md",
-    "sha256": "e1dcbbfcec2327729fa9b3af5f3bb9dcd52b26dfcad3cc10301538e265ab6a15",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "25d183b269fa57ad99d9cd4c3087138f85ae0230",
@@ -534,7 +501,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 36,
     "part": 6,
     "source": "book/revisions/zh/volume-one-r3-depth/p6-release.md",
-    "sha256": "5ff39e4eede5185d3ee3b9cb3c21269c1f35d37ab45d2c7d2731c61afd3befcb",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "acc27683a53ca5a1a1dd956657dda001f5212eaf",
@@ -549,7 +515,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 37,
     "part": 7,
     "source": "book/revisions/zh/volume-one-r3-depth/p7-slow-search.md",
-    "sha256": "d7926edd0450cf0f1a82e052fa6c02764e7c2aa636b0ee8855ce3ed27e396a99",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "fdbdb0d5e1eb4b325faf909f07dbb9d2a35b20d7",
@@ -564,7 +529,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 38,
     "part": 7,
     "source": "book/revisions/zh/volume-one-r3-depth/p7-small-sample.md",
-    "sha256": "053d8139f0cf1c8c643f09dbfdcd68636a9ec48ad9f87f57bc6626d14c710717",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "88c96bb369ad6cff534c43a78fa004f13f931183",
@@ -579,7 +543,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 39,
     "part": 7,
     "source": "book/revisions/zh/volume-one-r3-depth/p7-queue-incident.md",
-    "sha256": "56c7a39f6ed7f27859a3467959f7ed241cb0e9d2c5e79edd90d2044a5981c9cb",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "fdbdb0d5e1eb4b325faf909f07dbb9d2a35b20d7",
@@ -594,7 +557,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 40,
     "part": 7,
     "source": "book/revisions/zh/volume-one-r3-depth/p7-return-traffic.md",
-    "sha256": "a9b60299482ae5b8db0d809d134c932dfa38b0b4e9260b31ffb743049cf7df8a",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "fc85f6ddc2d140f6b3cdfb2c822ff036e3e9f6e8",
@@ -609,7 +571,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 41,
     "part": 7,
     "source": "book/revisions/zh/volume-one-o1-samples/p7-restore.md",
-    "sha256": "5da28b06e6e83697cc7785652265cd8b3120a392bccadcc8a58191a87e806b1e",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "fa769b74a96be11ab28453ec7acd371578775d67",
@@ -624,7 +585,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 42,
     "part": 7,
     "source": "book/revisions/zh/volume-one-r3-depth/p7-reopen.md",
-    "sha256": "1481d8331a78728673dc93950f077fe98bd60db41d4d9c9d8491d6746547d336",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "5fcca54eb0cdf1676d7580b9032a3ec0479b0b68",
@@ -639,7 +599,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 43,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-ask.md",
-    "sha256": "38c87ec56aa7dab693431b7fa040c48def310622894d100f4e8594e640c58e87",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "72eda567547079df0c5b3fd6534335dc92c9737e",
@@ -654,7 +613,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 44,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-reschedule.md",
-    "sha256": "52363c6d6d42d11556f9134372fb8f53477af957156207476c250d3b2d13ff60",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "8e8b3eeb7b3e11955537c4e544bfbdb76243f493",
@@ -669,7 +627,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 45,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-stream.md",
-    "sha256": "0384f00d781dcac779dc3d4db9e149ecadc24dfdd871baf968900c0af32fb76c",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "7abb88c79bd6cecd883a5e3a7f8495aa42d1196b",
@@ -684,7 +641,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 46,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-handout-answer.md",
-    "sha256": "e5b1321b37c76cfb507f833331e9ebc7661627da0e9b37b6c54d5c64a662be1a",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "122289fef5d594df8e0451a4d44b012b90409981",
@@ -699,7 +655,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 47,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-good-answer.md",
-    "sha256": "7501dbc752944c427f8a2dce73c864de9d71a54686a0e74038d537350bb80723",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "75b857f174c1b3923c8169cd9a5f0962a7b2833a",
@@ -714,7 +669,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 48,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-release-decision.md",
-    "sha256": "eda82f4504e23253aee9ea89380adafcfd138cff6e0efe7a90c51bb49f913079",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "37eec2540f67c89d5c3938a95bf257b1ee259916",
@@ -729,7 +683,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 49,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/03-after-ai-finishes.md",
-    "sha256": "f2e6b280a3a45fd7e4b0a9da809b0a0ff9498611029be5b7f5ea61c6b52aa6db",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "9da33714c1c3d41ebdcc5fd7fc2a2a995cde9a26",
@@ -744,7 +697,6 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 50,
     "part": 8,
     "source": "book/revisions/zh/volume-one-r3-depth/p8-return-to-reader.md",
-    "sha256": "63ff2caeac963c8e0ee06d661315ee40e57244399668be35555268a2d7a04449",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "864719f50343df903dcac69e3c073008c5513fc0",
@@ -759,13 +711,16 @@ export const localEntries: readonly ChapterEntry[] = [
     "order": 51,
     "part": 9,
     "source": "book/revisions/zh/volume-one-r3-depth/closing.md",
-    "sha256": "ae25a70a1bb88cf863396d09e683a41c6f510706e6d16750ae005e40c293c062",
     "status": "reviewed-draft",
     "revision": "revised",
     "review": "7abb88c79bd6cecd883a5e3a7f8495aa42d1196b",
     "localPreview": true
   }
 ];
+
+/** Each text's SHA-256 is computed from its file, so an edit needs no other change. */
+export const localEntries: readonly ChapterEntry[] = entries.map(entry => ({ ...entry, sha256: sourceDigest(entry.source) }));
+
 export const originalSources: Readonly<Record<string, string>> = {
   "book/revisions/zh/volume-one-making-of/00-before-we-start.md": "opening",
   "book/revisions/zh/volume-one-making-of/01-a-page-and-a-system.md": "G01",
@@ -886,14 +841,12 @@ export const localFigurePaths: Readonly<Record<string, string>> = {
 };
 export const localAnnotations = {
   "p1-course-boundaries": {
-    "sourceHash": "d01bf74674ae8fa5a80d95265e2bd904f7f49281281798247279df02df96a6e7",
     "figures": [
       {
         "filename": "three-architecture-questions.svg",
         "sha256": "c74442ca8adbef4a7da8d16171c1ff21305b27e4651459bcd6427be684ace618",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 25,
         "starts": "这时后台可以跟网站跑在一台机器上",
         "caption": "图 3-1　页面何时生成、代码怎样分工、任务何时交接，是三个问题。部署几台机器要另看负载。",
         "alt": "公开课程介绍可提前生成 HTML，查看本人报名时再查个人记录。课程、报名和资料可以分别由三个模块负责，仍打成同一份程序发布。长讲义先保存原件和可靠登记预览任务，页面拿到任务号，后台工人接手。后台进程可以与网站同住一台机器，实际部署数量另看负载。"
@@ -901,14 +854,12 @@ export const localAnnotations = {
     ]
   },
   "p2-course-card": {
-    "sourceHash": "9b142c0090b67531e19b76d7e7c603f1238f7fefe330a2b1e44ee18d2b492313",
     "figures": [
       {
         "filename": "course-card-width-budget.svg",
         "sha256": "23ce4c70f4af774bffa20deb280c155c1cd22066f1345fbc23eaa5bc3250b781",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 13,
         "starts": "还有一个办法是这一级先用纯文字",
         "caption": "图 4-1　320 px 卡片先扣左右内边距。改用纯文字，标题与入口多出 112 px。",
         "alt": "卡片外宽 320 CSS px，暂不计边框，左右内边距各 16 px，内容宽 288 px。图文横排时，图宽 96 px、间距 16 px，标题与入口只剩 176 px。拿掉样例图和间距后，标题和入口可用回 288 px，标题能完整换行，入口留在标题后，卡片随内容长高。"
@@ -916,14 +867,12 @@ export const localAnnotations = {
     ]
   },
   "06-colour-token-intent": {
-    "sourceHash": "00df389588866a7c028a5bb7a620b40a8deb8b8ab69f7fe66750f3e228e75c68",
     "figures": [
       {
         "filename": "shared-colour-dependencies.svg",
         "sha256": "f5293fd0563ef18316e2323042cd6affd6fb5798abf4a82248afa2f26c93be8c",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 51,
         "starts": "这段替换前一段",
         "caption": "图 7-1　直接换共用的蓝色会改到更多地方。乙校的主要动作仍沿自己的用途名取紫色。",
         "alt": "两校共用同一组用途名。甲校的主要动作、链接和已选边框取蓝。乙校的主要动作覆盖为紫，链接和已选边框仍取共用蓝。只替换共用蓝色值时，甲校三处跟着换，乙校的链接和边框跟着换，主要动作仍取紫。此处主要动作包括报名和保存资料，只改报名时再为它单设一个用途名。"
@@ -931,14 +880,12 @@ export const localAnnotations = {
     ]
   },
   "p2-form-wait": {
-    "sourceHash": "d9a830622fadb533eb6cf0cdc6bbf2fda2873e3397d3804271fbabe6e6e5d6d8",
     "figures": [
       {
         "filename": "form-recovery-actions.svg",
         "sha256": "b8fd24f0055b71e7b6e83259dbdbbbc80e265e043d3b80391274f2480a23235c",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 13,
         "starts": "邮箱已经改好了，请求也出去了",
         "caption": "图 9-1　漏填邮箱域名时把焦点送回邮箱。提交无回音时，保留表单，在原操作区查询这次报名。",
         "alt": "小林少填邮箱域名，原输入留在字段里，焦点回到邮箱。他补好后提交，但没有收到回复。页面保留邮箱和周六场次，把原操作区换成“查询这次报名”。若焦点还在操作区，让键盘能找到查单入口。若小林已经移去看课程说明，就保留读到的位置。查单仍无回复，继续显示待确认。"
@@ -946,14 +893,12 @@ export const localAnnotations = {
     ]
   },
   "p2-two-windows": {
-    "sourceHash": "28dab667d83895adaf4486e61ff2f69f70a32b3366a748489764a7e4a842af3d",
     "figures": [
       {
         "filename": "two-windows-facts-and-draft.svg",
         "sha256": "c80fa0454d4954ed67798f88a5d0487ad2056e124e0f8efe9594aa66ad21842e",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 21,
         "starts": "让小林再演一次",
         "caption": "图 10-1　右窗查回周六的有效报名，同时留住学员正在比较的周日改签草案。",
         "alt": "同一位学员在左窗已收到周六报名确认，右窗留着尚未提交的周日改签草案。同会话通知只提示状态可能变了。切回右窗时按学校、课程和当前学员向服务重新查询。查回周六的有效报名后，右窗显示这个事实，仍可保留正在选的周日草案。"
@@ -961,14 +906,12 @@ export const localAnnotations = {
     ]
   },
   "p2-first-screen": {
-    "sourceHash": "0a1a3df2177748d1e5639cf1be3b88b2ff374c12300505d7774e5aec19956c6f",
     "figures": [
       {
         "filename": "shared-page-personal-data.svg",
         "sha256": "035731f8bcc99130459bee4738b747c95d7f0bdb672fbf174f110f51858ac81d",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 29,
         "starts": "在这个页面里，把私有那格移出来",
         "caption": "图 11-1　同一课程地址可以共用公开介绍。个人报名先核身份，既可在服务端先查，也可由浏览器后查。",
         "alt": "小林和另一位学员打开同一课程地址，小林已报名，另一位只是看介绍。公开介绍可用预先生成、可共用的 HTML。个人报名先核身份，只交本人有权读的记录。服务端可以先查报名再生成 HTML，也可以等浏览器收到文档和脚本后再请求。标题可见、详情可操作与报名显示各自核对。"
@@ -976,14 +919,12 @@ export const localAnnotations = {
     ]
   },
   "p3-turn-page": {
-    "sourceHash": "f3b77f76191c46cebb2a7ec9e9de3cdc92b5f15f997a6e5c4e86e11b1e282e14",
     "figures": [
       {
         "filename": "cursor-after-insert.svg",
         "sha256": "173a94c620ac03e87af558d597bf23730eb97949177275c269ef83a36cd14292",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 9,
         "starts": "也可以让第一页附上一个游标",
         "caption": "图 14-1　新课程插到最前后，按位置跳过两门会重复乙。保持已核准的学校范围、筛选和排序，从乙的游标继续会得到丙、丁。",
         "alt": "目录原来按甲、乙、丙、丁排列，第一页给出甲和乙。戊插到最前后，按位置跳过戊和甲会得到乙和丙，乙重复。继续使用同一已核准学校的筛选与排序，从乙的游标往后得到丙和丁，排在前面的戊不会出现在这两页。同日按课程编号排序，两页不是固定快照。换学校要重新核对查看资格，再使用新游标。"
@@ -991,14 +932,12 @@ export const localAnnotations = {
     ]
   },
   "p3-callback": {
-    "sourceHash": "034911ab1f0195b2b0f18069a77338ebe0145ba8d687ee4ea691c201b7fd7a2a",
     "figures": [
       {
         "filename": "vendor-to-reader.svg",
         "sha256": "e8f521c4744cfc25f39357a7bf275496a10fc9cc1f9c2235e6891263fdd1e6d7",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 29,
         "starts": "让王老师拿 J7 查一回",
         "caption": "图 16-1　学校先收 E17，再取回并核对六页。同次提交发布清单和待发 P18 后，用有权学员的入口验读。",
         "alt": "转换商完成委托 V90 并送达通知 E17。学校核实来信与本地任务，持久登记 E17 后确认收件，预览仍待取回。学校工作号 J7 对应甲校源版本 H2。取回六页并核对版本与可读性后，学校同次提交发布清单和待发事件 P18，P18 关联原通知 E17。最后用有权学员的正常课程入口核对六页都能读。"
@@ -1006,14 +945,12 @@ export const localAnnotations = {
     ]
   },
   "p3-new-file": {
-    "sourceHash": "42b77e387d8acef258a778e3da4d235c1349cdddac4006fcc899933ffcc36c56",
     "figures": [
       {
         "filename": "upload-and-current-version.svg",
         "sha256": "ce90952a935a3c4105b75def17354064bb3109510d46d6f7d3e9cbd260e8e48b",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 21,
         "starts": "甲校摄影班的助教早上下载了 H1",
         "caption": "图 17-1　H2 先存到独立位置。真正发布时，在同一次写入里核对当前仍是 H1，再把课程页切到 H2。",
         "alt": "学员最初读已发布的 H1，修订版上传到独立位置 H2。上传未完成或写发布记录失败时，课程页仍指向 H1。H2 上传完、核对好并获准发布后，同一次写入检查当前是否仍是 H1。成功切换后学员读 H2。若当前已经变了，基于旧版的草稿更新零行。"
@@ -1021,14 +958,12 @@ export const localAnnotations = {
     ]
   },
   "p4-derived": {
-    "sourceHash": "e5eb1810c9bda927d93dcbaa60767799c06f8afb7e7971b2b621c9c2c0eeedd2",
     "figures": [
       {
         "filename": "unpublish-before-replay.svg",
         "sha256": "b0e9a401aacc070f78907133b7aa63e89eee0465dacfa2c82480144fd07a4ccf",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 37,
         "starts": "再用四张纸单独演一次撤回新版",
         "caption": "图 18-1　目标索引保留撤下序号 3，并在写入时比较序号。重送的发布消息只有序号 2，已撤下的正文和摘要不会加回来。",
         "alt": "第一版发布序号是 1，第二版发布序号是 2。撤下第二版记为序号 3，索引移除正文和摘要，保留序号 3 的撤下标记。旧的发布第二版消息重送，仍是序号 2。索引在写入时同时比较序号。2 早于 3，旧消息不能把已撤下的内容加回。"
@@ -1036,14 +971,12 @@ export const localAnnotations = {
     ]
   },
   "p4-enrolment-events": {
-    "sourceHash": "856da77c5567f24887c1d54155cf2fdc87d25e5bf729d0e034272eace112b703",
     "figures": [
       {
         "filename": "three-enrolment-counts.svg",
         "sha256": "082629f12616ce5ea3800ef6a27dd474071e42942fa0ba8d5b97012edcdcbc80",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 29,
         "starts": "假定放学前有两个学员，小林真点两次，另一位学员真点一次",
         "caption": "图 19-1　星期五有三次点击、两条创建记录、一次成功提示。另一位学员晚间取消，明早的有效名单只剩一人。",
         "alt": "星期五，同一场课，小林点两次确认报名，另一位学员点一次，共三次。两人各成功创建一条报名，共两条。当场只有另一位学员的手机显示成功，共一次。那位学员晚上取消后，明早有效名单剩一人，星期五创建的报名仍是两条。"
@@ -1051,14 +984,12 @@ export const localAnnotations = {
     ]
   },
   "p4-who-owns-the-row": {
-    "sourceHash": "2c0254a151714271cec51fde63c81de3d476980aa0974a9e095310a54b580f0e",
     "figures": [
       {
         "filename": "title-and-confirmation-snapshot.svg",
         "sha256": "c6ea3e61f678eb837b07716e3dfdcc88ecc9b293f10ed35f4de541dc96a7c663",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 13,
         "starts": "有个颇实用的混合",
         "caption": "图 22-1　课程改名从一个权威入口办理。当前目录读新名字，历史确认单留住报名时写下的名字。",
         "alt": "甲校从有权修改课程的入口把“周末摄影”改为“周末摄影：海边实拍”。当前目录按稳定课程编号读取现名，热门列表的派生卡片带着来源修订号并按当前标题更新。已经发出的历史确认单保存报名当时写下的“周末摄影”。"
@@ -1066,14 +997,12 @@ export const localAnnotations = {
     ]
   },
   "p5-two-imports": {
-    "sourceHash": "65c2321b20359b656f11eddd173aa9188076ec3cec86f8e2b7532ba661033d7e",
     "figures": [
       {
         "filename": "batch-book-page.svg",
         "sha256": "68bade944805caea4b5d1ce1344c5e751673ecf61a5e2e9d3399cbf4a6d41d6f",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 13,
         "starts": "再来看三种“再来一遍”",
         "caption": "图 28-1　原件未换，核对后只补第四页。原件换了，只重做这一册。",
         "alt": "批次 B7 有一百本讲义，九十九本完成，一本待处理。项目 B7-03 指出第三册及其源版本，失败位置在这册第四页。原件没换时先核对其余页面的登记和产物，再只补第四页。如果老师换了原件，就只处理这一本的新版本。其余九十九本保留原结果。"
@@ -1081,14 +1010,12 @@ export const localAnnotations = {
     ]
   },
   "p5-replay": {
-    "sourceHash": "b060bd1f5269105acb10c3face314121ab09ee24799e59a7d7276f66900109cb",
     "figures": [
       {
         "filename": "replay-one-subscription.svg",
         "sha256": "ebd8d367681a3ddbfb8b31a226bf03322d8cc23835c0561e70d00f1eaecbe892",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 44,
         "starts": "现在可以回答那位想点",
         "caption": "图 29-1　P18 分别交给索引和通知。只缺搜索结果时，只补索引这一栏，并核对已处理的通知没有重发。",
         "alt": "学校核验并发布甲校 H2，在同一次提交中记录预览已可读的 P18 事件。索引订阅写入未成功，通知订阅已处理 P18。修复只补索引订阅，按当前版本写入，再用学员身份复搜，同时核对已处理的 P18 通知没有重发。"
@@ -1096,14 +1023,12 @@ export const localAnnotations = {
     ]
   },
   "p7-slow-search": {
-    "sourceHash": "d7926edd0450cf0f1a82e052fa6c02764e7c2aa636b0ee8855ce3ed27e396a99",
     "figures": [
       {
         "filename": "nested-request-duration.svg",
         "sha256": "4d0fd993dc43fbbe5853095ca79d17254fdfc65e82c7773c9a50fae267ecc437",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 20,
         "starts": "再沿着这笔请求的编号 Q51 查服务端",
         "caption": "图 36-1　同一笔 Q51 的查询约 70 毫秒，已经包含在应用处理约 180 毫秒里。",
         "alt": "同一请求号 Q51 对照浏览器与服务端。浏览器从发出到收全用 400 毫秒。应用处理到送出约 180 毫秒，其中约 70 毫秒是查询。其余约 220 毫秒的具体去向还待查，可能包括传输、网关等待或未量到的工作。按下到浏览器发出另等了 1.8 秒，收全到卡片可打开另用 0.2 秒。方框只表示耗时包含关系，两只钟未对齐。"
@@ -1111,14 +1036,12 @@ export const localAnnotations = {
     ]
   },
   "p7-small-sample": {
-    "sourceHash": "053d8139f0cf1c8c643f09dbfdcd68636a9ec48ad9f87f57bc6626d14c710717",
     "figures": [
       {
         "filename": "trace-and-handout-search.svg",
         "sha256": "a572fd69fd01763849ef4f0e94063a115cb1ce9861b8b373f70387e34698dc40",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 19,
         "starts": "顺着索引版本查",
         "caption": "图 37-1　用 Q51 对上小林那次慢请求，再用同一学员身份核对讲义原件和搜索结果。",
         "alt": "三条记录中，甲校 Q51 对上小林那次搜索。存储等了两秒的乙校 Q83 是另一笔请求，甲校周报也是另一种工作。缺 Q51 的追踪时，请求内部耗时仍待查。为查讲义，两次都用与小林同权的测试学员。班级资料页可以打开 H2，搜索请求成功但结果为空。索引已收录 H2，搜索仍带着周六班条件。只把班级条件刷新为周日，再搜就找到了 H2。"
@@ -1126,14 +1049,12 @@ export const localAnnotations = {
     ]
   },
   "p8-stream": {
-    "sourceHash": "0384f00d781dcac779dc3d4db9e149ecadc24dfdd871baf968900c0af32fb76c",
     "figures": [
       {
         "filename": "late-answer-fragments.svg",
         "sha256": "22fb03757a8b5b8f3fcd6cf2aeeb61966476cae3119ff27b606e3982e91835f3",
         "nodeType": "paragraph",
         "place": "after",
-        "line": 27,
         "starts": "比如 S2 正在显示",
         "caption": "图 44-1　叫停 S1 后另开 S2。迟到的旧片段不混进新回答，迟到的结束消息也不改旧回答的状态。",
         "alt": "小林叫停 S1，页面保留已显示的文字并标为“已停止”。他另开 S2，页面正在显示“请到乙校教学楼”。随后带 S1 标识的“下雨时改走南门”才到。页面按生成标识分开两次回答，这段话不写进 S2，S1 也不再添字。迟到的结束消息不会把 S1 改为已完成。页面已停止更新 S1，远端是否停下仍未知。"

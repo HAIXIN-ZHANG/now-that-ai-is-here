@@ -38,15 +38,15 @@ export default function App() {
     <main>
       <h1>课程报名</h1>
       <section>
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p>还剩 3 位</p>
       </section>
       <section>
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p>还剩 3 位</p>
       </section>
       <section>
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p>还剩 3 位</p>
       </section>
     </main>

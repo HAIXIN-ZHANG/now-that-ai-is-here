@@ -5,69 +5,63 @@ This repository holds three works by one author, a practice section for people s
 - **Volume I:** 《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*
 - **The production guide:** 《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*
 - **Volume II, a serial:** 《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*
-- **Practice section:** 动手做, checklists and prompts for the reader's own AI. Chinese for now.
+- **Practice section:** 动手做, checklists and prompts for the reader's own AI. In Chinese, with one list of 25 topics also in English.
 
 Use [the series name](docs/decisions/pdr-007-titles-and-positioning.md#series-identity) for the project and the titles above for individual books. The GitHub repository and Pages base use `now-that-ai-is-here`.
 
 The [roadmap](docs/roadmap.md) sets the order of work, the [decision records](docs/decisions/README.md) explain the choices, the [vision](docs/project-vision.md) says who each part is for, and the [task queue](docs/tasks/README.md) holds the work.
 
-## Roles and groups
+## Who does what
 
-The author decides goals, voice, scope and publication. Direction and acceptance comprise the PM, Designer and Final Reviewer. The Tech Lead coordinates Execution with the Developer, Visual Designer and Writer. [Current setup](docs/team.md#current-setup) assigns tools [by role](docs/decisions/pdr-008-roles-and-modes.md#amendment--assign-tools-by-role-1-december-2026). One tool can hold several roles. Only the author changes the Final Reviewer. Keep execution, first review and acceptance in separate sessions. The lead coordinates one engineering task at a time alongside writing and design.
+| Work | Tool today | Recommended strength |
+| --- | --- | --- |
+| **Main work:** plans, builds, writes, draws, tests and fixes | Claude. One main session plans, checks and combines; each lasting line of work has its own session | The main model at high effort. Medium or a smaller model for simple, mechanical jobs |
+| **Review:** reads, tests and reports, and changes nothing | Codex, in one session with its own subagents | The main model at high effort |
 
-All tools follow this file. Other entry files such as `CLAUDE.md` import `@AGENTS.md` on one line.
+The author decides goals, voice, scope and publication, and can swap the tools in a sentence. Update this table when that happens.
 
-## Starting work
+- **Lasting work gets its own session**, such as the books, the study topics or the component library, so that the author can open it and give notes there. Short jobs stay in the session or go to a subagent. The author asked for this on 29 December 2026. Open a session for a new line of work only when they agree to it.
+- **Each session has its own worktree and branch.** It reports to the main session, which reads the change, runs the checks and combines it.
+- **Whoever made a thing does not have the last word on it.** The main session checks what the others made by reading the change itself. Codex reviews before every release and before anything hard to undo. If no reviewer is available, say what was not checked and let the author decide.
+- **The two tools pass notes in `mailbox/`** in the author's main checkout: Claude writes `to-execution.md` and Codex writes `to-direction.md`. The author says when to read it.
+- **Tell the author everything in the chat:** the result, what was not checked, and any decision with a recommendation.
 
-The books and site are a personal interest project. Do not plan marketing or promotion.
-1. Read the [order of work](docs/roadmap.md#order-of-work--rules-for-every-role-and-ai). Finish the current phase first. Put later ideas in the backlog. Ask when unsure. Apply the [current scope and holds](docs/roadmap.md#current-holds) before acting on an older plan.
-2. Use [team setup](docs/team.md#setting-up-a-team) only when requested. Confirm roles and obtain approval before creating sessions. Otherwise read Current setup, take the assigned role and state role, task, branch and base commit in one line.
-3. Read your [role card](docs/roles/), [queue](docs/tasks/README.md), task and current approvals on the task branch. Historical briefs never restart work. Direction and the Tech Lead check the other group's [mailbox](docs/collaboration.md#shared-mailbox) at startup, before handoff and on request. The lead rereads it on every resume. Follow pointers to the actual task or PR.
-4. Before [taking over](docs/collaboration.md#taking-over), confirm the prior session stopped. Check the Handoff against PRs, reviews, CI, worktrees and unfinished local work. Report unavailable checks. Preserve unknown work and ask.
-5. [Claim](docs/collaboration.md#the-loop) only queued or explicitly requested work before editing. Record scope, owner and branch. Use one editing session per task in `.local/worktrees/<task-id>`. Reuse it on takeover. Never edit the author's checkout.
+## Before starting
 
-## Working rhythm
+1. Read the [roadmap](docs/roadmap.md) for the order of work and [what is on hold](docs/roadmap.md#current-holds). New ideas go in its list. This is a personal interest project, so plan no marketing.
+2. Work on a branch in `.local/worktrees/<task>`, never in the author's checkout. One writer edits a worktree at a time.
+3. When you continue someone else's work, first check that they have stopped, then look at the branch, open pull requests and uncommitted changes. Leave work you cannot place as it is, and ask.
 
-The author set this rhythm on 2 December 2026. Follow the [checkpoints](docs/collaboration.md#checkpoints) and [independence rules](docs/collaboration.md#independence).
+## Ask the author first
 
-- **Deliver.** The Developer, Visual Designer and Writer report directly to the Tech Lead when a step is done, when blocked and before allowance runs out. Update your own row in `mailbox/execution-status.md`. In the [Handoff](docs/collaboration.md#execution-handoffs) record owner, base, branch, revision, unsaved or unpublished work, checks, attempts, gaps and next action. Preserve a safe checkpoint. A note alone is insufficient.
-- **Review.** The Tech Lead follows each assignment through first review before assigning its next step. Check every requirement against the actual work. Give commands, files, lines and results. Label samples and omissions. For reader changes check the actual journey, recovery and edge case. Record the environment and reader impact. For defects note location, severity, impact and owner. Return them for correction and independent retest. Check every session before stopping. Reassign stalled or exhausted sessions after takeover.
-- **Continue independent work.** The lead decides, checks and records read-only diagnostics, local changes, tests and rework within scope. At segment end or an earlier required checkpoint, send one [stage report](docs/collaboration.md#stage-reports) with verdict, evidence and recommendations. The Final Reviewer records the verdict and the PM replies. Keep required manuscript, design, reader, security and release reviews. Routine local work may continue after first review. Apply the stricter gate to mixed changes. Record non-independent verdicts. For high-risk work involving the reviewer's tool, obtain an uninvolved tool's check or the author's decision on the disclosed gap.
-- **Communicate.** Each group gives its outcome and bundles author decisions, recommendations and steps [in chat](docs/collaboration.md#talking-with-the-author). Keep the mailbox to short, open pointers between groups with the task, revision and next decision. Record evidence and decisions in the task. After a reply, Direction may send only “Claude 已回复，请看信箱 HH:MM 版” through the author's app to the lead's chat. Never overwrite typing. The reminder grants no approval.
-- **Wait only where required.** Pause affected work for approval, a required review, a change of scope, style or copy, or a blocker still present after two fixes. Before ending a turn waiting for the author, Direction or allowance, say in one line who owes what and what the author should do.
+- Push, pull request, merge, release or deployment.
+- Deleting, cleaning up or restoring anything you did not make, in the repository or in Figma. Give the exact list.
+- Deleting any document in the repository, including one you made yourself. Give the exact list.
+- Sending project material to an outside service.
+- Drawing in Figma, or unlocking anything there.
+- Installing, paying, creating accounts, and changing access, settings or CI.
+- New copy, or a change of scope or style.
 
-## Design and private material
+Approval comes only from the author's own words, to the session that will act, for that action and version. A note, a subagent or another session cannot give it, and an old approval is never used again. After a restart, check the real state before acting. Leave the author's chats alone.
 
-Change [Figma first](docs/decisions/pdr-011-figma-first.md). The [Designer](docs/decisions/pdr-013-design-split.md) proposes and supplies references, the Visual Designer draws via the [official connection](docs/design/v4/figma-plan.md#current-route), the author accepts, then code follows unless the author explicitly permits a local trial. A trial grants no acceptance. Preserve the [V4 HTML backup](docs/design/v4/reader-v4-design.html) and [status](docs/design/v4-status.md).
+For the main work, everything else, such as reading, local changes and local tests, needs no approval. The reviewer changes nothing.
 
-In the same confirmed Figma file, the authorised tool may inspect, take snapshots, reload and save named versions (2 December 2026). Drawing, deletion, cleanup, recovery and unlocking require separate approval.
+## Rules that always hold
 
-Never commit the author's design system. Its ignored copy is in the main checkout's `.local/design-system/` (`../../design-system/` from a standard task worktree).
-
-## Where documents live
-
-Under [T-015](docs/tasks/T-015-consolidate-history.md) (author, 1 December), keep working rules here, requirements and [lasting decisions](docs/product/volume-one-public-edition.md#current-decisions) in the [PRD](docs/product/volume-one-public-edition.md), milestones and priorities in the [roadmap](docs/roadmap.md), and technical standards, tests, security and releases in [Engineering](docs/engineering.md). Update and link these instead of adding Markdown. Current sources apply until superseded.
-
-Allow one [file per active task](docs/tasks/TEMPLATE.md) for Brief, Approvals, Handoff and Review. On completion transfer lasting facts with sources before proposing retirement. Retain manuscripts and writing sources, public files, licences, security policy, required tool files and active design references separately. Keep temporary notes in `.local/`, outside public builds. Ignoring files does not restrict access. Task records must support recovery without private conversations. Never delete tracked documents without the author's approval of the exact list.
-
-## Hard rules
-
-- Leave chat management to the author. Do not archive, delete or bulk-close any chat, including your own, unless the author explicitly requests that action and names each affected chat in the current conversation. A task reaching Stopped or Done is only a status update.
-- After a restart, interruption or context compaction, verify the current request, task, handoff and actual state before acting. Never replay a past cleanup, deletion or release from history or a summary. Match any pending sensitive action to the author's current instruction, exact targets and remaining scope. If uncertain, leave the affected items untouched and continue independent work.
-- Whoever executes a task never reviews it.
-- Obtain [direct authorisation](docs/collaboration.md#hand-off-rules) for scope, style or copy changes, push, PR, merge, publication, deployment, external calls, payment, paid services, installation, CI or access changes, deletion, cleanup, recovery and unlocking. Record scope, recipient, date and applicable revision. Renew sensitive approvals on a tool change.
-- Before merging or publishing, check exact files and contents against the target, including generated output. Give the author the full head, scope, review, CI and release impact. Confirm approval for that revision and action. Recheck a changed head. [Pages releases](docs/release.md#ci-and-manual-release) are manual. Silence or a relay grants no approval.
-- Never weaken branch protection or checks to get something merged.
-- For each scope and revision distinguish assignment, first review, final acceptance, CI, merge and verified deployment. Record only observed facts, including the actual public release ID.
-- Simulated readers produce hypotheses, never acceptance or reader evidence.
-- Keep credentials, private transcripts, private recovery paths and unnecessary personal details out of this public repository. Identify responsibility by role, tool and a non-sensitive session label. Omit private conversation IDs.
-- Do not invent sources, measurements, readers or experience. Distinguish documented behaviour, experiments, assumptions and recommendations.
+- Say what you ran and what happened. Never call an unrun check passed. Review, CI, merge and release are separate facts.
+- Never weaken a check or branch protection to get something through.
+- Invent no sources, measurements, readers or experience. Simulated readers are guesses, not evidence.
+- Keep credentials, private conversations, private paths and personal details out of this public repository.
+- The author's design system is private. Its copy is in `.local/design-system/` of the main checkout and is never committed.
+- **Figma first:** change the design there, and build once the author has accepted it. [Why](docs/decisions/pdr-011-figma-first.md).
+- **Few documents:** rules live here, product decisions in the [PRD](docs/product/volume-one-public-edition.md), order and status in the [roadmap](docs/roadmap.md), code, tests and releases in [Engineering](docs/engineering.md). Update one of these before adding a file.
 
 ## Language and voice
 
-- Answer in the user's language. Formal project documents and code comments are English-first.
-- Manuscripts are Chinese-first. English is a contextual adaptation of a stable Chinese source, checked for meaning, certainty and comic timing.
-- All three works are light, literary, a little humorous and never like a manual. Start from an observable moment, explain the mechanism precisely enough to check, and keep the author's uncertainty.
-- Review the plan before the draft. Return changes in mechanism, evidence or scope to planning. The author gives the voice pass. Follow the [content contract](docs/content-contract.md) for admission. Label teaching assumptions and cite checkable claims. Use the [editorial brief](book/planning/editorial-brief.md) and the author's [voice sample](book/planning/samples/zh/tomorrow-voice-reference.md).
-- Reader-facing copy follows the edition in the URL. State chapter and translation availability accurately.
-- Design files, pages and layers use English names. Put an English reviewer caption below each Chinese screen, outside the reader interface.
+- Answer in the author's language. Documents, commits and code comments are in English.
+- Manuscripts are written in Chinese first. English is an adaptation that keeps the meaning, the certainty and the comic timing.
+- The books are light, literary and a little humorous, and never read like a manual. Start from something seen, explain it precisely enough to check, and keep the author's uncertainty. Use the [editorial brief](book/planning/editorial-brief.md) and the [voice sample](book/planning/samples/zh/tomorrow-voice-reference.md). The author has the last voice pass.
+- A page speaks the language of its address, and says honestly what is available.
+- Figma files, pages and layers have English names, with an English caption below each Chinese screen.
+
+All tools follow this file. `CLAUDE.md` only imports it. Older pages speak of a PM, Tech Lead, Writer or Developer: read those as the main session, and a Final Reviewer as the reviewer.

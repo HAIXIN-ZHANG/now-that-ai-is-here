@@ -1,12 +1,15 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import type { PracticeLocale } from '../../config/practice-words.ts';
 import type { PracticePlace } from '../../content/practice.ts';
 
-// Topic ids do not depend on language, so one record serves every edition. It never leaves the device.
+// Topic ids do not depend on language, so this record serves every edition. It never leaves the device.
 const key = 'vctw.practice.v1';
 // When the last place was kept. It has a key of its own, so that the record above stays as every version wrote it.
 const activityKey = key + '.activity';
+// The prompts that were copied, as language/topic: each language has a prompt of its own. Their pages then point to the help.
+const copiedKey = key + '.copied';
 const changeEvent = 'practice-progress-change';
 type Progress = { last: string | null; known: readonly string[]; checked: readonly string[] };
 const empty: Progress = { last: null, known: [], checked: [] };
@@ -44,7 +47,7 @@ function write(next: Progress) {
 }
 
 function subscribe(update: () => void) {
-  function external(event: StorageEvent) { if (event.key === key || event.key === activityKey || event.key === null) update(); }
+  function external(event: StorageEvent) { if (event.key === null || [key, activityKey, copiedKey].includes(event.key)) update(); }
   window.addEventListener(changeEvent, update);
   window.addEventListener('storage', external);
   return () => { window.removeEventListener(changeEvent, update); window.removeEventListener('storage', external); };
@@ -55,6 +58,23 @@ export function rememberPlace(id: string) {
   try { window.localStorage.setItem(activityKey, JSON.stringify({ last: id, readAt: Date.now() })); }
   catch { /* Only the order of two places on the home page depends on it. */ }
   write({ ...read(), last: id });
+}
+let copiedNow: readonly string[] = []; // This visit's, for a browser that keeps nothing.
+/** Records from before English had prompts name only the topic. Those prompts were Chinese. */
+export const parseCopied = (raw: string | null) => names(JSON.parse(raw ?? '[]')).map(id => id.includes('/') ? id : 'zh/' + id);
+function copiedPrompts(): readonly string[] {
+  try { return parseCopied(window.localStorage.getItem(copiedKey)).concat(copiedNow); }
+  catch { return copiedNow; }
+}
+const promptOf = (topic: string, locale: PracticeLocale) => locale + '/' + topic;
+export const useCopied = (topic: string, locale: PracticeLocale) =>
+  useSyncExternalStore(subscribe, () => copiedPrompts().includes(promptOf(topic, locale)), () => false);
+/** The reader has the prompt of this topic in this language. Its place becomes the one to resume. */
+export function rememberCopy(topic: string, place: string, locale: PracticeLocale) {
+  copiedNow = [...copiedNow, promptOf(topic, locale)];
+  try { window.localStorage.setItem(copiedKey, JSON.stringify([...new Set(copiedPrompts())])); }
+  catch { /* The page still knows until it is closed. */ }
+  rememberPlace(place);
 }
 function readAt(): number {
   try {

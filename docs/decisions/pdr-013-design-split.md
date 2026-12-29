@@ -10,8 +10,8 @@ On 29 November, the direction group was going to draw V4 and test the plugin whi
 
 ## Decisions
 
-1. **The Designer proposes.** The [Designer](../roles/designer.md) writes a short proposal, supplies references that can be opened, and says what must match exactly. By default, the Designer does not draw. They draw a framework only when the references are not enough.
-2. **The Visual Designer completes and draws.** This is a new [role](../roles/visual-designer.md) in the execution group. Its session is separate from the Developer and Tech Lead. The Visual Designer completes the states, components and variants the proposal asks for. They do not change the style or scope.
+1. **The Designer proposes.** The [Designer](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/roles/designer.md) writes a short proposal, supplies references that can be opened, and says what must match exactly. By default, the Designer does not draw. They draw a framework only when the references are not enough.
+2. **The Visual Designer completes and draws.** This is a new [role](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/roles/visual-designer.md) in the execution group. Its session is separate from the Developer and Tech Lead. The Visual Designer completes the states, components and variants the proposal asks for. They do not change the style or scope.
 3. **Checks run in this order.**
    1. The Visual Designer checks their own work and lists the differences.
    2. The Tech Lead checks the exports and reports against the references.

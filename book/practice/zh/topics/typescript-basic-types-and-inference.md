@@ -46,7 +46,7 @@ npm install --save-dev typescript
 新建 `basic.ts`：
 
 ```ts
-let title = '陶艺';
+let title = '英语';
 let seats = 10;
 const open = true;
 const tags = ['周末', '新手'];
@@ -109,7 +109,7 @@ console.log(title, seats + 1, open, tags, waiting);
 - 先讲：空数组没有值可以猜，它只好看你后来放了什么，放什么都收。
 - 必讲：写在名字后面：`const waiting: string[] = [];`。以后放错，错就报在放错的那一行。
 - 提示：① 该写在哪一行：建的时候，还是放的时候？ ② 冒号写在名字和等号中间。 ③ 照 `tags` 显示的那种类型来写。
-- 过关前问：`let title: string = '陶艺';` 里的 `: string` 有用吗？
+- 过关前问：`let title: string = '英语';` 里的 `: string` 有用吗？
 - 参考答案：没坏处，但多余，它自己猜得到。值得写的是：空数组、先声明后给值的变量、函数的参数。
 
 ### 跳过小题的答案（只给 AI 看）

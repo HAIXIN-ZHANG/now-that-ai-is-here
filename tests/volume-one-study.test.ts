@@ -1,55 +1,82 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
-import { chapterNeighbors, chapterPath } from '../site/content/manifest.ts';
+import { chapterNeighbors, chapterNumber, chapterPath } from '../site/content/manifest.ts';
 import { nodeText, walkMarkdown } from '../site/content/markdown.ts';
 import { volumeOneStudy } from '../site/content/volume-one-study.ts';
 
 for (const locale of ['zh', 'en'] as const) {
   const load = locale === 'zh' ? getRevisedBook : getReaderEnglishBook;
-  test(locale + ' glossary: each reviewed target is local to this edition, with no recursive links', async () => {
+  test(locale + ' glossary: every mark is on its word, and every explanation can be reached', async () => {
     const book = await load();
     const study = volumeOneStudy(book, locale);
-    const terms = Object.entries(study.terms);
-    assert.equal(terms.length, 28);
-    assert.equal(Object.keys(study.chapters).length, 49);
-    let same = 0;
-    for (const [id, term] of terms) {
-      const target = book.find(item => item.entry.id === term.chapterId)!;
-      const matches: string[] = [];
-      walkMarkdown(target.tree, node => {
-        if (node.type === 'paragraph' && node.data?.passageId === term.passageId) matches.push(nodeText(node));
-      });
-      assert.equal(matches.length, 1);
-      assert.ok(matches[0].trim() && term.name.trim() && term.definition.trim());
-      assert.deepEqual(study.explanation(id, term), { kind: 'focus', passageId: term.passageId });
-      const mark = study.chapters[term.chapterId].marks.find(item => item.termId === id);
-      if (mark?.passageId === term.passageId) same++;
-      for (const prefix of ['', '/now-that-ai-is-here']) {
-        assert.deepEqual(study.explanation(id, { chapterId: 'opening', passageId: '' }, prefix),
-          { kind: 'link', href: prefix + chapterPath(target.entry) + '#' + term.passageId });
+    const numbered = book.filter(({ entry }) => chapterNumber(entry) !== undefined);
+    assert.deepEqual(Object.keys(study.chapters), numbered.map(({ entry }) => entry.id));
+    for (const { entry, tree } of numbered) {
+      const text = new Map<string, string>();
+      walkMarkdown(tree, node => { if (node.type === 'paragraph' && node.data?.passageId) text.set(node.data.passageId, nodeText(node)); });
+      for (const mark of study.chapters[entry.id].marks) {
+        assert.ok(study.terms[mark.termId], mark.termId);
+        assert.equal(text.get(mark.passageId)?.slice(mark.start16, mark.end16), mark.word);
       }
-    }
-    assert.equal(same, 26);
-    const marks = Object.values(study.chapters).flatMap(chapter => chapter.marks);
-    assert.equal(marks.length, locale === 'zh' ? 52 : 54);
-    assert.deepEqual(new Set(marks.map(m => m.termId)), new Set(Object.keys(study.terms)));
-    if (locale === 'en') {
-      for (const [number, word] of [[7, 'design tokens'], [8, 'paper prototypes']] as const) {
-        const chapter = Object.values(study.chapters).find(item => item.number === number)!;
-        assert.ok(chapter.marks.some(mark => mark.word === word && mark.end16 - mark.start16 === word.length));
+      for (const [id, term] of Object.entries(study.terms).filter(([, term]) => term.chapterId === entry.id)) {
+        assert.ok(term.name.trim() && term.definition.trim());
+        assert.ok(!term.passageId || text.has(term.passageId), id);
+        assert.deepEqual(study.explanation(id, term), { kind: 'focus', passageId: term.passageId });
+        for (const prefix of ['', '/now-that-ai-is-here']) {
+          assert.deepEqual(study.explanation(id, { chapterId: 'opening', passageId: '' }, prefix),
+            { kind: 'link', href: prefix + chapterPath(entry) + (term.passageId ? '#' + term.passageId : '') });
+        }
       }
     }
   });
 
+  test(locale + ' glossary: an edit moves a mark, or takes only that one away', async () => {
+    const book = await load();
+    const before = volumeOneStudy(book, locale);
+    const [id, { marks }] = Object.entries(before.chapters).find(([, chapter]) => chapter.marks.length > 1)!;
+    const [first, ...others] = marks;
+    // The edited paragraph gets another ID, as it does when the page is built from the file.
+    const edited = (change: (value: string) => string) => {
+      const copy = book.map(chapter => chapter.entry.id === id ? { ...chapter, tree: structuredClone(chapter.tree) } : chapter);
+      walkMarkdown(copy.find(({ entry }) => entry.id === id)!.tree, node => {
+        if (node.type !== 'paragraph' || node.data?.passageId !== first.passageId) return;
+        node.data.passageId = 'edited';
+        walkMarkdown(node, child => { if (child.type === 'text') child.value = change(child.value); });
+      });
+      return volumeOneStudy(copy, locale);
+    };
+    const longer = edited(value => value + ' ');
+    assert.deepEqual(longer.chapters[id].marks.length, marks.length);
+    assert.equal(longer.chapters[id].marks[0].word, first.word);
+    assert.ok(!longer.skipped.some(line => line.includes(`has "${first.word}"`)));
+    const elsewhere = others.filter(mark => mark.passageId !== first.passageId);
+    const gone = edited(value => value.replaceAll(first.word, ''));
+    assert.deepEqual(gone.chapters[id].marks.filter(mark => mark.passageId !== 'edited' && mark.termId !== first.termId), elsewhere);
+    assert.deepEqual(Object.keys(gone.chapters), Object.keys(before.chapters));
+  });
+
+  test(locale + ' glossary: once the explaining paragraph changes, links open its chapter and the build says so', async () => {
+    const book = await load();
+    const before = volumeOneStudy(book, locale);
+    const [termId, term] = Object.entries(before.terms).find(([, { passageId }]) => passageId)!;
+    const edited = book.map(chapter => chapter.entry.id === term.chapterId ? { ...chapter, tree: structuredClone(chapter.tree) } : chapter);
+    walkMarkdown(edited.find(({ entry }) => entry.id === term.chapterId)!.tree, node => {
+      if (node.type === 'paragraph' && node.data?.passageId === term.passageId) node.data = { ...node.data, passageId: 'edited' };
+    });
+    const after = volumeOneStudy(edited, locale);
+    assert.deepEqual(after.explanation(termId, { chapterId: 'opening' }), { kind: 'link', href: before.chapters[term.chapterId].path });
+    assert.ok(after.skipped.some(line => line.includes(`explains "${term.name}"`)));
+    const others = (terms: typeof before.terms) => Object.entries(terms).filter(([, { passageId, chapterId }]) => chapterId !== term.chapterId || (passageId && passageId !== term.passageId));
+    assert.deepEqual(others(after.terms), others(before.terms));
+  });
+
   test(locale + ' routes require an explicit choice, preserve stops and leave ordinary order alone', async () => {
     const book = await load();
-    const entries = book.map(item => item.entry);
     const study = volumeOneStudy(book, locale);
     assert.deepEqual(Object.keys(study.routes).sort(), ['backend', 'frontend', 'product']);
     for (const [route, { chapterIds }] of Object.entries(study.routes)) {
-      assert.equal(chapterIds.length, 8);
-      assert.equal(new Set(chapterIds).size, 8);
+      assert.equal(new Set(chapterIds).size, chapterIds.length);
       for (const id of Object.keys(study.chapters)) {
         const i = chapterIds.indexOf(id);
         assert.equal(study.step(id), undefined);
@@ -58,14 +85,8 @@ for (const locale of ['zh', 'en'] as const) {
         });
       }
     }
-    const numbers = (route: string) => study.routes[route].chapterIds.map(id => study.chapters[id].number);
-    assert.deepEqual(numbers('frontend'), [2, 4, 6, 8, 9, 10, 11, 36]);
-    assert.deepEqual(numbers('product'), [1, 5, 6, 19, 35, 43, 47, 49]);
-    assert.deepEqual(numbers('backend'), [12, 13, 15, 21, 26, 24, 25, 40]);
-    const six = entries.find(item => item.id === study.routes.frontend.chapterIds[2])!;
-    const adjacent = chapterNeighbors(entries, six);
-    assert.equal(study.chapters[adjacent.next!.id].number, 7);
-    assert.equal(study.chapters[adjacent.previous!.id].number, 5);
+    const entries = book.map(item => item.entry);
+    const stop = entries.find(item => item.id === study.routes.frontend.chapterIds[2])!;
+    assert.deepEqual(chapterNeighbors(entries, stop), { previous: entries[entries.indexOf(stop) - 1], next: entries[entries.indexOf(stop) + 1] });
   });
-
 }

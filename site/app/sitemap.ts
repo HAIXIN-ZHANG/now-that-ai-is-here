@@ -5,7 +5,7 @@ import { volumeParts, volumePartPath, bookMapPath } from '../config/volume-map-p
 import { chapterPath } from '../content/manifest.ts';
 import { localEntries } from '../content/local-edition.ts';
 import { hasEnglishEdition } from '../content/english-edition.ts';
-import { practiceRoutes } from '../content/practice.ts';
+import { practiceEditions } from '../content/practice.ts';
 import { listedRoutes } from '../content/preview-routes.ts';
 
 export const dynamic = 'force-static';
@@ -20,6 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         .map(entry => chapterPath(entry, locale)),
     ];
   });
-  paths.push(...[...listedRoutes(), ...practiceRoutes().filter(({ route, canonical }) => canonical === route)].map(page => page.route));
+  paths.push(...[...listedRoutes(), ...Object.values(practiceEditions).flatMap(edition => edition.routes()).filter(({ route, canonical }) => canonical === route)].map(page => page.route));
   return paths.map(route => ({ url: publicUrl(route) }));
 }

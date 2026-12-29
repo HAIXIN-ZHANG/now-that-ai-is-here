@@ -97,8 +97,8 @@ function bookOf({ bookId, locale, edition }: PreviewPage) {
 
 function about({ row, locale }: PreviewPage) {
   if (!row) return workKnownIssues(locale);
-  if (!row.source || !row.sha256 || !row.source.startsWith('about/')) throw new Error('Missing edition note');
-  const note = readPreviewFile(row.source, row.sha256);
+  if (!row.source?.startsWith('about/')) throw new Error('Missing edition note');
+  const note = readPreviewFile(row.source);
   if (note.title !== row.title) throw new Error('Edition heading mismatch');
   return note;
 }
@@ -121,7 +121,7 @@ export function previewMetadata(locale: Locale, reading: string[]) {
   const text = directory ? undefined : chapter ? editionChapters(edition!).find(item => item.entry.slug === row.slug)! : about(page);
   const title = text?.title ?? (locale === 'zh' ? '目录' : 'Contents');
   const description = text ? openingText(text.tree, locale) ?? title
-    : book + (locale === 'zh' ? ' · 目录与篇目' : (edition && isShelfEdition(edition) ? ' · Contents' : ' · Contents and essays'));
+    : book + (locale === 'zh' ? ' · 目录与篇目' : (bookId === 'life' ? ' · Contents and essays' : ' · Contents'));
   return readingMetadata(locale, bookId, {
     route, cover, title: title + ' | ' + book, description, alternate: alternate(page),
     ...(chapter ? { kind: 'chapter' as const, chapterId: row.slug } : { kind: directory ? 'directory' as const : 'companion' as const }),
@@ -162,7 +162,7 @@ function groups(edition: ReaderEdition, current?: string): ChapterNavigationGrou
       result.push(group);
     }
     const title = (row.number === null ? (!row.source && row.label ? row.label + ' · ' : '') : row.label + ' · ') + row.title;
-    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : row.draft ? '初稿' : '', status: 'available' as const,
+    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : row.draft ? getMessages(locale).draft : '', status: 'available' as const,
       href: readingRoot(bookId, locale) + row.slug + '/', current: current === row.slug }
       : { id: row.slug, title, availability: '写作中', status: 'planned' as const };
     group.chapters = [...group.chapters, entry];
@@ -170,10 +170,10 @@ function groups(edition: ReaderEdition, current?: string): ChapterNavigationGrou
   return result;
 }
 
-/** What only a shelf book has: whether its last chapter ends it, and the numbers of chapters that moved or were withdrawn. */
+/** What only a shelf book has: whether its last chapter ends it, and the numbers of its withdrawn chapters. */
 function shelfState(edition?: ReaderEdition) {
-  const { finished, former = {} } = edition && isShelfEdition(edition) ? edition : {};
-  return { finished, moves: Object.keys(former).length ? { former } : {} };
+  const { finished, withdrawn = [] } = edition && isShelfEdition(edition) ? edition : {};
+  return { finished, gone: withdrawn.length ? { withdrawn } : {} };
 }
 
 export function PreviewReader({ locale, reading }: { locale: Locale; reading: string[] }) {
@@ -184,7 +184,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const other = alternate(page);
   const { title: bookTitle, home: bookHome } = bookOf(page);
   const shelf = edition && isShelfEdition(edition) ? { ...edition.shelf, alternate: other } : undefined;
-  const { finished, moves } = shelfState(edition);
+  const { finished, gone } = shelfState(edition);
   if (isEntrance(page) && edition) {
     if (!isShelfEdition(edition)) return <BookEntrance locale={locale} current={edition.bookId} />;
     return <ShelfBookPage edition={edition} alternate={other} />;
@@ -218,7 +218,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const book = editionChapters(edition);
   const locators = book.map(readingLocator);
   const continuation = <ContinueReading locale={locale} bookId={bookId}
-    chapters={zh ? locators : []} english={zh ? [] : locators} compact={!!row} {...moves} />;
+    chapters={zh ? locators : []} english={zh ? [] : locators} compact={!!row} {...gone} />;
   const navigation = groups(edition, row?.slug);
   if (!row) return <SeriesPage locale={locale} bookId={bookId} shelf={shelf}>
     <StructuredData data={contentsData(bookId, locale, { name: contents, route: page.route },
@@ -250,8 +250,9 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const opening = chapterOpening(chapter);
   const sharing = { chapterId: row.slug, bookId, ...(shelf ? { bookTitle } : {}), locale, chapterNumber: chapterNumber(chapter.entry), chapterTitle: row.title,
     sourceHash: chapter.entry.sha256, publicPath: page.route };
-  return <main className="shell main" id="main" tabIndex={-1}><StructuredData data={chapterData(chapter, page.route, locale, row.draft)} /><ReaderLayout locale={locale} chapter={{ bookId, ...(shelf ? { bookTitle, ...moves } : {}), title: row.title, sourceHash: chapter.entry.sha256,
-    language: other ? { href: other, english: 'full' } : undefined,
+  return <main className="shell main" id="main" tabIndex={-1}><StructuredData data={chapterData(chapter, page.route, locale, row.draft)} /><ReaderLayout locale={locale} chapter={{ bookId, ...(shelf ? { bookTitle, ...gone } : {}), title: row.title, sourceHash: chapter.entry.sha256,
+    // The wording of the current Volume I. Without it the page would call itself a first or an original edition.
+    language: other ? { href: other, english: 'full', trial: true } : undefined,
     next: chapterEndNext(locale, chapter.entry, chapters, book) }}
     continuation={continuation} footer={<Footer page={page} />}
     navigation={<ChapterNavigation groups={navigation} label={contents} />}
@@ -261,7 +262,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
       <PassageSelectionReport context={sharing} />
       <ReadingProgress bookId={bookId} locale={locale} chapter={readingLocator(chapter)} />
       <ChapterOpener chapter={chapter} opening={opening} sharing={sharing} partTitle={shelf ? null : row.partTitle ?? row.label} />
-      {row.draft && <aside className={adaptationNote()}>初稿 · 作者修订中</aside>}
+      {row.draft && <aside className={adaptationNote()}>{getMessages(locale).draftNotice}</aside>}
       {row.kind === 'opening' && edition.notice && <aside className={adaptationNote()}>{edition.notice}</aside>}
       {chapter.tree.children.map((block, i) => block !== opening.title && <MarkdownContent key={i} node={block} sharing={sharing} />)}
     </article>

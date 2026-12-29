@@ -45,6 +45,9 @@ type Messages = {
   explicitAppearanceHint: string;
   availableNotice: (count: number) => string;
   chapterAvailability: string;
+  /** Beside a title in a list, and at the top of the text itself. */
+  draft: string;
+  draftNotice: string;
   readOriginal: string;
   pagination: { label: string; previous: string; next: string; last: string; lastAvailable: string; directory: string };
   chapterLabels: Readonly<Record<string, string>>;
@@ -89,6 +92,7 @@ const messages = {
     explicitAppearanceHint: 'This site uses your selected appearance instead of the device setting.',
     availableNotice: bookCatalog.work.editions.en.availability,
     chapterAvailability: englishOverviewStatus,
+    draft: 'Draft', draftNotice: 'Draft · The author is still revising',
     readOriginal: 'Read the Chinese original',
     pagination: { label: 'Chapter navigation', previous: 'Previous chapter', next: 'Next chapter', last: 'End of book', lastAvailable: 'Last available chapter', directory: 'Browse chapters' },
     chapterLabels: {
@@ -147,6 +151,7 @@ const messages = {
     explicitAppearanceHint: '本网站使用所选外观，不再跟随系统。',
     availableNotice: bookCatalog.work.editions.zh.availability,
     chapterAvailability: '中文 · 已审阅草稿',
+    draft: '初稿', draftNotice: '初稿 · 作者修订中',
     readOriginal: '阅读中文原稿',
     pagination: { label: '前后章节', previous: '上一章', next: '下一章', last: '全书完', lastAvailable: '已到当前最后一章', directory: '返回可阅读章节' },
     chapterLabels: {},

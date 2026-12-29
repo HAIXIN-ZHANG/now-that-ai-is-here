@@ -60,7 +60,7 @@ export default function App() {
   return (
     <main>
       <h1>我的报名</h1>
-      <p>陶艺，周六 10:00</p>
+      <p>英语，周六 10:00</p>
       <MoreMenu />
       <p><a href="#help">上课前要知道</a></p>
     </main>

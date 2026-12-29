@@ -1,11 +1,12 @@
 import { defineRecipe, defineSlotRecipe } from '@pandacss/dev';
+import { colourChange, contentsRow, current, pointer, rowGap, size, states } from './foundations.ts';
 
 // Recipes that draw their own button start from the same size, spacing and focus ring.
 export const actionBase = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'token(spacing.control.gap)',
-  minHeight: 'token(sizes.size.actionMin)', paddingInline: 'token(spacing.control.paddingInline)', paddingBlock: 'token(spacing.control.gap)',
+  minHeight: size.button, paddingInline: 'token(spacing.control.paddingInline)', paddingBlock: '4px',
   borderRadius: 'token(radii.shape.control)', borderWidth: 'token(borderWidths.stroke.subtle)', borderStyle: 'solid',
-  font: 'inherit', textStyle: 'ui', textDecoration: 'none', cursor: 'pointer',
+  font: 'inherit', textStyle: 'ui', textDecoration: 'none', cursor: 'pointer', transition: colourChange,
   '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: 'token(spacing.focus.inset)' },
 } as const;
 
@@ -17,23 +18,23 @@ export const action = defineRecipe({
     visual: {
       primary: {
         backgroundColor: 'token(colors.accent.surface)', color: 'token(colors.fg.onAccent)', borderColor: 'token(colors.border.control)',
-        '&:hover:not(:disabled)': { backgroundColor: 'token(colors.accent.surfaceHover)' },
+        [pointer]: { '&:hover:not(:disabled)': { backgroundColor: 'token(colors.accent.surfaceHover)' } },
         '&:disabled': { color: 'token(colors.fg.disabled)', backgroundColor: 'token(colors.bg.disabled)', borderColor: 'token(colors.border.default)', cursor: 'not-allowed' },
       },
       quiet: {
         backgroundColor: 'transparent', color: 'token(colors.fg.default)', borderColor: 'token(colors.border.control)',
-        '&:hover:not(:disabled)': { backgroundColor: 'token(colors.bg.hover)' },
+        [pointer]: { '&:hover:not(:disabled, :active)': { backgroundColor: 'token(colors.state.hover)' } }, '&:active:not(:disabled)': { backgroundColor: 'token(colors.state.pressed)' },
         '&:disabled': { color: 'token(colors.fg.disabled)', backgroundColor: 'token(colors.bg.disabled)', borderColor: 'token(colors.border.default)', cursor: 'not-allowed' },
       },
       toolbar: {
         backgroundColor: 'transparent', color: 'token(colors.fg.muted)', borderColor: 'transparent',
-        '&:hover:not(:disabled)': { backgroundColor: 'token(colors.bg.hover)', color: 'token(colors.fg.default)' },
-        '&:active:not(:disabled)': { backgroundColor: 'token(colors.bg.selected)', color: 'token(colors.fg.default)' },
+        [pointer]: { '&:hover:not(:disabled, :active)': { backgroundColor: 'token(colors.state.hover)', color: 'token(colors.fg.default)' } },
+        '&:active:not(:disabled)': { backgroundColor: 'token(colors.state.pressed)', color: 'token(colors.fg.default)' },
         '&:disabled': { color: 'token(colors.fg.disabled)', borderColor: 'transparent', cursor: 'not-allowed' },
         '@media (forced-colors: active)': { borderColor: 'ButtonText', color: 'ButtonText', '&:focus-visible': { outlineColor: 'Highlight' } },
       },
     },
-    icon: { true: { width: 'token(sizes.size.actionMin)', padding: '0', flexShrink: 0 } },
+    icon: { true: { width: size.tool, minHeight: size.tool, padding: '0', flexShrink: 0 } },
   },
   defaultVariants: { visual: 'primary' },
   staticCss: ['*'],
@@ -47,18 +48,16 @@ export const readingNavigation = defineRecipe({
     minWidth: 0, textStyle: 'ui',
     '& :where(.reading-nav__group)': { marginBlock: 'token(spacing.prose.blockGap)' },
     '& :where(.reading-nav__heading)': { color: 'token(colors.fg.muted)', textStyle: 'small', marginBlock: 'token(spacing.control.gap)' },
-    '& :where(.reading-nav__list)': { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 'token(spacing.control.gap)' },
+    '& :where(.reading-nav__list)': { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: rowGap },
     '& :where(.reading-nav__item)': {
       minWidth: 0,
       '&[data-level="3"]': { marginInlineStart: 'token(spacing.control.paddingInline)' },
       '&[data-level="4"]': { marginInlineStart: 'token(spacing.card.padding)' },
     },
     '& :where(.reading-nav__link)': {
-      display: 'block', minHeight: 'token(sizes.size.actionMin)', padding: 'token(spacing.control.gap)', borderRadius: 'token(radii.shape.control)',
-      color: 'token(colors.fg.default)', textDecoration: 'none', overflowWrap: 'anywhere',
-      '&:hover': { backgroundColor: 'token(colors.bg.hover)' },
-      '&[aria-current]': { backgroundColor: 'token(colors.bg.selected)', color: 'token(colors.fg.link)', fontWeight: 600 },
-      '&[aria-disabled="true"]': { color: 'token(colors.fg.disabled)', cursor: 'default', '&:hover': { backgroundColor: 'transparent' } },
+      ...contentsRow, ...states('[aria-current], [aria-disabled="true"]'), display: 'grid', alignItems: 'center',
+      color: 'token(colors.fg.default)', overflowWrap: 'anywhere', '&:is([aria-current])': current,
+      '&:is([aria-disabled="true"])': { color: 'token(colors.fg.disabled)', cursor: 'default' },
     },
     '& :where(.reading-nav__availability)': { display: 'block', color: 'token(colors.fg.muted)', textStyle: 'small' },
   },

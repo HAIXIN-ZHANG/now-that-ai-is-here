@@ -43,7 +43,9 @@ export function ReaderLandingHeader({ locale, language, bookId = 'work', section
       {/* Changing language crosses root layouts, so it needs a document navigation. */}
       {language ? <a className="v4-home-language" href={withBasePath(language, process.env.NEXT_PUBLIC_BASE_PATH)}
         hrefLang={alternate} lang={zh ? 'en' : 'zh-CN'} aria-label={messages.switchLabel}>{zh ? 'EN' : '中文'}</a>
-        : <a className="v4-home-language" href={withBasePath(localePath(alternate), process.env.NEXT_PUBLIC_BASE_PATH)}
+        : <a className="v4-home-language" aria-label={section === 'practice' ? zh ? '英文首页，English home' : '中文首页, Chinese home' : undefined}
+          title={section === 'practice' ? zh ? '这一页还没有英文版，会去英文首页。' : 'This page isn’t in Chinese yet. This link goes to the Chinese home page.' : undefined}
+          href={withBasePath(localePath(alternate) + (section === 'practice' ? '#practice' : ''), process.env.NEXT_PUBLIC_BASE_PATH)}
           hrefLang={alternate} lang={zh ? undefined : 'zh-CN'}>{zh ? '英文首页' : '中文首页'}</a>}
       <AppearanceControl locale={locale} landing />
     </div>

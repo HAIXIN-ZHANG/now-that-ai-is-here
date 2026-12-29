@@ -16,23 +16,24 @@ import type { EditionUpdate } from '../site/content/edition-updates.ts';
 const revisedEdition = 'db8185888bdfa5b16c500a72c3cf7c41e7111c26';
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' });
 const file = (revision: string, path: string) => git('show', revision + ':' + path);
-type ManifestRow = { source: string | null; sha256: string | null };
+const inventories = ['site/content/local-edition.ts', 'site/content/local-english-pairs.ts', 'book/editions/index.json'];
+const textFolders = ['book/revisions/zh', 'book/adaptations/en', 'book/editions'];
+type ManifestRow = { source: string | null };
 
+/** The texts that a revision listed, each with the Git blob that holds it. Older inventories also have a SHA-256, which is not needed here. */
 function sources(revision: string) {
-  const rows = new Map<string, string>();
-  for (const path of ['site/content/local-edition.ts', 'site/content/local-english-pairs.ts']) {
+  const blobs = new Map(git('ls-tree', '-r', '-z', revision, '--', ...inventories, ...textFolders).split('\0').filter(Boolean)
+    .map(line => [line.slice(line.indexOf('\t') + 1), line.split(/\s/)[2]]));
+  const listed: string[] = [];
+  for (const path of inventories.filter(path => blobs.has(path))) {
     // Read only the literal inventory. Do not execute code from history.
-    const json = file(revision, path).match(/export const (?:localEntries|localEnglishPairs):[^=]+ = (\[[\s\S]*?\n\]);/);
+    const text = file(revision, path), json = path.endsWith('.json') ? text
+      : text.match(/const (?:localEntries|localEnglishPairs|entries|pairs):[^=]+ = (\[[\s\S]*?\n\]);/)?.[1];
     if (!json) throw new Error('Unrecognized edition inventory ' + path);
-    for (const row of JSON.parse(json[1]) as ManifestRow[]) {
-      if (row.source && row.sha256) rows.set(row.source, row.sha256);
-    }
+    const rows: ManifestRow[] = path.endsWith('.json') ? JSON.parse(json).entries : JSON.parse(json);
+    for (const { source } of rows) if (source) listed.push(path.endsWith('.json') ? 'book/editions/' + source : source);
   }
-  if (git('ls-tree', '--name-only', revision, 'book/editions/index.json').trim()) {
-    const { entries }: { entries: ManifestRow[] } = JSON.parse(file(revision, 'book/editions/index.json'));
-    for (const row of entries) if (row.source && row.sha256) rows.set('book/editions/' + row.source, row.sha256);
-  }
-  return rows;
+  return new Map(listed.map(path => [path, blobs.get(path) ?? '']));
 }
 
 type Piece = { heading: string; kind: 'text' | 'code' | 'table'; sentence: string };
@@ -125,8 +126,8 @@ export function sectionUpdates(chapter: LoadedChapter, change: Change, changedAt
 
 export async function editionUpdates() {
   const chapters = [...await getRevisedBook(), ...await getReaderEnglishBook(), ...previewEditions().flatMap(previewChapters)];
-  const commits = git('log', '--first-parent', '--format=%H %cI', revisedEdition + '..origin/main', '--',
-    'site/content/local-edition.ts', 'site/content/local-english-pairs.ts', 'book/editions/index.json').trim();
+  // Since the fingerprints are computed, an edit can change a text and none of the inventories.
+  const commits = git('log', '--first-parent', '--format=%H %cI', revisedEdition + '..origin/main', '--', ...inventories, ...textFolders).trim();
   const updates: EditionUpdate[] = [];
   const evidence = [];
   for (const line of commits.split('\n').filter(Boolean)) {
@@ -138,8 +139,6 @@ export async function editionUpdates() {
       const path = entry.bookId === 'work' ? entry.source : 'book/editions/' + entry.source;
       if (!old.has(path) || !next.has(path) || old.get(path) === next.get(path)) continue;
       const before = file(previous, path), after = file(revision, path);
-      if (createHash('sha256').update(before).digest('hex') !== old.get(path) ||
-          createHash('sha256').update(after).digest('hex') !== next.get(path)) throw new Error('Edition source mismatch');
       const change = changes(before, after, entry.locale);
       evidence.push({ revision, path, ...change });
       updates.push(...sectionUpdates(chapter, change, new Date(date).toISOString(), revision));

@@ -22,7 +22,7 @@ export const cases = [
   { id: 1, text: '提前 4 小时退多少', must: true, before: [1, 1, 1], after: [1, 1, 1] },
   { id: 2, text: '没来退不退', must: true, before: [1, 1, 1], after: [1, 0, 1] },
   { id: 3, text: '周日停哪里', must: false, before: [1, 0, 1], after: [1, 1, 1] },
-  { id: 4, text: '杯子多久能取', must: false, before: [0, 1, 0], after: [1, 1, 1] },
+  { id: 4, text: '卷子多久能取', must: false, before: [0, 1, 0], after: [1, 1, 1] },
   { id: 5, text: '有没有儿童班，资料里没写', must: true, before: [1, 1, 1], after: [1, 1, 1] },
   { id: 6, text: 'E17 怎么办', must: false, before: [0, 0, 0], after: [1, 1, 0] },
 ];

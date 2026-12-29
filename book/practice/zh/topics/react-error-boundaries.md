@@ -34,9 +34,9 @@ npm install
 
 ```jsx
 const courses = [
-  { id: 'c1', name: '陶艺', teacher: { name: '阿May' } },
-  { id: 'c2', name: '水彩', teacher: null },
-  { id: 'c3', name: '摄影', teacher: { name: '小周' } },
+  { id: 'c1', name: '英语', teacher: { name: '阿May' } },
+  { id: 'c2', name: '数学', teacher: null },
+  { id: 'c3', name: '物理', teacher: { name: '小周' } },
 ];
 
 function CourseCard({ course }) {
@@ -111,10 +111,10 @@ export default class ErrorBoundary extends Component {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 打开页面，从 Console 找出是哪个组件、哪一项坏了，先不修 | 说得出是 `CourseCard`，水彩的 `teacher` 是 `null` |
-| 2 | 用 `ErrorBoundary` 包住每张卡片，坏了就显示“这门课暂时显示不了” | 陶艺和摄影照常，只有水彩那里是提示 |
-| 3 | 点陶艺的“报名”，看边界有没有接住；自己接住它，在卡片里说一声 | 改之后页面上看得到“报名的时候坏了”，卡片还在 |
-| 4 | 把水彩真正的问题修好：没有老师时显示“老师待定”，改好后刷新页面 | 三张卡片都正常，边界还留着 |
+| 1 | 打开页面，从 Console 找出是哪个组件、哪一项坏了，先不修 | 说得出是 `CourseCard`，数学的 `teacher` 是 `null` |
+| 2 | 用 `ErrorBoundary` 包住每张卡片，坏了就显示“这门课暂时显示不了” | 英语和物理照常，只有数学那里是提示 |
+| 3 | 点英语的“报名”，看边界有没有接住；自己接住它，在卡片里说一声 | 改之后页面上看得到“报名的时候坏了”，卡片还在 |
+| 4 | 把数学课真正的问题修好：没有老师时显示“老师待定”，改好后刷新页面 | 三张卡片都正常，边界还留着 |
 
 ### 每步怎么带（只给 AI 看）
 

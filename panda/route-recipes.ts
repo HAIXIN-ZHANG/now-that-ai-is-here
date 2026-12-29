@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { layer, radius, touch, uiFont } from './foundations.ts';
+import { colourChange, focusRing, layer, pointer, radius, ringInside, textLink, touch, uiFont } from './foundations.ts';
 
 // The three reading routes: their cards on Volume I's page and the status line inside a chapter.
 const face = 'var(--serif)';
@@ -21,8 +21,8 @@ export const studyRoutes = defineRecipe({
     },
     '& a': { textDecoration: 'none' },
     '& .study-route-title a': {
-      display: 'grid', alignItems: 'center', minHeight: touch, minWidth: 'min(112px, 100%)', textAlign: 'end',
-      position: 'relative', zIndex: layer.raised, color: 'token(colors.fg.link)',
+      display: 'grid', alignItems: 'center', minWidth: 'min(112px, 100%)', textAlign: 'end',
+      position: 'relative', zIndex: layer.raised, color: 'token(colors.fg.link)', ...textLink,
     },
     '& p': { margin: '0 0 6px', font: uiFont('subhead', 1.45) },
     // English runs longer, so its line and note step down one size.
@@ -32,7 +32,9 @@ export const studyRoutes = defineRecipe({
       cursor: 'pointer', listStyle: 'none',
       '&::-webkit-details-marker': { display: 'none' },
       // The whole card toggles the chapter list, except its direct links.
-      '&::before': { content: '""', position: 'absolute', inset: 0, borderRadius: radius.large },
+      '&::before': { content: '""', position: 'absolute', inset: 0, borderRadius: radius.large, transition: colourChange },
+      '&:focus-visible': { outline: 'none', '&::before': focusRing },
+      [pointer]: { '&:hover:not(:active)::before': { background: 'token(colors.state.hover)' } }, '&:active::before': { background: 'token(colors.state.pressed)' },
     },
     '& :is(.study-route-expand, .study-route-fold)': { color: 'token(colors.fg.link)' },
     '& details:not([open]) .study-route-fold, & details[open] .study-route-expand': { display: 'none' },
@@ -41,9 +43,11 @@ export const studyRoutes = defineRecipe({
     '& li a': {
       display: 'grid', gridTemplateColumns: '2rem minmax(0, 1fr)', alignItems: 'center', minHeight: touch,
       color: 'token(colors.fg.default)', font: `400 token(fontSizes.ui.subhead)/1.5 ${face}`,
+      // The tint reaches the edges of the card.
+      marginInline: '-20px', paddingInline: '20px', transition: colourChange, ...ringInside,
+      [pointer]: { '&:hover': { background: 'token(colors.state.hover)' } }, '&:active': { background: 'token(colors.state.pressed)' },
     },
     '& li span': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.4, 500) },
-    '& a:hover, & summary:hover span:last-of-type, & summary:hover .study-route-expand': { textDecoration: 'underline' },
     '@media (min-width: 900px)': {
       '& .study-route-cards': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
       // Reserve two lines for English promises. An open list affects its own card only.
@@ -69,9 +73,8 @@ export const routeStatus = defineRecipe({
     display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px',
     minHeight: touch, marginTop: '26px', font: uiFont('footnote', 1.4, 500), color: 'token(colors.fg.muted)',
     '& button': {
-      minHeight: touch, minWidth: '100px', background: 'none', border: 'none', color: 'token(colors.fg.link)',
-      font: 'inherit', cursor: 'pointer',
-      '&:hover': { textDecoration: 'underline' },
+      minWidth: '100px', background: 'none', border: 'none', color: 'token(colors.fg.link)',
+      font: 'inherit', cursor: 'pointer', ...textLink,
     },
     '& + .chapter-opener :is(.chapter-number, .chapter-part-label)': { display: 'none' },
     '& + .chapter-opener h1': { textAlign: 'start' },

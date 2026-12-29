@@ -45,7 +45,7 @@ export const bookCatalog = {
         description: 'When everyday tasks get faster, what do we want to do with the time we save?',
         home: '/books/everyday-life/', entry: '/books/everyday-life/read/',
         readerCover: '/covers/volume-two-en.webp',
-        status: 'Preface, 52 essays and afterword · Beta', stage: 'Beta', pieces: 54,
+        status: 'Preface, 52 essays and afterword · Beta', stage: 'Beta',
       },
       zh: {
         title: '省下来的时间，去哪儿了？',
@@ -53,7 +53,7 @@ export const bookCatalog = {
         description: '当事情做得越来越快，我们想怎样度过省下来的时间？',
         home: '/zh/books/everyday-life/', entry: '/zh/books/everyday-life/read/',
         readerCover: '/covers/volume-two-zh.webp',
-        status: '序、52 篇与尾声 · 试读版', stage: '试读版', pieces: 54,
+        status: '序、52 篇与尾声 · 试读版', stage: '试读版',
       },
     },
   },

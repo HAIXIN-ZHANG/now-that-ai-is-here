@@ -7,19 +7,20 @@ import { smokePublicRelease, validatePublicTarget } from '../scripts/public-smok
 import { listeningPort } from '../scripts/static-preview.ts';
 import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { getMessages, localePath } from '../site/config/i18n.ts';
-import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
+import { practiceRoutes, practiceEditions } from '../site/content/practice.ts';
 import { site } from '../site/config/site.ts';
-import { bookRoot } from '../site/config/books.ts';
+import { bookCatalog, bookRoot, hasEdition, inCatalogue } from '../site/config/books.ts';
 import { shelfPath } from '../site/config/shelf-section.ts';
+import { updatesPath } from '../site/config/updates-address.ts';
+import { previewEditions } from '../site/content/preview-books.ts';
 import { shelfEditions } from '../site/content/shelf-books.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
-const availability = '51 pieces in each language.';
 const workHome = { en: '/books/ai-wrote-it/', zh: '/zh/books/ai-wrote-it/' };
 const companionPath = 'books/everyday-life/';
-const guidePath = '/zh/books/production-guide/';
-const guide = pagesBasePath + guidePath;
+const guidePath = 'books/production-guide/';
+const guide = pagesBasePath + localePath('zh', guidePath);
 const companionTitles = { en: 'Where Does the Saved Time Go?', zh: '省下来的时间，去哪儿了？' };
 
 type FixtureResponse = { body: string; binary?: Buffer; type: string; status: number };
@@ -28,6 +29,10 @@ type AlterFixture = (documents: FixtureDocuments) => unknown;
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, mark =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' })[mark]!);
+
+/** The first essay of each part. */
+const partStarts = (locale: 'zh' | 'en') => previewEditions().find(row => row.bookId === 'life' && row.locale === locale)!.entries
+  .filter(({ part }, i, rows) => part !== null && part !== rows[i - 1]?.part).map(row => row.slug);
 
 async function fixture(change: AlterFixture, run: (url: string) => Promise<void>) {
   const metadata = createReleaseMetadata(commit, pagesBasePath);
@@ -49,7 +54,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       ${chapter ? `<article data-chapter-id="${chapter.id}" data-source-sha256="${chapter.sha256}"><h2 id="heading">中文</h2></article>${issues('/zh/books/volume-one/')}` : ''}</html>`);
   }
   const directoryLink = ({ route }: { route: string }) => `<a aria-describedby="directory-availability" href="${pagesBasePath}${route}">Chapter</a>`;
-  documents.get(`${pagesBasePath}/read/`)!.body += `<p id="directory-availability">${availability}</p>${metadata.english.map(directoryLink).join('')}`;
+  documents.get(`${pagesBasePath}/read/`)!.body += `<p id="directory-availability">${metadata.english.length} pieces in each language.</p>${metadata.english.map(directoryLink).join('')}`;
   documents.get(`${pagesBasePath}/zh/read/`)!.body += metadata.chapters.map(directoryLink).join('');
   for (const guide of ['map', ...Array.from({ length: 8 }, (_, i) => 'parts/' + (i + 1))]) {
     documents.get(`${pagesBasePath}/read/`)!.body += `<a href="${pagesBasePath}/read/${guide}/">Guide</a>`;
@@ -71,7 +76,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const life = localePath(locale, companionPath);
     const first = (locale === 'en' ? metadata.english : metadata.chapters)[0].route;
     const link = (path: string, attrs = '') => `<a${attrs} href="${pagesBasePath}${path}">Read</a>`;
-    const books = [home, life, ...(locale === 'zh' ? [guidePath] : [])];
+    const books = [home, life, ...(hasEdition('guide', locale) ? [localePath(locale, guidePath)] : [])];
     const header = `<header class="v4-home-bar"><a aria-label="${series} · ${messages.home}" class="v4-home-brand" href="${pagesBasePath}${front}"><svg class="v4-home-mark" aria-hidden="true"><path d="M0 0"></path></svg>${series}</a></header>`;
     function cards(current?: string) {
       return books.filter(book => book !== current).map(book => {
@@ -80,7 +85,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
         if (current) return card;
         const directory = book === home ? localePath(locale, 'read/') : book + 'read/';
         const outline = book === home ? Array.from({ length: 8 }, (_, i) => directory + 'parts/' + (i + 1) + '/')
-          : book === life ? [1, 6, 11, 16, 21, 26, 31, 36, 41, 48].map(i => directory + 'essay-' + String(i).padStart(2, '0') + '/')
+          : book === life ? partStarts(locale).map(slug => directory + slug + '/')
           : additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory)).map(row => row.route);
         return card + '<noscript>' + link(directory) + '</noscript>' + outline.map(route => link(route)).join('');
       }).join('');
@@ -90,9 +95,10 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       <header class="site-header"><a class="books-link" href="${pagesBasePath}${front}#books">${messages.books}</a></header>
       ${header}<nav id="books" class="other-books">${link(front + '#books')}${cards(home)}</nav></html>`);
     for (const route of [front, front + 'books/']) set(route, `<html lang="${messages.lang}">${header}<nav id="books" class="landing-books">${cards()}</nav></html>`);
+    set(updatesPath(locale), `<html lang="${messages.lang}">${link(front)}</html>`);
     for (const route of books.slice(1)) {
       const isLife = route === life;
-      const title = isLife ? companionTitles[locale] : '活交给 AI，我去钓会儿鱼';
+      const title = isLife ? companionTitles[locale] : bookCatalog.guide.editions[locale].title;
       const directory = route + 'read/';
       const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
       set(route, `<html lang="${messages.lang}"><head><title>${title}</title></head><body>
@@ -106,9 +112,9 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
         const previous = i ? link(chapters[i - 1].route, ' rel="prev"') : '';
         const next = chapters[i + 1] ? link(chapters[i + 1].route, ' rel="next"') : '';
         const pair = locale === 'en' ? 'zh' : 'en';
-        const sibling = isLife ? link(localePath(pair, companionPath + 'read/' + slug + '/'), ' hrefLang="' + pair + '"') : '';
+        const sibling = isLife || hasEdition('guide', pair) ? link(localePath(pair, (isLife ? companionPath : guidePath) + 'read/' + slug + '/'), ' hrefLang="' + pair + '"') : '';
         const note = !isLife && ['incident', 'fishing', 'closing'].includes(slug)
-          ? '<aside class="reader-adaptation-note">初稿 · 作者修订中</aside>' : '';
+          ? `<aside class="reader-adaptation-note">${messages.draftNotice}</aside>` : '';
         set(chapter.route, `<html lang="${messages.lang}"><article data-chapter-id="${slug}" data-source-sha256="${chapter.sha256}">
           <h1 id="heading">Title</h1>${note}</article>${previous}${next}${sibling}${issues(route)}</html>`);
         return { chapterId: slug, chapterTitle: 'Title', headingId: 'heading', headingTitle: 'Title',
@@ -140,9 +146,10 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     })) }), 'application/json');
   }
   if (shelfEditions().length) set(shelfPath, `<html lang="zh-CN">${shelfEditions().map(({ bookId, locale }) => `<a href="${pagesBasePath}${bookRoot(bookId, locale)}">Read</a>`).join('')}</html>`);
-  for (const { route, title, canonical } of practiceRoutes()) {
-    const topic = route.split('/').length === 6 ? practiceTopic(route.split('/')[4]) : null;
-    set(route, `<html lang="zh-CN"><head><title>${title} | 既然 AI 已经来了</title><link rel="canonical" href="${site.publicOrigin}${pagesBasePath}${canonical}"/></head>
+  for (const { route, title, canonical } of Object.values(practiceEditions).flatMap(edition => edition.routes())) {
+    const zh = route.startsWith('/zh/'), edition = practiceEditions[zh ? 'zh' : 'en'];
+    const id = route.slice(edition.root.length).split('/')[1], topic = id ? edition.topic(id) : null;
+    set(route, `<html lang="${zh ? 'zh-CN' : 'en'}"><head><title>${escapeHtml(title)} | ${zh ? '既然 AI 已经来了' : 'Now That AI Is Here'}</title><link rel="canonical" href="${site.publicOrigin}${pagesBasePath}${canonical}"/></head>
       <body>${topic ? `<pre id="prompt-text">${escapeHtml(topic.prompt)}</pre>` : ''}</body></html>`);
   }
   set('/style.css', 'body{color:black}', 'text/css');
@@ -179,14 +186,15 @@ test('public smoke defaults to loopback and rejects alternate origins, prefixes 
 test('public smoke checks identity, actual routes/assets, approved search in both editions and real 404 over HTTP', async () => {
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
-    const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
+    const { chapters, english, additional } = createReleaseMetadata(commit, pagesBasePath);
     // A shelf with books adds its own page. Each edition adds its home, its contents, and its first and last chapter.
     const shelf = shelfEditions();
+    const books = additional.filter(page => page.kind !== 'bookshelf' && (page.bookId === 'series' || inCatalogue(page.bookId)));
     const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), shelf.length ? 1 : 0);
-    const routes = 2 + chapters.length + english.length + 154 + practiceRoutes().length + sampled;
+    const routes = 2 + chapters.length + english.length + books.length + practiceRoutes().length + practiceEditions.en.routes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
-    // Metadata + four PDFs + reading routes + two assets + five indexes + actual 404.
-    assert.equal(result.requests, routes + 13 + shelf.length);
+    // Metadata + four PDFs + reading routes + two assets + an index for each edition + actual 404.
+    assert.equal(result.requests, routes + 13 + Number(hasEdition('guide', 'en')) + shelf.length);
     await assert.rejects(smokePublicRelease({ url, commit: 'a'.repeat(40) }), /identity/);
   });
 });
@@ -229,6 +237,14 @@ test('public smoke rejects a release that is wrong, incomplete or out of date', 
       const doc = docs.get(guide + 'read/incident/')!;
       doc.body = doc.body.replace('初稿 · 作者修订中', '');
     }, /missing draft notice/],
+    ['a draft notice on a reviewed text', docs => {
+      const doc = docs.get(guide + 'read/chapter-01/')!;
+      doc.body = doc.body.replace('</article>', '<aside class="reader-adaptation-note">初稿 · 作者修订中</aside></article>');
+    }, /unexpected draft notice/],
+    ['English page leading to the Chinese guide', docs => { docs.get(enRoute + 'read/')!.body += `<a href="${guide}">Guide</a>`; }, /unexpected link to guide in zh/],
+    ...hasEdition('guide', 'en') ? [] : [['link to an edition that is not registered', docs => {
+      docs.get(guide + 'updates/')!.body += `<a href="${pagesBasePath}/${guidePath}">English</a>`;
+    }, /unexpected link to guide in en/] satisfies [string, AlterFixture, RegExp]],
     ['missing English afterword in search', docs => {
       const doc = docs.get(pagesBasePath + '/search-index/life-en.json')!;
       const index = JSON.parse(doc.body);

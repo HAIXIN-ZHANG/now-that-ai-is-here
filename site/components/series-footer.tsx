@@ -5,9 +5,11 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { bookCatalog, bookRoot, bookShortName, hasEdition, inCatalogue, openEdition, readingRoot, type BookId, type ShelfFacts } from '../config/books.ts';
 import { getMessages, languageSwitchTarget, localePath, type Locale } from '../config/i18n.ts';
-import { published } from '../config/published.ts';
+import { englishPractice } from '../config/practice-words.ts';
+import { englishPracticeOpen, published } from '../config/published.ts';
 import { shelfKinds, siteSections, type SectionId } from '../config/site-sections.ts';
 import { site } from '../config/site.ts';
+import { updatesName, updatesPath } from '../config/updates-address.ts';
 import { bookMapPath } from '../config/volume-map-paths.ts';
 import { AppearanceControl } from './appearance-control.tsx';
 import { useWide } from './ui/use-wide.ts';
@@ -54,7 +56,11 @@ function Books({ locale }: { locale: Locale }) {
 }
 
 function Practice({ locale }: { locale: Locale }) {
-  if (locale === 'en') return <span className="series-note">{missingEdition}</span>;
+  if (locale === 'en') return englishPracticeOpen ? <>
+    <Link prefetch={false} href="/practice/how-to-use/">{englishPractice.footer.guide}</Link>
+    <Link prefetch={false} href="/practice/course-signup/">{englishPractice.footer.project}</Link>
+    <Link prefetch={false} href="/practice/">{englishPractice.footer.all}</Link>
+  </> : <span className="series-note">{missingEdition}</span>;
   const home = published.sections.practice.home.zh;
   return <>
     <Link prefetch={false} href={home + 'how-to-use/'}>先看怎么用</Link>
@@ -89,12 +95,14 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
   const contents: Record<SectionId, ReactNode> = {
     books: <Books locale={locale} />,
     practice: <Practice locale={locale} />,
-    shelf: shelfKinds.map(({ id, name }) =>
-      <Link key={id} prefetch={false} href={shelfPath + '?category=' + id} hrefLang={zh ? undefined : 'zh'}>{name[locale]}</Link>),
+    shelf: !zh && !shelfKinds.en.length ? <span className="series-note">{missingEdition}</span> : shelfKinds[locale].map(({ id, name }) =>
+      <Link key={id} prefetch={false} href={shelfPath + '?category=' + id} hrefLang={zh ? undefined : 'zh'}>{name}</Link>),
   };
+  const updates = <Link prefetch={false} className="series-updates" href={updatesPath(locale)}>{updatesName[locale]}</Link>;
   const groups: { id: string; name: string; links: ReactNode }[] = [
     ...sections.map(({ id, name }) => ({ id, name, links: contents[id] })),
     { id: 'help', name: zh ? '项目与帮助' : 'Project and help', links: <>
+      {updates}
       <Link prefetch={false} href={bookRoot(inCatalogue(bookId) ? bookId : 'work', locale) + 'known-issues/'}>{zh ? '已知问题' : 'Known issues'}</Link>
       <a href={site.issues}>{messages.feedback} <span aria-hidden="true">↗</span></a>
       <AppearanceControl locale={locale} footer />
@@ -106,6 +114,8 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
     <nav aria-label={zh ? '页尾链接' : 'Footer links'} data-groups={groups.length}>
       {groups.map(({ id, name, links }) => columns ? <section key={id} data-group={id}><h2>{name}</h2><div>{links}</div></section>
         : <details key={id} data-group={id}><summary>{name}</summary><div>{links}</div></details>)}
+      {/* On a phone nobody has to open a group to find it. The styles show one of the two. */}
+      {updates}
     </nav>
     <Credits locale={locale} shelf={shelf} />
   </footer>;

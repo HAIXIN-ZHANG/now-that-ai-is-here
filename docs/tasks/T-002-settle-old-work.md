@@ -23,7 +23,7 @@
   - Do not drop or apply stashes, use `git clean` or `git reset --hard`, or force a deletion.
   - Do not merge anything from V3.
   - Do not touch the author's main checkout, `.local/design-system/`, or any worktree used by a current session.
-- **Acceptance.** There are two [checkpoints](../collaboration.md#checkpoints): the table, before anything is removed, and the final result.
+- **Acceptance.** There are two [checkpoints](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md#checkpoints): the table, before anything is removed, and the final result.
   - Every item counted in step 1 is in the table, and nothing is missing.
   - Each preserved branch matches its worktree; show the check.
   - `git ls-remote` shows that no `preserve/` branch was pushed.

@@ -1,6 +1,6 @@
 # Audience personas
 
-These are simulated readers for the [audience panel](../roles/audience-panel.md). They are built from the readers named in [PDR-007](../decisions/pdr-007-titles-and-positioning.md) and the [PRD](../product/volume-one-public-edition.md), and are not research findings. Real-reader sessions are recorded separately and outrank any panel report.
+These are simulated readers for the [audience panel](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/roles/audience-panel.md). They are built from the readers named in [PDR-007](../decisions/pdr-007-titles-and-positioning.md) and the [PRD](../product/volume-one-public-edition.md), and are not research findings. Real-reader sessions are recorded separately and outrank any panel report.
 
 | ID | Persona | Brings | Watch for |
 | --- | --- | --- | --- |

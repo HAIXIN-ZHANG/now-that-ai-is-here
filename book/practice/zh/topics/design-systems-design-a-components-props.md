@@ -44,12 +44,12 @@ export default function App() {
   return (
     <main>
       <h1>周末课程</h1>
-      <p>陶艺 <Button primary big text="报名" onButtonClick={() => console.log('报名：陶艺')} /></p>
-      <p>水彩 <Button primary danger text="取消报名" onButtonClick={() => console.log('取消：水彩')} /></p>
-      <p>摄影 <Button big small text="改时间" onClick={() => console.log('改时间：摄影')} /></p>
-      <p>木工 <Button primary text="满员了" disabled onButtonClick={() => console.log('报名：木工')} /></p>
-      <p>书法 <Button primary color="#e8c547" text="报名" onButtonClick={() => console.log('报名：书法')} /></p>
-      <p>陶艺 <Button small icon="×" aria-label="不再显示陶艺" onButtonClick={() => console.log('不再显示')} /></p>
+      <p>英语 <Button primary big text="报名" onButtonClick={() => console.log('报名：英语')} /></p>
+      <p>数学 <Button primary danger text="取消报名" onButtonClick={() => console.log('取消：数学')} /></p>
+      <p>物理 <Button big small text="改时间" onClick={() => console.log('改时间：物理')} /></p>
+      <p>编程 <Button primary text="满员了" disabled onButtonClick={() => console.log('报名：编程')} /></p>
+      <p>地理 <Button primary color="#e8c547" text="报名" onButtonClick={() => console.log('报名：地理')} /></p>
+      <p>英语 <Button small icon="×" aria-label="不再显示英语课" onButtonClick={() => console.log('不再显示')} /></p>
     </main>
   );
 }
@@ -139,7 +139,7 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #1c2
 **第 4 步**
 - 先讲：每开一个口，就多一种要一直照顾的用法。
 - 必讲：能传任意颜色，就等于没有约定，对比度也没人管了。拿掉它，再给写错的人一句话：`if (!VARIANTS.includes(variant)) console.error('Button 没有这种 variant：' + variant);`。
-- 提示：① `const VARIANTS = ['primary', 'secondary', 'danger'];`，写在组件外面。 ② 故意写一个 `variant="blue"` 试试。 ③ 书法那个，换成现有的哪一种？
+- 提示：① `const VARIANTS = ['primary', 'secondary', 'danger'];`，写在组件外面。 ② 故意写一个 `variant="blue"` 试试。 ③ 地理那个，换成现有的哪一种？
 - 过关前问：同事说“这次活动就要一个黄色的”，你怎么回？
 - 参考答案：先问要解决什么。只用一次，就在那一页单独写，不进组件；好几处都要，再一起商量加一种，连对比度一起定好。
 - 开发时这句话会出现两次，或者合成一行、旁边写着 2。这是 `StrictMode` 故意多算一遍，不是写错。

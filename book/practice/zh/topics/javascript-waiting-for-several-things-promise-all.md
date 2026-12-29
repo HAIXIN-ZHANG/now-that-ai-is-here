@@ -24,7 +24,7 @@ const wait = (ms, value) => new Promise((resolve) => {
 });
 
 console.time('一共');
-const course = await wait(1000, '陶艺');
+const course = await wait(1000, '英语');
 const teacher = await wait(1000, '王老师');
 const room = await wait(1000, '二楼');
 console.log(course, teacher, room);

@@ -3,23 +3,22 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { assertDrawable, headingPages, landingHeadings } from '../scripts/heading-characters.ts';
 import { getMessages } from '../site/config/i18n.ts';
+import { volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
+import { localEntries } from '../site/content/local-edition.ts';
+import { chapterPath } from '../site/content/manifest.ts';
+import { previewEditions } from '../site/content/preview-books.ts';
 import { practiceHeadings } from '../site/content/practice-directions.ts';
 import { fontCharacters, inHeadingFont } from '../site/content/heading-font.ts';
 
-test('the active reader includes five editions and both sets of part openers', async () => {
+test('the active reader includes every listed text and both sets of part openers', async () => {
   const pages = await headingPages();
-  const counts = new Map<string, number>();
   for (const [page, opening] of pages) {
-    const root = page.slice(0, page.lastIndexOf('/', page.lastIndexOf('/') - 1) + 1);
     assert.doesNotMatch(page, /original-|beta/);
     assert.equal(opening.locale, page.startsWith('zh/') ? 'zh' : 'en');
-    counts.set(root, (counts.get(root) ?? 0) + 1);
   }
-  assert.deepEqual(Object.fromEntries(counts), {
-    'read/': 51, 'zh/read/': 51, 'read/parts/': 8, 'zh/read/parts/': 8,
-    'books/everyday-life/read/': 54, 'zh/books/everyday-life/read/': 54,
-    'zh/books/production-guide/read/': 21,
-  });
+  const texts = [...localEntries.flatMap(entry => [chapterPath(entry), chapterPath(entry, 'en')]), ...previewEditions().flatMap(({ entries }) => entries.map(row => chapterPath(row)))];
+  const parts = volumeParts.flatMap(part => [volumePartPath(part, 'zh'), volumePartPath(part, 'en')]);
+  assert.deepEqual([...pages.keys()].sort(), [...texts, ...parts].map(route => route.slice(1) + 'index.html').sort());
 });
 
 test('the published heading subset fits the file limit and ships with its licence', () => {
@@ -42,10 +41,10 @@ test('the landing page gives every title and date to the heading font check', ()
   const update = '<time dateTime="2026-12-23"><span>12 月</span><b>23</b></time><small>第一册</small><h3>改了</h3><p>不算</p>';
   const page = '<html lang="zh-CN"><header><h2>不算</h2></header><div class="landing-body"><h1>慢慢读</h1>' + list('h2', 3) + list('h3', 9) +
     '<b>25 个主题</b>' + update + update.replace('<h3>', '<h3 data-reading-font="true">') + '</div><footer><h2>不算</h2></footer></html>';
-  const headings = landingHeadings(page);
+  const headings = landingHeadings(page, 4);
   assert.deepEqual([...headings.slice(0, 2), ...headings.slice(-2)], ['慢慢读', '题 & 0', '改了', '23']);
   assert.equal(headings.length, 16, 'a title in the reading font needs no character from the heading font');
-  assert.throws(() => landingHeadings(page.replace('<h1>慢慢读</h1>', '')), /unexpected number of headings/);
-  assert.throws(() => landingHeadings(page.replace('慢慢读', ' ')), /empty heading/);
-  assert.throws(() => landingHeadings(page.replace('zh-CN', 'en')), /wrong language/);
+  assert.throws(() => landingHeadings(page.replace('<h1>慢慢读</h1>', ''), 4), /unexpected number of headings/);
+  assert.throws(() => landingHeadings(page.replace('慢慢读', ' '), 4), /empty heading/);
+  assert.throws(() => landingHeadings(page.replace('zh-CN', 'en'), 4), /wrong language/);
 });

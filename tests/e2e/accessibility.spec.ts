@@ -9,8 +9,10 @@ import {
 } from './reader.ts';
 
 const chapter = '/zh/read/browser-foundations/';
-const pageKinds = ['/zh/', '/', '/zh/books/ai-wrote-it/', '/zh/books/everyday-life/', '/zh/read/', '/zh/read/map/', chapter, '/zh/books/volume-one/updates/',
-  '/zh/practice/', '/zh/practice/course-signup/', '/zh/practice/how-to-use/', '/zh/practice/git-and-github/', '/zh/practice/calling-models/ai-api-01-first-call/'];
+const pageKinds = ['/zh/', '/', '/zh/books/ai-wrote-it/', '/zh/books/everyday-life/', '/zh/read/', '/zh/read/map/', chapter,
+  '/zh/books/volume-one/updates/', '/zh/updates/', '/updates/',
+  '/zh/practice/', '/zh/practice/course-signup/', '/zh/practice/how-to-use/', '/zh/practice/git-and-github/', '/zh/practice/calling-models/ai-api-01-first-call/',
+  '/zh/practice/model-basics/model-basics-tokens-and-the-context-window/'];
 
 // The shelf, and one book in each language, as soon as they exist.
 const shelfPages = [...shelfEditions().length ? ['/zh/shelf/'] : [],
@@ -27,8 +29,8 @@ test.describe('the automatic scan finds no serious fault', () => {
   test.use({ viewport: phone, reducedMotion: 'reduce' });
 
   for (const [name, paths] of Object.entries({
-    'home and book pages': pageKinds.slice(0, 4), 'contents, chapters and updates': [...pageKinds.slice(4, 8), '/zh/read/p5-opening-time/'],
-    'practice pages': pageKinds.slice(8), 'the shelf': shelfPages,
+    'home and book pages': pageKinds.slice(0, 4), 'contents, chapters and updates': [...pageKinds.slice(4, 10), '/zh/read/p5-opening-time/'],
+    'practice pages': pageKinds.slice(10), 'the shelf': shelfPages,
   })) {
     test('in ' + name, async ({ page }) => {
       for (const path of paths) {
@@ -43,7 +45,7 @@ test.describe('the automatic scan finds no serious fault', () => {
     const { id, sha256 } = localEntries.find(entry => entry.id === 'F01')!;
     await open(page, '/zh/');
     await store(page, { [readingKey('work', 'zh')]: place(id, sha256) });
-    for (const path of ['/zh/', chapter, '/zh/practice/', ...shelfPages]) {
+    for (const path of ['/zh/', chapter, '/zh/practice/', '/zh/updates/', ...shelfPages]) {
       await open(page, path);
       await scan(page, path + ' in dark');
     }
@@ -184,6 +186,8 @@ for (const [size, percent, tag] of [[phone, 100, '@smoke'], [phone, 200, '@safar
       await largeText(page, percent);
       await expectNoSidewaysScroll(page, path);
       await expectReadable(page.locator('h1'), path);
+      // A sideways scroll inside the header would hide a name without a sign of it.
+      expect(await page.locator('.v4-home-sections').evaluateAll(rows => rows.every(row => row.scrollWidth <= row.clientWidth)), path + ': the section names in the header').toBe(true);
     }
     // A section reached from a link stands clear of the header and the tools.
     await open(page, chapter);

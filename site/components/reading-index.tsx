@@ -32,10 +32,11 @@ export async function ReadingIndex({ locale, mapLink, localChapters }: {
       {availability.overview > 0 && ' Overviews link to the full chapters in Chinese.'}</p>}
     <ContinueReading locale={locale} english={english} chapters={locale === 'en' ? [] : chapters.map(readingLocator)} />
     <p id="directory-availability" className="visually-hidden">{locale === 'en' ? 'English editions' : messages.chineseEdition}</p>
-    {groups.map(part => {
+    {groups.map((part, index) => {
       const number = volumePart(Number(part.id.slice(5)));
       const opener = number && (locale === 'en' || localChapters) ? volumePartPath(number, locale) : undefined;
-      return <section key={part.id} aria-labelledby={part.id}>
+      // The list used to start with a heading of this ID, and saved links still lead to it.
+      return <section key={part.id} id={index ? undefined : 'directory-available'} aria-labelledby={part.id}>
         <h2 id={part.id}>{opener ? <Link prefetch={false} href={opener}>{part.title}</Link> : part.title}</h2>
       <ol className={'available-chapters ' + chapterRows()} start={part.entries[0].order}>{part.entries.map(chapter => <li key={chapter.id}>
         {chapterNumber(chapter) !== undefined && <span className="directory-chapter-number" aria-hidden="true">{chapterNumber(chapter)}</span>}

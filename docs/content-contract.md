@@ -46,8 +46,8 @@ Aliases do not create headings, outline/search entries or sharing targets. The a
 
 ## Minimal implementation
 
-- Developer owns a small typed allowlist under `site/content/`, with stable ID, locale, slug, title, order, source path, reviewed status/review reference and expected source hash. It may be extended after review; do not require Writer to retrofit frontmatter merely to render the existing chapters.
-- Read bodies at build time only. Validate unique locale/slug and ID/locale pairs, ordering, source existence, containment inside `book/`, and reviewed hashes. Do not crawl all Markdown or include planning, research, handoffs, reviews, `.local/` or unreviewed drafts.
+- Developer owns a small typed allowlist under `site/content/`, with stable ID, locale, slug, title, order, source path, and reviewed status/review reference. The source hash is computed on load; only the archived first edition keeps an expected one. It may be extended after review; do not require Writer to retrofit frontmatter merely to render the existing chapters.
+- Read bodies at build time only. Validate unique locale/slug and ID/locale pairs, ordering, source existence, containment inside `book/`, and the archived first edition's hashes. Do not crawl all Markdown or include planning, research, handoffs, reviews, `.local/` or unreviewed drafts.
 - Render Markdown to static semantic HTML using a minimal maintained parser. Support the existing paragraphs, headings, lists, links, tables and fenced code/text diagrams. No MDX execution, arbitrary raw HTML execution, model calls, database or CMS.
 - Do not copy bodies into JSX or maintain a website-specific duplicate of the chapter. Keep source links, examples, author/AI attribution and teaching caveats intact.
 - The first H1 supplies the page title and appears once in the rendered document. The existing exact authoring marker `> 中文初稿 · 待 review` is stale editorial metadata, superseded by W02 acceptance: omit only that recognized preamble from the rendered body and show the manifest's reviewed-draft status. Do not broadly strip blockquotes or silently rewrite manuscript prose.

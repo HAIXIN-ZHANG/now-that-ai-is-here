@@ -9,9 +9,10 @@ import { quietAction } from '../../styled-system/recipes/quiet-action.js';
 import { Button } from '../ui/button.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
+import { Segments } from '../ui/segments.tsx';
 import { BookCover } from './book-cover.tsx';
 import { BookFacts, BooksBeside, BookTitle, StandingBook, type CoverTitles } from './shelf-book.tsx';
-import { ChosenFilters, FilterMenus, FilterSheet, OrderMenu, Segments } from './shelf-filters.tsx';
+import { ChosenFilters, FilterMenus, FilterSheet, OrderMenu } from './shelf-filters.tsx';
 import { StartBook, type StartingBook } from '../reading/start-book.tsx';
 import { bookLeftBy, useShelfView } from './use-shelf-view.ts';
 
@@ -128,7 +129,7 @@ export function ShelfBrowser({ name, list, titles, only }: Props) {
       {found.length ? <Ledges matches={matches} few={few} line={!!few} {...ledges} />
         : <div className="shelf-near"><h2>{related ? '类似的书' : '最近更新的书'}</h2><Ledges matches={near} line level="h3" {...ledges} /></div>}
       {rest > 0 && <div className="shelf-more">
-        <Button visual={null} className={quietAction() + ' shelf-more-button'} onClick={more}>再看 {Math.min(booksPerBatch, rest)} 本</Button>
+        <Button visual={null} className={quietAction({ size: 'opening' }) + ' shelf-more-button'} onClick={more}>再看 {Math.min(booksPerBatch, rest)} 本</Button>
         <p>已显示 {matches.length} / {found.length} 本</p>
         <noscript><ul>{found.slice(shown).map(({ book }) => {
           const { home, title } = rowEdition(book, list.locale);

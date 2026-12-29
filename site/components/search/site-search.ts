@@ -5,7 +5,7 @@ import { numberedChapters, requestedChapter } from '../../content/search-chapter
 import {
   highlightSearch, normalizeSearch, searchEntries, searchExcerpt, type SearchEntry, type SearchFragment, type SearchIndex, type SearchResult,
 } from '../../content/search.ts';
-import type { SiteEntry, SiteIndex } from '../../content/site-index.ts';
+import type { ExplanationIndex, ExplanationSection, SiteEntry, SiteIndex } from '../../content/site-index.ts';
 import { numberedPlace } from '../reading/reader-chrome-messages.ts';
 
 /** The best match first. The order holds inside a section, across its books. */
@@ -109,13 +109,26 @@ function termPattern(term: string) {
   return new RegExp(/^[\p{Script=Latin}\p{N}]/u.test(term) ? '(?<![\\p{Script=Latin}\\p{N}])' + text : text, 'u');
 }
 
-function searchSite(entries: readonly SiteEntry[], query: string): SearchRow[] {
+type Explained = ReadonlyMap<string, readonly ExplanationSection[]>;
+
+function searchSite(entries: readonly SiteEntry[], explained: Explained, query: string): SearchRow[] {
   const phrase = normalizeSearch(query), patterns = phrase.split(' ').map(termPattern);
   const holds = (text: string) => patterns.every(pattern => pattern.test(normalizeSearch(text)));
-  return entries.flatMap(({ title, line, place, words, href, kind }): SearchRow[] => {
-    if (!holds([title, line, ...words].join(' '))) return [];
+  const mentions = (text: string) => patterns.some(pattern => pattern.test(normalizeSearch(text)));
+  /** One row for the topic, at the heading that says it best: in its own words, in one line, or anywhere below it. */
+  function explanation({ title, place, href, kind }: SiteEntry): SearchRow[] {
+    const found = (explained.get(href) ?? []).filter(section => holds([title, section.title, ...section.lines].join(' ')));
+    const section = found.find(item => holds(item.title)) ?? found.find(item => item.lines.some(holds)) ?? found[0];
+    if (!section) return [];
+    const { id, lines } = section, named = holds(section.title), line = lines.find(holds) ?? lines.find(mentions) ?? lines[0] ?? '';
+    return [{ href: href + '#' + encodeURIComponent(id), kind, title, place, meta: place, get excerpt() { return named ? section.title : searchExcerpt(line, query); },
+      preview: [section.title, line].filter(Boolean), whole: false, rank: named ? rank.heading : rank.text }];
+  }
+  return entries.flatMap((entry): SearchRow[] => {
+    const { title, line, place, words, href, kind } = entry;
+    if (!holds([title, line, ...words].join(' '))) return explanation(entry);
     const inTitle = holds(title);
-    const shown = inTitle ? undefined : [line, ...words].find(text => patterns.some(pattern => pattern.test(normalizeSearch(text))));
+    const shown = inTitle ? undefined : [line, ...words].find(mentions);
     // A topic and a book say where they belong. A checklist says what it is about.
     const placed = kind === 'topic' || kind === 'book';
     return [{
@@ -129,12 +142,13 @@ function searchSite(entries: readonly SiteEntry[], query: string): SearchRow[] {
 export type SiteSearch = (query: string, sections: readonly SectionId[]) => SearchGroup[];
 
 /** `books` starts with the one being read: among equal matches it comes first. */
-export function siteSearch(locale: Locale, site: SiteIndex | undefined, books: readonly SearchIndex[]): SiteSearch {
+export function siteSearch(locale: Locale, site: SiteIndex | undefined, books: readonly SearchIndex[], explanations?: ExplanationIndex): SiteSearch {
+  const explained: Explained = new Map(explanations?.topics.map(({ href, sections }) => [href, sections]));
   return (query, sections) => {
     if (!normalizeSearch(query)) return [];
     return sections.map(section => {
       const own = books.filter(index => (inCatalogue(index.bookId ?? 'work') ? 'books' : 'shelf') === section);
-      const rows = [...own.flatMap(index => searchBook(index, query, locale)), ...searchSite((site?.entries ?? []).filter(entry => entry.section === section), query)];
+      const rows = [...own.flatMap(index => searchBook(index, query, locale)), ...searchSite((site?.entries ?? []).filter(entry => entry.section === section), explained, query)];
       return { section, rows: rows.sort((a, b) => b.rank - a.rank) };
     }).filter(({ rows }) => rows.length);
   };

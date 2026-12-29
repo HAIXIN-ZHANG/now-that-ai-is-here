@@ -1,7 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
-import { capsule } from './control-recipes.ts';
 import { bookOutline, outlineButton } from './entrance-recipes.ts';
-import { easing, elevation, frameSides, hairline, layer, motion, narrow, phone, pointer, radius, standingBook, tablet, textLink, tint, touch } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, layer, motion, narrow, openingRow, openingRowPlace, phone, pointer, radius, standingBook, tablet, textLink } from './foundations.ts';
 
 // The home page in both languages. Its ground and panel colours are landingPalette.
 const serif = 'var(--serif)';
@@ -50,7 +49,7 @@ const panel = {
     // A link to a panel puts its title right below the header, so that the first button fits on the same screen.
     '--top': '96px', scrollMarginTop: 'calc(8px - var(--top))',
     marginBottom: '24px', padding: 'var(--top) 64px 88px', overflow: 'clip', borderRadius: radius.panel, background: 'token(colors.bg.surface)',
-    boxShadow: elevation.panel,
+    boxShadow: elevation.card,
     '@media (min-width: 1101px)': { '&:lang(en)': { '--top': '80px' } }, [tablet]: { '--top': '80px', padding: 'var(--top) 36px 72px' },
     [phone]: { '--top': '60px', marginBottom: '14px', padding: 'var(--top) 20px 56px', borderRadius: radius.panelCompact },
     '@media (forced-colors: active)': { border: '1px solid CanvasText' },
@@ -64,12 +63,9 @@ const panel = {
   '& .landing-actions': {
     display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '8px 28px', marginTop: '28px',
   },
-  '& :is(.landing-primary, .primary-action)': {
-    ...capsule, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '52px', padding: '10px 28px',
-    borderRadius: 'token(radii.full)', font: '600 1.0625rem/1.4 token(fonts.ui)', textAlign: 'center',
-  },
+  '& .landing-actions .primary-action': { display: 'inline-flex' },
   '& :is(.landing-more, .landing-actions noscript a)': {
-    display: 'inline-flex', alignItems: 'center', gap: '.25em', minHeight: touch, color: link, font: '500 1.0625rem/1.4 token(fonts.ui)', ...textLink,
+    display: 'inline-flex', alignItems: 'center', gap: '.25em', color: link, font: '500 1.0625rem/1.4 token(fonts.ui)', ...textLink,
   },
 } as const;
 
@@ -90,7 +86,7 @@ const books = {
     },
     '& h3 span': phrase,
     '& h3 a': {
-      color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' },
+      color: 'inherit', textDecoration: 'none', [pointer]: { '&:hover': { textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '4px' } },
       // One link per book: the title, with its target stretched over the cover.
       '&::after': {
         content: '""', position: 'absolute', zIndex: layer.raised, top: 0, insetInlineStart: `calc(50% - ${cover} / 2)`,
@@ -133,7 +129,6 @@ const books = {
   ...bookOutline,
   '& .shelf-outline small': { font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)' },
   '& .shelf-outline button': outlineButton,
-  '& .shelf-outline button:hover': { textDecoration: 'underline' },
   '& .shelf-outline > div:last-child': {
     ...bookOutline['& .shelf-outline > div:last-child'],
     // About four and a half rows on phones and eight and a half on wide screens. The outline then measures its own rows.
@@ -199,6 +194,12 @@ const directions = {
     [motion]: { '& h3': { transition: 'color 250ms' } },
     '& + .landing-actions, & + .landing-place': { marginTop: '64px' },
   },
+  '& .landing-directions > li:only-child': {
+    gridColumn: '1 / -1', width: 'min(100%, 480px)', justifySelf: 'center',
+    '& .landing-model': { width: 'min(100%, 256px)' },
+    '& a > span:not(.landing-model)': { fontSize: '1.0625rem', lineHeight: 1.65, marginTop: '12px' },
+    '& b': { color: 'token(colors.fg.default)', marginTop: '12px' },
+  },
   '& .landing-model': {
     position: 'relative', display: 'block', width: 'min(320px, 100%)', aspectRatio: '560 / 504',
     [phone]: { width: 'calc(100% + 12px)', marginInline: '-6px' },
@@ -221,42 +222,33 @@ const directions = {
 const updates = {
   '& .landing-updates': {
     maxWidth: '980px', marginInline: 'auto',
-    '& li + li': { borderTop: '1px solid token(colors.border.default)' },
+    '& > li': {
+      display: 'grid', gridTemplateColumns: 'minmax(136px, max-content) minmax(0, 1fr)', columnGap: '28px', [tablet]: { gridTemplateColumns: 'minmax(88px, max-content) minmax(0, 1fr)', columnGap: '20px' },
+      [phone]: { gridTemplateColumns: 'minmax(48px, max-content) minmax(0, 1fr)', columnGap: '16px' },
+    },
+    '& > li + li, & ul > li + li': { borderTop: hairline },
+    // A tall row, so its corners are rounder than a line's.
+    '& ul > li': openingRowPlace,
     '& a': {
-      display: 'grid', gridTemplateColumns: 'minmax(112px, max-content) 60px minmax(0, 1fr) 32px', columnGap: '36px', alignItems: 'center', padding: '30px 24px',
-      borderRadius: radius.large, color: 'token(colors.fg.default)', textDecoration: 'none', ...tint,
-      [tablet]: { gridTemplateColumns: 'minmax(88px, max-content) 60px minmax(0, 1fr) 24px', columnGap: '24px', padding: '26px 8px' },
-      [phone]: { gridTemplateColumns: 'minmax(64px, max-content) minmax(0, 1fr)', columnGap: '18px', alignItems: 'start', padding: '24px 0' },
+      ...openingRow, borderRadius: radius.menu, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 24px', columnGap: '20px', alignItems: 'center', padding: '16px 36px 16px 12px',
+      color: 'token(colors.fg.default)', [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', padding: '12px' },
     },
     '& time': {
-      display: 'flex', flexDirection: 'column-reverse', gap: '6px', color: muted, font: '400 1rem/1.4 token(fonts.ui)', textAlign: 'center',
-      '&:lang(en)': { flexDirection: 'column' },
-      // Two digits stay on one line, and one digit takes the same room, so the titles line up.
+      display: 'flex', flexDirection: 'column-reverse', justifySelf: 'center', alignSelf: 'start', paddingTop: '20px', color: muted, font: '400 1rem/1.5 token(fonts.ui)', textAlign: 'center',
+      '&:lang(en)': { flexDirection: 'column' }, [phone]: { paddingTop: '14px', fontSize: '.875rem' },
       '& span': { whiteSpace: 'nowrap' },
+      // One digit takes the room of two, so the days line up.
       '& b': {
-        minWidth: '2ch', whiteSpace: 'nowrap', color: 'token(colors.fg.default)', font: `${bold} 3.75rem/1 ${heading}`, letterSpacing: '-.02em', [phone]: { fontSize: '2.75rem' },
+        minWidth: '2ch', whiteSpace: 'nowrap', color: 'token(colors.fg.default)', font: `400 2.75rem/1.09 token(fonts.readingEnglish)`, [phone]: { fontSize: '1.875rem', lineHeight: 1.2 },
       },
     },
-    '& .landing-update-picture': { display: 'block', width: '60px' },
-    '& .landing-update-picture :is([data-book], .book-cover)': { borderRadius: '3px', boxShadow: elevation.updateCover },
-    '& .landing-update-picture img': { display: 'block', width: '100%', height: 'auto' },
-    '& :is(.landing-update-picture, .landing-arrow)': { [phone]: { display: 'none' } },
-    '& h3': { font: `${bold} 1.625rem/1.45 ${heading}`, '&[data-reading-font]': { fontFamily: serif }, [phone]: { fontSize: '1.3125rem', textWrap: 'balance' } },
-    '& p': {
-      marginTop: '4px', color: muted, font: '400 1.0625rem/1.7 token(fonts.ui)', textWrap: 'pretty',
-      '@media (min-width: 768px)': { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' },
-    },
-    '& .landing-arrow': { fill: 'none', stroke: link, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
-    [pointer]: {
-      '@media (prefers-reduced-motion: no-preference)': {
-        '& a:hover .landing-arrow': { transform: 'translateX(6px)' }, '& a:hover .landing-update-picture': { transform: 'translateY(-3px) rotate(-2deg)' },
-      },
-    },
-    [motion]: {
-      '& a': { transition: 'background 300ms' }, '& :is(.landing-update-picture, .landing-arrow)': { transition: `transform 500ms ${easing.settle}` },
-    },
+    '& h3': { font: `${bold} 1.375rem/1.45 ${heading}`, '&[data-reading-font]': { fontFamily: serif }, [phone]: { fontSize: '1.125rem' } },
+    '& :is(small, p)': { display: 'block', marginTop: '2px', color: muted, font: '400 1rem/1.625 token(fonts.ui)', [phone]: { fontSize: '.875rem', lineHeight: 1.57 } },
+    '& p': { textWrap: 'pretty' },
+    '& .landing-arrow': { fill: 'none', stroke: link, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', [phone]: { display: 'none' } },
+    [pointer]: { [motion]: { '& a:hover .landing-arrow': { transform: 'translateX(3px)' } } },
+    [motion]: { '& .landing-arrow': { transition: 'transform 120ms ease-out' } },
   },
-  '& [data-links="logs"]': { columnGap: '36px', [phone]: { columnGap: '20px' } },
   '& .home-shelf + .landing-actions': { marginTop: '44px', [phone]: { marginTop: '32px' } },
 } as const;
 

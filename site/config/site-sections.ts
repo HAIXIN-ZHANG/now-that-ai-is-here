@@ -1,7 +1,7 @@
 import { bookCatalog, hasEdition, inCatalogue, openEdition, type BookId, type CatalogueId } from './books.ts';
 import { withBasePath } from './deployment.ts';
 import { bookSelectionPath, localePath, type Locale } from './i18n.ts';
-import { published, publishedShelf } from './published.ts';
+import { englishPracticeOpen, published, publishedShelf } from './published.ts';
 
 export type SectionId = 'books' | 'practice' | 'shelf';
 export type SiteSection = {
@@ -17,8 +17,8 @@ export type SiteSection = {
 const previewed = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_SHELF_SECTION;
 const shelf: typeof publishedShelf = publishedShelf ?? (previewed ? JSON.parse(previewed) : null);
 
-/** The kinds of text on the shelf, for the footer. */
-export const shelfKinds = shelf?.kinds ?? [];
+/** The kinds of text that have a book, for the footer in each language. */
+export const shelfKinds = shelf?.kinds ?? { zh: [], en: [] };
 
 const { name: practiceName, home: practiceHome } = published.sections.practice;
 
@@ -28,8 +28,8 @@ export function siteSections(locale: Locale, first?: SectionId): SiteSection[] {
   const sections: SiteSection[] = [
     { id: 'books', name: zh ? '慢慢读' : published.sections.books.name.en, href: bookSelectionPath(locale), panel: home + '#read',
       line: zh ? '三本书，聊软件、工作和下班后的日子。' : 'On software, work, and everyday life.' },
-    { id: 'practice', name: practiceName[locale], href: practiceHome.zh, panel: home + '#practice', chinese,
-      line: zh ? '挑一个方向，让你的 AI 带着你做。' : 'No English edition yet' },
+    { id: 'practice', name: practiceName[locale], href: !zh && englishPracticeOpen ? '/practice/' : practiceHome.zh, panel: home + '#practice', chinese: chinese && !englishPracticeOpen,
+      line: zh ? '挑一个方向，让你的 AI 带着你做。' : englishPracticeOpen ? 'Small jobs, done by you, with your own AI to talk you through them.' : 'No English edition yet' },
     ...shelf ? [{ id: 'shelf' as const, name: shelf.name[locale], href: shelf.path, panel: home + '#shelf', chinese,
       line: zh ? shelf.line.slice(0, shelf.line.indexOf('。') + 1) : undefined }] : [],
   ];
@@ -55,7 +55,7 @@ export function bookAt(pathname: string): CatalogueId | undefined {
 
 export function sectionAt(pathname: string): SectionId | undefined {
   const path = local(pathname);
-  if (path.startsWith(practiceHome.zh)) return 'practice';
+  if (path.startsWith(practiceHome.zh) || path.startsWith('/practice/')) return 'practice';
   if (bookAt(pathname)) return 'books';
   return path.startsWith('/zh/shelf/') || /^\/(?:zh\/)?books\/[^/]+\//.test(path) ? 'shelf' : undefined;
 }

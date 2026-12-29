@@ -3,11 +3,12 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
-import { chapterFiles, readableLanguages, readCover, readShelf, readText, shelfHeadings, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
-import { checkSpelling, locales, movedTo, numbersUsed, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
+import { chapterFiles, isSceneBreak, readableLanguages, readCover, readShelf, readText, shelfHeadings, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
+import { checkSpelling, locales, numbersUsed, withdrawnChapters, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { parseMarkdown } from '../site/content/markdown.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
+import { readingLength } from '../site/content/reading-time.ts';
 import { holdsLock, lockShelf, oldShelf, putShelfBack, stop, unlockShelf } from './shelf-state.ts';
 
 export const today = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
@@ -131,30 +132,30 @@ function chosenTexts(book: ShelfBook, wanted: readonly string[]) {
   return [...new Set(chosen)];
 }
 
-const paragraphs = (markdown: string) => new Set(markdown.split(/\n\s*\n/).slice(1).map(text => text.trim()).filter(Boolean));
+const paragraphs = (markdown: string) => new Set(markdown.split(/\n\s*\n/).slice(1).map(text => text.trim()).filter(text => text && !isSceneBreak(text)));
 
 /** A number belongs to one text. The same title or a fifth of the same paragraphs makes a revision. Anything else is another chapter. */
 function isRevision(titles: readonly [string, string], files: readonly [string, string]) {
   if (titles[0] === titles[1]) return true;
   const [before, after] = files.map(file => paragraphs(readText(file).markdown));
-  return [...before].filter(text => after.has(text)).length * 5 >= Math.min(before.size, after.size);
+  const shorter = Math.min(before.size, after.size);
+  return shorter > 0 && [...before].filter(text => after.has(text)).length * 5 >= shorter;
 }
 
-/** The text below the title, whichever computer ended its lines. */
-function bodyOf(file: string) {
-  const markdown = readText(file).markdown.replace(/\r\n?/g, '\n');
-  const title = parseMarkdown(markdown).tree.children.find(node => node.type === 'heading' && node.depth === 1)?.position;
-  return (markdown.slice(0, title?.start.offset ?? 0) + markdown.slice(title?.end.offset ?? 0)).replace(/^\n+|\n+$/g, '');
+/** Whether there is anything to read below the title. Headings, scene breaks and punctuation alone are not a chapter. */
+function hasWords(file: string) {
+  const { tree } = parseMarkdown(readText(file).markdown);
+  const { characters, words } = readingLength({ ...tree, children: tree.children.filter(node => node.type !== 'heading') });
+  return characters + words > 0;
 }
 
 type Row = ShelfEdition['entries'][number];
-const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => !!open && movedTo(open.file, locale, slug) === null;
+const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => !!open && withdrawnChapters(open.file, locale).includes(slug);
 
 function checkAddresses({ drafts, shelf }: Places, { id }: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[], restore: boolean) {
   for (const row of chosen) {
     const { locale, slug, title, source } = row, name = locale + '/' + slug;
-    const now = open?.file.moved?.[slug];
-    if (now) stop(`${name} was moved to ${now}, and readers have saved places there. Give this text a number that was never used`);
+    if (!hasWords(path.join(drafts, source!))) stop(`${path.join(drafts, source!)} has a title and no words below it. Write the chapter first, or leave it out of this command`);
     if (!restore && wasWithdrawn(open, row)) {
       stop(`${name} was withdrawn, and readers have saved places there. Give another text a number that was never used.\n` +
         `To bring the same text back to its address: npm run shelf publish ${id} ${name} restore`);
@@ -163,42 +164,9 @@ function checkAddresses({ drafts, shelf }: Places, { id }: ShelfBook, open: Shel
     const old = open?.editions[locale]?.entries.find(other => other.slug === slug);
     if (old && !isRevision([old.title, title], [path.join(shelf, old.source!), path.join(drafts, source!)])) {
       stop(`${name} is already the address of another text, "${old.title}". Give the new text a number that was never used, and use places in book.json to show it here.\n` +
-        `If the published text only has a new number, say so with moved. If this is the same chapter rewritten, publish its new title first.`);
+        `If this is the same chapter rewritten, publish its new title first.`);
     }
   }
-}
-
-/** The old numbers and where each leads after this command. A chapter takes its own text along, to a number that its language never used. */
-function checkMoves({ drafts, shelf }: Places, { id, file }: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[]) {
-  const moved: Record<string, string> = { ...open?.file.moved }, moves = Object.entries(file.moved ?? {});
-  const published = (chapter: string) => locales.flatMap(locale => open?.editions[locale]?.entries.filter(row => row.slug === chapter) ?? []);
-  for (const [old, now] of moves) {
-    if (!open || moved[old] === now) continue;
-    const rows = published(old);
-    if (!rows.length) {
-      // An older address follows when the chapter it leads to moves on, and a number that was never public has no address.
-      if (moved[old] && file.moved![moved[old]] !== now) stop(`${old} leads to ${moved[old]} since it was published. Correct moved in book.json`);
-      if (!moved[old] && locales.some(locale => movedTo(open.file, locale, old) === null)) stop(`${old} was withdrawn, and its address keeps the notice. In book.json, take it out of moved`);
-      continue;
-    }
-    const other = moves.find(([chapter, target]) => chapter !== old && target === now && published(chapter).length);
-    if (other) stop(`${old} and ${other[0]} both move to ${now}, but a number has one text. Correct moved in book.json`);
-    for (const { locale, title, source } of rows) {
-      if (published(now).some(row => row.locale === locale) || movedTo(open.file, locale, now) !== undefined) {
-        stop(`${locale}/${old} cannot move to ${now}, which was the address of another text. Give the file a number that was never used, and correct moved in book.json`);
-      }
-      const target = chosen.find(row => row.locale === locale && row.slug === now) ??
-        stop(`${locale}/${old} moved to ${now}. Publish ${locale}/${now} in the same command: npm run shelf publish ${id} ${rows.map(row => `${row.locale}/${now}`).join(' ')}`);
-      // Old links and saved places follow a move without a word, so nothing but the title may differ.
-      if (bodyOf(path.join(shelf, source!)) !== bodyOf(path.join(drafts, target.source!))) {
-        stop(`${locale}/${now} does not have exactly the text of ${locale}/${old}, "${title}", so its readers cannot be sent there. Only the title may differ.\n` +
-          `A move and a revision are two commands: publish ${locale}/${now} with the old text first, then again with the new one. If it is another chapter, correct moved in book.json`);
-      }
-    }
-    for (const [older, target] of Object.entries(moved)) if (target === old) moved[older] = now;
-    moved[old] = now;
-  }
-  return Object.keys(moved).length ? moved : undefined;
 }
 
 /** What one language says about the book. A difference is a correction, even without another text. */
@@ -220,14 +188,13 @@ function replaceCovers(folder: string, files: readonly string[]) {
 }
 
 /** What this command records about one language, or nothing for one that was never published. */
-function recordOf(draft: ShelfBook, open: ShelfBook | undefined, locale: Locale, rows: readonly Row[], moved: Record<string, string> | undefined, date: string, restore: boolean): EditionRecord | undefined {
+function recordOf(draft: ShelfBook, open: ShelfBook | undefined, locale: Locale, rows: readonly Row[], date: string, restore: boolean): EditionRecord | undefined {
   const edition = open?.editions[locale], record = open?.file.editions?.[locale], known = chapters(edition);
-  const left = known.filter(slug => moved?.[slug]), arrived = left.map(slug => moved![slug]);
-  const out = new Set([...known.filter(slug => !left.includes(slug)), ...rows.map(row => row.slug)]);
+  const out = new Set([...known, ...rows.map(row => row.slug)]);
   if (!out.size) return record;
   const withdrawn = pickKeys(record?.withdrawn, slug => !out.has(slug)) ?? {};
-  const isNew = !restore && rows.some(({ slug }) => !known.includes(slug) && !arrived.includes(slug));
-  const isChanged = restore && rows.length > 0 || left.length > 0 || rows.some(({ slug, sha256 }) => edition?.entries.some(row => row.slug === slug && row.sha256 !== sha256));
+  const isNew = !restore && rows.some(({ slug }) => !known.includes(slug));
+  const isChanged = restore && rows.length > 0 || rows.some(({ slug, sha256 }) => edition?.entries.some(row => row.slug === slug && row.sha256 !== sha256));
   // Only the private folder knows what is written. A withdrawn chapter stays missing until it is back, or the author deletes it there.
   const written = chapters(draft.editions[locale]);
   const missing = written.length ? written.filter(slug => withdrawn[slug] && Number(slug)).length : record?.missing;
@@ -257,7 +224,6 @@ function publishing(places: Places, openShelf: Shelf, id: string | undefined, wo
       Object.entries(names.categories).map(([key, { zh, en }]) => `  "category": "${key}"   ${zh} / ${en}`).join('\n'));
   }
   checkAddresses(places, draft, open, chosen, restore);
-  const moved = checkMoves(places, draft, open, chosen);
 
   const edit: Plan['edit'] = (folder, candidate) => {
     const drop = (edition: ShelfEdition | undefined, slug: string) => {
@@ -267,7 +233,6 @@ function publishing(places: Places, openShelf: Shelf, id: string | undefined, wo
     const editions: BookFile['editions'] = {};
     for (const locale of locales) {
       const edition = open?.editions[locale];
-      for (const old of Object.keys(moved ?? {})) drop(edition, old);
       const rows = chosen.filter(row => row.locale === locale);
       for (const { slug, source } of rows) {
         // The same chapter may have changed from plain text to Markdown.
@@ -275,7 +240,7 @@ function publishing(places: Places, openShelf: Shelf, id: string | undefined, wo
         mkdirSync(path.join(folder, locale), { recursive: true });
         copyFileSync(path.join(drafts, source!), path.join(folder, locale, path.basename(source!)));
       }
-      const record = recordOf(draft, open, locale, rows, moved, date, restore);
+      const record = recordOf(draft, open, locale, rows, date, restore);
       if (record) editions[locale] = record;
     }
     const readable = readableLanguages(folder), withdrawn = locales.filter(locale => editions[locale] && !readable.includes(locale));
@@ -286,7 +251,7 @@ function publishing(places: Places, openShelf: Shelf, id: string | undefined, wo
     const texts = new Set(readable.flatMap(locale => chapterFiles(folder, locale).map(name => path.parse(name).name)));
     const words = publicFile(draft.file, readable, chapter => texts.has(chapter));
     // A withdrawn language shows nothing but its notice, which has the last title that was public.
-    const file: BookFile = { ...words, title: { ...pick(open?.file.title, withdrawn), ...words.title }, ...moved ? { moved } : {}, editions };
+    const file: BookFile = { ...words, title: { ...pick(open?.file.title, withdrawn), ...words.title }, editions };
     for (const locale of readable) {
       const edition = open?.editions[locale];
       if (edition && (details(open.file, edition) !== details(file, edition) || coversBefore.get(locale) !== coverBytes(folder, locale))) {

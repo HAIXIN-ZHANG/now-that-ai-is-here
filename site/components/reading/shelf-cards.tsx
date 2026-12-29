@@ -3,13 +3,12 @@
 import { bookCatalog, type BookId, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
-import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
+import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
-import { followLight } from '../ui/follow-light.ts';
 import { placeLabel } from './resume-card.tsx';
 import type { OutlineRow } from './book-outline.tsx';
 
-type Item = { id: BookId; home?: string | null; chapters: ReadingLocator[]; former?: FormerChapters };
+type Item = { id: BookId; home?: string | null; chapters: ReadingLocator[] };
 export type ShelfItem = { id: CatalogueId; home: string | null; chapters: ReadingLocator[]; outline?: OutlineRow[] };
 type Props = { item: ShelfItem; locale: Locale };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
@@ -17,7 +16,7 @@ const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_
 /** Where a book's links lead: its opening, or the place this device saved. */
 export function usePlace({ item, locale }: { item: Item; locale: Locale }) {
   const zh = locale === 'zh';
-  const saved = useLastPosition(locale, zh ? item.chapters : [], zh ? [] : item.chapters, [], item.id, item.former);
+  const saved = useLastPosition(locale, zh ? item.chapters : [], zh ? [] : item.chapters, [], item.id);
   const label = placeLabel(item, locale, saved?.chapter);
   const last = (zh ? '上次读到 · ' : 'Last read · ') + label;
   const copy = getMessages(locale).continueReading;
@@ -45,8 +44,8 @@ export function EditionActions({ item, locale }: Props) {
     <PlaceNotices locale={locale} saved={saved} fallback={fallback} />
     <div className="entry-actions" data-resume={!!resume}>
       {/* Keep a focused start link pointing to the opening when saved progress arrives. */}
-      {resume && <a href={local(resume.href)} onClick={resume.onContinue} onPointerMove={followLight} aria-label={action + ' · ' + title}>{action}</a>}
-      <a href={local(start)} onClick={resume ? undefined : saved?.onContinue} onPointerMove={followLight} aria-label={startLabel + ' · ' + title}>{startLabel}</a>
+      {resume && <a href={local(resume.href)} onClick={resume.onContinue} aria-label={action + ' · ' + title}>{action}</a>}
+      <a href={local(start)} onClick={resume ? undefined : saved?.onContinue} aria-label={startLabel + ' · ' + title}>{startLabel}</a>
     </div>
     <RecoveredSectionLink locale={locale} result={saved} />
   </>;

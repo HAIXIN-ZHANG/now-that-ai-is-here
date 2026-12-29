@@ -45,7 +45,7 @@ export default function App() {
     <main>
       <h1>周末课程</h1>
       <section className="card">
-        <h2>陶艺</h2>
+        <h2>英语</h2>
         <p className="quiet">周六 10:00，还剩 3 位</p>
         <p><label>备注 <input /></label></p>
         <button>报名</button>

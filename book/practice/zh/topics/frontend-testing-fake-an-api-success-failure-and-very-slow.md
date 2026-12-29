@@ -124,7 +124,7 @@ export function CourseList() {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 假装接口成功，给一门陶艺；先用 `getByText`，再换 `findByText` | 页面上找得到“陶艺”；说得出前一种为什么太早 |
+| 1 | 假装接口成功，给一门英语课；先用 `getByText`，再换 `findByText` | 页面上找得到“英语”；说得出前一种为什么太早 |
 | 2 | 假装断网，再假装服务器回 500，修好组件 | 断网那条一开始就过；500 那条先不过，修好后也看得到“没拿到” |
 | 3 | 假装很慢：由你决定什么时候给，看“正在拿课程…”来了又走 | 不用真的等；给之前有那句话，给之后没有 |
 | 4 | 假装名单是空的，修好组件；再列出假接口证明不了的事 | 空名单时有一句话；列得出至少两件还没证明的 |
@@ -133,9 +133,9 @@ export function CourseList() {
 
 **第 1 步**
 - 先讲：测试不该去找真的服务器：它会慢，会断，数据也会变。先换一个听你话的。
-- 必讲：`vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json([{ id: 'c1', name: '陶艺' }]));`，意思是：谁叫 `fetch`，就给他这个。要写在 `render` 之前。每个测试完了要放回去，不然会影响下一个：`afterEach(() => vi.restoreAllMocks());`。
+- 必讲：`vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json([{ id: 'c1', name: '英语' }]));`，意思是：谁叫 `fetch`，就给他这个。要写在 `render` 之前。每个测试完了要放回去，不然会影响下一个：`afterEach(() => vi.restoreAllMocks());`。
 - 文件叫 `src/CourseList.test.jsx`，`afterEach`、`expect`、`test`、`vi` 都从 `vitest` 引入，`render` 和 `screen` 从 `@testing-library/react` 引入。
-- 提示：① 先写 `screen.getByText('陶艺')`，看它不过时页面上是什么。 ② `getBy` 只看一眼，`findBy` 会等一会儿，默认最多一秒。 ③ `await screen.findByText('陶艺')`，测试函数前面加 `async`。
+- 提示：① 先写 `screen.getByText('英语')`，看它不过时页面上是什么。 ② `getBy` 只看一眼，`findBy` 会等一会儿，默认最多一秒。 ③ `await screen.findByText('英语')`，测试函数前面加 `async`。
 - 过关前问：还该查一查，它问的是哪个地址吗？
 - 参考答案：该。`expect(fetch).toHaveBeenCalledWith('/api/courses')`，不然地址写错了，测试也看不出来。
 
@@ -156,7 +156,7 @@ export function CourseList() {
   );
   ```
   画出来以后先看等的样子，再调用 `answer(Response.json([…]))`，这才算服务器回话了。
-- 提示：① 给之前，`getByText('正在拿课程…')` 该找得到。 ② 给之后，先 `await` 等到“陶艺”。 ③ 再用 `queryByText` 查那句话已经没了。
+- 提示：① 给之前，`getByText('正在拿课程…')` 该找得到。 ② 给之后，先 `await` 等到“英语”。 ③ 再用 `queryByText` 查那句话已经没了。
 - 过关前问：为什么不写“等两秒再看”？
 - 参考答案：每跑一次都要白等两秒，电脑忙的时候还可能不够，时好时坏。
 

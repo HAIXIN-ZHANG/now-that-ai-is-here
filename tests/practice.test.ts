@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
-import { firstUnknown, parsePractice } from '../site/components/practice/practice-progress.ts';
+import { firstUnknown, parseCopied, parsePractice } from '../site/components/practice/practice-progress.ts';
 import {
-  allPlaces, listPlaces, listState, overviewPrompt, practiceFolder, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
-  roughTime, stagesOf, stageTime,
+  allPlaces, checkTopicTags, listPlaces, listState, overviewPrompt, practiceFolder, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
+  ringedTopics, roughTime, stagesOf, stageTime,
 } from '../site/content/practice.ts';
+import { parseTopicText, splitTopicText } from '../site/content/topic-text.ts';
 import { practiceDirections, writtenTopicsOn } from '../site/content/practice-directions.ts';
 
 const everything = [...practicePaths, ...practiceLists];
@@ -31,7 +33,7 @@ test('checklists have unique addresses and cover every topic once, in order', ()
 
 test('the project borrows topics in its own order without a second public address', () => {
   const ids = practiceProject.topics.map(topic => topic.id);
-  assert.equal(new Set(ids).size, 25);
+  assert.equal(new Set(ids).size, ids.length);
   const own = ids.filter(id => !practiceLists.some(list => list.topics.some(topic => topic.id === id)));
   assert.deepEqual(own, ['signup-page-put-it-together']);
   // Version one must stay complete: it is the page's strongest suggestion.
@@ -161,6 +163,55 @@ test('every written prompt is complete, reachable and self-contained', () => {
   assert.equal(practiceTopic('not-written'), null);
 });
 
+test('every topic has its two tags, and a missing one stops the build by name', () => {
+  const topic = { id: 'arrays', title: '数组和循环', level: 'beginner', advice: 'first' };
+  assert.doesNotThrow(() => checkTopicTags([topic]));
+  assert.throws(() => checkTopicTags([topic, { ...topic, level: undefined }]), /arrays \(数组和循环\) needs "level"/);
+  assert.throws(() => checkTopicTags([{ ...topic, advice: 'soon' }]), /arrays \(数组和循环\) needs "advice"/);
+  // A ring marks a choice: nothing is ringed where every topic comes first, or none does.
+  const ringed = (advice: ('first' | 'common')[]) => ringedTopics({ ...practiceLists[0]!, topics: advice.map((value, index) => ({ ...practiceLists[0]!.topics[0]!, id: 't' + index, advice: value })) });
+  assert.deepEqual([...ringed(['first', 'common'])], ['t0']);
+  assert.equal(ringed(['first', 'first']).size + ringed(['common', 'common']).size, 0);
+});
+
+test('the text of a topic never reaches its prompt', () => {
+  const prompt = '## 主题：一\n\n### 步骤\n', text = '开头。\n\n### 一段\n\n正文。';
+  assert.deepEqual(splitTopicText(`## 讲解\n\n${text}\n\n${prompt}`), { text, prompt });
+  assert.deepEqual(splitTopicText(prompt), { text: null, prompt });
+  assert.throws(() => splitTopicText(prompt + '\n## 讲解\n\n' + text), /must be the first heading/);
+  const written = readdirSync('book/practice/zh/topics').map(file => practiceTopic(file.replace(/\.md$/, ''))!).filter(topic => topic.text);
+  assert.ok(written.length > 0);
+  for (const { id, prompt } of written) assert.ok(!prompt.includes('## 讲解') && prompt.includes('\n## 主题'), id);
+});
+
+test('a text says how long it takes and names what it cannot show', () => {
+  const text = parseTopicText(`${'字'.repeat(301)}\n\n### 卡住了\n\n\`\`\`js\nconsole.log(1)\n\`\`\`\n\n打印出来：\n\n\`\`\`text\n1\n\`\`\``, ['卡住了']);
+  assert.equal(text.minutes, 2);
+  // The page's own parts keep their addresses.
+  assert.notEqual(text.headings[0]!.id, '卡住了');
+  assert.deepEqual(text.blocks.at(-1), { kind: 'example', lang: 'js', code: 'console.log(1)', output: '1', then: undefined });
+  for (const [source, error] of [['### 一\n\n![图](a.png)', /cannot show this Markdown/], ['## 一', /written as ###/], ['没有标题', /needs headings/], ['### 一\n\n```\n1\n```', /name its language/]] as const) {
+    assert.throws(() => parseTopicText(source), error);
+  }
+});
+
+test('the JavaScript in every text runs and prints what the page says', () => {
+  for (const file of readdirSync('book/practice/zh/topics')) {
+    const examples = practiceTopic(file.replace(/\.md$/, ''))!.text?.blocks.filter(block => block.kind === 'example' && block.lang === 'js') ?? [];
+    let code = '', printed = '';
+    for (const example of examples) {
+      if (example.kind !== 'example' || example.then === 'not run') continue;
+      // One that continues runs after those before it, so only what it adds is compared.
+      const before = example.then === 'continues' ? printed : '';
+      code = example.then === 'continues' ? code + '\n' + example.code : example.code;
+      const { status, stdout, stderr } = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 10_000 });
+      assert.equal(status, 0, file + '\n' + example.code + '\n' + stderr);
+      printed = stdout;
+      if (example.output !== undefined) assert.equal(stdout.slice(before.length).trimEnd(), example.output, file + '\n' + example.code);
+    }
+  }
+});
+
 test('paid practice warns before it starts and cleans up at the end', () => {
   const paid = practiceLists.flatMap(listPlaces).map(place => practiceTopic(place.id)!).filter(topic => topic.paid);
   assert.deepEqual([...new Set(paid.map(topic => topic.paid))].sort(), ['ai', 'aws']);
@@ -191,6 +242,8 @@ test('saved practice tolerates missing, broken and unexpected data', () => {
   const empty = { last: null, known: [], checked: [] };
   for (const raw of [null, '', '{', 'null', '3', '{"last":5,"known":"x"}']) assert.deepEqual(parsePractice(raw), empty);
   assert.deepEqual(parsePractice('{"last":"a","known":["b",1],"checked":["a:0"]}'), { last: 'a', known: ['b'], checked: ['a:0'] });
+  // A copied prompt recorded without a language was the Chinese one.
+  assert.deepEqual(parseCopied('["git-01-first-commit","en/git-04-undo"]'), ['zh/git-01-first-commit', 'en/git-04-undo']);
 });
 
 test('the landing page directions lead to real paths and count their written topics once', () => {

@@ -12,7 +12,7 @@ For a security vulnerability, follow [SECURITY.md](SECURITY.md) rather than post
 
 ## Propose changes
 
-For a substantial change or a new chapter, start with an issue to discuss scope and evidence. Small, self-contained changes may be proposed through a pull request. Proposed changes are reviewed and accepted as described in [collaboration](docs/collaboration.md).
+For a substantial change or a new chapter, start with an issue to discuss scope and evidence. Small, self-contained changes may be proposed through a pull request. [AGENTS.md](AGENTS.md) says how changes are made and reviewed.
 
 Write explanations, examples and diagrams in your own words and design. Do not copy third-party text, images, diagrams or code without permission under applicable terms. Identify external sources and disclose any third-party material and its license. Do not submit private, employer-confidential or personal information.
 

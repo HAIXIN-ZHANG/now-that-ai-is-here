@@ -58,10 +58,10 @@ import { useState } from 'react';
 import { Link, Route, Routes, useParams } from 'react-router';
 
 const courses = [
-  { id: 'c1', name: '陶艺入门', day: 'weekend' },
-  { id: 'c2', name: '水彩', day: 'weekday' },
-  { id: 'c3', name: '摄影', day: 'weekend' },
-  { id: 'c4', name: '陶艺拉坯', day: 'weekday' },
+  { id: 'c1', name: '英语入门', day: 'weekend' },
+  { id: 'c2', name: '数学', day: 'weekday' },
+  { id: 'c3', name: '物理', day: 'weekend' },
+  { id: 'c4', name: '英语口语', day: 'weekday' },
 ];
 
 function CourseList() {
@@ -146,7 +146,7 @@ export default function App() {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 选“周末”，搜“陶”，点进陶艺入门，再按返回 | 四门课又都出来了；说得出两个条件去了哪里 |
+| 1 | 选“周末”，搜“英”，点进英语入门，再按返回 | 四门课又都出来了；说得出两个条件去了哪里 |
 | 2 | 把“哪天上课”改成从网址读、往网址写 | 改好后刷新页面，选周末，网址变成 `/?day=weekend`；再刷新、点进课再返回，都还在 |
 | 3 | 课名也放进网址，两个条件不会互相冲掉 | 网址里同时有 `day` 和 `q`；换成“都可以”，`day` 就从网址里消失 |
 | 4 | 手动把网址改成 `/?day=abc`，让页面照常能用；再给五样状态分类 | 当成“都可以”来显示；五样都有答案和理由 |
@@ -169,7 +169,7 @@ export default function App() {
 
 **第 3 步**
 - 先讲：先请他照第 2 步写课名，再看“周末”还在不在。
-- 必讲：`setParams({ q: '陶' })` 会把整串换掉，`day` 就没了。要先抄一份，再改其中一个：`const next = new URLSearchParams(params);`，有值就 `next.set(…)`，没值就 `next.delete(…)`，最后 `setParams(next)`。
+- 必讲：`setParams({ q: '英' })` 会把整串换掉，`day` 就没了。要先抄一份，再改其中一个：`const next = new URLSearchParams(params);`，有值就 `next.set(…)`，没值就 `next.delete(…)`，最后 `setParams(next)`。
 - 提示：① 写一个 `change(name, value)`，两处都用它。 ② 课名在按“找”时才写进网址。 ③ 输入框加 `key={keyword}`，这样按返回时，框里的字也会跟着换。
 - 过关前问：要是每打一个字就写一次网址，按返回会怎样？
 - 参考答案：要按好多次，一个字一个字地退。真要边打边搜，字先用普通的状态记，网址用 `setParams(next, { replace: true })` 替换，不多留一步。

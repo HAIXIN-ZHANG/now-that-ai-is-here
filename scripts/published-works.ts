@@ -1,4 +1,5 @@
-import { readdirSync, writeFileSync } from 'node:fs';
+import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { publishedView, register } from '../site/config/works.ts';
 import { clearAbandonedPreview, requireShelf, work } from './shelf-state.ts';
 
@@ -6,6 +7,8 @@ requireShelf('book/shelf', work);
 clearAbandonedPreview();
 
 const view = publishedView(register);
+const practiceOpen = catalogue.project.topics.every(item =>
+  existsSync('book/practice/en/topics/' + (typeof item === 'string' ? item : item.id) + '.md'));
 
 // Everything in site/public is copied to the site as it is, so a draft's pictures cannot wait there.
 const assets = readdirSync(new URL('../site/public/', import.meta.url), { recursive: true, encoding: 'utf8' }).map(file => '/' + file);
@@ -19,22 +22,27 @@ for (const [id, { visibility, editions, named }] of Object.entries(register.work
 
 // The site and its browser scripts import only this file, so a draft has no way into them. The shelf
 // is one yes or no, never a list: a page that shows its books passes their facts down.
-type Shelf = { name: Record<'zh' | 'en', string>; line: string; path: string; kinds: { id: string; name: Record<'zh' | 'en', string> }[] };
+type Shelf = { name: Record<'zh' | 'en', string>; line: string; path: string; kinds: Record<'zh' | 'en', { id: string; name: string }[]> };
+let sincePrint: (number | string)[] = [];
 const write = (shelf?: Shelf) => writeFileSync(new URL('../site/config/published.ts', import.meta.url),
   '// Written by `npm run codegen` from works.ts and book/shelf. Do not edit.\n' +
-  `export const published = ${JSON.stringify(view, null, 2)} as const;\nexport const shelfOpen: boolean = ${Boolean(shelf)};\n` +
-  `/** The section's name, line, address and kinds of text, for browser code. A closed shelf has none, so no script can mention it. */\n` +
-  `export const publishedShelf: { name: Record<'zh' | 'en', string>; line: string; path: string; kinds: { id: string; name: Record<'zh' | 'en', string> }[] } | null = ${JSON.stringify(shelf ?? null)};\n`);
+  `export const published = ${JSON.stringify(view, null, 2)} as const;\nexport const englishPracticeOpen: boolean = ${practiceOpen};\nexport const shelfOpen: boolean = ${Boolean(shelf)};\n` +
+  `/** Volume I chapters that are newer on the website than in the revised PDF. */\nexport const revisedSincePrint: readonly (number | 'opening' | 'closing')[] = ${JSON.stringify(sincePrint)};\n` +
+  `/** The section's name, line, address and the kinds of text it holds, for browser code. A closed shelf has none, so no script can mention it. */\n` +
+  `export const publishedShelf: { name: Record<'zh' | 'en', string>; line: string; path: string; kinds: Record<'zh' | 'en', { id: string; name: string }[]> } | null = ${JSON.stringify(shelf ?? null)};\n`);
 write();
 
+// These imports wait for the file written above, which the list of taken names needs.
+const { revisedSincePrint } = await import('../site/content/print-differences.ts');
+sincePrint = revisedSincePrint();
+write();
 // The shelf's books are folders. Reading them all here checks every text before a build starts.
-// The import waits for the file written above, which the list of taken names needs.
-const { readableBooks, readShelf, shelfDirectory } = await import('../site/content/shelf-books.ts');
+const { kindsWithBooks, readableBooks, readShelf, shelfDirectory } = await import('../site/content/shelf-books.ts');
 const { books } = readShelf(shelfDirectory);
 const live = readableBooks({ books });
 if (live.length) {
-  const { shelfKinds: kinds, shelfLine: line, shelfName: name, shelfPath: path } = await import('../site/config/shelf-section.ts');
-  write({ name, line, path, kinds });
+  const { shelfLine: line, shelfName: name, shelfPath: path } = await import('../site/config/shelf-section.ts');
+  write({ name, line, path, kinds: kindsWithBooks({ books }) });
 }
 
 // One list of everything this build publishes. Drafts are counted and never named: build logs are public.
@@ -47,3 +55,6 @@ for (const { id, editions } of live) {
 if (books.length > live.length) console.log(`  Withdrawn from the shelf: ${books.length - live.length}.`);
 const drafts = Object.keys(register.works).length - Object.keys(view.works).length;
 if (drafts) console.log(`  Not published: ${drafts} marked draft.`);
+
+const { contentWarnings } = await import('./content-warnings.ts');
+for (const warning of await contentWarnings()) console.log(`  Warning. ${warning}.`);

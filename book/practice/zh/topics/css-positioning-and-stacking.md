@@ -30,11 +30,11 @@ checked: 2026-12-25
   <body>
     <header>课程报名</header>
     <main>
-      <article><h2>陶艺</h2><p>还剩 10 个位子</p></article>
-      <article><h2>木工</h2><p>周六 10:00</p><span class="badge">已满</span></article>
-      <article><h2>水彩</h2><p>还剩 3 个位子</p></article>
-      <article><h2>插花</h2><p>还剩 5 个位子</p></article>
-      <article><h2>书法</h2><p>还剩 6 个位子</p></article>
+      <article><h2>英语</h2><p>还剩 10 个位子</p></article>
+      <article><h2>编程</h2><p>周六 10:00</p><span class="badge">已满</span></article>
+      <article><h2>数学</h2><p>还剩 3 个位子</p></article>
+      <article><h2>历史</h2><p>还剩 5 个位子</p></article>
+      <article><h2>地理</h2><p>还剩 6 个位子</p></article>
     </main>
   </body>
 </html>
@@ -75,7 +75,7 @@ article { border: 2px solid #ccc; padding: 20px; margin-bottom: 16px; min-height
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 把“已满”贴到木工那张卡片的右上角 | 贴在卡片角上，不在整页的角上；卡片里的字没被它挤动 |
+| 1 | 把“已满”贴到编程那张卡片的右上角 | 贴在卡片角上，不在整页的角上；卡片里的字没被它挤动 |
 | 2 | 让顶栏在往下滚的时候停在最上面 | 滚动时一直看得到“课程报名”，第一张卡片没被它盖住 |
 | 3 | 滚动时“已满”会盖到顶栏上面，先找出原因再修好 | “已满”从顶栏下面滑过去；换一种写法试过 `z-index: 9999` 也没用，说得出为什么 |
 
@@ -96,7 +96,7 @@ article { border: 2px solid #ccc; padding: 20px; margin-bottom: 16px; min-height
 - 参考答案：会往上挪，被顶栏盖住一截。
 
 **第 3 步**
-- 先讲：滚动时看木工那张：“已满”会盖在顶栏上面。都定过位、又都没说层级时，写在后面的在上面。
+- 先讲：滚动时看编程那张：“已满”会盖在顶栏上面。都定过位、又都没说层级时，写在后面的在上面。
 - 必讲：`z-index` 说谁在上面，数大的在上。但它只在同一组里比。外面那一层自己有了 `z-index`，里面的再大，也出不了这一层。
 - 提示：① 给 `header` 写 `z-index: 1;`，看好了没有。 ② 再做个试验：给 `article` 写 `z-index: 0;`，给 `.badge` 写 `z-index: 9999;`，它盖得过顶栏吗？ ③ `article` 是 0，`header` 是 1，先比外面这一层。
 - 过关前问：弹窗被别的东西盖住了，你先加大它的数字，还是先看什么？

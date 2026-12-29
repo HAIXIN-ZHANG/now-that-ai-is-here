@@ -1,5 +1,6 @@
 'use client';
 
+import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import Link from 'next/link';
 import type { PracticePlace } from '../../content/practice.ts';
 import { useResume } from '../practice/practice-controls.tsx';
@@ -9,16 +10,17 @@ import { useHeldStart } from '../ui/use-held-start.ts';
 const id = 'practice-next';
 
 /** Under the six directions: how it works for a newcomer, or the topic a returning reader goes on with. */
-export function PracticeNextStep({ places, guide }: { places: readonly PracticePlace[]; guide: string }) {
+export function PracticeNextStep({ places, guide, locale = 'zh' }: { locale?: PracticeLocale; places: readonly PracticePlace[]; guide: string }) {
+  const words = practiceWords[locale].home;
   const { last, next } = useResume(places);
   const place = useHeldStart(id, guide, next) ? undefined : next;
   return <>
     {place && <p className="landing-place">
-      <small>{place === last ? '上次做到' : '接下来'} · {place.place}</small><strong>{place.title}</strong>
+      <small>{place === last ? words.last(place.place) : words.next(place.place)}</small><strong>{place.title}</strong>
     </p>}
     <div className="landing-actions">
-      <PrimaryLink id={id} href={place?.href ?? guide} label={place && '接着来 · ' + place.title}>{place ? '接着来' : '先看怎么用'}</PrimaryLink>
-      <Link prefetch={false} className="landing-more" href="/zh/practice/">所有清单 <span aria-hidden="true">›</span></Link>
+      <PrimaryLink opening id={id} href={place?.href ?? guide} label={place && words.resumeTopic(place.title)}>{place ? (locale === 'zh' ? '接着来' : 'Carry on') : words.guide}</PrimaryLink>
+      <Link prefetch={false} className="landing-more" href={locale === 'zh' ? '/zh/practice/' : '/practice/'}>{words.all} <span aria-hidden="true">›</span></Link>
     </div>
   </>;
 }

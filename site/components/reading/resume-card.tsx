@@ -6,7 +6,6 @@ import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
 import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { resumeCard } from '../../styled-system/recipes/resume-card.js';
-import { followLight } from '../ui/follow-light.ts';
 import { PlaceCardBody } from '../ui/place-card.tsx';
 
 type Saved = { chapter: ReadingLocator; heading?: { title: string }; stale: boolean; nearby: boolean; recovered?: unknown };
@@ -48,10 +47,10 @@ export function ReadingLink({ href, locale, label, className, onClick, card }: {
   href: string; locale: Locale; label?: string; className?: string;
   onClick?: (event: SyntheticEvent) => void; card?: ResumeCardContent | false | null;
 }) {
-  if (!card) return <a className={className} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>{label}</a>;
+  if (!card) return <a className={className} href={href} hrefLang={locale} onClick={onClick}>{label}</a>;
   const { saved, place, title = saved.chapter.title, note, picture } = card;
   const action = saved.stale ? getMessages(locale).continueReading.restart : locale === 'zh' ? '接着读' : 'Continue';
-  return <a className={resumeCard()} href={href} hrefLang={locale} onClick={onClick} onPointerMove={followLight}>
+  return <a className={resumeCard()} href={href} hrefLang={locale} onClick={onClick}>
     <PlaceCardBody picture={picture} action={action} place={place} title={title} note={note} />
   </a>;
 }

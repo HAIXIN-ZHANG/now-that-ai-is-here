@@ -148,7 +148,7 @@ test.describe('Continue reading', () => {
     for (const value of ['not JSON', place('no-such-chapter', sha256), JSON.stringify({ ...JSON.parse(place('F01', sha256)), href: 'https://elsewhere.example/' })]) {
       await store(page, { [readingKey('work', 'zh')]: value });
       await open(page, '/zh/read/');
-      await expect(page.locator('.available-chapters a')).toHaveCount(51);
+      await expect(page.locator('.available-chapters a')).toHaveCount(localEntries.length);
       await expect(page.locator('.continue-reading')).toHaveCount(0);
     }
   });

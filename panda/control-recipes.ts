@@ -1,66 +1,45 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, hairline, layer, motion, pointer, pointerLight, radius, sheen, textLink, touch, uiFont } from './foundations.ts';
+import { cardRow, colourChange, currentTint, elevation, hairline, motion, phone, pointer, reach, ringInside, sheen, size, textLink, tinted, touch, uiFont } from './foundations.ts';
 
 // Buttons and rows shared by every page. Each recipe belongs to one component in site/components/ui.
-// The one solid button on the site: a capsule with a faint sheen on top, a soft coloured shadow below and a glow that follows the pointer.
-export const capsule = {
-  position: 'relative', isolation: 'isolate', border: 'none', borderRadius: radius.large, textDecoration: 'none',
-  color: 'token(colors.onAccent)', backgroundColor: 'token(colors.accent.default)', backgroundImage: sheen,
-  boxShadow: elevation.capsule,
-  '&::before': {
-    content: '""', position: 'absolute', inset: 0, zIndex: layer.behind, borderRadius: 'inherit', opacity: 0,
-    background: pointerLight,
-  },
-  '&:visited': { color: 'token(colors.onAccent)' },
-  '@media (hover: hover)': {
-    '&:hover:not(:active)': {
-      // A deeper base keeps the label readable under the glow.
-      color: 'token(colors.onAccent)', textDecoration: 'none', backgroundColor: 'token(colors.accent.hover)',
-      boxShadow: elevation.capsuleHover,
-      '&::before': { opacity: 1 },
-    },
-  },
-  // Pressed, it lies flat, in a colour between the other two.
-  '&:active': { boxShadow: 'none', backgroundColor: 'color-mix(in srgb, token(colors.accent.hover) 45%, token(colors.accent.default))' },
-  '@media (prefers-reduced-motion: no-preference)': {
-    transition: `transform 380ms ${easing.spring}, box-shadow 300ms, background-color 300ms`,
-    '&::before': { transition: 'opacity 240ms' },
-    '@media (hover: hover)': { '&:hover': { transform: 'translateY(-2px)' } },
-    '&:active': { transform: 'scale(.96)', transitionDuration: '100ms' },
-  },
-  '@media (forced-colors: active)': { border: '1px solid LinkText' },
+// Both capsules: 40px for a mouse, 44px for a finger, and pressing makes them a little smaller. Nothing moves on hover.
+const button = {
+  display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', minHeight: size.button, padding: '4px 20px', border: 0, borderRadius: 'token(radii.full)',
+  font: '600 token(fontSizes.ui.button)/1.375 token(fonts.ui)', textAlign: 'center', textDecoration: 'none', cursor: 'pointer',
+  transition: colourChange,
+  [motion]: { transition: `${colourChange}, transform 80ms ease-out`, '&:active': { transform: 'scale(.98)' } },
+  '@media (forced-colors: active)': { border: '1px solid ButtonText' },
 } as const;
+const shaded = (state: 'hover' | 'pressed') => `color-mix(in srgb, token(colors.button.${state}) token(opacity.button.${state}), token(colors.accent.default))`;
+// The first thing to do on a home page, a book's page and the front of 动手做.
+const variants = { size: { page: {}, opening: { minHeight: size.openingButton, paddingInline: '22px', fontSize: '1rem' } } } as const;
 
-// Laid over the quiet capsule's own colour.
-const capsuleTint = 'linear-gradient(token(colors.state.hover) 0 0)';
-
-// The one strong action on a page or in a dialog, as a link or a button.
+// The one strong action on a page or in a dialog, as a link or a button: a capsule with a faint sheen on top.
 export const primaryAction = defineRecipe({
   className: 'primary-action',
   base: {
-    ...capsule, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', minHeight: '48px', padding: '10px 28px',
-    font: '650 1rem/1.4 token(fonts.ui)', textAlign: 'center', cursor: 'pointer',
+    ...button, color: 'token(colors.onAccent)', backgroundColor: 'token(colors.accent.default)', backgroundImage: sheen, boxShadow: elevation.button,
+    '&:is(:visited, :hover)': { color: 'token(colors.onAccent)' },
+    [pointer]: { '&:hover:not(:active)': { backgroundColor: shaded('hover') } }, '&:active': { backgroundColor: shaded('pressed') },
   },
+  variants,
 });
 
 // The second kind of capsule, for an action beside or after the strong one.
 export const quietAction = defineRecipe({
   className: 'quiet-action',
   base: {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', minHeight: '48px', padding: '10px 28px', border: 0, borderRadius: radius.large,
-    font: '600 1rem/1.4 token(fonts.ui)', textAlign: 'center', cursor: 'pointer',
-    color: 'token(colors.fg.link)', backgroundColor: 'token(colors.panel.raised)', boxShadow: elevation.quietCapsule,
-    [pointer]: { '&:hover:not(:active)': { backgroundImage: capsuleTint, boxShadow: elevation.lightCapsule } },
-    '&:active': { backgroundImage: capsuleTint, boxShadow: 'none' },
-    [motion]: { transition: `transform 380ms ${easing.spring}, box-shadow 300ms`, '@media (hover: hover)': { '&:hover:not(:active)': { transform: 'translateY(-2px)' } }, '&:active': { transform: 'scale(.96)', transitionDuration: '100ms' } },
-    '@media (forced-colors: active)': { border: '1px solid ButtonText' },
+    ...button, color: 'token(colors.fg.link)', backgroundColor: 'token(colors.panel.raised)', boxShadow: elevation.quiet,
+    [pointer]: { '&:hover:not(:active)': { backgroundColor: tinted('hover', 'token(colors.panel.raised)') } },
+    '&:active': { color: 'token(colors.fg.default)', backgroundColor: tinted('pressed', 'token(colors.panel.raised)') },
   },
+  variants,
 });
 
 export const textAction = defineRecipe({
   className: 'text-action',
   base: {
-    display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, padding: 0, border: 0, background: 'none',
+    display: 'inline-flex', alignItems: 'center', gap: '.3em', padding: 0, border: 0, background: 'none',
     color: 'token(colors.fg.link)', textAlign: 'start', cursor: 'pointer', font: uiFont('subhead', 1.45, 500), ...textLink,
   },
 });
@@ -96,26 +75,71 @@ export const checkBox = defineRecipe({
   },
 });
 
+// One choice out of a few, side by side in a groove. The chosen one is raised and bold, so it does not rest on colour.
+export const segments = defineRecipe({
+  className: 'segments',
+  base: {
+    display: 'inline-flex', maxWidth: '100%', padding: '3px', borderRadius: 'token(radii.full)', background: 'token(colors.panel.groove)', boxShadow: elevation.groove,
+    '& button': {
+      // The groove belongs to the choice, so a finger has 44px.
+      ...reach('-3px 0'), flex: '1 1 auto', minWidth: '4.5rem', minHeight: size.choice, padding: '4px 14px', border: 0, borderRadius: 'token(radii.full)', background: 'none', color: 'token(colors.fg.muted)',
+      font: '500 1rem/1.5 token(fonts.ui)', textAlign: 'center', cursor: 'pointer', transition: colourChange, '&:focus-visible': { outlineOffset: 0 },
+      // Under the pointer only the word changes, so that it never looks like a second choice.
+      '&:is(:hover, :active)': { color: 'token(colors.fg.default)' },
+      '&[aria-pressed=true]': {
+        color: 'token(colors.fg.default)', background: 'token(colors.panel.raised)', boxShadow: elevation.quiet, fontWeight: 600,
+        '@media (forced-colors: active)': { outline: '2px solid Highlight' },
+      },
+    },
+    // Equal parts of the width. Words that do not fit side by side take another line.
+    [phone]: {
+      display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 3.25rem), 1fr))', rowGap: '6px', borderRadius: '22px', '& button': { minWidth: 0, paddingInline: '4px' },
+      // Four of them make two pairs: each takes a quarter of the width, or half once a quarter is less than a word.
+      '&[data-options="4"]': { gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(25%, (13rem - 100%) * 999, 50%), 1fr))' },
+    },
+  },
+});
+
+/** A chosen condition or a choice that opens more: 32px to look at, 44px to touch. The outer part is the control and the inner one shows it. */
+export const chip = {
+  padding: 0, border: 0, background: 'none', color: 'inherit', cursor: 'pointer', minHeight: touch,
+  '& > span': { display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: size.chip, paddingInline: '12px', borderRadius: 'token(radii.full)', background: 'token(colors.bg.subtle)', transition: colourChange },
+  [pointer]: { '&:hover:not(:active, [data-chosen], [aria-pressed=true]) > span': { background: tinted('hover', 'token(colors.bg.subtle)') } },
+  '&:active > span': { background: tinted('pressed', 'token(colors.bg.subtle)') },
+  '&:is([data-chosen], [aria-pressed=true]) > span': { color: 'token(colors.fg.link)', background: currentTint, boxShadow: 'inset 0 0 0 1px color-mix(in srgb, token(colors.accent.default) 45%, transparent)', fontWeight: 600, '@media (forced-colors: active)': { outline: '2px solid Highlight' } },
+} as const;
+
+/** A word that marks what is new or changed. The word says it; the ground only helps to find it. */
+export const changeMark = defineRecipe({
+  className: 'change-mark',
+  base: { display: 'inline-block', padding: '1px 6px', borderRadius: '5px', font: uiFont('footnote', 1.54, 500), whiteSpace: 'nowrap', '&[hidden]': { display: 'none' }, '@media (forced-colors: active)': { outline: '1px solid' } },
+  variants: {
+    kind: {
+      changed: { background: 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)', color: 'token(colors.fg.link)' },
+      added: { background: 'token(colors.panel.groove)', color: 'token(colors.fg.default)' },
+    },
+  },
+});
+
 // One soft card per group. A row is a link, plain text or a fold, with an optional control at its end.
 export const rowList = defineRecipe({
   className: 'row-list',
   base: {
-    listStyle: 'none', margin: 0, padding: 0, borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
+    listStyle: 'none', margin: 0, padding: 0, overflow: 'clip', borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)',
     '& > li': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', margin: 0, borderTop: hairline,
+      // The tint is the whole row's, also where a control of its own stands at the end.
+      transition: colourChange, [pointer]: { '&:has(> a.row:hover:not(:active))': { background: 'token(colors.state.hover)' } }, '&:has(> a.row:active)': { background: 'token(colors.state.pressed)' },
       '&:first-child': { borderTop: 0 },
     },
     '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
     '& .row': {
-      display: 'grid', gridTemplateColumns: '30px minmax(0, 1fr) auto', alignItems: 'center', columnGap: '8px', minHeight: '51px',
-      gridColumn: '1 / -1', gridRow: 1, padding: '13px 18px', color: 'inherit', textDecoration: 'none',
-      '&:focus-visible': {
-        outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '-3px', borderRadius: 'token(radii.shape.panel)',
-      },
+      display: 'grid', gridTemplateColumns: '30px minmax(0, 1fr) auto', alignItems: 'center', columnGap: '8px', minHeight: size.cardRow,
+      gridColumn: '1 / -1', gridRow: 1, padding: '12px 16px', color: 'inherit', textDecoration: 'none',
     },
+    '& a.row': ringInside,
     '& .row-number': { font: uiFont('subhead', 1.45, 500), fontVariantNumeric: 'tabular-nums' },
-    '& .row-title': { minWidth: 0, font: '500 1rem/1.5 token(fonts.ui)', '& small': { display: 'block' } },
-    '& a.row:hover .row-title': { textDecoration: 'underline' },
+    '& .row-title': { minWidth: 0, font: '400 1rem/1.5 token(fonts.ui)', '& small': { display: 'block' } },
     // The end control keeps its own touch area beside the row's link.
     '& .row:not(:only-child)': {
       gridColumn: 1, paddingInlineEnd: '4px',
@@ -125,20 +149,26 @@ export const rowList = defineRecipe({
       },
     },
     '& .row:only-child .row-meta': { textAlign: 'end' },
-    '& details': { gridColumn: '1 / -1', paddingInline: '18px' },
+    // A mark follows its title. On a phone it comes before the time, on the second line.
+    '& .row:has(.row-mark:not([hidden]))': {
+      gridTemplateColumns: '30px auto auto minmax(max-content, 1fr)', '& .row-mark': { marginInlineStart: '4px' }, '& .row-meta': { textAlign: 'end' },
+      '@media (max-width: 599px)': {
+        gridTemplateColumns: '30px auto minmax(0, 1fr)', '& .row-title': { gridColumn: '2 / -1' }, '& .row-mark': { gridColumn: 2, margin: 0 }, '& .row-meta': { gridColumn: 3, textAlign: 'start' },
+      },
+    },
+    '& details': { gridColumn: '1 / -1' },
     '& summary': {
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: '52px', cursor: 'pointer',
-      font: '500 1rem/1.5 token(fonts.ui)', listStyle: 'none', '&::-webkit-details-marker': { display: 'none' },
-      '& small': { color: 'token(colors.fg.link)', font: uiFont('label', 1.5, 500) }, '&:hover small': { textDecoration: 'underline' },
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', cursor: 'pointer', ...cardRow,
+      font: '400 1rem/1.5 token(fonts.ui)', listStyle: 'none', '&::-webkit-details-marker': { display: 'none' },
+      '& small': { color: 'token(colors.fg.link)', font: uiFont('label', 1.5, 500) },
     },
     '& details[open] .fold-more, & details:not([open]) .fold-less': { display: 'none' },
     '& summary > span': { minWidth: 0, '& small': { display: 'block', color: 'token(colors.fg.muted)', fontWeight: 400 } },
-    '& summary:hover > span small': { textDecoration: 'none' },
     '& summary > small': { flex: 'none' },
     // Nothing written inside yet. It still opens, to show what is planned.
     '& details[data-empty] summary > small:not(.fold-less)': { color: 'token(colors.fg.muted)', fontWeight: 400 },
     '& details > div > small': { display: 'inline-flex', alignItems: 'center', minHeight: touch },
-    '& details > div': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '22px', paddingBottom: '8px' },
-    '& details.fold-rows': { paddingInline: 0, '& > summary': { padding: '13px 18px' }, '& > div': { display: 'block', padding: 0, borderTop: hairline } },
+    '& details > div': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '22px', padding: '0 16px 8px' },
+    '& details.fold-rows': { '& > div': { display: 'block', padding: 0, borderTop: hairline } },
   },
 });

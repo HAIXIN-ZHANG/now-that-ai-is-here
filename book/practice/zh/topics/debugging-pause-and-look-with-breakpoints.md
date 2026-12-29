@@ -27,7 +27,7 @@ checked: 2026-12-25
     <script src="app.js" defer></script>
   </head>
   <body>
-    <h1>陶艺</h1>
+    <h1>英语</h1>
     <p>名单：<span id="list"></span></p>
     <label for="name">名字</label> <input id="name">
     <button>取消报名</button>

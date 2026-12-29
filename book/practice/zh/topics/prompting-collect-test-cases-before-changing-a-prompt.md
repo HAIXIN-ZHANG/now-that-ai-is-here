@@ -25,7 +25,7 @@ export const cases = [
   { id: 3, text: '不去了，钱怎么退', want: '退款', before: '其他', after: '退款' },
   { id: 4, text: '停车方便吗', want: '其他', before: '其他', after: '其他' },
   { id: 5, text: '帮我朋友也报一个', want: '报名', before: '其他', after: '报名' },
-  { id: 6, text: '杯子烧好了没', want: '其他', before: '其他', after: '其他' },
+  { id: 6, text: '卷子批好了没', want: '其他', before: '其他', after: '其他' },
   { id: 7, text: '换不了就退', want: '改时间', before: '改时间', after: '退款' },
   { id: 8, text: '太难了，不想学了', want: '其他', before: '其他', after: '退款' },
   { id: 9, text: '两个人一起来便宜吗', want: '报名', before: '报名', after: '报名' },

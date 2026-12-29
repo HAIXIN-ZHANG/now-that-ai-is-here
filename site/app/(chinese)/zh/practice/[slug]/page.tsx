@@ -28,5 +28,5 @@ export default async function PracticeChecklist({ params }: Props) {
   if (path) return <><StructuredData data={practiceListData(path, path.lists.map(practiceList))} /><PracticePathPage path={path} /></>;
   const list = practiceLists.find(entry => entry.slug === slug);
   if (!list) notFound();
-  return <><StructuredData data={practiceListData(list)} /><PracticeListPage list={list} /></>;
+  return <><StructuredData data={practiceListData(list)} /><PracticeListPage list={list} locale="zh" /></>;
 }

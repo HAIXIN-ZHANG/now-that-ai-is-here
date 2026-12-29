@@ -20,7 +20,7 @@ checked: 2026-12-25
 mkdir course-paths &&
 cd course-paths &&
 mkdir site notes &&
-echo "三门课：陶艺、水彩、木工" > notes/list.txt &&
+echo "三门课：英语、数学、编程" > notes/list.txt &&
 echo "课程报名" > site/index.txt &&
 pwd
 ```

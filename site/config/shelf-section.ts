@@ -9,7 +9,7 @@ export const shelfLine = '省下来的时间，有一些拿去写这些了。我
 
 /** The shelf's one page. It is Chinese and shows the books of both languages. */
 export const shelfPath = '/zh/shelf/';
-/** The kinds of text on the shelf, as the footer lists them. Each opens the shelf with only that kind. */
+/** The kinds of text a shelf book can be, in the footer's order. A kind is listed there once it has a book, and opens the shelf with only that kind. */
 export const shelfKinds: { id: string; name: Record<Locale, string> }[] = [
   { id: 'novels', name: { zh: '长篇', en: 'Novels' } },
   { id: 'short-stories', name: { zh: '短篇', en: 'Stories' } },

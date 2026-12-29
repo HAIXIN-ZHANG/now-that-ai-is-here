@@ -3,7 +3,9 @@ import test from 'node:test';
 import { changes, sectionUpdates } from '../scripts/edition-updates.ts';
 import { updatesFeed } from '../site/content/updates-feed.ts';
 import { seriesUpdates } from '../site/content/published-log.ts';
+import { hasEdition } from '../site/config/books.ts';
 import { readingMetadata } from '../site/config/page-metadata.ts';
+import { practiceMetadata } from '../site/content/practice-metadata.ts';
 import { changedSinceVisit, updateDays } from '../site/content/edition-updates.ts';
 import { getRevisedBook, getReaderEnglishBook } from '../site/content/book.ts';
 import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
@@ -47,8 +49,21 @@ test('RSS includes the dated releases and only the public log for that language'
     assert.deepEqual(links, [prefix + '/', ...rows.map(row => base + row.href)]);
     assert.ok(links.includes(prefix + '/books/everyday-life/about/'));
     if (locale === 'zh') assert.match(feed, /第 18、19 章和尾声.*这三篇都是初稿/);
-    else assert.doesNotMatch(feed, /production-guide|初稿/);
+    else assert.doesNotMatch(feed, hasEdition('guide', 'en') ? /初稿/ : /production-guide|初稿/);
   }
+});
+
+test('project pages and 动手做 share their own wide pictures, and a book keeps its cover', () => {
+  const shared = ({ openGraph, twitter }: ReturnType<typeof readingMetadata>) => {
+    assert.deepEqual(twitter?.images, openGraph?.images);
+    const [{ url, width, height }] = openGraph!.images as { url: string; width: number; height: number }[];
+    return [url.replace('https://haixin-zhang.github.io/now-that-ai-is-here/', ''), width, height, (twitter as { card: string }).card];
+  };
+  const wide = [1200, 630, 'summary_large_image'];
+  assert.deepEqual(shared(readingMetadata('zh', 'series', { kind: 'home', route: '/zh/' })), ['share/home-zh.png', ...wide]);
+  assert.deepEqual(shared(readingMetadata('en', 'series', { kind: 'home', route: '/' })), ['share/home-en.png', ...wide]);
+  assert.deepEqual(shared(practiceMetadata('/zh/practice/', '动手做', '清单')), ['share/practice-zh.png', ...wide]);
+  assert.deepEqual(shared(readingMetadata('en', 'work', { kind: 'overview', chapterId: 'x', route: '/read/x/' })), ['covers/volume-one-en.webp', 740, 1050, 'summary']);
 });
 
 test('edition entries point to a real heading, isolate the sentence, and never publish paths', async () => {

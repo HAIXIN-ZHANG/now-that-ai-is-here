@@ -35,7 +35,7 @@ export function ContinueStrip({ locale, books, practice }: Props) {
   const [latest] = [
     ...reading ? [{ readAt: reading.readAt, strip: <BookStrip key={reading.id + reading.saved.href} locale={locale} latest={reading} /> }] : [],
     ...shelf ? [{ readAt: shelf.readAt, strip: <ShelfStrip key={shelf.id + shelf.saved.href} latest={shelf} /> }] : [],
-    ...topic ? [{ readAt: practisedAt, strip: <PracticeStrip key={topic.href} place={topic} pictures={practice!.pictures} /> }] : [],
+    ...topic ? [{ readAt: practisedAt, strip: <PracticeStrip key={topic.href} place={topic} pictures={practice!.pictures} locale={locale} /> }] : [],
   ].sort((a, b) => b.readAt - a.readAt);
   return latest?.strip ?? null;
 }

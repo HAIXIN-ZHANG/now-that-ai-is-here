@@ -8,7 +8,7 @@
 - **Why.** On 29 November, the Tech Lead confirmed two problems on main `86ac73d`, recorded in T-014's Review:
   - if the Chinese source of a full English adaptation changes, `site/content/load-english.ts` stops the build;
   - `site/content/markdown.ts` rejects images, and the F4 revision has two.
-- **Executor.** Developer. **First review.** Tech Lead. **Acceptance.** PM. This is a [checkpoint](../collaboration.md#checkpoints), because it changes content safety checks.
+- **Executor.** Developer. **First review.** Tech Lead. **Acceptance.** PM. This is a [checkpoint](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md#checkpoints), because it changes content safety checks.
 - **Inputs.** [T-010's status and out-of-date rules](T-010-v4-reader.md#status-labels-data-not-hand-typed-text), the [PRD](../product/volume-one-public-edition.md), and PR #68's figure format. Part 2 waits until #68 is merged; the other parts do not.
 
 ### Parts

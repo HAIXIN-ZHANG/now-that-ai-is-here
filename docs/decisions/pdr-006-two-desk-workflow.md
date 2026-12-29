@@ -73,7 +73,7 @@ The blind comparison is no longer required. The author may still ask for one.
   
   Keep `.claude/settings.local.json` uncommitted.
 - Add `.codex/config.toml` with workspace-write sandboxing and on-request approvals.
-- Archive the four role guides. The desk rules live in one page, [Collaboration](../collaboration.md), instead of separate desk guides (amended 28 November 2026, to keep the number of documents down). Existing handoffs and reviews remain unchanged as history.
+- Archive the four role guides. The desk rules live in one page, [Collaboration](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md), instead of separate desk guides (amended 28 November 2026, to keep the number of documents down). Existing handoffs and reviews remain unchanged as history.
 
 **File ownership.**
 

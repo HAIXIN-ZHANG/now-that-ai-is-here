@@ -53,7 +53,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>陶艺，还剩 {left} 位</h1>
+      <h1>英语，还剩 {left} 位</h1>
       <button onClick={signUpThree}>三个人一起报</button>
       <button onClick={signUpSlowly}>报名（两秒后才成）</button>
     </main>

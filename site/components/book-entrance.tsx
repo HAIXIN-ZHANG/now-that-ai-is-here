@@ -8,7 +8,7 @@ import { bookMapPath } from '../config/volume-map-paths.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
 import { englishEditionCounts, englishIsComplete, englishOverviewLabel, englishReadingRange } from '../content/english-edition.ts';
 import { nodeText } from '../content/markdown.ts';
-import { allPlaces } from '../content/practice.ts';
+import { practiceEditions } from '../content/practice.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
 import { openingText } from '../content/page-descriptions.ts';
 import { bookData } from '../content/structured-data.ts';
@@ -59,7 +59,8 @@ function companion(id: Exclude<CatalogueId, 'work'>, locale: Locale) {
   const book = previewEditions().find(edition => edition.locale === locale && edition.bookId === id);
   if (!book) throw new Error(`No ${locale} edition of ${id}`);
   const texts = previewChapters(book), edition = openEdition(id, locale);
-  const line = texts[0].tree.children.filter(node => node.type === 'paragraph').slice(0, id === 'guide' ? 2 : 1).map(nodeText).join('');
+  // The guide's first paragraph leads into a line of speech, which is the second.
+  const line = texts[0].tree.children.filter(node => node.type === 'paragraph').slice(0, id === 'guide' ? 2 : 1).map(nodeText).join(locale === 'zh' ? '' : ' ');
   return { texts, line, scope: 'status' in edition ? edition.status : bookScope(id, locale) };
 }
 
@@ -88,7 +89,7 @@ export async function BookEntrance({ locale, current }: { locale: Locale; curren
         ]} />
       </section>}>
       {work && <StudyRoutes study={volumeOneStudy(texts, locale)} locale={locale} />}
-      {work && zh && <PracticePanel places={allPlaces()} />}
+      {work && practiceEditions[locale].open && <PracticePanel locale={locale} places={practiceEditions[locale].allPlaces()} />}
       <OtherBooks locale={locale} current={current} />
     </BookPage>
   </SeriesPage>;

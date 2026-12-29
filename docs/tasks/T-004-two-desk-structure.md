@@ -4,7 +4,7 @@
 
 *Delivery Lead, 28 November 2026. Simplified on 29 November 2026, at the author's request, to remove what the project does not need. Base: main. Executor: Developer.*
 
-**Goal.** Only the new process remains visible: `AGENTS.md`, the [team file](../team.md), [collaboration](../collaboration.md), the [role cards](../roles/) and the [task queue](README.md). Old four-role documents are archived, and no current page uses the old role names.
+**Goal.** Only the new process remains visible: `AGENTS.md`, the [team file](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/team.md), [collaboration](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md), the [role cards](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/tree/3647cd994d451eef84f2ac21ab65d83120928b51/docs/roles) and the [task queue](README.md). Old four-role documents are archived, and no current page uses the old role names.
 
 **Already done (29 November).** The new `AGENTS.md` (the single instruction file; `CLAUDE.md` only imports it), collaboration page and team file are in place. The old `AGENTS.md` and collaboration page are archived. The old board and the four old role guides carry a "superseded" banner.
 

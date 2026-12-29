@@ -55,14 +55,14 @@ export default function App() {
 
   return (
     <main>
-      <h1>陶艺</h1>
+      <h1>英语</h1>
       <form onSubmit={handleSubmit}>
         <label>名字 <input required /></label>
         <button>报名</button>
         <button>先收藏</button>
       </form>
       <h2>已经报的</h2>
-      <p>水彩，周日 14:00 <button>改时间</button> <button>取消报名</button></p>
+      <p>数学，周日 14:00 <button>改时间</button> <button>取消报名</button></p>
     </main>
   );
 }

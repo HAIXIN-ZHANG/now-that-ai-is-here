@@ -3,43 +3,50 @@ import test from 'node:test';
 import { copyFile, mkdir, mkdtemp, writeFile, readFile, symlink, link, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { inCatalogue } from '../site/config/books.ts';
+import printed from '../book/print/volume-one/revised-a5-chapters.json' with { type: 'json' };
+import { hasEdition, inCatalogue } from '../site/config/books.ts';
+import { printDifferences, revisedVolumeOnePdf } from '../site/content/downloads.ts';
 import { chapterManifest, chapterPath } from '../site/content/manifest.ts';
 import { localEntries } from '../site/content/local-edition.ts';
 import { localEnglishPairs } from '../site/content/local-english-pairs.ts';
+import { previewEditions } from '../site/content/preview-books.ts';
+import { revisedSincePrint } from '../site/content/print-differences.ts';
 import { shelfFiles } from '../site/content/shelf-files.ts';
-import { checkVolumeOnePrintSources, createReleaseMetadata, verifyReleaseMetadata, writeReleaseMetadata, inspectReleaseOutput, pagesBasePath } from '../scripts/release-metadata.ts';
+import { digest } from '../site/content/source-digest.ts';
+import { createReleaseMetadata, verifyReleaseMetadata, writeReleaseMetadata, inspectReleaseOutput, pagesBasePath } from '../scripts/release-metadata.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 
-test('A5-R6 accepts only the reviewed web differences and original chapter order', () => {
-  checkVolumeOnePrintSources(localEntries);
-  for (const entry of localEntries) {
-    const changed = localEntries.map(row => row === entry ? { ...row, sha256: '0'.repeat(64) } : row);
-    assert.throws(() => checkVolumeOnePrintSources(changed), /Unreviewed web revision|Revised PDF differs/, entry.id);
-  }
-  assert.throws(() => checkVolumeOnePrintSources([...localEntries].reverse()), /Revised PDF differs/);
-  assert.throws(() => checkVolumeOnePrintSources(localEntries.slice(1)), /complete Volume I/);
+test('the PDF notice names exactly the chapters that are newer on the website', () => {
+  assert.equal(digest(JSON.stringify(Object.entries(printed))), revisedVolumeOnePdf.sourceChaptersSha256, 'the record of what the PDF holds');
+  const inPdf: Readonly<Record<string, string>> = printed;
+  const same = localEntries.map(entry => ({ ...entry, sha256: inPdf[entry.id] ?? entry.sha256 }));
+  assert.deepEqual(revisedSincePrint(same), []);
+  assert.deepEqual(revisedSincePrint(same.map(entry => entry.id === localEntries[1].id ? { ...entry, sha256: '0'.repeat(64) } : entry)), [1]);
+  for (const [changed, zh, en] of [
+    [[], '', ''],
+    [[5, 43, 44, 45, 46, 48], '，不含网页版第 5、43–46、48 章的新修订', ' Excludes web revisions to Chapters 5, 43–46 and 48.'],
+    [[2], '，不含网页版第 2 章的新修订', ' Excludes web revisions to Chapter 2.'],
+    [['opening', 3, 'closing'], '，不含网页版序言、第 3 章、尾声的新修订', ' Excludes web revisions to the preface, Chapter 3 and the closing.'],
+  ] as const) assert.deepEqual([printDifferences('zh', changed), printDifferences('en', changed)], [zh, en]);
 });
 
 test('release metadata exposes only exact public identities, canonical routes and reviewed hashes', () => {
   const metadata = createReleaseMetadata(commit, pagesBasePath);
   const keys = ['version', 'commit', 'basePath', 'pdfs', 'english', 'chapters'];
   keys.push('additional');
-  // The three books and the home pages have fixed counts. Shelf books come and go with their folders.
+  // Shelf books come and go with their folders.
   const pages = metadata.additional.filter(page => page.kind !== 'bookshelf' && (page.bookId === 'series' || inCatalogue(page.bookId)));
   assert.equal(new Set(pages.map(page => page.route)).size, pages.length);
-  assert.equal(pages.length, 154);
+  const guideInEnglish = hasEdition('guide', 'en');
   assert.deepEqual(pages.filter(page => page.route.endsWith('/updates/')).map(page => page.route).sort(), [
-    '/books/everyday-life/updates/', '/books/volume-one/updates/', '/zh/books/everyday-life/updates/',
-    '/zh/books/production-guide/updates/', '/zh/books/volume-one/updates/',
+    '/books/everyday-life/updates/', ...guideInEnglish ? ['/books/production-guide/updates/'] : [], '/books/volume-one/updates/', '/updates/', '/zh/books/everyday-life/updates/',
+    '/zh/books/production-guide/updates/', '/zh/books/volume-one/updates/', '/zh/updates/',
   ]);
-  assert.equal(pages.filter(page => page.kind === 'chapter').length, 129);
-  assert.equal(pages.filter(page => page.kind === 'home').length, 5);
+  assert.deepEqual(pages.filter(page => page.kind === 'chapter').map(({ bookId, locale, route, sha256 }) => [bookId, locale, route.split('/').at(-2), sha256]),
+    previewEditions().flatMap(({ entries }) => entries.map(row => [row.bookId, row.locale, row.slug, row.sha256])));
   assert.deepEqual(pages.filter(page => page.kind === 'shelf').map(page => page.route), ['/zh/', '/zh/books/', '/', '/books/']);
-  assert.ok(!pages.some(page => page.bookId === 'guide' && page.locale !== 'zh'));
-  assert.deepEqual(pages.filter(page => page.bookId === 'guide' && page.kind === 'chapter').slice(-3).map(page => page.route),
-    ['incident', 'fishing', 'closing'].map(slug => '/zh/books/production-guide/read/' + slug + '/'));
+  assert.equal(pages.some(page => page.bookId === 'guide' && page.locale === 'en'), guideInEnglish);
   assert.ok(pages.some(page => page.bookId === 'guide' && page.route === '/zh/books/production-guide/read/chapter-16/'));
   assert.ok(!pages.some(page => 'source' in page || 'title' in page));
   assert.throws(() => verifyReleaseMetadata({ ...metadata, additional: metadata.additional.slice(1) }, commit));
@@ -48,12 +55,10 @@ test('release metadata exposes only exact public identities, canonical routes an
   assert.equal(metadata.pdfs.revised.pages, 293);
   assert.equal(metadata.pdfs.first.pages, 209);
   assert.deepEqual([metadata.pdfs.lifeZh.pages, metadata.pdfs.lifeEn.pages], [258, 351]);
-  assert.equal(metadata.chapters.length, 51);
   assert.deepEqual(metadata.chapters, localEntries.map(chapter => ({
     id: chapter.id, locale: 'zh', route: chapterPath(chapter), sha256: chapter.sha256,
   })));
   assert.notEqual(metadata.chapters[0].sha256, chapterManifest[0].sha256);
-  assert.equal(localEnglishPairs.length, 51);
   assert.deepEqual(localEnglishPairs.map(pair => pair.id), localEntries.map(entry => entry.id));
   assert.deepEqual(metadata.english, localEnglishPairs.map(pair => ({
     id: pair.id, locale: 'en', kind: 'body', route: `/read/${pair.slug}/`,
@@ -100,7 +105,7 @@ test('release writer requires a complete ordinary export and never overwrites ex
     await writeFile(path.join(directory, 'index.html'), 'home');
     await writeFile(path.join(directory, '404.html'), 'missing');
     await mkdir(path.join(directory, 'downloads'));
-    const extra = ['zh', 'en', 'site-zh', 'site-en'].map(name => `search-index/${name}.json`);
+    const extra = ['zh', 'en', 'site-zh', 'site-en', 'explanations-zh', 'explanations-en'].map(name => `search-index/${name}.json`);
     await mkdir(path.join(directory, 'search-index'));
     for (const { kind, bookId, locale } of createReleaseMetadata(commit, pagesBasePath).additional ?? []) {
       if (kind === 'directory') extra.push('search-index/' + bookId + '-' + locale + '.json');

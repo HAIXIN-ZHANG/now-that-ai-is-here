@@ -90,7 +90,7 @@ export default function App() {
 **第 2 步**
 - 先讲：先让他照第 1 步的样子自己写下拉框。
 - 必讲：`<select value={course} onChange={…}>`，里面放 `<option>`。勾选框看的是 `checked`，读的是 `event.target.checked`，是真假。
-- 提示：① 给每一样建一个状态。 ② 课的开始值是“陶艺”。 ③ 勾选框要写 `type="checkbox"`。
+- 提示：① 给每一样建一个状态。 ② 课的开始值是“英语”。 ③ 勾选框要写 `type="checkbox"`。
 - 过关前问：开始值写成 `useState()`，里面什么都没有，会怎样？
 - 参考答案：开始时没人管它，打了字又有人管了，Console 会说从 uncontrolled 变成了 controlled。文字的开始值写 `''`。
 

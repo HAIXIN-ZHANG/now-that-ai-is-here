@@ -1,6 +1,10 @@
-import { shelfOpen } from '../../site/config/published.ts';
+import { englishPracticeOpen, shelfOpen } from '../../site/config/published.ts';
+import { hasEdition } from '../../site/config/books.ts';
 import { sectionAt } from '../../site/config/site-sections.ts';
 import { at, computer, expect, expectReadable, open, pathOf, phone, test } from './reader.ts';
+
+// The guide's English pages are expected from the day the register has that edition.
+const guideInEnglish = hasEdition('guide', 'en');
 
 const kinds = {
   'Chinese reading pages': [
@@ -10,7 +14,7 @@ const kinds = {
     ['/zh/read/browser-foundations/', '页面出现之前，浏览器在忙什么？'], ['/zh/read/original-browser-foundations/', '页面出现之前，浏览器在忙什么？'],
     ['/zh/books/everyday-life/read/essay-05/', '对方三分钟就回了，我怎么又等了两个星期？'],
     ['/zh/books/production-guide/read/chapter-01/', '改完以后，能不能顺手别把它弄坏？'],
-    ['/zh/books/volume-one/updates/', '这一版改了什么'], ['/zh/books/volume-one/known-issues/', '已知问题'], ['/zh/books/everyday-life/about/', '关于这一版'],
+    ['/zh/updates/', '全部更新'], ['/zh/books/volume-one/updates/', '这一版改了什么'], ['/zh/books/volume-one/known-issues/', '已知问题'], ['/zh/books/everyday-life/about/', '关于这一版'],
     ...shelfOpen ? [['/zh/shelf/', '随便写']] : [],
   ],
   'practice pages': [
@@ -22,7 +26,7 @@ const kinds = {
     ['/books/everyday-life/', 'Where Does the Saved Time Go?'], ['/read/', 'Contents'], ['/read/map/', 'A map of the book'],
     ['/read/parts/1/', 'What a page connects to'], ['/read/browser-foundations/', 'How the Browser Builds a Page'],
     ['/books/everyday-life/read/essay-05/', 'If They Replied in Three Minutes, How Come I Waited Another Fortnight?'],
-    ['/books/volume-one/updates/', 'What changed in this edition'], ['/books/everyday-life/known-issues/', 'Known issues'],
+    ['/updates/', 'All updates'], ['/books/volume-one/updates/', 'What changed in this edition'], ['/books/everyday-life/known-issues/', 'Known issues'],
   ],
 };
 
@@ -58,9 +62,10 @@ test('a missing page says so in the right language and leads to every section an
     ['/zh/nowhere/', missing, '/zh/', [books, practice, ...shelf], '/zh/#books'],
     // Any other book's address is one of the shelf's.
     ['/zh/books/nowhere/', missing, '/zh/', [...shelf, books, practice], shelfOpen ? '/zh/shelf/' : '/zh/#books'],
-    ['/read/nowhere/', 'This page seems to have wandered off', '/', [/^Contents/, /^Books/, /^Practice\s*No English edition yet\s*Open in Chinese/, ...shelfInChinese], '/read/'],
-    // The guide has no English edition, so there are no contents to offer.
-    ['/books/production-guide/', 'This page seems to have wandered off', '/', [/^Books/, /^Practice/, ...shelfInChinese], '/#books'],
+    ['/read/nowhere/', 'This page seems to have wandered off', '/', [/^Contents/, /^Books/, englishPracticeOpen ? /^Practice\s*Small jobs/ : /^Practice\s*No English edition yet\s*Open in Chinese/, ...shelfInChinese], '/read/'],
+    // Without an English edition of the guide there are no contents to offer.
+    ['/books/production-guide/nowhere/', 'This page seems to have wandered off', '/', [...guideInEnglish ? [/^Contents/] : [], /^Books/, /^Practice/, ...shelfInChinese],
+      guideInEnglish ? '/books/production-guide/read/' : '/#books'],
   ] as const) {
     expect((await open(page, path!))?.status(), path).toBe(404);
     await expect(page.locator('.reader-missing h1'), path).toHaveText(heading!);
@@ -75,18 +80,21 @@ test('a missing page says so in the right language and leads to every section an
   }
 });
 
-test('the guide is offered in Chinese only, and says which chapters are drafts', async ({ page, request }) => {
+test('the guide is offered in the languages it has, and says which chapters are drafts', async ({ page, request }) => {
   for (const path of ['', 'read/', 'read/chapter-01/', 'read/incident/']) {
-    expect((await request.get(at('/books/production-guide/' + path))).status(), path).toBe(404);
+    expect((await request.get(at('/books/production-guide/' + path))).status(), path).toBe(guideInEnglish ? 200 : 404);
   }
   await open(page, '/');
-  await expect(page.locator('#books [data-edition="guide"]')).toContainText('No English edition yet');
-  await expect(page.locator('#books [data-edition="guide"] a')).toHaveCount(0);
-  await open(page, '/zh/books/production-guide/read/');
-  await expect(page.locator('.available-chapters a')).toHaveCount(21);
-  await expect(page.locator('.available-chapters a', { has: page.getByText('初稿', { exact: true }) })).toHaveCount(3);
-  await open(page, '/zh/books/production-guide/read/incident/');
-  await expect(page.locator('.reader-adaptation-note')).toHaveText('初稿 · 作者修订中');
+  const guide = page.locator('#books [data-edition="guide"]'), missing = guide.getByText('No English edition yet');
+  await expect(missing).toHaveCount(guideInEnglish ? 0 : 1);
+  await expect(guide.locator('h3 a')).toHaveCount(guideInEnglish ? 1 : 0);
+  if (!guideInEnglish) await expect(guide.locator('a')).toHaveCount(0);
+  for (const [root, draft, notice] of [['/zh', '初稿', '初稿 · 作者修订中'], ...guideInEnglish ? [['', 'Draft', 'Draft · The author is still revising']] : []]) {
+    await open(page, root + '/books/production-guide/read/');
+    await expect(page.locator('.available-chapters a', { has: page.getByText(draft, { exact: true }) })).toHaveCount(3);
+    await open(page, root + '/books/production-guide/read/incident/');
+    await expect(page.locator('.reader-adaptation-note')).toHaveText(notice);
+  }
 });
 
 test('the link up one level names where it goes', async ({ page }) => {
@@ -102,7 +110,7 @@ test('the link up one level names where it goes', async ({ page }) => {
 });
 
 test('the language link opens the same page in the other language', { tag: ['@smoke', '@safari'] }, async ({ page }) => {
-  for (const path of ['/', '/books/ai-wrote-it/', '/read/', '/books/everyday-life/']) {
+  for (const path of ['/', '/books/ai-wrote-it/', '/read/', '/books/everyday-life/', ...guideInEnglish ? ['/books/production-guide/read/'] : []]) {
     await open(page, '/zh' + path);
     await page.locator('.v4-home-bar a[hreflang="en"]').click();
     await expect(page).toHaveURL(at(path));
@@ -116,8 +124,8 @@ test('the language link opens the same page in the other language', { tag: ['@sm
 test('a page without a translation says that its language link opens a home page', async ({ page, allowStatus }) => {
   allowStatus(404);
   for (const [path, home, name] of [
-    ['/zh/practice/', '/', '英文首页'], ['/zh/practice/course-signup/git-01-first-commit/', '/', '英文首页'],
-    ['/zh/books/production-guide/', '/', '英文首页'],
+    ['/zh/practice/git-and-github/git-04-undo/', '/#practice', '英文首页，English home'],
+    ...guideInEnglish ? [] : [['/zh/books/production-guide/', '/', '英文首页']],
     ['/books/nowhere/', '/zh/', '中文首页'],
   ]) {
     await open(page, path!);

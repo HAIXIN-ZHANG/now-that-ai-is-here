@@ -14,7 +14,7 @@ export function shelfNoticeMetadata(notice: ShelfNotice) {
   return { ...readingMetadata(locale, bookId, { kind: 'notice', route, title: noticeTitle(notice), description: noticeText(notice).text }), robots: { index: false, follow: true } };
 }
 
-/** What the old address of a renumbered or withdrawn chapter, or of a withdrawn book, still opens. */
+/** What the old address of a withdrawn chapter, or of a withdrawn book, still opens. */
 export function ShelfNoticePage({ notice }: { notice: ShelfNotice }) {
   const { heading, text, link } = noticeText(notice);
   const { locale, bookId, book, to } = notice;

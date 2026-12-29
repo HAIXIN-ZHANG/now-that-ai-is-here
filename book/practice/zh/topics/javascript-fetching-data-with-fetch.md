@@ -24,7 +24,7 @@ import { createServer } from 'node:http';
 createServer((req, res) => {
   const found = req.url === '/courses';
   res.writeHead(found ? 200 : 404, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(found ? [{ name: '陶艺', left: 3 }] : { error: '没有这一页' }));
+  res.end(JSON.stringify(found ? [{ name: '英语', left: 3 }] : { error: '没有这一页' }));
 }).listen(4000, '127.0.0.1', () => console.log('http://127.0.0.1:4000'));
 ```
 
@@ -62,7 +62,7 @@ console.log(response);
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 打印状态码，再取出课程，打印第一门的名字 | 看到 200 和“陶艺” |
+| 1 | 打印状态码，再取出课程，打印第一门的名字 | 看到 200 和“英语” |
 | 2 | 把地址改成 `/nothing`，先看会不会报错；再加上判断，不行就抛出错误 | 看到 404 时，抛出的说明里写着 404 |
 | 3 | 写成函数 `loadCourses()`，再把服务器关掉运行一次，两种失败都说人话 | 三种都试过：取到了、404、服务器没开，每次的话都不一样 |
 

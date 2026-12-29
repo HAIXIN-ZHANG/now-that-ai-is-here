@@ -8,12 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { penName } from '../site/config/rights.ts';
-import { shelfKinds, shelfLine, shelfName, shelfPath } from '../site/config/shelf-section.ts';
-import { readShelf, shelfDirectory, shelfHeadings, type ShelfBook } from '../site/content/shelf-books.ts';
+import { shelfLine, shelfName, shelfPath } from '../site/config/shelf-section.ts';
+import { kindsWithBooks, readShelf, shelfDirectory, shelfHeadings, type ShelfBook } from '../site/content/shelf-books.ts';
 import { locales, shelfIdProblem, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
 import { describeImport, readManuscript, writeImport } from './shelf-import.ts';
 import { json, planPublish, planWithdraw, today, type Places } from './shelf-change.ts';
-import { confirmChange, describePublish, describeWithdraw, printNotTaken, typedYes } from './shelf-report.ts';
+import { confirmChange, describePublish, describeWithdraw, leftToFill, printNotTaken, typedYes } from './shelf-report.ts';
 import { previewFont, titleFont } from './shelf-font.ts';
 import { clearPreviewCache, root, notePreview, stop, work } from './shelf-state.ts';
 
@@ -84,7 +84,7 @@ function preview(drafts: string, port = '4400') {
   clearPreviewCache();
   const font = previewFont([...shelfHeadings(readShelf(shelfDirectory)), ...shelfHeadings({ ...names, books })]);
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', 'site', '--hostname', '127.0.0.1', '--port', port], {
-    cwd: root, stdio: 'inherit', detached: true, env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, ...font, NEXT_PUBLIC_SHELF_PREVIEW: 'yes', NEXT_PUBLIC_SHELF_SECTION: JSON.stringify({ name: shelfName, line: shelfLine, path: shelfPath, kinds: shelfKinds }) },
+    cwd: root, stdio: 'inherit', detached: true, env: { ...process.env, NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', CI: '', SHELF_PREVIEW_FOLDER: drafts, ...font, NEXT_PUBLIC_SHELF_PREVIEW: 'yes', NEXT_PUBLIC_SHELF_SECTION: JSON.stringify({ name: shelfName, line: shelfLine, path: shelfPath, kinds: kindsWithBooks({ books: [...books, ...readShelf(shelfDirectory).books] }) }) },
   });
   notePreview(server.pid!);
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.kill(-server.pid!, signal));
@@ -136,7 +136,7 @@ async function main([command, ...given]: string[]) {
     console.log(describeImport(book));
     if (await typedYes('This goes to the private folder only. The file itself stays as it is.', yes)) {
       const { id, folder } = writeImport(book);
-      console.log(`Started ${id}. Only this computer has it.\n  ${folder}\n  See it: npm run shelf preview`);
+      console.log(`Started ${id}. Only this computer has it.\n  See it: npm run shelf preview\n${leftToFill(folder, readShelf(shelfDirectory).categories)}`);
       printNotTaken(drafts);
     }
   } else if (command === 'withdraw') {

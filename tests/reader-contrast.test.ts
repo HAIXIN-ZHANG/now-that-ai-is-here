@@ -37,6 +37,12 @@ function resolvePalette(reference: string) {
   return palette[key].value;
 }
 
+const channels = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
+const mix = (top: string, share: number, ground: string) => '#' + channels(top)
+  .map((value, i) => Math.round(value * share + channels(ground)[i] * (1 - share)).toString(16).padStart(2, '0')).join('');
+/** The ground of a current row: the accent over what the row stands on. */
+const current = (accent: string, ground: string, mode: 'base' | '_dark') => mix(accent, Number.parseFloat(panda.semanticTokens.opacity.state.current.value[mode]) / 100, ground);
+
 test('reader text and controls meet 4.5:1 across all 24 tone and accent combinations', () => {
   for (const mode of ['base', '_dark'] as const) {
     const dark = mode === '_dark';
@@ -66,6 +72,10 @@ test('reader text and controls meet 4.5:1 across all 24 tone and accent combinat
         check('glossary link', color('fg-link'), get('bg-surface'));
         check('route label', get('fg-muted'), get('bg-subtle'));
         check('next stop', color('fg-link'), get('bg-subtle'));
+        // A current row takes the accent for its words, but ink on the warm and the grey paper and on a soft ground.
+        const words = tone === 'paper' || tone === 'grey' ? get('fg-default') : color('fg-link');
+        check('current row', words, current(color('accent-default'), get('bg-canvas'), mode));
+        check('current row on a soft ground', get('fg-default'), current(color('accent-default'), get('bg-subtle'), mode));
       }
     }
   }
@@ -100,14 +110,11 @@ test('the Chinese landing page and its footer meet 4.5:1 with every accent, ligh
 
 test('the edge of a search field meets 3:1 on the field and around it, and a chosen result keeps its text at 4.5:1', () => {
   const field: Role = panda.semanticTokens.colors.border.field;
-  const channels = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
-  const mix = (top: string, share: number, ground: string) => '#' + channels(top)
-    .map((value, i) => Math.round(value * share + channels(ground)[i] * (1 - share)).toString(16).padStart(2, '0')).join('');
   for (const mode of ['base', '_dark'] as const) {
     const colors = landingPalette[mode], accent = panda.tokens.colors.families.blue[mode === 'base' ? 'fg' : 'fgDark'].value;
     for (const ground of ['bg-canvas', 'bg-surface']) assert.ok(contrast(field.value[mode], colors[ground]) >= 3, mode + ' ' + ground);
     for (const text of [colors['fg-default'], colors['fg-muted'], accent]) {
-      const ratio = contrast(text, mix(accent, .12, colors['bg-surface']));
+      const ratio = contrast(text, current(accent, colors['bg-surface'], mode));
       assert.ok(ratio >= 4.5, [mode, text, ratio].join(' '));
     }
   }

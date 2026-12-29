@@ -10,9 +10,9 @@ import { addTag, countNames, newBook } from '../scripts/shelf.ts';
 import { describeImport, readManuscript, writeImport } from '../scripts/shelf-import.ts';
 import { applyChange, changedFiles, discardChange, planPublish, planWithdraw, type Places } from '../scripts/shelf-change.ts';
 import { titleFont } from '../scripts/shelf-font.ts';
-import { describePublish, describeWithdraw, notTaken } from '../scripts/shelf-report.ts';
+import { describePublish, describeWithdraw, leftToFill, notTaken } from '../scripts/shelf-report.ts';
 import { recoverShelf, requireShelf } from '../scripts/shelf-state.ts';
-import { plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
+import { isSceneBreak, plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
 import {
   booksPerBatch, filterOptions, filterShelf, moreOfTopics, readShelfAddress, rowEdition, searchShelf, seriesBooks, shelfAddress, shelfOrders,
   similarBooks, sortShelf, type RowEdition, type ShelfList, type ShelfRow,
@@ -52,7 +52,7 @@ test('a title starts a private book, and publishing copies only the chosen chapt
   const { id } = newBook(drafts, shelf, 'The Invented Boat');
   assert.equal(id, 'the-invented-boat');
   assert.throws(() => newBook(drafts, shelf, '又一本', 'everyday-life'), /already in use/);
-  assert.throws(() => newBook(drafts, shelf, '又一本', 'site'), /already in use/, 'the site-wide search files have this name');
+  for (const name of ['site', 'explanations']) assert.throws(() => newBook(drafts, shelf, '又一本', name), /already in use/, 'the site-wide search files have this name');
   assert.equal(shelfIdProblem('site-notes'), null);
   write(id + '/en/01.md', '# Invented one\n\nFirst.\n');
   write(id + '/en/02.txt', 'Invented two\nSecond.\n');
@@ -104,8 +104,8 @@ test('each language has its own dates, and is finished only when written to the 
   assert.deepEqual([edition('zh')[1], edition('en')[1]], [false, true]);
 });
 
-test('a chapter address is never given to another text, and an old one leads to where the text went', t => {
-  const { drafts, shelf, write, change, publish } = folders(t);
+test('a chapter address is never given to another text', t => {
+  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
   newBook(drafts, shelf, 'Invented Boat', 'boat');
   const text = (chapter: string, title: string, words: string) => write(`boat/en/${chapter}.md`, `# ${title}\n\n${words}\n`);
   change('boat', { category: 'tales' });
@@ -119,81 +119,49 @@ test('a chapter address is never given to another text, and an old one leads to 
   change('boat', { places: { '04': 2, '02': 3, '03': 4 } });
   const shown = publish('boat', ['04'], '2026-01-02').book.editions.en!.entries.map(row => row.slug + ':' + row.number + ' ' + row.title);
   assert.deepEqual(shown, ['01:1 Harbour', '04:2 Fog', '02:3 Storm', '03:4 Morning']);
-  // A file that did get another number says so. It is not a new chapter.
+  // A public chapter keeps its number. It gets another one only after it is withdrawn.
   renameSync(path.join(drafts, 'boat/en/03.md'), path.join(drafts, 'boat/en/07.md'));
-  change('boat', { places: { '04': 2, '02': 3, '07': 4 }, moved: { '03': '07' } });
-  assert.throws(() => publish('boat', ['details']), /en\/03 moved to 07. Publish en\/07 in the same command/);
+  change('boat', { places: { '04': 2, '02': 3, '07': 4, '03': 5 } });
+  const before = bytes();
+  assert.throws(() => publish('boat', ['07']), /en\/0[37]\.md has the title of en\/0[37]\.md.*to give it another, withdraw it first/);
+  assert.equal(bytes(), before);
+  applyChange(planWithdraw(places, 'boat', ['03'], '2026-01-04'));
   const { book } = publish('boat', ['07'], '2026-01-05');
-  assert.deepEqual([book.editions.en!.former, book.editions.en!.latestChapter, book.editions.en!.corrected], [{ '03': '07' }, '2026-01-02', '2026-01-05']);
-  assert.deepEqual(shelfNotices({ books: [book] }).map(({ route, chapter, to }) => [route, chapter, to.kind, to.route]), [['/books/boat/read/03/', 3, 'chapter', '/books/boat/read/07/']]);
-  text('09', 'Another', 'New words.');
-  renameSync(path.join(drafts, 'boat/en/09.md'), path.join(drafts, 'boat/en/03.md'));
-  change('boat', { moved: {}, places: { '04': 2, '02': 3, '07': 4, '03': 5 } });
-  assert.throws(() => publish('boat', ['03']), /en\/03 was moved to 07/);
+  assert.deepEqual([book.editions.en!.withdrawn, book.editions.en!.entries.map(row => row.slug)], [['03'], ['01', '04', '02', '07']]);
+  assert.deepEqual(shelfNotices({ books: [book] }).map(({ route, chapter, to }) => [route, chapter, to.kind, to.route]), [['/books/boat/read/03/', 3, 'book', '/books/boat/']]);
+  text('03', 'Another', 'New words.');
+  assert.throws(() => publish('boat', ['03']), /en\/03 was withdrawn[^]*Give another text a number that was never used/);
 
   const place = JSON.stringify({ version: 1, chapterId: '03', headingId: 'morning', sourceHash: 'a'.repeat(64) });
   const chapters = [{ chapterId: '07', title: 'Morning', href: '/books/boat/read/07/', sourceHash: 'a'.repeat(64), headings: [{ id: 'morning', title: 'Morning' }] }];
-  assert.equal(resolveReadingPosition(place, chapters, undefined, { '03': '07' })!.href, '/books/boat/read/07/#morning');
-  assert.deepEqual([resolveReadingPosition(place, chapters, undefined, { '03': null }), withdrawnChapter(place, { '03': null })], [null, '03']);
+  assert.deepEqual([resolveReadingPosition(place, chapters), withdrawnChapter(place, ['03']), withdrawnChapter(place, ['01'])], [null, '03', null]);
 });
 
-test('a chapter moves only with its own text, to a number that nothing had before', t => {
-  const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
-  newBook(drafts, shelf, 'Invented Boat', 'boat');
-  change('boat', { category: 'tales' });
-  const texts = { '01': '# Harbour\n\nRopes.\n', '02': '# Storm\n\nRain.\n', '03': '# Morning\n\nSun.\n' };
-  for (const [chapter, text] of Object.entries(texts)) write(`boat/en/${chapter}.md`, text);
-  publish('boat', ['all'], '2026-01-01');
-  applyChange(planWithdraw(places, 'boat', ['03'], '2026-01-02'));
-  const before = bytes();
-  /** The private folder has only these chapters now, and says these moves. */
-  const refused = (chapters: Record<string, string>, moved: object, wanted: string[], message: RegExp) => {
-    rmSync(path.join(drafts, 'boat/en'), { recursive: true });
-    mkdirSync(path.join(drafts, 'boat/en'));
-    for (const [chapter, text] of Object.entries(chapters)) write(`boat/en/${chapter}.md`, text);
-    change('boat', { moved });
-    assert.throws(() => publish('boat', wanted), message);
-    assert.equal(bytes(), before);
-  };
-  const { '01': harbour, '02': storm, '03': morning } = texts;
-  for (const wanted of ['details', '02']) refused({ '02': storm }, { '01': '02' }, [wanted], /en\/01 cannot move to 02, which was the address of another text/);
-  refused({ '02': storm, '03': harbour }, { '01': '03' }, ['03', 'restore'], /en\/01 cannot move to 03/);
-  refused({ '02': storm, '05': '# Fog\n\nGrey.\n' }, { '01': '05' }, ['05'], /en\/05 does not have exactly the text of en\/01, "Harbour"/);
-  refused({ '05': harbour }, { '01': '05', '02': '05' }, ['05'], /01 and 02 both move to 05/);
-  refused({ '02': storm, '05': '# Harbour\n\nA new story.\n' }, { '01': '05' }, ['05'], /en\/05 does not have exactly the text of en\/01, "Harbour"[^]*two commands/);
-  refused({ '01': harbour, '02': storm, '05': morning }, { '03': '05' }, ['05'], /03 was withdrawn[^]*take it out of moved/);
-  refused({ '02': storm, '05': harbour }, { '01': '05' }, ['details'], /Publish en\/05 in the same command: npm run shelf publish boat en\/05/);
-  publish('boat', ['05'], '2026-01-03');
-  // Moved once more, both old addresses lead to the last one.
-  renameSync(path.join(drafts, 'boat/en/05.md'), path.join(drafts, 'boat/en/06.md'));
-  change('boat', { moved: { '01': '06', '05': '06' } });
-  assert.deepEqual(publish('boat', ['06'], '2026-01-04').book.editions.en!.former, { '01': '06', '05': '06', '03': null });
-});
-
-test('a move takes exactly the same text in every language, and a revision is a second command', t => {
+test('a chapter with a title and nothing to read is never published', t => {
   const { drafts, shelf, write, change, publish, bytes } = folders(t);
   newBook(drafts, shelf, '虚构的船', 'boat');
-  mkdirSync(path.join(drafts, 'boat/en'));
-  change('boat', { category: 'tales', title: { zh: '虚构的船', en: 'Invented Boat' } });
-  write('boat/zh/01.md', '# 相逢\n\n甲。\n\n乙。\n');
-  write('boat/en/01.md', '# Boat\n\nHello.\n');
-  publish('boat', ['all', 'en/01'], '2026-01-01');
+  change('boat', { category: 'tales' });
+  rmSync(path.join(drafts, 'boat/zh/01.md'));
+  write('boat/zh/01.txt', '起雾\n雾来了。\n———\n船没有动。\n');
+  write('boat/zh/02.txt', '靠岸\n———\n');
+  const refused = /boat\/zh\/0[12]\.txt has a title and no words below it/;
+  assert.throws(() => publish('boat', ['02']), refused, 'a first text');
+  // An unfinished chapter does not hold up the others, and a break between scenes stays.
+  publish('boat', ['01']);
   const before = bytes();
-  change('boat', { moved: { '01': '03' } });
-  for (const locale of ['zh', 'en']) renameSync(path.join(drafts, `boat/${locale}/01.md`), path.join(drafts, `boat/${locale}/03.md`));
-  // Both once passed: the old title over a new story, and one old paragraph among new ones.
-  for (const [locale, text] of [['zh', '# 相逢\n\n新故事。\n'], ['zh', '# 陌路\n\n甲。\n\n丙。\n\n丁。\n'], ['en', '# Boat\n\nGoodbye.\n'], ['zh', '# 相逢\n\n甲。\n\n乙。\n\n丙。\n']]) {
-    const file = `boat/${locale}/03.md`, kept = readFileSync(path.join(drafts, file), 'utf8');
-    write(file, text);
-    assert.throws(() => publish('boat', ['zh/03', 'en/03']), new RegExp(`${locale}/03 does not have exactly the text of ${locale}/01`), text);
-    assert.equal(bytes(), before);
-    write(file, kept);
+  for (const title of ['起雾', '散雾']) for (const body of ['———', '', '……\n＊＊＊']) {
+    write('boat/zh/01.txt', `${title}\n${body}\n`);
+    assert.throws(() => publish('boat', ['01']), refused, title + body);
   }
-  // Another title, and the line endings of another computer, leave the text as it was.
-  write('boat/zh/03.md', '# 陌路\r\n\r\n甲。\r\n\r\n乙。\r\n');
-  assert.deepEqual(publish('boat', ['zh/03', 'en/03'], '2026-01-02').book.editions.zh!.former, { '01': '03' });
-  write('boat/zh/03.md', '# 陌路\n\n甲。\n\n丙。\n\n丁。\n');
-  assert.equal(publish('boat', ['zh/03'], '2026-01-03').book.editions.zh!.corrected, '2026-01-03');
+  write('boat/zh/01.txt', '散雾\n灯亮了。\n———\n人都醒着。\n');
+  const another = /zh\/01 is already the address of another text/;
+  assert.throws(() => publish('boat', ['01']), another);
+  assert.equal(bytes(), before);
+  write('boat/zh/01.txt', '散雾\n雾来了。\n———\n船动了。\n');
+  publish('boat', ['01']);
+  // An empty text in the public folder proves nothing about a new one.
+  writeFileSync(path.join(shelf, 'boat/zh/01.txt'), '起雾\n———\n');
+  assert.throws(() => publish('boat', ['01']), another);
 });
 
 test('02 and 002 are one chapter, and its address keeps the first spelling', t => {
@@ -216,10 +184,8 @@ test('02 and 002 are one chapter, and its address keeps the first spelling', t =
   respelled();
   // On the command line any spelling of the number will do.
   assert.deepEqual(publish('boat', ['2', 'restore'], '2026-01-03').book.editions.en!.entries.map(row => row.slug), ['01', '02']);
-  for (const fields of [{ places: { '002': 5 } }, { moved: { '002': '07' } }, { moved: { '09': '002' } }]) {
-    change('boat', { places: undefined, moved: undefined, ...fields });
-    assert.throws(() => publish('boat', ['02']), /chapter 2 is written as/, JSON.stringify(fields));
-  }
+  change('boat', { places: { '002': 5 } });
+  assert.throws(() => publish('boat', ['02']), /chapter 2 is written as/);
   mkdirSync(path.join(shelf, 'boat/zh'));
   writeFileSync(path.join(shelf, 'boat/zh/002.md'), '# 风暴\n\n雨。\n');
   const file = path.join(shelf, 'boat/book.json'), book = JSON.parse(readFileSync(file, 'utf8'));
@@ -251,6 +217,21 @@ test('publishing says what becomes public, takes nothing else along, and changes
   for (const line of [/address {2}\/zh\/books\/boat\//, /new {6}zh\/01.md {2}第 1 章 · 开船/, /title: zh “虚构的船”\n/, /line: zh “一条虚构的船。”/, /all-rights-reserved/, /cover.png/]) assert.match(report, line);
   assert.match(report, /Stays private: zh\/02 还没写好; en title “Unready Boat”; en\/01 Sailing/);
   assert.match(report, /Not taken:\n {2}boat\/ideas.md\n/);
+  assert.match(report, /Chinese edition as 连载中, because finished in .*boat\/book\.json does not say/);
+  assert.doesNotMatch(report, /Warning/);
+  // The last word before the yes is what readers will see, and what they will miss.
+  const shown = (fields: object, ...wanted: string[]) => {
+    discardChange(plan);
+    change('boat', fields);
+    const other = planPublish(places, 'boat', wanted, '2026-01-01');
+    const text = describePublish(other, other.draft);
+    discardChange(other);
+    return text;
+  };
+  assert.match(shown({ finished: true, line: { zh: ' ' } }, '01'), /as 连载中, because not every chapter is public\.\nWarning: line is empty in Chinese/);
+  assert.match(shown({}, 'all'), /Chinese edition as 已完结\.\nWarning/);
+  assert.match(leftToFill(path.join(drafts, 'boat'), { tales: { zh: '虚构', en: 'Invented' } }), /^Before you publish it, fill in .*boat\/book\.json:\n {2}line [^\n]*$/);
+  change('boat', { finished: false, line: { zh: '一条虚构的船。' } });
   // A chapter whose name does not count is said, and with the name that would.
   for (const file of ['zh/1.md', 'zh/３ 靠岸.TXT', '04.md', 'Cover.webp']) write('boat/' + file, 'x');
   assert.deepEqual(notTaken(drafts), ['boat/04.md: a chapter belongs in boat/zh or boat/en', 'boat/Cover.webp: the name of a cover is cover.webp, .jpg or .png, or cover-zh and cover-en', 'boat/ideas.md',
@@ -446,7 +427,7 @@ test('one manuscript file becomes a private book, split at its headings', t => {
   const paragraph = (words: string, style = '') => `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr><w:r><w:t>${words}</w:t></w:r></w:p>`;
   const word = (body: string) => {
     writeFileSync(path.join(inbox, 'word/document.xml'), `<w:document><w:body>${body}</w:body></w:document>`);
-    writeFileSync(path.join(inbox, 'word/styles.xml'), '<w:styles><w:style w:type="paragraph" w:styleId="a1"><w:name w:val="标题 一"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>' +
+    writeFileSync(path.join(inbox, 'word/styles.xml'), '<w:styles><w:style w:type="paragraph" w:styleId="line"><w:name w:val="Scene"/><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="auto"/></w:pBdr></w:pPr></w:style><w:style w:type="paragraph" w:styleId="a1"><w:name w:val="标题 一"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="a3"><w:name w:val="Title"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>');
     rmSync(path.join(inbox, 'd.docx'), { force: true });
     execFileSync('zip', ['-qr', 'd.docx', 'word'], { cwd: inbox });
@@ -455,7 +436,35 @@ test('one manuscript file becomes a private book, split at its headings', t => {
   const styled = word(paragraph('起雾', 'a1') + paragraph('甲 &amp; 乙。') + '<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>别给人看</w:t></w:r></w:p>' + paragraph('靠岸', 'a1') + paragraph('丙。'));
   assert.deepEqual(styled.chapters.map(({ content }) => content), ['起雾\n甲 & 乙。\n', '靠岸\n丙。\n']);
   assert.match(styled.warnings.join(), /1 pieces of hidden text/);
+  // Smaller headings make the chapter Markdown, where the marks of a break would be escaped like any other.
+  const centred = '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t>＊　＊　＊</w:t></w:r></w:p>';
+  assert.equal(word(paragraph('起雾', 'a1') + '<w:p><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:r><w:t>夜里</w:t></w:r></w:p>' + paragraph('甲。') + centred + paragraph('* * *') + paragraph('——')).chapters[0].content,
+    '# 起雾\n\n## 夜里\n\n甲。\n\n***\n\n***\n\n——\n');
   assert.deepEqual(split(word(paragraph('第一章') + paragraph('甲。') + paragraph('第二章') + paragraph('乙。'))), ['01.txt 第一章', '02.txt 第二章']);
+  // Word turns *** or --- and Enter into the border of a paragraph, and inserts a horizontal line as a shape.
+  const side = (name: string, value = 'dotted') => `<w:${name} w:val="${value}" w:sz="24" w:space="1" w:color="auto"/>`;
+  const bordered = (words: string, sides: string, before = '') => `<w:p w:rsidR="00A1"><w:pPr>${before}<w:pBdr>${sides}</w:pBdr></w:pPr>${words && `<w:r><w:t>${words}</w:t></w:r>`}</w:p>`;
+  const below = side('bottom'), heading = '<w:pStyle w:val="a1"/>', box = ['top', 'left', 'bottom', 'right'].map(name => side(name, 'single')).join('');
+  const shape = '<w:p><w:r><w:pict w14:anchorId="1A2B3C4D"><v:rect id="_x0000_i1025" style="width:0;height:1.5pt" o:hralign="center" o:hrstd="t" o:hr="t" fillcolor="#a0a0a0" stroked="f"/></w:pict></w:r></w:p>';
+  const lines = (...body: string[]) => {
+    const { chapters: [{ content, breaks }, ...others], warnings } = word(paragraph('起雾', 'a1') + body.join('') + paragraph('靠岸', 'a1') + paragraph('丙。'));
+    assert.deepEqual([others.length, breaks], [1, content.split(/\*{3}|＊{3}/).length - 1]);
+    return [content.trim().split('\n').slice(1).join(' '), ...warnings].join(' | ');
+  };
+  const [a, b] = ['甲。', '乙。'].map(words => paragraph(words));
+  for (const [body, expected] of [
+    [[bordered('甲。', below), b], '甲。 *** 乙。'], [[a, bordered('', below), b], '甲。 *** 乙。'], [[a, bordered('乙。', side('top'))], '甲。 *** 乙。'], [[a, shape, b], '甲。 *** 乙。'],
+    [[bordered('甲。', below), bordered('', side('top')), shape, paragraph('＊＊＊'), b], '甲。 ＊＊＊ 乙。'],
+    // Word draws one line for neighbours with the same border, but an empty paragraph between them parts them.
+    [[bordered('甲。', below), bordered('乙。', below), a], '甲。 乙。 *** 甲。'], [[bordered('甲。', below), '<w:p w:rsidR="00A1"/>', bordered('乙。', below), a], '甲。 *** 乙。 *** 甲。'],
+    [[shape, bordered('甲。', side('top')), bordered('乙。', below)], '甲。 乙。'],
+    [[paragraph('甲。', 'line'), b], '甲。 *** 乙。'], [[bordered('甲。', side('bottom', 'nil'), '<w:pStyle w:val="line"/>'), b], '甲。 乙。'],
+    [[a, '<w:p><w:pPr><w:pPrChange w:id="1" w:author="x"><w:pPr><w:pBdr>' + below + '</w:pBdr></w:pPr></w:pPrChange></w:pPr><w:r><w:t>乙。</w:t></w:r></w:p>', a], '甲。 乙。 甲。'],
+    [[a, bordered('框。', box), bordered('框。', box), b], '甲。 框。 框。 乙。 | Not taken over: 1 frames drawn around text. The text is there, and a frame is no break'],
+  ] as const) assert.equal(lines(...body), expected);
+  const underlined = word(bordered('虚构的雾', below) + bordered('作者：虚构作者', side('bottom', 'single')) + bordered('起雾', below, heading) + bordered('甲。', below) + b + bordered('靠岸', below, heading) + paragraph('丙。'));
+  assert.deepEqual(underlined.chapters.map(({ content }) => content), ['起雾\n甲。\n***\n乙。\n', '靠岸\n丙。\n'], 'the line below a heading or the book’s title is no break');
+  assert.match(describeImport({ ...book, ...underlined }), /2 texts, 1 break between scenes\n {2}01.txt {2}起雾 {2}4 characters, 1 break between scenes {2}甲/);
   // The title and the author of the book are no preface, in the Title style or as plain lines. Any other words there are.
   const titled = word(paragraph('另一个书名', 'a3') + paragraph('作者：虚构作者') + paragraph('起雾', 'a1') + paragraph('甲。') + paragraph('靠岸', 'a1') + paragraph('乙。'));
   assert.deepEqual([split(titled), titled.warnings], [['01.txt 起雾', '02.txt 靠岸'], ['Left out: 另一个书名 / 作者：虚构作者, which only names the book or its author']]);
@@ -475,10 +484,7 @@ test('withdrawing takes the text back, keeps the number, and says what Git still
   writeFileSync(path.join(drafts, 'fog/cover.png'), png());
   change('fog', { category: 'tales', title: { zh: '虚构的雾', en: 'Invented Fog' }, line: { zh: '一句话。', en: 'A line.' } });
   publish('fog', ['all', 'en/01'], '2026-01-01');
-  change('fog', { moved: { '01': '03' }, places: { '03': 1 } });
-  renameSync(path.join(drafts, 'fog/zh/01.md'), path.join(drafts, 'fog/zh/03.md'));
-  renameSync(path.join(drafts, 'fog/en/01.md'), path.join(drafts, 'fog/en/03.md'));
-  const published = publish('fog', ['zh/03', 'en/03'], '2026-01-02').book.editions.zh!;
+  const published = readShelf(shelf).books[0].editions.zh!;
 
   assert.throws(() => planWithdraw(places, 'fog', []), /Say what/);
   assert.throws(() => planWithdraw(places, 'fog', ['09']), /no published 09/);
@@ -487,21 +493,21 @@ test('withdrawing takes the text back, keeps the number, and says what Git still
     applyChange(plan);
     return report;
   };
-  // A moved address leads to the withdrawn chapter's notice, and the number stays taken.
-  assert.match(withdraw('zh/03'), /removed {2}zh\/03.md[^]*stays in the Git history of a public repository, and in every copy/);
+  // The number stays taken.
+  assert.match(withdraw('zh/01'), /removed {2}zh\/01.md[^]*stays in the Git history of a public repository, and in every copy/);
   const [book] = readShelf(shelf).books;
-  assert.deepEqual([book.editions.zh!.entries.map(row => row.slug), book.editions.zh!.former], [['02'], { '01': null, '03': null }]);
+  assert.deepEqual([book.editions.zh!.entries.map(row => row.slug), book.editions.zh!.withdrawn], [['02'], ['01']]);
   // The same text comes back only when the author says so. Its old links and saved places then work again.
-  assert.throws(() => publish('fog', ['zh/03']), /was withdrawn[^]*publish fog zh\/03 restore/);
+  assert.throws(() => publish('fog', ['zh/01']), /was withdrawn[^]*publish fog zh\/01 restore/);
   assert.throws(() => publish('fog', ['zh/02', 'restore']), /zh\/02 was not withdrawn/);
   const plan = planPublish(places, 'fog', ['all', 'restore'], '2026-02-03');
-  assert.match(describePublish(plan, plan.draft), /returns {2}zh\/03.md[^]*only you can tell/);
+  assert.match(describePublish(plan, plan.draft), /returns {2}zh\/01.md[^]*only you can tell/);
   applyChange(plan);
   const back = plan.book.editions.zh!;
-  assert.deepEqual([back.entries.map(row => [row.slug, row.sha256]), back.former], [published.entries.map(row => [row.slug, row.sha256]), { '01': '03' }]);
+  assert.deepEqual([back.entries.map(row => [row.slug, row.sha256]), back.withdrawn], [published.entries.map(row => [row.slug, row.sha256]), []]);
   assert.deepEqual([plan.book.file.editions!.zh!.withdrawn, back.published, back.latestChapter, back.corrected], [undefined, published.published, published.latestChapter, '2026-02-03']);
-  withdraw('zh/03');
-  assert.doesNotMatch(withdraw('en/03'), /the shelf closes/);
+  withdraw('zh/01');
+  assert.doesNotMatch(withdraw('en/01'), /the shelf closes/);
   assert.deepEqual(readdirSync(path.join(shelf, 'fog')).sort(), ['book.json', 'cover.png', 'zh']);
 
   assert.match(withdraw('all'), /last book, so the shelf closes/);
@@ -509,7 +515,7 @@ test('withdrawing takes the text back, keeps the number, and says what Git still
   assert.deepEqual([readdirSync(path.join(shelf, 'fog')), readableBooks(left), shelfList('zh', left).books], [['book.json'], [], []]);
   assert.doesNotMatch(readFileSync(path.join(shelf, 'fog/book.json'), 'utf8'), /一句话|A line|暗号/);
   assert.deepEqual(new Set(shelfNotices(left).map(({ locale, book: { title } }) => locale + ' ' + title)), new Set(['zh 虚构的雾', 'en Invented Fog']));
-  assert.ok(existsSync(path.join(drafts, 'fog/zh/03.md')), 'the private copy stays');
+  assert.ok(existsSync(path.join(drafts, 'fog/zh/01.md')), 'the private copy stays');
 });
 
 test('a language without a public text takes nothing new from the private book', t => {
@@ -623,6 +629,8 @@ test('a book that is unclear about its rights, dates or category stops the build
 test('plain text keeps its characters and its paragraphs', () => {
   assert.equal(plainTextToMarkdown('虚构的渡口\r\n\r\n　　第一段 *星号*\r\n1. 不是列表\n***\n'),
     '# 虚构的渡口\n\n第一段 \\*星号\\*\n\n1\\. 不是列表\n\n***');
+  for (const line of ['＊　＊　＊', '***', '* * *', '-----', '－－－', '— — —', '———', '※※※', '☆ ☆ ☆', '★★★', '◇　◇　◇', '◆◆◆', '···', '・・・', '• • • •']) assert.ok(isSceneBreak(line), line);
+  for (const line of ['——', '— —', '……', '………', '**', '＊　＊', '*＊*', '——嗯。', '＊注＊＊', '- - x -', '……——']) assert.ok(!isSceneBreak(line), line);
 });
 
 test('only the preview’s own development server can see private books', t => {

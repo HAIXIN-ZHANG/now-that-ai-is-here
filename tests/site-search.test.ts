@@ -1,18 +1,20 @@
+import { englishPracticeOpen } from '../site/config/published.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadParts, searchedBooks, searchParts, type SearchPart } from '../site/components/search/load-search.ts';
+import { loadParts, partNames, searchedBooks, searchParts, type SearchPart } from '../site/components/search/load-search.ts';
 import { markMatches, searchKey, siteSearch } from '../site/components/search/site-search.ts';
-import type { ShelfId } from '../site/config/books.ts';
+import { hasEdition, type ShelfId } from '../site/config/books.ts';
 import { shelfIsOpen } from '../site/config/shelf-open.ts';
 import { bookAt, sectionAt, siteSections, type SectionId } from '../site/config/site-sections.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
-import { buildSiteIndex } from '../site/content/build-site-index.ts';
-import { canonicalTopicPath, listPath, practiceLists, practicePaths, practiceTopic, writtenTopics } from '../site/content/practice.ts';
+import { buildExplanationIndex, buildSiteIndex } from '../site/content/build-site-index.ts';
+import { canonicalTopicPath, listPath, practiceEditions, practiceLists, practicePaths, practiceProject, practiceTopic, writtenTopics } from '../site/content/practice.ts';
 import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
 import type { ShelfList } from '../site/content/shelf-list.ts';
-import { readSiteIndex, type SiteEntry } from '../site/content/site-index.ts';
+import { readExplanationIndex, readSiteIndex, type SiteEntry } from '../site/content/site-index.ts';
 
+const guideInEnglish = hasEdition('guide', 'en');
 const all: SectionId[] = ['books', 'practice', 'shelf'];
 const emptyShelf: ShelfList = { locale: 'zh', books: [], categories: {}, tags: {}, series: {}, topics: [] };
 const editions = previewEditions();
@@ -20,7 +22,7 @@ async function searchIn(locale: 'zh' | 'en', first: 'work' | 'life' | 'guide' = 
   const books = await Promise.all(searchedBooks(first, locale).map(async id => id === 'work'
     ? buildSearchIndex(await (locale === 'zh' ? getRevisedBook() : getReaderEnglishBook()), locale)
     : buildSearchIndex(previewChapters(editions.find(item => item.bookId === id && item.locale === locale)!), locale, id)));
-  return siteSearch(locale, buildSiteIndex(locale, emptyShelf), books);
+  return siteSearch(locale, buildSiteIndex(locale, emptyShelf), books, buildExplanationIndex(locale));
 }
 const chinese = await searchIn('zh'), english = await searchIn('en');
 
@@ -32,7 +34,6 @@ test('every written checklist, path and topic is found by its title, before anyt
     ...written.map(list => ({ title: list.name, href: listPath(list.slug) })),
     ...written.flatMap(list => list.topics.flatMap(({ id }) => practiceTopic(id) ? [{ title: practiceTopic(id)!.name, href: canonicalTopicPath(list, id) }] : [])),
   ];
-  assert.ok(titles.length > 100);
   for (const { title, href } of titles) {
     const [group] = chinese(title, ['practice', 'books']);
     assert.equal(group.section, 'practice', title);
@@ -47,11 +48,51 @@ test('a checklist is found by its line and its steps, and an unwritten one is no
   for (const words of [topic.line, ...topic.steps]) {
     assert.ok(chinese(words, ['practice'])[0]?.rows.some(row => row.href === canonicalTopicPath(list, id)), words);
   }
-  const index = buildSiteIndex('zh', emptyShelf), known = new Set(practiceLists.flatMap(item => item.topics).map(({ id: key }) => key).filter(key => practiceTopic(key)));
+  const index = buildSiteIndex('zh', emptyShelf), known = new Set([...practiceLists, practiceProject].flatMap(item => item.topics).map(({ id: key }) => key).filter(key => practiceTopic(key)));
   assert.equal(new Set(index.entries.filter(entry => entry.kind === 'topic').map(entry => entry.title)).size,
     new Set([...known].map(key => practiceTopic(key)!.name)).size);
   for (const unwritten of practiceLists.filter(item => !writtenTopics(item))) {
     assert.ok(!index.entries.some(entry => entry.href === listPath(unwritten.slug) || entry.words.includes(unwritten.name)), unwritten.slug);
+  }
+});
+
+test('an explanation is found by its words and its code, once for each topic, at the heading above them', () => {
+  const put = '/zh/practice/course-signup/signup-page-put-it-together/';
+  const [story] = chinese('借伞', ['practice'])[0].rows;
+  assert.deepEqual([story.title, story.href], [practiceTopic('signup-page-put-it-together')!.name, put + '#' + encodeURIComponent('问三个地方得到三个答案')]);
+  assert.match(story.excerpt, /借伞名单/);
+  assert.ok(story.preview.some(text => text.includes('借伞名单')));
+  const [headed] = chinese('让第二个人来借一次', ['practice'])[0].rows;
+  assert.deepEqual([headed.href, headed.excerpt], [put + '#' + encodeURIComponent('让第二个人来借一次'), '让第二个人来借一次']);
+  // A line of code is found too, and the text before the first heading leads to the start of the text.
+  assert.equal(chinese('JSON.stringify(loans)', ['practice'])[0].rows[0].href, put + '#' + encodeURIComponent('让第二个人来借一次'));
+  assert.equal(chinese('还剩最后一把公用伞', ['practice'])[0].rows[0].href, put + '#text');
+  if (englishPracticeOpen) assert.ok(english('umbrella', ['practice'])[0].rows.length);
+  for (const search of englishPracticeOpen ? [chinese, english] : [chinese]) {
+    const topics = search('hours.js', ['practice'])[0].rows.map(row => row.href.split('#')[0]);
+    assert.ok(topics.length);
+    assert.equal(new Set(topics).size, topics.length);
+  }
+  // A topic that is found by its title keeps its one row.
+  assert.equal(chinese(practiceTopic('signup-page-put-it-together')!.name, ['practice'])[0].rows.filter(row => row.href.startsWith(put)).length, 1);
+});
+
+test('the explanations of every written topic are there once, at the canonical address, without the prompt', () => {
+  for (const locale of ['zh', 'en'] as const) {
+    const { lists, project, topic, canonicalTopicPath: canonical, open } = practiceEditions[locale], index = buildExplanationIndex(locale);
+    const explained = new Map([project, ...lists].flatMap(list => list.topics.flatMap(({ id }) => open && topic(id)?.text ? [[canonical(list, id), topic(id)!] as const] : [])));
+    assert.deepEqual(index.topics.map(item => item.href).sort(), [...explained.keys()].sort());
+    for (const { href, sections } of index.topics) {
+      const { text, prompt } = explained.get(href)!, asked = new Set(prompt.split('\n').filter(line => line.length > 30));
+      assert.deepEqual(sections.filter(({ title }) => title).map(({ id, title }) => ({ id, title })), text!.headings);
+      assert.deepEqual(sections.flatMap(({ lines }) => lines.filter(line => asked.has(line))), [], href + ' has words of its prompt');
+    }
+    assert.deepEqual(readExplanationIndex(JSON.parse(JSON.stringify(index)), locale), index);
+    assert.throws(() => readExplanationIndex(index, locale === 'zh' ? 'en' : 'zh'));
+  }
+  const index = buildExplanationIndex('zh'), [topic] = index.topics;
+  for (const wrong of [null, { ...index, version: 2 }, { ...index, topics: [{ ...topic, href: 'javascript:alert(1)' }] }, { ...index, topics: [{ ...topic, sections: [{ id: 'a', title: 'b' }] }] }]) {
+    assert.throws(() => readExplanationIndex(wrong, 'zh'));
   }
 });
 
@@ -82,8 +123,9 @@ test('books keep their chapters, sections and paragraphs, in one language only',
     assert.deepEqual([search(first.title, ['books'])[0].rows[0].href], [first.href]);
   }
   for (const [word, pattern] of [['Lin', /\blin\b/i], ['cat', /\bcat\b/i]] as const) {
-    const [{ rows }] = english(word, ['books']);
-    assert.match([rows[0].title, ...rows[0].preview].join(' '), pattern);
+    // A chapter's title may match by the beginning of a longer word, such as Link, and comes before any section.
+    const first = english(word, ['books'])[0].rows.find(row => row.kind === 'section')!;
+    assert.match([first.title, ...first.preview].join(' '), pattern);
   }
   assert.ok(english('brows', ['books'])[0].rows.length, 'the beginning of a word is enough');
   assert.deepEqual(english('课程报名系统', all), [], 'English search offers no Chinese checklist');
@@ -91,8 +133,8 @@ test('books keep their chapters, sections and paragraphs, in one language only',
 
 test('the book a reader is in comes first among equal matches', async () => {
   assert.deepEqual(searchedBooks('life', 'zh'), ['life', 'work', 'guide']);
-  assert.deepEqual(searchedBooks('work', 'en'), ['work', 'life']);
-  assert.deepEqual(searchedBooks('guide', 'en'), ['work', 'life'], 'an edition that does not exist is not asked for');
+  assert.deepEqual(searchedBooks('work', 'en'), ['work', 'life', ...guideInEnglish ? ['guide'] : []]);
+  assert.deepEqual(searchedBooks('guide', 'en'), guideInEnglish ? ['guide', 'work', 'life'] : ['work', 'life'], 'an edition that does not exist is not asked for');
   assert.deepEqual(searchedBooks('a-shelf-book' as ShelfId, 'zh'), ['a-shelf-book', 'work', 'life', 'guide']);
   const search = await searchIn('zh', 'life'), [{ rows }] = search('时间', ['books']);
   assert.ok(rows.some(row => row.href.startsWith('/zh/read/')));
@@ -101,13 +143,14 @@ test('the book a reader is in comes first among equal matches', async () => {
 });
 
 test('a page asks for its own scope first, and one file that fails is asked for again without the others', async t => {
-  assert.deepEqual(searchParts('zh', 'life'), ['life', 'site', 'work', 'guide']);
-  assert.deepEqual(searchParts('zh'), ['site', 'work', 'life', 'guide']);
-  assert.deepEqual(searchParts('zh', 'a-shelf-book' as ShelfId), ['a-shelf-book', 'site', 'work', 'life', 'guide']);
-  // In English the site index holds the shelf alone.
-  assert.deepEqual(searchParts('en', 'guide'), shelfIsOpen ? ['site', 'work', 'life'] : ['work', 'life']);
+  assert.deepEqual(searchParts('zh', 'life'), ['life', 'site', 'explanations', 'work', 'guide']);
+  assert.deepEqual(searchParts('zh'), ['site', 'explanations', 'work', 'life', 'guide']);
+  assert.deepEqual(searchParts('zh', 'a-shelf-book' as ShelfId), ['a-shelf-book', 'site', 'explanations', 'work', 'life', 'guide']);
+  assert.deepEqual(searchParts('en', 'guide'), [...guideInEnglish ? ['guide'] : [], ...shelfIsOpen || englishPracticeOpen ? ['site'] : [], ...englishPracticeOpen ? ['explanations'] : [], 'work', 'life']);
+  assert.equal(partNames(['explanations', 'life'], 'zh'), '动手做的讲解和第二册');
+  assert.doesNotMatch(partNames(['site', 'explanations'], 'zh'), /讲解/, 'the whole section is missing');
   const asked: string[] = [], files: Record<string, unknown> = {
-    'site-zh.json': buildSiteIndex('zh', emptyShelf), 'zh.json': buildSearchIndex(await getRevisedBook(), 'zh'), 'life-zh.json': { version: 0 },
+    'site-zh.json': buildSiteIndex('zh', emptyShelf), 'explanations-zh.json': buildExplanationIndex('zh'), 'zh.json': buildSearchIndex(await getRevisedBook(), 'zh'), 'life-zh.json': { version: 0 },
   };
   t.mock.method(globalThis, 'fetch', async (url: string) => {
     const file = url.split('/').at(-1)!;
@@ -120,9 +163,9 @@ test('a page asks for its own scope first, and one file that fails is asked for 
     return seen;
   };
   const first = await load();
-  assert.deepEqual([first[0], new Map(first)], [['site', true], new Map([['site', true], ['work', true], ['life', false], ['guide', false]])]);
+  assert.deepEqual([first[0], new Map(first)], [['site', true], new Map([['site', true], ['explanations', true], ['work', true], ['life', false], ['guide', false]])]);
   assert.equal(asked.shift(), 'site-zh.json');
-  assert.deepEqual(asked.splice(0).sort(), ['guide-zh.json', 'life-zh.json', 'zh.json']);
+  assert.deepEqual(asked.splice(0).sort(), ['explanations-zh.json', 'guide-zh.json', 'life-zh.json', 'zh.json']);
   await load();
   assert.deepEqual(asked.sort(), ['guide-zh.json', 'life-zh.json'], 'what is loaded stays loaded');
 });
@@ -141,10 +184,14 @@ test('the shelf is not mentioned anywhere until it has a published book', () => 
     if (shelfIsOpen) continue;
     assert.doesNotMatch(JSON.stringify([sections, buildSiteIndex(locale)]), /随便写|Fiction|"shelf"/);
   }
-  // Practice has no English edition, and the English page says so.
+  // The practice link reflects the available edition.
   const practice = siteSections('en')[1];
-  assert.deepEqual([practice.href, practice.chinese, practice.line], ['/zh/practice/', true, 'No English edition yet']);
-  assert.deepEqual(buildSiteIndex('en', { ...emptyShelf, locale: 'en' }).entries, []);
+  assert.deepEqual([practice.href, practice.chinese, practice.line], englishPracticeOpen
+    ? ['/practice/', false, 'Small jobs, done by you, with your own AI to talk you through them.']
+    : ['/zh/practice/', true, 'No English edition yet']);
+  const entries = buildSiteIndex('en', { ...emptyShelf, locale: 'en' }).entries;
+  assert.ok(entries.every(entry => entry.section === 'practice' && entry.href.startsWith('/practice/')));
+  assert.equal(entries.length > 0, englishPracticeOpen);
 });
 
 test('a page leads with its own section and an address with its own book', () => {

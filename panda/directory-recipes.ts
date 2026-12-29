@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { frameSides, hairline, phone, pointer, tablet, textLink, tint, titleLink, touch, uiFont, wide } from './foundations.ts';
+import { colourChange, frameSides, hairline, phone, pointer, ringInside, row, rowGap, size, tablet, textLink, tinted, titleLink, touch, uiFont, wide } from './foundations.ts';
 
 // Contents pages and the English lists that point to Chinese chapters.
 
@@ -9,7 +9,7 @@ export const pageColumn = defineRecipe({
   base: {
     width: 'min(100% - 44px, 760px)', marginInline: 'auto', paddingBlock: '8px 48px', overflowWrap: 'anywhere',
     '& .page-back': {
-      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)',
+      display: 'inline-flex', alignItems: 'center', gap: '.3em', color: 'token(colors.fg.link)',
       font: uiFont('subhead', 1.45, 500), ...textLink,
     },
     '& h1': { margin: 0, font: '700 2rem/1.375 token(fonts.ui)', letterSpacing: 0, textWrap: 'balance' },
@@ -17,18 +17,20 @@ export const pageColumn = defineRecipe({
   },
 });
 
+// Puts the first line of a title in the middle of a row of one line, and its number beside it.
+const beside = `max(12px, (${size.cardRow} - 1.5rem) / 2)`;
+
 // One soft card per group. The number has its own column; an unnumbered piece starts at the edge.
 export const chapterRows = defineRecipe({
   className: 'chapter-rows',
   base: {
-    listStyle: 'none', margin: 0, padding: 0, borderRadius: '20px', background: 'token(colors.bg.inset)',
-    '& > li': { position: 'relative', margin: 0, paddingInline: '20px', borderTop: hairline, '&:first-child': { borderTop: 0, borderStartRadius: '20px' }, '&:last-child': { borderEndRadius: '20px' } },
+    listStyle: 'none', margin: 0, padding: 0, overflow: 'clip', borderRadius: '20px', background: 'token(colors.bg.inset)',
+    '& > li': { position: 'relative', margin: 0, paddingInline: '20px', borderTop: hairline, transition: colourChange, '&:first-child': { borderTop: 0 } },
     // The whole row, up to the edges of the card, shows that it opens.
     [pointer]: { '& > li:has(a:hover):not(:active)': { background: 'token(colors.state.hover)' } }, '& > li:has(a:active)': { background: 'token(colors.state.pressed)' },
     '& :is(a, p[aria-disabled])': {
-      display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '52px', margin: 0, paddingBlock: '14px',
-      color: 'token(colors.fg.default)', textDecoration: 'none', borderRadius: '12px', font: '500 1rem/1.5 token(fonts.ui)',
-      '&:lang(en)': { fontWeight: 600 },
+      display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: size.cardRow, margin: 0, paddingBlock: beside,
+      color: 'token(colors.fg.default)', textDecoration: 'none', borderRadius: 'token(radii.shape.control)', font: '400 1rem/1.5 token(fonts.ui)', ...ringInside,
     },
     '& p[aria-disabled]': { color: 'token(colors.fg.muted)' },
     '& li:has(.directory-chapter-number) a': { paddingInlineStart: '2.25rem' },
@@ -36,7 +38,7 @@ export const chapterRows = defineRecipe({
       whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6, 500),
     },
     // Beside the first line of its title, inside the same link area.
-    '& li > .directory-chapter-number': { position: 'absolute', insetBlockStart: '14px', pointerEvents: 'none' },
+    '& li > .directory-chapter-number': { position: 'absolute', insetBlockStart: beside, pointerEvents: 'none' },
     '& .directory-chapter-title': { flex: 1, minWidth: 0, overflowWrap: 'anywhere' },
     '& :is(.directory-chapter-state, .directory-chapter-language)': {
       flex: 'none', color: 'token(colors.fg.muted)', font: uiFont('label', 1.5),
@@ -53,33 +55,31 @@ export const contentsPage = defineRecipe({
     '& h1': { textStyle: 'page-title', margin: '4px 0 0' },
     '& .contents-side > div > p': { margin: '4px 0 0', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) },
     '& .contents-side a:not(.contents-parts li a), & .text-link': {
-      display: 'inline-flex', alignItems: 'center', gap: '.3em', minHeight: touch, color: 'token(colors.fg.link)', font: '500 1rem/1.5 token(fonts.ui)', ...textLink,
+      display: 'inline-flex', alignItems: 'center', gap: '.3em', color: 'token(colors.fg.link)', font: '500 1rem/1.5 token(fonts.ui)', ...textLink,
     },
     '& .contents-parts': {
       marginTop: '24px', '& ul': { margin: 0, padding: 0, listStyle: 'none' }, '& a': { textDecoration: 'none' },
       [wide]: {
         // The room above the list is for the title, once the page's own has scrolled away.
         position: 'sticky', top: '148px',
-        '& ul': { position: 'relative', maxHeight: 'calc(100dvh - 172px)', overflowY: 'auto', overscrollBehavior: 'contain' },
+        '& ul': { display: 'grid', rowGap, paddingBlock: '2px', position: 'relative', maxHeight: 'calc(100dvh - 172px)', overflowY: 'auto', overscrollBehavior: 'contain' },
         '& li a': {
-          display: 'grid', gridTemplateColumns: 'minmax(3.5rem, max-content) minmax(0, 1fr)', columnGap: '12px', alignItems: 'baseline', minHeight: '48px', padding: '12px 16px', borderRadius: '14px',
-          color: 'token(colors.fg.default)', font: '500 token(fontSizes.ui.subhead)/1.6 token(fonts.ui)', '&:focus-visible': { outlineOffset: '-2px' },
-          ...tint,
-          '&[aria-current]': { color: 'token(colors.fg.link)', background: 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)', fontWeight: 700, '& small': { color: 'inherit' } },
+          display: 'grid', gridTemplateColumns: 'minmax(3.5rem, max-content) minmax(0, 1fr)', columnGap: '12px', alignItems: 'baseline', ...row,
+          color: 'token(colors.fg.default)', font: '400 token(fontSizes.ui.subhead)/1.6 token(fonts.ui)', '&[aria-current] small': { color: 'inherit' },
         },
-        '& small': { color: 'token(colors.fg.muted)', font: 'inherit', fontSize: 'token(fontSizes.ui.label)', '[aria-current] > &': { fontWeight: 700 } },
+        '& small': { color: 'token(colors.fg.muted)', font: 'inherit', fontSize: 'token(fontSizes.ui.label)', '[aria-current] > &': { fontWeight: 600 } },
       },
       [tablet]: { '& li a': { gridTemplateColumns: 'minmax(0, 1fr)' }, '& span': { textWrap: 'pretty' } },
       // On a phone the short names stand in a few lines above the chapters.
       [phone]: {
-        marginTop: '10px', '& ul': { display: 'flex', flexWrap: 'wrap', columnGap: '18px' }, '& li a': { display: 'inline-flex', alignItems: 'center', minWidth: touch, minHeight: touch, color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 500), ...textLink }, '& small': { font: 'inherit' },
+        marginTop: '10px', '& ul': { display: 'flex', flexWrap: 'wrap', columnGap: '18px' }, '& li a': { display: 'inline-flex', alignItems: 'center', minWidth: touch, color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 500), ...textLink, minHeight: touch }, '& small': { font: 'inherit' },
         '& li span': { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' },
       },
     },
     '& .contents-again': {
       display: 'none',
       [wide]: {
-        position: 'absolute', insetInline: 0, bottom: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', paddingInline: '16px', visibility: 'hidden', opacity: 0,
+        position: 'absolute', insetInline: 0, bottom: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', paddingInline: '12px', visibility: 'hidden', opacity: 0,
         '&[data-shown=true]': { visibility: 'visible', opacity: 1 },
         '& b': { textStyle: 'list-heading' },
         '@media (prefers-reduced-motion: no-preference)': { transition: 'opacity 200ms' },
@@ -111,14 +111,14 @@ export const notePage = defineRecipe({
       '& h1': { textAlign: 'start' },
       '& > p': { margin: '20px 0 0' },
       '& > :first-child + p': { marginTop: '18px' },
-      '& > a[download]': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginTop: '8px', font: uiFont('subhead', 1.45, 500) },
+      '& > a[download]': { display: 'inline-flex', alignItems: 'center', marginTop: '8px', font: uiFont('subhead', 1.45, 500), ...textLink },
     },
     '& .note-actions': {
       display: 'flex', flexWrap: 'wrap', gap: '0 28px', marginTop: '28px', paddingTop: '14px', borderTop: hairline,
       '@media (scripting: none)': { display: 'none' },
     },
     '& .note-actions button': {
-      minHeight: touch, padding: 0, border: 0, background: 'none', color: 'token(colors.fg.link)', cursor: 'pointer',
+      padding: 0, border: 0, background: 'none', color: 'token(colors.fg.link)', cursor: 'pointer',
       textAlign: 'start', font: uiFont('subhead', 1.45, 500), ...textLink,
     },
     '& .section-copy-status': { margin: 0, font: uiFont('label', 1.5) },
@@ -134,9 +134,9 @@ export const chineseOriginals = defineRecipe({
     },
     '& a': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: '8px 12px',
-      minHeight: touch, padding: '10px 12px', borderRadius: 'token(radii.shape.panel)',
+      minHeight: size.cardRow, padding: '10px 12px', borderRadius: 'token(radii.shape.panel)',
       background: 'token(colors.bg.subtle)', font: 'token(fontSizes.ui.label)/1.4 token(fonts.ui)',
-      textDecoration: 'none',
+      textDecoration: 'none', transition: colourChange, [pointer]: { '&:hover:not(:active)': { background: tinted('hover', 'token(colors.bg.subtle)') } }, '&:active': { background: tinted('pressed', 'token(colors.bg.subtle)') },
     },
     '& .english-originals-copy': { minInlineSize: 0, color: 'token(colors.fg.default)' },
     '& .english-originals-copy > span': { display: 'block', textWrap: 'balance' },

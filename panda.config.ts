@@ -11,14 +11,16 @@ import {
   readerReport, recoveryNotice, reportTrigger,
 } from './panda/passage-recipes.ts';
 import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
-import { checkBox, copyField, primaryAction, quietAction, rowList, textAction } from './panda/control-recipes.ts';
+import { changeMark, checkBox, copyField, primaryAction, quietAction, rowList, segments, textAction } from './panda/control-recipes.ts';
 import { practiceIndex, practicePage, practicePanel } from './panda/practice-recipes.ts';
+import { practiceTopic } from './panda/practice-topic-recipe.ts';
 import { searchDialog, sectionLinks } from './panda/search-recipes.ts';
 import {
   landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
 import { bookPage, otherBooks } from './panda/book-recipes.ts';
 import { landingPage } from './panda/landing-recipes.ts';
+import { updatesPage } from './panda/updates-recipes.ts';
 import { bookCover, homeShelf, shelfBook, shelfPage, shelfSheet } from './panda/shelf-recipes.ts';
 
 import {
@@ -49,6 +51,7 @@ export default defineConfig({
     // A system fallback belongs on the document, never on unmarked descendants.
     system: ':root:not([data-theme]) &',
     osDark: '@media (prefers-color-scheme: dark)',
+    mouse: '@media (hover: hover) and (pointer: fine)',
     english: '[lang|="en"] &',
     chinese: '[lang|="zh"] &',
   },
@@ -91,8 +94,8 @@ export default defineConfig({
         bookCover, homeShelf, shelfBook, shelfPage, shelfSheet, bookPage, otherBooks, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
-        searchDialog, sectionLinks, readingNavigation, practiceIndex, practicePage, practicePanel,
-        checkBox, copyField, primaryAction, quietAction, rowList, textAction,
+        searchDialog, sectionLinks, readingNavigation, practiceIndex, practicePage, practicePanel, practiceTopic,
+        changeMark, checkBox, copyField, primaryAction, quietAction, rowList, segments, textAction, updatesPage,
         adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
         openingTitles, passageTools, shortReading,
         chapterRows, chineseOriginals, contentsPage, englishNavigation, notePage, pageColumn,

@@ -42,6 +42,6 @@ export function useLatestShelfPlace(page: Locale) {
   const book = loaded && loaded.latest === latest ? loaded.book : null;
   const id = (latest?.slice(0, -3) ?? 'none') as ShelfId, locale: Locale = latest?.endsWith('-en') ? 'en' : 'zh';
   const chapters = book?.chapters ?? [];
-  const saved = useLastPosition(locale, locale === 'zh' ? chapters : [], locale === 'en' ? chapters : [], [], id, book?.former);
+  const saved = useLastPosition(locale, locale === 'zh' ? chapters : [], locale === 'en' ? chapters : [], [], id);
   return book && saved ? { id, locale, book, saved, readAt: readingStore(id, locale).getReadAt() } : null;
 }

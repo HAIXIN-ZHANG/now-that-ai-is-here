@@ -3,7 +3,7 @@
 - **Date/reviewer:** 2026-11-18, Australia/Perth. Coordinator/Reviewer.
 - **Released scope:** publish the reviewed V2 reading slice, then restore the homepage/search order. First repair the exact-main fragment failure before dispatch.
 - **Remote revision:** `e4e5037150608e116a4a066049b173adfd1b4b21`. [PR #28](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/pull/28) passed all required checks before squash. Exact-main CI is [44291575947](https://github.com/HAIXIN-ZHANG/vibe-coding-then-what/actions/runs/44291575947). Quality and Pages succeeded. The root build and export verifier succeeded, but root Chromium returned 26 passed and one failure.
-- **Gate:** [Developer fragment handoff](../handoffs/developer/v2-fragment-release-fix.md). Work in `/private/tmp/vctw-m2-fragment-release-fix`, based on exactly the remote revision above.
+- **Gate:** [Developer fragment handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/handoffs/developer/v2-fragment-release-fix.md). Work in `/private/tmp/vctw-m2-fragment-release-fix`, based on exactly the remote revision above.
 - **Outcome:** Changes requested, Pages dispatch pending. Existing Pages settings were read back in GitHub: GitHub Actions source, default HTTPS URL, and environment `github-pages` permits one branch (`main`) and zero tags.
 
 ## Independently inspected failure

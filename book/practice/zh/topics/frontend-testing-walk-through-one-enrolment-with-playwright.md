@@ -36,9 +36,9 @@ npm install
 import { useEffect, useState } from 'react';
 
 const courses = [
-  { id: 'c1', name: '陶艺', when: '周六 10:00' },
-  { id: 'c2', name: '水彩', when: '周日 14:00' },
-  { id: 'c3', name: '木工', when: '周日 10:00' },
+  { id: 'c1', name: '英语', when: '周六 10:00' },
+  { id: 'c2', name: '数学', when: '周日 14:00' },
+  { id: 'c3', name: '编程', when: '周日 10:00' },
 ];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -90,7 +90,7 @@ export default function App() {
 
 ### 跳过小题
 
-1. （第 2 步）页面上有三个“报名”按钮，怎么说清要点水彩的那个？
+1. （第 2 步）页面上有三个“报名”按钮，怎么说清要点数学的那个？
 2. （第 3 步）名单要过一会儿才出来，测试里要不要写“等两秒”？
 3. （第 4 步）什么都用这种测试，有什么不好？
 
@@ -112,8 +112,8 @@ export default function App() {
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 装 Playwright，跑通自带的例子，打开报告看一眼 | 终端里说通过；说得出它开了哪个浏览器、去了哪个网站 |
-| 2 | 让它自己打开你的网站，点水彩的“报名” | 关掉 `npm run dev` 也跑得起来；到了写着“报名：水彩”的那一页 |
-| 3 | 填名字、交上去，等到“小林，水彩报上了”；连跑五遍 | 五遍都过；文件里没有 `waitForTimeout` |
+| 2 | 让它自己打开你的网站，点数学的“报名” | 关掉 `npm run dev` 也跑得起来；到了写着“报名：数学”的那一页 |
+| 3 | 填名字、交上去，等到“小林，数学报上了”；连跑五遍 | 五遍都过；文件里没有 `waitForTimeout` |
 | 4 | 故意弄坏一处，只看报告找原因；再说出哪些不放进这种测试 | 不看代码，说得出停在哪一步、当时页面是什么样 |
 
 ### 每步怎么带（只给 AI 看）
@@ -135,11 +135,11 @@ export default function App() {
   ```js
   import { expect, test } from '@playwright/test';
 
-  test('从名单走到报上水彩', async ({ page }) => {
+  test('从名单走到报上数学', async ({ page }) => {
     await page.goto('/');
   });
   ```
-- 提示：① 先写 `await page.getByRole('button', { name: '报名' }).click();`，看它抱怨什么。 ② 先找到水彩那一行：`page.getByRole('listitem').filter({ hasText: '水彩' })`，再在它里面找按钮。 ③ 检查到了哪里：`await expect(page.getByRole('heading', { name: '报名：水彩' })).toBeVisible();`。
+- 提示：① 先写 `await page.getByRole('button', { name: '报名' }).click();`，看它抱怨什么。 ② 先找到数学那一行：`page.getByRole('listitem').filter({ hasText: '数学' })`，再在它里面找按钮。 ③ 检查到了哪里：`await expect(page.getByRole('heading', { name: '报名：数学' })).toBeVisible();`。
 - 过关前问：它为什么不干脆点第一个“报名”？
 - 参考答案：找到三个，它不替你猜，直接报错。点错了还通过，比报错更糟。
 - 自带的例子不用了，可以删掉 `e2e/example.spec.js`，那是它生成的。
@@ -147,7 +147,7 @@ export default function App() {
 **第 3 步**
 - 先讲：名单要等 0.8 秒，交上去要等 1.2 秒，可是你一句“等”都不用写。
 - 必讲：`click()` 会等到按钮出来、能点了才点。`await expect(…).toBeVisible()` 会反复看，默认最多看五秒。写死“等两秒”，快的时候白等，慢的时候又不够。
-- 提示：① 名字用 `page.getByLabel('名字').fill('小林')`。 ② 最后查标题“小林，水彩报上了”。 ③ `npx playwright test --repeat-each=5` 连跑五遍。
+- 提示：① 名字用 `page.getByLabel('名字').fill('小林')`。 ② 最后查标题“小林，数学报上了”。 ③ `npx playwright test --repeat-each=5` 连跑五遍。
 - 过关前问：`expect(await page.getByRole('listitem').count()).toBe(3)` 为什么常常得到 0？
 - 参考答案：`count()` 只数那一刻，名单还没来。换成 `await expect(page.getByRole('listitem')).toHaveCount(3)`，它会等。
 
@@ -161,7 +161,7 @@ export default function App() {
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. 先找到水彩那一行，再在那一行里找按钮。
+1. 先找到数学那一行，再在那一行里找按钮。
 2. 不要。它自己会等到东西出来。
 3. 慢，容易因为别的事失败，坏了也难找是哪一块。
 

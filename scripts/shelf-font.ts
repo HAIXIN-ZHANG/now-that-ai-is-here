@@ -15,7 +15,7 @@ export function sourceFont() {
 }
 
 export const drawFont = (source: Buffer, characters: Iterable<string>) => subsetFont(source, characters, {
-  family: 'Vibe Heading Serif', file: 'VibeHeadingSerif-Bold', version: '1.2',
+  family: 'Vibe Heading Serif', file: 'VibeHeadingSerif-Bold', version: '1.3',
   licence: readFileSync(path.join(root, path.dirname(headingFontFile), 'VibeHeadingSerif-LICENSE.txt'), 'utf8'),
 });
 

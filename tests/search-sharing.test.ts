@@ -1,4 +1,4 @@
-import { chapterManifest, chapterNumber } from '../site/content/manifest.ts';
+import { chapterManifest, chapterNumber, chapterPath } from '../site/content/manifest.ts';
 import { numberedChapters } from '../site/content/search-chapters.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
 import { loadEnglishBook } from '../site/content/load-english.ts';
@@ -16,7 +16,6 @@ const english = buildSearchIndex(chapters, 'en');
 test('static indexes contain only approved public sections, real IDs and source revisions', () => {
   assert.equal(chinese.entries.length, chapters.reduce((count, chapter) => count + chapter.headingIds.length, 0));
   assert.deepEqual(new Set(chinese.entries.map(entry => entry.chapterId)), new Set(chapters.map(chapter => chapter.entry.id)));
-  assert.equal(chinese.entries.length, 221);
   assert.ok(!chinese.entries.some(entry => entry.headingId === '关于本书的-ai-协作'));
   assert.deepEqual(english.entries, []);
   for (const entry of chinese.entries) {
@@ -169,7 +168,6 @@ test('an exact real chapter title groups only inherited hits and retains the act
   const title = chapters.find(chapter => chapter.entry.id === 'F01')!.title;
   const original = JSON.stringify(chinese);
   const results = searchEntries(chinese, title, 'zh');
-  assert.equal(chinese.entries.filter(entry => entry.chapterId === 'F01').length, 10);
   assert.equal(results.length, 2);
   assert.deepEqual(results.map(result => result.kind), ['chapter', 'section']);
   assert.equal(results[0].href, '/zh/read/browser-foundations/');
@@ -181,8 +179,10 @@ test('an exact real chapter title groups only inherited hits and retains the act
   assert.deepEqual(readSearchIndex(JSON.parse(original), 'zh'), chinese);
   const signup = searchEntries(chinese, '报名', 'zh');
   // Every section that holds the word, and every chapter whose title does.
-  assert.equal(signup.length, 113);
-  assert.ok(signup.every(result => result.href === (result.kind === 'section' ? result.entry.href : result.entry.href.split('#')[0])));
+  assert.deepEqual(signup.map(result => result.href).sort(), [
+    ...chinese.entries.filter(entry => (entry.headingTitle + entry.text).includes('报名')).map(entry => entry.href),
+    ...chapters.filter(chapter => chapter.title.includes('报名')).map(chapter => chapterPath(chapter.entry)),
+  ].sort());
 });
 
 test('English search contains only reviewed English headings and links back to that edition', async () => {

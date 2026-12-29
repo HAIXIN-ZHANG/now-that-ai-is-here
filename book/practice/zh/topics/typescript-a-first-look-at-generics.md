@@ -49,8 +49,8 @@ npm install --save-dev typescript
 type Course = { id: string; name: string; seats: number };
 
 const courses: Course[] = [
-  { id: 'c1', name: '陶艺', seats: 10 },
-  { id: 'c2', name: '编织', seats: 8 },
+  { id: 'c1', name: '英语', seats: 10 },
+  { id: 'c2', name: '化学', seats: 8 },
 ];
 
 function last(list: any[]) {

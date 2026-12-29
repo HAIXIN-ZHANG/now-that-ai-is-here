@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
-import { bookCatalog, inCatalogue, type BookId } from './books.ts';
+import { bookCatalog, booksIn, inCatalogue, type BookId } from './books.ts';
 import { withBasePath } from './deployment.ts';
 import { getMessages, localePath, type Locale } from './i18n.ts';
 import { shareImage, type ShareSection } from './share-images.ts';
+import { siteSections } from './site-sections.ts';
 import { site } from './site.ts';
+import { updatesName } from './updates-address.ts';
 
-type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' | 'bookshelf' | 'notice' }
+type ReadingSurface = { kind: 'home' | 'directory' | 'companion' | 'shelf' | 'bookshelf' | 'updates' | 'notice' }
   | { kind: 'chapter' | 'overview'; chapterId: string };
 type PageIdentity = ReadingSurface & { route: string; title?: string; description?: string; alternate?: string; section?: ShareSection;
   /** A shelf book's own cover. Without one its pages share no picture, never another book's. */
@@ -27,18 +29,32 @@ function languageLinks(locale: Locale, route: string, alternate: string) {
   return { en, [searchLanguage.zh]: publicUrl(locale === 'zh' ? route : alternate), 'x-default': en };
 }
 
-/** What the update log and the feed hold. */
+/** What a book's update log and the feed hold. */
 export const updatesText = { zh: '书稿修订与出版公告', en: 'Book revisions and publication notes' };
 
+const sectionNames = (locale: Locale) => siteSections(locale).map(({ name }) => name).join(locale === 'zh' ? '，' : ', ');
+const shelfName = (locale: Locale) => siteSections(locale).find(({ id }) => id === 'shelf')?.name;
+
+const englishBooks = booksIn('en').length;
+
+/** Both take in the shelf by themselves once it has a book. The English description names only what can be read in English. */
 export const homeText = {
   zh: {
-    title: '既然 AI 已经来了：慢慢读，动手做',
-    description: '三本写 AI 和日子的书，一套从零开始的动手清单。慢慢读，或者挑个方向，让你的 AI 带着你做。网站免费，不用注册。',
+    title: `${site.name.zh}：${sectionNames('zh')}`,
+    description: `三本写 AI 和日子的书，一套从零开始的动手清单${shelfName('zh') ? `，还有一个叫${shelfName('zh')}的书架` : ''}。慢慢读，或者挑个方向，让你的 AI 带着你做。网站免费，不用注册。`,
   },
   en: {
-    title: 'Now That AI Is Here: books on software, work and everyday life',
-    description: 'What happens after AI writes the code, and where does the saved time go? Two books to read in English, free and without an account.',
+    title: `${site.name.en}: ${shelfName('en') ? sectionNames('en') : 'books on software, work and everyday life'}`,
+    description: `What happens after AI writes the code, and where does the saved time go? ${englishBooks === 2 ? 'Two' : 'Three'} books to read in English, free and without an account.`,
   },
+};
+
+/** The table of all updates, whose name is also its heading and its link everywhere. */
+export const updatesPageText = {
+  zh: { name: updatesName.zh, title: `${updatesName.zh} | ${site.name.zh}`,
+    description: `新写的、改过的，都记在这里。${siteSections('zh').map(({ name }) => name).join('、')}，按日期从新到旧，点一行就能打开。` },
+  en: { name: updatesName.en, title: `${updatesName.en} | ${site.name.en}`,
+    description: 'What is new or changed, the latest first. Each line opens the page that changed.' },
 };
 
 export function readingMetadata(locale: Locale, bookId: BookId | 'series', page: PageIdentity): Metadata {

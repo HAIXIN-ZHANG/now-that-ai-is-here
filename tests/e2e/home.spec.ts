@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 import { shelfOpen } from '../../site/config/published.ts';
+import { hasEdition } from '../../site/config/books.ts';
+import { homeUpdates } from '../../site/content/all-updates.ts';
 import { allPlaces } from '../../site/content/practice.ts';
 import { practiceDirections } from '../../site/content/practice-directions.ts';
 import { at, computer, expect, expectReadable, largeText, open, phone, readOn, store, test } from './reader.ts';
@@ -24,6 +26,7 @@ test('each book opens from the home page, and its cover page opens the first tex
     ['/zh/', 'life', '/zh/books/everyday-life/read/opening/', '/zh/books/everyday-life/read/'],
     ['/', 'life', '/books/everyday-life/read/opening/', '/books/everyday-life/read/'],
     ['/zh/', 'guide', '/zh/books/production-guide/read/opening/', '/zh/books/production-guide/read/'],
+    ...hasEdition('guide', 'en') ? [['/', 'guide', '/books/production-guide/read/opening/', '/books/production-guide/read/'] as const] : [],
   ] as const) {
     await open(page, home);
     await expect(page.locator('#books li[data-edition]')).toHaveCount(3);
@@ -125,14 +128,17 @@ test('a book’s outline opens on the home page and closes again', { tag: '@safa
   }
 });
 
-test('the latest change in each section links to it, and each book to its own log', async ({ page }) => {
-  await open(page, '/zh/');
-  const updates = page.locator('.landing-updates');
-  await expect(updates.locator('time')).toHaveCount(shelfOpen ? 3 : 2);
-  for (const name of [...shelfOpen ? ['随便写'] : [], '动手做', '慢慢读']) await expect(updates.locator('small').filter({ hasText: name })).toHaveCount(1);
-  await updates.locator('a').filter({ hasText: '慢慢读' }).click();
-  await expect(page.locator('article')).toBeVisible();
-  await open(page, '/');
-  await expect(updates.locator('time')).toHaveCount(1);
-  await expect(page.locator('#updates').getByRole('link', { name: 'Volume I updates' })).toHaveAttribute('href', at('/books/volume-one/updates/'));
+test('the home page shows the newest five changes, some from every section, and leads to all of them', { tag: '@safari' }, async ({ page }) => {
+  for (const [home, locale, all] of [['/zh/', 'zh', '全部更新'], ['/', 'en', 'All updates']] as const) {
+    await open(page, home);
+    const rows = page.locator('.landing-updates a'), expected = homeUpdates(locale);
+    await expect(rows.locator('h3')).toHaveText(expected.map(({ name }) => name));
+    if (locale === 'zh') for (const name of ['慢慢读', '动手做', ...shelfOpen ? ['随便写'] : []]) await expect(rows.filter({ hasText: name }).first()).toBeVisible();
+    await expect(page.locator('#updates .landing-actions a')).toHaveText(new RegExp('^' + all));
+    await rows.last().click();
+    await expect(page).toHaveURL(new RegExp(RegExp.escape(at(expected.at(-1)!.href)) + '$'));
+    await page.goBack();
+    await page.locator('#updates').getByRole('link', { name: all }).click();
+    await expect(page.locator('h1')).toHaveText(all);
+  }
 });

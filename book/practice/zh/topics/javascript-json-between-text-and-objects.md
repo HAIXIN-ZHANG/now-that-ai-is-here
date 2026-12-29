@@ -19,7 +19,7 @@ checked: 2026-12-24
 `json.mjs`：
 
 ```js
-const course = { name: '陶艺', seats: 10 };
+const course = { name: '英语', seats: 10 };
 const text = JSON.stringify(course);
 console.log(text);
 ```
@@ -49,8 +49,8 @@ console.log(text);
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 打印 `typeof text` 和 `text.name`；再把它变回对象，取出课名 | 看到 `string`、`undefined`，最后看到“陶艺” |
-| 2 | 把 `{ 'name': '陶艺', }` 这段当成 JSON 去读，看报错，再接住它 | 接住以后打印“这段数据读不了”，程序继续；还说得出它错在哪两处 |
+| 1 | 打印 `typeof text` 和 `text.name`；再把它变回对象，取出课名 | 看到 `string`、`undefined`，最后看到“英语” |
+| 2 | 把 `{ 'name': '英语', }` 这段当成 JSON 去读，看报错，再接住它 | 接住以后打印“这段数据读不了”，程序继续；还说得出它错在哪两处 |
 | 3 | 先猜再试：对象里放 `undefined`、一个函数、一个 `new Date()`，转过去再转回来，各变成什么 | 说得出哪两样不见了，哪样变成了文字 |
 
 ### 每步怎么带（只给 AI 看）
@@ -65,7 +65,7 @@ console.log(text);
 **第 2 步**
 - 先讲：JSON 比 JavaScript 的写法更严格。
 - 必讲：名字和文字都要用双引号，最后一项后面没有逗号。
-- 提示：① 外面用反引号包起来：`` JSON.parse(`{ 'name': '陶艺', }`) ``。 ② 找报错里的 `position`，它说的是第几个字。 ③ 放进 `try…catch`。
+- 提示：① 外面用反引号包起来：`` JSON.parse(`{ 'name': '英语', }`) ``。 ② 找报错里的 `position`，它说的是第几个字。 ③ 放进 `try…catch`。
 - 过关前问：别人发来的 JSON，为什么要防着它坏？
 - 参考答案：不是自己写的，可能断了一半，也可能根本是一张报错的网页。
 

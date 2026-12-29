@@ -7,6 +7,83 @@ out: 一个刷新以后还记得名额的页面
 where: course-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+昨晚翻地图册翻到第几页，忘了。打开一看，书签好端端地夹在里头。你在书桌前接着看了一会儿，出门上了公交车，掏出手机，地图册又从第一页开始了。
+
+这张书签有个容易误会的地方。它夹在你用来读书的那台设备的浏览器里。发一本同名的书给手机，书签可没跟着寄过去。
+
+### 先试一张只有页码的书签
+
+浏览器给网页留了一小块地方，叫 `localStorage`。一边写个名字，叫键，一边放一段文字，叫值。拿着同一个键再来写，旧字就让给新字。刷新页面时，刚才起的变量要从头来过，这块地方通常还在。
+
+另存下面的 `atlas.html`，用 Chrome 打开。双击打开的文件，地址以 `file:` 开头，这种地址下各浏览器怎么替你保管书签，没有统一保证。别的浏览器刷新一次就忘了，先换 Chrome 再试，未必是你写错了。放上网的页面，地址以 `https:` 开头，就没有这层含糊。
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Atlas</title>
+<p id="page"></p>
+<button id="next">+1</button>
+<p id="note"></p>
+<script>
+  const key = 'atlas-demo:bookmark';
+  const page = document.querySelector('#page');
+  const note = document.querySelector('#note');
+  let number = 1;
+
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      const saved = JSON.parse(raw);
+      if (Number.isInteger(saved?.page) && saved.page > 0) {
+        number = saved.page;
+      }
+    }
+  } catch {
+    note.textContent = 'Could not read bookmark';
+  }
+
+  page.textContent = 'Page ' + number;
+  document.querySelector('#next').addEventListener('click', () => {
+    number += 1;
+    page.textContent = 'Page ' + number;
+    try {
+      localStorage.setItem(key, JSON.stringify({ page: number }));
+      note.textContent = '';
+    } catch {
+      note.textContent = 'Bookmark not saved';
+    }
+  });
+</script>
+</html>
+```
+
+第一次打开，没存过这个键，`getItem` 拿回来一个 `null`，页码就用开头定下的 `1`。按两次加号，画面上是 `Page 3`。现在刷新。刚才那两下没人替你再按，画面却还是 `Page 3`。
+
+在自己这页的开发者工具里找 Application（应用）下的 Local Storage（本地存储），选中这一页的来源。在 Chrome 里，这个键旁边实际存着这么几个字符：
+
+```text
+{"page":3}
+```
+
+### 连那对花括号也是字
+
+放进去时，`JSON.stringify` 把一个带页码的对象写成了上面这行字。拿出来时，`JSON.parse` 按 JSON 的写法读回对象，里面的页码又是数字了。仔细看，`page` 两边有双引号，`3` 两边没有。倘若存的是 `{"page":"3"}`，读回来里面那一格可就是字符串。拿它接着加一，翻书恐怕要从第三页一跃而至第三十一页。
+
+所以程序多问了一句，这个页码是不是正整数？`saved?.page` 在读回的东西恰好是 `null` 时也能安全地空着。没通过检查，开头的第一页就留了下来。要是连 JSON 都读不通，比如只剩左半个花括号，程序会从 `try` 跳到 `catch`，页面还看得成，只会多一句 `Could not read bookmark`。
+
+写入也有可能失败，譬如浏览器不让存，或地方用完了。先翻页，再存书签，万一看见 `Bookmark not saved`，你还可以接着读，只是别指望明天翻开还在这儿。
+
+### 书签归谁管
+
+在刚才那一行里，把值改成 `{"page":86}`，回车，刷新。实测打开就是 `Page 86`，哪怕你压根没翻过中间那几十页。假如读完地图册有奖，凭这张书签发奖，今天就有人能把奖领完。
+
+在这台设备的同一浏览器配置下，协议、主机名和端口都一样的页面通常共用这一块地方。换个目录，原来的键可能还在。换个主机名，或者从 `http:` 换成 `https:`，就换了来源。想让例子从头来一遍，在自己练习页的 Console 里敲 `localStorage.removeItem('atlas-demo:bookmark')` 再刷新，只拿掉自己的书签。整块清空，邻居的东西也跟着没了。
+
+给地图挑的底色、没什么私密内容的阅读位置，丢了不过重选一次。想存别的，先问问谁看得见，谁改得动，丢了谁吃亏。能在这个来源下运行的页面脚本也能来读，混进一段恶意脚本，密码、登录凭证、别人的住址都可能被拿走。这样的东西别放进来。至于两个人同时抢最后一张船票，就算谁也不捣乱，两台手机也各有一份自己的记性。票究竟归谁，得有个双方都来问、能核实并记下这笔交易的售票处。
+
 ## 主题 · localStorage 能存什么，不能存什么
 
 ### 开始前问
@@ -33,18 +110,18 @@ checked: 2026-12-25
       <h1>课程报名</h1>
     </header>
     <main>
-      <article id="pottery">
-        <h2>陶艺</h2>
+      <article id="english">
+        <h2>英语</h2>
         <p>周日 10:00</p>
         <p class="left">还剩 10 个位子</p>
       </article>
-      <article id="paint">
-        <h2>水彩</h2>
+      <article id="maths">
+        <h2>数学</h2>
         <p>周六 14:00</p>
         <p class="left">还剩 2 个位子</p>
       </article>
-      <article id="wood">
-        <h2>木工</h2>
+      <article id="coding">
+        <h2>编程</h2>
         <p>周六 10:00</p>
         <p class="left">已满</p>
       </article>
@@ -54,9 +131,9 @@ checked: 2026-12-25
         <input id="name" name="name" required>
         <label for="course">课程</label>
         <select id="course" name="course">
-          <option value="pottery">陶艺</option>
-          <option value="paint">水彩</option>
-          <option value="wood">木工</option>
+          <option value="english">英语</option>
+          <option value="maths">数学</option>
+          <option value="coding">编程</option>
         </select>
         <button>报名</button>
       </form>
@@ -69,9 +146,9 @@ checked: 2026-12-25
 
 ```js
 const courses = [
-  { id: 'pottery', name: '陶艺', seats: 10, signed: [] },
-  { id: 'paint', name: '水彩', seats: 3, signed: ['阿明'] },
-  { id: 'wood', name: '木工', seats: 2, signed: ['小林', '小周'] },
+  { id: 'english', name: '英语', seats: 10, signed: [] },
+  { id: 'maths', name: '数学', seats: 3, signed: ['阿明'] },
+  { id: 'coding', name: '编程', seats: 2, signed: ['小林', '小周'] },
 ];
 
 function seatsLeft(course) {
@@ -117,7 +194,7 @@ Cookie、`sessionStorage`、IndexedDB、把数据存到服务器。
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 在 Console 里存一样东西，刷新，再取出来 | 刷新以后还取得到；存进去的数字 3，取出来是 `'3'` |
-| 2 | 让 `app.js` 把课程数据存起来，打开时先用存好的 | 在 Console 里给陶艺加一个人并保存，刷新以后还是少一个位子 |
+| 2 | 让 `app.js` 把课程数据存起来，打开时先用存好的 | 在 Console 里给英语课加一个人并保存，刷新以后还是少一个位子 |
 | 3 | 在“检查”里把存的名额改成 999，再给六样东西分类：能放，还是不能放 | 页面上的位子变成九百多；六样都分对，说得出理由；最后清掉，页面回到原样 |
 
 ### 每步怎么带（只给 AI 看）
@@ -143,13 +220,13 @@ Cookie、`sessionStorage`、IndexedDB、把数据存到服务器。
   const courses = saved ? JSON.parse(saved) : firstCourses;
   ```
   问号和冒号这种写法，意思是：有存过就用前面的，没有就用后面的。 ③ 再写一个 `save()`，里面是 `localStorage.setItem('course-signup', JSON.stringify(courses));`。然后在 Console 里敲 `courses[0].signed.push('小林'); save();`，刷新看看。
-- 过关前问：现在去改 `app.js` 里陶艺的 `seats`，刷新，页面会变吗？先猜，再试。
+- 过关前问：现在去改 `app.js` 里英语课的 `seats`，刷新，页面会变吗？先猜，再试。
 - 参考答案：不会。已经有存好的，用的就是存好的那份。要先清掉，才会用新写的。
 
 **第 3 步**
 - 先讲：这份东西在用户手里，他看得到、改得动、随时能清掉。
 - 必讲：能放丢了也没关系、别人看到也没关系的。密码、登录凭证和别人的个人信息不要放：页面里只要混进一段坏代码，就能全部读走。真正的名额也不能只靠它，那要由服务器来记。
-- 提示：① 在 Application 里双击右边那一栏，把陶艺的 `"seats":10` 改成 `"seats":999`，回车，刷新。 ② 六样东西请他分：深色模式的选择、看过一次的提示、登录密码、报名人的电话、还没写完的草稿、这门课真正还剩几个位子。 ③ 最后在 Console 里敲 `localStorage.removeItem('course-signup')`，刷新。
+- 提示：① 在 Application 里双击右边那一栏，把英语课的 `"seats":10` 改成 `"seats":999`，回车，刷新。 ② 六样东西请他分：深色模式的选择、看过一次的提示、登录密码、报名人的电话、还没写完的草稿、这门课真正还剩几个位子。 ③ 最后在 Console 里敲 `localStorage.removeItem('course-signup')`，刷新。
 - 过关前问：朋友用他的手机打开你的页面，看得到你存的“小林”吗？
 - 参考答案：看不到。它只在你这台设备的这个浏览器里。
 - 分类的答案：深色模式和看过的提示能放。草稿看内容，里面没有要保密的就能放。密码、电话和真正的名额不能。

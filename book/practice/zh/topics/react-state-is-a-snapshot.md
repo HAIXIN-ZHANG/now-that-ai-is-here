@@ -51,7 +51,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>陶艺，还剩 {left} 位</h1>
+      <h1>英语，还剩 {left} 位</h1>
       <button onClick={signUp}>报名</button>
       <button onClick={remindLater}>五秒后提醒我</button>
     </main>

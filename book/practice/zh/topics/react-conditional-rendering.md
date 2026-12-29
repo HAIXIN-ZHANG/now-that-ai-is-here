@@ -47,9 +47,9 @@ function CourseCard({ name, left, waiting, cancelled }) {
 export default function App() {
   return (
     <main>
-      <CourseCard name="陶艺" left={3} waiting={0} cancelled={false} />
-      <CourseCard name="水彩" left={0} waiting={2} cancelled={false} />
-      <CourseCard name="摄影" left={5} waiting={0} cancelled={true} />
+      <CourseCard name="英语" left={3} waiting={0} cancelled={false} />
+      <CourseCard name="数学" left={0} waiting={2} cancelled={false} />
+      <CourseCard name="物理" left={5} waiting={0} cancelled={true} />
     </main>
   );
 }
@@ -78,9 +78,9 @@ export default function App() {
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 没有名额时，把“还剩 0 位”换成“已满”，按钮换成“排队” | 水彩显示“已满”和“排队”，另外两张没变 |
-| 2 | 找出陶艺和摄影卡片上那个 0 是从哪来的，改好 | 没人排队的卡片上不再有 0，水彩还显示“2 人在排队” |
-| 3 | 取消了的课，只显示课名和“这一期取消了” | 摄影没有名额也没有按钮；判断只写了一次 |
+| 1 | 没有名额时，把“还剩 0 位”换成“已满”，按钮换成“排队” | 数学显示“已满”和“排队”，另外两张没变 |
+| 2 | 找出英语和物理卡片上那个 0 是从哪来的，改好 | 没人排队的卡片上不再有 0，数学还显示“2 人在排队” |
+| 3 | 取消了的课，只显示课名和“这一期取消了” | 物理没有名额也没有按钮；判断只写了一次 |
 
 ### 每步怎么带（只给 AI 看）
 

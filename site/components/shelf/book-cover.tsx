@@ -19,8 +19,9 @@ function TitleLines({ title: { place, size, leading, lines, readingFont } }: { t
     })}
   </g>;
   const top = place === 'top' ? titleTop : 285.6 - lines.length * step;
-  const middle = leading > 1.2 ? chineseMiddle : englishMiddle;
-  return <g className="cover-title" fontSize={size} data-reading-font={readingFont}>
+  const chinese = leading > 1.2, middle = chinese ? chineseMiddle : englishMiddle;
+  // English quotes are narrow only in text that says it is English, on a Chinese page too.
+  return <g className="cover-title" lang={chinese ? undefined : 'en'} fontSize={size} data-reading-font={readingFont}>
     {lines.map((line, i) => <text key={i} x={24} y={(top + step * (i + .5) + size * middle).toFixed(1)}>{line}</text>)}
   </g>;
 }

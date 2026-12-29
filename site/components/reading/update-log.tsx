@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { bookShortName, type CatalogueId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
+import { updatesName, updatesPath } from '../../config/updates-address.ts';
 import { publishedLog } from '../../content/published-log.ts';
 import { updateLog } from '../../styled-system/recipes/update-log.js';
+import { BackLink } from '../ui/back-link.tsx';
 
 export function UpdateLog({ bookId, locale }: { bookId: CatalogueId; locale: Locale }) {
   const { days, title, sha256 } = publishedLog({ bookId, locale });
@@ -10,6 +12,7 @@ export function UpdateLog({ bookId, locale }: { bookId: CatalogueId; locale: Loc
   const unit = bookId === 'life' ? (zh ? '篇' : 'Essay') : (zh ? '章' : 'Chapter');
   const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
   return <article className={updateLog()} data-source-sha256={sha256}>
+    <BackLink href={updatesPath(locale)}>{updatesName[locale]}</BackLink>
     <p>{bookShortName(bookId, locale)}</p>
     <h1>{title}</h1>
     {!days.length && <p className="update-empty">{zh ? '还没有更新' : 'No updates yet'}</p>}

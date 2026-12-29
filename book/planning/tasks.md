@@ -68,9 +68,9 @@ This supports Goal 2 drafting and Goal 3 whole-book refinement. It does not rest
 3. **Analysis review.** Freeze the analysis and send it to the Tech Lead for first review. The Writer resolves findings and resubmits. Wait for explicit acceptance of the analysis and writing scope before drafting the full text.
 4. **Manuscript:** write only the accepted scope with connected explanation, necessary examples, boundaries and source links. Label assumptions and real checks; substantive mechanism/scope changes return to analysis.
 5. **Manuscript review:** submit a distinct revision/review gate, with actual document/code/diagram checks, open issues and differences from analysis. Owner handles feedback; analysis approval is not prose approval.
-6. **Integration and publication.** Follow the [review and merge rules](../../docs/collaboration.md#the-loop). Merge requires the author’s approval and green CI on the reviewed head. Source admission and publication each need their own approval. Record deployment separately.
+6. **Integration and publication.** Follow the [review rules](../../AGENTS.md#who-does-what). Merge requires the author’s approval and green CI on the reviewed head. Source admission and publication each need their own approval. Record deployment separately.
 
-Use the [Writer role card](../../docs/roles/writer.md) and [task queue](../../docs/tasks/README.md) to find the assigned brief. Record execution and recovery evidence in the task’s [Handoff](../../docs/tasks/TEMPLATE.md#handoff). No new per-page planning files until a page is assigned. Keep drafts, review decisions, merged revisions and deployed content separate.
+Find the assigned brief in the [task queue](../../docs/tasks/README.md). No new per-page planning files until a page is assigned. Keep drafts, review decisions, merged revisions and deployed content separate.
 
 ## Manuscript acceptance criteria
 
@@ -92,4 +92,4 @@ Milestone 3's approved direction includes whole-book Chinese first-edition editi
 
 ## Feedback and recovery
 
-Send the task Handoff, revision, files and evidence directly to the Tech Lead. The original owner records fixes and checks in the Handoff and resubmits changed work. If a frozen deliverable must change, notify the reviewer and resubmit. Keep assignments and holds in the task queue and review decisions in the task’s Review. Preserve unfinished work, the last checks, the reviewed revision and the next dependency for [takeover](../../docs/collaboration.md#taking-over). A historical task grants no current approval.
+If a frozen deliverable must change, have it reviewed again. A historical task grants no current approval. Before continuing someone else’s work, follow the [starting rules](../../AGENTS.md#before-starting).
