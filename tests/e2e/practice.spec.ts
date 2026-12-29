@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { practiceEditions, practiceList, practiceProject, practiceTopic } from '../../site/content/practice.ts';
+import { practiceEditions, practiceList, practiceLists, practiceProject, practiceTopic } from '../../site/content/practice.ts';
 import { at, expect, open, phone, store, test } from './reader.ts';
 
 const first = '/zh/practice/course-signup/git-01-first-commit/', undo = '/zh/practice/git-and-github/git-04-undo/';
@@ -138,13 +138,20 @@ test('a finished list offers nothing to go on with', async ({ page }) => {
 });
 
 test('lists and topics that are not written say so and lead nowhere', async ({ page }) => {
-  await open(page, '/zh/practice/');
-  await expect(page.locator('li', { hasText: 'FastAPI' }).last()).toHaveText('FastAPI还没写');
-  await expect(page.getByRole('link', { name: 'FastAPI', exact: true })).toHaveCount(0);
-  await open(page, '/zh/practice/aws/');
-  const missing = practiceList('aws').topics.find(topic => !practiceTopic(topic.id))!;
-  await expect(page.getByText(missing.title)).toHaveCount(1);
-  await expect(page.getByRole('link', { name: missing.title })).toHaveCount(0);
+  const isMissing = ({ id }: { id: string }) => !practiceTopic(id);
+  const empty = practiceLists.find(list => list.topics.every(isMissing)), started = practiceLists.find(list => list.topics.some(isMissing) && list !== empty);
+  test.skip(!empty && !started, 'Every topic is written.');
+  if (empty) {
+    await open(page, '/zh/practice/');
+    await expect(page.locator('li', { hasText: empty.name }).last()).toHaveText(empty.name + '还没写');
+    await expect(page.getByRole('link', { name: empty.name, exact: true })).toHaveCount(0);
+  }
+  if (started) {
+    await open(page, `/zh/practice/${started.slug}/`);
+    const missing = started.topics.find(isMissing)!;
+    await expect(page.getByText(missing.title)).toHaveCount(1);
+    await expect(page.getByRole('link', { name: missing.title })).toHaveCount(0);
+  }
 });
 
 test('when copying is refused, the whole prompt is ready to copy by hand', { tag: '@safari' }, async ({ page }) => {
