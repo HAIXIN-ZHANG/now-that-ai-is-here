@@ -2,7 +2,6 @@ import { defineRecipe } from '@pandacss/dev';
 import { colourChange, elevation, focusRing, frameSides, hairline, openingRow, openingRowPlace, phone, pointer, radius, size, tablet, textLink, tinted, touch, uiFont, wide } from './foundations.ts';
 
 // Practice: the index, how-to-use, project, direction and list pages in the shared page column. A topic's page is in practice-topic-recipe.ts.
-const serif = 'token(fonts.readingChinese)';
 const heading = 'token(fonts.heading)';
 const muted = { color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) } as const;
 const card = { borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)' } as const;
@@ -370,7 +369,8 @@ export const practicePanel = defineRecipe({
       display: 'grid', marginTop: '8px', padding: '16px 20px 8px', borderRadius: radius.large, background: 'token(colors.bg.inset)',
       '& p': { display: 'grid', gap: '2px', margin: 0 },
       '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.57), '& span': { display: 'inline-block' } },
-      '& strong': { font: `700 1.125rem/1.45 ${serif}` },
+      // The book page around it sets this font by language.
+      '& strong': { font: '700 1.125rem/1.45 var(--serif)' },
       '& div': { display: 'flex', flexWrap: 'wrap', columnGap: '22px', marginTop: '4px' },
       '& div a': { display: 'inline-flex', alignItems: 'center', font: uiFont('subhead', 1.45, 500) },
     },

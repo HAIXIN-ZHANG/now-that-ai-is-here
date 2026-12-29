@@ -5,7 +5,8 @@ import { inlineCode, ring } from './practice-recipes.ts';
 
 // One topic of 动手做 in three parts: the text to read, the dark panel with the prompt, and the pale band for afterwards.
 // Accepted design: Figma page 26, sheet "For the coder" (1364:426). Rows and hover follow page 27.
-const serif = 'token(fonts.readingChinese)', ui = 'token(fonts.ui)';
+// The recipe below sets it to the reading font of the page's language.
+const serif = 'var(--serif)', ui = 'token(fonts.ui)';
 const muted = 'token(colors.fg.muted)', ink = 'token(colors.fg.default)', accent = 'token(colors.fg.link)';
 // The contents fold below this width, and the list of this page's headings needs the second one.
 const narrow = '@media (max-width: 999px)', beside = '@media (min-width: 1000px)', threeColumns = '@media (min-width: 1264px)';
@@ -263,6 +264,7 @@ export const practiceTopic = defineRecipe({
   base: {
     // The page column supplies the title's and the back link's look. This page is wider and has its own columns.
     '&[data-topic]': {
+      '--serif': 'token(fonts.readingChinese)', '&:lang(en)': { '--serif': 'token(fonts.readingEnglish)' },
       width: '100%', paddingBlock: 0, color: ink,
       '& :where(h1, h2, h3, p, ul, ol, dl, dd)': { margin: 0 }, '& :where(ul, ol)': { padding: 0, listStyle: 'none' }, '& code': inlineCode,
       '& article': { width: 'min(100% - 44px, 576px)', marginInline: 'auto', [beside]: { width: 'auto', marginInline: 0, gridArea: '2 / text' } },
