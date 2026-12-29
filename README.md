@@ -4,7 +4,7 @@
 
 **看懂它，用起来，然后把省下来的时间，拿去做自己想做的事。**
 
-[Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/) · [中文首页](https://haixin-zhang.github.io/now-that-ai-is-here/zh/) · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/) · [PDF downloads / 下载](docs/reader-roadmap.md#downloads)
+[Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/) · [中文首页](https://haixin-zhang.github.io/now-that-ai-is-here/zh/) · [Practice](https://haixin-zhang.github.io/now-that-ai-is-here/practice/) · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/) · [PDF downloads / 下载](docs/reader-roadmap.md#downloads)
 
 I wanted to know what happened after AI wrote the code. Then I wanted to know what happened to all the time it was supposed to save me. Some of it, it turns out, went into building this website.
 
@@ -18,7 +18,7 @@ The books came first. If you’re only just starting out, though, reading about 
 
 | If you… | Start with |
 | --- | --- |
-| are new to code, or getting ready for a first job<br>刚入门，或者正在找第一份工作 | [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/), hands-on practice in Chinese |
+| are new to code, or getting ready for a first job<br>刚入门，或者正在找第一份工作 | [Practice](https://haixin-zhang.github.io/now-that-ai-is-here/practice/course-signup/), 25 small jobs · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/), the full set in Chinese |
 | can build with AI, but can’t say why it works or breaks<br>能用 AI 做出来，说不清它为什么能跑、为什么会坏 | [AI Wrote It. It Runs. Then What?](https://haixin-zhang.github.io/now-that-ai-is-here/read/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/read/) |
 | want to see what handing work to AI agents is really like<br>想看看把活交给 AI 到底是什么样 | [《活交给 AI，我去钓会儿鱼》](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/), in Chinese |
 | would rather not think about code at all<br>今天不想看代码 | [Where Does the Saved Time Go?](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/) |
@@ -37,11 +37,13 @@ The screen says “You’re enrolled.” Will the teacher see your name on the l
 
 **动手做** · Hands-on practice for people starting out
 
-The book follows a course sign-up. Here you build one. Copy a prompt into your own AI and it takes you through one small job, asking to see your result before it moves on. The first seven jobs begin with opening a terminal and end with a web page you can send to a friend. By our estimate that’s about three hours, not counting the bit where you tell everyone.
+The book follows a course sign-up. Here you build one. Each job opens with a few minutes of reading about what it’s for. Then copy a prompt into your own AI, and it takes you through one small job, asking to see your result before it moves on. The first seven jobs begin with opening a terminal and end with a web page you can send to a friend. By our estimate that’s about three hours, not counting the bit where you tell everyone.
 
-书里跟着一次报名走，这里换你自己做一个。把 prompt 贴给你的 AI，它带你一次做一件小事，看到你的结果再往下走。前七件事从打开终端开始，到一个能发给朋友的网址结束。我们估计三个小时左右，到处显摆的时间另算。
+书里跟着一次报名走，这里换你自己做一个。每件事先读几分钟，弄明白它是干什么用的，再把 prompt 贴给你的 AI，它带你一次做一件小事，看到你的结果再往下走。前七件事从打开终端开始，到一个能发给朋友的网址结束。我们估计三个小时左右，到处显摆的时间另算。
 
-[从第一件事开始](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/course-signup/) · [怎么用](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/how-to-use/) · Chinese for now, with an English edition to follow. The prompts are written for a paid Codex or Claude plan. This site has no accounts, grades or certificates.
+[Start with the first job](https://haixin-zhang.github.io/now-that-ai-is-here/practice/course-signup/) · [从第一件事开始](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/course-signup/) · [How it works](https://haixin-zhang.github.io/now-that-ai-is-here/practice/how-to-use/) · [怎么用](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/how-to-use/)
+
+The enrolment site is in both languages. The other topics are in Chinese for now, and some are still being written. The prompts are written for a paid Codex or Claude plan. This site has no accounts, grades or certificates.
 
 ## Where Does the Saved Time Go?
 

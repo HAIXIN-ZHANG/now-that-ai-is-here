@@ -19,9 +19,9 @@ The reader supports search, passage links, adjustable text and bookmarks saved o
 
 ## Practise
 
-**动手做** offers small jobs to do with your own AI, for people who are just starting out. The first seven topics of the course sign-up project lead to a web page with its own address. [开始动手](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/)
+**动手做** offers small jobs to do with your own AI, for people who are just starting out. The first seven topics of the course sign-up project lead to a web page with its own address. [Start practising](https://haixin-zhang.github.io/now-that-ai-is-here/practice/course-signup/) · [开始动手](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/)
 
-It’s in Chinese for now, and unfinished: topics without a prompt say 还没写.
+The course sign-up project’s 25 topics are in English and Chinese, each with a short read before the prompt. Everything else is in Chinese for now, and unfinished: topics without a prompt say 还没写.
 
 ## Downloads
 
