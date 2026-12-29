@@ -62,9 +62,9 @@ export const landingHeader = defineRecipe({
     '& .v4-home-row': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', gridTemplateRows: rowAlone, alignItems: 'center',
       paddingInline: frameSides,
-      // The first row's ground.
+      // The first row's ground, out to both edges of the window. A page may have another colour behind it.
       '&::before': {
-        content: '""', gridArea: '1 / 1 / 2 / -1', alignSelf: 'stretch', marginInline: `calc(-1 * ${frameSides})`, background: 'token(colors.bg.canvas)',
+        content: '""', gridArea: '1 / 1 / 2 / -1', alignSelf: 'stretch', marginInline: 'calc(50% - 50cqw)', background: 'token(colors.bg.canvas)',
         '@supports (backdrop-filter: blur(20px))': {
           background: 'color-mix(in srgb, token(colors.bg.canvas) 92%, transparent)', backdropFilter: 'blur(20px)',
         },
