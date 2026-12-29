@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type { LoadedChapter } from './load-book.ts';
@@ -6,10 +5,11 @@ import { resolveChapterLink } from './links.ts';
 import { chapterNumber, chapterPath } from './manifest.ts';
 import { nodeText, parseMarkdown, walkMarkdown } from './markdown.ts';
 import type { ReadingFigure } from './reading-figures.ts';
+import { digest } from './source-digest.ts';
 
 type FigureProof = { url: string; sha256: string };
 type OverlayProof = FigureProof & {
-  line: number; starts: string; caption: string; alt: string; textVersion?: { line: number; text: string; disclosure?: true };
+  starts: string; caption: string; alt: string; textVersion?: { text: string; disclosure?: true };
 };
 export type LocalEnglishPair = {
   id: string;
@@ -31,15 +31,14 @@ export type LocalEnglishChapter = {
   disclosedFigureText: ReadonlyMap<number, string>;
 };
 
-async function verifiedFile(root: string, relative: string, expected: string, label: string) {
-  if (!/^[a-f0-9]{64}$/u.test(expected)) throw new Error(`Missing exact SHA-256 for ${label}`);
+/** Reads one file inside `root`. A reviewed figure must also have the expected SHA-256. */
+async function readInside(root: string, relative: string, label: string, expected?: string) {
   const file = path.join(root, relative);
   if (await realpath(file) !== file) throw new Error(`Unexpected resolved path for ${label}`);
   const bytes = await readFile(file);
-  if (createHash('sha256').update(bytes).digest('hex') !== expected) {
-    throw new Error(`Changed local English intake bytes: ${label}`);
-  }
-  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+  const sha256 = digest(bytes);
+  if (expected !== undefined && sha256 !== expected) throw new Error(`Changed English figure: ${label}`);
+  return { sha256, text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes) };
 }
 
 type FigureContext = {
@@ -62,8 +61,7 @@ function isCaptioned(caption: string, number: string) {
 
 // Returns the source path inside the adaptations folder.
 function checkedSource(pair: LocalEnglishPair, current: LoadedChapter | undefined, uniqueSources: Set<string>) {
-  if (!current?.entry.localPreview || current.entry.locale !== 'zh' ||
-      pair.chineseSha256 !== current.entry.sha256 || pair.slug !== current.entry.slug) {
+  if (!current?.entry.localPreview || current.entry.locale !== 'zh' || pair.slug !== current.entry.slug) {
     throw new Error(`Unmatched local adaptation: ${pair.id}`);
   }
   const sourcePath = /^book\/adaptations\/en\/([\w-]+(?:\/[\w-]+)*\.md)$/u.exec(pair.source)?.[1];
@@ -86,7 +84,7 @@ async function loadAuthoredFigures({ pair, tree, ordinal, publicDir, used }: Fig
     const captionBlock = tree.children[index + 1];
     const caption = captionBlock?.type === 'paragraph' ? nodeText(captionBlock) : '';
     if (!isCaptioned(caption, number)) throw new Error(`Missing English source caption: Figure ${number}`);
-    const svg = await verifiedFile(publicDir, item.url.slice(1), item.sha256, item.url);
+    const { text: svg } = await readInside(publicDir, item.url.slice(1), item.url, item.sha256);
     figures.set(index, { url: item.url, number, caption, alt: image.alt, svg, place: 'after' });
     used.add(item.url);
     text.consumedFigureCaptions.add(index + 1);
@@ -99,7 +97,7 @@ async function loadAuthoredFigures({ pair, tree, ordinal, publicDir, used }: Fig
 function placeTextVersion(tree: FigureContext['tree'], item: OverlayProof, index: number, number: string, text: FigureText) {
   if (!item.textVersion) return;
   const quoted = tree.children[index + 1];
-  if (quoted?.type !== 'blockquote' || quoted.position?.start.line !== item.textVersion.line ||
+  if (quoted?.type !== 'blockquote' ||
       text.consumedFigureCaptions.has(index + 1) || text.disclosedFigureText.has(index + 1) ||
       nodeText(quoted) !== item.textVersion.text ||
       !item.textVersion.text.startsWith(`Figure ${number}, text version. `)) {
@@ -118,13 +116,12 @@ async function loadOverlays({ pair, tree, ordinal, publicDir, used }: FigureCont
       node.type === 'paragraph' && nodeText(node).startsWith(item.starts) ? [index] : []);
     const [index] = matches;
     const number = `${ordinal}-${figures.size + overlays.size + 1}`;
-    if (matches.length !== 1 || tree.children[index].position?.start.line !== item.line ||
-        !isChapterFigure(pair, item.url) || used.has(item.url) || overlays.has(index) || figures.has(index) ||
+    if (matches.length !== 1 || !isChapterFigure(pair, item.url) || used.has(item.url) || overlays.has(index) || figures.has(index) ||
         !item.alt.trim() || !isCaptioned(item.caption, number)) {
       throw new Error(`Unmatched English figure overlay: ${item.url}`);
     }
     placeTextVersion(tree, item, index, number, text);
-    const svg = await verifiedFile(publicDir, item.url.slice(1), item.sha256, item.url);
+    const { text: svg } = await readInside(publicDir, item.url.slice(1), item.url, item.sha256);
     used.add(item.url);
     overlays.set(index, { url: item.url, number, caption: item.caption, alt: item.alt, svg, place: 'after' });
   }
@@ -158,8 +155,7 @@ function linkChapter({ body }: LocalEnglishChapter, fallback: Readonly<Record<st
   if (used.size !== Object.keys(fallback).length) throw new Error(`Unused Chinese fallback link in ${body.entry.id}`);
 }
 
-// This loader is for the isolated revised local corpus only. The canonical
-// English loader and its publication-side hash checks remain independent.
+// This loader is for the current edition. The first edition has its own loader and written hashes.
 export async function loadLocalEnglish(
   chinese: readonly LoadedChapter[], pairs: readonly LocalEnglishPair[], root = process.cwd(),
 ): Promise<readonly LocalEnglishChapter[]> {
@@ -187,7 +183,7 @@ export async function loadLocalEnglish(
       throw new Error(`Illustration numbering needs a numbered chapter: ${pair.id}`);
     }
 
-    const manuscript = await verifiedFile(inputDir, sourcePath, pair.sha256, pair.id);
+    const { sha256, text: manuscript } = await readInside(inputDir, sourcePath, pair.id);
     const parsed = parseMarkdown(manuscript, proofCount ? pair.slug : undefined, false, url => {
       if (!Object.hasOwn(imageProofs, url)) throw new Error(`Unapproved English figure link: ${url}`);
       return imageProofs[url].url;
@@ -202,7 +198,7 @@ export async function loadLocalEnglish(
     }
 
     const body: LoadedChapter = { ...parsed, entry: {
-      ...current.entry, title: parsed.title, source: pair.source, sha256: pair.sha256, locale: 'en',
+      ...current.entry, title: parsed.title, source: pair.source, sha256, locale: 'en',
     } };
     results.push({ body, chineseHref: chapterPath(current.entry), figures, overlays, ...text });
   }

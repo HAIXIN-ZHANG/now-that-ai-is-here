@@ -3,12 +3,12 @@
 import { bookCatalog, type BookId, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
-import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
+import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { RecoveredSectionLink, useLastPosition } from './continue-reading.tsx';
 import { placeLabel } from './resume-card.tsx';
 import type { OutlineRow } from './book-outline.tsx';
 
-type Item = { id: BookId; home?: string | null; chapters: ReadingLocator[]; former?: FormerChapters };
+type Item = { id: BookId; home?: string | null; chapters: ReadingLocator[] };
 export type ShelfItem = { id: CatalogueId; home: string | null; chapters: ReadingLocator[]; outline?: OutlineRow[] };
 type Props = { item: ShelfItem; locale: Locale };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
@@ -16,7 +16,7 @@ const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_
 /** Where a book's links lead: its opening, or the place this device saved. */
 export function usePlace({ item, locale }: { item: Item; locale: Locale }) {
   const zh = locale === 'zh';
-  const saved = useLastPosition(locale, zh ? item.chapters : [], zh ? [] : item.chapters, [], item.id, item.former);
+  const saved = useLastPosition(locale, zh ? item.chapters : [], zh ? [] : item.chapters, [], item.id);
   const label = placeLabel(item, locale, saved?.chapter);
   const last = (zh ? '上次读到 · ' : 'Last read · ') + label;
   const copy = getMessages(locale).continueReading;

@@ -22,7 +22,7 @@ type RecordPage = {
   canonical?: string;
 };
 
-/** Pages that a search engine may list. An old address and a notice about a moved or withdrawn text are not among them. */
+/** Pages that a search engine may list. An old address and a notice about a withdrawn text are not among them. */
 export const listedRoutes = () => previewRoutes().filter(({ kind, canonical }) => kind !== 'notice' && !canonical);
 
 export function previewRoutes(): RecordPage[] {
@@ -56,8 +56,8 @@ function cataloguePages() {
         title: titled(entry.title), sha256: entry.sha256 });
     }
     for (const entry of about) {
-      if (!entry.source || !entry.sha256) throw new Error('Missing edition note');
-      const { title, sha256 } = readPreviewFile(entry.source, entry.sha256);
+      if (!entry.source) throw new Error('Missing edition note');
+      const { title, sha256 } = readPreviewFile(entry.source);
       pages.push({ bookId, locale, kind: 'companion', route: root + entry.slug + '/', title: titled(title), sha256 });
     }
   }

@@ -21,9 +21,9 @@ Playwright needs its matching Chromium browser. On a new development machine the
 
 ## Source-to-page reader
 
-The [Chinese manifest](content/manifest.ts) binds each approved manuscript to its book, stable identifier, slug, order and source fingerprint. [English edition entries](content/english-edition.ts) identify full adaptations and chapter overviews. The [book catalog](config/books.ts) supplies titles, covers, availability and same-language destinations for the three books. Keep an existing public slug when replacing its source. Check old shared headings and saved positions when editing section titles.
+The [Chinese manifest](content/manifest.ts) binds each approved manuscript to its book, stable identifier, slug and order. The source fingerprint is computed from the file. [English edition entries](content/english-edition.ts) identify full adaptations and chapter overviews. The [book catalog](config/books.ts) supplies titles, covers, availability and same-language destinations for the three books. Keep an existing public slug when replacing its source. Check old shared headings and saved positions when editing section titles.
 
-The build reads the listed Markdown files, verifies source fingerprints and parses a constrained set of headings, paragraphs, lists, links, code and tables. It resolves internal links before generating the page. Search indexes include the approved body text in the requested language, with its chapter identity and real heading destinations. Keep a pending translation or overview out of that language's body index. See the [content contract](../docs/content-contract.md).
+The build reads the listed Markdown files, computes their fingerprints and parses a constrained set of headings, paragraphs, lists, links, code and tables. It resolves internal links before generating the page. Search indexes include the approved body text in the requested language, with its chapter identity and real heading destinations. Keep a pending translation or overview out of that language's body index. See the [content contract](../docs/content-contract.md).
 
 The [practice section](../docs/roadmap.md#practice-section) has its own source. The [catalogue](content/practice-catalogue.json) lists the topics and their order, and each prompt is one Markdown file in [`book/practice/zh/topics/`](../book/practice/zh/topics/), named after its topic ID. [`practice.ts`](content/practice.ts) reads both, builds the pages under `/zh/practice/` and stops the build when a prompt is incomplete. A listed topic without a file shows as not written yet.
 
@@ -40,13 +40,3 @@ The [engineering guide](../docs/engineering.md#run-the-tests) says which tests t
 ### Design stability and release verification gates
 
 [CI](../.github/workflows/ci.yml) runs the quality and static-export gates. The [Pages workflow](../.github/workflows/pages.yml) verifies and deploys the tested main CI archive on manual dispatch, then checks the public site. Verify the public release metadata at the merge SHA, then walk the ordinary reader route and a saved or shared position. The [release and recovery runbook](../docs/release.md) describes promotion and recovery. [Dated implementation notes](../docs/development-history.md) retain the earlier verification history.
-
-## Optional local measurement
-
-To exercise the collector deliberately on an existing export, pick a free loopback port. For a Pages build:
-
-```sh
-node scripts/local-reading-preview.ts site/out 4398 /now-that-ai-is-here
-```
-
-Open the URL printed by the preview, read a chapter or an overview and open the report URL in the same tab. The report counts observed entry sessions, chapter bodies and overviews separately, plus clicks on the print PDF. A click measures the action on the link. The collector runs only in this explicit local preview. The public static site does not send reading events.

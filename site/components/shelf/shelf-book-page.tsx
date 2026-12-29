@@ -24,14 +24,14 @@ import { BookState, StartBook } from '../reading/start-book.tsx';
 
 /** A shelf book's own page. Accepted design: Figma 1289:2002. */
 export function ShelfBookPage({ edition, alternate }: { edition: ShelfEdition; alternate?: string }) {
-  const { bookId, locale, title, chapters, finished, missing, former, shelf } = edition;
+  const { bookId, locale, title, chapters, finished, missing, withdrawn, shelf } = edition;
   const zh = locale === 'zh';
   const list = shelfList(locale);
   const row = list.books.find(book => book.id === bookId)!;
   const own = rowEdition(row, locale), category = row.category && list.categories[row.category];
   const texts = editionChapters(edition);
   const locators = texts.map(readingLocator);
-  const item = { id: bookId, chapters: locators, ...(Object.keys(former).length ? { former } : {}) };
+  const item = { id: bookId, chapters: locators, ...(withdrawn.length ? { withdrawn } : {}) };
   const opening = texts[0].tree.children.find(node => node.type === 'paragraph');
   const line = own.line ?? (opening ? nodeText(opening) : null);
   // A finished text in one piece has no contents to show, so its line says how long it takes.

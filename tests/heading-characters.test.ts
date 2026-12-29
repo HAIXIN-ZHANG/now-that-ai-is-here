@@ -2,25 +2,23 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { assertDrawable, headingPages, landingHeadings } from '../scripts/heading-characters.ts';
-import { hasEdition } from '../site/config/books.ts';
 import { getMessages } from '../site/config/i18n.ts';
+import { volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts';
+import { localEntries } from '../site/content/local-edition.ts';
+import { chapterPath } from '../site/content/manifest.ts';
+import { previewEditions } from '../site/content/preview-books.ts';
 import { practiceHeadings } from '../site/content/practice-directions.ts';
 import { fontCharacters, inHeadingFont } from '../site/content/heading-font.ts';
 
-test('the active reader includes every registered edition and both sets of part openers', async () => {
+test('the active reader includes every listed text and both sets of part openers', async () => {
   const pages = await headingPages();
-  const counts = new Map<string, number>();
   for (const [page, opening] of pages) {
-    const root = page.slice(0, page.lastIndexOf('/', page.lastIndexOf('/') - 1) + 1);
     assert.doesNotMatch(page, /original-|beta/);
     assert.equal(opening.locale, page.startsWith('zh/') ? 'zh' : 'en');
-    counts.set(root, (counts.get(root) ?? 0) + 1);
   }
-  assert.deepEqual(Object.fromEntries(counts), {
-    'read/': 51, 'zh/read/': 51, 'read/parts/': 8, 'zh/read/parts/': 8,
-    'books/everyday-life/read/': 54, 'zh/books/everyday-life/read/': 54,
-    'zh/books/production-guide/read/': 21, ...hasEdition('guide', 'en') ? { 'books/production-guide/read/': 21 } : {},
-  });
+  const texts = [...localEntries.flatMap(entry => [chapterPath(entry), chapterPath(entry, 'en')]), ...previewEditions().flatMap(({ entries }) => entries.map(row => chapterPath(row)))];
+  const parts = volumeParts.flatMap(part => [volumePartPath(part, 'zh'), volumePartPath(part, 'en')]);
+  assert.deepEqual([...pages.keys()].sort(), [...texts, ...parts].map(route => route.slice(1) + 'index.html').sort());
 });
 
 test('the published heading subset fits the file limit and ships with its licence', () => {

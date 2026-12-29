@@ -1,7 +1,6 @@
 import { bookCatalog } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { licences } from '../config/rights.ts';
-import type { FormerChapters } from '../reading-progress/model.ts';
 import { origins, type Origin } from './shelf-list.ts';
 
 // What book.json and the three shared lists beside the books may say, and the checks on them.
@@ -50,8 +49,6 @@ export type BookFile = {
   finished: boolean | Partial<Record<Locale, boolean>>;
   /** The number a reader sees, where it is not the file's own: { "13": 2 } shows 13.md as chapter 2. */
   places?: Record<string, number>;
-  /** A published chapter that has another number now: { "03": "05" }. Its old address leads to the new one. */
-  moved?: Record<string, string>;
   rights: { licence: string; author: Record<Locale, string>; year: number };
   /** Only in the repository, where it also says that the book was published on purpose. */
   editions?: Partial<Record<Locale, EditionRecord>>;
@@ -114,14 +111,10 @@ function checkGroups({ category, tags = [], series, origin = 'original', credit 
   if (credited === (origin === 'original')) fail('a continuation or a translation needs a credit, and an original book has none');
 }
 
-function checkNumbers({ places = {}, moved = {} }: Partial<BookFile>, fail: Fail) {
+function checkPlaces(places: Record<string, number>, fail: Fail) {
+  only(places, Object.keys(places), 'places', fail);
   if (Object.entries(places).some(([chapter, place]) => !chapterSlug.test(chapter) || !Number.isInteger(place) || place < 1)) {
     fail('places names a chapter and the number to show, such as { "13": 2 }');
-  }
-  for (const [old, now] of Object.entries(moved)) {
-    if (!chapterSlug.test(old) || !chapterSlug.test(now) || old === now || Object.hasOwn(moved, now)) {
-      fail('moved names an old chapter number and its last new one, such as { "03": "05" }');
-    }
   }
 }
 
@@ -133,13 +126,13 @@ function checkEdition({ complete, missing = 1, published, latestChapter, correct
   if (!Object.keys(withdrawn).every(chapter => chapterSlug.test(chapter))) fail('editions: withdrawn names chapter numbers');
 }
 
-const fields = ['category', 'tags', 'series', 'origin', 'credit', 'note', 'original', 'title', 'line', 'finished', 'places', 'moved', 'rights'];
+const fields = ['category', 'tags', 'series', 'origin', 'credit', 'note', 'original', 'title', 'line', 'finished', 'places', 'rights'];
 
 /** `open` is the repository's own folder, where the record that publishing writes has to be there. */
 export function checkFile(file: Partial<BookFile>, names: ShelfNames, open: boolean, fail: Fail) {
   // Early private books carry `visibility: draft`. In the repository no field can hide a text, so there it is refused.
   only(file, [...fields, open ? 'editions' : 'visibility'], 'book.json', fail);
-  const { original, title, rights, finished, places, moved, editions } = file;
+  const { original, title, rights, finished, places, editions } = file;
   only(rights ?? {}, ['licence', 'author', 'year'], 'rights', fail);
   const { licence, author, year } = rights ?? {};
   if (!licence || !Object.hasOwn(licences, licence)) fail(`rights.licence must be one of: ${Object.keys(licences).join(', ')}`);
@@ -154,8 +147,7 @@ export function checkFile(file: Partial<BookFile>, names: ShelfNames, open: bool
     only(texts, locales, field, fail);
     if (Object.values(texts!).some(text => typeof text !== 'string')) fail(`${field} holds one text for zh, en or both`);
   }
-  for (const [field, value] of Object.entries({ places, moved })) if (value !== undefined) only(value, Object.keys(value), field, fail);
-  checkNumbers(file, fail);
+  if (places !== undefined) checkPlaces(places, fail);
   if (open) {
     if (!editions || !Object.keys(editions).length) fail('nothing says that it was published. Use npm run shelf publish, and never copy a private folder here');
     only(editions, locales, 'editions', fail);
@@ -181,28 +173,13 @@ export function checkNames(list: keyof ShelfNames, names: SharedNames, fail: Fai
   }
 }
 
-/**
- * What became of a chapter number: the number that has its text now, null where the text was withdrawn, and
- * undefined for a number with its own text or none yet. Publishing, the reader and every message ask here.
- */
-export function movedTo({ moved = {}, editions }: Pick<BookFile, 'moved' | 'editions'>, locale: Locale, chapter: string) {
-  if (Object.hasOwn(editions?.[locale]?.withdrawn ?? {}, chapter)) return null;
-  return Object.hasOwn(moved, chapter) ? moved[chapter] : undefined;
-}
-
-/** Every old address of one language and where it leads. `present` are the chapters with a text. */
-export function formerChapters(file: Pick<BookFile, 'moved' | 'editions'>, locale: Locale, present: readonly string[]): FormerChapters {
-  const old = [...Object.keys(file.moved ?? {}), ...Object.keys(file.editions?.[locale]?.withdrawn ?? {})];
-  return Object.fromEntries(old.flatMap(chapter => {
-    const now = movedTo(file, locale, chapter), end = now && movedTo(file, locale, now) === null ? null : now!;
-    return end === null || present.includes(end) ? [[chapter, end]] : [];
-  }));
-}
+/** The chapter numbers of one language that were public and have no text now. None of them ever gets another text. */
+export const withdrawnChapters = ({ editions }: Pick<BookFile, 'editions'>, locale: Locale) => Object.keys(editions?.[locale]?.withdrawn ?? {});
 
 /** Every chapter number a book uses, in its files and in book.json. */
-export function numbersUsed(present: readonly string[], { places = {}, moved = {}, editions = {} }: Pick<BookFile, 'places' | 'moved' | 'editions'>) {
+export function numbersUsed(present: readonly string[], { places = {}, editions = {} }: Pick<BookFile, 'places' | 'editions'>) {
   const withdrawn = Object.values(editions).flatMap(edition => Object.keys(edition.withdrawn ?? {}));
-  return [...present, ...withdrawn, ...Object.keys(moved), ...Object.values(moved), ...Object.keys(places)];
+  return [...present, ...withdrawn, ...Object.keys(places)];
 }
 
 /** A chapter is its number, so 02 and 002 are the same one. A book writes each in one way, and then plain comparison is right everywhere. */

@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
-import { marginNote } from '../site/content/margin-notes.ts';
+import { marginNote, marginNotes } from '../site/content/margin-notes.ts';
 
-test('four margin notes stay attached to each reviewed chapter and edition', async () => {
-  for (const book of [await getRevisedBook(), await getReaderEnglishBook()]) {
-    const counts: Record<string, number> = {};
-    for (const { entry: { id, locale, sha256 }, tree } of book) {
-      for (const block of tree.children) {
-        if (block.type !== 'paragraph' || !block.data?.passageId) continue;
-        const passage = block.data.passageId;
-        if (!marginNote(id, locale, sha256, passage)) continue;
-        counts[id] = (counts[id] ?? 0) + 1;
-        assert.equal(marginNote(id, locale, 'changed', passage), undefined);
-        assert.equal(marginNote(id, locale === 'zh' ? 'en' : 'zh', sha256, passage), undefined);
-      }
+test('a margin note shows only at its own paragraph, chapter and language', async () => {
+  const book = [...await getRevisedBook(), ...await getReaderEnglishBook()];
+  let shown = 0;
+  for (const { id, locale, passages } of marginNotes) {
+    const found = book.flatMap(({ entry, tree }) => tree.children.flatMap(block => {
+      const passage = block.type === 'paragraph' ? block.data?.passageId : undefined;
+      return passage && Object.hasOwn(passages, passage) ? [{ entry, passage }] : [];
+    }));
+    for (const { entry, passage } of found) {
+      shown++;
+      assert.equal(marginNote(entry.id, entry.locale, passage), entry.id === id && entry.locale === locale ? passages[passage] : undefined);
     }
-    assert.deepEqual(counts, { 'p3-turn-page': 4, 'p7-restore': 4 });
   }
+  assert.ok(shown);
+  assert.equal(marginNote(marginNotes[0].id, marginNotes[0].locale, 'passage-of-an-edited-paragraph'), undefined);
 });

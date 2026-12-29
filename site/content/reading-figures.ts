@@ -9,7 +9,8 @@ import { nodeText } from './markdown.ts';
 type FigureAnnotation = {
   filename: string;
   sha256: string;
-  line: number;
+  /** Only in the first edition, whose text never changes. */
+  line?: number;
   nodeType: 'code' | 'paragraph';
   place: 'before' | 'after';
   starts: string;
@@ -30,7 +31,7 @@ export type ReadingFigure = {
 
 // Reviewed T-011 art. Only byte-pinned SVGs are eligible for inline rendering.
 const annotations: Readonly<Partial<Record<string, {
-  sourceHash: string;
+  sourceHash?: string;
   figures: readonly FigureAnnotation[];
 }>>> = {
   "G01": {
@@ -115,7 +116,7 @@ export async function loadReadingFigures(chapter: LoadedChapter, root = process.
   const { id, slug, locale, sha256 } = chapter.entry;
   const annotation = chapter.entry.localPreview ? previewAnnotations[id] : annotations[id];
   if (locale !== 'zh' || !annotation) return new Map();
-  if (annotation.sourceHash !== sha256) throw new Error(`Figure placements require the reviewed source: ${id}`);
+  if (annotation.sourceHash && annotation.sourceHash !== sha256) throw new Error(`Figure placements require the reviewed source: ${id}`);
   const ordinal = chapterNumber(chapter.entry);
   if (ordinal === undefined || !slugPattern.test(slug)) throw new Error(`Invalid figure chapter: ${id}`);
 
@@ -134,11 +135,10 @@ export async function loadReadingFigures(chapter: LoadedChapter, root = process.
     if (createHash('sha256').update(bytes).digest('hex') !== figure.sha256) {
       throw new Error(`Reviewed SVG hash mismatch: ${filename}`);
     }
-    const index = chapter.tree.children.findIndex(node => (
-      node.position?.start.line === figure.line && node.type === figure.nodeType &&
-      nodeText(node).startsWith(figure.starts)
-    ));
-    if (index === -1) throw new Error(`Missing figure passage: ${filename}`);
+    const matches = [...chapter.tree.children.entries()].filter(([, node]) => node.type === figure.nodeType &&
+      (!figure.line || node.position?.start.line === figure.line) && nodeText(node).startsWith(figure.starts));
+    if (matches.length !== 1) throw new Error(`${id}: ${filename} needs one ${figure.nodeType} that starts with "${figure.starts}"`);
+    const [[index]] = matches;
     return [index, {
       url: `/figures/${slug}/${filename}`, number, caption, alt, place, originalLabel,
       svg: bytes.toString('utf8'),

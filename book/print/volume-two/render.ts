@@ -7,6 +7,7 @@ import type { Nodes } from 'mdast';
 import { chromium } from 'playwright';
 import { site } from '../../../site/config/site.ts';
 import { nodeText, walkMarkdown } from '../../../site/content/markdown.ts';
+import { printedDigest } from '../../../site/content/print-differences.ts';
 import { previewChapters, previewEditions, type PreviewEdition } from '../../../site/content/preview-books.ts';
 
 const proof = process.argv[2];
@@ -33,7 +34,7 @@ function prepare(edition: PreviewEdition) {
   const zh = locale === 'zh';
   const cover = readFileSync('site/public/covers/volume-two-' + locale + '.webp');
   // The colophon and last-paragraph keeps below belong to this exact edition.
-  assert.equal(digest(JSON.stringify(edition.entries)), zh
+  assert.equal(printedDigest(edition.entries), zh
     ? 'cdf6effaa9f93db769c2b82d11f9a254571a15b6794c6968383dfa9a7af13394'
     : '65ccec8c6f1846e1d0689c653af5a38a9dc99025858545fbce972dad6344f62c');
   assert.equal(digest(cover), zh

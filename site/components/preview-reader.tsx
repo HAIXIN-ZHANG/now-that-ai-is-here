@@ -97,8 +97,8 @@ function bookOf({ bookId, locale, edition }: PreviewPage) {
 
 function about({ row, locale }: PreviewPage) {
   if (!row) return workKnownIssues(locale);
-  if (!row.source || !row.sha256 || !row.source.startsWith('about/')) throw new Error('Missing edition note');
-  const note = readPreviewFile(row.source, row.sha256);
+  if (!row.source?.startsWith('about/')) throw new Error('Missing edition note');
+  const note = readPreviewFile(row.source);
   if (note.title !== row.title) throw new Error('Edition heading mismatch');
   return note;
 }
@@ -170,10 +170,10 @@ function groups(edition: ReaderEdition, current?: string): ChapterNavigationGrou
   return result;
 }
 
-/** What only a shelf book has: whether its last chapter ends it, and the numbers of chapters that moved or were withdrawn. */
+/** What only a shelf book has: whether its last chapter ends it, and the numbers of its withdrawn chapters. */
 function shelfState(edition?: ReaderEdition) {
-  const { finished, former = {} } = edition && isShelfEdition(edition) ? edition : {};
-  return { finished, moves: Object.keys(former).length ? { former } : {} };
+  const { finished, withdrawn = [] } = edition && isShelfEdition(edition) ? edition : {};
+  return { finished, gone: withdrawn.length ? { withdrawn } : {} };
 }
 
 export function PreviewReader({ locale, reading }: { locale: Locale; reading: string[] }) {
@@ -184,7 +184,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const other = alternate(page);
   const { title: bookTitle, home: bookHome } = bookOf(page);
   const shelf = edition && isShelfEdition(edition) ? { ...edition.shelf, alternate: other } : undefined;
-  const { finished, moves } = shelfState(edition);
+  const { finished, gone } = shelfState(edition);
   if (isEntrance(page) && edition) {
     if (!isShelfEdition(edition)) return <BookEntrance locale={locale} current={edition.bookId} />;
     return <ShelfBookPage edition={edition} alternate={other} />;
@@ -218,7 +218,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const book = editionChapters(edition);
   const locators = book.map(readingLocator);
   const continuation = <ContinueReading locale={locale} bookId={bookId}
-    chapters={zh ? locators : []} english={zh ? [] : locators} compact={!!row} {...moves} />;
+    chapters={zh ? locators : []} english={zh ? [] : locators} compact={!!row} {...gone} />;
   const navigation = groups(edition, row?.slug);
   if (!row) return <SeriesPage locale={locale} bookId={bookId} shelf={shelf}>
     <StructuredData data={contentsData(bookId, locale, { name: contents, route: page.route },
@@ -250,7 +250,7 @@ export function PreviewReader({ locale, reading }: { locale: Locale; reading: st
   const opening = chapterOpening(chapter);
   const sharing = { chapterId: row.slug, bookId, ...(shelf ? { bookTitle } : {}), locale, chapterNumber: chapterNumber(chapter.entry), chapterTitle: row.title,
     sourceHash: chapter.entry.sha256, publicPath: page.route };
-  return <main className="shell main" id="main" tabIndex={-1}><StructuredData data={chapterData(chapter, page.route, locale, row.draft)} /><ReaderLayout locale={locale} chapter={{ bookId, ...(shelf ? { bookTitle, ...moves } : {}), title: row.title, sourceHash: chapter.entry.sha256,
+  return <main className="shell main" id="main" tabIndex={-1}><StructuredData data={chapterData(chapter, page.route, locale, row.draft)} /><ReaderLayout locale={locale} chapter={{ bookId, ...(shelf ? { bookTitle, ...gone } : {}), title: row.title, sourceHash: chapter.entry.sha256,
     // The wording of the current Volume I. Without it the page would call itself a first or an original edition.
     language: other ? { href: other, english: 'full', trial: true } : undefined,
     next: chapterEndNext(locale, chapter.entry, chapters, book) }}

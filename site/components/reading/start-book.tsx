@@ -4,7 +4,7 @@ import { withBasePath } from '../../config/deployment.ts';
 import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { missingText } from '../../content/shelf-text.ts';
-import type { FormerChapters, ReadingLocator } from '../../reading-progress/model.ts';
+import type { ReadingLocator } from '../../reading-progress/model.ts';
 import { RecoveredSectionLink, WithdrawnPlace } from './continue-reading.tsx';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
 import { usePlace } from './shelf-cards.tsx';
@@ -12,7 +12,7 @@ import { TextLink } from '../ui/text-link.tsx';
 import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { textAction } from '../../styled-system/recipes/text-action.js';
 
-export type StartingBook = { id: BookId; chapters: ReadingLocator[]; former?: FormerChapters };
+export type StartingBook = { id: BookId; chapters: ReadingLocator[]; withdrawn?: readonly string[] };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
 
 /** One strong way into a book: its opening, or the place this device saved. */
@@ -25,7 +25,7 @@ export function StartBook({ item, locale, contents }: { item: StartingBook; loca
     {contents && <TextLink key="contents" href={contents}>{locale === 'zh' ? '目录' : 'Contents'}</TextLink>}
     {resume && <ReadingLink key="opening" className={textAction()} locale={locale} href={local(start)} label={startLabel} />}
     <RecoveredSectionLink locale={locale} result={saved} />
-    {item.former && <WithdrawnPlace bookId={item.id} locale={locale} former={item.former} />}
+    {item.withdrawn && <WithdrawnPlace bookId={item.id} locale={locale} withdrawn={item.withdrawn} />}
   </>;
 }
 

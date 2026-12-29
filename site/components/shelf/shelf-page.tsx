@@ -18,7 +18,7 @@ export const shelfMetadata = () => readingMetadata('zh', 'series', { kind: 'book
 
 function wayInto(row: ShelfRow) {
   const edition = shelfEdition(row.id, rowEdition(row, 'zh').language)!;
-  return { id: row.id, chapters: editionChapters(edition).map(readingLocator), ...(Object.keys(edition.former).length ? { former: edition.former } : {}) };
+  return { id: row.id, chapters: editionChapters(edition).map(readingLocator) };
 }
 
 /** The shelf 随便写. Accepted design: Figma page 1239:2, version 3. */

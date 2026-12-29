@@ -24,7 +24,6 @@ import { verifySearchInformation } from './search-information.ts';
 import { verifySharePictures } from './share-pictures.ts';
 import { sharePictures } from '../site/config/share-images.ts';
 import { verifyHeadingFont } from './heading-characters.ts';
-import { checkVolumeOnePrintSources, checkedVolumeTwoProofs } from './release-metadata.ts';
 import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { readingParts } from '../site/content/reading-parts.ts';
 import { walkMarkdown } from '../site/content/markdown.ts';
@@ -37,7 +36,8 @@ import { explanationIndexFilename, siteIndexFilename } from '../site/components/
 import { allUpdates } from '../site/content/all-updates.ts';
 import { practiceEditions, practicePair } from '../site/content/practice.ts';
 import { listedRoutes, previewRoutes } from '../site/content/preview-routes.ts';
-import { shelfOpen } from '../site/config/published.ts';
+import { shelfOpen, revisedSincePrint as publishedSincePrint } from '../site/config/published.ts';
+import { revisedSincePrint } from '../site/content/print-differences.ts';
 import { editionChapters, readerEditions, shelfEdition, shelfEditions, shelfNotices } from '../site/content/shelf-books.ts';
 import { shelfName, shelfPath } from '../site/config/shelf-section.ts';
 
@@ -51,18 +51,18 @@ const pages: [string, string, string, string][] = [
   ['zh/read/index.html', 'zh-CN', '章节目录 | AI 写完了，能跑，然后呢？', '/read/'],
   ['404.html', 'en', 'This page seems to have wandered off | Now That AI Is Here', '/zh/'],
 ];
-checkVolumeOnePrintSources(localEntries);
+assert.deepEqual(publishedSincePrint, revisedSincePrint(), 'The PDF links name other chapters than those that differ. Build again');
 
 const [chapters, originals, translations, originalEnglish, proofs, partOpeners] = await Promise.all([
   getRevisedBook(), getOriginalBook(), getReaderEnglishBook(), getEnglishBook(), getReaderEnglishProofs(), loadPartOpeners(),
 ]);
-assert.equal(chapters.length, 51, 'Expected the preface, 49 numbered chapters and closing');
+assert.deepEqual(chapters.map(({ entry }) => entry.id), localEntries.map(entry => entry.id), 'Expected every listed chapter once');
 assert.deepEqual(chapters.map(({ entry }) => [entry.id, entry.slug]), originals.map(({ entry }) => [entry.id, entry.slug]),
   'Revised Chinese and original archive inventories differ');
 const english = chapters.filter(chapter => hasEnglishEdition(chapter.entry.id));
 const availability = englishEditionCounts(chapters.map(chapter => chapter.entry));
-assert.deepEqual(availability, { preface: 1, full: 49, closing: 1, overview: 0, unavailable: 0 },
-  'Expected the specifically reviewed full English preface, 49 chapters and closing');
+assert.deepEqual(availability, { preface: 1, full: chapters.length - 2, closing: 1, overview: 0, unavailable: 0 },
+  'Expected the whole book in English');
 const englishParts = await loadEnglishPartOpeners(translations);
 assert.deepEqual(proofs.map(({ body }) => body.entry.id), translations.map(({ entry }) => entry.id),
   'An English full entry is missing a verified pairing with the current Chinese source');
@@ -105,7 +105,7 @@ for (const chapter of english) {
 for (const edition of [
   { ...volumeOnePdf, sha256: printEdition.approvedPdfSha256, bytes: undefined },
   revisedVolumeOnePdf,
-  ...Object.values(checkedVolumeTwoProofs()),
+  ...Object.values(volumeTwoProofs),
 ]) {
   const pdf = await readFile(path.join(output, edition.path.slice(1)));
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', `${edition.path}: download must be a real PDF`);
