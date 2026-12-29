@@ -3,6 +3,8 @@ import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { figureWarnings } from '../scripts/content-warnings.ts';
+import sources from '../site/content/figure-sources.json' with { type: 'json' };
 import { loadBook } from '../site/content/load-book.ts';
 import { loadReadingFigures } from '../site/content/reading-figures.ts';
 
@@ -35,4 +37,13 @@ test('reader annotations accept the six reviewed SVGs and refuse changed or redi
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('an edit to the paragraph a figure takes its numbers from names both, and an edit elsewhere names nothing', () => {
+  const url = '/figures/p2-course-card/course-card-width-budget.svg', figures = [{ url, number: '4-1' }];
+  const [[edited, words], ...others] = Object.entries(sources[url]);
+  assert.deepEqual(figureWarnings(figures, new Set([edited, ...others.map(([passage]) => passage)])), []);
+  const [warning, ...more] = figureWarnings(figures, new Set(others.map(([passage]) => passage)));
+  assert.ok(warning.includes('figure 4-1') && warning.includes(words) && warning.includes(url));
+  assert.deepEqual(more, []);
 });

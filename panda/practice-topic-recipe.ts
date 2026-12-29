@@ -145,12 +145,14 @@ const reading = {
     display: 'table', width: '100%', borderCollapse: 'collapse', font: `400 1rem/1.625 ${ui}`, tableLayout: 'fixed',
     '& :is(th, td)': { paddingInline: 0 },
     '& th': { paddingBlock: '0 8px', textAlign: 'start', color: muted, font: uiFont('label', 1.43) }, '& th:first-child': { width: '40%' },
-    '& td': { paddingBlock: '12px', verticalAlign: 'top', borderTop: hairline }, '& :is(th, td):first-child': { paddingInlineEnd: '24px' }, '& td:first-child': { fontWeight: 500 },
+    '& td': { paddingBlock: '12px', verticalAlign: 'top', borderTop: hairline }, '& :is(th, td):not(:last-child)': { paddingInlineEnd: '24px' }, '& td:first-child': { fontWeight: 500 },
     '& code': { fontWeight: 400 },
+    // Short code still stays on one line, unless its column is narrower than the code.
+    '& :not(pre) > code .code-word': { display: 'inline-block', maxWidth: '100%', whiteSpace: 'normal', lineHeight: 1.7 },
     // On a phone each row is one thing, and what it means stands under it.
     [phone]: {
       '& thead': { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' }, '&, & tbody, & tr, & td': { display: 'block' },
-      '& tr': { paddingBlock: '12px', borderTop: hairline, '&:first-child': { borderTop: 0, paddingTop: 0 } }, '& td': { padding: 0, border: 0 }, '& td + td': { marginTop: '4px' }, '& td:first-child': { paddingInlineEnd: 0 },
+      '& tr': { paddingBlock: '12px', borderTop: hairline, '&:first-child': { borderTop: 0, paddingTop: 0 } }, '& td': { padding: 0, border: 0 }, '& td + td': { marginTop: '4px' }, '& td:not(:last-child)': { paddingInlineEnd: 0 },
     },
   },
   '& .topic-text figure': { marginInline: 0 },

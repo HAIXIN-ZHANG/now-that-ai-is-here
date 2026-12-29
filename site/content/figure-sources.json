@@ -1,0 +1,56 @@
+{
+  "/figures/p2-course-card/course-card-width-budget.svg": {
+    "passage-a88b619a1ba90936e038f168": "把设计稿缩到一张窄卡",
+    "passage-69bacd1e5bc516d4c876428e": "还有一个办法是这一级先用纯文字"
+  },
+  "/figures/p3-callback/vendor-to-reader.svg": {
+    "passage-a031f2a30562b226a1e6f160": "学校自己的课程工作号叫 J7",
+    "passage-d83d366305b6593ab680b1fc": "让王老师拿 J7 查一回"
+  },
+  "/figures/p4-derived/unpublish-before-replay.svg": {
+    "passage-04086186e719133f7c6600e5": "再用四张纸单独演一次撤回新版"
+  },
+  "/figures/p4-enrolment-events/three-enrolment-counts.svg": {
+    "passage-81990ff4c1fdc8341995a254": "假定放学前有两个学员"
+  },
+  "/figures/p4-roll-call/last-seat-timeline.svg": {
+    "passage-be965c7e7b6d8f3d3aafbedc": "第一张是场次表",
+    "passage-59e1b472dd1ce228fc56df90": "先停在这里。甲执行完，自己能"
+  },
+  "/figures/p5-two-imports/batch-book-page.svg": {
+    "passage-18221f9d9d0403760167fec6": "给甲校这次导入一个批次号 B7",
+    "passage-59928dbad1a2a6d57321ac7d": "为什么多出三层",
+    "passage-029003d2e41af6bf420b1ce1": "再来看三种“再来一遍”",
+    "passage-47213ab3579cb8746381fecc": "让王老师先在纸上比比两种处理"
+  },
+  "/figures/p6-recoverable-worker/worker-checkpoints.svg": {
+    "passage-2e8e6fd1f5e20b06ea95c6df": "先让旧工人领到第一份办理权",
+    "passage-b53ac55a022fdc424dbde237": "再把退出挪后一点"
+  },
+  "/figures/p7-slow-search/nested-request-duration.svg": {
+    "passage-1a7d495d664c855feb66fbd5": "从按下到发出",
+    "passage-13e63e0c76521c6ccd2ebba2": "再沿着这笔请求的编号 Q51 查服务端"
+  },
+  "/figures/p7-small-sample/trace-and-handout-search.svg": {
+    "passage-44540bd69490b71ca19d0892": "这还是上章的虚构排查"
+  },
+  "/figures/p7-reopen/recovery-two-clocks.svg": {
+    "passage-09ed05d902e1932728c3f483": "十点十五分，王老师想看看上午",
+    "passage-06aa0bff2f558cc8fd1157c3": "十点四十六分",
+    "passage-3c6f60cf15b702f4cdc3f90e": "还是《备份是绿色的",
+    "passage-2e650d892d6fce9c544b6ece": "还有十秒的业务窗口",
+    "passage-f089918eccf1a5fcafd5207c": "十点四十七分"
+  },
+  "/figures/p8-ask/answer-checks.svg": {
+    "passage-57d10eb1f5e7c598d75349da": "再单做一次推荐演练",
+    "passage-f1548cdf4abbf6d80c95221a": "试着并排放三封回信",
+    "passage-a2014713d1b1257f5b8ddfd3": "查不到 c-99"
+  },
+  "/figures/p8-good-answer/release-permission-gate.svg": {
+    "passage-f5f225faa7ecfd0818c5d2e1": "甲过了第一、第二和第四张，第"
+  },
+  "/figures/p8-release-decision/trial-counts.svg": {
+    "passage-5a87dfbc202a11ef195e539c": "给这个虚构的小试验铺一张纸",
+    "passage-3e6474fe3cb8ff820762855c": "旧版有八位追问"
+  }
+}

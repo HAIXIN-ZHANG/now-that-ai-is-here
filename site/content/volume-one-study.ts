@@ -35,12 +35,11 @@ function occurrences(node: Nodes, word: string, passageId: string, start = 0): P
 const wholeWord = ({ node, offset }: Place, word: string) =>
   !/^[a-z]/i.test(word) || !/[a-z]/i.test((node.value[offset - 1] ?? '') + (node.value[offset + word.length] ?? ''));
 
-/** The reviewed place of a mark. After an edit to its paragraph, the same word nearest to that place in the chapter. */
+/** The reviewed place of a mark. After an edit to its paragraph, the first place in the chapter that uses the same word. */
 function placeOf(paragraphs: ReadonlyMap<string, Paragraph>, { passageId, word, start16 }: Mark) {
   const own = paragraphs.get(passageId);
   const reviewed = own && occurrences(own, word, passageId).find(({ start }) => start === start16);
-  return reviewed ?? [...paragraphs].flatMap(([id, node]) => occurrences(node, word, id)).filter(place => wholeWord(place, word))
-    .sort((a, b) => Math.abs(a.start - start16) - Math.abs(b.start - start16))[0];
+  return reviewed ?? [...paragraphs].flatMap(([id, node]) => occurrences(node, word, id)).find(place => wholeWord(place, word));
 }
 
 export function routeHref(path: string, route: string) {
@@ -73,12 +72,11 @@ export function volumeOneStudy(book: readonly LoadedChapter[], locale: Locale) {
       positions.set(moved, place);
       return [moved];
     });
-    for (const [termId, term] of Object.entries(terms)) {
+    for (const term of Object.values(terms)) {
       if (term.chapterId !== id || paragraphs.has(term.passageId!)) continue;
-      // The explained word leads to the edited paragraph. Without one, the link opens the chapter.
-      const index = old.findIndex(mark => mark.termId === termId && mark.passageId === term.passageId);
-      term.passageId = index < 0 ? undefined : marks.find(mark => mark.termId === termId)?.passageId;
-      if (!term.passageId) skipped.push(`chapter ${number} no longer has the paragraph that explains "${term.name}", so its links open the chapter`);
+      // Another paragraph with the same word may only mention it, so nothing stands in for the explanation.
+      term.passageId = undefined;
+      skipped.push(`the paragraph in chapter ${number} that explains "${term.name}" has changed, so links to it open the chapter. Set its new passageId in site/content/volume-one-study.json`);
     }
     chapters[id] = { number, title, path: chapterPath(entry), marks, routes: steps };
   }

@@ -68,6 +68,15 @@ test('the contents name what to do first, where the reader is and what is finish
   await expect(page.getByRole('heading', { name: '拼砸了，长什么样' })).toBeInViewport();
 });
 
+test('on a phone the contents open at the topic the reader is on, and the page stays where it is', { tag: '@safari' }, async ({ page }) => {
+  await open(page, `/zh/practice/course-signup/${practiceProject.topics.at(-1)!.id}/`);
+  await page.evaluate(() => window.scrollTo(0, 300));
+  // Playwright's own click scrolls to a row that stays in place, so the page opens the list itself.
+  await page.locator('.topic-contents summary').evaluate((summary: HTMLElement) => summary.click());
+  await expect(page.locator('.topic-contents nav a[aria-current]')).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(300);
+});
+
 test('a topic without a text goes from its title to the work', async ({ page }) => {
   await open(page, undo);
   await expect(page.getByRole('link', { name: '直接动手' })).toHaveCount(0);

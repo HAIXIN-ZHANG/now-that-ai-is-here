@@ -56,6 +56,21 @@ for (const locale of ['zh', 'en'] as const) {
     assert.deepEqual(Object.keys(gone.chapters), Object.keys(before.chapters));
   });
 
+  test(locale + ' glossary: once the explaining paragraph changes, links open its chapter and the build says so', async () => {
+    const book = await load();
+    const before = volumeOneStudy(book, locale);
+    const [termId, term] = Object.entries(before.terms).find(([, { passageId }]) => passageId)!;
+    const edited = book.map(chapter => chapter.entry.id === term.chapterId ? { ...chapter, tree: structuredClone(chapter.tree) } : chapter);
+    walkMarkdown(edited.find(({ entry }) => entry.id === term.chapterId)!.tree, node => {
+      if (node.type === 'paragraph' && node.data?.passageId === term.passageId) node.data = { ...node.data, passageId: 'edited' };
+    });
+    const after = volumeOneStudy(edited, locale);
+    assert.deepEqual(after.explanation(termId, { chapterId: 'opening' }), { kind: 'link', href: before.chapters[term.chapterId].path });
+    assert.ok(after.skipped.some(line => line.includes(`explains "${term.name}"`)));
+    const others = (terms: typeof before.terms) => Object.entries(terms).filter(([, { passageId, chapterId }]) => chapterId !== term.chapterId || (passageId && passageId !== term.passageId));
+    assert.deepEqual(others(after.terms), others(before.terms));
+  });
+
   test(locale + ' routes require an explicit choice, preserve stops and leave ordinary order alone', async () => {
     const book = await load();
     const study = volumeOneStudy(book, locale);

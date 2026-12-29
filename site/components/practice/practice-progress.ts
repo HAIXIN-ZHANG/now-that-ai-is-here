@@ -60,8 +60,10 @@ export function rememberPlace(id: string) {
   write({ ...read(), last: id });
 }
 let copiedNow: readonly string[] = []; // This visit's, for a browser that keeps nothing.
+/** Records from before English had prompts name only the topic. Those prompts were Chinese. */
+export const parseCopied = (raw: string | null) => names(JSON.parse(raw ?? '[]')).map(id => id.includes('/') ? id : 'zh/' + id);
 function copiedPrompts(): readonly string[] {
-  try { return names(JSON.parse(window.localStorage.getItem(copiedKey) ?? '[]')).concat(copiedNow); }
+  try { return parseCopied(window.localStorage.getItem(copiedKey)).concat(copiedNow); }
   catch { return copiedNow; }
 }
 const promptOf = (topic: string, locale: PracticeLocale) => locale + '/' + topic;

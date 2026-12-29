@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
-import { firstUnknown, parsePractice } from '../site/components/practice/practice-progress.ts';
+import { firstUnknown, parseCopied, parsePractice } from '../site/components/practice/practice-progress.ts';
 import {
   allPlaces, checkTopicTags, listPlaces, listState, overviewPrompt, practiceFolder, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
   ringedTopics, roughTime, stagesOf, stageTime,
@@ -242,6 +242,8 @@ test('saved practice tolerates missing, broken and unexpected data', () => {
   const empty = { last: null, known: [], checked: [] };
   for (const raw of [null, '', '{', 'null', '3', '{"last":5,"known":"x"}']) assert.deepEqual(parsePractice(raw), empty);
   assert.deepEqual(parsePractice('{"last":"a","known":["b",1],"checked":["a:0"]}'), { last: 'a', known: ['b'], checked: ['a:0'] });
+  // A copied prompt recorded without a language was the Chinese one.
+  assert.deepEqual(parseCopied('["git-01-first-commit","en/git-04-undo"]'), ['zh/git-01-first-commit', 'en/git-04-undo']);
 });
 
 test('the landing page directions lead to real paths and count their written topics once', () => {

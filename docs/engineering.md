@@ -11,7 +11,7 @@ There is no server, database or account. Everything a reader opens is a file mad
 | Step | Owner | Guarantee |
 | --- | --- | --- |
 | Manuscripts | `book/` | Approved Markdown. The site never edits it. |
-| Load | [`site/content/`](../site/content/) | Order and identity come from the lists, and each current text's SHA-256 from its file. Only the archived first edition, the PDFs and the reviewed figures have a written one, and there a mismatch stops the build. After an edit, `npm run codegen` names the English chapters that are behind, and any glossary mark or margin note that lost its words. |
+| Load | [`site/content/`](../site/content/) | Order and identity come from the lists, and each current text's SHA-256 from its file. Only the archived first edition, the PDFs and the reviewed figures have a written one, and there a mismatch stops the build. After an edit, `npm run codegen` names the English chapters that are behind, any glossary mark, explanation or margin note that lost its words, and any figure whose numbers came from a paragraph that changed ([`figure-sources.json`](../site/content/figure-sources.json)). |
 | Build | [`site/app/`](../site/app/) | Next.js writes static HTML, search indexes, feeds and the sitemap to `site/out/`. |
 | Verify | [`verify-export.ts`](../scripts/verify-export.ts) | Reads the export and checks pages, links, figures, search and language. |
 | Release | [`release-metadata.ts`](../scripts/release-metadata.ts), [`public-smoke.ts`](../scripts/public-smoke.ts) | Records the commit and hashes, then checks the live site against them. See the [release guide](release.md). |

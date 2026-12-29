@@ -49,17 +49,19 @@ function subscribeWide(update: () => void) {
   return () => media.removeEventListener('change', update);
 }
 
+/** Brings this topic into view in its list, with the ones before it. The page itself does not move. */
+function showCurrent(list: Element | null | undefined) {
+  const current = list?.querySelector('[aria-current]');
+  if (!list || !current) return;
+  const row = current.getBoundingClientRect(), view = list.getBoundingClientRect();
+  if (row.top < view.top || row.bottom > view.bottom) list.scrollTop += row.bottom - view.bottom + 8;
+}
+
 /** Beside the page on wide screens. Below that it opens under the row at the top, and closes once the reader has chosen. */
 export function TopicContents({ position, children, locale }: { position: string; children: ReactNode } & InLocale) {
   const beside = useSyncExternalStore(subscribeWide, () => wide().matches, () => false);
   const menu = useRef<HTMLDetailsElement>(null), column = useRef<HTMLDivElement>(null), words = practiceWords[locale].topic;
-  // A long list opens at this topic, with the ones before it in view. The page itself does not move.
-  useEffect(() => {
-    const list = column.current, current = list?.querySelector('[aria-current]');
-    if (!list || !current) return;
-    const below = current.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
-    if (below > 0) list.scrollTop += below + 8;
-  }, [beside]);
+  useEffect(() => showCurrent(column.current), [beside]);
   useEffect(() => {
     const details = menu.current;
     if (!details) return;
@@ -75,7 +77,7 @@ export function TopicContents({ position, children, locale }: { position: string
     return () => { dismissed(); details.removeEventListener('keydown', close); details.removeEventListener('click', chosen); };
   }, [beside]);
   if (beside) return <div className="topic-contents" ref={column}><div className="topic-contents-list">{children}</div></div>;
-  return <details className="topic-contents" ref={menu}>
+  return <details className="topic-contents" ref={menu} onToggle={event => { if (event.currentTarget.open) showCurrent(event.currentTarget.querySelector('.topic-contents-list')); }}>
     <summary><span className="when-closed">{words.contents}</span><span className="when-open">{words.closeContents}</span> <small className="when-closed">{position}</small></summary>
     <div className="topic-contents-list">{children}</div>
   </details>;
