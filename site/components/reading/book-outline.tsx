@@ -46,14 +46,13 @@ function cutThroughRow(list: HTMLDivElement | null) {
     list.style.removeProperty('--outline-height');
     const limit = parseFloat(getComputedStyle(list).maxHeight);
     if (list.scrollHeight <= limit) return;
-    let height = 0;
+    const start = list.getBoundingClientRect().top - list.scrollTop;
     for (const row of list.children) {
-      const size = row.getBoundingClientRect().height, line = parseFloat(getComputedStyle(row).lineHeight);
+      const { top, height: size } = row.getBoundingClientRect(), height = top - start, line = parseFloat(getComputedStyle(row).lineHeight);
       if (height + size > limit) {
         list.style.setProperty('--outline-height', height + (size - Math.floor(size / line) * line + line) / 2 + 'px');
         return;
       }
-      height += size;
     }
   });
   for (const row of list.children) observer.observe(row);

@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, frameSides, hairline, turningCover, motion, openingRow, phone, tablet, textLink, titleLink, touch, uiFont, wide } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, turningCover, motion, openingRow, openingRowPlace, phone, pointer, tablet, textLink, titleLink, touch, uiFont, wide } from './foundations.ts';
 
 // Every book's own page, the three books and the shelf books alike. Accepted design: Figma 1289:2576 and 1289:2002.
 const muted = 'token(colors.fg.muted)';
@@ -15,7 +15,7 @@ export const bookPage = defineRecipe({
     },
     '& :where(.book-body :is(h1, h2, h3, p, ul, ol, blockquote))': { margin: 0, padding: 0 }, '& :where(.book-body :is(ul, ol))': { listStyle: 'none' },
     '& .book-back': { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: '24px', '& a': { gap: '.3em', font: '500 1rem/1.5 token(fonts.ui)' } },
-    '& .page-back': { display: 'inline-flex', alignItems: 'center', minHeight: touch, color: link, ...textLink },
+    '& .page-back': { display: 'inline-flex', alignItems: 'center', color: link, ...textLink },
     '& .book-hero': {
       display: 'grid', gridTemplateColumns: '320px minmax(0, 1fr)', columnGap: '120px', alignItems: 'start', marginTop: '28px',
       [tablet]: { gridTemplateColumns: '220px minmax(0, 1fr)', columnGap: '44px' }, [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '24px', marginTop: '10px' },
@@ -38,7 +38,7 @@ export const bookPage = defineRecipe({
     '& .book-note': { marginTop: '8px', color: muted, font: uiFont('subhead', 1.6) },
     '& .book-actions': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 28px', marginTop: '22px', scrollMarginTop: '88px',
-      '& .primary-action': { minHeight: '52px', borderRadius: 'token(radii.full)', font: '600 1.0625rem/1.4 token(fonts.ui)', [phone]: { flex: '1 1 auto' } },
+      '& .primary-action': { [phone]: { flex: '1 1 auto' } },
       '& .text-action': { minWidth: touch, font: '500 1.0625rem/1.65 token(fonts.ui)', [phone]: { justifyContent: 'center' } },
       // The card takes the row to itself, so the quiet links start below it.
       '& > .resume-card': { flex: 'none', width: 'min(30rem, 100%)', marginInlineEnd: 'max(0px, 100% - 30rem)', '& ~ .text-action': { justifyContent: 'start' } },
@@ -48,9 +48,9 @@ export const bookPage = defineRecipe({
     '& :is(.book-text, .book-heading, .practice-panel, .study-routes) h2': { textStyle: 'list-heading' },
     '& h2 a': titleLink,
     '& .book-rows': {
-      marginTop: '8px', '& li': { borderBottom: hairline },
+      marginTop: '8px', '& li': { borderBottom: hairline, ...openingRowPlace },
       '& a': {
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: '56px', color: 'inherit', font: '500 1.0625rem/1.65 token(fonts.ui)', ...openingRow, '& span': { color: muted },
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', color: 'inherit', font: '400 1rem/1.5 token(fonts.ui)', ...openingRow, '& span': { color: muted },
       },
     },
     '& .book-heading': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 24px', '& .text-action': { fontSize: '1rem' } },
@@ -81,12 +81,12 @@ export const otherBooks = defineRecipe({
     '& h3': { font: `700 1rem/1.5 ${heading}`, textWrap: 'balance' },
     // One link per book: the title, with its target stretched over the cover.
     '& h3 a': {
-      color: 'inherit', textDecoration: 'none', '&:hover': { color: link },
+      color: 'inherit', textDecoration: 'none', [pointer]: { '&:hover': { color: link } },
       '&::after': { content: '""', position: 'absolute', insetInlineStart: 0, top: 0, width: 'min(84px, 30%)', aspectRatio: '740 / 1050' },
     },
     '& small': { display: 'block', marginTop: '6px', color: muted, font: uiFont('label', 1.5) },
     '& .entry-place + small': { marginTop: 0 },
     '& .entry-actions': { display: 'flex', flexWrap: 'wrap', gap: '0 20px' },
-    '& .entry-actions a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, color: link, font: uiFont('subhead', 1.6, 500), ...textLink },
+    '& .entry-actions a': { display: 'inline-flex', alignItems: 'center', color: link, font: uiFont('subhead', 1.6, 500), ...textLink },
   },
 });

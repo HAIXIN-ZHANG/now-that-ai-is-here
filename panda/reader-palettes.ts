@@ -87,6 +87,9 @@ export const readerPaletteCss = {
     const selector = `.chapter-layout[data-reader-accent="${name}"]`;
     return [[selector, accentRoles(accent.base)], [dark(selector), accentRoles(accent._dark)]];
   })),
+  // The place a reader is at: in the reader's own accent, or ink on the two papers where an accent on its tint falls below 4.5:1.
+  ':where(.chapter-layout)': { '--colors-fg-current': 'token(colors.fg.link)' },
+  [['paper', 'grey'].flatMap(name => onPaper(`="${name}"`)).join(', ')]: { '--colors-fg-current': 'token(colors.fg.default)' },
   // One class, so any chosen tone above outranks it.
   ...Object.fromEntries([[panelPages, roles(landingPalette.base)], [dark(panelPages), roles(landingPalette._dark)]]),
   ...Object.fromEntries([['.topic-work', roles({ ...workPanel, ...workGround.base })], [dark('.topic-work'), roles(workGround._dark)]]),

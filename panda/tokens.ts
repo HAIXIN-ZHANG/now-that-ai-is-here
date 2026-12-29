@@ -5,6 +5,8 @@ import { defineTokens, defineSemanticTokens, defineTextStyles } from '@pandacss/
 
 /** One value by day and one by night. */
 const dayNight = (base: string, night: string) => ({ value: { base, _osDark: { _system: night }, _dark: night } });
+/** One value for a finger and one for a mouse or a trackpad, on a screen of any width. */
+const byPointer = (base: string, mouse: string) => ({ value: { base, _mouse: mouse } });
 export const tokens = defineTokens({
   "colors": {
     "palette": {
@@ -424,15 +426,6 @@ export const semanticTokens = defineSemanticTokens({
           "_dark": "{colors.palette.darkSelected}"
         }
       },
-      "hover": {
-        "value": {
-          "base": "{colors.palette.selected}",
-          "_osDark": {
-            "_system": "{colors.palette.darkSelected}"
-          },
-          "_dark": "{colors.palette.darkSelected}"
-        }
-      },
       "disabled": {
         "value": {
           "base": "{colors.bg.subtle}",
@@ -444,6 +437,8 @@ export const semanticTokens = defineSemanticTokens({
       }
     },
     "fg": {
+      // The words of the place a reader is at. A ground on which the accent is too weak makes them ink: see onSubtle and reader-palettes.ts.
+      "current": { "value": "{colors.fg.link}" },
       "default": {
         "value": {
           "base": "{colors.palette.ink}",
@@ -565,8 +560,15 @@ export const semanticTokens = defineSemanticTokens({
     },
     // Laid over whatever ground a link or a row has.
     "state": {
-      "hover": dayNight('#1a4db80f', '#9ebdff0f'),
-      "pressed": dayNight('#1a4db821', '#9ebdff24')
+      // The tint under the pointer and of a press, the same on every page. The shares are in opacity.state.
+      "shade": dayNight('rgb(30 50 90)', 'rgb(235 240 255)'),
+      "hover": { "value": "color-mix(in srgb, {colors.state.shade} {opacity.state.hover}, transparent)" },
+      "pressed": { "value": "color-mix(in srgb, {colors.state.shade} {opacity.state.pressed}, transparent)" }
+    },
+    // What darkens or lights the solid button. The shares are in opacity.button.
+    "button": {
+      "hover": dayNight('rgb(10 25 70)', 'rgb(255 255 255)'),
+      "pressed": dayNight('rgb(10 25 70)', 'rgb(10 20 50)')
     },
     "onAccent": {
       "value": {
@@ -968,8 +970,9 @@ export const semanticTokens = defineSemanticTokens({
   },
   "radii": {
     "shape": {
+      // A row, a header name and a tool.
       "control": {
-        "value": "{radii.md}"
+        "value": "8px"
       },
       "card": {
         "value": "{radii.lg}"
@@ -1001,14 +1004,38 @@ export const semanticTokens = defineSemanticTokens({
       "caption": { "value": ".75rem" },
       "footnote": { "value": ".8125rem" },
       "label": { "value": ".875rem" },
-      "subhead": { "value": ".9375rem" }
+      "subhead": { "value": ".9375rem" },
+      "button": byPointer('1rem', '.9375rem')
     },
     "reading": {
       "chinese": { "value": "1.0625rem" },
       "english": { "value": "1.125rem" }
     }
   },
+  // How strong the tint of a state is. Accepted design: Figma 1368:2.
+  "opacity": {
+    "state": { "hover": dayNight('5%', '6%'), "pressed": dayNight('9.5%', '11%'), "current": dayNight('10%', '16%') },
+    "button": { "hover": dayNight('8%', '14%'), "pressed": dayNight('16%', '14%') }
+  },
+  // Three steps, and nothing else casts a shadow but books and pictures: a button, a card, and what lies over the page.
+  "shadows": {
+    "button": {
+      "main": dayNight('inset 0 1px 0 rgb(255 255 255 / .16), 0 1px 3px rgb(20 45 110 / .24)', 'inset 0 1px 0 rgb(255 255 255 / .28), 0 1px 3px rgb(0 0 0 / .28)'),
+      "quiet": dayNight('0 0 0 1px rgb(30 50 90 / .13), 0 1px 3px rgb(30 50 90 / .07)', '0 0 0 1px rgb(235 240 255 / .13), 0 1px 3px rgb(0 0 0 / .28)')
+    },
+    "card": dayNight('0 0 0 1px rgb(30 50 90 / .05), 0 8px 20px -14px rgb(30 50 90 / .22)', '0 0 0 1px rgb(235 240 255 / .06), 0 8px 20px -14px rgb(0 0 0 / .6)'),
+    "window": dayNight('0 0 0 1px rgb(30 50 90 / .07), 0 12px 28px -8px rgb(30 50 90 / .2)', '0 0 0 1px rgb(235 240 255 / .1), 0 12px 28px -8px rgb(0 0 0 / .6)'),
+    // The same step for what comes from the lower edge of the screen, so its shade falls upwards.
+    "sheet": dayNight('0 -8px 28px -8px rgb(30 50 90 / .2)', '0 0 0 1px rgb(235 240 255 / .1), 0 -8px 28px -8px rgb(0 0 0 / .6)')
+  },
   "sizes": {
+    // The height of every control that a page shows more than once. What is lower than 44px for a finger reaches past its box: see reach.
+    "control": {
+      "contentsRow": byPointer('40px', '32px'), "outlineRow": byPointer('40px', '28px'), "row": byPointer('44px', '36px'), "menuRow": byPointer('44px', '34px'), "cardRow": byPointer('52px', '48px'),
+      "result": byPointer('58px', '52px'), "sectionRow": byPointer('72px', '68px'),
+      "button": byPointer('44px', '40px'), "openingButton": { "value": "44px" }, "wideButton": { "value": "48px" },
+      "tool": byPointer('44px', '36px'), "searchField": { "value": "44px" }, "choice": byPointer('38px', '34px'), "chip": { "value": "32px" }, "link": byPointer('44px', '32px')
+    },
     "size": {
       "actionMin": {
         "value": "{sizes.44}"

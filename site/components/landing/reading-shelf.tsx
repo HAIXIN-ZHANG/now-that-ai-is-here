@@ -9,8 +9,8 @@ import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { BookOutline, OutlineButton, useBookOutline } from '../reading/book-outline.tsx';
 import { RecoveredSectionLink } from '../reading/continue-reading.tsx';
 import { PlaceNotices, usePlace, type ShelfItem } from '../reading/shelf-cards.tsx';
-import { followLight } from '../ui/follow-light.ts';
 import { useHeldStart } from '../ui/use-held-start.ts';
+import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 
 const hooks: Record<Locale, Record<CatalogueId, readonly string[]>> = {
   zh: {
@@ -34,8 +34,8 @@ function StartReading({ item, title, locale }: { item: ShelfItem; title: string;
   return <>
     <PlaceNotices locale={locale} saved={saved} fallback={held ? null : fallback} />
     <RecoveredSectionLink locale={locale} result={saved} />
-    <a id={id} className="landing-primary" href={withBasePath(saved?.href ?? start, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}
-      onClick={saved?.onContinue} onPointerMove={followLight} aria-label={label + ' · ' + title}>{label}</a>
+    <a id={id} className={primaryAction({ size: 'opening' }) + ' landing-primary'} href={withBasePath(saved?.href ?? start, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}
+      onClick={saved?.onContinue} aria-label={label + ' · ' + title}>{label}</a>
   </>;
 }
 

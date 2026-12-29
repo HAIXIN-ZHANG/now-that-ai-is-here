@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, hairline, layer, touch } from './foundations.ts';
+import { easing, elevation, hairline, layer, radius, rowGap, size, textLink, touch } from './foundations.ts';
 
 // The chapter itself: its column, opening, text and ending.
 
@@ -44,22 +44,21 @@ export const chapterLayout = defineRecipe({
       '& :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) nav, & :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) :is(nav section, nav ul, nav ol, nav li)': {
         display: 'block', width: '100%', margin: 0, padding: 0, minWidth: 0,
       },
+      // The first and the last row reach 2px past the list.
+      '& :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) nav :is(ul, ol)': { display: 'grid', rowGap, paddingBlock: '4px' },
       '& :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) .book-overview': {
-        display: 'inline-grid', alignItems: 'center', minHeight: touch,
+        display: 'inline-grid', alignItems: 'center',
       },
       '& :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) nav p': {
-        color: 'token(colors.fg.muted)', margin: '12px 0 5px', padding: 0, fontSize: 'token(fontSizes.ui.caption)',
+        color: 'token(colors.fg.muted)', margin: '16px 0 4px', padding: 0, fontSize: 'token(fontSizes.ui.caption)',
       },
       '& :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) nav ul a': {
         display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: '6px',
-        minHeight: touch, padding: '6px 8px', overflowWrap: 'anywhere',
       },
       '& :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) nav ul a[data-numbered]': {
         gridTemplateColumns: 'minmax(1.6em, max-content) minmax(0, 1fr) auto',
       },
-      '& :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) nav ul a[aria-current="page"]': {
-        color: 'token(colors.fg.link)', background: 'var(--colors-bg-selected, token(colors.bg.hover))',
-      },
+      '& :is(.reader-wide-contents-scroll, .reader-contents .reading-disclosure-body) nav ul a[aria-current="page"] .reader-contents-number': { color: 'inherit' },
       '& :is(.reader-wide-contents, .reader-contents .reading-disclosure-body) .reader-current-chapter-outline': {
         display: 'block', paddingInlineStart: '15px',
       },
@@ -67,10 +66,10 @@ export const chapterLayout = defineRecipe({
         display: 'none',
       },
       '& :is(.reader-wide-contents, .reader-contents .reading-disclosure-body) .reader-current-chapter-outline a': {
-        display: 'flex', minHeight: '36px', fontSize: 'token(fontSizes.ui.footnote)', color: 'token(colors.fg.muted)',
+        display: 'flex', minHeight: size.outlineRow, fontSize: 'token(fontSizes.ui.footnote)', color: 'token(colors.fg.muted)',
       },
       '& :is(.reader-wide-contents, .reader-contents .reading-disclosure-body) .reader-current-chapter-outline a[aria-current="location"]': {
-        color: 'token(colors.fg.link)', fontWeight: 650,
+        color: 'token(colors.fg.current)', fontWeight: 600,
       },
     },
     '@media (min-width: 1024px)': {
@@ -267,9 +266,8 @@ export const chapterProse = defineRecipe({
     },
     '& .section-heading .section-actions-body': {
       width: 'min(25rem, calc(100vw - 44px))', padding: '.75rem', maxHeight: 'min(64svh, 27rem)', overflow: 'auto',
-      border: hairline,
-      borderRadius: 'token(radii.shape.card)', background: 'token(colors.bg.canvas)',
-      boxShadow: elevation.sectionMenu,
+      borderRadius: radius.menu, background: 'token(colors.bg.surface)',
+      boxShadow: elevation.window, '@media (forced-colors: active)': { border: '1px solid CanvasText' },
     },
     '& a:not(.heading-link):not(.section-actions a)': {
       textDecorationColor: 'color-mix(in srgb, currentColor 45%, transparent)',
@@ -305,7 +303,7 @@ export const chapterProse = defineRecipe({
       color: 'token(colors.accent.default)', font: '500 token(fontSizes.ui.label)/1.45 token(fonts.ui)',
       textDecoration: 'none',
     },
-    '& > a[data-volume-two-proof]:hover': { textDecoration: 'underline' },
+    '@media (hover: hover)': { '& > a[data-volume-two-proof]:hover': { textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '4px' } },
   },
 });
 
@@ -430,9 +428,9 @@ export const chapterEnd = defineRecipe({
     '& .chapter-work-actions .chapter-end-meta': { gridArea: 'report', justifySelf: 'end', margin: 0 },
     '& .chapter-work-actions > :is(.chapter-end-prev, .chapter-end-share), & .chapter-work-actions .chapter-end-meta > .reader-report-trigger': {
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      minHeight: touch, minWidth: touch, maxWidth: '100%',
-      padding: '4px 0', border: 0, borderRadius: 0, color: 'token(colors.fg.link)', background: 'none',
-      font: '550 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)', textDecoration: 'none', textAlign: 'center',
+      minWidth: touch, maxWidth: '100%',
+      padding: '4px 0', border: 0, color: 'token(colors.fg.link)', background: 'none',
+      font: '550 token(fontSizes.ui.subhead)/1.4 token(fonts.ui)', ...textLink, textAlign: 'center',
       whiteSpace: 'normal', overflowWrap: 'anywhere',
     },
     '@media (scripting: none)': {
@@ -440,9 +438,6 @@ export const chapterEnd = defineRecipe({
     },
     '& .chapter-work-actions .chapter-end-prev > [aria-hidden]': {
       margin: '0 .2em 0 0', color: 'inherit', font: 'inherit',
-    },
-    '& :is(.chapter-end-prev, .chapter-end-share, .reader-report-trigger):is(:hover, :focus-visible)': {
-      textDecoration: 'underline',
     },
     '@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
       // The enhanced reader already has a primary action in the bottom dock.

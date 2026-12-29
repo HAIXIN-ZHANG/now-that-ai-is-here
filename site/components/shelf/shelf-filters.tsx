@@ -6,7 +6,6 @@ import { useSheetDrag } from '../reading/reader-sheet.tsx';
 import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
 import { dismissDetails } from '../ui/dismiss-details.ts';
-import { followLight } from '../ui/follow-light.ts';
 import { IconButton } from '../ui/icon-button.tsx';
 import { Segments } from '../ui/segments.tsx';
 import { primaryAction } from '../../styled-system/recipes/primary-action.js';
@@ -89,7 +88,7 @@ export function FilterMenus({ list, filter, query, choose }: FilterProps) {
 function Topics({ options, chosen, choose }: { options: readonly Option[]; chosen?: string; choose: (id?: string) => void }) {
   return <div className="shelf-topics" role="group" aria-label={menuNames.tag}>
     {[{ id: undefined, name: '全部' }, ...options].map(({ id, name }) =>
-      <Button key={name} visual={null} aria-pressed={id === chosen} onClick={() => choose(id)}>{name}</Button>)}
+      <Button key={name} visual={null} aria-pressed={id === chosen} onClick={() => choose(id)}><span>{name}</span></Button>)}
   </div>;
 }
 
@@ -146,7 +145,7 @@ export function FilterSheet({ list, filter, query, choose }: FilterProps) {
       </div>
       <div className="shelf-sheet-actions">
         <Button visual={null} className="shelf-text-button" onClick={() => setPending({ category: filter.category })}>清空</Button>
-        <Button visual={null} className={primaryAction()} onPointerMove={followLight} onClick={() => { move(false); choose(wanted); }}>
+        <Button visual={null} className={primaryAction()} onClick={() => { move(false); choose(wanted); }}>
           看 {shelfAnswer(list, { filter: wanted, query, order: 'updated' }).found.length} 本
         </Button>
       </div>

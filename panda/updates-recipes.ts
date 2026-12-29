@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 import { firstHeaderRow } from './entrance-recipes.ts';
-import { frameSides, hairline, layer, openingRow, radius, touch, uiFont } from './foundations.ts';
+import { frameSides, hairline, layer, openingRow, openingRowPlace, ringInside, uiFont } from './foundations.ts';
 
 // The table of all updates. Figma page 1331:7650.
 const muted = 'token(colors.fg.muted)';
@@ -31,15 +31,15 @@ const chosenRules = Object.fromEntries(['books', 'practice', 'shelf'].flatMap(id
 }));
 
 const row = {
-  '& .updates-day li': { borderTop: hairline, '&:first-child': { borderTopColor: 'transparent' } },
+  '& .updates-day li': { borderTop: hairline, ...openingRowPlace, '&:first-child': { borderTopColor: 'transparent' } },
   '& .updates-day a': {
-    ...openingRow, display: 'block', minHeight: touch, color: text, font: small,
-    [stacked]: { paddingBlock: '11px', lineHeight: 1.43, '& > :not(:first-child)': { marginTop: '2px' } },
-    [pairs]: { display: 'grid', gridTemplateColumns: 'minmax(0, 296fr) minmax(0, 320fr)', columnGap: '24px', rowGap: '2px', paddingBlock: '12px' },
-    [columns]: { display: 'grid', gridTemplateColumns: 'minmax(11.5rem, 192fr) minmax(0, 352fr) minmax(0, 520fr)', columnGap: '24px', alignItems: 'baseline', paddingBlock: '12px 11px' },
+    ...openingRow, display: 'block', color: text, font: small,
+    [stacked]: { paddingBlock: '9px', lineHeight: 1.43, '& > :not(:first-child)': { marginTop: '2px' } },
+    [pairs]: { display: 'grid', gridTemplateColumns: 'minmax(0, 296fr) minmax(0, 320fr)', columnGap: '24px', rowGap: '2px', paddingBlock: '10px' },
+    [columns]: { display: 'grid', gridTemplateColumns: 'minmax(11.5rem, 192fr) minmax(0, 352fr) minmax(0, 520fr)', columnGap: '24px', alignItems: 'baseline', paddingBlock: '6px' },
   },
   '&:lang(en) .updates-day a': { [columns]: { gridTemplateColumns: 'minmax(8.5rem, 152fr) minmax(0, 536fr) minmax(0, 376fr)' } },
-  '& .update-name': { display: 'block', font: '500 1rem/1.5 token(fonts.ui)', [columns]: { gridArea: '1 / 2' } },
+  '& .update-name': { display: 'block', font: '400 1rem/1.5 token(fonts.ui)', [columns]: { gridArea: '1 / 2' } },
   '& .update-place': { display: 'block', color: muted, font: small, [stacked]: { lineHeight: 1.43 }, [pairs]: { lineHeight: 1.43, gridArea: '2 / 1' }, [columns]: { gridArea: '1 / 1' } },
   '& .update-place > span + span::before': { content: '" ·"' },
   '& .update-change': {
@@ -135,6 +135,6 @@ export const updatesPage = defineRecipe({
     },
     '&:lang(en) .updates-columns': { [columns]: { gridTemplateColumns: '4rem minmax(8.5rem, 152fr) minmax(0, 536fr) minmax(0, 376fr)' } },
     '& .updates-end': { marginInline: frameSides, marginTop: '32px', paddingTop: '16px', color: muted, font: uiFont('subhead', 1.6), [stacked]: { marginTop: '8px' } },
-    '& :is(.updates-day a, summary):focus-visible': { borderRadius: radius.large },
+    '& summary': { borderRadius: 'token(radii.shape.control)', ...ringInside },
   },
 });

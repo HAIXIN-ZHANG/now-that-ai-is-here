@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, hairline, layer, moreBelow, panelSheen, phone, tint, touch, uiFont, wide } from './foundations.ts';
+import { elevation, hairline, layer, moreBelow, panelSheen, phone, states, tinted, touch, uiFont, wide } from './foundations.ts';
 import { firstHeaderRow } from './entrance-recipes.ts';
 import { inlineCode, ring } from './practice-recipes.ts';
 
@@ -25,7 +25,7 @@ const lists = {
   // This page's headings, and the topics of the checklist.
   '& :is(.topic-list, .topic-contents nav)': {
     '& :where(ul, ol)': { display: 'grid', gap: '4px' },
-    '& li > a': { ...row, ...tint, '&:focus-visible': { outlineOffset: '-2px' } },
+    '& li > a': { ...row, ...states(), '&:focus-visible': { outlineOffset: '-2px' } },
     '& .topic-list-head': {
       display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', padding: '6px 8px', font: uiFont('label', 1.5714, 500),
       '& small': { flex: 'none', color: muted, font: uiFont('footnote', 1.54) },
@@ -78,7 +78,7 @@ const bars = {
       '&[open] .when-closed, &:not([open]) .when-open': { display: 'none' },
       '& > .topic-contents-list': {
         position: 'absolute', insetInline: 0, top: '100%', zIndex: layer.raised, maxHeight: 'calc(100dvh - 11rem)', overflowY: 'auto', overscrollBehavior: 'contain',
-        paddingInline: 'max(14px, (100% - 592px) / 2)', paddingBlock: '8px 20px', borderBlock: hairline, background: 'token(colors.bg.canvas)', boxShadow: elevation.contentsMenu,
+        paddingInline: 'max(14px, (100% - 592px) / 2)', paddingBlock: '8px 20px', borderBlock: hairline, background: 'token(colors.bg.canvas)', boxShadow: elevation.window,
       },
       '& .topic-list + nav': { marginTop: '12px', paddingTop: '12px', borderTop: hairline },
     },
@@ -171,6 +171,7 @@ const facts = {
   '& .topic-facts': {
     display: 'grid', gap: '6px', marginTop: '18px', font: uiFont('subhead', 1.6),
     '& > div': { display: 'grid', gridTemplateColumns: '3.2em minmax(0, 1fr)', gap: '14px' }, '& dt': { color: muted },
+    '&:lang(en) > div': { gridTemplateColumns: 'min(6em, 34%) minmax(0, 1fr)' },
   },
   // A paid service and its limits, before the steps.
   '& .practice-cost': {
@@ -245,7 +246,7 @@ const after = {
       marginTop: '16px', '& li + li': { borderTop: hairline }, '& label': { minHeight: '48px', paddingBlock: '10px' }, '& .topic-known span': { fontWeight: 600 },
     },
     '& > a': {
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '24px', padding: '14px 20px', borderRadius: '18px', color: 'inherit', background: 'token(colors.bg.surface)', boxShadow: elevation.message, textDecoration: 'none', ...{ '&:active': tint['&:active'] },
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '24px', padding: '14px 20px', borderRadius: '18px', color: 'inherit', background: 'token(colors.bg.surface)', boxShadow: elevation.message, textDecoration: 'none', '&:active': { background: tinted('pressed', 'token(colors.bg.surface)') },
       '& > span:first-child': { display: 'grid' }, '& small': { color: muted, font: uiFont('label', 1.43) }, '& strong': { font: `700 1.125rem/1.5556 ${serif}` },
       '& > span:last-child': { color: accent, font: `500 1.25rem/1 ${ui}` }, '&:hover strong': { textDecoration: 'underline' },
     },

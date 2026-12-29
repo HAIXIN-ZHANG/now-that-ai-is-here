@@ -13,71 +13,96 @@ export const tablet = '@media (min-width: 768px) and (max-width: 1100px)';
 export const narrow = '@media (max-width: 1100px)';
 export const motion = '@media (prefers-reduced-motion: no-preference)';
 export const pointer = '@media (hover: hover)';
+export const mouse = '@media (hover: hover) and (pointer: fine)';
 
 /** Keeps content on the frame: 1200px wide in the middle, or the full width less the least space at the sides. */
 export const frameSides = 'max(token(spacing.frame.side), (100% - token(sizes.size.frame)) / 2)';
 
-// The states that the shared parts of every section have. Nothing changes its size on hover. Accepted design: Figma 1293:4818 and 1293:5135.
+// Controls. Their sizes, tints and shadows are tokens, which know a finger from a mouse and day from night. Accepted design: Figma 1368:2.
+export const size = {
+  contentsRow: 'token(sizes.control.contentsRow)', outlineRow: 'token(sizes.control.outlineRow)', row: 'token(sizes.control.row)', menuRow: 'token(sizes.control.menuRow)', cardRow: 'token(sizes.control.cardRow)',
+  result: 'token(sizes.control.result)', sectionRow: 'token(sizes.control.sectionRow)', button: 'token(sizes.control.button)', openingButton: 'token(sizes.control.openingButton)',
+  wideButton: 'token(sizes.control.wideButton)', tool: 'token(sizes.control.tool)', searchField: 'token(sizes.control.searchField)', choice: 'token(sizes.control.choice)',
+  chip: 'token(sizes.control.chip)', link: 'token(sizes.control.link)',
+} as const;
+/** A colour changes in 120 ms, and nothing else moves with it. */
+export const colourChange = 'color 120ms ease-out, background-color 120ms ease-out';
+
 /** The keyboard's ring. global-styles.ts draws it around every control; a part that shows it somewhere else uses this. */
-export const focusRing = { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '3px' } as const;
-/** The tint of a row or a control under the pointer and while it is pressed. */
-export const tint = {
-  [pointer]: { '&:hover:not(:active)': { background: 'token(colors.state.hover)' } }, '&:active': { background: 'token(colors.state.pressed)' },
+export const focusRing = { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '2px' } as const;
+/** Inside its own box: a row, a header tool, and whatever stands in a part that cuts off what reaches past it. */
+export const ringInside = { '&:focus-visible': { outlineOffset: '-2px' } } as const;
+
+/** The tint of the state at hand, laid over a ground that is not transparent. */
+export const tinted = (state: 'hover' | 'pressed', ground: string) => `color-mix(in srgb, token(colors.state.shade) token(opacity.state.${state}), ${ground})`;
+/** Mixed where it is used, because a chapter page and the reader's own accent change the colour. */
+export const currentTint = 'color-mix(in srgb, token(colors.accent.default) token(opacity.state.current), transparent)';
+/** The place a reader is at, or the choice that holds. */
+export const current = { color: 'token(colors.fg.current)', background: currentTint, fontWeight: 600 } as const;
+/** For a part on bg.subtle, where words in the accent would fall below 4.5:1. */
+export const onSubtle = { '--colors-fg-current': 'token(colors.fg.default)' } as const;
+/** Under the pointer, pressed, and current. The current one has no other hover. */
+export const states = (chosen = '[aria-current]') => ({
+  transition: colourChange,
+  [pointer]: { [`&:hover:not(:active, ${chosen})`]: { background: 'token(colors.state.hover)' } },
+  [`&:active:not(${chosen})`]: { color: 'token(colors.fg.default)', background: 'token(colors.state.pressed)' },
+  [`&:is(${chosen})`]: current,
+}) as const;
+/** After the name of a trigger that is current while its panel is open: with this, the pointer on it changes nothing. */
+export const alsoHovered = ':is(*, :hover)';
+/** Reaches past a control that looks lower than 44px. Rows with 4px between them meet in the middle: no dead line, and none lies over another. */
+export const reach = (inset = '-2px 0') => ({ position: 'relative', '&::after': { content: '""', position: 'absolute', inset } }) as const;
+export const rowGap = '4px';
+
+/** A row on its own ground, with rowGap to the next one. A part adds its columns and its type. */
+export const row = {
+  ...reach(), ...states(), ...ringInside, minHeight: size.row, padding: '6px 12px', fontWeight: 400, borderRadius: 'token(radii.shape.control)', textDecoration: 'none',
 } as const;
-/** A row that opens something. Its tint reaches a little past the words, which keep their place. */
-export const openingRow = {
-  ...tint, '&:active': { ...tint['&:active'], boxShadow: 'none' }, marginInline: '-12px', paddingInline: '12px', borderRadius: '12px', textDecoration: 'none',
-} as const;
+/** A row of a contents list beside a text. */
+export const contentsRow = { ...row, minHeight: size.contentsRow, padding: '6px 8px' } as const;
+/** A row of a card. A hairline keeps it from the next one, and the card cuts its corners. */
+export const cardRow = { ...states(), ...ringInside, minHeight: size.cardRow, padding: '12px 16px', borderRadius: 0, textDecoration: 'none' } as const;
+/** A row between hairlines on the page itself. Its tint reaches a little past the words, which keep their place. */
+export const openingRow = { ...row, '&::after': { ...row['&::after'], inset: '-3px 0 -2px' }, marginInline: '-12px' } as const;
+/** What stands around an openingRow: 2px on both sides of the hairline above it. */
+export const openingRowPlace = { paddingBlock: '2px' } as const;
+
+/** A name or an icon in a header. */
+export const tool = { ...states(), ...ringInside, minWidth: size.tool, minHeight: size.tool, borderRadius: 'token(radii.shape.control)', textDecoration: 'none' } as const;
+
 /** A search field. The part that shows it adds its place, its padding and its ground. */
 export const searchInput = {
-  appearance: 'none', display: 'block', width: '100%', border: 0, borderRadius: 'token(radii.full)', color: 'inherit',
+  appearance: 'none', display: 'block', width: '100%', minHeight: size.searchField, border: 0, borderRadius: 'token(radii.full)', color: 'inherit', font: '400 1rem/1.5 token(fonts.ui)',
   '&:focus-visible': { outlineOffset: '-1px' },
-  [pointer]: { '&:hover:not(:focus)': { backgroundImage: 'linear-gradient(token(colors.state.hover) 0 0)' } },
-  '&::placeholder': { color: 'token(colors.fg.muted)', opacity: 1, fontWeight: 400 }, '&::-webkit-search-cancel-button': { display: 'none' },
+  '&::placeholder': { color: 'token(colors.fg.muted)', opacity: 1 }, '&::-webkit-search-cancel-button': { display: 'none' },
   '@media (forced-colors: active)': { border: '1px solid FieldText' },
 } as const;
 /** A title that is a link: 44px to touch, while the title keeps its own height. */
 export const titleLink = {
-  display: 'inline-block', paddingBlock: '9px', marginBlock: '-9px', borderRadius: '8px', color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' },
+  display: 'inline-block', paddingBlock: '9px', marginBlock: '-9px', borderRadius: 'token(radii.shape.control)', color: 'inherit', textDecoration: 'none',
+  [pointer]: { '&:hover': { textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '4px' } },
 } as const;
 /** A link or button that is only words. While it is pressed the words turn dark, because the accent is too weak on that ground. */
 export const textLink = {
-  textDecoration: 'none', borderRadius: '8px', '&:hover': { textDecoration: 'underline' },
-  '&:active': { color: 'token(colors.fg.default)', background: 'token(colors.state.pressed)', boxShadow: '0 0 0 4px token(colors.state.pressed)' },
+  minHeight: size.link, textDecoration: 'none', borderRadius: 'token(radii.shape.control)', transition: colourChange,
+  [pointer]: { '&:hover': { textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '4px' } },
+  '&:active': { color: 'token(colors.fg.default)', background: 'token(colors.state.pressed)' },
 } as const;
 
 export const uiFont = (size: 'caption' | 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
   `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
 
-const capsuleEdge = 'inset 0 1px 0 rgb(255 255 255 / .18)';
+// Every shadow of a control or a surface, by what it stands on. The values are shadow tokens; those below them belong to books and to the slider.
 export const elevation = {
-  capsule: `${capsuleEdge}, 0 6px 14px -8px color-mix(in srgb, token(colors.accent.default) 45%, transparent)`,
-  capsuleHover: `${capsuleEdge}, 0 12px 20px -10px color-mix(in srgb, token(colors.accent.default) 60%, transparent)`,
-  selectedOption: '0 1px 3px rgb(0 0 0 / .13)',
-  sliderThumb: '0 1px 4px rgb(0 0 0 / .25)',
-  status: '0 2px 12px rgb(0 0 0 / .1)',
-  passageMenu: '0 3px 10px rgb(0 0 0 / .17)',
-  toast: '0 5px 14px rgb(0 0 0 / .16)',
-  sectionMenu: '0 8px 22px rgb(0 0 0 / .13)',
-  contentsMenu: '0 12px 28px color-mix(in srgb, black 13%, transparent)',
-  dock: '0 8px 24px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
-  searchDialog: '0 22px 50px rgb(0 0 0 / .22)',
-  glossaryCard: '0 24px 60px rgb(0 0 0 / .22)',
-  readerSheet: '0 -10px 40px rgb(0 0 0 / .18)',
-  reportSheet: '0 -12px 32px rgb(0 0 0 / .12)',
-  languageSheet: '0 -12px 32px rgb(0 0 0 / .16)',
-  shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
-  panel: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 24px 60px -30px token(colors.panel.shade)',
-  card: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 10px 26px -16px token(colors.panel.shade)',
-  cardHover: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 18px 36px -16px token(colors.panel.shade)',
-  strip: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 2px 4px token(colors.panel.near), 0 14px 30px -14px token(colors.panel.shade)',
-  stripHover: 'inset 0 1px 0 token(colors.panel.edge), 0 0 0 1px token(colors.panel.rim), 0 4px 8px token(colors.panel.near), 0 24px 40px -16px token(colors.panel.shade)',
+  button: 'token(shadows.button.main)',
+  quiet: 'token(shadows.button.quiet)',
+  card: 'token(shadows.card)',
+  window: 'token(shadows.window)',
+  sheet: 'token(shadows.sheet)',
   groove: 'inset 0 1px 2px token(colors.panel.rim), 0 0 0 1px token(colors.panel.rim)',
-  raisedOption: '0 6px 14px -6px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
-  searchField: 'inset 0 1px 3px token(colors.panel.rim), 0 0 0 1px token(colors.border.field), 0 6px 14px -8px token(colors.panel.lift)',
-  quietCapsule: '0 6px 14px -8px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
-  lightCapsule: '0 12px 28px -10px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
-  choiceMenu: '0 18px 40px -14px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 80%, transparent)',
+  field: 'inset 0 0 0 1px token(colors.border.field)',
+  sliderThumb: '0 1px 4px rgb(0 0 0 / .25)',
+  shelfCover: '0 10px 24px rgb(20 31 61 / .14), 0 2px 5px rgb(20 31 61 / .08)',
   workPanel: 'inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 28px -16px rgb(20 30 55 / .42)',
   message: '0 0 0 1px token(colors.panel.rim), 0 1px 3px token(colors.panel.rim)',
   standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',
@@ -92,10 +117,8 @@ export const scrim = {
   figure: 'rgb(0 0 0 / var(--figure-backdrop-opacity, .6))',
 } as const;
 
-// The capsule's faint sheen and the light that follows the pointer.
+// The capsule's faint sheen.
 export const sheen = 'linear-gradient(rgb(255 255 255 / .08), transparent 75%)';
-export const pointerLight =
-  'radial-gradient(72px circle at var(--light-x, 50%) var(--light-y, 0px), rgb(255 255 255 / .16), transparent)';
 
 // The light on the upper half of a topic's dark panel.
 export const panelSheen = 'linear-gradient(rgb(255 255 255 / .035), transparent 50%)';
@@ -109,11 +132,9 @@ export const layer = {
   panel: 4, chrome: 5, siteHeader: 8, skipLink: 10,
 } as const;
 
-export const radius = { large: '24px', sheetTop: '24px 24px 0 0', panel: '40px', panelCompact: '30px' } as const;
+export const radius = { large: '24px', window: '20px', menu: '12px', sheetTop: '24px 24px 0 0', panel: '40px', panelCompact: '30px' } as const;
 
 export const easing = {
-  // Runs a little past its target, for small things under the pointer.
-  spring: 'cubic-bezier(.34,1.56,.64,1)',
   // The calm curve, which stops on its target.
   settle: 'cubic-bezier(.2,.8,.2,1)',
   // Side panels and the text column that makes room for them.

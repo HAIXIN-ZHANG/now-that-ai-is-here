@@ -29,7 +29,7 @@ export function ShelfPanel({ locale }: { locale: Locale }) {
       </li>)}</ul>
     </div>
     <div className="landing-actions">
-      <Link prefetch={false} className={primaryAction()} href={shelfPath} hrefLang="zh">{zh ? '去书架看看' : 'Open the shelf'}</Link>
+      <Link prefetch={false} className={primaryAction({ size: 'opening' })} href={shelfPath} hrefLang="zh">{zh ? '去书架看看' : 'Open the shelf'}</Link>
       {zh && <Link prefetch={false} className="landing-more" href={shown[0].edition.home}>{books.length > 1 ? '读最新这本' : '先读这本'} <span aria-hidden="true">›</span></Link>}
     </div>
   </LandingPanel>;

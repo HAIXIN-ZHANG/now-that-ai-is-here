@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { resumeCard } from '../../styled-system/recipes/resume-card.js';
-import { followLight } from './follow-light.ts';
 
 type Place = { action?: string; place: string; title: string; note?: string | null; picture?: ReactNode };
 
@@ -24,5 +23,5 @@ export function PlaceCardBody({ action, place, title, note, picture }: Place) {
 
 /** One place to go next. The whole card is the link. */
 export function PlaceCard({ href, ...place }: Place & { href: string }) {
-  return <Link prefetch={false} className={resumeCard()} href={href} onPointerMove={followLight}><PlaceCardBody {...place} /></Link>;
+  return <Link prefetch={false} className={resumeCard()} href={href}><PlaceCardBody {...place} /></Link>;
 }

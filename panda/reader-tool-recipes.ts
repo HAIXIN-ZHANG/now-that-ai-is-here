@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { easing, elevation, hairline, layer, radius, scrim, swatch, touch } from './foundations.ts';
+import { alsoHovered, colourChange, contentsRow, currentTint, easing, elevation, hairline, layer, mouse, onSubtle, radius, ringInside, row, rowGap, scrim, size, states, swatch, textLink, tinted, tool, touch } from './foundations.ts';
 
 // Everything around a chapter: header, dock, contents, sheets, settings, bookmarks and footer.
 
@@ -38,13 +38,11 @@ export const readerHeader = defineRecipe({
     '& .reader-book-title': { opacity: 'calc(1 - var(--reader-lift))' },
     '& .reader-current-title': { opacity: 'var(--reader-lift)' },
     '& .reader-save-bookmark': {
-      minHeight: touch, minWidth: touch, border: 0,
-      borderRadius: 'token(radii.shape.control)', color: 'inherit', background: 'transparent', cursor: 'pointer',
+      ...tool, border: 0, color: 'inherit', background: 'transparent', cursor: 'pointer',
       font: '500 token(fontSizes.ui.label)/1.15 token(fonts.ui)', display: 'inline-grid', placeItems: 'center',
       padding: 0,
     },
     '& .reader-save-bookmark[aria-pressed="true"]': { color: 'token(colors.accent.default)' },
-    '@media (hover: hover)': { '& .reader-save-bookmark:hover': { background: 'token(colors.bg.hover)' } },
     '& .reader-progress-track': {
       position: 'absolute', inset: 'auto 0 0', height: '2px', background: 'token(colors.border.default)',
       pointerEvents: 'none',
@@ -55,7 +53,7 @@ export const readerHeader = defineRecipe({
       width: 'max-content', maxWidth: 'calc(100vw - 24px)', margin: 0, padding: '10px 14px',
       borderRadius: 'token(radii.shape.pill)', background: 'token(colors.fg.default)',
       color: 'token(colors.bg.canvas)', font: '500 token(fontSizes.ui.label)/1.3 token(fonts.ui)',
-      textAlign: 'center', boxShadow: elevation.toast, display: 'flex', gap: '6px',
+      textAlign: 'center', boxShadow: elevation.window, display: 'flex', gap: '6px',
       alignItems: 'center',
     },
     '& .reader-bookmark-toast button': {
@@ -103,7 +101,7 @@ export const readerHeader = defineRecipe({
         color: 'token(colors.bg.canvas)', pointerEvents: 'none',
       },
     },
-    '& .reader-header-actions': { display: 'flex', alignItems: 'center', gap: 0 },
+    '& .reader-header-actions': { display: 'flex', alignItems: 'center', gap: '8px' },
   },
 });
 
@@ -111,7 +109,7 @@ export const readerDock = defineRecipe({
   className: 'reader-dock',
   base: {
     '& .reader-dock-action, & .reader-progress-pill': {
-      minHeight: touch, minWidth: touch, border: 0,
+      ...states(), ...ringInside, minHeight: touch, minWidth: touch, border: 0,
       borderRadius: 'token(radii.shape.control)', color: 'inherit', background: 'transparent', cursor: 'pointer',
       font: '500 token(fontSizes.ui.label)/1.15 token(fonts.ui)',
     },
@@ -126,9 +124,6 @@ export const readerDock = defineRecipe({
       color: 'token(colors.fg.default)', textAlign: 'center',
     },
     '& .appearance-trigger': { flexShrink: 0 },
-    // A tap leaves :hover behind on a touch screen, so only a real pointer gets the hover fill.
-    '@media (hover: hover)': { '& .reader-dock-action:hover': { background: 'token(colors.bg.hover)' } },
-    ':root:not([data-pointer]) & .reader-dock-action:focus-visible': { background: 'token(colors.bg.hover)' },
     '& .reader-dock-action svg, & .reader-dock-action .reading-disclosure-icon, & .reader-dock-action .search-trigger-icon': {
       width: '20px', height: '20px', flexShrink: 0,
     },
@@ -139,7 +134,7 @@ export const readerDock = defineRecipe({
     '& .reading-disclosure-body': {
       position: 'absolute', inset: '100% 0 auto auto', width: 'min(24rem, calc(100vw - 24px))',
       maxHeight: 'min(55svh, 28rem)', margin: '8px 0 0', padding: '12px',
-      boxShadow: elevation.contentsMenu,
+      border: 0, borderRadius: radius.menu, boxShadow: elevation.window,
     },
     '& .reader-progress-pill': { display: 'none' },
     '& .reader-end-dock': { display: 'none' },
@@ -147,7 +142,7 @@ export const readerDock = defineRecipe({
       position: 'fixed', inset: 'auto auto calc(12px + env(safe-area-inset-bottom)) 50%', translate: '-50%',
       width: 'min(366px, calc(100% - 24px))', minHeight: '58px', padding: '5px 3px',
       background: 'color-mix(in srgb, token(colors.bg.canvas) 90%, transparent)', backdropFilter: 'blur(10px)',
-      boxShadow: elevation.dock,
+      boxShadow: elevation.window,
       borderRadius: radius.large,
       '&:has(.reader-end-dock) .reader-dock-controls': { transition: 'opacity 160ms linear' },
       '&[data-next-mode="true"] .reader-dock-controls': { opacity: 0 },
@@ -174,7 +169,7 @@ export const readerDock = defineRecipe({
       '& .reader-end-dock .reader-end-go': {
         color: 'token(colors.onAccent)', paddingInline: '4px', textAlign: 'center', textDecoration: 'none',
       },
-      '& .reader-end-go:hover': { textDecoration: 'underline' },
+      '& .reader-end-go:hover': { textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '4px' },
       '& .reader-end-dock :is(a, button):focus-visible': { outlineColor: 'token(colors.bg.canvas)', outlineOffset: '2px' },
       '& .reader-end-dock .reader-end-tools:focus-visible': {
         outlineOffset: '-4px', outlineColor: 'token(colors.fg.link)',
@@ -260,23 +255,24 @@ export const readerDock = defineRecipe({
         justifyContent: 'space-between', alignItems: 'center',
       },
       '& .reader-contents-actions :is(.volume-map-link, button)': {
-        minHeight: touch, minWidth: touch, display: 'inline-flex',
+        minWidth: touch, display: 'inline-flex',
         alignItems: 'center', justifyContent: 'center', font: '500 token(fontSizes.ui.label)/1.4 token(fonts.ui)',
-        background: 'none', border: 0, color: 'token(colors.fg.link)', cursor: 'pointer',
+        background: 'none', border: 0, color: 'token(colors.fg.link)', cursor: 'pointer', ...textLink,
       },
       '& .reader-contents .reader-book-navigation': { marginTop: 0 },
-      '& .reader-contents .reading-disclosure-body nav ul a': { paddingInlineStart: 0 },
-      '& .reader-contents .reading-disclosure-body :is(.book-overview, .volume-map-link)': { paddingInlineStart: 0 },
+      '& .reader-contents .reading-disclosure-body .volume-map-link': { paddingInlineStart: 0 },
     },
     '@media (min-width: 1024px)': {
-      '& [data-wide-contents-trigger][aria-expanded="true"]': {
-        background: 'var(--colors-bg-selected, token(colors.bg.hover))',
+      [`& [data-wide-contents-trigger][aria-expanded="true"]${alsoHovered}`]: {
+        color: 'token(colors.fg.current)', background: currentTint,
       },
     },
-    '&:has(.reader-text-popover:popover-open) .appearance-trigger': {
-      color: 'token(colors.fg.link)', background: 'token(colors.bg.selected)',
+    [`&:has(.reader-text-popover:popover-open) .appearance-trigger${alsoHovered}`]: {
+      color: 'token(colors.fg.current)', background: currentTint,
     },
     '@media (min-width: 600px) and (not ((744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)))': {
+      '& .reading-tools': { gap: '8px' },
+      '& .reader-dock-action': { minWidth: size.tool, width: size.tool, minHeight: size.tool, height: size.tool },
       '& .reader-dock-action > span:not(.reader-aa, .search-trigger-icon, .reading-disclosure-icon)': {
         position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)',
         whiteSpace: 'nowrap',
@@ -301,8 +297,8 @@ export const readerRail = defineRecipe({
       },
       '& .reader-wide-contents-heading h2': { margin: 0, font: '600 token(fontSizes.ui.label)/1.4 token(fonts.ui)' },
       '& .reader-wide-contents-heading button': {
-        minWidth: touch, minHeight: touch, padding: '0 4px',
-        color: 'token(colors.fg.link)', background: 'none', border: 0, cursor: 'pointer',
+        minWidth: touch, padding: '0 4px',
+        color: 'token(colors.fg.link)', background: 'none', border: 0, cursor: 'pointer', ...textLink,
       },
       '& .reader-wide-contents-scroll': { minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' },
     },
@@ -317,14 +313,14 @@ export const readerSheet = defineRecipe({
   className: 'reader-v4-sheet',
   base: {
     '& .reader-nearby': {
-      minHeight: touch, border: 0, background: 'transparent', color: 'token(colors.fg.link)',
-      cursor: 'pointer',
+      border: 0, background: 'transparent', color: 'token(colors.fg.link)',
+      cursor: 'pointer', ...textLink,
     },
     'html:has(&[open])': { overflow: 'hidden' },
     position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: 'none', maxHeight: 'calc(100dvh - 56px)',
     margin: 0, padding: 0, border: 0, borderRadius: radius.sheetTop, overflow: 'hidden',
     color: 'token(colors.fg.default)', background: 'token(colors.bg.surface)',
-    boxShadow: elevation.readerSheet, transformOrigin: 'left top',
+    boxShadow: elevation.sheet, transformOrigin: 'left top',
     font: 'token(fontSizes.ui.subhead)/1.45 token(fonts.ui)',
     '&[data-sheet="contents"]': { height: 'min(calc(100dvh - 56px), 86dvh)' },
     '&[data-sheet="text"]': { minHeight: 'min(37rem, calc(100dvh - 56px))' },
@@ -345,8 +341,8 @@ export const readerSheet = defineRecipe({
     '& .reader-sheet-heading h2': { margin: 0, font: '650 1.125rem/1.2 token(fonts.ui)' },
     '& button': { cursor: 'pointer' },
     '& .reader-sheet-heading button': {
-      minHeight: touch, border: 0, color: 'token(colors.fg.link)', background: 'none',
-      textAlign: 'start',
+      border: 0, color: 'token(colors.fg.link)', background: 'none',
+      textAlign: 'start', ...textLink,
     },
     '& .reader-sheet-body': {
       minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain',
@@ -355,35 +351,24 @@ export const readerSheet = defineRecipe({
     '& .reader-sheet-body :is(nav, nav section, nav ul, nav ol, nav li)': {
       display: 'block', width: '100%', margin: 0, minWidth: 0,
     },
-    '& .reader-sheet-body nav :is(ul, ol)': { padding: 0, listStyle: 'none' },
+    // Rows on a soft ground, 4px apart and 4px from its edge.
+    '& .reader-sheet-body nav :is(ul, ol)': { ...onSubtle, display: 'grid', rowGap, padding: '4px', listStyle: 'none', borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)' },
+    '& .reader-sheet-body nav :is(ul, ol) a': { ...contentsRow, borderRadius: '12px', overflowWrap: 'anywhere' },
     '& .reader-sheet-body nav p': {
-      margin: '0 0 6px', padding: 0, color: 'token(colors.fg.muted)', fontSize: 'token(fontSizes.ui.caption)',
-    },
-    '& .reader-sheet-body .reader-outline nav ol': { background: 'token(colors.bg.subtle)', borderRadius: 'token(radii.shape.panel)' },
-    '& .reader-sheet-body .reader-outline nav a': {
-      display: 'block', minHeight: touch, padding: '11px 12px',
+      margin: '0 0 4px', padding: 0, color: 'token(colors.fg.muted)', fontSize: 'token(fontSizes.ui.caption)',
     },
     '& .reader-sheet-body .reader-book-navigation': { marginBlock: '12px' },
     '& .reader-sheet-body .reader-book-navigation .book-overview': {
-      display: 'grid', minHeight: touch, alignItems: 'center',
+      display: 'grid', alignItems: 'center',
     },
     '& .reader-sheet-body .reader-book-navigation nav section': { marginBlock: '12px' },
-    '& .reader-sheet-body .reader-book-navigation nav section ul': {
-      borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)', padding: '3px',
-    },
-    '& .reader-sheet-body .reader-book-navigation nav section li + li': {
-      borderTop: hairline,
-    },
     '& .reader-sheet-body .reader-book-navigation nav section a': {
       display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '6px', alignItems: 'center',
-      minHeight: touch, padding: '7px 10px', overflowWrap: 'anywhere',
     },
     '& .reader-sheet-body .reader-book-navigation nav section a[data-numbered]': {
       gridTemplateColumns: 'minmax(1.6em, max-content) minmax(0, 1fr) auto',
     },
-    '& .reader-sheet-body .reader-book-navigation nav section a[aria-current="page"]': {
-      background: 'var(--colors-bg-selected, token(colors.bg.hover))',
-    },
+    '& .reader-sheet-body .reader-book-navigation nav section a[aria-current="page"] .reader-contents-number': { color: 'inherit' },
     '@media (prefers-reduced-motion: no-preference)': {
       '&::backdrop': { transition: 'opacity 240ms ease' },
     },
@@ -418,6 +403,8 @@ export const textPopover = defineRecipe({
         '&:popover-open': { transform: 'scale(.4)', filter: 'blur(8px)', opacity: 0 },
       },
     },
+    // The tools are lower than the header, so the panel starts below the header's edge.
+    [mouse]: { translate: '0 8px' },
     '.reader-dock &': { width: 'min(360px, calc(100vw - 32px))' },
   },
 });
@@ -437,12 +424,15 @@ export const readingSizes = defineRecipe({
   },
 });
 
+// The soft grounds of the settings. What stands in one is 2px from its edge, and so 2px less round.
+const well = '10px';
+
 export const textSettings = defineRecipe({
   className: 'reader-text-settings',
   base: {
     '& .reader-settings-footer button, & .reader-settings-back': {
-      minHeight: touch, border: 0, color: 'token(colors.fg.link)', background: 'none',
-      textAlign: 'start',
+      border: 0, color: 'token(colors.fg.link)', background: 'none',
+      textAlign: 'start', ...textLink,
     },
     display: 'grid', gap: '10px',
     '& fieldset': { border: 0, padding: 0, margin: 0, minInlineSize: 0 },
@@ -451,8 +441,8 @@ export const textSettings = defineRecipe({
     '& .reader-scale-label': { marginBottom: '-5px', display: 'flex', alignItems: 'baseline', gap: '8px' },
     '& .reader-scale-control': {
       display: 'grid', gridTemplateColumns: '1em minmax(0, 1fr) 1.25em', alignItems: 'center', gap: '10px',
-      minHeight: '50px', padding: '0 14px', background: 'var(--reader-settings-well, token(colors.bg.subtle))',
-      borderRadius: '14px',
+      minHeight: touch, padding: '0 14px', background: 'var(--reader-settings-well, token(colors.bg.subtle))',
+      borderRadius: well,
     },
     '& .reader-scale-control span': { font: '400 token(fontSizes.ui.label) token(fonts.readingChinese)' },
     '& .reader-scale-control span:last-child': { fontSize: '1.375rem', textAlign: 'end' },
@@ -490,7 +480,7 @@ export const textSettings = defineRecipe({
       margin: 0, appearance: 'none', cursor: 'pointer',
     },
     '& .reader-tone-options input': {
-      width: '100%', height: '40px',
+      width: '100%', height: size.row,
       border: `token(borderWidths.stroke.subtle) solid color-mix(in srgb, token(colors.border.default), ${swatch.toneEdge} 18%)`,
       borderRadius: 'token(radii.shape.control)', background: 'var(--swatch)',
     },
@@ -505,25 +495,25 @@ export const textSettings = defineRecipe({
       outline: 'token(borderWidths.stroke.focus) solid var(--swatch)', outlineOffset: '2px',
     },
     '& .reader-tone-options label:has(:checked) span, & .reader-appearance-options label:has(:checked) span': {
-      color: 'token(colors.fg.default)', fontWeight: 650,
+      color: 'token(colors.fg.default)', fontWeight: 600,
     },
     '& .reader-appearance-options': {
       gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', position: 'relative', padding: '2px', gap: '2px',
     },
     // A fieldset's own background would start halfway up its legend.
     '& .reader-appearance-options::before': {
-      content: '""', position: 'absolute', inset: 'auto 0 0', height: '48px',
-      borderRadius: 'token(radii.shape.control)', background: 'var(--reader-settings-well, token(colors.bg.subtle))',
+      content: '""', position: 'absolute', inset: 'auto 0 0', height: `calc(${size.row} + 4px)`,
+      borderRadius: well, background: 'var(--reader-settings-well, token(colors.bg.subtle))',
     },
     '& .reader-appearance-options input': {
-      position: 'absolute', inset: 0, width: '100%', minHeight: touch, borderRadius: '9px',
+      position: 'absolute', inset: 0, width: '100%', minHeight: size.row, borderRadius: 'token(radii.shape.control)', transition: colourChange,
     },
     '& .reader-appearance-options input:checked': {
-      background: 'token(colors.bg.surface)', boxShadow: elevation.selectedOption,
+      background: 'token(colors.bg.surface)', boxShadow: elevation.quiet,
     },
     '& .reader-appearance-options span': {
       position: 'relative', display: 'inline-flex', gap: '6px', alignItems: 'center', pointerEvents: 'none',
-      minHeight: touch, fontSize: 'token(fontSizes.ui.footnote)',
+      minHeight: size.row, fontSize: 'token(fontSizes.ui.footnote)',
     },
     '& .reader-appearance-options span::before': {
       content: '""', flex: 'none', width: '12px', height: '12px',
@@ -572,9 +562,10 @@ export const textSettings = defineRecipe({
     '[data-theme="dark"] & .reader-scale-control input::-webkit-slider-thumb': { background: 'token(colors.fg.default)' },
     '[data-theme="dark"] & .reader-scale-control input::-moz-range-thumb': { background: 'token(colors.fg.default)' },
     '& .reader-settings-advanced': {
-      display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'center', minHeight: '48px',
-      padding: '8px 14px', border: 0, borderRadius: '14px', textAlign: 'start', color: 'inherit',
-      background: 'var(--reader-settings-well, token(colors.bg.subtle))',
+      display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'center', minHeight: size.button,
+      padding: '6px 14px', border: 0, borderRadius: well, textAlign: 'start', color: 'inherit',
+      backgroundColor: 'var(--reader-settings-well, token(colors.bg.subtle))', transition: colourChange,
+      '@media (hover: hover)': { '&:hover:not(:active)': { backgroundColor: tinted('hover', 'var(--reader-settings-well, token(colors.bg.subtle))') } }, '&:active': { backgroundColor: tinted('pressed', 'var(--reader-settings-well, token(colors.bg.subtle))') },
     },
     '& .reader-settings-footer': {
       display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
@@ -602,12 +593,11 @@ export const readerBookmarks = defineRecipe({
   className: 'reader-bookmarks',
   base: {
     '& button': {
-      minHeight: touch, minWidth: touch, border: 0,
-      borderRadius: 'token(radii.shape.control)', background: 'transparent', cursor: 'pointer',
-      font: '500 token(fontSizes.ui.label)/1.15 token(fonts.ui)', color: 'token(colors.fg.link)',
+      minWidth: touch, border: 0, background: 'transparent', cursor: 'pointer',
+      font: '500 token(fontSizes.ui.label)/1.15 token(fonts.ui)', color: 'token(colors.fg.link)', ...textLink,
     },
     width: 'min(30rem, calc(100vw - 24px))', maxHeight: 'min(75svh, 36rem)', margin: 'auto', padding: '16px 18px',
-    border: hairline, borderRadius: radius.large,
+    border: 0, borderRadius: radius.window, boxShadow: elevation.window, '@media (forced-colors: active)': { border: '1px solid CanvasText' },
     color: 'token(colors.fg.default)', background: 'token(colors.bg.canvas)',
     font: 'token(fontSizes.ui.subhead)/1.45 token(fonts.ui)', overscrollBehavior: 'contain',
     '&::backdrop': { background: scrim.bookmarks },
@@ -615,10 +605,9 @@ export const readerBookmarks = defineRecipe({
       display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
     },
     '& .reader-bookmarks-heading h2': { margin: 0, font: '700 1.125rem/1.3 token(fonts.ui)' },
-    '@media (hover: hover)': { '& button:hover': { background: 'token(colors.bg.hover)' } },
     '@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
       position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: 'none', margin: 0,
-      paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', borderRadius: radius.sheetTop,
+      paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', borderRadius: radius.sheetTop, boxShadow: elevation.sheet,
     },
   },
 });
@@ -632,7 +621,7 @@ export const bookmarkList = defineRecipe({
     },
     '& .reader-bookmarks-list li': { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '.5rem' },
     '& .reader-bookmarks-list a': { color: 'inherit', textDecoration: 'none', overflowWrap: 'anywhere' },
-    '& .reader-bookmarks-list a:hover, & .reader-bookmarks-list a:focus-visible': { textDecoration: 'underline' },
+    '@media (hover: hover)': { '& .reader-bookmarks-list a:hover': { textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '4px' } },
     '& .reader-bookmarks-list small, & .reader-bookmarks-continue small': {
       display: 'block', color: 'token(colors.fg.muted)',
     },
@@ -648,19 +637,17 @@ export const bookmarkList = defineRecipe({
     '& .reader-bookmarks-continue small': { gridColumn: '1 / -1' },
     '& .reader-bookmarks-caption': { color: 'token(colors.fg.muted)', fontSize: 'token(fontSizes.ui.footnote)' },
     '& button': {
-      minHeight: touch, border: 0, color: 'token(colors.fg.link)', background: 'transparent',
+      border: 0, color: 'token(colors.fg.link)', background: 'transparent', ...textLink,
     },
-    '@media (hover: hover)': { '& button:hover': { background: 'token(colors.bg.hover)' } },
   },
 });
 
 export const chapterLanguage = defineRecipe({
   className: 'chapter-language-control',
   base: {
-    minWidth: touch,
+    minWidth: size.tool,
     '& .chapter-language-trigger, & .chapter-language-panel button': {
-      display: 'inline-grid', placeItems: 'center', minWidth: touch,
-      minHeight: touch, padding: '0 6px', border: 0, background: 'transparent',
+      ...tool, display: 'inline-grid', placeItems: 'center', padding: '0 8px', border: 0, background: 'transparent',
       color: 'token(colors.fg.link)', cursor: 'pointer',
       font: '550 token(fontSizes.ui.footnote)/1.35 token(fonts.ui)',
     },
@@ -670,7 +657,7 @@ export const chapterLanguage = defineRecipe({
       position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: 'none', maxHeight: 'calc(100dvh - 12px)',
       margin: 0, padding: 0, border: 0, borderRadius: radius.sheetTop, overflow: 'auto',
       overscrollBehavior: 'contain', background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)',
-      boxShadow: elevation.languageSheet, font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
+      boxShadow: elevation.sheet, font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)',
     },
     '& .chapter-language-dialog::backdrop': { background: scrim.bottomSheet },
     '& .chapter-language-panel': { padding: '14px 18px max(16px, env(safe-area-inset-bottom))' },
@@ -679,24 +666,20 @@ export const chapterLanguage = defineRecipe({
     },
     '& .chapter-language-panel h2': { margin: 0, font: '650 1.125rem/1.3 token(fonts.ui)' },
     '& .chapter-language-panel ul': {
-      margin: 0, padding: '4px', listStyle: 'none', borderRadius: '14px', background: 'token(colors.bg.subtle)',
+      ...onSubtle, display: 'grid', rowGap, margin: 0, padding: '4px', listStyle: 'none', borderRadius: '14px', background: 'token(colors.bg.subtle)',
     },
     '& .chapter-language-panel li': { minWidth: 0 },
     '& .chapter-language-panel li[aria-current], & .chapter-language-panel li a': {
-      display: 'grid', gap: '2px', padding: '10px', borderRadius: 'token(radii.shape.control)',
+      ...row, display: 'grid', gap: '2px', padding: '8px 10px', borderRadius: '10px',
     },
-    '& .chapter-language-panel li[aria-current]': { background: 'token(colors.bg.selected)' },
-    '& .chapter-language-panel li a': {
-      minHeight: touch, color: 'inherit', textDecoration: 'none',
-    },
-    '& .chapter-language-panel li a:hover': { textDecoration: 'underline' },
+    '& .chapter-language-panel li a': { color: 'inherit' },
     '& .chapter-language-panel small, & .chapter-language-panel p': {
       color: 'token(colors.fg.muted)', overflowWrap: 'anywhere',
     },
     '& .chapter-language-panel p': { margin: '10px 0 0' },
     '@media (min-width: 600px)': {
       '& .chapter-language-dialog': {
-        inset: 0, width: 'min(480px, calc(100% - 32px))', margin: 'auto', borderRadius: '18px',
+        inset: 0, width: 'min(480px, calc(100% - 32px))', margin: 'auto', borderRadius: radius.window, boxShadow: elevation.window,
       },
     },
     '@media (scripting: none)': {
@@ -722,7 +705,7 @@ export const readerFooter = defineRecipe({
       display: 'flex', flexWrap: 'wrap', gap: '0 14px', alignItems: 'baseline', justifyContent: 'end', flex: '1 1 22rem', minWidth: 0,
     },
     '& a': {
-      display: 'inline-flex', alignItems: 'center', minHeight: touch, maxWidth: '100%', color: 'inherit', textDecoration: 'none',
+      display: 'inline-flex', alignItems: 'center', maxWidth: '100%', color: 'inherit', ...textLink,
     },
     'body:has(&) > .site-footer': { display: 'none' },
     '@media (width < 600px), (744px <= width < 1024px) and (pointer: coarse) and (orientation: portrait)': {
@@ -730,19 +713,15 @@ export const readerFooter = defineRecipe({
       '& .chapter-pdfs': { scrollMarginBottom: 'calc(110px + env(safe-area-inset-bottom))' },
     },
     '& .chapter-footer-byline::before': { content: '" · "', whiteSpace: 'pre' },
-    '@media (pointer: fine)': {
-      '& > div a': { minHeight: '28px' },
-    },
     '@media (width < 600px)': {
       '& .chapter-footer-byline': { display: 'block' },
       '& .chapter-footer-byline::before': { content: 'none' },
     },
     '& .chapter-pdfs': { width: 'fit-content', maxWidth: '100%', scrollMarginBottom: '24px' },
-    '& .chapter-pdfs summary': { width: 'fit-content', marginInlineStart: 'auto', cursor: 'pointer', lineHeight: '44px' },
+    '& .chapter-pdfs summary': { width: 'fit-content', marginInlineStart: 'auto', cursor: 'pointer', alignContent: 'center', ...textLink },
     '& .chapter-pdfs a': {
       display: 'flex', paddingBlock: '4px', color: 'token(colors.fg.link)', font: 'inherit',
     },
-    '& :is(a, summary):is(:hover, :focus-visible)': { textDecoration: 'underline' },
     '@media (width >= 900px)': {
       '& .chapter-pdfs a': { justifyContent: 'end', textAlign: 'end', maxWidth: '32rem' },
     },

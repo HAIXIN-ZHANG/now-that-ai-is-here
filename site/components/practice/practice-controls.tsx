@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
+import { englishPractice, practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import type { PracticePlace } from '../../content/practice.ts';
 import { practicePanel } from '../../styled-system/recipes/practice-panel.js';
 import { textAction } from '../../styled-system/recipes/text-action.js';
@@ -42,8 +42,9 @@ function useKnown(ids: readonly string[]) {
   const { known } = usePractice();
   return ids.filter(id => known.includes(id)).length;
 }
-export function KnownCount({ ids, locale, inline = false }: { ids: readonly string[]; locale: PracticeLocale; inline?: boolean }) {
+export function KnownCount({ ids, locale, inline = false, project = false }: { ids: readonly string[]; locale: PracticeLocale; inline?: boolean; project?: boolean }) {
   const count = useKnown(ids), words = practiceWords[locale];
+  if (project) return words.project.skip(count);
   return count ? inline ? words.knownInRow(count) : words.knownCount(count) : null;
 }
 export function KnownMark({ id, locale }: { id: string; locale: PracticeLocale }) {
@@ -53,7 +54,8 @@ export function KnownMark({ id, locale }: { id: string; locale: PracticeLocale }
 /** The last place, and the one to go on with: the same topic, or the next unknown one in its list. None once the list is done. */
 export function useResume(places: readonly PracticePlace[]) {
   const { last: id, known } = usePractice();
-  const last = places.find(place => place.id === id);
+  // The other language may offer the same topic in the project before its whole checklist opens.
+  const last = id && (places.find(place => place.id === id) ?? places.find(place => topicOf(place.id) === topicOf(id)));
   if (!last) return {};
   const list = places.filter(place => place.list === last.list);
   return { last, next: firstUnknown(list, known, list.indexOf(last)) };
@@ -70,11 +72,11 @@ export function ResumePractice({ places, pictures, locale }: { places: readonly 
 }
 
 // The first written topic the reader has not marked as known.
-export function StartHere({ places }: { places: readonly PracticePlace[] }) {
+export function StartHere({ places, locale }: { places: readonly PracticePlace[]; locale: PracticeLocale }) {
   const next = firstUnknown(places, usePractice().known);
   if (!next) return null;
   return <section aria-labelledby="start-here">
-    <h2 id="start-here">从这里开始</h2>
+    <h2 id="start-here">{practiceWords[locale].path.startHere}</h2>
     <PlaceCard place={next.place} title={next.title} href={next.href} />
   </section>;
 }
@@ -86,17 +88,18 @@ export function OpenProject({ list, href, places, locale }: { list: string; href
   const topics = places.filter(place => place.list === list).map(place => topicOf(place.id));
   const known = useKnown(topics);
   return next || known === topics.length ? <Link prefetch={false} className={textAction()} href={href}>{openProject}</Link>
-    : <PrimaryLink href={href}>{known ? openProject : startProject}</PrimaryLink>;
+    : <PrimaryLink opening href={href}>{known ? openProject : startProject}</PrimaryLink>;
 }
 
 // Goes on from the last place, even one reached through a checklist, to the first written topic not marked as known.
-export function ProjectAction({ places }: { places: readonly (PracticePlace & { position: number })[] }) {
+export function ProjectAction({ places, locale }: { places: readonly (PracticePlace & { position: number })[]; locale: PracticeLocale }) {
   const { last, known } = usePractice();
   const at = last ? places.findIndex(place => topicOf(place.id) === topicOf(last)) : -1;
   const next = firstUnknown(places, known, Math.max(at, 0));
   if (!next) return null;
   const started = at >= 0 || places.some(place => known.includes(topicOf(place.id)));
-  return <PrimaryLink href={next.href}>{started ? `接着做第 ${next.position} 个` : `从第 ${next.position} 个开始`}</PrimaryLink>;
+  const { goOn, start } = practiceWords[locale].project;
+  return <PrimaryLink href={next.href}>{(started ? goOn : start)(next.position)}</PrimaryLink>;
 }
 
 /** One field and its lists: open in columns, and folded on phones. */
@@ -106,18 +109,23 @@ export function PracticeField({ name, state, open, children }: { name: string; s
     : <details open={open}><summary className="practice-field-name">{heading}</summary>{children}</details>;
 }
 
-export function PracticePanel({ places }: { places: readonly PracticePlace[] }) {
+export function PracticePanel({ places, locale }: { places: readonly PracticePlace[]; locale: PracticeLocale }) {
+  const { section, home, front } = practiceWords[locale];
+  const root = locale === 'zh' ? '/zh/practice/' : '/practice/';
   const { last, next: place } = useResume(places);
   return <section className={practicePanel()} aria-labelledby="practice-title">
-    <h2 id="practice-title"><Link prefetch={false} href="/zh/practice/">动手做 <span aria-hidden="true">›</span></Link></h2>
+    <h2 id="practice-title"><Link prefetch={false} href={root}>{section} <span aria-hidden="true">›</span></Link></h2>
     <div className="practice-panel-card">
       {place ? <>
-        <p><small>{place === last ? '上次做到' : '接下来'} · {place.place}</small><strong>{place.title}</strong></p>
-        <div><Link prefetch={false} href={place.href} aria-label={'接着来 · ' + place.title}>接着来</Link>
-          <Link prefetch={false} href="/zh/practice/">所有清单</Link></div>
+        <p><small>{(place === last ? home.last : home.next)(place.place)}</small><strong>{place.title}</strong></p>
+        <div><Link prefetch={false} href={place.href} aria-label={home.resumeTopic(place.title)}>{front.resume}</Link>
+          <Link prefetch={false} href={root}>{home.all}</Link></div>
+      </> : locale === 'en' ? <>
+        <p><strong>{home.project}</strong><small>{englishPractice.homeProject}</small></p>
+        <div><Link prefetch={false} href={root}>{home.all}</Link></div>
       </> : <>
         <p><strong>书里的事，自己做一遍。</strong><small>复制一段 prompt，让你的 AI 陪你做，<span>一次一件小事。</span></small></p>
-        <div><Link prefetch={false} href="/zh/practice/">挑一份清单</Link></div>
+        <div><Link prefetch={false} href={root}>挑一份清单</Link></div>
       </>}
     </div>
   </section>;

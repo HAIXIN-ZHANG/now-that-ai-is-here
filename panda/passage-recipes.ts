@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, hairline, layer, radius, scrim, textLink, touch, uiFont } from './foundations.ts';
+import { elevation, hairline, layer, radius, scrim, textLink, touch, uiFont, colourChange, pointer, size, tinted } from './foundations.ts';
 
 // Things a reader can act on inside a chapter: figures, passage links, reports and recovery notices.
 
@@ -59,8 +59,9 @@ export const chapterFigure = defineRecipe({
     '& .chapter-figure-dialog-actions': {
       display: 'flex', flexWrap: 'wrap', gap: '.25rem', justifyContent: 'end',
       '& > button': {
-        minBlockSize: touch, paddingInline: '.75rem', color: 'token(colors.fg.link)', background: 'token(colors.bg.subtle)',
-        border: 0, borderRadius: 'token(radii.shape.card)', cursor: 'pointer', font: uiFont('label', 1.4, 550),
+        minBlockSize: size.button, paddingInline: '.75rem', color: 'token(colors.fg.link)', background: 'token(colors.bg.subtle)', transition: colourChange,
+        [pointer]: { '&:hover:not(:active)': { background: tinted('hover', 'token(colors.bg.subtle)') } }, '&:active': { color: 'token(colors.fg.default)', background: tinted('pressed', 'token(colors.bg.subtle)') },
+        border: 0, borderRadius: 'token(radii.shape.control)', cursor: 'pointer', font: uiFont('label', 1.4, 550),
         marginBlockEnd: '.5rem',
       },
     },
@@ -155,7 +156,7 @@ export const passageStatus = defineRecipe({
     '&:not(:empty)': {
       position: 'fixed', inset: 'calc(var(--reader-sticky-header, 68px) + 12px) 0 auto', zIndex: layer.chrome, margin: 'auto',
       maxWidth: 'min(640px, 100% - 28px)', textAlign: 'center', padding: '16px', font: uiFont('subhead', 1.5),
-      background: 'token(colors.bg.surface)', color: 'token(colors.fg.default)', boxShadow: elevation.status,
+      background: 'token(colors.bg.surface)', color: 'token(colors.fg.default)', boxShadow: elevation.window,
       borderRadius: 'token(radii.shape.control)', pointerEvents: 'none',
     },
     '&.passage-recovery:empty': { display: 'none' },
@@ -165,13 +166,15 @@ export const passageStatus = defineRecipe({
 export const passageMenu = defineRecipe({
   className: 'passage-menu',
   base: {
-    position: 'fixed', zIndex: layer.panel, display: 'flex', width: 'max-content', maxWidth: 'calc(100vw - 16px)', minBlockSize: touch,
-    transform: 'translateX(-50%)', padding: '2px', border: hairline, borderRadius: 'token(radii.shape.control)',
-    color: 'token(colors.bg.canvas)', background: 'token(colors.fg.default)', boxShadow: elevation.passageMenu,
+    position: 'fixed', zIndex: layer.panel, display: 'flex', width: 'max-content', maxWidth: 'calc(100vw - 16px)', gap: '2px',
+    transform: 'translateX(-50%)', padding: '4px', borderRadius: radius.menu,
+    color: 'token(colors.bg.canvas)', background: 'token(colors.fg.default)', boxShadow: elevation.window,
     font: uiFont('label', 1.4, 550), cursor: 'pointer',
     '& button': {
-      minHeight: touch, border: 0, color: 'inherit', background: 'transparent', padding: '4px 10px',
-      font: uiFont('label', 1.4), cursor: 'pointer',
+      minHeight: size.menuRow, border: 0, borderRadius: 'token(radii.shape.control)', color: 'inherit', background: 'transparent', padding: '4px 10px',
+      font: uiFont('label', 1.4), cursor: 'pointer', transition: colourChange,
+      // On a dark ground the tint is the ground's own opposite.
+      [pointer]: { '&:hover:not(:active)': { background: 'color-mix(in srgb, currentColor 10%, transparent)' } }, '&:active': { background: 'color-mix(in srgb, currentColor 18%, transparent)' },
     },
   },
 });
@@ -179,8 +182,8 @@ export const passageMenu = defineRecipe({
 export const reportTrigger = defineRecipe({
   className: 'reader-report-trigger',
   base: {
-    minBlockSize: touch, padding: '4px 0', color: 'token(colors.fg.link)', font: uiFont('label', 1.4, 550),
-    textAlign: 'start', cursor: 'pointer',
+    padding: '4px 0', color: 'token(colors.fg.link)', font: uiFont('label', 1.4, 550),
+    textAlign: 'start', cursor: 'pointer', ...textLink,
   },
 });
 
@@ -192,15 +195,15 @@ export const readerReport = defineRecipe({
     'html:has(&[open])': { overflow: 'hidden' },
     position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: '100%', maxHeight: 'calc(100dvh - 12px)',
     margin: 0, padding: 0, border: 0, borderRadius: radius.sheetTop, overflow: 'auto', overscrollBehavior: 'contain',
-    background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', boxShadow: elevation.reportSheet,
+    background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', boxShadow: elevation.sheet,
     font: uiFont('label', 1.6),
     '&::backdrop': { background: scrim.bottomSheet },
     '& .correction-preview': { padding: reportPadding, overflowWrap: 'anywhere' },
     '& header': { display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between' },
     '& header h2': { font: '700 1.125rem/1.4 token(fonts.ui)', margin: 0 },
     '& .reader-report-cancel': {
-      minBlockSize: touch, padding: '4px 10px', color: 'token(colors.fg.link)', font: uiFont('label', 1.4, 550),
-      cursor: 'pointer', marginInlineEnd: '-10px',
+      padding: '4px 10px', color: 'token(colors.fg.link)', font: uiFont('label', 1.4, 550),
+      cursor: 'pointer', marginInlineEnd: '-10px', ...textLink,
     },
     '& dl': {
       margin: '12px 0', borderRadius: 'token(radii.shape.card)', padding: '10px 14px', background: 'token(colors.bg.subtle)',
@@ -218,20 +221,20 @@ export const readerReport = defineRecipe({
     },
     '& .report-include-excerpt': { display: 'flex', alignItems: 'center', gap: '6px', minHeight: touch },
     '& .reader-copy-location': {
-      display: 'block', marginInline: 'auto', minHeight: touch, background: 'none', border: 'none',
-      color: 'token(colors.fg.link)', cursor: 'pointer', font: 'inherit',
+      display: 'block', marginInline: 'auto', background: 'none', border: 'none',
+      color: 'token(colors.fg.link)', cursor: 'pointer', font: 'inherit', ...textLink,
     },
     '& textarea': { width: '100%', color: 'inherit', background: 'token(colors.bg.subtle)' },
     // The same sheet shows a link that could not be copied automatically.
     '&.passage-manual': {
       padding: reportPadding,
       '& button': {
-        minHeight: touch, border: 0, color: 'inherit', background: 'transparent', padding: '4px 10px',
-        font: uiFont('label', 1.4), cursor: 'pointer',
+        border: 0, color: 'inherit', background: 'transparent', padding: '4px 10px',
+        font: uiFont('label', 1.4), cursor: 'pointer', ...textLink,
       },
       '& textarea': { display: 'block', height: '7rem', marginBlock: '12px' },
     },
-    '@media (min-width: 600px)': { inset: 0, margin: 'auto', width: 'min(480px, calc(100% - 32px))', borderRadius: '18px' },
+    '@media (min-width: 600px)': { inset: 0, margin: 'auto', width: 'min(480px, calc(100% - 32px))', borderRadius: radius.window, boxShadow: elevation.window },
   },
 });
 
@@ -250,9 +253,9 @@ export const missingPage = defineRecipe({
     'body:has(&) > .site-footer': { display: 'none' },
     maxWidth: '640px', marginInline: 'auto', padding: 'clamp(32px, 8vw, 72px) 0 48px',
     '&[data-auxiliary]': { paddingTop: 0 },
-    '& > .reader-missing-code': { margin: 0, paddingInline: '16px', color: 'token(colors.fg.link)', font: '700 1.75rem/1.4 token(fonts.readingEnglish)' },
-    '& :is(h1, h2)': { margin: '10px 0 14px', paddingInline: '16px', font: '700 1.375rem/1.5 token(fonts.readingEnglish)' },
+    '& > .reader-missing-code': { margin: 0, paddingInline: '12px', color: 'token(colors.fg.link)', font: '700 1.75rem/1.4 token(fonts.readingEnglish)' },
+    '& :is(h1, h2)': { margin: '10px 0 14px', paddingInline: '12px', font: '700 1.375rem/1.5 token(fonts.readingEnglish)' },
     '&:lang(zh) :is(h1, h2)': { fontFamily: 'token(fonts.heading)' },
-    '& .reader-missing-home': { minBlockSize: touch, display: 'inline-flex', alignItems: 'center', marginTop: '14px', paddingInline: '16px', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
+    '& .reader-missing-home': { display: 'inline-flex', alignItems: 'center', marginTop: '14px', paddingInline: '12px', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
   },
 });

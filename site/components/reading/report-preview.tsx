@@ -5,7 +5,6 @@ import { revisedPdfReference } from '../../content/downloads.ts';
 import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
 import { Dialog } from '../ui/dialog.tsx';
-import { followLight } from '../ui/follow-light.ts';
 import { ManualCopy } from '../ui/manual-copy.tsx';
 import { canOpenCorrection, correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
 import { primaryAction } from '../../styled-system/recipes/primary-action.js';
@@ -87,7 +86,7 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
         {m.include}
       </label>}
       {issue && <>
-        <a className={primaryAction()} onPointerMove={followLight} href={issue} target="_blank" rel="noopener noreferrer">
+        <a className={primaryAction()} href={issue} target="_blank" rel="noopener noreferrer">
           {m.post} ↗
         </a>
         <p className="report-sign-in">{m.signIn}</p>

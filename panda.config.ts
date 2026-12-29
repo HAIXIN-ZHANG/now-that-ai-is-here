@@ -51,6 +51,7 @@ export default defineConfig({
     // A system fallback belongs on the document, never on unmarked descendants.
     system: ':root:not([data-theme]) &',
     osDark: '@media (prefers-color-scheme: dark)',
+    mouse: '@media (hover: hover) and (pointer: fine)',
     english: '[lang|="en"] &',
     chinese: '[lang|="zh"] &',
   },

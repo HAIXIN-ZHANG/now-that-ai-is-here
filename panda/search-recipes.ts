@@ -1,33 +1,31 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, hairline, pointer, radius, searchInput, textLink, tint, touch, uiFont } from './foundations.ts';
+import { colourChange, currentTint, elevation, hairline, pointer, radius, reach, ringInside, row, rowGap, searchInput, size, states, textLink, touch, uiFont } from './foundations.ts';
 
 const muted = 'token(colors.fg.muted)', link = 'token(colors.fg.link)';
 const reading = 'token(fonts.readingChinese)', readingEnglish = 'token(fonts.readingEnglish)';
-// These stand at the edge of a part that cuts off what reaches past it.
-const ring = { '&:focus-visible': { outlineOffset: '-2px' } } as const;
-const plain = { padding: 0, border: 0, background: 'none', cursor: 'pointer', ...ring } as const;
+const plain = { padding: 0, border: 0, background: 'none', cursor: 'pointer', ...ringInside } as const;
 // The search window has its own width at which it fills the screen.
 const wide = '@media (min-width: 600px)', phone = '@media (max-width: 599px)';
-const chosen = 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)';
+// The row at hand, under the pointer or reached with the arrows. Its title turns to 600 as well.
+const chosen = { background: currentTint } as const;
 
 // The rows that lead to the sections: links on a missing page, options in the search window.
 export const sectionLinks = defineRecipe({
   className: 'section-links',
   base: {
+    display: 'grid', rowGap,
     '& > a': {
-      display: 'flex', alignItems: 'center', gap: '16px', minHeight: '85px', padding: '14px 16px', borderBottom: hairline,
-      color: 'token(colors.fg.default)', textDecoration: 'none', font: uiFont('subhead', 1.6), ...ring,
+      ...row, display: 'flex', alignItems: 'center', gap: '16px', minHeight: size.sectionRow, padding: '8px 12px',
+      color: 'token(colors.fg.default)', font: uiFont('subhead', 1.6),
       // In the search window the row under the pointer is the chosen one.
-      '&:not([role])': tint,
-      '&:last-child': { borderBottom: 0 },
-      '&[aria-selected=true]': { background: chosen },
+      ...states('[aria-selected=true]'), '&:is([aria-selected=true])': chosen,
       '@media (forced-colors: active)': { '&[aria-selected=true]': { outline: 'token(borderWidths.stroke.focus) solid Highlight', outlineOffset: '-2px' } },
     },
     '& > a > span:first-child': { flex: '1 1 7rem', minWidth: 0 },
     // With large text the language moves below the name, so a name is never broken in the middle.
     '& > a:has(.section-language)': { flexWrap: 'wrap', rowGap: '4px' },
-    '& strong': { display: 'block', font: `700 1.25rem/1.5 "Vibe Heading Serif", ${reading}` },
-    '&:lang(en) strong': { font: `700 1.25rem/1.5 ${readingEnglish}` },
+    '& strong': { display: 'block', font: `700 1.125rem/1.45 "Vibe Heading Serif", ${reading}` },
+    '&:lang(en) strong': { font: `700 1.125rem/1.45 ${readingEnglish}` },
     '& .section-line': { display: 'block', color: muted },
     '& .section-language': { flex: 'none', color: link },
     '& svg': { flex: 'none', width: '20px', height: '20px', fill: 'none', stroke: link, strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
@@ -39,7 +37,7 @@ export const searchDialog = defineRecipe({
   className: 'search-dialog',
   base: {
     position: 'fixed', inset: 'min(96px, 11vh) 0 auto', width: 'min(760px, 100% - 32px)', maxWidth: 'none', maxHeight: 'calc(var(--search-height, 100dvh) - min(96px, 11vh) - 16px)',
-    margin: '0 auto', padding: 0, border: 0, borderRadius: radius.large, overflow: 'hidden', boxShadow: elevation.searchDialog,
+    margin: '0 auto', padding: 0, border: 0, borderRadius: radius.window, overflow: 'hidden', boxShadow: elevation.window,
     color: 'token(colors.fg.default)', background: 'token(colors.bg.surface)', font: '400 1rem/1.6 token(fonts.ui)', overflowWrap: 'anywhere',
     '&::backdrop': { background: 'token(colors.shadow.overlay)' },
     '&[open]': { display: 'flex' },
@@ -53,9 +51,9 @@ export const searchDialog = defineRecipe({
     },
     '& .search-field': {
       flex: 1, minWidth: 0, position: 'relative',
-      '& .search-trigger-icon': { position: 'absolute', insetBlock: 0, insetInlineStart: '20px', marginBlock: 'auto', width: '24px', height: '24px', pointerEvents: 'none' },
+      '& .search-trigger-icon': { position: 'absolute', insetBlock: 0, insetInlineStart: '18px', marginBlock: 'auto', width: '20px', height: '20px', pointerEvents: 'none' },
       '& input': {
-        ...searchInput, minHeight: '48px', padding: '9px 52px 9px 56px', backgroundColor: 'token(colors.bg.canvas)', boxShadow: 'inset 0 0 0 1px token(colors.border.field)', font: '500 1.0625rem/1.65 token(fonts.ui)',
+        ...searchInput, padding: '8px 48px', backgroundColor: 'token(colors.bg.canvas)', boxShadow: elevation.field,
       },
       '& button': {
         ...plain, position: 'absolute', insetBlock: 0, insetInlineEnd: '4px', display: 'grid', placeItems: 'center', width: touch, height: touch, marginBlock: 'auto', borderRadius: 'token(radii.full)',
@@ -70,7 +68,7 @@ export const searchDialog = defineRecipe({
     '& .search-notice': {
       padding: '32px 30px', '& p': { margin: 0, fontSize: '1.0625rem' },
       '& > div': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 24px', marginTop: '16px' },
-      '& a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, fontWeight: 500, ...textLink },
+      '& a': { display: 'inline-flex', alignItems: 'center', fontWeight: 500, ...textLink },
     },
 
     '& .search-ways > .search-notice': { padding: '8px 16px 16px' },
@@ -93,26 +91,26 @@ export const searchDialog = defineRecipe({
       // The window keeps the row at hand in place itself, in every browser.
       overflowAnchor: 'none',
       overflow: 'auto', overscrollBehavior: 'contain', padding: '16px 12px', borderInlineEnd: hairline, [phone]: { paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' },
-      '& [role=group] + [role=group]': { marginTop: '16px' },
-      '& [role=group] > p': { margin: 0, padding: '4px 14px', color: muted, font: uiFont('label', 1.5, 700) },
+      '& [role=group]': { display: 'grid', rowGap }, '& [role=group] + [role=group]': { marginTop: '16px' },
+      '& [role=group] > p': { margin: 0, padding: '4px 12px', color: muted, font: uiFont('label', 1.5, 700) },
       '& [role=option]': {
-        position: 'relative', display: 'grid', alignContent: 'center', width: '100%', minHeight: '60px', padding: '8px 14px', borderRadius: '14px', color: 'inherit', textDecoration: 'none', textAlign: 'start',
-        [pointer]: { '&[aria-selected=true]': { background: chosen } },
+        ...reach(), ...ringInside, display: 'grid', alignContent: 'center', width: '100%', minHeight: size.result, padding: '6px 12px', borderRadius: 'token(radii.shape.control)', color: 'inherit', textDecoration: 'none', textAlign: 'start', transition: colourChange,
+        [pointer]: { '&[aria-selected=true]': { ...chosen, '& .search-title': { fontWeight: 600 } } },
         '@media (forced-colors: active)': { '&[aria-selected=true]': { outline: 'token(borderWidths.stroke.focus) solid Highlight', outlineOffset: '-2px' } },
       },
       // A finger does not hover, so there the first row of a new answer is marked only once the reader has moved.
-      '&[data-moved] [aria-selected=true]': { background: chosen },
-      '& .search-title': { fontWeight: 500 },
+      '&[data-moved] [aria-selected=true]': { ...chosen, '& .search-title': { fontWeight: 600 } },
+      '& .search-title': { fontWeight: 400 },
       '& :is(.search-meta, .search-excerpt)': { color: muted, font: uiFont('label', 1.5) },
       '& .search-excerpt': { display: 'none' },
-      '& .search-more': { ...plain, padding: '8px 14px', minHeight: touch, color: link, font: uiFont('subhead', 1.5, 500) },
+      '& .search-more': { ...plain, padding: '6px 12px', minHeight: touch, color: link, font: uiFont('subhead', 1.5, 500) },
     },
     '& .search-preview': {
       overflow: 'auto', overscrollBehavior: 'contain', padding: '28px', fontSize: '1.0625rem', lineHeight: 1.75,
       '& small': { display: 'block', color: muted, font: uiFont('label', 1.5) },
       '& strong': { display: 'block', marginTop: '10px', font: `700 1.25rem/1.5 ${reading}`, '&:lang(en)': { font: `700 1.25rem/1.5 ${readingEnglish}` } },
       '& p': { margin: '14px 0 0' },
-      '& a': { display: 'inline-flex', alignItems: 'center', minHeight: touch, marginTop: '14px', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
+      '& a': { display: 'inline-flex', alignItems: 'center', marginTop: '14px', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
     },
     '& footer': {
       flex: 'none', display: 'flex', alignItems: 'center', gap: '26px', minHeight: '48px', padding: '0 26px', borderTop: hairline, color: muted, font: uiFont('label', 1.5),

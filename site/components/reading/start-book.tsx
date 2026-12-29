@@ -20,7 +20,7 @@ export function StartBook({ item, locale, contents }: { item: StartingBook; loca
   const { saved, label, action, start, resume, startLabel } = usePlace({ item, locale });
   return <>
     {/* The keys keep a focused start link pointing to the opening when a saved place arrives. */}
-    <ReadingLink key={resume ? 'resume' : 'opening'} className={primaryAction() + ' book-start'} locale={locale} href={local(saved?.href ?? start)} onClick={saved?.onContinue}
+    <ReadingLink key={resume ? 'resume' : 'opening'} className={primaryAction({ size: 'opening' }) + ' book-start'} locale={locale} href={local(saved?.href ?? start)} onClick={saved?.onContinue}
       label={action} card={saved && { saved, place: label, note: resumeNote(saved, locale) }} />
     {contents && <TextLink key="contents" href={contents}>{locale === 'zh' ? '目录' : 'Contents'}</TextLink>}
     {resume && <ReadingLink key="opening" className={textAction()} locale={locale} href={local(start)} label={startLabel} />}
