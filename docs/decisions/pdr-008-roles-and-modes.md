@@ -105,3 +105,12 @@ The author agreed on 1 December 2026 to assign tools by role and to check the re
 - **Record approvals in the task file.** Ordinary approvals carry over for the same goal, scope and version. Roles changing tools need new approval for the actions listed in the [hand-off rules](../collaboration.md#hand-off-rules). Standing permission applies only to the tool that received it.
 - **Alternatives considered.** Fixed modes and group assignments could not cover several tools sharing roles. Having the PM or Designer give every verdict would move final review with that role. A Handoff alone could miss unfinished work. A separate limit on work awaiting final review was considered and left out.
 - **Revisit** if takeovers still miss work, two sessions edit the same task, reviews hold up work or the author wants another Final Reviewer.
+
+## Amendment · one lead, helpers and an independent reviewer (29 December 2026)
+
+The author made Claude the main worker and limited Codex to reviews, and asked for the working files to match how the two tools now work. The details take effect when the author approves their merge. Where this differs from the text above, this amendment applies.
+
+- **One lead session.** The author talks to one session, which holds direction and the Tech Lead's work. Helpers it starts itself do the making. Separate chats for each role are no longer the normal setup.
+- **Two checks instead of three.** The lead reviews and accepts what its helpers made, marked not independent. Codex then reviews before a release and before high-risk work. This replaces the separate first review and final acceptance between two groups.
+- **Roles stay as responsibilities.** The role cards remain. No agent file is added for each role.
+- **Review this** if the lead's context fills up often, if reviews keep finding what the lead should have caught, or if the author wants to steer one kind of work directly.

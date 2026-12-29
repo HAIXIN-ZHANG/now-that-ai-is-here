@@ -41,6 +41,4 @@ Name the files and sections that changed. Show where lasting conclusions and the
 
 ## Review
 
-**First review** (Tech Lead): Sent back or Ready for acceptance.
-
-**Acceptance** (Final Reviewer, after any Designer check or audience panel): Pass, Pass with follow-ups, or Fix and recheck. Each finding gives its location, what was expected, and whether it blocks. Record the exact version, the reviewer's role · tool · session, and whether the review is independent. If it is not, write **Pass (not independent)** or **Pass with follow-ups (not independent)**. For high-risk work, also record the other tool's check or the author's decision ([rules](../collaboration.md#independence)).
+**Verdict** (the lead as Final Reviewer, after any audience panel): Pass, Pass with follow-ups, or Fix and recheck. Each finding gives its location, what was expected, and whether it blocks. Record the exact version, the reviewer's role · tool · session, and whether the review is independent. If it is not, write **Pass (not independent)** or **Pass with follow-ups (not independent)**. Before a release and for high-risk work, also record the independent reviewer's findings and what was fixed, or the author's decision to go on without one ([rules](../collaboration.md#independence)).

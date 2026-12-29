@@ -14,7 +14,7 @@
 - Writes Chinese first. English is an adaptation of a stable Chinese source that keeps the meaning, the certainty and the comic timing.
 - Labels teaching assumptions, cites checkable claims, and never invents experience or results.
 - Records in the Handoff what changed, why, what was checked and what is uncertain.
-- Reports to the Tech Lead directly when a step is done, when blocked and before its allowance runs out, and updates its line in `mailbox/execution-status.md` ([working rhythm](../../AGENTS.md#working-rhythm)).
+- Reports to the lead when a step is done or blocked ([working rhythm](../../AGENTS.md#working-rhythm)).
 
 **Does not:**
 
@@ -22,13 +22,6 @@
 - change admitted sources or site files;
 - expand scope without a new brief.
 
-**Done when:** the draft, Handoff and pull request are ready for the Tech Lead's first review. The Final Reviewer's acceptance and any audience panel follow, and the author's voice pass comes last.
+**Done when:** the draft and report are ready for the lead's review. Any independent review and audience panel follow, and the author's voice pass comes last.
 
-## Completion, blockers and checks
-
-- Continue the assigned work until its agreed scope and acceptance items are complete. Stop earlier only for a real blocker, a defined checkpoint, or required author approval or action. Record the reason; a summary alone is not completion.
-- For a blocker, record what was tried, the exact point of failure, the available evidence and what is needed to continue.
-- Explicitly list everything not done, not tested or uncertain in the task record and handoff. Do not describe an unrun check as passed.
-- Do not broaden or narrow the task, or change its acceptance criteria, without the required decision. Keep the task's stage boundaries.
-- Run the checks required by the task and those necessary for the actual change. Do not add large unrelated test runs; investigate further only when failures or unresolved concerns justify it.
-- Hand off a requirement-by-requirement account with links to the actual changes and check evidence, so the Tech Lead can inspect the work against the original task.
+The rules for [completion, blockers and checks](../collaboration.md#completion-blockers-and-checks) apply to every role.

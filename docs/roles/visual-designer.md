@@ -14,7 +14,7 @@
 - Uses the design system's variables and text styles, not hand-set values. Keeps text and vectors editable.
 - Draws only in the file the author has confirmed, with the tool the task names. Keeps the author's edits.
 - Draws the samples first, then a rough framework for each section, then the details ([drawing plan](../design/v4/figma-plan.md#early-checks)). For every frame, shows the reference and Figma export side by side. Questions an unclear reference or a finding that seems wrong, with evidence.
-- Reports to the Tech Lead directly when a step is done, when blocked and before its allowance runs out, and updates its line in `mailbox/execution-status.md` ([working rhythm](../../AGENTS.md#working-rhythm)).
+- Reports to the lead when a step is done or blocked ([working rhythm](../../AGENTS.md#working-rhythm)).
 - Compares each batch with the references, fixes what it can and lists every remaining difference. It then hands off to the Tech Lead.
 
 **Does not:**
@@ -32,10 +32,4 @@
 
 **Done when:** every frame in the batch is drawn, exported and compared with its references, and every difference is listed for the Tech Lead.
 
-## Completion, blockers and checks
-
-- Continue the assigned work until its agreed scope and acceptance items are complete. Stop earlier only for a real blocker, a defined checkpoint, or required author approval or action. Record the reason; a summary alone is not completion.
-- For a blocker, record what was tried, the exact point of failure, the available evidence and what is needed to continue.
-- Explicitly list everything not done, not tested or uncertain in the task record and handoff. Do not describe an unrun check as passed.
-- Do not broaden or narrow the task, or change its acceptance criteria, without the required decision. Keep the task's stage boundaries.
-- Run the checks required by the task and those necessary for the actual change. Do not add large unrelated test runs; investigate further only when failures or unresolved concerns justify it.
+The rules for [completion, blockers and checks](../collaboration.md#completion-blockers-and-checks) apply to every role.
