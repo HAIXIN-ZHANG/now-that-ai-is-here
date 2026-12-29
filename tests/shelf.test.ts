@@ -52,7 +52,7 @@ test('a title starts a private book, and publishing copies only the chosen chapt
   const { id } = newBook(drafts, shelf, 'The Invented Boat');
   assert.equal(id, 'the-invented-boat');
   assert.throws(() => newBook(drafts, shelf, '又一本', 'everyday-life'), /already in use/);
-  assert.throws(() => newBook(drafts, shelf, '又一本', 'site'), /already in use/, 'the site-wide search files have this name');
+  for (const name of ['site', 'explanations']) assert.throws(() => newBook(drafts, shelf, '又一本', name), /already in use/, 'the site-wide search files have this name');
   assert.equal(shelfIdProblem('site-notes'), null);
   write(id + '/en/01.md', '# Invented one\n\nFirst.\n');
   write(id + '/en/02.txt', 'Invented two\nSecond.\n');

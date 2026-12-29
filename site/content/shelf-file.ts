@@ -64,8 +64,8 @@ const taken = new Set(['series', ...Object.values(bookCatalog).flatMap(({ id, pa
 
 export function shelfIdProblem(id: string) {
   if (!slug.test(id) || id.length > 60) return 'the folder name must be lower-case letters, digits and single hyphens';
-  // A book's search file is <id>-<language>.json, so "site" would overwrite the site-wide site-zh.json and site-en.json.
-  return taken.has(id) || id === 'site' ? 'this name is already in use' : null;
+  // A book's search file is <id>-<language>.json, so these two names would overwrite the site's own files, such as site-zh.json.
+  return taken.has(id) || id === 'site' || id === 'explanations' ? 'this name is already in use' : null;
 }
 
 function realDate(text: unknown): text is string {

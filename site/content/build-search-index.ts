@@ -7,7 +7,7 @@ import { hasEnglishClosingNavigation } from './english-closing-navigation.ts';
 import { chapterManifest, chapterPath } from './manifest.ts';
 import { nodeText } from './markdown.ts';
 
-function publicText(node: Nodes): string {
+export function publicText(node: Nodes): string {
   if ('value' in node) return node.value;
   if ('children' in node) return node.children.map(publicText).join(['paragraph', 'heading', 'strong', 'emphasis', 'link', 'tableCell'].includes(node.type) ? '' : ' ');
   return node.type === 'break' ? ' ' : '';

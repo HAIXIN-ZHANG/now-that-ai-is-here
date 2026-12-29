@@ -30,9 +30,9 @@ import { readingParts } from '../site/content/reading-parts.ts';
 import { walkMarkdown } from '../site/content/markdown.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { readSearchIndex } from '../site/content/search.ts';
-import { buildSiteIndex } from '../site/content/build-site-index.ts';
-import { readSiteIndex } from '../site/content/site-index.ts';
-import { siteIndexFilename } from '../site/components/search/search-source.ts';
+import { buildExplanationIndex, buildSiteIndex } from '../site/content/build-site-index.ts';
+import { readExplanationIndex, readSiteIndex } from '../site/content/site-index.ts';
+import { explanationIndexFilename, siteIndexFilename } from '../site/components/search/search-source.ts';
 
 import { allUpdates } from '../site/content/all-updates.ts';
 import { practiceEditions, practicePair } from '../site/content/practice.ts';
@@ -800,6 +800,13 @@ for (const locale of ['en', 'zh'] as const) {
   const index = readSiteIndex(JSON.parse(await readFile(path.join(output, 'search-index', filename), 'utf8')), locale);
   assert.deepEqual(index, buildSiteIndex(locale), filename);
   for (const { href } of index.entries) await stat(path.join(output, href.slice(1), 'index.html'));
+  const texts = explanationIndexFilename(locale), explanations = readExplanationIndex(JSON.parse(await readFile(path.join(output, 'search-index', texts), 'utf8')), locale);
+  assert.deepEqual(explanations, buildExplanationIndex(locale), texts);
+  for (const { href, sections } of explanations.topics) {
+    assert.ok(index.entries.some(entry => entry.href === href), 'Explanation without its topic: ' + href);
+    const target = await readFile(path.join(output, href.slice(1), 'index.html'), 'utf8');
+    for (const { id } of sections) assert.ok(target.includes(`id="${id}"`), `Search target missing: ${href}#${id}`);
+  }
 }
 
 // A page names the shelf where an element says its name and nothing else, or its name before a dot or a bar, as a title does.

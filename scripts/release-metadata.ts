@@ -143,10 +143,10 @@ export async function writeReleaseMetadata(directory: string, commit: unknown, b
   assert.deepEqual(additionalPages, metadata.additional.map(page => page.route.slice(1) + 'index.html').sort(),
     'Additional book pages differ from release scope');
   const indexes = inventory.filter(file => file.startsWith('search-index/') && file.endsWith('.json'));
-  // One for each reading edition, and one for each language with everything outside the books.
+  // One for each reading edition, and two for each language: everything outside the books, and the text of the practice topics.
   const editionIndexes = metadata.additional.filter(page => page.kind === 'directory' && page.bookId !== 'series')
     .map(page => `search-index/${page.bookId}-${page.locale}.json`);
-  assert.deepEqual(indexes, ['en', 'zh', 'site-en', 'site-zh'].map(name => `search-index/${name}.json`).concat(editionIndexes).sort(),
+  assert.deepEqual(indexes, ['en', 'zh', 'site-en', 'site-zh', 'explanations-en', 'explanations-zh'].map(name => `search-index/${name}.json`).concat(editionIndexes).sort(),
     'Search indexes differ from release scope');
   const shelf = shelfFiles();
   assert.deepEqual(inventory.filter(file => file.startsWith('shelf-files')), shelf.map(({ file }) => 'shelf-files/' + file).sort(), 'Shelf files differ from release scope');

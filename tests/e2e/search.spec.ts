@@ -53,6 +53,17 @@ test('a result in a book opens at its paragraph, and the words stay for another 
   await expect(field(page)).toHaveValue('报名');
 });
 
+test('a sentence of an explanation leads to its heading in the topic', { tag: '@safari' }, async ({ page }) => {
+  await open(page, '/zh/practice/');
+  await search(page, '借伞');
+  const row = group(page, '动手做').getByRole('option').first();
+  await expect(row).toContainText('合起来做：报名页');
+  await expect(page.locator('.search-preview')).toContainText('程序手里的借伞名单');
+  await row.click();
+  await expect(page).toHaveURL(new RegExp(at('/zh/practice/course-signup/signup-page-put-it-together/') + '#'));
+  await expect(page.getByRole('heading', { name: '问三个地方，得到三个答案' })).toBeInViewport();
+});
+
 test('a chapter’s own title finds the chapter first, by arrow keys too', async ({ page }) => {
   await open(page, chapterOne);
   await search(page, '页面出现之前，浏览器在忙什么？');
@@ -147,7 +158,7 @@ test('one missing part leaves the others, is named, and never counts as nothing 
   await field(page).press('Escape');
   await search(page, '课程报名系统');
   await expect(options(page).first()).toBeVisible();
-  expect(calls.toSorted()).toEqual(['guide-zh.json', 'life-zh.json', 'life-zh.json', 'site-zh.json', 'zh.json']);
+  expect(calls.toSorted()).toEqual(['explanations-zh.json', 'guide-zh.json', 'life-zh.json', 'life-zh.json', 'site-zh.json', 'zh.json']);
 });
 
 test('when nothing loads, a book leads to its own contents and every other page to the sections', async ({ page, allowStatus }) => {

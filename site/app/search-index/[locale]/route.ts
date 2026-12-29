@@ -1,7 +1,7 @@
 import { getRevisedBook, getReaderEnglishBook, type ReadingBook } from '../../../content/book.ts';
 import { buildSearchIndex } from '../../../content/build-search-index.ts';
-import { buildSiteIndex } from '../../../content/build-site-index.ts';
-import { indexFilename, siteIndexFilename } from '../../../components/search/search-source.ts';
+import { buildExplanationIndex, buildSiteIndex } from '../../../content/build-site-index.ts';
+import { explanationIndexFilename, indexFilename, siteIndexFilename } from '../../../components/search/search-source.ts';
 import type { ReaderScope } from '../../../config/reader-scope.ts';
 import { editionChapters, readerEditions } from '../../../content/shelf-books.ts';
 
@@ -19,13 +19,15 @@ const editions = (): (ReaderScope & { load: () => Promise<ReadingBook> })[] => [
 const locales = ['en', 'zh'] as const;
 
 export function generateStaticParams() {
-  return [...locales.map(siteIndexFilename), ...editions().map(({ bookId, locale }) => indexFilename(bookId, locale))].map(locale => ({ locale }));
+  return [...locales.map(siteIndexFilename), ...locales.map(explanationIndexFilename), ...editions().map(({ bookId, locale }) => indexFilename(bookId, locale))].map(locale => ({ locale }));
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string }> }) {
   const filename = (await params).locale;
   const site = locales.find(locale => siteIndexFilename(locale) === filename);
   if (site) return Response.json(buildSiteIndex(site));
+  const explained = locales.find(locale => explanationIndexFilename(locale) === filename);
+  if (explained) return Response.json(buildExplanationIndex(explained));
   const edition = editions().find(({ bookId, locale }) => indexFilename(bookId, locale) === filename);
   if (!edition) return new Response(null, { status: 404 });
   return Response.json(buildSearchIndex(await edition.load(), edition.locale, edition.bookId));

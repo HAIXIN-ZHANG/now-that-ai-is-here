@@ -13,6 +13,11 @@ export type SiteEntry = {
 /** Everything outside the books in one language. */
 export type SiteIndex = { version: 1; locale: Locale; entries: SiteEntry[] };
 
+/** One heading of a topic's explanation, and the lines below it: paragraphs, list items, table rows and lines of code. */
+export type ExplanationSection = { id: string; title: string; lines: string[] };
+/** The written explanations, by the address of their topic in the site index. They are a file of their own, because they are much longer. */
+export type ExplanationIndex = { version: 1; locale: Locale; topics: { href: string; sections: ExplanationSection[] }[] };
+
 const addresses = { practice: /^\/(?:zh\/)?practice\/(?:[a-z0-9-]+\/){1,2}$/, shelf: /^\/(?:zh\/)?books\/[a-z0-9-]+\/$/ };
 
 export function readSiteIndex(value: unknown, locale: Locale): SiteIndex {
@@ -23,6 +28,18 @@ export function readSiteIndex(value: unknown, locale: Locale): SiteIndex {
       !Array.isArray(entry.words) || !entry.words.every(word => typeof word === 'string') ||
       (entry.section === 'practice' && entry.href?.startsWith('/zh/') !== (locale === 'zh')) ||
       !entry.section || !Object.hasOwn(addresses, entry.section) || !addresses[entry.section].test(entry.href!)) throw new Error('Invalid site entry');
+  }
+  return index;
+}
+
+export function readExplanationIndex(value: unknown, locale: Locale): ExplanationIndex {
+  const index = value as ExplanationIndex | null;
+  if (!index || typeof index !== 'object' || index.version !== 1 || index.locale !== locale || !Array.isArray(index.topics)) throw new Error('Invalid explanation index');
+  const isSection = (section: Partial<ExplanationSection> | null) => typeof section?.id === 'string' && typeof section.title === 'string' &&
+    Array.isArray(section.lines) && section.lines.every(line => typeof line === 'string');
+  for (const topic of index.topics as Partial<ExplanationIndex['topics'][number]>[]) {
+    if (typeof topic?.href !== 'string' || !addresses.practice.test(topic.href) || topic.href.startsWith('/zh/') !== (locale === 'zh') ||
+      !Array.isArray(topic.sections) || !topic.sections.every(isSection)) throw new Error('Invalid explanation');
   }
   return index;
 }

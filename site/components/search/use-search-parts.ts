@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import type { SearchIndex } from '../../content/search.ts';
-import type { SiteIndex } from '../../content/site-index.ts';
+import type { ExplanationIndex, SiteIndex } from '../../content/site-index.ts';
 import { loadParts, searchParts, type LoadedPart, type SearchPart } from './load-search.ts';
 import { siteSearch } from './site-search.ts';
 
@@ -26,7 +26,8 @@ export function useSearchParts(locale: Locale, book: BookId | undefined) {
   }, [parts, locale]);
 
   const search = useMemo(() => siteSearch(locale, indexes.get('site') as SiteIndex | undefined,
-    parts.flatMap(part => part !== 'site' && indexes.has(part) ? [indexes.get(part) as SearchIndex] : [])), [locale, parts, indexes]);
+    parts.flatMap(part => part !== 'site' && part !== 'explanations' && indexes.has(part) ? [indexes.get(part) as SearchIndex] : []),
+    indexes.get('explanations') as ExplanationIndex | undefined), [locale, parts, indexes]);
   const missing = parts.filter(part => !indexes.has(part)), failed = missing.filter(part => failures.has(part));
   return { search, load, failed, pending: failed.length < missing.length, allFailed: failed.length === parts.length };
 }
