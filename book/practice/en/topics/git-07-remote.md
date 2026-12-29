@@ -84,13 +84,13 @@ Do you have a GitHub account? Is course-signup already a repository?
 
 ### Starting code
 
-Use your own committed project. Only for a fresh start, replace the example name and email with a chosen name and GitHub noreply address before running this in a new location.
+Use your own committed project. Only for a fresh start, replace the example name and email before running this in a new location. Anyone can see both once the repository is public, so use a name you are happy to show, such as your GitHub username, and your GitHub noreply address.
 
 ```bash
 mkdir course-signup &&
 cd course-signup &&
 git init -b main &&
-git config user.name "Your Name" &&
+git config user.name "A public name" &&
 git config user.email "YOUR_GITHUB_NOREPLY_EMAIL" &&
 echo "Places: 10" > README.md &&
 echo "<h1>Course enrolment</h1>" > index.html &&

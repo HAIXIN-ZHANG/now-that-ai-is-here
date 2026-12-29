@@ -85,13 +85,13 @@ Return the umbrella
 
 ### 起始代码
 
-对方已经有一个提交过的 `course-signup`，就接着用，不要重建，也不要运行下面这段。没有就请他在一个新的地方运行。先把里面的名字和邮箱换成自己的，邮箱用 GitHub 设置里 Emails 那页给的不公开地址：
+对方已经有一个提交过的 `course-signup`，就接着用，不要重建，也不要运行下面这段。没有就请他在一个新的地方运行。先换掉里面的昵称和邮箱，推上公开的仓库以后，这两样谁都看得到：昵称写一个愿意让人看见的，比如 GitHub 的用户名，不用真名；邮箱用 GitHub 设置里 Emails 那页给的不公开地址：
 
 ```bash
 mkdir course-signup &&
 cd course-signup &&
 git init -b main &&
-git config user.name "你的名字" &&
+git config user.name "公开的昵称" &&
 git config user.email "你的不公开邮箱" &&
 echo "名额：10" > README.md &&
 echo "<h1>课程报名</h1>" > index.html &&

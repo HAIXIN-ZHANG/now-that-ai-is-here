@@ -130,7 +130,7 @@ Uploading, changing history and branches.
 
 **Step 1**
 
-Check pwd before `git init -b main`. In this repository only, set user.name and user.email. Use the GitHub noreply address from Settings → Emails or practice@example.com for a local exercise. Avoid --global.
+Check pwd before `git init -b main`. In this repository only, set user.name and user.email. Both become public with the repository, so user.name can be a nickname. Use the GitHub noreply address from Settings → Emails or practice@example.com for a local exercise. Avoid --global.
 
 Ask before moving on: Who could read the address later?
 
