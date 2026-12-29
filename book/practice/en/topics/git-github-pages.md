@@ -67,6 +67,57 @@ Is this your own disposable exercise? Is index.html at the top level of the repo
 
 Use the pushed course-signup project. If missing, do Connect to GitHub and push first. Never make a work repository public.
 
+Before any checking or publishing, have me open the top-level index.html. Does it list three courses, with “Places left: 3” for Maths?
+
+- All three are there: leave the page exactly as it is and go to step 1. If Maths shows another number, keep it and count down from there in step 4.
+- The whole file is the exercise's one line, `<h1>Course enrolment</h1>`, and I say it can go: replace it with the page below. If the repository has no index.html anywhere, create it from the same page.
+- Anything else, or any doubt: ask me first and replace nothing. Add the missing courses to my own page.
+
+index.html
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Course enrolment</title>
+  </head>
+  <body>
+    <header>
+      <h1>Course enrolment</h1>
+    </header>
+    <main>
+      <article id="english">
+        <h2>English</h2>
+        <p>Sunday 10:00</p>
+        <p>Places left: 10</p>
+      </article>
+      <article id="maths">
+        <h2>Maths</h2>
+        <p>Saturday 14:00</p>
+        <p>Places left: 3</p>
+      </article>
+      <article id="coding">
+        <h2>Coding</h2>
+        <p>Saturday 10:00</p>
+        <p>Full</p>
+      </article>
+    </main>
+    <footer>
+      <p>Practice only. These courses are fictional.</p>
+    </footer>
+  </body>
+</html>
+```
+
+If we used this page or added a course, finish these before step 1:
+
+1. Open index.html in a browser on my computer. English has 10 places left, Maths has 3 and Coding is full.
+2. If README.md is still just the exercise's one line about places, change it to “A practice enrolment page. The courses are made up.” Otherwise it won't match the page.
+3. Read git status, stage only the files we changed, commit and push.
+4. Open index.html on GitHub and find “Places left: 3”.
+
 ### Quick checks
 
 1. (Step 1) If a repository is public, can people see more than the latest files?
@@ -97,7 +148,7 @@ Custom domains, back ends and paid upgrades.
 | 1 | Audit the whole repository before going public | Name the three things exposed and privately confirm no secrets or real personal data |
 | 2 | Make only the cleared practice repository public | Open its page in a signed-out private window |
 | 3 | Turn on Pages and open the site address | See three courses signed out, on another computer or on a phone |
-| 4 | Change Maths from three places left to two and trace the edit all the way to the live page | The live page says two after a refresh. Explain each stage |
+| 4 | Change Maths from “Places left: 3” to “Places left: 2” and trace the edit all the way to the live page | The live page says “Places left: 2” after a refresh. Explain each stage |
 
 ### Tutor notes and answer key (for the AI only)
 

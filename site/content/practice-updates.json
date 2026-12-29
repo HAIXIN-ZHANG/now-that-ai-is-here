@@ -304,7 +304,7 @@
     "git-06-conflicts": "steps:29a657 code:e6d19d goals:22c70a facts:4b2197",
     "git-merge-abort": "steps:cacde8 code:a048a3 goals:27540f facts:b4e6ee",
     "git-07-remote": "steps:6fee56 code:2ae19c goals:a2234a facts:8eb15f",
-    "git-github-pages": "steps:67a1c1 code:238e78 goals:08008c facts:04bd2b",
+    "git-github-pages": "steps:67a1c1 code:a5c8c4 goals:08008c facts:04bd2b",
     "git-pull": "steps:eb3322 code:f3a5e7 goals:70e5d2 facts:efca2c",
     "git-08-pull-request": "steps:2d670b code:58a958 goals:b66a0b facts:44d49c",
     "git-review-merge": "steps:216654 code:d669ed goals:976bd3 facts:34f5ef",
