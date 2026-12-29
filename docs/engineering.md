@@ -295,10 +295,10 @@ These checks are for changes to `book/practice/zh`. They need no extra tools.
 - **A topic moved to another folder:** the page row (`where`), the prompt and the previous topic's closing line must agree. The unit test compares only the first two.
 - **Clean installs from npm:** do them only when a tool's major version, a scaffold command or a configuration text changes, not on every release. Record versions, output and behaviour.
 - **Length:** the shared rules stay at about 2,500 characters. A new rule replaces or merges an old one.
-- **Tell readers what is new:** [`practice-updates.json`](../site/content/practice-updates.json) holds the day each topic went live or changed, and a fingerprint of its step titles and of its 学完能做到 list. `npm run check` fails while the topics and this file differ. In the change that goes live, run one of these and commit the file:
-  - `npm run updates` lists what differs.
-  - `npm run updates 2027-01-05` records all of it under the day of the release: 新增 for a new topic, 改过 for a topic with new steps or goals. If the release moves to another day, change the date in the file.
+- **Tell readers what is new:** [`practice-updates.json`](../site/content/practice-updates.json) holds the day each topic went live or changed, and a short fingerprint of each part a reader follows: the whole 步骤 table, the starting code, 学完能做到, the facts at the top (`need`, `time`, `out`), and what it says about cost and clean-up. `npm run check` fails while the topics and this file differ. In the change that goes live, run one of these and commit the file:
+  - `npm run updates` lists what differs, and names the parts that changed in each topic. It only reports. The check is the gate.
+  - `npm run updates 2027-01-05` records all of it under the day of the release: 新增 for a new topic, 改过 for a topic where any of those parts changed. If the release moves to another day, change the date in the file.
   - `npm run updates wording` accepts new words without telling readers, when nobody who did the topic has anything to redo.
   - Topic ids after either command limit it to those topics. A day in the log takes more topics.
-  - Other changes, such as a re-check or a new explanation in a prompt, need nothing. A deleted topic leaves the log with the next release.
+  - Other changes, such as a re-check, the page text above `## 主题`, the shared instructions or the notes marked 只给 AI 看, need nothing. A deleted topic leaves the log with the next release.
   - The table of all updates, the home page, the first page of 动手做 and the marks on the checklists all read this file. The books' rows come from their own published logs. A line of another kind, such as the opening of a section, goes into `handWritten` in [`all-updates.ts`](../site/content/all-updates.ts) once the author has read the words.
