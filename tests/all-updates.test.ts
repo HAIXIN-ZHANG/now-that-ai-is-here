@@ -3,13 +3,31 @@ import test from 'node:test';
 import { shelfIsOpen } from '../site/config/shelf-open.ts';
 import { allUpdates, checklistChanges, homeUpdates, newestUpdates, type UpdateRow } from '../site/content/all-updates.ts';
 import {
-  practiceLogBehind, readPracticeLog, recordRelease, recordWording, topicFingerprints, type PracticeLog,
+  practiceLogBehind, readPracticeLog, recordRelease, recordWording, topicFingerprint, topicFingerprints, type PracticeLog,
 } from '../site/content/practice-log.ts';
-import { practiceList } from '../site/content/practice.ts';
+import { practiceList, practiceSource } from '../site/content/practice.ts';
 
 test('the update log knows every practice topic as readers see it now', () => {
   const behind = practiceLogBehind();
   assert.equal(behind, null, behind ?? undefined);
+});
+
+test('the log notices whatever a reader would do or expect differently, and nothing else', () => {
+  const behind = (id: string, edit: (text: string) => string, field = 'body') => {
+    const { fields, body } = practiceSource(id)!, before = field === 'body' ? body : fields[field], after = edit(before);
+    assert.notEqual(after, before);
+    const topic = field === 'body' ? { fields, body: after } : { fields: { ...fields, [field]: after }, body };
+    return practiceLogBehind(undefined, { ...topicFingerprints(), [id]: topicFingerprint(topic) });
+  };
+  const loops = 'javascript-arrays-and-loops', account = 'aws-01-account';
+  const changed = (id: string, part: string) => new RegExp(`Changed \\(1\\):\\n  ${id}: ${part}\\n`);
+  assert.match(behind(loops, text => text.replace('看到“数学”、3 和', '看到“编程”、99 和'))!, changed(loops, '步骤'));
+  assert.match(behind(loops, text => text.replace("'英语', '数学'", "'英语', '历史'"))!, changed(loops, '起始代码'));
+  assert.match(behind(loops, text => text + '，还要会 `for`', 'need')!, changed(loops, 'need/time/out'));
+  assert.match(behind(account, text => text.replace('免费方案。官方说法', '付费方案。官方说法'))!, changed(account, 'cost and clean-up'));
+  // The notes for the AI, and the text that the page shows above the prompt.
+  assert.equal(behind(loops, text => text.replace('先讲：数组（array）', '先讲：列表（array）')), null);
+  assert.equal(behind(loops, text => '## 讲解\n\n### 步骤\n\n先看一个例子。\n\n### 起始代码\n\n' + text), null);
 });
 
 const log: PracticeLog = { releases: [{ date: '2027-01-04', new: ['a', 'b'], changed: [] }], fingerprints: { a: '1', b: '1' } };

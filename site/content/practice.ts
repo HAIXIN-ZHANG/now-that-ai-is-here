@@ -97,7 +97,8 @@ export function practiceFolder(key: string): string {
   return line;
 }
 
-function readSource(file: string) {
+export type PracticeSource = { fields: Record<string, string>; body: string };
+function readSource(file: string): PracticeSource {
   const text = readFileSync(path.join(source, file), 'utf8');
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
   if (!match) throw new Error('Practice source has no front matter: ' + file);
@@ -142,13 +143,18 @@ function readText(id: string, text: string | null): TopicText | null {
   }
 }
 
-const topics = new Map<string, PracticeTopic | null>();
-function loadTopic(id: string): PracticeTopic | null {
-  let file;
-  try { file = readSource('topics/' + id + '.md'); } catch (error) {
+/** A topic as its file has it, or null while it is still being written. */
+export function practiceSource(id: string): PracticeSource | null {
+  try { return readSource('topics/' + id + '.md'); } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
   }
+}
+
+const topics = new Map<string, PracticeTopic | null>();
+function loadTopic(id: string): PracticeTopic | null {
+  const file = practiceSource(id);
+  if (!file) return null;
   const { fields } = file;
   const { text, prompt: body } = splitTopicText(file.body);
   for (const key of ['name', 'line', 'need', 'time', 'out', 'checked']) {
