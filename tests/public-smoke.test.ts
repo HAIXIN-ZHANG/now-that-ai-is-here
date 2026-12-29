@@ -9,14 +9,14 @@ import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '..
 import { getMessages, localePath } from '../site/config/i18n.ts';
 import { practiceRoutes, practiceEditions } from '../site/content/practice.ts';
 import { site } from '../site/config/site.ts';
-import { bookCatalog, bookRoot, hasEdition } from '../site/config/books.ts';
+import { bookCatalog, bookRoot, hasEdition, inCatalogue } from '../site/config/books.ts';
 import { shelfPath } from '../site/config/shelf-section.ts';
 import { updatesPath } from '../site/config/updates-address.ts';
+import { previewEditions } from '../site/content/preview-books.ts';
 import { shelfEditions } from '../site/content/shelf-books.ts';
 
 const commit = 'd390f53420f88deda0627328d140be058a91feac';
 const english = getMessages('en');
-const availability = '51 pieces in each language.';
 const workHome = { en: '/books/ai-wrote-it/', zh: '/zh/books/ai-wrote-it/' };
 const companionPath = 'books/everyday-life/';
 const guidePath = 'books/production-guide/';
@@ -29,6 +29,10 @@ type AlterFixture = (documents: FixtureDocuments) => unknown;
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, mark =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' })[mark]!);
+
+/** The first essay of each part. */
+const partStarts = (locale: 'zh' | 'en') => previewEditions().find(row => row.bookId === 'life' && row.locale === locale)!.entries
+  .filter(({ part }, i, rows) => part !== null && part !== rows[i - 1]?.part).map(row => row.slug);
 
 async function fixture(change: AlterFixture, run: (url: string) => Promise<void>) {
   const metadata = createReleaseMetadata(commit, pagesBasePath);
@@ -50,7 +54,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       ${chapter ? `<article data-chapter-id="${chapter.id}" data-source-sha256="${chapter.sha256}"><h2 id="heading">中文</h2></article>${issues('/zh/books/volume-one/')}` : ''}</html>`);
   }
   const directoryLink = ({ route }: { route: string }) => `<a aria-describedby="directory-availability" href="${pagesBasePath}${route}">Chapter</a>`;
-  documents.get(`${pagesBasePath}/read/`)!.body += `<p id="directory-availability">${availability}</p>${metadata.english.map(directoryLink).join('')}`;
+  documents.get(`${pagesBasePath}/read/`)!.body += `<p id="directory-availability">${metadata.english.length} pieces in each language.</p>${metadata.english.map(directoryLink).join('')}`;
   documents.get(`${pagesBasePath}/zh/read/`)!.body += metadata.chapters.map(directoryLink).join('');
   for (const guide of ['map', ...Array.from({ length: 8 }, (_, i) => 'parts/' + (i + 1))]) {
     documents.get(`${pagesBasePath}/read/`)!.body += `<a href="${pagesBasePath}/read/${guide}/">Guide</a>`;
@@ -81,7 +85,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
         if (current) return card;
         const directory = book === home ? localePath(locale, 'read/') : book + 'read/';
         const outline = book === home ? Array.from({ length: 8 }, (_, i) => directory + 'parts/' + (i + 1) + '/')
-          : book === life ? [1, 6, 11, 16, 21, 26, 31, 36, 41, 48].map(i => directory + 'essay-' + String(i).padStart(2, '0') + '/')
+          : book === life ? partStarts(locale).map(slug => directory + slug + '/')
           : additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory)).map(row => row.route);
         return card + '<noscript>' + link(directory) + '</noscript>' + outline.map(route => link(route)).join('');
       }).join('');
@@ -182,11 +186,12 @@ test('public smoke defaults to loopback and rejects alternate origins, prefixes 
 test('public smoke checks identity, actual routes/assets, approved search in both editions and real 404 over HTTP', async () => {
   await fixture(() => {}, async url => {
     const result = await smokePublicRelease({ url, commit });
-    const { chapters, english } = createReleaseMetadata(commit, pagesBasePath);
+    const { chapters, english, additional } = createReleaseMetadata(commit, pagesBasePath);
     // A shelf with books adds its own page. Each edition adds its home, its contents, and its first and last chapter.
     const shelf = shelfEditions();
+    const books = additional.filter(page => page.kind !== 'bookshelf' && (page.bookId === 'series' || inCatalogue(page.bookId)));
     const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), shelf.length ? 1 : 0);
-    const routes = 2 + chapters.length + english.length + 156 + (hasEdition('guide', 'en') ? 26 : 0) + practiceRoutes().length + practiceEditions.en.routes().length + sampled;
+    const routes = 2 + chapters.length + english.length + books.length + practiceRoutes().length + practiceEditions.en.routes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + an index for each edition + actual 404.
     assert.equal(result.requests, routes + 13 + Number(hasEdition('guide', 'en')) + shelf.length);

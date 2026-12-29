@@ -175,10 +175,6 @@
       },
       "chapters": {
         "G01": {
-          "number": 1,
-          "path": "/zh/read/a-page-and-a-system/",
-          "title": "一个页面，究竟连着什么？",
-          "sourceSha256": "870108e1fdedc369abd78fbe4bf43b7fc2277f2f3beedf5259aca8b5b2b56ff6",
           "marks": [],
           "routes": {
             "product": {
@@ -189,10 +185,6 @@
           }
         },
         "F01": {
-          "number": 2,
-          "path": "/zh/read/browser-foundations/",
-          "title": "页面出现之前，浏览器在忙什么？",
-          "sourceSha256": "62ceacf5a35671e6bd1c5c9868d1791efb5888115b6dfd48f4dec153ab2f7c83",
           "marks": [
             {
               "termId": "dom",
@@ -218,18 +210,10 @@
           }
         },
         "p1-course-boundaries": {
-          "number": 3,
-          "path": "/zh/read/p1-course-boundaries/",
-          "title": "多了一份讲义，得多开几台机器？",
-          "sourceSha256": "d01bf74674ae8fa5a80d95265e2bd904f7f49281281798247279df02df96a6e7",
           "marks": [],
           "routes": {}
         },
         "p2-course-card": {
-          "number": 4,
-          "path": "/zh/read/p2-course-card/",
-          "title": "标题长了半行，按钮去哪儿了？",
-          "sourceSha256": "9b142c0090b67531e19b76d7e7c603f1238f7fefe330a2b1e44ee18d2b492313",
           "marks": [],
           "routes": {
             "frontend": {
@@ -240,10 +224,6 @@
           }
         },
         "p2-one-less-click": {
-          "number": 5,
-          "path": "/zh/read/p2-one-less-click/",
-          "title": "校方想少点一下",
-          "sourceSha256": "c66280d9445936610244dd72558639c4c8fb78e37fe49f76c3e6bbc3b67cd9cf",
           "marks": [
             {
               "termId": "paper-prototype",
@@ -262,10 +242,6 @@
           }
         },
         "05-enrolment-controls": {
-          "number": 6,
-          "path": "/zh/read/05-enrolment-controls/",
-          "title": "点了“报名”，我还有机会看一眼上课时间吗？",
-          "sourceSha256": "4f897147cec8db2c4f456a266574191ee07e891cfa3b835485909d391e5d8b4f",
           "marks": [
             {
               "termId": "transaction",
@@ -289,10 +265,6 @@
           }
         },
         "06-colour-token-intent": {
-          "number": 7,
-          "path": "/zh/read/06-colour-token-intent/",
-          "title": "“确认报名”要换颜色，为什么课程链接也跟着变了？",
-          "sourceSha256": "00df389588866a7c028a5bb7a620b40a8deb8b8ab69f7fe66750f3e228e75c68",
           "marks": [
             {
               "termId": "design-token",
@@ -305,10 +277,6 @@
           "routes": {}
         },
         "p2-component-state": {
-          "number": 8,
-          "path": "/zh/read/p2-component-state/",
-          "title": "两个开关都开了，按钮该听谁的？",
-          "sourceSha256": "bec87ab8a384e422f831b7811aa81de37127c4b1dd4ba96972596f0e27b36ef1",
           "marks": [
             {
               "termId": "state-machine",
@@ -327,10 +295,6 @@
           }
         },
         "p2-form-wait": {
-          "number": 9,
-          "path": "/zh/read/p2-form-wait/",
-          "title": "邮箱改好了，刚才那一下还算数吗？",
-          "sourceSha256": "d9a830622fadb533eb6cf0cdc6bbf2fda2873e3397d3804271fbabe6e6e5d6d8",
           "marks": [],
           "routes": {
             "frontend": {
@@ -341,10 +305,6 @@
           }
         },
         "p2-two-windows": {
-          "number": 10,
-          "path": "/zh/read/p2-two-windows/",
-          "title": "左边已经报好名，右边怎么还可以报？",
-          "sourceSha256": "28dab667d83895adaf4486e61ff2f69f70a32b3366a748489764a7e4a842af3d",
           "marks": [
             {
               "termId": "cache-invalidation",
@@ -363,10 +323,6 @@
           }
         },
         "p2-first-screen": {
-          "number": 11,
-          "path": "/zh/read/p2-first-screen/",
-          "title": "课程介绍已经出来了，“我的报名”还在等谁？",
-          "sourceSha256": "0a1a3df2177748d1e5639cf1be3b88b2ff374c12300505d7774e5aec19956c6f",
           "marks": [
             {
               "termId": "hydration",
@@ -392,10 +348,6 @@
           }
         },
         "p3-request": {
-          "number": 12,
-          "path": "/zh/read/p3-request/",
-          "title": "请求出门以后，谁签收了它？",
-          "sourceSha256": "cc02f3c0e6e77b1822e454267fc69348ad9e36cdf14b49299e1789beeb661a87",
           "marks": [],
           "routes": {
             "backend": {
@@ -406,10 +358,6 @@
           }
         },
         "04-api-contract": {
-          "number": 13,
-          "path": "/zh/read/04-api-contract/",
-          "title": "没有找到课程，还是没有查到结果？",
-          "sourceSha256": "1fc1da2e8c073643c532baa4993d2be5df9ce485a51aee5a83a8ef1d104acb25",
           "marks": [
             {
               "termId": "api-contract",
@@ -428,10 +376,6 @@
           }
         },
         "p3-turn-page": {
-          "number": 14,
-          "path": "/zh/read/p3-turn-page/",
-          "title": "第二页怎么又有那门课？",
-          "sourceSha256": "f3b77f76191c46cebb2a7ec9e9de3cdc92b5f15f997a6e5c4e86e11b1e282e14",
           "marks": [
             {
               "termId": "cursor",
@@ -444,10 +388,6 @@
           "routes": {}
         },
         "p3-private-handout": {
-          "number": 15,
-          "path": "/zh/read/p3-private-handout/",
-          "title": "两个学校都有一本《第一讲》",
-          "sourceSha256": "f68184dbd0388988190373445f983795c91b8e967ea1a54bb02c7854426c3cb6",
           "marks": [
             {
               "termId": "object-level-authorisation",
@@ -466,10 +406,6 @@
           }
         },
         "p3-callback": {
-          "number": 16,
-          "path": "/zh/read/p3-callback/",
-          "title": "转换商说“已完成”，老师就能打开了吗？",
-          "sourceSha256": "034911ab1f0195b2b0f18069a77338ebe0145ba8d687ee4ea691c201b7fd7a2a",
           "marks": [
             {
               "termId": "idempotent-processing",
@@ -489,10 +425,6 @@
           "routes": {}
         },
         "p3-new-file": {
-          "number": 17,
-          "path": "/zh/read/p3-new-file/",
-          "title": "新讲义上传到一半，旧的还能读吗？",
-          "sourceSha256": "42b77e387d8acef258a778e3da4d235c1349cdddac4006fcc899933ffcc36c56",
           "marks": [
             {
               "termId": "transaction",
@@ -505,10 +437,6 @@
           "routes": {}
         },
         "p4-derived": {
-          "number": 18,
-          "path": "/zh/read/p4-derived/",
-          "title": "昨天搜得到的讲义，今天还该在吗？",
-          "sourceSha256": "e5eb1810c9bda927d93dcbaa60767799c06f8afb7e7971b2b621c9c2c0eeedd2",
           "marks": [
             {
               "termId": "cache-invalidation",
@@ -521,10 +449,6 @@
           "routes": {}
         },
         "p4-enrolment-events": {
-          "number": 19,
-          "path": "/zh/read/p4-enrolment-events/",
-          "title": "按钮响了两声，教室里该摆几把椅子？",
-          "sourceSha256": "856da77c5567f24887c1d54155cf2fdc87d25e5bf729d0e034272eace112b703",
           "marks": [
             {
               "termId": "transaction",
@@ -543,10 +467,6 @@
           }
         },
         "p4-last-seat": {
-          "number": 20,
-          "path": "/zh/read/p4-last-seat/",
-          "title": "两个人、三份讲义，怎么数出了六个报名？",
-          "sourceSha256": "5a04f8e2321ef28c79d3c08ebc50a03be08c6fecea8a422d963953262905d7aa",
           "marks": [
             {
               "termId": "grain",
@@ -559,10 +479,6 @@
           "routes": {}
         },
         "p4-roll-call": {
-          "number": 21,
-          "path": "/zh/read/p4-roll-call/",
-          "title": "最后一把椅子，两个人同时伸手",
-          "sourceSha256": "254738d8d46597d2f21d93b4f5b63d62d1ce9b22ff34fabbf2de9f86912b832e",
           "marks": [
             {
               "termId": "transaction",
@@ -581,10 +497,6 @@
           }
         },
         "p4-who-owns-the-row": {
-          "number": 22,
-          "path": "/zh/read/p4-who-owns-the-row/",
-          "title": "换了课名，为什么要给三个人打电话？",
-          "sourceSha256": "2c0254a151714271cec51fde63c81de3d476980aa0974a9e095310a54b580f0e",
           "marks": [
             {
               "termId": "transaction",
@@ -597,18 +509,10 @@
           "routes": {}
         },
         "p4-sunday-report": {
-          "number": 23,
-          "path": "/zh/read/p4-sunday-report/",
-          "title": "周日的那一课，怎么算到了下星期？",
-          "sourceSha256": "5d9939d713029117f526212f6959e7e31664eec10a67c45d815dcdb62f87355f",
           "marks": [],
           "routes": {}
         },
         "p5-opening-time": {
-          "number": 24,
-          "path": "/zh/read/p5-opening-time/",
-          "title": "九点整，大家一起按下去",
-          "sourceSha256": "d5f3eaf19550a3d61342be27ca9772c44cf8742bf55b1108aeee767666c8c8af",
           "marks": [
             {
               "termId": "p95",
@@ -648,10 +552,6 @@
           }
         },
         "p5-first-minute": {
-          "number": 25,
-          "path": "/zh/read/p5-first-minute/",
-          "title": "九点零一分，队伍究竟还剩多少人？",
-          "sourceSha256": "dce6149f98a853f4ba179b0e5663a0174cebc89399f8132609f44235e17da9d0",
           "marks": [
             {
               "termId": "fifo",
@@ -677,10 +577,6 @@
           }
         },
         "p5-receipt": {
-          "number": 26,
-          "path": "/zh/read/p5-receipt/",
-          "title": "再试一次，用的是哪一次的号码？",
-          "sourceSha256": "7060ad233fba24ccc43a6237d2888588ed27c2d322c14772be2ef410fd5118ff",
           "marks": [
             {
               "termId": "idempotency-key",
@@ -713,10 +609,6 @@
           }
         },
         "p5-handout-job": {
-          "number": 27,
-          "path": "/zh/read/p5-handout-job/",
-          "title": "笔记本合上了，谁还在转那份讲义？",
-          "sourceSha256": "2e63a37b353112174ef078c37ac84de310c1739a5b8a1be4e8469db38604dfce",
           "marks": [
             {
               "termId": "lease",
@@ -736,10 +628,6 @@
           "routes": {}
         },
         "p5-two-imports": {
-          "number": 28,
-          "path": "/zh/read/p5-two-imports/",
-          "title": "百份讲义到了九十九份，老师该重传哪一本？",
-          "sourceSha256": "65c2321b20359b656f11eddd173aa9188076ec3cec86f8e2b7532ba661033d7e",
           "marks": [
             {
               "termId": "lease",
@@ -752,10 +640,6 @@
           "routes": {}
         },
         "p5-replay": {
-          "number": 29,
-          "path": "/zh/read/p5-replay/",
-          "title": "修好了搜索，能不能别再给老师寄一封信？",
-          "sourceSha256": "b060bd1f5269105acb10c3face314121ab09ee24799e59a7d7276f66900109cb",
           "marks": [
             {
               "termId": "transaction",
@@ -775,18 +659,10 @@
           "routes": {}
         },
         "p6-room": {
-          "number": 30,
-          "path": "/zh/read/p6-room/",
-          "title": "同一份程序，搬家以后少了什么？",
-          "sourceSha256": "70114d9fbc9f71637ce36be63f99d4b4a6d0a945c368528e0dd8e7b366851840",
           "marks": [],
           "routes": {}
         },
         "p6-recoverable-worker": {
-          "number": 31,
-          "path": "/zh/read/p6-recoverable-worker/",
-          "title": "转到第四页时，谁记得前三页？",
-          "sourceSha256": "1fa1c7758dead5e172e138e13fbd10fa791210d3e5ffde4692ade18a325cbd03",
           "marks": [
             {
               "termId": "checkpoint",
@@ -806,10 +682,6 @@
           "routes": {}
         },
         "p6-converter-change": {
-          "number": 32,
-          "path": "/zh/read/p6-converter-change/",
-          "title": "换了转换器，两所学校都得重来吗？",
-          "sourceSha256": "373ecebe58158615451c2b7095182a9875496f8f9a149da49690701752eda253",
           "marks": [
             {
               "termId": "lease",
@@ -822,18 +694,10 @@
           "routes": {}
         },
         "p6-cost": {
-          "number": 33,
-          "path": "/zh/read/p6-cost/",
-          "title": "文件都放对了，学校究竟在付哪几笔钱？",
-          "sourceSha256": "a7fea33f9f62ffa7ea6f9f753c1472b2bbcc27a268a4e067d434b56730ef1e8e",
           "marks": [],
           "routes": {}
         },
         "p6-compatible-change": {
-          "number": 34,
-          "path": "/zh/read/p6-compatible-change/",
-          "title": "新按钮上线那晚，旧页面还开着",
-          "sourceSha256": "e1dcbbfcec2327729fa9b3af5f3bb9dcd52b26dfcad3cc10301538e265ab6a15",
           "marks": [
             {
               "termId": "expand-and-contract",
@@ -846,10 +710,6 @@
           "routes": {}
         },
         "p6-release": {
-          "number": 35,
-          "path": "/zh/read/p6-release/",
-          "title": "上线以后，去王老师那边坐一会儿",
-          "sourceSha256": "5ff39e4eede5185d3ee3b9cb3c21269c1f35d37ab45d2c7d2731c61afd3befcb",
           "marks": [],
           "routes": {
             "product": {
@@ -860,10 +720,6 @@
           }
         },
         "p7-slow-search": {
-          "number": 36,
-          "path": "/zh/read/p7-slow-search/",
-          "title": "大家都说搜索慢，先看谁的钟？",
-          "sourceSha256": "d7926edd0450cf0f1a82e052fa6c02764e7c2aa636b0ee8855ce3ed27e396a99",
           "marks": [],
           "routes": {
             "frontend": {
@@ -874,10 +730,6 @@
           }
         },
         "p7-small-sample": {
-          "number": 37,
-          "path": "/zh/read/p7-small-sample/",
-          "title": "只有三条追踪，能说哪一次慢？",
-          "sourceSha256": "053d8139f0cf1c8c643f09dbfdcd68636a9ec48ad9f87f57bc6626d14c710717",
           "marks": [
             {
               "termId": "trace-sampling",
@@ -890,18 +742,10 @@
           "routes": {}
         },
         "p7-queue-incident": {
-          "number": 38,
-          "path": "/zh/read/p7-queue-incident/",
-          "title": "讲义找到了，另一份还在等预览",
-          "sourceSha256": "56c7a39f6ed7f27859a3467959f7ed241cb0e9d2c5e79edd90d2044a5981c9cb",
           "marks": [],
           "routes": {}
         },
         "p7-return-traffic": {
-          "number": 39,
-          "path": "/zh/read/p7-return-traffic/",
-          "title": "工人回来了，要一口气把门全打开吗？",
-          "sourceSha256": "a9b60299482ae5b8db0d809d134c932dfa38b0b4e9260b31ffb743049cf7df8a",
           "marks": [
             {
               "termId": "checkpoint",
@@ -914,10 +758,6 @@
           "routes": {}
         },
         "p7-restore": {
-          "number": 40,
-          "path": "/zh/read/p7-restore/",
-          "title": "备份是绿色的，名单能拿回来吗？",
-          "sourceSha256": "5da28b06e6e83697cc7785652265cd8b3120a392bccadcc8a58191a87e806b1e",
           "marks": [
             {
               "termId": "rpo",
@@ -950,10 +790,6 @@
           }
         },
         "p7-reopen": {
-          "number": 41,
-          "path": "/zh/read/p7-reopen/",
-          "title": "名单找回来了，可以开门了吗？",
-          "sourceSha256": "1481d8331a78728673dc93950f077fe98bd60db41d4d9c9d8491d6746547d336",
           "marks": [
             {
               "termId": "transaction",
@@ -980,10 +816,6 @@
           "routes": {}
         },
         "p8-ask": {
-          "number": 42,
-          "path": "/zh/read/p8-ask/",
-          "title": "“我能报这门课吗？”要请模型来答吗？",
-          "sourceSha256": "38c87ec56aa7dab693431b7fa040c48def310622894d100f4e8594e640c58e87",
           "marks": [
             {
               "termId": "pii",
@@ -996,10 +828,6 @@
           "routes": {}
         },
         "p8-reschedule": {
-          "number": 43,
-          "path": "/zh/read/p8-reschedule/",
-          "title": "我只是问周日有没有位子",
-          "sourceSha256": "52363c6d6d42d11556f9134372fb8f53477af957156207476c250d3b2d13ff60",
           "marks": [
             {
               "termId": "idempotency-key",
@@ -1025,18 +853,10 @@
           }
         },
         "p8-stream": {
-          "number": 44,
-          "path": "/zh/read/p8-stream/",
-          "title": "读到半句话，我还能换个问题吗？",
-          "sourceSha256": "0384f00d781dcac779dc3d4db9e149ecadc24dfdd871baf968900c0af32fb76c",
           "marks": [],
           "routes": {}
         },
         "p8-handout-answer": {
-          "number": 45,
-          "path": "/zh/read/p8-handout-answer/",
-          "title": "助手翻到的是谁的第十二页？",
-          "sourceSha256": "e5b1321b37c76cfb507f833331e9ebc7661627da0e9b37b6c54d5c64a662be1a",
           "marks": [
             {
               "termId": "rag",
@@ -1056,10 +876,6 @@
           "routes": {}
         },
         "p8-good-answer": {
-          "number": 46,
-          "path": "/zh/read/p8-good-answer/",
-          "title": "两版各答对三题，哪一版还能给学员用？",
-          "sourceSha256": "7501dbc752944c427f8a2dce73c864de9d71a54686a0e74038d537350bb80723",
           "marks": [
             {
               "termId": "evaluation-set",
@@ -1072,10 +888,6 @@
           "routes": {}
         },
         "p8-release-decision": {
-          "number": 47,
-          "path": "/zh/read/p8-release-decision/",
-          "title": "答得快了，怎么有更多人点了“问老师”？",
-          "sourceSha256": "eda82f4504e23253aee9ea89380adafcfd138cff6e0efe7a90c51bb49f913079",
           "marks": [],
           "routes": {
             "product": {
@@ -1086,18 +898,10 @@
           }
         },
         "P810": {
-          "number": 48,
-          "path": "/zh/read/after-ai-finishes/",
-          "title": "AI 写完以后，我们还需要做什么？",
-          "sourceSha256": "f2e6b280a3a45fd7e4b0a9da809b0a0ff9498611029be5b7f5ea61c6b52aa6db",
           "marks": [],
           "routes": {}
         },
         "p8-return-to-reader": {
-          "number": 49,
-          "path": "/zh/read/p8-return-to-reader/",
-          "title": "按钮很守信用，我却想回去改需求",
-          "sourceSha256": "63ff2caeac963c8e0ee06d661315ee40e57244399668be35555268a2d7a04449",
           "marks": [],
           "routes": {
             "product": {
@@ -1326,10 +1130,6 @@
       },
       "chapters": {
         "G01": {
-          "number": 1,
-          "path": "/read/a-page-and-a-system/",
-          "title": "What Is This Page Connected To?",
-          "sourceSha256": "c4d110ce0e97e4150a1bcb213585610be440dec53d81984ca297e4bfdf45ee98",
           "marks": [
             {
               "termId": "throughput",
@@ -1348,10 +1148,6 @@
           }
         },
         "F01": {
-          "number": 2,
-          "path": "/read/browser-foundations/",
-          "title": "How the Browser Builds a Page",
-          "sourceSha256": "d953baa21d8319c776c3815ec6af30de7aaa2aed51b003c25032a587085e09ae",
           "marks": [
             {
               "termId": "dom",
@@ -1377,18 +1173,10 @@
           }
         },
         "p1-course-boundaries": {
-          "number": 3,
-          "path": "/read/p1-course-boundaries/",
-          "title": "Does One More Handout Mean More Servers?",
-          "sourceSha256": "261c9a9fe86634a3ed7f995db14973c19fc73b76cde242b244b0079512a32505",
           "marks": [],
           "routes": {}
         },
         "p2-course-card": {
-          "number": 4,
-          "path": "/read/p2-course-card/",
-          "title": "The Title’s Half a Line Longer. Where’s the Button?",
-          "sourceSha256": "b4665271e148278991901915e92303cb3c427a7e5fff482f36c477a8535c872e",
           "marks": [
             {
               "termId": "layout",
@@ -1407,10 +1195,6 @@
           }
         },
         "p2-one-less-click": {
-          "number": 5,
-          "path": "/read/p2-one-less-click/",
-          "title": "The School Wants One Fewer Click",
-          "sourceSha256": "5de522615aedacf249cf23ffc7697daa9092a141925c3ce9e5d659e6f37e1e37",
           "marks": [
             {
               "termId": "paper-prototype",
@@ -1429,10 +1213,6 @@
           }
         },
         "05-enrolment-controls": {
-          "number": 6,
-          "path": "/read/05-enrolment-controls/",
-          "title": "Can I Still Check the Time After Pressing Enrol?",
-          "sourceSha256": "4a7ad32e1aa7a2effbd68bba7f45e9bdee0bbf0fa9214db02f3b06644727441e",
           "marks": [
             {
               "termId": "transaction",
@@ -1456,10 +1236,6 @@
           }
         },
         "06-colour-token-intent": {
-          "number": 7,
-          "path": "/read/06-colour-token-intent/",
-          "title": "We Changed the Enrolment Button’s Colour. Why Did the Link Change Too?",
-          "sourceSha256": "6505b8fca925f814ddc752265845d5735345f853e5a19cc528271285d8531577",
           "marks": [
             {
               "termId": "design-token",
@@ -1472,10 +1248,6 @@
           "routes": {}
         },
         "p2-component-state": {
-          "number": 8,
-          "path": "/read/p2-component-state/",
-          "title": "Both Switches Are On. Which One Does the Button Listen To?",
-          "sourceSha256": "0be57bd494d5a8a9ec53fed111a161ce54d2ddb4a53d53893335a0e326317d92",
           "marks": [
             {
               "termId": "paper-prototype",
@@ -1501,10 +1273,6 @@
           }
         },
         "p2-form-wait": {
-          "number": 9,
-          "path": "/read/p2-form-wait/",
-          "title": "I’ve Fixed My Email Address. Does That Last Press Still Count?",
-          "sourceSha256": "9fed88a76a9e458cedc0882d36d76685c597c6b6a6e0d70b7a8c621c97539b85",
           "marks": [],
           "routes": {
             "frontend": {
@@ -1515,10 +1283,6 @@
           }
         },
         "p2-two-windows": {
-          "number": 10,
-          "path": "/read/p2-two-windows/",
-          "title": "I’m Enrolled on the Left. Why Can I Still Enrol on the Right?",
-          "sourceSha256": "2777e7e0180cee07eb0f30a4f93325e9191345a24e5e5a06081204bf5a79a61e",
           "marks": [
             {
               "termId": "cache-invalidation",
@@ -1537,10 +1301,6 @@
           }
         },
         "p2-first-screen": {
-          "number": 11,
-          "path": "/read/p2-first-screen/",
-          "title": "The Course Description Is Here. What’s My Enrolments Waiting For?",
-          "sourceSha256": "bfd8157c50366a2b841f6f6d365613a4cabe01cb409f6f4d795c190988c1c517",
           "marks": [
             {
               "termId": "hydration",
@@ -1566,10 +1326,6 @@
           }
         },
         "p3-request": {
-          "number": 12,
-          "path": "/read/p3-request/",
-          "title": "Once a Request Leaves, Who Signs for It?",
-          "sourceSha256": "3e6971dda159e7bc5bda3eab2e969920691f9dcd413e567ef8f0655acf34286f",
           "marks": [],
           "routes": {
             "backend": {
@@ -1580,10 +1336,6 @@
           }
         },
         "04-api-contract": {
-          "number": 13,
-          "path": "/read/04-api-contract/",
-          "title": "Did We Find No Courses, or Did the Search Fail?",
-          "sourceSha256": "cc40a55e9986c6c80250e2156965a900dab86a44168b656d68aaf6bf5465ea68",
           "marks": [
             {
               "termId": "api-contract",
@@ -1602,10 +1354,6 @@
           }
         },
         "p3-turn-page": {
-          "number": 14,
-          "path": "/read/p3-turn-page/",
-          "title": "Why Is That Course on the Second Page Too?",
-          "sourceSha256": "ff73aa391fd8beeb15bffed36bf9ef6ec939e67f71a30ab845b59363a7964cb1",
           "marks": [
             {
               "termId": "cursor",
@@ -1618,10 +1366,6 @@
           "routes": {}
         },
         "p3-private-handout": {
-          "number": 15,
-          "path": "/read/p3-private-handout/",
-          "title": "Both Schools Have a Handout Called Lesson One",
-          "sourceSha256": "c29bdd5228795151fe860cd343f23e78581201ee061894862730fee42cc47cb5",
           "marks": [
             {
               "termId": "object-level-authorisation",
@@ -1640,10 +1384,6 @@
           }
         },
         "p3-callback": {
-          "number": 16,
-          "path": "/read/p3-callback/",
-          "title": "The Converter Says It’s Done. Can the Teacher Open It Yet?",
-          "sourceSha256": "f63e229c9968ea6536bf4c5260166c5dac0e544a111087f3590a03c0007fd246",
           "marks": [
             {
               "termId": "idempotent-processing",
@@ -1663,10 +1403,6 @@
           "routes": {}
         },
         "p3-new-file": {
-          "number": 17,
-          "path": "/read/p3-new-file/",
-          "title": "If the New Handout Stops Halfway Up, Can We Still Read the Old One?",
-          "sourceSha256": "d1ca6d7d71b8074f35c35a0a76fc679bf618d43400e8a682f2e856bebebd6ddc",
           "marks": [
             {
               "termId": "transaction",
@@ -1679,10 +1415,6 @@
           "routes": {}
         },
         "p4-derived": {
-          "number": 18,
-          "path": "/read/p4-derived/",
-          "title": "Should Yesterday’s Handout Still Come Up in Search?",
-          "sourceSha256": "3fe506e85732fc029ddd661785dcf6659dd0da14a0cacfb4f75e81a29551ae9a",
           "marks": [
             {
               "termId": "cache-invalidation",
@@ -1695,10 +1427,6 @@
           "routes": {}
         },
         "p4-enrolment-events": {
-          "number": 19,
-          "path": "/read/p4-enrolment-events/",
-          "title": "Two Clicks. How Many Chairs Shall We Put Out?",
-          "sourceSha256": "8aaa01f2e68834026c64ff91eaba26eb3a4d02499cdc609c901a038ec648931c",
           "marks": [
             {
               "termId": "transaction",
@@ -1717,10 +1445,6 @@
           }
         },
         "p4-last-seat": {
-          "number": 20,
-          "path": "/read/p4-last-seat/",
-          "title": "Two Students, Three Handouts. How Did We Count Six Enrolments?",
-          "sourceSha256": "cbbcfe6d079325b069b14dccff8100909b3c39a6aec90d8fc7f1750e65129c79",
           "marks": [
             {
               "termId": "grain",
@@ -1733,10 +1457,6 @@
           "routes": {}
         },
         "p4-roll-call": {
-          "number": 21,
-          "path": "/read/p4-roll-call/",
-          "title": "One Chair Left, Two Hands Reaching",
-          "sourceSha256": "dccf357321fc9f6f20ae21d58de8a1f9937ff36ac68839a357060deb1fea2d48",
           "marks": [
             {
               "termId": "transaction",
@@ -1755,10 +1475,6 @@
           }
         },
         "p4-who-owns-the-row": {
-          "number": 22,
-          "path": "/read/p4-who-owns-the-row/",
-          "title": "We Renamed the Course. Why Do We Have to Call Three People?",
-          "sourceSha256": "db3482c74480bf94351896074b87588c7017608639f58ea95ccf36d2d92fe82a",
           "marks": [
             {
               "termId": "transaction",
@@ -1771,18 +1487,10 @@
           "routes": {}
         },
         "p4-sunday-report": {
-          "number": 23,
-          "path": "/read/p4-sunday-report/",
-          "title": "How Did Sunday’s Class End Up in Next Week’s Report?",
-          "sourceSha256": "6ccfb2c83adf623babf10f65db96fac46ef84ff0fbdd83410f1d482bc6329ff5",
           "marks": [],
           "routes": {}
         },
         "p5-opening-time": {
-          "number": 24,
-          "path": "/read/p5-opening-time/",
-          "title": "At Nine on the Dot, Everyone Presses the Button",
-          "sourceSha256": "9151f481ac60ba811856559e8cf324b36c05f6e839d523609c7665e89a120551",
           "marks": [
             {
               "termId": "p95",
@@ -1822,10 +1530,6 @@
           }
         },
         "p5-first-minute": {
-          "number": 25,
-          "path": "/read/p5-first-minute/",
-          "title": "It’s One Minute Past Nine. Who’s Still in the Queue?",
-          "sourceSha256": "b8b1fa875f10dc9144bae34c2ee0d1b46fe2c46e0ca8c7d4ab470231157c7358",
           "marks": [
             {
               "termId": "fifo",
@@ -1851,10 +1555,6 @@
           }
         },
         "p5-receipt": {
-          "number": 26,
-          "path": "/read/p5-receipt/",
-          "title": "Which Number Do I Use When I Try Again?",
-          "sourceSha256": "1980e5306414f63feb11f61092b41bfba7887edcbc036eca3d1dbdbc39d7b994",
           "marks": [
             {
               "termId": "idempotency-key",
@@ -1887,10 +1587,6 @@
           }
         },
         "p5-handout-job": {
-          "number": 27,
-          "path": "/read/p5-handout-job/",
-          "title": "The Laptop’s Shut. Who’s Still Making the Preview?",
-          "sourceSha256": "e6da2d930beea45721196abfa5483b41ba32cd527e861460d36e32b508c6b65f",
           "marks": [
             {
               "termId": "lease",
@@ -1910,10 +1606,6 @@
           "routes": {}
         },
         "p5-two-imports": {
-          "number": 28,
-          "path": "/read/p5-two-imports/",
-          "title": "Ninety-nine of a Hundred Handouts Made It. Which One Does She Send Again?",
-          "sourceSha256": "401d2b7a7c2118309e167498e216f0cd9dd2e5f8044c4dfcad5c4b85be341229",
           "marks": [
             {
               "termId": "lease",
@@ -1926,10 +1618,6 @@
           "routes": {}
         },
         "p5-replay": {
-          "number": 29,
-          "path": "/read/p5-replay/",
-          "title": "We’ve Fixed Search. Can We Leave the Teacher’s Inbox Alone?",
-          "sourceSha256": "2de00acd328765852676214dc7e2f78851a0240bf7e0abe7620cf4d31e77055b",
           "marks": [
             {
               "termId": "transaction",
@@ -1949,18 +1637,10 @@
           "routes": {}
         },
         "p6-room": {
-          "number": 30,
-          "path": "/read/p6-room/",
-          "title": "What Got Left Behind When We Moved the Same Application?",
-          "sourceSha256": "4c5d7f0a5df005711fd69e00f70601b2f3ec3bad16c9af229138cd3267302bc0",
           "marks": [],
           "routes": {}
         },
         "p6-recoverable-worker": {
-          "number": 31,
-          "path": "/read/p6-recoverable-worker/",
-          "title": "At Page Four, Who Remembers the First Three?",
-          "sourceSha256": "6fa0432e1bee18d664d606dc4866b577e22c70588cc5a1cdc6713f45a4afe2e5",
           "marks": [
             {
               "termId": "checkpoint",
@@ -1980,10 +1660,6 @@
           "routes": {}
         },
         "p6-converter-change": {
-          "number": 32,
-          "path": "/read/p6-converter-change/",
-          "title": "We Changed the Converter. Do Both Schools Have to Start Again?",
-          "sourceSha256": "0437bd2d2bb4631d5177a0dcc7928fbe7e0106dc41e238a9bc38122306f3c372",
           "marks": [
             {
               "termId": "lease",
@@ -1996,18 +1672,10 @@
           "routes": {}
         },
         "p6-cost": {
-          "number": 33,
-          "path": "/read/p6-cost/",
-          "title": "The Files Are in the Right Place. What’s the School Paying For?",
-          "sourceSha256": "67c7ff0400cff7fc4d1e5831dbc4c59910230a465daaa19a8bdc14d4d21436f1",
           "marks": [],
           "routes": {}
         },
         "p6-compatible-change": {
-          "number": 34,
-          "path": "/read/p6-compatible-change/",
-          "title": "The New Button Went Live. Yesterday’s Page Is Still Open",
-          "sourceSha256": "a94622855160f70cf1c69f566e094bf139bf5daa5f1ddb87631ca95cef34cef4",
           "marks": [
             {
               "termId": "expand-and-contract",
@@ -2020,10 +1688,6 @@
           "routes": {}
         },
         "p6-release": {
-          "number": 35,
-          "path": "/read/p6-release/",
-          "title": "After the Release, Go and Sit With Ms Wang",
-          "sourceSha256": "4ae7a4d4bcb14cf9722b1c2534af60c0328be565f2fc4ddb738f6ce117f5d1e4",
           "marks": [],
           "routes": {
             "product": {
@@ -2034,10 +1698,6 @@
           }
         },
         "p7-slow-search": {
-          "number": 36,
-          "path": "/read/p7-slow-search/",
-          "title": "Search Is Slow. Whose Clock Should We Look At?",
-          "sourceSha256": "aea1d90776de62f275e3d08a22f52d6349b4f7619cb357a81d5e7980da8c9b93",
           "marks": [],
           "routes": {
             "frontend": {
@@ -2048,10 +1708,6 @@
           }
         },
         "p7-small-sample": {
-          "number": 37,
-          "path": "/read/p7-small-sample/",
-          "title": "Three Traces. Which Search Was Slow?",
-          "sourceSha256": "fcd662876d49d8cf303482b32ede0ca77908587fff7efac47226744c94909106",
           "marks": [
             {
               "termId": "trace-sampling",
@@ -2064,18 +1720,10 @@
           "routes": {}
         },
         "p7-queue-incident": {
-          "number": 38,
-          "path": "/read/p7-queue-incident/",
-          "title": "One Handout Found. Another Is Still Waiting for a Preview",
-          "sourceSha256": "6dd57435cd2c0a4f24a86cc8965d316404e972028d070c22a2e5d84b4e4b0763",
           "marks": [],
           "routes": {}
         },
         "p7-return-traffic": {
-          "number": 39,
-          "path": "/read/p7-return-traffic/",
-          "title": "The Workers Are Back. Do We Open the Doors All the Way?",
-          "sourceSha256": "837fe3458c86cc28bbed638c6633b337450a5c8a4ae69273702d43842b8074a1",
           "marks": [
             {
               "termId": "checkpoint",
@@ -2088,10 +1736,6 @@
           "routes": {}
         },
         "p7-restore": {
-          "number": 40,
-          "path": "/read/p7-restore/",
-          "title": "The Backup Is Green. Can We Get the Roll Back?",
-          "sourceSha256": "665eef6e8d0d764688af06cb9076ecf0e58aa4ab639e6939ecdd364ab134d61f",
           "marks": [
             {
               "termId": "rpo",
@@ -2124,10 +1768,6 @@
           }
         },
         "p7-reopen": {
-          "number": 41,
-          "path": "/read/p7-reopen/",
-          "title": "We’ve Found the Roll. Can We Open the Door?",
-          "sourceSha256": "7f9ac4dd3b34c3150214ddb22a11a6c4bb14ebd1c5101dc33352106d2cb053e8",
           "marks": [
             {
               "termId": "transaction",
@@ -2154,10 +1794,6 @@
           "routes": {}
         },
         "p8-ask": {
-          "number": 42,
-          "path": "/read/p8-ask/",
-          "title": "“Can I Enrol in This Course?” Should a Model Answer That?",
-          "sourceSha256": "c48566bce739ac4eeeb856b8776d949a8e3003490e31af79589c9011cb33245e",
           "marks": [
             {
               "termId": "pii",
@@ -2170,10 +1806,6 @@
           "routes": {}
         },
         "p8-reschedule": {
-          "number": 43,
-          "path": "/read/p8-reschedule/",
-          "title": "I Only Asked If There Was a Place on Sunday",
-          "sourceSha256": "1ba79e1baeacdb609581758ca29d9d9aeb2af0428192a2c7085d7e3befd9133f",
           "marks": [
             {
               "termId": "idempotency-key",
@@ -2199,18 +1831,10 @@
           }
         },
         "p8-stream": {
-          "number": 44,
-          "path": "/read/p8-stream/",
-          "title": "Can I Ask Something Else Halfway Through a Sentence?",
-          "sourceSha256": "98386758de70a2c97da8496c24a82e40de3c0921f7cfe8af694c2bafc10221de",
           "marks": [],
           "routes": {}
         },
         "p8-handout-answer": {
-          "number": 45,
-          "path": "/read/p8-handout-answer/",
-          "title": "Whose Page Twelve Did the Assistant Open?",
-          "sourceSha256": "bb03e4585f2f85a99052370890bd5c71f1b84ec748f0f45f52f2ae953d8f081d",
           "marks": [
             {
               "termId": "rag",
@@ -2223,10 +1847,6 @@
           "routes": {}
         },
         "p8-good-answer": {
-          "number": 46,
-          "path": "/read/p8-good-answer/",
-          "title": "Both Versions Got Three Right. Which One Can We Give to Students?",
-          "sourceSha256": "189ed557d71354611385784b5a803b562973f417afa341d753d9eabffae66a23",
           "marks": [
             {
               "termId": "evaluation-set",
@@ -2239,10 +1859,6 @@
           "routes": {}
         },
         "p8-release-decision": {
-          "number": 47,
-          "path": "/read/p8-release-decision/",
-          "title": "The Answer Came Faster. Why Did More Students Ask the Teacher?",
-          "sourceSha256": "847a9fc11de1730d2633ad9730685b94e3261ef2bdd5446d2a54f74a6f85e0d4",
           "marks": [],
           "routes": {
             "product": {
@@ -2253,18 +1869,10 @@
           }
         },
         "P810": {
-          "number": 48,
-          "path": "/read/after-ai-finishes/",
-          "title": "Once AI Has Written the Code, What’s Left for Us?",
-          "sourceSha256": "a5359460a154d5ac8aa6fbe94db46ac0f397c8004b543023b5abe242c96cabab",
           "marks": [],
           "routes": {}
         },
         "p8-return-to-reader": {
-          "number": 49,
-          "path": "/read/p8-return-to-reader/",
-          "title": "The Button Kept Its Promise. I Wanted to Change the Request",
-          "sourceSha256": "b6f1e290ad9117eb1ec4d6638ddcd8e76bd6f29caf597dd1612c8978c03edc55",
           "marks": [],
           "routes": {
             "product": {

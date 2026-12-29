@@ -6,15 +6,14 @@ import { readingLocator } from '../site/content/reading-locator.ts';
 import { parseReadingPosition, resolveReadingPosition, readingStorageKey } from '../site/reading-progress/model.ts';
 import published from '../site/reading-progress/published-sections.json' with { type: 'json' };
 import { createReadingStore } from '../site/reading-progress/store.ts';
-import { legacyHeadingAliases } from '../site/content/manifest.ts';
+import { chapterManifest, legacyHeadingAliases } from '../site/content/manifest.ts';
 
 const chapters = (await loadBook()).map(readingLocator);
 const chapter = chapters[1];
 const position = { version: 1 as const, chapterId: chapter.chapterId, headingId: chapter.headings[1].id, sourceHash: chapter.sourceHash };
 
 test('Continue projects only current public identities and live headings from approved sources', () => {
-  assert.equal(chapters.length, 51);
-  assert.deepEqual(chapters.slice(0, 3).map(item => item.chapterId), ['opening', 'G01', 'F01']);
+  assert.deepEqual(chapters.map(item => item.chapterId), chapterManifest.map(entry => entry.id));
   for (const item of chapters) {
     assert.deepEqual(Object.keys(item).sort(), ['chapterId', 'headings', 'href', 'sourceHash', 'title']);
     assert.ok(item.headings.length >= 1);

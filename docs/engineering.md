@@ -11,7 +11,7 @@ There is no server, database or account. Everything a reader opens is a file mad
 | Step | Owner | Guarantee |
 | --- | --- | --- |
 | Manuscripts | `book/` | Approved Markdown. The site never edits it. |
-| Load | [`site/content/`](../site/content/) | Each source must match its recorded SHA-256, order and identity. A mismatch stops the build. |
+| Load | [`site/content/`](../site/content/) | Order and identity come from the lists, and each current text's SHA-256 from its file. Only the archived first edition, the PDFs and the reviewed figures have a written one, and there a mismatch stops the build. After an edit, `npm run codegen` names the English chapters that are behind, and any glossary mark or margin note that lost its words. |
 | Build | [`site/app/`](../site/app/) | Next.js writes static HTML, search indexes, feeds and the sitemap to `site/out/`. |
 | Verify | [`verify-export.ts`](../scripts/verify-export.ts) | Reads the export and checks pages, links, figures, search and language. |
 | Release | [`release-metadata.ts`](../scripts/release-metadata.ts), [`public-smoke.ts`](../scripts/public-smoke.ts) | Records the commit and hashes, then checks the live site against them. See the [release guide](release.md). |
@@ -38,15 +38,15 @@ A layer may import from the ones above it in this table, never from the ones bel
 
 1. Add the record to `works`. Its key is the stable ID. The ID and `path` never change after publication, because links, reading places and bookmarks use them. Title, order and section can change.
 2. Declare the work's own `rights`: licence, author and year. Without them the build stops, for a draft too. Nothing inherits the books' licence.
-3. Put the texts in `book/editions/<id>/<language>/` and the two notes in `book/editions/about/`, and list them all in [`index.json`](../book/editions/index.json) with their SHA-256.
+3. Put the texts in `book/editions/<id>/<language>/` and the two notes in `book/editions/about/`, and list them all in [`index.json`](../book/editions/index.json) in reading order.
 4. Keep `visibility: 'draft'`. This hides a work from the site, not from GitHub: this repository is public, so text that must stay private does not belong here. Keep a draft's cover out of `site/public`, which is copied whole. The build stops if it finds one there.
-5. To publish, move the cover into `site/public/covers/`, change the word to `published` and run `npm run check`. The type check names the home page lists that need a line about the work. Then update the counts and lists of published books in the tests, `verify-export.ts` and `public-smoke.ts`. They are fixed on purpose, so that nothing is published by accident.
+5. To publish, move the cover into `site/public/covers/`, change the word to `published` and run `npm run check`. The type check names the home page lists that need a line about the work. Then update the lists of published books in the tests, `verify-export.ts` and `public-smoke.ts`. They are fixed on purpose, so that no work is published by accident. A new chapter needs none of this.
 
 **A second language is content and one record.** Every page, link, search result and check reads the register, so nothing opens until the record changes (**checked**), and then the whole edition must be there. For the English edition of the guide:
 
 1. Put the 21 texts in `book/editions/guide/en/`, `00.md` to `20.md`, and the two notes in `book/editions/about/`: `guide-en.md` and `guide-en-known-issues.md`.
-2. List them in `index.json`: one row in `books`, 21 in `entries` and two in `about`, with their SHA-256. Each text keeps the slug, kind, number, part and `draft` of the Chinese one, and has its own title, part title and label: Preface, Chapter 1 to 19, Afterword. Rows for an unregistered language are ignored.
-3. In `works.ts`, move the title and cover from `named.en` to `editions.en`, and add its short name, `scope`, `status`, `stage` and `pieces`.
+2. List them in `index.json`: one row in `books`, 21 in `entries` and two in `about`. Each text keeps the slug, kind, number, part and `draft` of the Chinese one, and has its own title, part title and label: Preface, Chapter 1 to 19, Afterword. Rows for an unregistered language are ignored.
+3. In `works.ts`, move the title and cover from `named.en` to `editions.en`, and add its short name, `scope`, `status` and `stage`.
 4. `drafts` in the same record names the texts that open with a draft notice, in every language. When a text is reviewed, remove it there and in both languages' rows.
 5. Correct the places that say there is no such edition: `guide-zh-known-issues.md` and `README.md`. An update note in `published-log.ts` is optional. Then add the edition to `lasting` in `public-smoke.ts`, which keeps it from disappearing later.
 
@@ -65,8 +65,7 @@ A work opens in the shared reader below `/books/`. Another address or a new sect
    - `series`: `{ "id": "harbour", "place": 2 }`;
    - `origin`: `original`, `continuation` or `translation`. The last two need a `credit` naming the source, in a language that is published. A credit is not a permission, so settle the rights first;
    - `note`: what a reader may want to know before starting, per language;
-   - `places`: `{ "13": 2 }` shows `13.md` as chapter 2, for a chapter written later that belongs earlier;
-   - `moved`: `{ "03": "05" }` for a published chapter whose file has another number now, one that was never used. Publish `05` in the same command, with exactly the same text; only the title may differ. A revision is a second command. Its old address, saved places and bookmarks lead to the new one.
+   - `places`: `{ "13": 2 }` shows `13.md` as chapter 2, for a chapter written later that belongs earlier. A published chapter keeps its number. To change it, withdraw the chapter and publish it under a number that was never used.
 4. `npm run shelf preview` shows the private books at the addresses it prints. `npm run shelf:samples 12` shows the shelf at `/zh/shelf/` with that many invented books instead, to look at 1, 3, 12 or 200. They live in a temporary folder that goes when the preview stops.
 5. `npm run shelf publish paper-boat 01 02` shows everything that becomes public and what stays private, and writes to [`book/shelf`](../book/shelf/) after a typed yes. A script adds `-- --yes`. Run it again for a later chapter or a correction, or with `details` instead of chapter numbers when only `book.json` or the cover changed.
 6. Check what a push would make public, as below. Read the list that `npm run codegen` prints, then run `npm run check`. The list, the counts, search, sitemap and release checks all follow the folders.
@@ -86,7 +85,7 @@ Publishing builds and checks the whole shelf in `.artifacts/shelf/` and exchange
 - `book/shelf` refuses an unknown field; a loose or hidden file, a link or a folder where a file belongs; a folder with a chapter's or a cover's name; any PDF, because nothing makes or serves one for these books yet; and a cover that is broken, has the wrong ending, or holds metadata or data after the picture;
 - a language without a public text takes no title, line, note, credit or cover from the private book, also after it was withdrawn, restored and withdrawn again. Its notice keeps the last title that was public. The author's name is public in both languages for every book;
 - a published number refuses a text with another title and fewer than a fifth of the same paragraphs. A text that passes counts as a revision, so a stranger under an old title is for the author to see;
-- `moved` is refused when the target was ever used in that language, when two chapters move to one number, when anything but the title or the line endings differs in any language, and with `details`. 02 and 002 are one chapter, and a second spelling is refused;
+- a withdrawn number is refused for any new text. 02 and 002 are one chapter, and a second spelling is refused;
 - two processes at once: the second is refused while the first one is still reading.
 
 [`release-metadata.test.ts`](../tests/release-metadata.test.ts) refuses an export whose `shelf-files/` lacks a file of the present shelf, has another content, or also holds an old cover or a note.

@@ -34,7 +34,6 @@ test('every written checklist, path and topic is found by its title, before anyt
     ...written.map(list => ({ title: list.name, href: listPath(list.slug) })),
     ...written.flatMap(list => list.topics.flatMap(({ id }) => practiceTopic(id) ? [{ title: practiceTopic(id)!.name, href: canonicalTopicPath(list, id) }] : [])),
   ];
-  assert.ok(titles.length > 100);
   for (const { title, href } of titles) {
     const [group] = chinese(title, ['practice', 'books']);
     assert.equal(group.section, 'practice', title);

@@ -12,12 +12,10 @@ const types: Record<string, string> = {
   '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 
-type PreviewAsset = { body: Buffer; contentType: string };
 type PreviewOptions = {
   directory?: string;
   basePath?: string;
   port?: number;
-  localOverlay?: { assets: ReadonlyMap<string, PreviewAsset>; decorate(bytes: Buffer): Buffer };
 };
 
 export function listeningPort(server: Server): number {
@@ -27,7 +25,7 @@ export function listeningPort(server: Server): number {
 }
 
 // Local test tooling only: never serve the repository, list directories or follow escaping symlinks.
-export async function createStaticPreview({ directory = output, basePath = '', port = 4179, localOverlay }: PreviewOptions = {}) {
+export async function createStaticPreview({ directory = output, basePath = '', port = 4179 }: PreviewOptions = {}) {
   const prefix = parseBasePath(basePath);
   const root = await realpath(directory);
   const inside = (candidate: string) => candidate.startsWith(`${root}${path.sep}`);
@@ -53,18 +51,13 @@ export async function createStaticPreview({ directory = output, basePath = '', p
     if (prefix && decoded === prefix) return send(308, fallback, types['.html'], { Location: `${prefix}/` });
     if (prefix && !decoded.startsWith(`${prefix}/`)) return send(404, fallback);
     const pathname = decoded.slice(prefix.length);
-    const virtual = localOverlay?.assets.get(pathname);
-    if (virtual) return send(200, virtual.body, virtual.contentType);
     let target = path.resolve(root, `.${pathname}`);
     if (!inside(target) && target !== root) return send(404, fallback);
     try {
       if ((await stat(target)).isDirectory()) target = path.join(target, 'index.html');
       target = await realpath(target);
       if (!inside(target) || !(await stat(target)).isFile()) return send(404, fallback);
-      const extension = path.extname(target);
-      const bytes = await readFile(target);
-      const body = extension === '.html' && localOverlay ? localOverlay.decorate(bytes) : bytes;
-      return send(200, body, types[extension] || 'application/octet-stream');
+      return send(200, await readFile(target), types[path.extname(target)] || 'application/octet-stream');
     } catch (error) {
       if (error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' &&
         ['ENOENT', 'ENOTDIR', 'EACCES'].includes(error.code)) return send(404, fallback);

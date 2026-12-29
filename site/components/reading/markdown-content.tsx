@@ -56,7 +56,7 @@ function ParagraphBlock({ node, sharing, locale, noteLead, children }: BlockCont
   }
   const paragraph = <p id={node.data?.passageId} data-passage-section={node.data?.sectionId} tabIndex={-1}>{children}</p>;
   const note = sharing.bookId === 'work' && node.data?.passageId &&
-    marginNote(sharing.chapterId, locale, sharing.sourceHash, node.data.passageId);
+    marginNote(sharing.chapterId, locale, node.data.passageId);
   if (!note) return paragraph;
   const label = locale === 'zh' ? '注' : 'Note';
   return <div className="chapter-note-pair">

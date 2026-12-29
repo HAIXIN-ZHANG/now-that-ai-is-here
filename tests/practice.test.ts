@@ -33,7 +33,7 @@ test('checklists have unique addresses and cover every topic once, in order', ()
 
 test('the project borrows topics in its own order without a second public address', () => {
   const ids = practiceProject.topics.map(topic => topic.id);
-  assert.equal(new Set(ids).size, 25);
+  assert.equal(new Set(ids).size, ids.length);
   const own = ids.filter(id => !practiceLists.some(list => list.topics.some(topic => topic.id === id)));
   assert.deepEqual(own, ['signup-page-put-it-together']);
   // Version one must stay complete: it is the page's strongest suggestion.

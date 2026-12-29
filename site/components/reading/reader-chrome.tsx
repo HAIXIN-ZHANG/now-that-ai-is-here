@@ -6,7 +6,6 @@ import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { bookCatalog, inCatalogue, readingRoot, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
-import type { FormerChapters } from '../../reading-progress/model.ts';
 import { getMessages } from '../../config/i18n.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { site } from '../../config/site.ts';
@@ -36,8 +35,8 @@ export type ReaderChapter = {
   bookId: BookId;
   /** Set for a shelf book, which the catalogue does not list. */
   bookTitle?: string;
-  /** Numbers of a shelf book's chapters that moved or were withdrawn. */
-  former?: FormerChapters;
+  /** Numbers of a shelf book's withdrawn chapters. */
+  withdrawn?: readonly string[];
   title: string;
   sourceHash: string;
   language?: ChapterLanguage;
@@ -226,7 +225,7 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
         <div ref={settingsControl} {...settingsFocus}>
           <SettingsControl locale={locale} mobile={mobile} />
         </div>
-        <ReaderBookmarkList locale={locale} bookmarks={bookmarks} continuation={continuation} sheet={mobile} former={chapter.former} />
+        <ReaderBookmarkList locale={locale} bookmarks={bookmarks} continuation={continuation} sheet={mobile} withdrawn={chapter.withdrawn} />
       </div>
       {next && <EndDock locale={locale} next={next} shown={showNext} showTools={event => { showTools(event); restoreTools(); }} />}
       {/* One number stays mounted across both dock states. */}

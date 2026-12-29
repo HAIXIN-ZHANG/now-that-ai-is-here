@@ -31,7 +31,6 @@ export async function headingPages() {
   }
   const work = await getRevisedBook();
   const english = await getReaderEnglishProofs();
-  assert.equal(work.length, 51);
   assert.equal(english.length, work.length);
   for (const { entry } of [...work, ...english.map(item => item.body)]) {
     const { locale, title, sha256, part } = entry;

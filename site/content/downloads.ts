@@ -1,5 +1,6 @@
 import revisedVolumeOneA5 from './volume-one-revised-a5.json' with { type: 'json' };
 import type { Locale } from '../config/i18n.ts';
+import { revisedSincePrint } from '../config/published.ts';
 
 export const volumeOnePdf = {
   path: '/downloads/volume-one-zh-a5.pdf',
@@ -19,18 +20,36 @@ export const revisedPdfPrint = {
 export const revisedPdfReference =
   `${revisedVolumeOnePdf.editionCode} · ${revisedPdfPrint.zh} · SHA-256 ${revisedVolumeOnePdf.sha256.slice(0, 12)}…`;
 
+const listed = (items: readonly unknown[]) => [items.slice(0, -1).join(', '), items.at(-1)].filter(Boolean).join(' and ');
+
+/** Names the chapters that are newer on the website: "5、43–46、48" or "5, 43–46 and 48". */
+export function printDifferences(locale: Locale, changed: readonly (number | 'opening' | 'closing')[] = revisedSincePrint) {
+  if (!changed.length) return '';
+  const zh = locale === 'zh', numbers = changed.filter(item => typeof item === 'number');
+  const runs = numbers.filter(n => !numbers.includes(n - 1)).map(first => {
+    let last = first;
+    while (numbers.includes(last + 1)) last++;
+    return first === last ? `${first}` : `${first}–${last}`;
+  });
+  const chapters = zh ? `第 ${runs.join('、')} 章`
+    : `Chapter${numbers.length > 1 ? 's' : ''} ${listed(runs)}`;
+  const named = [changed.includes('opening') && (zh ? '序言' : 'the preface'), numbers.length && chapters, changed.includes('closing') && (zh ? '尾声' : 'the closing')]
+    .filter(Boolean);
+  return zh ? `，不含网页版${named.join('、')}的新修订` : ` Excludes web revisions to ${listed(named)}.`;
+}
+
 // The label stands alone in a sentence or a directory. The footer splits it into a name and a detail line.
 export function volumeOneDownloadLinks(locale: Locale) {
-  const zh = locale === 'zh';
+  const zh = locale === 'zh', differences = printDifferences(locale);
   return [
     {
       edition: 'revised',
       path: revisedVolumeOnePdf.path,
-      label: zh ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}，不含网页版第 5、43–46、48 章的新修订）`
-        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}). Excludes web revisions to Chapters 5, 43–46 and 48.`,
+      label: zh ? `下载修订版 PDF（${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · ${revisedPdfPrint.zh}${differences}）`
+        : `A5 PDF · Chinese revised edition (${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}).${differences}`,
       name: zh ? 'PDF · 第一册 · 修订版' : 'PDF · Volume I · Chinese revised edition',
-      detail: zh ? `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · 含${revisedPdfPrint.zh}，不含网页版第 5、43–46、48 章的新修订`
-        : `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}. Excludes web revisions to Chapters 5, 43–46 and 48.`,
+      detail: zh ? `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} 页 · 含${revisedPdfPrint.zh}${differences}`
+        : `${revisedVolumeOnePdf.editionCode} · ${revisedVolumeOnePdf.pages} pages · ${revisedPdfPrint.en}.${differences}`,
     },
     {
       edition: 'first',

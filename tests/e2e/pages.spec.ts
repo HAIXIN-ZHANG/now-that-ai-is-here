@@ -91,7 +91,6 @@ test('the guide is offered in the languages it has, and says which chapters are 
   if (!guideInEnglish) await expect(guide.locator('a')).toHaveCount(0);
   for (const [root, draft, notice] of [['/zh', '初稿', '初稿 · 作者修订中'], ...guideInEnglish ? [['', 'Draft', 'Draft · The author is still revising']] : []]) {
     await open(page, root + '/books/production-guide/read/');
-    await expect(page.locator('.available-chapters a')).toHaveCount(21);
     await expect(page.locator('.available-chapters a', { has: page.getByText(draft, { exact: true }) })).toHaveCount(3);
     await open(page, root + '/books/production-guide/read/incident/');
     await expect(page.locator('.reader-adaptation-note')).toHaveText(notice);

@@ -1,3 +1,4 @@
+import index from '../../book/editions/index.json' with { type: 'json' };
 import type { Locale } from './i18n.ts';
 import { ccBySa, penName, type Rights } from './rights.ts';
 
@@ -23,8 +24,6 @@ type Edition = Name & {
   status: string;
   /** Set while the text is still a trial. */
   stage?: string;
-  /** How many texts the edition holds, counting a preface and an afterword. */
-  pieces: number;
 };
 
 export type Work = {
@@ -44,6 +43,8 @@ export type Work = {
 };
 
 export type Register = { sections: Record<string, Section>; works: Record<string, Work> };
+
+const guideChapters = index.entries.filter(row => row.bookId === 'guide' && row.locale === 'zh' && row.kind === 'chapter').length;
 
 // The key is the stable ID. Reading places and bookmarks are stored under it.
 export const register: Register = {
@@ -65,10 +66,9 @@ export const register: Register = {
         zh: {
           title: '活交给 AI，我去钓会儿鱼',
           shortName: '制作指南',
-          scope: '制作指南 · 序、19 章与尾声',
-          status: '中文 beta · 序、19 章与尾声',
+          scope: `制作指南 · 序、${guideChapters} 章与尾声`,
+          status: `中文 beta · 序、${guideChapters} 章与尾声`,
           stage: '中文 beta',
-          pieces: 21,
           readerCover: '/covers/production-guide-zh.webp',
         },
       },

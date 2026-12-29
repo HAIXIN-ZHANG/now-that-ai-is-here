@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type { BookId } from '../config/books.ts';
@@ -8,6 +7,7 @@ import { chapterManifest, legacyHeadingAliases, validateManifest } from './manif
 import { applyLegacyHeadingAlias, parseMarkdown, walkMarkdown } from './markdown.ts';
 import { loadMarkdownFigures, type FigureProofs, type MarkdownFigure } from './markdown-figures.ts';
 import { resolveChapterLink } from './links.ts';
+import { digest } from './source-digest.ts';
 
 export type LoadedChapter = ParsedMarkdown & { entry: ChapterEntry; markdownFigures?: ReadonlyMap<number, MarkdownFigure> };
 
@@ -24,7 +24,9 @@ export async function loadBook(
     const source = await realpath(path.join(root, entry.source));
     if (!source.startsWith(`${bookRoot}${path.sep}`)) throw new Error(`Source escapes book/: ${entry.id}`);
     const bytes = await readFile(source);
-    if (createHash('sha256').update(bytes).digest('hex') !== entry.sha256) throw new Error(`Reviewed source hash mismatch: ${entry.id}`);
+    // Only the archived first edition has a written fingerprint. The current one takes it from the text just read.
+    const sha256 = digest(bytes);
+    if (!entry.localPreview && sha256 !== entry.sha256) throw new Error(`Reviewed source hash mismatch: ${entry.id}`);
     const parsed = parseMarkdown(bytes.toString('utf8'), figureProofs && entry.locale === 'zh' ? entry.slug : undefined, entry.localPreview);
     if (parsed.title !== entry.title) throw new Error(`Source H1 differs from reviewed title: ${entry.id}`);
     for (const alias of legacyHeadingAliases.filter(alias => alias.chapterId === entry.id)) {
@@ -44,7 +46,7 @@ export async function loadBook(
       }
     }
     const markdownFigures = figureProofs ? await loadMarkdownFigures(parsed.tree, entry, root, figureProofs) : undefined;
-    return { entry, ...parsed, markdownFigures };
+    return { entry: { ...entry, sha256 }, ...parsed, markdownFigures };
   }));
   for (const chapter of chapters) walkMarkdown(chapter.tree, node => {
     if (node.type === 'paragraph' && chapter.entry.id === 'p8-handout-answer' && chapter.entry.localPreview) {

@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { bookCatalog } from '../site/config/books.ts';
 import { published } from '../site/config/published.ts';
 import { publishedView, register, type Work } from '../site/config/works.ts';
-import { checkEntries, type PreviewEntry } from '../site/content/preview-books.ts';
+import { checkEntries, previewEditions, type PreviewEntry } from '../site/content/preview-books.ts';
 
 // An invented work. Real unpublished text never belongs in this public repository.
 const story: Work = {
   ...register.works.guide, path: 'books/paper-boat/', revision: '2026-01-01',
   rights: { licence: { name: 'All rights reserved', url: null }, author: { zh: '虚构作者', en: 'Nobody Real' }, year: 2026 },
-  editions: { zh: { title: '虚构的纸船', shortName: '纸船', scope: '虚构短篇', status: '一篇', pieces: 1, readerCover: '/covers/paper-boat.webp' } },
+  editions: { zh: { title: '虚构的纸船', shortName: '纸船', scope: '虚构短篇', status: '一篇', readerCover: '/covers/paper-boat.webp' } },
   named: { en: { title: 'The Invented Paper Boat', shortName: 'Boat', scope: 'Invented', readerCover: '/covers/paper-boat-en.webp' } },
 };
 const having = (change: Partial<Work>) => ({ ...register, works: { ...register.works, 'paper-boat': { ...story, ...change } } });
@@ -45,9 +45,18 @@ test('the site reads the current published view, and every listed text belongs t
   for (const { bookId } of Object.values(index).flat()) assert.ok(known.has(bookId), bookId);
 });
 
+test('every text in book/editions is listed once, with a title and an address of its own', () => {
+  const index: Record<'entries' | 'about', PreviewEntry[]> = JSON.parse(readFileSync('book/editions/index.json', 'utf8'));
+  const rows = [...index.entries, ...index.about];
+  const files = readdirSync('book/editions', { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.md'));
+  // The notes about Volume I are read by name, so they have no row.
+  assert.deepEqual(rows.map(row => row.source).sort(), files.filter(file => !file.startsWith('about/work-')).sort());
+  assert.ok(rows.every(row => row.title && row.slug));
+  assert.equal(new Set(rows.map(row => [row.bookId, row.locale, row.slug].join())).size, rows.length);
+});
+
 test('an edition opens whole, in its own words, with its drafts labelled', () => {
-  const { entries }: { entries: PreviewEntry[] } = JSON.parse(readFileSync('book/editions/index.json', 'utf8'));
-  const original = entries.filter(row => row.bookId === 'guide' && row.locale === 'zh'), drafts = register.works.guide.drafts;
+  const original = previewEditions().find(row => row.bookId === 'guide' && row.locale === 'zh')!.entries, drafts = register.works.guide.drafts;
   // Invented titles. Only the places come from the real edition.
   const english = original.map((row, order): PreviewEntry => ({ ...row, locale: 'en', title: 'Invented ' + order, source: row.source!.replace('/zh/', '/en/'),
     label: row.kind === 'opening' ? 'Preface' : row.kind === 'closing' ? 'Afterword' : 'Chapter ' + order, partTitle: row.part === null ? null : 'Part ' + row.part + ' · Invented' }));
