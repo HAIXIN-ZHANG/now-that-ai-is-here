@@ -22,6 +22,7 @@ import { hasEnglishClosingNavigation } from '../site/content/english-closing-nav
 import printEdition from '../book/print/volume-one/edition.json' with { type: 'json' };
 import { verifySearchInformation } from './search-information.ts';
 import { verifySharePictures } from './share-pictures.ts';
+import { sharePictures } from '../site/config/share-images.ts';
 import { verifyHeadingFont } from './heading-characters.ts';
 import { checkVolumeOnePrintSources, checkedVolumeTwoProofs } from './release-metadata.ts';
 import { volumeOnePdf, revisedVolumeOnePdf, volumeOneDownloadLinks, volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
@@ -634,6 +635,11 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
     if (kind === 'notice') assert.equal(meta(platform + ':image'), undefined, page);
     else if (shelf) assert.equal(meta(platform + ':image'), shelf.cover ? canonicalUrl(shelf.cover) : undefined, page);
     else if (bookId !== 'series' && inCatalogue(bookId)) assert.equal(meta(platform + ':image'), canonicalUrl(bookCatalog[bookId].editions[locale].readerCover), page);
+    else {
+      const picture = sharePictures[route.startsWith('/zh/practice/') ? 'practice-zh' : locale === 'zh' ? 'home-zh' : 'home-en']!;
+      assert.deepEqual(['image', 'image:width', 'image:height', 'image:alt'].map(key => meta(`${platform}:${key}`)), [canonicalUrl(picture.file), '1200', '630', picture.alt], page);
+      assert.equal(meta('twitter:card'), 'summary_large_image', page);
+    }
   }
   const [en, zh] = locale === 'en' ? [route, '/zh' + route] : [route.slice(3), route];
   verifyFeedLink(head, page, locale === 'zh');
