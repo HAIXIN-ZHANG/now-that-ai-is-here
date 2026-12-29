@@ -121,6 +121,8 @@ const reading = {
     '& > h2': { ...heading, marginBlock: '38px 12px', scrollMarginBlockStart: '12px', textWrap: 'balance', [wide]: { marginBlock: '44px 14px' }, '& + *': { marginTop: 0 } },
     // Only Chinese is set in even lines, as in the books. English would open wide gaps between its words.
     '& :is(p, li)': { textAlign: 'justify', lineBreak: 'strict', '&:lang(en)': { textAlign: 'start' } },
+    // Code never breaks inside a word, so the line before it would be spread out to fill the gap.
+    '& :is(p, li):has(code)': { textAlign: 'start' },
     // A few characters on a line cannot be spread out without holes.
     '@container (width < 17em)': { '& :is(p, li)': { textAlign: 'start' } },
     '& > :is(ul, ol)': {
@@ -144,7 +146,7 @@ const reading = {
   '& .topic-text table': {
     display: 'table', width: '100%', borderCollapse: 'collapse', font: `400 1rem/1.625 ${ui}`, tableLayout: 'fixed',
     '& :is(th, td)': { paddingInline: 0 },
-    '& th': { paddingBlock: '0 8px', textAlign: 'start', color: muted, font: uiFont('label', 1.43) }, '& th:first-child': { width: '40%' },
+    '& th': { paddingBlock: '0 8px', textAlign: 'start', color: muted, font: uiFont('label', 1.43) }, '& th:first-child': { width: '40%' }, '& th:first-child:nth-last-child(n + 3)': { width: '26%' },
     '& td': { paddingBlock: '12px', verticalAlign: 'top', borderTop: hairline }, '& :is(th, td):not(:last-child)': { paddingInlineEnd: '24px' }, '& td:first-child': { fontWeight: 500 },
     '& code': { fontWeight: 400 },
     // Short code still stays on one line, unless its column is narrower than the code.
