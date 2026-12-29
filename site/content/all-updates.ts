@@ -24,7 +24,12 @@ export type UpdateRow = {
 };
 
 /** Lines written by hand, such as the opening of a section, once the author has read the words. */
-const handWritten: Record<Locale, readonly UpdateRow[]> = { zh: [], en: [] };
+const handWritten: Record<Locale, readonly UpdateRow[]> = {
+  zh: [{ section: 'practice', date: '2026-12-30', href: '/zh/practice/course-signup/', name: '课程报名系统', place: [], kind: null,
+    detail: '25 个主题都加了讲解，先读几分钟，再动手。' }],
+  en: [{ section: 'practice', date: '2026-12-30', href: '/practice/course-signup/', name: 'An enrolment site', place: [], kind: null,
+    detail: 'Practice is now in English. Start with 25 small jobs, each with a short read first.' }],
+};
 
 /** The days that have something, in the order the rows are in. */
 export function byDay<T extends { date: string }>(rows: readonly T[]) {
