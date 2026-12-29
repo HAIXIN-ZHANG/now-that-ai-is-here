@@ -1,5 +1,7 @@
 # Role · Audience panel
 
+> **Replaced on 29 December 2026.** The current rules are in [AGENTS.md](../../AGENTS.md). This page stays only until the author approves its deletion.
+
 **Purpose:** rehearse a reading before real readers see it, so that obvious problems are found early.
 
 **Owns:** the Panel section of a task file.

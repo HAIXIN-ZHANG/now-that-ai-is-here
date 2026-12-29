@@ -174,7 +174,7 @@ For each topic, inventory at most 25 old files per PR. Allow only one open PR pe
 
 ### Phase 1 milestones
 
-The author asked for these on 1 December, and changed how they are checked on 2 December. **Stages say what the direction group checks. Work does not stop at each stage.** It follows the [working rhythm](../AGENTS.md#working-rhythm): the Tech Lead reviews each step and the work continues. At the end of each segment, the direction group checks every stage the segment completed. A stage marked **Stop** waits for that check, and for any author step shown, before the work that depends on it starts. No reply is not a pass. A pass does not approve a push, pull request, merge or publication. If the same blocking problem returns after two fixes, find the cause before continuing. If the direction group is out of allowance, safety checks and checks that other work is waiting for come first.
+The author asked for these on 1 December, and changed how they are checked on 2 December. **Stages say what the direction group checks. Work does not stop at each stage.** It follows the [working rhythm](../AGENTS.md): the Tech Lead reviews each step and the work continues. At the end of each segment, the direction group checks every stage the segment completed. A stage marked **Stop** waits for that check, and for any author step shown, before the work that depends on it starts. No reply is not a pass. A pass does not approve a push, pull request, merge or publication. If the same blocking problem returns after two fixes, find the cause before continuing. If the direction group is out of allowance, safety checks and checks that other work is waiting for come first.
 
 **M1 · Retired Bridge route (historical only)**
 

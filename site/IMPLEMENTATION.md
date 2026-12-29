@@ -159,7 +159,7 @@ At the original proposal checkpoint, public visibility/Issues and disabled auto-
 
 ## 8. Handoff and review
 
-Record each reviewable stage in the [task Handoff](../docs/tasks/TEMPLATE.md#handoff). Include scope, paths, actual commands/results, real page/screenshot evidence, missing checks, limits and cross-role dependencies. The Tech Lead reviews the work first. The Developer records revisions in the same Handoff. Follow the [checkpoints](../docs/collaboration.md#checkpoints) for dependent work. Return content or diagram meaning changes to the Writer.
+Record each reviewable stage in the [task Handoff](../docs/tasks/TEMPLATE.md#where-it-stands). Include scope, paths, actual commands/results, real page/screenshot evidence, missing checks, limits and cross-role dependencies. The Tech Lead reviews the work first. The Developer records revisions in the same Handoff. Follow the [checkpoints](../docs/collaboration.md#checkpoints) for dependent work. Return content or diagram meaning changes to the Writer.
 
 The original proposal expected user-relayed feedback; later explicit authorization enables direct messages among the existing roles. Neither the historical proposal nor the updated process is background file monitoring.
 

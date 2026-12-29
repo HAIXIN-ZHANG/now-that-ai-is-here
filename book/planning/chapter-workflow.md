@@ -12,9 +12,9 @@ Writer owns research, analysis, outline, prose, necessary verification and revis
 
 ## Startup and task brief
 
-Follow the [Writer role card](../../docs/roles/writer.md) and [startup rules](../../AGENTS.md#starting-work). Check the [task queue](../../docs/tasks/README.md), the assigned brief and necessary inputs. Verify the checkout, branch, status and revision. Give one short startup report and proceed when scope is clear. The caller supplies the role and context. Markdown does not locate or control chats. If no task is assigned or a hold applies, wait or ask the Tech Lead. Do not pick a chapter from the outline.
+Follow the [Writer role card](../../docs/roles/writer.md) and [startup rules](../../AGENTS.md). Check the [task queue](../../docs/tasks/README.md), the assigned brief and necessary inputs. Verify the checkout, branch, status and revision. Give one short startup report and proceed when scope is clear. The caller supplies the role and context. Markdown does not locate or control chats. If no task is assigned or a hold applies, wait or ask the Tech Lead. Do not pick a chapter from the outline.
 
-Read the Brief and Approvals for the objective, authorisation, inputs, file ownership, acceptance criteria and next checkpoint. Record execution and recovery evidence in the assigned task’s [Handoff](../../docs/tasks/TEMPLATE.md#handoff). Keep status and holds only in the task queue. The Review records decisions on the exact revision. Follow the [collaboration rules](../../docs/collaboration.md).
+Read the Brief and Approvals for the objective, authorisation, inputs, file ownership, acceptance criteria and next checkpoint. Record execution and recovery evidence in the assigned task’s [Handoff](../../docs/tasks/TEMPLATE.md#where-it-stands). Keep status and holds only in the task queue. The Review records decisions on the exact revision. Follow the [collaboration rules](../../docs/collaboration.md).
 
 ## Book delivery objectives
 

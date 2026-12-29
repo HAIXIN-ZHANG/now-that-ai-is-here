@@ -73,7 +73,7 @@ Two sample frames come from batches 4 and 5. Keep them in those batches' areas a
 5. **Fill in the details and motion boards (2.3), section by section.** Start the motion boards with effect 6, *Dock becomes the sheet*, as the pattern for the rest. The Tech Lead checks each section. The direction group checks at the end of the segment.
 6. **The whole design (2.4, Stop):** the author accepts it in Figma.
 
-Stop early only under the [working rhythm](../../../AGENTS.md#working-rhythm), for example for a blocking difference still there after two fixes, or a change to V4's look, screens or copy. Use what was learned in later descriptions, and record it in the private drawing notes.
+Stop early only under the [working rhythm](../../../AGENTS.md), for example for a blocking difference still there after two fixes, or a change to V4's look, screens or copy. Use what was learned in later descriptions, and record it in the private drawing notes.
 
 ### Evidence for every check
 

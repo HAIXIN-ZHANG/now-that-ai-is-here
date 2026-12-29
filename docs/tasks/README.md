@@ -1,6 +1,6 @@
 # Tasks
 
-This page is the queue: the only place where task status lives. Each task has one file, `T-xxx-<slug>.md`, made from the [template](TEMPLATE.md), with four sections: **Brief** and approach, by the lead; **Approvals**, recorded by the session the author told; **Handoff**, kept by the lead for its helpers; and **Review**, with the lead's verdict and any independent review. The rules are in [collaboration](../collaboration.md), and who holds which roles is in the [team file](../team.md).
+This page is the queue: the only place where task status lives. Longer work has one file, `T-xxx-<slug>.md`, made from the [template](TEMPLATE.md). Who does what is in [AGENTS.md](../../AGENTS.md).
 
 **Status values:**
 
