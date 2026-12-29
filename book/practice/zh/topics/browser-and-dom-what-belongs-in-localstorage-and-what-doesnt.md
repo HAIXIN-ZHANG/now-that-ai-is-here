@@ -7,6 +7,83 @@ out: 一个刷新以后还记得名额的页面
 where: course-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+昨晚翻地图册翻到第几页，忘了。打开一看，书签好端端地夹在里头。你在书桌前接着看了一会儿，出门上了公交车，掏出手机，地图册又从第一页开始了。
+
+这张书签有个容易误会的地方。它夹在你用来读书的那台设备的浏览器里。发一本同名的书给手机，书签可没跟着寄过去。
+
+### 先试一张只有页码的书签
+
+浏览器给网页留了一小块地方，叫 `localStorage`。一边写个名字，叫键，一边放一段文字，叫值。拿着同一个键再来写，旧字就让给新字。刷新页面时，刚才起的变量要从头来过，这块地方通常还在。
+
+另存下面的 `atlas.html`。请用自己的本地练习站点打开它，地址像 `http://localhost:8000/atlas.html`，端口用你自己的。手头没开站点，可以先读下面的实测结果。双击文件时地址以 `file:` 开头，这种地址下各浏览器怎么替你保管书签没有统一保证。
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Atlas</title>
+<p id="page"></p>
+<button id="next">+1</button>
+<p id="note"></p>
+<script>
+  const key = 'atlas-demo:bookmark';
+  const page = document.querySelector('#page');
+  const note = document.querySelector('#note');
+  let number = 1;
+
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      const saved = JSON.parse(raw);
+      if (Number.isInteger(saved?.page) && saved.page > 0) {
+        number = saved.page;
+      }
+    }
+  } catch {
+    note.textContent = 'Could not read bookmark';
+  }
+
+  page.textContent = 'Page ' + number;
+  document.querySelector('#next').addEventListener('click', () => {
+    number += 1;
+    page.textContent = 'Page ' + number;
+    try {
+      localStorage.setItem(key, JSON.stringify({ page: number }));
+      note.textContent = '';
+    } catch {
+      note.textContent = 'Bookmark not saved';
+    }
+  });
+</script>
+</html>
+```
+
+第一次打开，没存过这个键，`getItem` 拿回来一个 `null`，页码就用开头定下的 `1`。按两次加号，画面上是 `Page 3`。现在刷新。刚才那两下没人替你再按，画面却还是 `Page 3`。
+
+在自己这页的开发者工具里找 Application（应用）下的 Local Storage（本地存储），选中这一页的来源。在 Chrome 里，这个键旁边实际存着这么几个字符：
+
+```text
+{"page":3}
+```
+
+### 连那对花括号也是字
+
+放进去时，`JSON.stringify` 把一个带页码的对象写成了上面这行字。拿出来时，`JSON.parse` 按 JSON 的写法读回对象，里面的页码又是数字了。仔细看，`page` 两边有双引号，`3` 两边没有。倘若存的是 `{"page":"3"}`，读回来里面那一格可就是字符串。拿它接着加一，翻书恐怕要从第三页一跃而至第三十一页。
+
+所以程序多问了一句，这个页码是不是正整数？`saved?.page` 在读回的东西恰好是 `null` 时也能安全地空着。没通过检查，开头的第一页就留了下来。要是连 JSON 都读不通，比如只剩左半个花括号，程序会从 `try` 跳到 `catch`，页面还看得成，只会多一句 `Could not read bookmark`。
+
+写入也有可能失败，譬如浏览器不让存，或地方用完了。先翻页，再存书签，万一看见 `Bookmark not saved`，你还可以接着读，只是别指望明天翻开还在这儿。
+
+### 书签归谁管
+
+在刚才那一行里，把值改成 `{"page":86}`，回车，刷新。实测打开就是 `Page 86`，哪怕你压根没翻过中间那几十页。假如读完地图册有奖，凭这张书签发奖，今天就有人能把奖领完。
+
+在这台设备的同一浏览器配置下，协议、主机名和端口都一样的页面通常共用这一块地方。换个目录，原来的键可能还在。换个端口，或把 `localhost` 换成 `127.0.0.1`，就换了来源。想让例子从头来一遍，在自己练习页的 Console 里敲 `localStorage.removeItem('atlas-demo:bookmark')` 再刷新，只拿掉自己的书签。整块清空，邻居的东西也跟着没了。
+
+给地图挑的底色、没什么私密内容的阅读位置，丢了不过重选一次。想存别的，先问问谁看得见，谁改得动，丢了谁吃亏。能在这个来源下运行的页面脚本也能来读，混进一段恶意脚本，密码、登录凭证、别人的住址都可能被拿走。这样的东西别放进来。至于两个人同时抢最后一张船票，就算谁也不捣乱，两台手机也各有一份自己的记性。票究竟归谁，得有个双方都来问、能核实并记下这笔交易的售票处。
+
 ## 主题 · localStorage 能存什么，不能存什么
 
 ### 开始前问

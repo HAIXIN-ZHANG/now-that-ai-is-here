@@ -7,6 +7,56 @@ out: 一个能发给别人的网址
 where: course-signup
 checked: 2026-12-24
 ---
+## 讲解
+
+“帮我看看，眼镜那一条写清楚了吗？”
+
+朋友收到一个地址，点开来，头一行是 `found.html`，旁边还有一行几分钟前写的提交说明。他很客气，回了一句：“你们电影社还挺有条理。”
+
+发过去的是仓库。朋友看见了你怎么收拾东西，还没看见你摆好的招领簿。
+
+### 有一把已经还掉的伞
+
+先别忙着找发布按钮。上回用两个文件夹演过一次推送。接着在那份练习招领簿里翻翻看。它只有一条分支，三次提交，资料全是编的。
+
+```text
+$ git ls-files
+found.txt
+$ cat found.txt
+Black glasses
+$ git log --format='%an <%ae> %s'
+Film Club <club@example.org> Return the umbrella
+Film Club <club@example.org> Record the glasses
+Film Club <club@example.org> Record the umbrella
+$ git show HEAD~1:found.txt
+Blue umbrella
+Black glasses
+```
+
+第一行命令列出 Git 目前跟踪的文件。打开文件，只剩眼镜。往下看，三条记录都有名字、邮箱和说明。最后请 Git 把上一版的文件拿出来念一遍，蓝伞又回来了。
+
+把“蓝伞”换成失主留下的电话号码，事情就不那么可爱了。今天的网页上可以干干净净，昨天那一版还在仓库里等着人翻。甚至只在提交说明里写了一句“打过这个号码了”，后面跟的那串数字也得算进去。
+
+轮到自己的网页项目，要在**网页项目的仓库**里重新查。逐个看 `git ls-files` 列出的文件，图片也打开。用 `git log --all --format='%an <%ae> %s'` 对各条已知分支的署名和说明，再用 `git log --all -p` 翻改动。遇到分页，空格往下，`q` 退出。电脑上可能没有 GitHub 上的全部分支，补看网站上的分支、旧附件和讨论。别把这些原文贴给别人代查。
+
+有真人资料，或者有哪一处拿不准，就继续留在私有仓库。密码或密钥曾经外泄，先去签发它的地方撤销、换新。公开一会儿再改回来，别人手上已经存下的副本可不会跟着回来。
+
+### 先看清门口写的是哪一家
+
+下面只说你自己愿意公开、已经查清楚的练习网页。上面那份只有 `found.txt` 的小账本，到这里就用完了。轮到电影社的网页，得把准备给访客看的那一页存成 `index.html`，提交、推到选好的分支。选根目录发布，打开这个分支就该看见它，不必再进一层文件夹。
+
+在 GitHub 仓库页再认一遍所有者和仓库名。确认愿意公开，才在 Settings 底下的 Danger Zone 找 [Change visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)，亲自读完提示再决定。拿一个没登录的隐私窗口试开仓库。平常自己的账号两种仓库都能看，当不了陌生人。
+
+接着去 Settings 里的 Pages，按[发布源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)选 Deploy from a branch，选放着网页的分支，比如 `main`，目录选 `/ (root)`，保存。等发布成功，从 [Visit site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) 打开，把这回的地址拿去手机上试。该出现的是招领簿。拿到一串 `file:` 开头的地址，说明你又把自己电脑里的文件递过去了。
+
+### 朋友说，还是周一
+
+把“每周一更新”换成“每周四更新”，先存盘，在本机刷新。再挑中这份文件，提交，推送。到 GitHub 刚才选的分支，点开 `index.html` 找“周四”。
+
+那里还写着周一，先看自己交了哪一版、送到了哪里。那里已经是周四，就去看这次发布有没有成功，再拿没登录的新窗口打开站点网址。仓库收到文件和网站换好页面，中间隔着一次发布。
+
+这页到了朋友手机上，换了台电脑也能读。要是他想在上面按一下“领走了”，让售票室和其他人的手机一起划掉眼镜，那笔账还得有人收、有人记。Pages 能送出这些静态文件。光把这句话写成网页上的一个按钮，售票室可收不到。
+
 ## 主题 · 用 GitHub Pages 放上网
 
 ### 开始前问

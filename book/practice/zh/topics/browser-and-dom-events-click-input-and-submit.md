@@ -7,6 +7,82 @@ out: 一个有反应的报名页
 where: course-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+做枚行李牌，先刻正面。打一个字，样张跟着多一个字。点“看看背面”，背面空白，挺好。再翻回来，按一下回车，整个网页重新开了一遍，刚写的字没了。
+
+这几件事都发生在同一个小框附近。要是只跟程序说一句“有人碰这儿，你就做点什么”，恐怕每敲一个字，它都有可能把牌子翻过来。
+
+### 先把人约好，到时候再叫
+
+浏览器会把发生的事分门别类地通知程序。按钮被按了，叫 `click`。人改了框里的内容，叫 `input`。表单要提交了，叫 `submit`。这样一件有名字的事，叫事件。
+
+下面这家小店只给你看样张。把它存成 `tag.html`，用浏览器打开。拿个虚构的地名试就好。
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>行李牌</title>
+<form>
+  <label for="word">刻字</label>
+  <input id="word" required>
+  <button type="button" id="flip">翻面</button>
+  <button type="submit">定稿</button>
+</form>
+<p id="proof">正面待刻</p>
+<p id="result"></p>
+<script>
+  const box = document.querySelector('#word');
+  const proof = document.querySelector('#proof');
+  const result = document.querySelector('#result');
+  let back = false;
+
+  function preview() {
+    const word = box.value.trim();
+    proof.textContent = back ? '背面留白' : (word || '正面待刻');
+  }
+
+  function turn() {
+    back = !back;
+    preview();
+  }
+
+  function confirmText(event) {
+    event.preventDefault();
+    const word = box.value.trim();
+    result.textContent = word ? '上次定稿：' + word : '刻字不能全是空格';
+  }
+
+  document.querySelector('#flip').addEventListener('click', turn);
+  box.addEventListener('input', preview);
+  document.querySelector('form').addEventListener('submit', confirmText);
+</script>
+</html>
+```
+
+读到最后三行，程序把活儿交代完就歇了。没有哪一行写着“在这里一直等，等到他点翻面”。你去泡杯茶也行。回来按一下“翻面”，浏览器才叫 `turn` 来干活。
+
+看看 `turn` 里面，倒有一句 `preview()`，带着括号。翻完哪一面朝上，得马上画给你看，所以这一次是 `turn` 亲自叫的。再看倒数第二行，`preview` 光写了名字，浏览器收下这个函数，以后每次输入有变化都能再叫它。要是登记时就加了括号，样张立刻画一次，交出去的却是这次画完的返回值。这个函数没写 `return`，交出去个 `undefined`，下回就没人来了。
+
+### 在背面打字，正面知道吗
+
+先打“云”，翻面，再添一个“湾”。框里已经是“云湾”，样张依然是“背面留白”。翻回来，两个字都在。
+
+这里有两件各自记着的事。`back` 只记朝向，开头是 `false`，每按一次就用 `!` 把真假倒过来。文字一直待在输入框里，随时从 `box.value` 取。删掉、粘贴一整句，也会触发 `input`。要是只数键盘响了几声，粘贴这一手可就算不准了。
+
+`trim()` 给你一份去掉两头空白的字，框里的原样还在。正面要印的字去完空白要是空了，`||` 就给它垫一句“正面待刻”。
+
+### 翻面怎么也差点成了定稿
+
+试着在框里按回车。页面留在原处，样张下面多了一行“上次定稿：云湾”。再添一个“岛”，样张跟着变，定稿那行还停在“云湾”。它俩上一次读框里的字，隔了一次输入。
+
+“翻面”特意写了 `type="button"`。表单里一个普通按钮漏写类型，很可能就成了提交按钮。你只想看看背面，店员却以为这就刻了。
+
+定稿这件事，交给整张表单来听。按“定稿”也好，在这个框里按回车也好，浏览器都先检查必填项。全删光了试试，提醒先来了，连 `confirmText` 都还没叫到。等检查过了，浏览器才把这一次提交的情况作为参数递进来，函数叫它 `event`。
+
+`event.preventDefault()` 赶在浏览器按平常的办法送表、打开目标页之前，拦下了这一步。后面几行照常跑，所以你看得见定稿。刷新试试，那行字也就到此为止了。要让店员明天还记得这件事，得另找地方存。
+
 ## 主题 · 事件：点击、输入和提交
 
 ### 开始前问

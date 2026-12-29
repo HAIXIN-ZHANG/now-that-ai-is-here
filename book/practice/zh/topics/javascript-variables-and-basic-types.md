@@ -7,6 +7,96 @@ out: 一句会跟着名额变的话
 where: js-practice
 checked: 2026-12-24
 ---
+## 讲解
+
+你在柜台上留了张纸条，写着“还差 6 个”。
+
+下午来接班的人也留了张纸条。“什么东西？”
+
+给程序起名字，最需要照顾的差不多就是这个人。过了个周末，来接班的多半是你自己。
+
+### 起一次名字，往后用这个名字找
+
+周六去野餐，说好每人带点东西。你负责记还差几个杯子。另建一个 `picnic.mjs`，放进下面这几行，在同一个目录里运行 `node picnic.mjs`。后面每段都能单独跑，试新的一段，先换掉旧的。
+
+```js
+const item = 'cups';
+let missing = 6;
+console.log(item, missing);
+missing = missing - 4;
+console.log(item, missing);
+```
+
+打印出来：
+
+```text
+cups 6
+cups 2
+```
+
+`item` 和 `missing` 是两个变量名。第一次写，用 `const` 或 `let` 声明这个名字，再用等号把右边的值交给它。`console.log` 把括号里的东西打到终端，逗号隔开两样东西，这里打印时中间有个空格。
+
+有人送来四个杯子。`missing = missing - 4` 看上去像道怎么都算不平的算术题。试试先拿手挡住等号左边。右边取出当时的 6，减掉 4，得到 2。把手拿开，这个 2 就是往后再叫 `missing` 时拿到的值。上面已经印出来的那行还在，程序不会回头把它涂掉。
+
+改值时不用再写 `let`。同一处已经有了这个名字，再声明一遍，连第一次打印都等不到。把开头的 `let` 换成 `const`，情形又不同。前面能跑，等到重新赋值那一行才出错。`const` 声明的名字不能改指别的值。拿不准时先用它，确实要重新赋值，再用 `let`。
+
+### 两张看上去完全一样的纸条
+
+有人说还差几个，他已经填到网页里了。你把读到的数打印一下，也对。又来了两个人，得多预备两个杯子。
+
+```js
+const count = 6;
+const entry = '6';
+console.log(count, entry);
+console.log(count + 2, entry + 2);
+console.log(typeof count, typeof entry);
+console.log(Number(entry) + 2);
+```
+
+打印出来：
+
+```text
+6 6
+8 62
+number string
+8
+```
+
+第一行看不出区别。第二行差了五十多个杯子。
+
+`6` 是数字，`'6'` 是一小段文字，也叫字符串。跟引号里的 `'cups'` 一样，换成一串电话号码也还是文字。这里加号的两边都是数字，它做加法；有一边是文字，它就把两段接起来。第三行的 `typeof` 问的是值的类型，能把第一行没交代的事问出来。
+
+普通网页输入框的 `value` 读出来是字符串，哪怕人家只敲了一位数字。已经确认填的是数，可以像最后一行那样用 `Number` 转一下再算。电话号码呢？最好先想想，有一天你会不会把两个电话号码加起来。
+
+### “没带”和“还没问”要分两栏
+
+```js
+const packed = false;
+let driver;
+console.log(packed, 'false');
+console.log(typeof packed, typeof 'false');
+console.log(driver);
+driver = null;
+console.log(driver);
+```
+
+打印出来：
+
+```text
+false false
+boolean string
+undefined
+null
+```
+
+`packed` 记杯子装车了没有。布尔值（boolean）只有 `true` 和 `false` 两种，适合记这种有明确回答的事。给 `false` 加一对引号，就成了五个字母。看它们打印出来一模一样，查类型却是两回事。
+
+`let driver;` 这行已经把名字登记了，暂时没给值，所以读到 `undefined`。这跟把名字拼错、压根儿没声明过不同，后者直接读会报错。
+
+最后你打听清楚了，没人开车，大家坐火车去。这里特地写了 `null` 表示“问过了，没有”。这层意思是约定出来的，程序不会替你打电话。换到别人的数据里，看到 `null`，还得先弄清他们拿它记什么。
+
+野餐那天，杯子到底够不够，得看 `missing`。要是刚好一个也不差，那个零尤其要好好留着。下一页有一种很顺手的写法，能把它弄丢。
+
 ## 主题 · 变量和基本类型
 
 ### 开始前问

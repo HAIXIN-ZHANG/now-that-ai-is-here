@@ -7,6 +7,56 @@ out: 一台能写代码、能运行代码的电脑
 where: course-signup
 checked: 2026-12-24
 ---
+## 讲解
+
+电影社改了开门时间。屏幕上清清楚楚写着七点，程序跑起来，一口咬定六点。
+
+这倒是个好消息。至少，程序已经跑起来了。
+
+### 先看看谁到了
+
+在 [VS Code](https://code.visualstudio.com/docs/terminal/basics) 里选“文件 → 打开文件夹”，挑一个自己建的练习文件夹。左边会列出里面的文件。再选“终端 → 新建终端”。Windows 上想接着用 Git Bash，可以在终端旁边的下拉菜单里选它。用 `pwd` 对一下地方。
+
+能在左边新建文件、写几个字、存盘，再关掉文件打开看，编辑器这份活就有人干了。还有两位，直接点名。
+
+```text
+$ git --version
+git version 2.56.1
+$ node -v
+v24.14.1
+```
+
+这是 2026 年 12 月试跑的两声答到。你的号码可以不同。[Git](https://git-scm.com/install/) 以后负责记下你愿意留下的各版文件。[Node.js](https://nodejs.org/en/download) 能在浏览器外运行 JavaScript。缺哪样再去装哪样，Node.js 选标着 LTS 的长期支持版。
+
+要是 shell 说 `command not found`，它连人都还没找到。它有一张叫 `PATH` 的清单，列着可以去找程序的地方。安装器改过清单，早就开着的编辑器还可能拿着老的那张，连它后来开的终端也跟着拿错。存好手头的文件，完全退出 VS Code，再打开试一次。
+
+### 到底是谁说的六点
+
+在左边用一个没占用的文件名，比如 `doors.js`。把这一行写进文件，存盘。
+
+```js
+console.log('Doors open at six.');
+```
+
+打印出来：
+
+```text
+Doors open at six.
+```
+
+怎么让它印出来？在刚才的终端敲 `node doors.js`。前一个词点名请谁来干活，后一个词告诉它读哪份文件。如果报 `Cannot find module`，后面指的正是那份入口文件，看看报错里整条路径，尤其是名字末尾有没有悄悄多出一个 `.txt`。能报到这里，Node 已经来了。
+
+现在把 `six` 改成 `seven`。看一眼“文件”菜单里的“自动保存”。要是没开，先让改动留在屏幕上，按终端里的上箭头调出刚才那条命令，回车。然后存盘，再跑一次。
+
+```text
+$ node doors.js
+Doors open at six.
+$ node doors.js
+Doors open at seven.
+```
+
+两条命令连个空格都没变。变的是 Node 每次开门去读的那份文件。自动保存开着的话，它可能头一回就赶上了七点。
+
 ## 主题 · 装好 VS Code、Git 和 Node.js
 
 ### 开始前问
