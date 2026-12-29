@@ -3,11 +3,12 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
-import { chapterFiles, readableLanguages, readCover, readShelf, readText, shelfHeadings, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
+import { chapterFiles, isSceneBreak, readableLanguages, readCover, readShelf, readText, shelfHeadings, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { checkSpelling, locales, movedTo, numbersUsed, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { parseMarkdown } from '../site/content/markdown.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
+import { readingLength } from '../site/content/reading-time.ts';
 import { holdsLock, lockShelf, oldShelf, putShelfBack, stop, unlockShelf } from './shelf-state.ts';
 
 export const today = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
@@ -131,13 +132,21 @@ function chosenTexts(book: ShelfBook, wanted: readonly string[]) {
   return [...new Set(chosen)];
 }
 
-const paragraphs = (markdown: string) => new Set(markdown.split(/\n\s*\n/).slice(1).map(text => text.trim()).filter(text => text && text !== '***'));
+const paragraphs = (markdown: string) => new Set(markdown.split(/\n\s*\n/).slice(1).map(text => text.trim()).filter(text => text && !isSceneBreak(text)));
 
 /** A number belongs to one text. The same title or a fifth of the same paragraphs makes a revision. Anything else is another chapter. */
 function isRevision(titles: readonly [string, string], files: readonly [string, string]) {
   if (titles[0] === titles[1]) return true;
   const [before, after] = files.map(file => paragraphs(readText(file).markdown));
-  return [...before].filter(text => after.has(text)).length * 5 >= Math.min(before.size, after.size);
+  const shorter = Math.min(before.size, after.size);
+  return shorter > 0 && [...before].filter(text => after.has(text)).length * 5 >= shorter;
+}
+
+/** Whether there is anything to read below the title. Headings, scene breaks and punctuation alone are not a chapter. */
+function hasWords(file: string) {
+  const { tree } = parseMarkdown(readText(file).markdown);
+  const { characters, words } = readingLength({ ...tree, children: tree.children.filter(node => node.type !== 'heading') });
+  return characters + words > 0;
 }
 
 /** The text below the title, whichever computer ended its lines. */
@@ -153,6 +162,7 @@ const wasWithdrawn = (open: ShelfBook | undefined, { locale, slug }: Row) => !!o
 function checkAddresses({ drafts, shelf }: Places, { id }: ShelfBook, open: ShelfBook | undefined, chosen: readonly Row[], restore: boolean) {
   for (const row of chosen) {
     const { locale, slug, title, source } = row, name = locale + '/' + slug;
+    if (!hasWords(path.join(drafts, source!))) stop(`${path.join(drafts, source!)} has a title and no words below it. Write the chapter first, or leave it out of this command`);
     const now = open?.file.moved?.[slug];
     if (now) stop(`${name} was moved to ${now}, and readers have saved places there. Give this text a number that was never used`);
     if (!restore && wasWithdrawn(open, row)) {

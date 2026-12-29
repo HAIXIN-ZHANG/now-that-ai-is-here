@@ -137,6 +137,33 @@ test('a chapter address is never given to another text, and an old one leads to 
   assert.deepEqual([resolveReadingPosition(place, chapters, undefined, { '03': null }), withdrawnChapter(place, { '03': null })], [null, '03']);
 });
 
+test('a chapter with a title and nothing to read is never published', t => {
+  const { drafts, shelf, write, change, publish, bytes } = folders(t);
+  newBook(drafts, shelf, '虚构的船', 'boat');
+  change('boat', { category: 'tales' });
+  rmSync(path.join(drafts, 'boat/zh/01.md'));
+  write('boat/zh/01.txt', '起雾\n雾来了。\n———\n船没有动。\n');
+  write('boat/zh/02.txt', '靠岸\n———\n');
+  const refused = /boat\/zh\/0[12]\.txt has a title and no words below it/;
+  assert.throws(() => publish('boat', ['02']), refused, 'a first text');
+  // An unfinished chapter does not hold up the others, and a break between scenes stays.
+  publish('boat', ['01']);
+  const before = bytes();
+  for (const title of ['起雾', '散雾']) for (const body of ['———', '', '……\n＊＊＊']) {
+    write('boat/zh/01.txt', `${title}\n${body}\n`);
+    assert.throws(() => publish('boat', ['01']), refused, title + body);
+  }
+  write('boat/zh/01.txt', '散雾\n灯亮了。\n———\n人都醒着。\n');
+  const another = /zh\/01 is already the address of another text/;
+  assert.throws(() => publish('boat', ['01']), another);
+  assert.equal(bytes(), before);
+  write('boat/zh/01.txt', '散雾\n雾来了。\n———\n船动了。\n');
+  publish('boat', ['01']);
+  // An empty text in the public folder proves nothing about a new one.
+  writeFileSync(path.join(shelf, 'boat/zh/01.txt'), '起雾\n———\n');
+  assert.throws(() => publish('boat', ['01']), another);
+});
+
 test('a chapter moves only with its own text, to a number that nothing had before', t => {
   const { places, drafts, shelf, write, change, publish, bytes } = folders(t);
   newBook(drafts, shelf, 'Invented Boat', 'boat');
