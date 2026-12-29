@@ -26,6 +26,17 @@ export function walkMarkdown(node: Nodes, visit: (node: Nodes) => void): void {
   if ('children' in node) node.children.forEach(child => walkMarkdown(child, visit));
 }
 
+/** An address made from a heading's words, and not one of those already used. */
+export function headingId(text: string, used: Set<string>): string {
+  const base = text.normalize('NFC').toLowerCase().replace(/[^\p{Letter}\p{Number}\p{Mark}\s-]/gu, '')
+    .trim().replace(/[\s-]+/g, '-') || 'section';
+  let id = base;
+  let suffix = 2;
+  while (used.has(id)) id = `${base}-${suffix++}`;
+  used.add(id);
+  return id;
+}
+
 const supportedNodes = new Set([
   'root', 'heading', 'paragraph', 'text', 'strong', 'emphasis', 'inlineCode', 'break',
   'list', 'listItem', 'blockquote', 'code', 'link', 'table', 'tableRow', 'tableCell', 'thematicBreak',
@@ -59,12 +70,8 @@ export function parseMarkdown(
     if (!supportedNodes.has(node.type)) throw new Error(`Unsupported or unsafe Markdown node: ${node.type}`);
     if (node.type === 'heading') {
       const text = nodeText(node);
-      const base = text.normalize('NFC').toLowerCase().replace(/[^\p{Letter}\p{Number}\p{Mark}\s-]/gu, '')
-        .trim().replace(/[\s-]+/g, '-') || 'section';
-      let id = base;
-      let suffix = 2;
-      while (usedIds.has(id)) id = `${base}-${suffix++}`;
-      usedIds.add(id); headingIds.push(id); sectionTitle = text;
+      const id = headingId(text, usedIds);
+      headingIds.push(id); sectionTitle = text;
       node.data = { ...node.data, id };
       if (node.depth === 1) { title = text; h1Count++; }
       if (node.depth === 2 || node.depth === 3 || node.depth === 4) headings.push({ id, title: text, level: node.depth });

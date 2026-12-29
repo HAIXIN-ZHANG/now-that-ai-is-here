@@ -1,3 +1,4 @@
+import { practiceWords } from '../config/practice-words.ts';
 import {
   listPath, practiceFields, practiceList, practicePaths, practiceProject, practiceTopic, type PracticeList, type PracticePlace,
 } from './practice.ts';
@@ -47,5 +48,6 @@ export function listPicture(slug: string): string {
 export const placePictures = (places: readonly PracticePlace[]) => Object.fromEntries(places.map(({ list }) => [list, listPicture(list)]));
 
 /** What the practice page and the project's page set in the heading font. */
-export const practiceHeadings = ['动手做', '你现在在哪一步？', '从零开始', '会一点，想补缺的', '已经有方向了？', '只想补一样？', '英语课',
+const { title, where, fromZero, fillGap, hasDirection, onlyOne } = practiceWords.zh.front;
+export const practiceHeadings = [title, where, fromZero, fillGap, hasDirection, onlyOne, practiceWords.zh.preview.course,
   ...directionLinks().map(({ name }) => name), ...practiceFields, ...practiceProject.versions.map(({ name }) => name)];

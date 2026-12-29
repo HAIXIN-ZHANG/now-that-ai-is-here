@@ -47,7 +47,7 @@
       "debugging-read-an-error-message",
       "debugging-find-a-problem-with-console-log",
       "browser-and-dom-what-belongs-in-localstorage-and-what-doesnt",
-      { "id": "signup-page-put-it-together", "title": "合起来做：报名页" },
+      { "id": "signup-page-put-it-together", "title": "合起来做：报名页", "level": "intermediate", "advice": "first" },
       "git-readme",
       "git-05-branches",
       "git-08-pull-request"
@@ -268,23 +268,33 @@
       "topics": [
         {
           "id": "command-line-what-a-terminal-is-and-moving-between-folders",
-          "title": "终端是什么，怎么进出文件夹"
+          "title": "终端是什么，怎么进出文件夹",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "command-line-install-vs-code-git-and-nodejs",
-          "title": "装好 VS Code、Git 和 Node.js"
+          "title": "装好 VS Code、Git 和 Node.js",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "command-line-absolute-and-relative-paths",
-          "title": "绝对路径和相对路径"
+          "title": "绝对路径和相对路径",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "command-line-path-why-a-command-isnt-found",
-          "title": "PATH：为什么找不到命令"
+          "title": "PATH：为什么找不到命令",
+          "level": "beginner",
+          "advice": "later"
         },
         {
           "id": "command-line-what-environment-variables-are",
-          "title": "环境变量是什么"
+          "title": "环境变量是什么",
+          "level": "beginner",
+          "advice": "common"
         }
       ]
     },
@@ -311,19 +321,27 @@
       "topics": [
         {
           "id": "learning-with-ai-ask-a-question-it-can-answer-well",
-          "title": "怎么把问题问清楚"
+          "title": "怎么把问题问清楚",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "learning-with-ai-check-what-the-ai-tells-you",
-          "title": "怎么核对 AI 说的话"
+          "title": "怎么核对 AI 说的话",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "learning-with-ai-what-never-to-paste-into-an-ai",
-          "title": "哪些东西不能贴给 AI"
+          "title": "哪些东西不能贴给 AI",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "learning-with-ai-how-to-tell-youve-really-learned-it",
-          "title": "怎么知道自己真的会了"
+          "title": "怎么知道自己真的会了",
+          "level": "beginner",
+          "advice": "common"
         }
       ]
     },
@@ -364,71 +382,105 @@
       "topics": [
         {
           "id": "javascript-variables-and-basic-types",
-          "title": "变量和基本类型"
+          "title": "变量和基本类型",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "javascript-strings-and-template-literals",
-          "title": "字符串和模板字符串"
+          "title": "字符串和模板字符串",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "javascript-conditions-and-the-trap-behind",
-          "title": "条件判断，和 === 的坑"
+          "title": "条件判断，和 === 的坑",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "javascript-arrays-and-loops",
-          "title": "数组和循环"
+          "title": "数组和循环",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "javascript-objects-and-values-that-arent-there",
-          "title": "对象，和取不到值的时候"
+          "title": "对象，和取不到值的时候",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "javascript-functions-parameters-and-return-values",
-          "title": "函数：参数和返回值"
+          "title": "函数：参数和返回值",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "javascript-map-filter-and-find",
-          "title": "map、filter、find"
+          "title": "map、filter、find",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "javascript-references-and-copies-why-changing-one-changes-both",
-          "title": "引用和复制：为什么改一个，两个都变"
+          "title": "引用和复制：为什么改一个，两个都变",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "javascript-destructuring-and-spread",
-          "title": "解构和展开"
+          "title": "解构和展开",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "javascript-scope-and-closures",
-          "title": "作用域和闭包"
+          "title": "作用域和闭包",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "javascript-modules-import-and-export",
-          "title": "模块：import 和 export"
+          "title": "模块：import 和 export",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "javascript-throwing-and-catching-errors",
-          "title": "抛出错误和接住错误"
+          "title": "抛出错误和接住错误",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "javascript-promises-and-async-await",
-          "title": "Promise 和 async/await"
+          "title": "Promise 和 async/await",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "javascript-waiting-for-several-things-promise-all",
-          "title": "同时等几件事：Promise.all"
+          "title": "同时等几件事：Promise.all",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "javascript-json-between-text-and-objects",
-          "title": "JSON：文字和对象互相转换"
+          "title": "JSON：文字和对象互相转换",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "javascript-fetching-data-with-fetch",
-          "title": "用 fetch 取数据"
+          "title": "用 fetch 取数据",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "programming-basics",
-          "title": "合起来做：查名额、报名、取消"
+          "title": "合起来做：查名额、报名、取消",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -460,19 +512,27 @@
       "topics": [
         {
           "id": "debugging-read-an-error-message",
-          "title": "读懂一段报错"
+          "title": "读懂一段报错",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "debugging-find-a-problem-with-console-log",
-          "title": "用 console.log 找问题"
+          "title": "用 console.log 找问题",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "debugging-pause-and-look-with-breakpoints",
-          "title": "用断点停下来看"
+          "title": "用断点停下来看",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "debugging-no-error-wrong-result-what-to-check",
-          "title": "不报错但结果不对，怎么查"
+          "title": "不报错但结果不对，怎么查",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -508,79 +568,117 @@
       "topics": [
         {
           "id": "git-01-first-commit",
-          "title": "第一次提交"
+          "title": "第一次提交",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "git-02-status-diff-log",
-          "title": "看懂 status 和 diff"
+          "title": "看懂 status 和 diff",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "git-log-show",
-          "title": "翻历史：log 和 show"
+          "title": "翻历史：log 和 show",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "git-03-gitignore",
-          "title": ".gitignore 和不能提交的东西"
+          "title": ".gitignore 和不能提交的东西",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "git-stop-tracking",
-          "title": "已经提交过的文件，怎么不再跟踪"
+          "title": "已经提交过的文件，怎么不再跟踪",
+          "level": "beginner",
+          "advice": "later"
         },
         {
           "id": "git-04-undo",
-          "title": "撤回还没提交的改动"
+          "title": "撤回还没提交的改动",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "git-revert",
-          "title": "撤回已经提交的改动"
+          "title": "撤回已经提交的改动",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "git-05-branches",
-          "title": "分支：开和切"
+          "title": "分支：开和切",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "git-merge-branch",
-          "title": "把分支合回去"
+          "title": "把分支合回去",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "git-06-conflicts",
-          "title": "解决一次合并冲突"
+          "title": "解决一次合并冲突",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "git-merge-abort",
-          "title": "合到一半，不想合了"
+          "title": "合到一半，不想合了",
+          "level": "beginner",
+          "advice": "later"
         },
         {
           "id": "git-07-remote",
-          "title": "连上 GitHub，推上去"
+          "title": "连上 GitHub，推上去",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "git-github-pages",
-          "title": "用 GitHub Pages 放上网"
+          "title": "用 GitHub Pages 放上网",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "git-pull",
-          "title": "拉下来，和推送被拒绝"
+          "title": "拉下来，和推送被拒绝",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "git-08-pull-request",
-          "title": "开一个 pull request"
+          "title": "开一个 pull request",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "git-review-merge",
-          "title": "看一遍自己的改动，再合并"
+          "title": "看一遍自己的改动，再合并",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "git-09-messages-readme",
-          "title": "写清楚提交说明"
+          "title": "写清楚提交说明",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "git-readme",
-          "title": "写一份照着能跑的 README"
+          "title": "写一份照着能跑的 README",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "git-10-leaked-secret",
-          "title": "密钥不小心推上去了，怎么办"
+          "title": "密钥不小心推上去了，怎么办",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -612,35 +710,51 @@
       "topics": [
         {
           "id": "web-and-http-from-typing-a-url-to-seeing-a-page",
-          "title": "从敲网址到看见页面"
+          "title": "从敲网址到看见页面",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "web-and-http-what-requests-and-responses-look-like",
-          "title": "请求和响应长什么样"
+          "title": "请求和响应长什么样",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "web-and-http-get-post-put-patch-delete",
-          "title": "GET、POST、PUT、PATCH、DELETE"
+          "title": "GET、POST、PUT、PATCH、DELETE",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "web-and-http-status-codes-200-400-401-403-404-500",
-          "title": "状态码：200、400、401、403、404、500"
+          "title": "状态码：200、400、401、403、404、500",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "web-and-http-headers-and-content-type",
-          "title": "请求头和 Content-Type"
+          "title": "请求头和 Content-Type",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "web-and-http-inspect-requests-in-the-network-panel",
-          "title": "用 Network 面板看请求"
+          "title": "用 Network 面板看请求",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "web-and-http-cookies-how-a-site-remembers-you",
-          "title": "Cookie：网站怎么记住你"
+          "title": "Cookie：网站怎么记住你",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "web-and-http-what-https-protects",
-          "title": "HTTPS 保护了什么"
+          "title": "HTTPS 保护了什么",
+          "level": "beginner",
+          "advice": "later"
         }
       ]
     },
@@ -666,19 +780,27 @@
       "topics": [
         {
           "id": "ways-of-working-break-a-request-into-small-tasks",
-          "title": "把一个需求拆成小任务"
+          "title": "把一个需求拆成小任务",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "ways-of-working-write-down-what-done-means",
-          "title": "写清楚怎样算做完"
+          "title": "写清楚怎样算做完",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "ways-of-working-take-a-review-and-answer-comments",
-          "title": "接受评审，回评论"
+          "title": "接受评审，回评论",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "ways-of-working-a-project-youve-never-seen-where-to-look-first",
-          "title": "接手一个陌生项目，先看哪里"
+          "title": "接手一个陌生项目，先看哪里",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -705,19 +827,27 @@
       "topics": [
         {
           "id": "html-page-structure-and-semantic-elements",
-          "title": "页面的骨架和语义化标签"
+          "title": "页面的骨架和语义化标签",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "html-headings-lists-and-links",
-          "title": "标题、列表和链接"
+          "title": "标题、列表和链接",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "html-forms-inputs-labels-and-buttons",
-          "title": "表单：输入框、标签和按钮"
+          "title": "表单：输入框、标签和按钮",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "html-images-and-alt-text",
-          "title": "图片和替代文字"
+          "title": "图片和替代文字",
+          "level": "beginner",
+          "advice": "common"
         }
       ]
     },
@@ -753,39 +883,57 @@
       "topics": [
         {
           "id": "css-selectors-and-specificity",
-          "title": "选择器和优先级"
+          "title": "选择器和优先级",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "css-the-box-model",
-          "title": "盒模型"
+          "title": "盒模型",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "css-flexbox-put-things-in-a-row",
-          "title": "Flexbox：排成一行"
+          "title": "Flexbox：排成一行",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "css-grid-lay-things-out-in-two-directions",
-          "title": "Grid：排成网格"
+          "title": "Grid：排成网格",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "css-units-px-rem-and-the-viewport",
-          "title": "单位：px、rem、% 和视口"
+          "title": "单位：px、rem、% 和视口",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "css-responsive-design-start-with-mobile",
-          "title": "响应式：先写手机"
+          "title": "响应式：先写手机",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "css-positioning-and-stacking",
-          "title": "定位和层级"
+          "title": "定位和层级",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "css-css-variables-and-dark-mode",
-          "title": "CSS 变量和深色模式"
+          "title": "CSS 变量和深色模式",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "css-transitions-animation-and-reduced-motion",
-          "title": "过渡和动画，照顾怕晕的人"
+          "title": "过渡和动画，照顾怕晕的人",
+          "level": "beginner",
+          "advice": "later"
         }
       ]
     },
@@ -811,19 +959,27 @@
       "topics": [
         {
           "id": "browser-and-dom-what-the-dom-is-find-and-change-elements",
-          "title": "DOM 是什么，怎么找到和修改元素"
+          "title": "DOM 是什么，怎么找到和修改元素",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "browser-and-dom-events-click-input-and-submit",
-          "title": "事件：点击、输入和提交"
+          "title": "事件：点击、输入和提交",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "browser-and-dom-what-belongs-in-localstorage-and-what-doesnt",
-          "title": "localStorage 能存什么，不能存什么"
+          "title": "localStorage 能存什么，不能存什么",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "browser-and-dom-same-origin-and-cors-why-a-request-is-blocked",
-          "title": "同源和 CORS：为什么请求被拦"
+          "title": "同源和 CORS：为什么请求被拦",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -859,55 +1015,81 @@
       "topics": [
         {
           "id": "typescript-why-types-and-how-to-run-it",
-          "title": "为什么要类型，怎么跑起来"
+          "title": "为什么要类型，怎么跑起来",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "typescript-basic-types-and-inference",
-          "title": "基本类型和类型推断"
+          "title": "基本类型和类型推断",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "typescript-object-types-type-and-interface",
-          "title": "对象类型：type 和 interface"
+          "title": "对象类型：type 和 interface",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "typescript-optional-null-and-undefined",
-          "title": "可选、null 和 undefined"
+          "title": "可选、null 和 undefined",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "typescript-union-and-literal-types",
-          "title": "联合类型和字面量类型"
+          "title": "联合类型和字面量类型",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "typescript-narrowing",
-          "title": "类型收窄"
+          "title": "类型收窄",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "typescript-typing-functions",
-          "title": "给函数写类型"
+          "title": "给函数写类型",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "typescript-a-first-look-at-generics",
-          "title": "泛型入门"
+          "title": "泛型入门",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "typescript-pick-omit-partial-and-record",
-          "title": "Pick、Omit、Partial、Record"
+          "title": "Pick、Omit、Partial、Record",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "typescript-any-unknown-and-never",
-          "title": "any、unknown 和 never"
+          "title": "any、unknown 和 never",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "typescript-can-you-trust-the-type-of-api-data",
-          "title": "从接口来的数据，类型信得过吗"
+          "title": "从接口来的数据，类型信得过吗",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "typescript-read-a-tsconfig-and-what-strict-does",
-          "title": "看懂 tsconfig 和 strict"
+          "title": "看懂 tsconfig 和 strict",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "typescript-make-sense-of-a-very-long-type-error",
-          "title": "读懂一条很长的类型报错"
+          "title": "读懂一条很长的类型报错",
+          "level": "intermediate",
+          "advice": "later"
         }
       ]
     },
@@ -938,59 +1120,87 @@
       "topics": [
         {
           "id": "node-npm-and-build-tools-what-nodejs-does-in-a-frontend-project",
-          "title": "Node.js 在前端项目里干什么"
+          "title": "Node.js 在前端项目里干什么",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "node-npm-and-build-tools-nodejs-versions-current-lts-and-end-of-life",
-          "title": "Node.js 版本：Current、LTS 和停止维护"
+          "title": "Node.js 版本：Current、LTS 和停止维护",
+          "level": "beginner",
+          "advice": "later"
         },
         {
           "id": "node-npm-and-build-tools-different-node-versions-for-different-projects",
-          "title": "不同项目用不同 Node 版本"
+          "title": "不同项目用不同 Node 版本",
+          "level": "beginner",
+          "advice": "later"
         },
         {
           "id": "node-npm-and-build-tools-whats-inside-packagejson",
-          "title": "package.json 里有什么"
+          "title": "package.json 里有什么",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "node-npm-and-build-tools-installing-packages-dependencies-and-devdependencies",
-          "title": "装包：dependencies 和 devDependencies"
+          "title": "装包：dependencies 和 devDependencies",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "node-npm-and-build-tools-version-numbers-what-and-mean",
-          "title": "版本号：^ 和 ~ 是什么意思"
+          "title": "版本号：^ 和 ~ 是什么意思",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "node-npm-and-build-tools-why-commit-package-lockjson-npm-install-and-npm-ci",
-          "title": "package-lock.json 为什么要提交，npm install 和 npm ci"
+          "title": "package-lock.json 为什么要提交，npm install 和 npm ci",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-npm-and-build-tools-npm-scripts-and-npx",
-          "title": "npm scripts 和 npx"
+          "title": "npm scripts 和 npx",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "node-npm-and-build-tools-what-to-check-before-installing-a-package",
-          "title": "装别人的包之前看什么"
+          "title": "装别人的包之前看什么",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-npm-and-build-tools-dependency-conflicts-and-security-warnings",
-          "title": "依赖冲突和安全提醒怎么处理"
+          "title": "依赖冲突和安全提醒怎么处理",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-npm-and-build-tools-how-npm-pnpm-and-yarn-differ",
-          "title": "npm、pnpm 和 yarn 有什么不同"
+          "title": "npm、pnpm 和 yarn 有什么不同",
+          "level": "beginner",
+          "advice": "later"
         },
         {
           "id": "node-npm-and-build-tools-es-modules-and-commonjs",
-          "title": "ES Modules 和 CommonJS"
+          "title": "ES Modules 和 CommonJS",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "node-npm-and-build-tools-what-vite-does-in-development-and-in-a-build",
-          "title": "Vite 做了什么：开发和构建"
+          "title": "Vite 做了什么：开发和构建",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "node-npm-and-build-tools-eslint-and-prettier",
-          "title": "ESLint 和 Prettier"
+          "title": "ESLint 和 Prettier",
+          "level": "beginner",
+          "advice": "common"
         }
       ]
     },
@@ -1031,119 +1241,177 @@
       "topics": [
         {
           "id": "react-your-first-component",
-          "title": "第一个组件"
+          "title": "第一个组件",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "react-the-rules-of-jsx",
-          "title": "JSX 的规则"
+          "title": "JSX 的规则",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "react-javascript-inside-jsx",
-          "title": "在 JSX 里写 JavaScript"
+          "title": "在 JSX 里写 JavaScript",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "react-pass-data-with-props",
-          "title": "用 props 传数据"
+          "title": "用 props 传数据",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "react-children-and-composition",
-          "title": "children 和组件组合"
+          "title": "children 和组件组合",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "react-conditional-rendering",
-          "title": "条件渲染"
+          "title": "条件渲染",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "react-lists-and-keys",
-          "title": "渲染列表和 key"
+          "title": "渲染列表和 key",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "react-keep-components-pure",
-          "title": "组件要保持纯粹"
+          "title": "组件要保持纯粹",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-respond-to-clicks-and-typing",
-          "title": "响应点击和输入"
+          "title": "响应点击和输入",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "react-usestate-a-components-memory",
-          "title": "useState：组件的记忆"
+          "title": "useState：组件的记忆",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "react-state-is-a-snapshot",
-          "title": "状态是一张快照"
+          "title": "状态是一张快照",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-several-state-updates-in-a-row",
-          "title": "连续更新状态"
+          "title": "连续更新状态",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-update-objects-and-arrays",
-          "title": "更新对象和数组"
+          "title": "更新对象和数组",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-what-really-happens-in-a-render",
-          "title": "渲染到底发生了什么"
+          "title": "渲染到底发生了什么",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-controlled-forms",
-          "title": "受控表单"
+          "title": "受控表单",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "react-where-state-lives-lifting-and-sharing",
-          "title": "状态放在哪：提升和共享"
+          "title": "状态放在哪：提升和共享",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-store-less-state-calculate-what-you-can",
-          "title": "少存一份状态：能算出来就别存"
+          "title": "少存一份状态：能算出来就别存",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-keep-and-reset-state",
-          "title": "保留和重置状态"
+          "title": "保留和重置状态",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "react-useref-and-the-dom",
-          "title": "useRef 和操作 DOM"
+          "title": "useRef 和操作 DOM",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-useeffect-sync-with-the-outside",
-          "title": "useEffect：和外面同步"
+          "title": "useEffect：和外面同步",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-when-you-dont-need-useeffect",
-          "title": "什么时候不需要 useEffect"
+          "title": "什么时候不需要 useEffect",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-fetching-data-loading-errors-empty-results-and-races",
-          "title": "取数据：加载、失败、空和竞争"
+          "title": "取数据：加载、失败、空和竞争",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-custom-hooks",
-          "title": "自定义 Hook"
+          "title": "自定义 Hook",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-usereducer-when-state-gets-complicated",
-          "title": "useReducer：状态变复杂以后"
+          "title": "useReducer：状态变复杂以后",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "react-context-skip-the-prop-chain",
-          "title": "Context：不用一层层传"
+          "title": "Context：不用一层层传",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-error-boundaries",
-          "title": "错误边界"
+          "title": "错误边界",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "react-components-in-typescript",
-          "title": "用 TypeScript 写组件"
+          "title": "用 TypeScript 写组件",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-find-problems-with-react-developer-tools",
-          "title": "用 React Developer Tools 查问题"
+          "title": "用 React Developer Tools 查问题",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "react-re-renders-memo-and-react-compiler",
-          "title": "重复渲染、memo 和 React Compiler"
+          "title": "重复渲染、memo 和 React Compiler",
+          "level": "senior",
+          "advice": "later"
         }
       ]
     },
@@ -1169,23 +1437,33 @@
       "topics": [
         {
           "id": "react-project-tools-routing-more-than-one-page",
-          "title": "路由：多个页面"
+          "title": "路由：多个页面",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "react-project-tools-keep-state-in-the-url",
-          "title": "把地址栏当状态用"
+          "title": "把地址栏当状态用",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-project-tools-form-validation-and-error-messages",
-          "title": "表单校验和错误提示"
+          "title": "表单校验和错误提示",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "react-project-tools-server-data-with-tanstack-query",
-          "title": "用 TanStack Query 管服务器数据"
+          "title": "用 TanStack Query 管服务器数据",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "react-project-tools-screens-for-submitting-success-and-failure",
-          "title": "提交中、成功和失败的页面"
+          "title": "提交中、成功和失败的页面",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -1216,39 +1494,57 @@
       "topics": [
         {
           "id": "design-systems-what-a-design-system-is-beyond-a-component-library",
-          "title": "Design System 是什么，和组件库有什么不同"
+          "title": "Design System 是什么，和组件库有什么不同",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "design-systems-design-tokens-colour-type-and-spacing",
-          "title": "Design token：颜色、字号和间距"
+          "title": "Design token：颜色、字号和间距",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "design-systems-semantic-tokens-and-dark-mode",
-          "title": "语义化的 token 和深色模式"
+          "title": "语义化的 token 和深色模式",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "design-systems-build-a-button-sizes-variants-and-states",
-          "title": "做一个 Button：大小、样式和状态"
+          "title": "做一个 Button：大小、样式和状态",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "design-systems-design-a-components-props",
-          "title": "组件的 props 怎么设计"
+          "title": "组件的 props 怎么设计",
+          "level": "senior",
+          "advice": "common"
         },
         {
           "id": "design-systems-compound-components-card-and-dialog",
-          "title": "组合式组件：Card 和 Dialog"
+          "title": "组合式组件：Card 和 Dialog",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "design-systems-document-components-in-storybook",
-          "title": "用 Storybook 写组件说明"
+          "title": "用 Storybook 写组件说明",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "design-systems-use-ready-made-unstyled-components",
-          "title": "用现成的无样式组件"
+          "title": "用现成的无样式组件",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "design-systems-from-figma-to-code-keep-them-matching",
-          "title": "从 Figma 到代码，怎么对上"
+          "title": "从 Figma 到代码，怎么对上",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -1274,19 +1570,27 @@
       "topics": [
         {
           "id": "accessibility-use-the-page-with-only-a-keyboard",
-          "title": "只用键盘走一遍"
+          "title": "只用键盘走一遍",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "accessibility-where-focus-should-go",
-          "title": "焦点该去哪里"
+          "title": "焦点该去哪里",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "accessibility-labels-names-and-the-first-rule-of-aria",
-          "title": "标签、名称和 ARIA 的第一条规矩"
+          "title": "标签、名称和 ARIA 的第一条规矩",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "accessibility-contrast-and-not-relying-on-colour-alone",
-          "title": "颜色对比和不只靠颜色"
+          "title": "颜色对比和不只靠颜色",
+          "level": "beginner",
+          "advice": "common"
         }
       ]
     },
@@ -1317,23 +1621,33 @@
       "topics": [
         {
           "id": "frontend-testing-what-a-test-proves",
-          "title": "测试在证明什么"
+          "title": "测试在证明什么",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "frontend-testing-test-a-function-with-vitest",
-          "title": "用 Vitest 测一个函数"
+          "title": "用 Vitest 测一个函数",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "frontend-testing-test-a-component-with-testing-library",
-          "title": "用 Testing Library 测一个组件"
+          "title": "用 Testing Library 测一个组件",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "frontend-testing-fake-an-api-success-failure-and-very-slow",
-          "title": "假装接口：成功、失败和很慢"
+          "title": "假装接口：成功、失败和很慢",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "frontend-testing-walk-through-one-enrolment-with-playwright",
-          "title": "用 Playwright 走完一次报名"
+          "title": "用 Playwright 走完一次报名",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -1369,63 +1683,93 @@
       "topics": [
         {
           "id": "node-and-express-nodejs-and-browser-javascript-whats-different",
-          "title": "Node.js 和浏览器里的 JavaScript 有什么不同"
+          "title": "Node.js 和浏览器里的 JavaScript 有什么不同",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "node-and-express-the-event-loop-why-one-slow-calculation-blocks-everyone",
-          "title": "事件循环：为什么一个慢计算会卡住所有人"
+          "title": "事件循环：为什么一个慢计算会卡住所有人",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "node-and-express-write-a-server-with-the-built-in-http-module",
-          "title": "用自带的 http 写一个服务器"
+          "title": "用自带的 http 写一个服务器",
+          "level": "beginner",
+          "advice": "later"
         },
         {
           "id": "node-and-express-express-your-first-route",
-          "title": "Express：第一条路由"
+          "title": "Express：第一条路由",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "node-and-express-express-path-and-query-parameters",
-          "title": "Express：路径参数和查询参数"
+          "title": "Express：路径参数和查询参数",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "node-and-express-read-a-request-body",
-          "title": "读请求体"
+          "title": "读请求体",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "node-and-express-what-middleware-is",
-          "title": "中间件是什么"
+          "title": "中间件是什么",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-and-express-layers-routes-business-rules-and-data",
-          "title": "分层：路由、业务和数据"
+          "title": "分层：路由、业务和数据",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-and-express-validate-input-with-zod",
-          "title": "用 Zod 校验输入"
+          "title": "用 Zod 校验输入",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-and-express-one-shape-for-every-error-response",
-          "title": "统一的错误返回"
+          "title": "统一的错误返回",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-and-express-a-backend-in-typescript",
-          "title": "用 TypeScript 写后端"
+          "title": "用 TypeScript 写后端",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-and-express-configuration-and-environment-variables",
-          "title": "配置和环境变量"
+          "title": "配置和环境变量",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-and-express-logging-with-a-request-id",
-          "title": "写日志，带上请求编号"
+          "title": "写日志，带上请求编号",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-and-express-test-an-endpoint",
-          "title": "测一个接口"
+          "title": "测一个接口",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "node-and-express-shut-a-server-down-gracefully",
-          "title": "优雅地关掉服务器"
+          "title": "优雅地关掉服务器",
+          "level": "senior",
+          "advice": "later"
         }
       ]
     },
@@ -1436,23 +1780,33 @@
       "topics": [
         {
           "id": "api-design-name-resources-and-urls",
-          "title": "资源和地址怎么起名"
+          "title": "资源和地址怎么起名",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "api-design-what-create-update-and-delete-should-return",
-          "title": "创建、修改和删除各返回什么"
+          "title": "创建、修改和删除各返回什么",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "api-design-pagination-filtering-and-sorting",
-          "title": "分页、筛选和排序"
+          "title": "分页、筛选和排序",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "api-design-error-messages-the-frontend-can-use",
-          "title": "错误信息怎么写，前端才用得上"
+          "title": "错误信息怎么写，前端才用得上",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "api-design-describe-an-api-with-openapi",
-          "title": "用 OpenAPI 写接口说明"
+          "title": "用 OpenAPI 写接口说明",
+          "level": "intermediate",
+          "advice": "later"
         }
       ]
     },
@@ -1463,31 +1817,45 @@
       "topics": [
         {
           "id": "sign-in-and-permissions-authentication-and-authorisation-whats-different",
-          "title": "认证和授权有什么不同"
+          "title": "认证和授权有什么不同",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "sign-in-and-permissions-how-to-store-passwords",
-          "title": "密码怎么存"
+          "title": "密码怎么存",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "sign-in-and-permissions-sessions-and-cookies",
-          "title": "Session 和 cookie"
+          "title": "Session 和 cookie",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "sign-in-and-permissions-what-a-jwt-is-and-when-to-use-one",
-          "title": "JWT 是什么，什么时候用"
+          "title": "JWT 是什么，什么时候用",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "sign-in-and-permissions-sign-in-with-google-what-oauth-and-oidc-do",
-          "title": "用 Google 登录：OAuth 和 OIDC 在做什么"
+          "title": "用 Google 登录：OAuth 和 OIDC 在做什么",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "sign-in-and-permissions-who-may-change-this-record",
-          "title": "谁能改这条数据"
+          "title": "谁能改这条数据",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "sign-in-and-permissions-xss-csrf-and-sql-injection",
-          "title": "XSS、CSRF 和 SQL 注入"
+          "title": "XSS、CSRF 和 SQL 注入",
+          "level": "intermediate",
+          "advice": "first"
         }
       ]
     },
@@ -1498,55 +1866,81 @@
       "topics": [
         {
           "id": "python-install-python-and-run-your-first-file",
-          "title": "装 Python，跑第一个文件"
+          "title": "装 Python，跑第一个文件",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "python-virtual-environments-and-installing-packages-with-uv",
-          "title": "虚拟环境和用 uv 装包"
+          "title": "虚拟环境和用 uv 装包",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "python-variables-strings-and-indentation",
-          "title": "变量、字符串和缩进"
+          "title": "变量、字符串和缩进",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "python-lists-dictionaries-tuples-and-sets",
-          "title": "列表、字典、元组和集合"
+          "title": "列表、字典、元组和集合",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "python-conditions-loops-and-comprehensions",
-          "title": "条件、循环和推导式"
+          "title": "条件、循环和推导式",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "python-functions-and-the-default-argument-trap",
-          "title": "函数、默认参数的坑"
+          "title": "函数、默认参数的坑",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "python-classes-and-dataclasses",
-          "title": "类和 dataclass"
+          "title": "类和 dataclass",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "python-modules-and-packages",
-          "title": "模块和包"
+          "title": "模块和包",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "python-exceptions-and-with",
-          "title": "异常和 with"
+          "title": "异常和 with",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "python-type-hints",
-          "title": "类型标注"
+          "title": "类型标注",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "python-async-and-await",
-          "title": "async 和 await"
+          "title": "async 和 await",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "python-write-tests-with-pytest",
-          "title": "用 pytest 写测试"
+          "title": "用 pytest 写测试",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "python-what-javascript-developers-get-wrong-first",
-          "title": "会 JavaScript 的人，最容易写错什么"
+          "title": "会 JavaScript 的人，最容易写错什么",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -1557,63 +1951,93 @@
       "topics": [
         {
           "id": "fastapi-your-first-endpoint-and-docs-for-free",
-          "title": "第一个接口和自动生成的文档"
+          "title": "第一个接口和自动生成的文档",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "fastapi-fastapi-path-and-query-parameters",
-          "title": "FastAPI：路径参数和查询参数"
+          "title": "FastAPI：路径参数和查询参数",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "fastapi-define-a-request-body-with-pydantic",
-          "title": "用 Pydantic 定义请求体"
+          "title": "用 Pydantic 定义请求体",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "fastapi-validation-rules-and-error-messages",
-          "title": "校验规则和错误信息"
+          "title": "校验规则和错误信息",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "fastapi-response-models-dont-send-the-password-back",
-          "title": "响应模型：别把密码返回去"
+          "title": "响应模型：别把密码返回去",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "fastapi-status-codes-and-httpexception",
-          "title": "状态码和 HTTPException"
+          "title": "状态码和 HTTPException",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "fastapi-dependency-injection-with-depends",
-          "title": "依赖注入 Depends"
+          "title": "依赖注入 Depends",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "fastapi-def-or-async-def",
-          "title": "def 和 async def 怎么选"
+          "title": "def 和 async def 怎么选",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "fastapi-connect-a-database-with-sqlmodel",
-          "title": "用 SQLModel 接数据库"
+          "title": "用 SQLModel 接数据库",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "fastapi-sign-in-get-the-current-user",
-          "title": "登录：拿到当前用户"
+          "title": "登录：拿到当前用户",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "fastapi-cors-and-middleware",
-          "title": "CORS 和中间件"
+          "title": "CORS 和中间件",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "fastapi-split-an-app-into-files",
-          "title": "拆成多个文件"
+          "title": "拆成多个文件",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "fastapi-background-tasks-and-their-limits",
-          "title": "后台任务和它的限制"
+          "title": "后台任务和它的限制",
+          "level": "senior",
+          "advice": "later"
         },
         {
           "id": "fastapi-test-your-endpoints",
-          "title": "测试接口"
+          "title": "测试接口",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "fastapi-streaming-responses",
-          "title": "流式返回"
+          "title": "流式返回",
+          "level": "intermediate",
+          "advice": "later"
         }
       ]
     },
@@ -1624,51 +2048,75 @@
       "topics": [
         {
           "id": "sql-and-postgres-install-postgres-and-connect",
-          "title": "装 Postgres，连上去"
+          "title": "装 Postgres，连上去",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "sql-and-postgres-create-tables-and-choose-data-types",
-          "title": "建表和选数据类型"
+          "title": "建表和选数据类型",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "sql-and-postgres-insert-select-update-and-delete",
-          "title": "增、查、改、删"
+          "title": "增、查、改、删",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "sql-and-postgres-filtering-sorting-and-the-null-trap",
-          "title": "筛选、排序和 NULL 的坑"
+          "title": "筛选、排序和 NULL 的坑",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "sql-and-postgres-join-bring-two-tables-together",
-          "title": "JOIN：把两张表接起来"
+          "title": "JOIN：把两张表接起来",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "sql-and-postgres-grouping-and-counting",
-          "title": "分组和统计"
+          "title": "分组和统计",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "sql-and-postgres-subqueries-and-with",
-          "title": "子查询和 WITH"
+          "title": "子查询和 WITH",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "sql-and-postgres-primary-keys-foreign-keys-and-unique-constraints",
-          "title": "主键、外键和唯一约束"
+          "title": "主键、外键和唯一约束",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "sql-and-postgres-transactions-all-of-it-or-none-of-it",
-          "title": "事务：要么都成，要么都不成"
+          "title": "事务：要么都成，要么都不成",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "sql-and-postgres-why-an-index-is-faster",
-          "title": "索引为什么会快"
+          "title": "索引为什么会快",
+          "level": "senior",
+          "advice": "common"
         },
         {
           "id": "sql-and-postgres-look-at-a-query-with-explain",
-          "title": "用 EXPLAIN 看一条查询"
+          "title": "用 EXPLAIN 看一条查询",
+          "level": "senior",
+          "advice": "later"
         },
         {
           "id": "sql-and-postgres-storing-dates-times-and-time-zones",
-          "title": "时间和时区怎么存"
+          "title": "时间和时区怎么存",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -1679,19 +2127,27 @@
       "topics": [
         {
           "id": "table-design-find-the-tables-and-relationships-in-a-request",
-          "title": "从需求找出表和关系"
+          "title": "从需求找出表和关系",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "table-design-one-to-many-and-many-to-many",
-          "title": "一对多和多对多"
+          "title": "一对多和多对多",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "table-design-keep-each-fact-in-one-place",
-          "title": "同一件事只存一处"
+          "title": "同一件事只存一处",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "table-design-delete-it-or-mark-it-deleted",
-          "title": "真删还是标记删除"
+          "title": "真删还是标记删除",
+          "level": "senior",
+          "advice": "later"
         }
       ]
     },
@@ -1702,31 +2158,45 @@
       "topics": [
         {
           "id": "database-from-code-connect-and-query-from-nodejs",
-          "title": "从 Node.js 连接和查询"
+          "title": "从 Node.js 连接和查询",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "database-from-code-parameterised-queries-keep-injection-out",
-          "title": "参数化查询，挡住注入"
+          "title": "参数化查询，挡住注入",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "database-from-code-connection-pools",
-          "title": "连接池"
+          "title": "连接池",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "database-from-code-what-an-orm-helps-with-and-what-it-hides",
-          "title": "ORM 帮了什么，挡住了什么"
+          "title": "ORM 帮了什么，挡住了什么",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "database-from-code-change-tables-with-migrations",
-          "title": "用迁移脚本改表"
+          "title": "用迁移脚本改表",
+          "level": "senior",
+          "advice": "common"
         },
         {
           "id": "database-from-code-n-1-queries",
-          "title": "N+1 查询"
+          "title": "N+1 查询",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "database-from-code-prepare-test-data",
-          "title": "准备测试数据"
+          "title": "准备测试数据",
+          "level": "beginner",
+          "advice": "common"
         }
       ]
     },
@@ -1737,15 +2207,21 @@
       "topics": [
         {
           "id": "mongodb-and-redis-document-or-relational-how-to-choose",
-          "title": "文档数据库和关系数据库怎么选"
+          "title": "文档数据库和关系数据库怎么选",
+          "level": "senior",
+          "advice": "common"
         },
         {
           "id": "mongodb-and-redis-mongodb-insert-find-update-and-delete",
-          "title": "MongoDB 的增查改删"
+          "title": "MongoDB 的增查改删",
+          "level": "beginner",
+          "advice": "later"
         },
         {
           "id": "mongodb-and-redis-redis-and-caching-what-to-keep-and-for-how-long",
-          "title": "Redis 和缓存：存什么，什么时候过期"
+          "title": "Redis 和缓存：存什么，什么时候过期",
+          "level": "senior",
+          "advice": "common"
         }
       ]
     },
@@ -1756,19 +2232,27 @@
       "topics": [
         {
           "id": "docker-images-and-containers",
-          "title": "镜像和容器"
+          "title": "镜像和容器",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "docker-write-a-dockerfile",
-          "title": "写一个 Dockerfile"
+          "title": "写一个 Dockerfile",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "docker-ports-volumes-and-environment-variables",
-          "title": "端口、数据卷和环境变量"
+          "title": "端口、数据卷和环境变量",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "docker-run-an-app-and-its-database-with-compose",
-          "title": "用 Compose 同时跑应用和数据库"
+          "title": "用 Compose 同时跑应用和数据库",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -1779,19 +2263,27 @@
       "topics": [
         {
           "id": "ci-cd-check-every-push-automatically",
-          "title": "每次推送自动检查"
+          "title": "每次推送自动检查",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "ci-cd-read-a-failed-check",
-          "title": "看懂一次失败的检查"
+          "title": "看懂一次失败的检查",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "ci-cd-deploy-automatically-and-go-back-a-version",
-          "title": "自动部署和回到上一版"
+          "title": "自动部署和回到上一版",
+          "level": "senior",
+          "advice": "common"
         },
         {
           "id": "ci-cd-give-secrets-to-a-pipeline",
-          "title": "密钥怎么交给流水线"
+          "title": "密钥怎么交给流水线",
+          "level": "intermediate",
+          "advice": "first"
         }
       ]
     },
@@ -1803,70 +2295,98 @@
         {
           "id": "aws-01-account",
           "title": "开账号：免费额度、预算提醒和 MFA",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "aws-regions-and-availability-zones",
-          "title": "地区和可用区"
+          "title": "地区和可用区",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "aws-iam-who-can-do-what",
           "title": "IAM：谁能做什么",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "aws-ec2-rent-a-server",
           "title": "EC2：租一台服务器",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "aws-networking-public-private-and-security-groups",
           "title": "网络：公网、私网和安全组",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "aws-s3-files-and-static-pages",
           "title": "S3：放文件和静态网页",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "aws-cloudfront-and-domain-names",
           "title": "CloudFront 和域名",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "aws-lambda-functions-without-servers-to-look-after",
           "title": "Lambda：不用管服务器的函数",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "aws-run-a-backend-in-containers",
           "title": "用容器跑后端",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "senior",
+          "advice": "later"
         },
         {
           "id": "aws-what-ecs-and-eks-are-ideas-only",
-          "title": "ECS 和 EKS 各是什么（只讲概念）"
+          "title": "ECS 和 EKS 各是什么（只讲概念）",
+          "level": "senior",
+          "advice": "later"
         },
         {
           "id": "aws-rds-managed-postgres",
           "title": "RDS：托管的 Postgres",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "aws-where-to-keep-secrets",
           "title": "放密钥的地方",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "aws-cloudwatch-read-logs-and-set-alarms",
           "title": "CloudWatch：看日志和设告警",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "aws-check-the-bill-and-delete-what-you-dont-use",
           "title": "查账单，把不用的删掉",
-          "paid": "aws"
+          "paid": "aws",
+          "level": "beginner",
+          "advice": "first"
         }
       ]
     },
@@ -1878,23 +2398,33 @@
       "topics": [
         {
           "id": "model-basics-tokens-and-the-context-window",
-          "title": "Token 和上下文窗口"
+          "title": "Token 和上下文窗口",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "model-basics-why-models-make-things-up",
-          "title": "模型为什么会编"
+          "title": "模型为什么会编",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "model-basics-same-question-different-answers-why",
-          "title": "同一个问题，为什么答案不一样"
+          "title": "同一个问题，为什么答案不一样",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "model-basics-choose-a-model-quality-speed-and-price",
-          "title": "怎么选模型：质量、速度和价钱"
+          "title": "怎么选模型：质量、速度和价钱",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "model-basics-what-fine-tuning-rag-and-prompting-each-solve",
-          "title": "微调、RAG 和 prompt 各解决什么"
+          "title": "微调、RAG 和 prompt 各解决什么",
+          "level": "intermediate",
+          "advice": "later"
         }
       ]
     },
@@ -1906,23 +2436,33 @@
       "topics": [
         {
           "id": "prompting-state-the-task-the-background-and-the-format",
-          "title": "说清任务、背景和格式"
+          "title": "说清任务、背景和格式",
+          "level": "beginner",
+          "advice": "first"
         },
         {
           "id": "prompting-give-examples",
-          "title": "给例子"
+          "title": "给例子",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "prompting-split-a-complex-job-into-steps",
-          "title": "把复杂的事拆成几步"
+          "title": "把复杂的事拆成几步",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "prompting-get-json-you-can-rely-on",
-          "title": "拿到稳定的 JSON"
+          "title": "拿到稳定的 JSON",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "prompting-collect-test-cases-before-changing-a-prompt",
-          "title": "改 prompt 之前，先攒一组测试题"
+          "title": "改 prompt 之前，先攒一组测试题",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -1935,31 +2475,43 @@
         {
           "id": "ai-api-01-first-call",
           "title": "第一次调用，密钥放在后端",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "first"
         },
         {
           "id": "calling-models-conversations-and-history",
           "title": "多轮对话和历史记录",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "calling-models-streaming-output",
           "title": "流式输出",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "calling-models-timeouts-rate-limits-and-retries",
           "title": "超时、限流和重试",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "senior",
+          "advice": "common"
         },
         {
           "id": "calling-models-track-usage-and-work-out-the-cost-of-one-call",
           "title": "记下用量，算一次多少钱",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "calling-models-tell-people-its-written-by-ai-and-may-be-wrong",
-          "title": "界面怎么说“这是 AI 写的，可能会错”"
+          "title": "界面怎么说“这是 AI 写的，可能会错”",
+          "level": "beginner",
+          "advice": "common"
         }
       ]
     },
@@ -1969,15 +2521,15 @@
       "field": "AI 应用",
       "overview": {"line": "模型还是那些模型，换了一道门、一本账和一套权限。", "stages": [{"name": "接通", "start": 1, "end": 3}, {"name": "放上去", "start": 4, "end": 5}, {"name": "用现成的", "start": 6, "end": 8}, {"name": "收好", "start": 9, "end": 9}]},
       "topics": [
-        {"id": "bedrock-what-it-is-and-when-to-use-it", "title": "Bedrock 是什么，和直接调用有什么不同"},
-        {"id": "bedrock-get-access-region-key-and-budget", "title": "开通：选地区、拿短期密钥、设预算", "paid": "aws"},
-        {"id": "bedrock-first-call-with-converse", "title": "第一次调用：Converse", "paid": "aws"},
-        {"id": "bedrock-put-it-online-with-lambda-and-a-role", "title": "不用密钥：放到 Lambda 上，让角色去调用", "paid": "aws"},
-        {"id": "bedrock-streaming-and-tool-use", "title": "流式和工具调用", "paid": "aws"},
-        {"id": "bedrock-knowledge-bases-managed-rag", "title": "Knowledge Bases：托管的 RAG", "paid": "aws"},
-        {"id": "bedrock-guardrails-what-they-catch-and-miss", "title": "Guardrails：拦得住什么，拦不住什么", "paid": "aws"},
-        {"id": "bedrock-what-agentcore-is-ideas-only", "title": "AgentCore 是什么（只讲概念）"},
-        {"id": "bedrock-logs-cost-and-clean-up", "title": "看日志、算花费、全部清理", "paid": "aws"}
+        {"id": "bedrock-what-it-is-and-when-to-use-it", "title": "Bedrock 是什么，和直接调用有什么不同", "level": "beginner", "advice": "common"},
+        {"id": "bedrock-get-access-region-key-and-budget", "title": "开通：选地区、拿短期密钥、设预算", "paid": "aws", "level": "intermediate", "advice": "first"},
+        {"id": "bedrock-first-call-with-converse", "title": "第一次调用：Converse", "paid": "aws", "level": "intermediate", "advice": "common"},
+        {"id": "bedrock-put-it-online-with-lambda-and-a-role", "title": "不用密钥：放到 Lambda 上，让角色去调用", "paid": "aws", "level": "senior", "advice": "later"},
+        {"id": "bedrock-streaming-and-tool-use", "title": "流式和工具调用", "paid": "aws", "level": "intermediate", "advice": "common"},
+        {"id": "bedrock-knowledge-bases-managed-rag", "title": "Knowledge Bases：托管的 RAG", "paid": "aws", "level": "intermediate", "advice": "later"},
+        {"id": "bedrock-guardrails-what-they-catch-and-miss", "title": "Guardrails：拦得住什么，拦不住什么", "paid": "aws", "level": "intermediate", "advice": "later"},
+        {"id": "bedrock-what-agentcore-is-ideas-only", "title": "AgentCore 是什么（只讲概念）", "level": "senior", "advice": "later"},
+        {"id": "bedrock-logs-cost-and-clean-up", "title": "看日志、算花费、全部清理", "paid": "aws", "level": "intermediate", "advice": "first"}
       ]
     },
     {
@@ -1989,42 +2541,58 @@
         {
           "id": "tools-rag-and-agents-tool-calls-the-model-asks-your-code-acts",
           "title": "工具调用：模型只提出，代码来执行",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "tools-rag-and-agents-what-mcp-is",
-          "title": "MCP 是什么"
+          "title": "MCP 是什么",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "tools-rag-and-agents-embeddings-and-similarity-search",
           "title": "Embedding 和相似搜索",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "common"
         },
-        {"id": "tools-rag-and-agents-get-text-out-of-a-pdf", "title": "从 PDF 里取出文字"},
+        {"id": "tools-rag-and-agents-get-text-out-of-a-pdf", "title": "从 PDF 里取出文字", "level": "intermediate", "advice": "later"},
         {
           "id": "tools-rag-and-agents-split-documents-into-chunks",
-          "title": "切分文档"
+          "title": "切分文档",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "tools-rag-and-agents-build-a-tiny-rag-with-sources",
           "title": "做一个最小的 RAG，带出处",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "common"
         },
-        {"id": "tools-rag-and-agents-search-by-word-and-by-meaning", "title": "按字找，也按意思找，再排一次"},
+        {"id": "tools-rag-and-agents-search-by-word-and-by-meaning", "title": "按字找，也按意思找，再排一次", "level": "senior", "advice": "later"},
         {
           "id": "tools-rag-and-agents-what-to-say-when-the-answer-isnt-there",
           "title": "找不到答案时怎么说",
-          "paid": "ai"
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "tools-rag-and-agents-what-an-agent-is-and-when-you-dont-need-one",
-          "title": "Agent 是什么，什么时候用不上"
+          "title": "Agent 是什么，什么时候用不上",
+          "level": "intermediate",
+          "advice": "common"
         },
-        {"id": "tools-rag-and-agents-write-an-agent-loop-by-hand", "title": "手写一个 Agent 循环"},
-        {"id": "tools-rag-and-agents-when-a-framework-helps", "title": "什么时候该用框架"},
+        {"id": "tools-rag-and-agents-write-an-agent-loop-by-hand", "title": "手写一个 Agent 循环", "level": "intermediate", "advice": "common"},
+        {"id": "tools-rag-and-agents-when-a-framework-helps", "title": "什么时候该用框架", "level": "senior", "advice": "later"},
         {
           "id": "tools-rag-and-agents-prompt-injection",
-          "title": "Prompt 注入"
+          "title": "Prompt 注入",
+          "level": "intermediate",
+          "advice": "first"
         }
       ]
     },
@@ -2034,11 +2602,11 @@
       "field": "AI 应用",
       "overview": {"line": "看着对，不算对。", "stages": [{"name": "答得对不对", "start": 1, "end": 3}, {"name": "出了错能查", "start": 4, "end": 4}, {"name": "改了不变差", "start": 5, "end": 5}]},
       "topics": [
-        {"id": "ai-quality-did-retrieval-find-it", "title": "检索找对了吗"},
-        {"id": "ai-quality-is-the-answer-supported", "title": "回答有没有依据"},
-        {"id": "ai-quality-a-model-as-judge", "title": "让模型当评委，先核对评委", "paid": "ai"},
-        {"id": "ai-quality-trace-every-step", "title": "记下每一步：调用追踪"},
-        {"id": "ai-quality-change-without-getting-worse", "title": "换模型、改 prompt，怎么知道没变差"}
+        {"id": "ai-quality-did-retrieval-find-it", "title": "检索找对了吗", "level": "senior", "advice": "common"},
+        {"id": "ai-quality-is-the-answer-supported", "title": "回答有没有依据", "level": "intermediate", "advice": "common"},
+        {"id": "ai-quality-a-model-as-judge", "title": "让模型当评委，先核对评委", "paid": "ai", "level": "senior", "advice": "later"},
+        {"id": "ai-quality-trace-every-step", "title": "记下每一步：调用追踪", "level": "senior", "advice": "common"},
+        {"id": "ai-quality-change-without-getting-worse", "title": "换模型、改 prompt，怎么知道没变差", "level": "senior", "advice": "common"}
       ]
     },
     {
@@ -2047,15 +2615,15 @@
       "field": "AI 应用",
       "overview": {"line": "自己电脑上能跑，离别人每天放心用，还差几站。", "stages": [{"name": "先看整条路", "start": 1, "end": 1}, {"name": "断了接得上", "start": 2, "end": 5}, {"name": "认得人，分得了工", "start": 6, "end": 7}, {"name": "换得动，守得住", "start": 8, "end": 9}]},
       "topics": [
-        {"id": "agents-in-production-follow-one-message-end-to-end", "title": "一条消息从进来到回答，经过哪几站"},
-        {"id": "agents-in-production-where-to-keep-chats-and-runs", "title": "对话和运行记录存在哪里"},
-        {"id": "agents-in-production-show-progress-while-it-works", "title": "边做边告诉用户：做到哪一步了"},
-        {"id": "agents-in-production-pause-for-a-person-then-carry-on", "title": "停下来等人点头，再接着做"},
-        {"id": "agents-in-production-put-slow-jobs-in-a-queue", "title": "慢的事放后台：排队、领取和重来"},
-        {"id": "agents-in-production-what-to-remember-and-when", "title": "记忆：记什么，什么时候拿出来"},
-        {"id": "agents-in-production-hand-over-or-share-the-work", "title": "一个不够时：转给别人，还是分出去一块"},
-        {"id": "agents-in-production-change-model-provider", "title": "换一家模型，别的代码不动"},
-        {"id": "agents-in-production-where-personal-details-must-not-go", "title": "个人信息不该走到哪里"}
+        {"id": "agents-in-production-follow-one-message-end-to-end", "title": "一条消息从进来到回答，经过哪几站", "level": "intermediate", "advice": "common"},
+        {"id": "agents-in-production-where-to-keep-chats-and-runs", "title": "对话和运行记录存在哪里", "level": "senior", "advice": "common"},
+        {"id": "agents-in-production-show-progress-while-it-works", "title": "边做边告诉用户：做到哪一步了", "level": "intermediate", "advice": "common"},
+        {"id": "agents-in-production-pause-for-a-person-then-carry-on", "title": "停下来等人点头，再接着做", "level": "senior", "advice": "common"},
+        {"id": "agents-in-production-put-slow-jobs-in-a-queue", "title": "慢的事放后台：排队、领取和重来", "level": "senior", "advice": "common"},
+        {"id": "agents-in-production-what-to-remember-and-when", "title": "记忆：记什么，什么时候拿出来", "level": "senior", "advice": "later"},
+        {"id": "agents-in-production-hand-over-or-share-the-work", "title": "一个不够时：转给别人，还是分出去一块", "level": "senior", "advice": "later"},
+        {"id": "agents-in-production-change-model-provider", "title": "换一家模型，别的代码不动", "level": "senior", "advice": "later"},
+        {"id": "agents-in-production-where-personal-details-must-not-go", "title": "个人信息不该走到哪里", "level": "senior", "advice": "first"}
       ]
     },
     {
@@ -2066,27 +2634,39 @@
       "topics": [
         {
           "id": "ai-coding-tools-chat-editor-or-command-line",
-          "title": "对话框、编辑器和命令行工具怎么选"
+          "title": "对话框、编辑器和命令行工具怎么选",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "ai-coding-tools-write-agents-md-and-claude-md",
-          "title": "写 AGENTS.md 和 CLAUDE.md"
+          "title": "写 AGENTS.md 和 CLAUDE.md",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "ai-coding-tools-what-a-skill-is-and-writing-your-own",
-          "title": "Skill 是什么，写一个自己的"
+          "title": "Skill 是什么，写一个自己的",
+          "level": "intermediate",
+          "advice": "later"
         },
         {
           "id": "ai-coding-tools-ask-for-a-plan-before-any-changes",
-          "title": "先要计划，再让它改"
+          "title": "先要计划，再让它改",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "ai-coding-tools-check-code-written-by-ai",
-          "title": "检查 AI 写的代码"
+          "title": "检查 AI 写的代码",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "ai-coding-tools-think-before-you-give-it-permission",
-          "title": "给它权限之前想什么"
+          "title": "给它权限之前想什么",
+          "level": "intermediate",
+          "advice": "first"
         }
       ]
     }

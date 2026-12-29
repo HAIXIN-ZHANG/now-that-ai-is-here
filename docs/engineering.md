@@ -283,6 +283,24 @@ swift book/print/volume-two/samples.swift "$proof"
 5. Record the last known-good release run, SHA and public checks before [manual dispatch](release.md#release-gate-and-manual-dispatch). Dispatch only for the approved SHA. Verify [live identity and HTTP responses](release.md#exact-public-identity-and-http-checks) and [browser journeys](release.md#public-browser-acceptance) after deployment. Stop on any mismatch.
 6. Preserve the failed run and follow the [recovery process](release.md#recovery-and-return-to-the-intended-release). The [Pages workflow](../.github/workflows/pages.yml) rejects stale revisions. Review the fix or revert and repeat steps 4–5 for the replacement SHA.
 
+### A practice topic's text and tags
+
+**Tags.** Every topic in [`practice-catalogue.json`](../site/content/practice-catalogue.json) needs both, as [the roadmap](roadmap.md) defines them. The build stops with the topic's name when one is missing.
+
+- `"level"`: `beginner`, `intermediate` or `senior`. The checklist and the topic's page show it in words.
+- `"advice"`: `first`, `common` or `later`. `first` draws a ring round the number. A list where every topic comes first, or none does, has no rings.
+
+**Text.** Put it in the topic's own file, after the front matter and before `## 主题`, under the heading `## 讲解`. The loader cuts it off before it builds the prompt, so the prompt and its version mark stay the same. A topic without a text needs nothing. [`topic-text.ts`](../site/content/topic-text.ts) reads it and stops the build at anything the page cannot show.
+
+- Use `###` for its headings, at least one. They become the list 这一页 and the addresses on the page.
+- Paragraphs, bold, `code`, links, lists and tables work as usual. Every code block names its language. Lines that start with `$ ` are commands, and `diff` blocks mark what was added and taken out.
+- What an example prints follows it: a paragraph with only `打印出来：`, then a ` ```text ` block. The page puts both in one box.
+- `npm test` runs every ` ```js ` block alone and compares what it prints. Write ` ```js continues ` for a block that needs the ones before it, back to the last one that stands alone, and ` ```js not-run ` for one that must not run.
+- ` ```picture ` draws one of two figures. A conversation has a label on its first line, then `你：…` and `AI：…`, then `—— label ——` and the lines that are still in front of the model. A row of pieces has them on one line, separated by `｜`, with the caption below.
+- The page counts the reading time: 300 Chinese characters a minute, 600 characters of code, rounded up.
+
+**Words.** Every word of the topic page, the checklists and the first page of 动手做 that is not in a topic's file is in [`practice-words.ts`](../site/config/practice-words.ts), once for each language.
+
 ### Practice prompts
 
 These checks are for changes to `book/practice/zh`. They need no extra tools.

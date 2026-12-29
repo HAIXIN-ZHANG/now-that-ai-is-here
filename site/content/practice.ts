@@ -2,13 +2,19 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import catalogue from './practice-catalogue.json' with { type: 'json' };
+import { practiceWords } from '../config/practice-words.ts';
+import { parseTopicText, splitTopicText, type TopicText } from './topic-text.ts';
 
 // The practice section offers checklists and prompts. A reader pastes one prompt into their own AI,
 // which does the explaining. Prompt sources live in book/practice/zh; this module only assembles them.
 type Stage = { name: string; start: number; end: number; result?: string };
 type Overview = { line: string; stages: Stage[] };
 export type PaidService = 'aws' | 'ai';
-type CatalogueTopic = { id: string; title: string; paid?: PaidService };
+// What a reader must already be able to do, and what to do first inside one list. docs/roadmap.md defines both.
+const topicLevels = ['beginner', 'intermediate', 'senior'] as const, topicAdvice = ['first', 'common', 'later'] as const;
+export type TopicLevel = typeof topicLevels[number];
+export type TopicAdvice = typeof topicAdvice[number];
+export type CatalogueTopic = { id: string; title: string; level: TopicLevel; advice: TopicAdvice; paid?: PaidService };
 export type PracticeList = {
   slug: string; name: string; field: string;
   // One prompt that serves the whole list until each topic has its own.
@@ -30,6 +36,10 @@ export type PracticeTopic = {
   // The folder this topic shares with others: a key of `folders` in the catalogue.
   where?: string;
   steps: string[]; goals: PracticeGoal[]; prompt: string;
+  // The work needs no code editor, so the page can say so.
+  noCode: boolean;
+  // What the page explains before the prompt, or null until it is written. It is never part of the prompt.
+  text: TopicText | null;
   // The same version line the prompt carries, so feedback names what the reader used.
   version: string;
 };
@@ -40,11 +50,23 @@ const source = path.join(process.cwd(), 'book/practice/zh');
 export const practiceRoot = '/zh/practice/';
 export const practiceTitle = '动手做：让 AI 带着你学编程';
 export const { lists: practiceLists, paths: practicePaths } = catalogue as { lists: PracticeList[]; paths: PracticePath[] };
+/** The ids of a topic page's own parts. A heading in its text never takes one of them. */
+export const topicParts = { text: 'text', work: 'work', prompt: 'prompt-text', help: 'help', finished: 'finished' } as const;
+
+/** Both tags are required, so that a new topic cannot go out without them. */
+export function checkTopicTags(topics: readonly { id: string; title: string; level?: unknown; advice?: unknown }[]): void {
+  for (const { id, title, level, advice } of topics) {
+    for (const [tag, value, values] of [['level', level, topicLevels], ['advice', advice, topicAdvice]] as const) {
+      if (!values.some(item => item === value)) throw new Error(`Practice topic ${id} (${title}) needs "${tag}" in practice-catalogue.json: ${values.join(', ')}`);
+    }
+  }
+}
+checkTopicTags([...practiceLists.flatMap(list => list.topics), ...catalogue.project.topics.filter(topic => typeof topic !== 'string')]);
 const listed = new Map(practiceLists.flatMap(list => list.topics.map(topic => [topic.id, { list, topic }] as const)));
 export const practiceProject: PracticeProject = {
   ...catalogue.project, field: '',
   topics: catalogue.project.topics.map(item => {
-    if (typeof item !== 'string') return item;
+    if (typeof item !== 'string') return item as CatalogueTopic;
     const found = listed.get(item);
     if (!found) throw new Error('Unknown project topic: ' + item);
     return found.topic;
@@ -113,6 +135,13 @@ function outline(body: string) {
   return { steps, goals };
 }
 
+function readText(id: string, text: string | null): TopicText | null {
+  if (text === null) return null;
+  try { return parseTopicText(text, ['main', ...Object.values(topicParts)]); } catch (error) {
+    throw new Error('The text of practice topic ' + id + ' cannot be shown. ' + (error as Error).message, { cause: error });
+  }
+}
+
 const topics = new Map<string, PracticeTopic | null>();
 function loadTopic(id: string): PracticeTopic | null {
   let file;
@@ -120,15 +149,28 @@ function loadTopic(id: string): PracticeTopic | null {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
   }
-  const { fields, body } = file;
+  const { fields } = file;
+  const { text, prompt: body } = splitTopicText(file.body);
   for (const key of ['name', 'line', 'need', 'time', 'out', 'checked']) {
     if (!fields[key]) throw new Error('Practice prompt ' + id + ' is missing ' + key);
   }
   if (fields.where !== undefined) practiceFolder(fields.where);
   return { id, name: fields.name, line: fields.line, need: fields.need, time: fields.time, out: fields.out,
     paid: fields.paid as PaidService | undefined, where: fields.where, ...outline(body),
+    noCode: body.includes('### 起始代码\n\n不用写代码'), text: readText(id, text),
     ...assemble(fields.name, id, fields.checked, 'instructions-topic.md', body) };
 }
+
+/** The first words of a prompt, to show what a reader copies: its lines without the notes above them and the empty ones. */
+export const promptPreview = ({ prompt }: PracticeTopic): string[] => prompt.split('\n').filter(line => line && !line.startsWith('>')).slice(0, 6);
+
+/** Which topics of a list carry the ring for “do this first”. A ring marks a choice, so a list where every topic comes first has none. */
+export function ringedTopics({ topics: all }: PracticeList): ReadonlySet<string> {
+  const first = all.filter(topic => topic.advice === 'first');
+  return new Set(first.length < all.length ? first.map(topic => topic.id) : []);
+}
+/** The levels that a list has, the easiest first. */
+export const levelsIn = ({ topics: all }: PracticeList): TopicLevel[] => topicLevels.filter(level => all.some(topic => topic.level === level));
 
 /** A written topic prompt, or null while it is still being written. */
 export function practiceTopic(id: string): PracticeTopic | null {
@@ -194,8 +236,7 @@ function writtenMinutes(list: PracticeList, { start, end }: Pick<Stage, 'start' 
 export function stageTime(list: PracticeList, stage: Stage) {
   const total = writtenMinutes(list, stage);
   if (total === null) return null;
-  if (total < 60) return `约 ${total} 分钟`;
-  return `约 ${Math.floor(total / 60)} 小时${total % 60 ? ` ${total % 60} 分钟` : ''}`;
+  return practiceWords.zh.duration(total);
 }
 /** For longer stretches, to the nearest half hour. */
 export function roughTime(list: PracticeList, range: Pick<Stage, 'start' | 'end'>) {
