@@ -54,7 +54,7 @@ export const updatesPageText = {
   zh: { name: updatesName.zh, title: `${updatesName.zh} | ${site.name.zh}`,
     description: `新写的、改过的，都记在这里。${siteSections('zh').map(({ name }) => name).join('、')}，按日期从新到旧，点一行就能打开。` },
   en: { name: updatesName.en, title: `${updatesName.en} | ${site.name.en}`,
-    description: 'What is new or changed in the books you can read in English, the latest first. Each line opens the page that changed.' },
+    description: 'What is new or changed, the latest first. Each line opens the page that changed.' },
 };
 
 export function readingMetadata(locale: Locale, bookId: BookId | 'series', page: PageIdentity): Metadata {

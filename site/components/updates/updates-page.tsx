@@ -89,7 +89,7 @@ export function UpdatesPage({ locale, rows = allUpdates(locale) }: { locale: Loc
         sections={sections} choices={choices} locale={locale} />)}
       {zh ? <p className="updates-end"><EachChoice sections={sections} text={section => !section ? `这张表从 ${fullDate(rows.at(-1)!.date)}记起。`
         : section.since && `${section.name}从 ${fullDate(section.since)}记起。`} /></p>
-        : <div className="updates-end"><p>These are the updates you can read in English. The Chinese list has more.</p>
+        : <div className="updates-end"><p>The Chinese list has more.</p>
           <TextLink href={updatesPath('zh')} hrefLang="zh">Open in Chinese <span aria-hidden="true">›</span></TextLink></div>}
     </div>
   </SeriesPage>;
