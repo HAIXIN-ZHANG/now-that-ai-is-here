@@ -15,10 +15,10 @@ function Day({ date, locale }: { date: string; locale: Locale }) {
 
 type Row = ReturnType<typeof homeUpdates>[number];
 
-/** Where it is and, for a checklist, what happened. The English page has books alone, so it names no section. */
+/** Where it is and, for a checklist, what happened. The English page has mostly books, so a row from elsewhere brings the name of its section. */
 function placeOf({ section, place, kind }: Row, locale: Locale) {
   const name = locale === 'en' ? [] : [section === 'shelf' ? shelfName.zh : sectionName(section, 'zh')];
-  return [...name, ...place, ...section === 'practice' ? [kind] : []].join(' · ');
+  return [...name, ...place, ...section === 'practice' && kind ? [kind] : []].join(' · ');
 }
 
 /** The newest rows of the table of all updates, day by day, and the way to the rest. */
