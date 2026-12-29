@@ -1,6 +1,6 @@
-import { practiceWords } from '../config/practice-words.ts';
+import { practiceWords, type PracticeLocale } from '../config/practice-words.ts';
 import {
-  listPath, practiceFields, practiceList, practicePaths, practiceProject, practiceTopic, type PracticeList, type PracticePlace,
+  practiceEditions, practiceFields, practiceProject, type PracticeList, type PracticePlace,
 } from './practice.ts';
 
 // The six ways into the practice section, on the home page and on its own page. A model is a set of files in
@@ -16,7 +16,8 @@ const directions: readonly Direction[] = [
   { model: 'laptop', name: '用 AI 写代码', note: '会一点，想用好它', path: 'coding-with-ai' },
 ];
 
-function listsOn(slug: string): PracticeList[] {
+function listsOn(slug: string, locale: PracticeLocale = 'zh'): PracticeList[] {
+  const { project: practiceProject, paths: practicePaths, list: practiceList } = practiceEditions[locale];
   if (slug === practiceProject.slug) return [practiceProject];
   const path = practicePaths.find(item => item.slug === slug);
   if (!path) throw new Error('Unknown practice path: ' + slug);
@@ -24,28 +25,41 @@ function listsOn(slug: string): PracticeList[] {
 }
 
 /** How many different topics a reader can open on this path today. A path without any stops the build. */
-export function writtenTopicsOn(slug: string): number {
-  const topics = new Set(listsOn(slug).flatMap(list => list.topics.map(topic => topic.id)));
+export function writtenTopicsOn(slug: string, locale: PracticeLocale = 'zh'): number {
+  const { topic: practiceTopic } = practiceEditions[locale];
+  const topics = new Set(listsOn(slug, locale).flatMap(list => list.topics.map(topic => topic.id)));
   const written = [...topics].filter(id => practiceTopic(id)).length;
   if (!written) throw new Error('Practice path has no written topics: ' + slug);
   return written;
 }
 
-export const practiceDirections = () => directions.map(({ path, unit = '个主题', model, name, note }) =>
-  ({ model, name, note, href: listPath(path), count: `${writtenTopicsOn(path)} ${unit}` }));
+function available(locale: PracticeLocale) {
+  const { project, paths, open } = practiceEditions[locale];
+  return directions.filter(({ path }) => open && (path === project.slug || paths.some(item => item.slug === path)));
+}
 
-/** The directions on the practice page, without the starter project, which has its own card there. */
-export const directionLinks = () => directions.filter(({ path }) => path !== practiceProject.slug).map(({ model, name, path, lists = { [path]: '看这份清单' } }) =>
-  ({ model, name, links: Object.entries(lists).map(([slug, label]) => ({ href: listPath(slug), label })) }));
+export const practiceDirections = (locale: PracticeLocale = 'zh') => available(locale).map(({ path, model }) => {
+  const { name, note, count } = practiceWords[locale].directions[model as keyof typeof practiceWords.zh.directions];
+  return { model, name, note, href: practiceEditions[locale].listPath(path), count: count(writtenTopicsOn(path, locale)) };
+});
+
+export function directionLinks(locale: PracticeLocale = 'zh') {
+  const { project, paths, listPath } = practiceEditions[locale], words = practiceWords[locale];
+  return available(locale).filter(({ path }) => path !== project.slug).map(({ model, path, lists }) => ({
+    model, name: words.directions[model as keyof typeof words.directions].name,
+    links: (lists ? Object.keys(lists) : [path]).filter(slug => paths.some(item => item.slug === slug))
+      .map(slug => ({ href: listPath(slug), label: words.pathLinks[slug] ?? words.seePath })),
+  }));
+}
 
 /** The picture beside a place in this list: that of the first direction with the list. The project's own is the web page it makes. */
-export function listPicture(slug: string): string {
-  const direction = directions.find(({ path }) => path !== practiceProject.slug && listsOn(path).some(list => list.slug === slug));
+export function listPicture(slug: string, locale: PracticeLocale = 'zh'): string {
+  const direction = available(locale).find(({ path }) => path !== practiceProject.slug && listsOn(path, locale).some(list => list.slug === slug));
   return direction?.model ?? 'web-page';
 }
 
 /** The picture for each list that these places belong to. */
-export const placePictures = (places: readonly PracticePlace[]) => Object.fromEntries(places.map(({ list }) => [list, listPicture(list)]));
+export const placePictures = (places: readonly PracticePlace[], locale: PracticeLocale = 'zh') => Object.fromEntries(places.map(({ list }) => [list, listPicture(list, locale)]));
 
 /** What the practice page and the project's page set in the heading font. */
 const { title, where, fromZero, fillGap, hasDirection, onlyOne } = practiceWords.zh.front;

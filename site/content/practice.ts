@@ -1,12 +1,17 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import catalogue from './practice-catalogue.json' with { type: 'json' };
+import type { Locale } from '../config/i18n.ts';
 import { practiceWords } from '../config/practice-words.ts';
+import catalogue from './practice-catalogue.json' with { type: 'json' };
+import { practiceFormats } from './practice-format.ts';
+import englishNames from './practice-names-en.json' with { type: 'json' };
+import { openInEnglish } from './practice-opening.ts';
 import { parseTopicText, splitTopicText, type TopicText } from './topic-text.ts';
 
-// The practice section offers checklists and prompts. A reader pastes one prompt into their own AI,
-// which does the explaining. Prompt sources live in book/practice/zh; this module only assembles them.
+// The practice section offers checklists and prompts. A reader pastes one prompt into their own AI, which does the explaining.
+// Prompt sources live in book/practice, in one folder for each language; this module only assembles them. The catalogue is
+// Chinese and names everything that is planned. The English edition holds only what a reader can open in English.
 type Stage = { name: string; start: number; end: number; result?: string };
 type Overview = { line: string; stages: Stage[] };
 export type PaidService = 'aws' | 'ai';
@@ -29,6 +34,7 @@ export type PracticeProject = PracticeList & {
   chapters: string[];
 };
 export type PracticePath = { slug: string; name: string; note: string; lists: string[]; overview?: Overview };
+export type PracticeSource = { fields: Record<string, string>; body: string };
 // A goal's id comes from its words. Adding or moving goals never puts an old tick on another line.
 export type PracticeGoal = { id: string; text: string };
 export type PracticeTopic = {
@@ -46,10 +52,6 @@ export type PracticeTopic = {
 /** Enough to send a returning reader back to a topic without loading its prompt. `covers` names the topics an earlier shared prompt stood in for. Other places cover their own topic. */
 export type PracticePlace = { id: string; list: string; title: string; place: string; href: string; covers?: string[] };
 
-const source = path.join(process.cwd(), 'book/practice/zh');
-export const practiceRoot = '/zh/practice/';
-export const practiceTitle = '动手做：让 AI 带着你学编程';
-export const { lists: practiceLists, paths: practicePaths } = catalogue as { lists: PracticeList[]; paths: PracticePath[] };
 /** The ids of a topic page's own parts. A heading in its text never takes one of them. */
 export const topicParts = { text: 'text', work: 'work', prompt: 'prompt-text', help: 'help', finished: 'finished' } as const;
 
@@ -61,111 +63,72 @@ export function checkTopicTags(topics: readonly { id: string; title: string; lev
     }
   }
 }
-checkTopicTags([...practiceLists.flatMap(list => list.topics), ...catalogue.project.topics.filter(topic => typeof topic !== 'string')]);
-const listed = new Map(practiceLists.flatMap(list => list.topics.map(topic => [topic.id, { list, topic }] as const)));
-export const practiceProject: PracticeProject = {
-  ...catalogue.project, field: '',
-  topics: catalogue.project.topics.map(item => {
-    if (typeof item !== 'string') return item as CatalogueTopic;
-    const found = listed.get(item);
-    if (!found) throw new Error('Unknown project topic: ' + item);
-    return found.topic;
-  }),
+checkTopicTags([...catalogue.lists.flatMap(list => list.topics), ...catalogue.project.topics.filter(topic => typeof topic !== 'string')]);
+
+/** What one edition offers. `open` is false while the English one has nothing to open. */
+export type PracticeContents = {
+  open: boolean; lists: PracticeList[]; paths: PracticePath[]; project: PracticeProject;
+  /** The other edition has checklists that this one lacks. */
+  moreInChinese: boolean;
 };
-export const howToUsePath = practiceRoot + 'how-to-use/';
-export const practiceFields = [...new Set(practiceLists.map(list => list.field))];
 
-export const listPath = (slug: string) => practiceRoot + slug + '/';
-export const topicPath = (list: PracticeList, id: string) => listPath(list.slug) + id + '/';
+const planned: Pick<PracticeContents, 'lists' | 'paths' | 'project'> = (() => {
+  const { lists, paths } = catalogue as { lists: PracticeList[]; paths: PracticePath[] };
+  const listed = new Map(lists.flatMap(list => list.topics.map(topic => [topic.id, topic] as const)));
+  return { lists, paths, project: { ...catalogue.project, field: '', topics: catalogue.project.topics.map(item => {
+    if (typeof item !== 'string') return item as CatalogueTopic;
+    const topic = listed.get(item);
+    if (!topic) throw new Error('Unknown project topic: ' + item);
+    return topic;
+  }) } };
+})();
 
-/** The checklist a topic belongs to. A project borrows topics from several. */
-export const practiceHome = (list: PracticeList, id: string): PracticeList => listed.get(id)?.list ?? list;
+export type EnglishNames = {
+  fields: Record<string, string>; project: { name: string; stages: { name: string; result: string }[] };
+  paths: Record<string, { name: string; note: string; waitsFor?: string; overview?: { line: string; stages: string[] } }>;
+  lists: Record<string, { name: string; overview?: { line: string; stages: string[] } }>; topics: Record<string, string>;
+};
 
-/** A project borrows topics. Their address under a checklist stays the public one. */
-export const canonicalTopicPath = (list: PracticeList, id: string) => topicPath(practiceHome(list, id), id);
-
-export function practiceList(slug: string): PracticeList {
-  const list = practiceLists.find(item => item.slug === slug);
-  if (!list) throw new Error('Unknown practice list: ' + slug);
-  return list;
+/** The English edition, cut down to what is open. A name that an open page needs and does not have stops the build. */
+export function englishContents(names: EnglishNames, written: { zh: ReadonlySet<string>; en: ReadonlySet<string> }, { lists, paths, project } = planned): PracticeContents {
+  const ids = (list: PracticeList) => list.topics.map(topic => topic.id);
+  const open = openInEnglish({ project: ids(project), lists: lists.map(list => ({ slug: list.slug, topics: ids(list) })),
+    paths: paths.map(({ slug, lists: slugs }) => ({ slug, lists: slugs, waitsFor: names.paths[slug]?.waitsFor })) }, written);
+  const missing: string[] = [];
+  const named = (name: string | undefined, what: string) => { if (!name) missing.push(what); return name ?? ''; };
+  const topics = (list: PracticeList) => list.topics.filter(({ id }) => written.en.has(id)).map(topic => ({ ...topic, title: named(names.topics[topic.id], 'topics ' + topic.id) }));
+  // The stages keep their order and lose the topics that are not there yet.
+  const overview = (item: PracticeList | PracticePath, own: { line: string; stages: string[] } | undefined, has: (index: number) => boolean): Overview | undefined => {
+    if (!item.overview) return undefined;
+    const { stages } = item.overview;
+    if (own?.stages.length !== stages.length) { missing.push(`overview of ${item.slug}, with ${stages.length} stages`); return undefined; }
+    let last = 0;
+    return { line: own.line, stages: stages.flatMap(({ start, end }, index) => {
+      const count = Array.from({ length: end - start + 1 }, (_, i) => start - 1 + i).filter(has).length, first = last + 1;
+      last += count;
+      return count ? [{ name: own.stages[index]!, start: first, end: last }] : [];
+    }) };
+  };
+  const contents: PracticeContents = {
+    open: open.project, moreInChinese: open.moreInChinese,
+    lists: lists.filter(({ slug }) => open.lists.includes(slug)).map(list => ({
+      slug: list.slug, field: named(names.fields[list.field], 'fields ' + list.field), name: named(names.lists[list.slug]?.name, 'lists ' + list.slug),
+      topics: topics(list), overview: overview(list, names.lists[list.slug]?.overview, index => written.en.has(list.topics[index]!.id)),
+    })),
+    paths: paths.filter(({ slug }) => open.paths.includes(slug)).map(path => ({
+      slug: path.slug, name: named(names.paths[path.slug]?.name, 'paths ' + path.slug), note: named(names.paths[path.slug]?.note, 'paths ' + path.slug),
+      lists: path.lists.filter(slug => open.lists.includes(slug)), overview: overview(path, names.paths[path.slug]?.overview, index => open.lists.includes(path.lists[index]!)),
+    })),
+    project: { slug: project.slug, name: names.project.name, field: '', versions: [], chapters: project.chapters, topics: open.project ? topics(project) : [],
+      stages: project.stages.map((stage, index) => ({ ...stage, ...names.project.stages[index] })) },
+  };
+  if (missing.length) throw new Error('practice-names-en.json lacks: ' + [...new Set(missing)].join('; '));
+  return contents;
 }
 
-/** The one sentence a page shows about a shared folder. */
-export function practiceFolder(key: string): string {
-  const line = (catalogue.folders as Record<string, string>)[key];
-  if (!line) throw new Error('Unknown practice folder: ' + key);
-  return line;
-}
-
-export type PracticeSource = { fields: Record<string, string>; body: string };
-function readSource(file: string): PracticeSource {
-  const text = readFileSync(path.join(source, file), 'utf8');
-  const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
-  if (!match) throw new Error('Practice source has no front matter: ' + file);
-  const fields = Object.fromEntries(match[1].split('\n').map(line => {
-    const split = line.indexOf(': ');
-    return [line.slice(0, split), line.slice(split + 2)];
-  }));
-  return { fields, body: match[2] };
-}
-
-// The version ends in a mark taken from the whole text, so any two texts can be told apart in feedback.
-function assemble(title: string, id: string, checked: string, instructions: string, body: string) {
-  const rules = readFileSync(path.join(source, instructions), 'utf8');
-  const text = (version: string) => `# ${title}\n\n> 整段复制，贴进一个新对话。推荐付费版的 Codex 或 Claude；免费版和别的 AI 也可以试。能选的话，选会思考的模型，推理强度选中等（medium），打开联网。\n` +
-    `> 版本：${version}（资料核对于 ${checked}）。讲解由你的 AI 现场写，没有人逐条审核过。\n\n` +
-    `${rules}\n${body}\n---\n\n现在开始。先问我“开始前问”里的问题，等我回答。\n`;
-  const version = `${id} ${checked}`;
-  const marked = `${version}-${createHash('sha256').update(text(version)).digest('hex').slice(0, 6)}`;
-  return { version: marked, prompt: text(marked) };
-}
-
-function section(body: string, heading: string) {
-  const start = body.indexOf('### ' + heading + '\n');
-  if (start < 0) throw new Error('Practice prompt is missing: ' + heading);
-  return body.slice(start).split('\n### ', 1)[0];
-}
-
-// The page shows the prompt's own steps and goals, so the two cannot drift apart.
-function outline(body: string) {
-  const steps = [...section(body, '步骤').matchAll(/^\| \d \| (.+?) \| /gm)]
-    .map(match => match[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').split('。')[0]);
-  const goals = [...section(body, '学完能做到').matchAll(/^- (.+)/gm)].map(match => match[1].replace(/。$/, ''))
-    .map(text => ({ id: createHash('sha256').update(text).digest('hex').slice(0, 8), text }));
-  if (steps.length < 3 || goals.length < 2) throw new Error('Practice prompt has too few steps or goals');
-  return { steps, goals };
-}
-
-function readText(id: string, text: string | null): TopicText | null {
-  if (text === null) return null;
-  try { return parseTopicText(text, ['main', ...Object.values(topicParts)]); } catch (error) {
-    throw new Error('The text of practice topic ' + id + ' cannot be shown. ' + (error as Error).message, { cause: error });
-  }
-}
-
-/** A topic as its file has it, or null while it is still being written. */
-export function practiceSource(id: string): PracticeSource | null {
-  try { return readSource('topics/' + id + '.md'); } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    throw error;
-  }
-}
-
-const topics = new Map<string, PracticeTopic | null>();
-function loadTopic(id: string): PracticeTopic | null {
-  const file = practiceSource(id);
-  if (!file) return null;
-  const { fields } = file;
-  const { text, prompt: body } = splitTopicText(file.body);
-  for (const key of ['name', 'line', 'need', 'time', 'out', 'checked']) {
-    if (!fields[key]) throw new Error('Practice prompt ' + id + ' is missing ' + key);
-  }
-  if (fields.where !== undefined) practiceFolder(fields.where);
-  return { id, name: fields.name, line: fields.line, need: fields.need, time: fields.time, out: fields.out,
-    paid: fields.paid as PaidService | undefined, where: fields.where, ...outline(body),
-    noCode: body.includes('### 起始代码\n\n不用写代码'), text: readText(id, text),
-    ...assemble(fields.name, id, fields.checked, 'instructions-topic.md', body) };
-}
+/** The parts of a list, or all of it as one part without stages. */
+export const stagesOf = (item: PracticeList | PracticePath, unnamed = ''): Stage[] =>
+  ('stages' in item ? (item as PracticeProject).stages : item.overview?.stages) ?? [{ name: unnamed, start: 1, end: 'topics' in item ? item.topics.length : item.lists.length }];
 
 /** The first words of a prompt, to show what a reader copies: its lines without the notes above them and the empty ones. */
 export const promptPreview = ({ prompt }: PracticeTopic): string[] => prompt.split('\n').filter(line => line && !line.startsWith('>')).slice(0, 6);
@@ -178,85 +141,224 @@ export function ringedTopics({ topics: all }: PracticeList): ReadonlySet<string>
 /** The levels that a list has, the easiest first. */
 export const levelsIn = ({ topics: all }: PracticeList): TopicLevel[] => topicLevels.filter(level => all.some(topic => topic.level === level));
 
-/** A written topic prompt, or null while it is still being written. */
-export function practiceTopic(id: string): PracticeTopic | null {
-  let topic = topics.get(id);
-  if (topic === undefined) { topic = loadTopic(id); topics.set(id, topic); }
-  return topic;
+function writtenIds(locale: Locale): ReadonlySet<string> {
+  try {
+    return new Set(readdirSync(path.join(process.cwd(), 'book/practice', locale, 'topics')).filter(file => file.endsWith('.md')).map(file => file.slice(0, -3)));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Set();
+    throw error;
+  }
 }
 
-export const stagesOf = (item: PracticeList | PracticePath, unnamed = ''): Stage[] =>
-  ('stages' in item ? (item as PracticeProject).stages : item.overview?.stages) ?? [{ name: unnamed, start: 1, end: 'topics' in item ? item.topics.length : item.lists.length }];
+/** 动手做 in one language: its checklists, addresses, topics and prompts. */
+export type PracticeEdition = ReturnType<typeof createEdition>;
+function createEdition(locale: Locale, { open, lists, paths, project, moreInChinese }: PracticeContents) {
+  const words = practiceWords[locale], format = practiceFormats[locale], folder = path.join(process.cwd(), 'book/practice', locale);
+  const root = locale === 'zh' ? '/zh/practice/' : '/practice/', guide = root + 'how-to-use/';
+  const title = locale === 'zh' ? '动手做：让 AI 带着你学编程' : words.section;
+  const listed = new Map(lists.flatMap(list => list.topics.map(topic => [topic.id, list] as const)));
+  const everyList = open ? [project, ...lists] : [];
+
+  const listPath = (slug: string) => root + slug + '/';
+  const topicPath = (list: PracticeList, id: string) => listPath(list.slug) + id + '/';
+  /** The checklist a topic belongs to. A project borrows topics from several. */
+  const home = (list: PracticeList, id: string): PracticeList => listed.get(id) ?? list;
+  /** A project borrows topics. Their address under a checklist, once there is one, stays the public one. */
+  const canonicalTopicPath = (list: PracticeList, id: string) => topicPath(home(list, id), id);
+  function list(slug: string): PracticeList {
+    const found = lists.find(item => item.slug === slug);
+    if (!found) throw new Error('Unknown practice list: ' + slug);
+    return found;
+  }
+  /** What a page says about a shared folder. */
+  function folderLine(key: string): string {
+    const line = (catalogue.folders as Record<string, string>)[key];
+    if (!line) throw new Error('Unknown practice folder: ' + key);
+    return words.folderLine(key, line);
+  }
+
+  function readSource(file: string): PracticeSource {
+    const text = readFileSync(path.join(folder, file), 'utf8');
+    const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
+    if (!match) throw new Error('Practice source has no front matter: ' + file);
+    const fields = Object.fromEntries(match[1].split('\n').map(line => {
+      const split = line.indexOf(': ');
+      return [line.slice(0, split), line.slice(split + 2)];
+    }));
+    return { fields, body: match[2] };
+  }
+  /** A file as it is, or null while it is still being written. */
+  function readWritten(file: string): PracticeSource | null {
+    try { return readSource(file); } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
+  }
+  const source = (id: string) => readWritten('topics/' + id + '.md');
+
+  // The version ends in a mark taken from the whole text, so any two texts can be told apart in feedback.
+  function assemble(name: string, id: string, checked: string, instructions: string, body: string) {
+    const rules = readFileSync(path.join(folder, instructions), 'utf8');
+    const text = (version: string) => `# ${name}\n\n${format.before(version, checked)}\n\n${rules}\n${body}\n---\n\n${format.after}\n`;
+    const version = `${id} ${checked}`;
+    const marked = `${version}-${createHash('sha256').update(text(version)).digest('hex').slice(0, 6)}`;
+    return { version: marked, prompt: text(marked) };
+  }
+
+  function section(body: string, heading: string) {
+    const start = body.indexOf('### ' + heading + '\n');
+    if (start < 0) throw new Error('Practice prompt is missing: ' + heading);
+    return body.slice(start).split('\n### ', 1)[0];
+  }
+
+  // The page shows the prompt's own steps and goals, so the two cannot drift apart.
+  function outline(body: string) {
+    const steps = [...section(body, format.steps).matchAll(/^\| \d \| (.+?) \| /gm)]
+      .map(match => format.firstSentence(match[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')));
+    const goals = [...section(body, format.goals).matchAll(/^- (.+)/gm)].map(match => format.withoutStop(match[1]))
+      .map(text => ({ id: createHash('sha256').update(text).digest('hex').slice(0, 8), text }));
+    if (steps.length < 3 || goals.length < 2) throw new Error('Practice prompt has too few steps or goals');
+    return { steps, goals };
+  }
+
+  function readText(id: string, text: string | null): TopicText | null {
+    if (text === null) return null;
+    try { return parseTopicText(text, ['main', ...Object.values(topicParts)], format); } catch (error) {
+      throw new Error('The text of practice topic ' + id + ' cannot be shown. ' + (error as Error).message, { cause: error });
+    }
+  }
+
+  function loadTopic(id: string): PracticeTopic | null {
+    const file = source(id);
+    if (!file) return null;
+    const { fields } = file;
+    const { text, prompt: body } = splitTopicText(file.body, format);
+    for (const key of ['name', 'line', 'need', 'time', 'out', 'checked']) {
+      if (!fields[key]) throw new Error('Practice prompt ' + id + ' is missing ' + key);
+    }
+    if (fields.where !== undefined) folderLine(fields.where);
+    return { id, name: fields.name, line: fields.line, need: fields.need, time: fields.time, out: fields.out,
+      paid: fields.paid as PaidService | undefined, where: fields.where, ...outline(body),
+      noCode: body.includes(`### ${format.code}\n\n${format.noCode}`), text: readText(id, text),
+      ...assemble(fields.name, id, fields.checked, 'instructions-topic.md', body) };
+  }
+  const topics = new Map<string, PracticeTopic | null>();
+  /** A written topic prompt, or null while it is still being written. */
+  function topic(id: string): PracticeTopic | null {
+    let loaded = topics.get(id);
+    if (loaded === undefined) { loaded = loadTopic(id); topics.set(id, loaded); }
+    return loaded;
+  }
+
+  /** The prompt about a whole list or path. Null where it has none, or none in this language yet. */
+  function overviewPrompt(item: PracticeList | PracticePath): string | null {
+    const isList = 'topics' in item, file = item.overview && readWritten('overviews/' + (isList ? '' : 'path-') + item.slug + '.md');
+    if (!item.overview || !file) return null;
+    const units = isList ? item.topics.map(entry => entry.title) : item.lists.map(slug => list(slug).name);
+    const route = `\n### ${format.route}\n\n` + item.overview.stages.map((stage, index) =>
+      format.stage(index + 1, stage.name, units.slice(stage.start - 1, stage.end))).join('\n') + '\n';
+    return assemble(format.bigPicture(item.name), file.fields.id + '-overview', file.fields.checked, 'instructions-overview.md', file.body + route).prompt;
+  }
+
+  /** What the device remembers as the last place. A topic opened from the project resumes in the project. Both languages use the same ids. */
+  const placeId = (from: PracticeList, id: string) => from === project ? from.slug + '/' + id : id;
+  /** Topic pages of one list, in reading order. An earlier shared prompt comes last: its page still opens, but no new reader is sent there. */
+  function places(from: PracticeList): (PracticePlace & { topic: string })[] {
+    const own = from.topics.flatMap((entry, index) => {
+      const written = topic(entry.id);
+      return written ? [{ id: placeId(from, entry.id), list: from.slug, topic: entry.id, title: written.name, place: words.position(from.name, index + 1, from === project),
+        href: topicPath(from, entry.id) }] : [];
+    });
+    if (!from.shared) return own;
+    const shared = topic(from.shared);
+    if (!shared) throw new Error('Missing shared prompt: ' + from.shared);
+    return [...own, { id: shared.id, list: from.slug, topic: shared.id, title: shared.name, place: from.name, href: topicPath(from, shared.id),
+      covers: from.topics.map(entry => entry.id) }];
+  }
+  const allPlaces = (): PracticePlace[] => everyList.flatMap(places)
+    .map(({ id, list: slug, title: name, place, href, covers }) => ({ id, list: slug, title: name, place, href, covers }));
+
+  /** Every practice page, for the export check. The sitemap keeps only pages that are their own canonical address. */
+  function routes(): { route: string; title: string; canonical: string }[] {
+    if (!open) return [];
+    const page = (route: string, name?: string, canonical = route) => ({ route, canonical, title: name ? `${name} · ${words.section}` : title });
+    return [
+      page(root), page(guide, words.howTo.title),
+      ...[project, ...paths, ...lists].map(item => page(listPath(item.slug), item.name)),
+      ...everyList.flatMap(from => places(from).map(place => page(place.href, place.title, canonicalTopicPath(from, place.topic)))),
+    ];
+  }
+
+  function writtenMinutes(from: PracticeList, { start, end }: Pick<Stage, 'start' | 'end'>) {
+    let total = 0;
+    for (const { id } of from.topics.slice(start - 1, end)) {
+      const minutes = format.minutes.exec(topic(id)?.time ?? '')?.[1];
+      if (!minutes) return null;
+      total += Number(minutes);
+    }
+    return total;
+  }
+  // Both are known only when every topic in the range carries its own estimate.
+  function stageTime(from: PracticeList, stage: Stage) {
+    const total = writtenMinutes(from, stage);
+    return total === null ? null : words.duration(total);
+  }
+  /** For longer stretches, to the nearest half hour. */
+  function roughTime(from: PracticeList, range: Pick<Stage, 'start' | 'end'>) {
+    const total = writtenMinutes(from, range);
+    return total === null ? null : words.roughly(Math.max(1, Math.round(total / 30)));
+  }
+
+  const writtenTopics = (from: PracticeList) => from.topics.filter(entry => topic(entry.id)).length;
+  /** Whether a checklist can be followed yet: all that is planned for it, its first topics, or none. */
+  function listState(from: PracticeList): 'written' | 'started' | 'empty' {
+    const written = writtenTopics(from), all = planned.lists.find(({ slug }) => slug === from.slug) ?? from;
+    return written === all.topics.length ? 'written' : written ? 'started' : 'empty';
+  }
+  /** The checklist that holds a topic, or the project, or nothing while it cannot be opened. */
+  const topicAddress = (id: string) => {
+    const from = everyList.toReversed().find(item => item.topics.some(entry => entry.id === id));
+    return from && topic(id) ? canonicalTopicPath(from, id) : undefined;
+  };
+
+  return {
+    locale, open, root, guide, title, lists, paths, project, moreInChinese, fields: [...new Set(lists.map(item => item.field))],
+    list, listPath, topicPath, canonicalTopicPath, home, folderLine, topic, source, overviewPrompt,
+    placeId, places, allPlaces, routes, topicAddress, stageTime, roughTime, writtenTopics, listState,
+  };
+}
+
+const english = () => {
+  const written = { zh: writtenIds('zh'), en: writtenIds('en') }, known = new Set([planned.project, ...planned.lists].flatMap(list => list.topics.map(topic => topic.id)));
+  const unknown = [...written.en].filter(id => !known.has(id));
+  if (unknown.length) throw new Error('book/practice/en has topics that are not in practice-catalogue.json: ' + unknown.join(', '));
+  return englishContents(englishNames, written);
+};
+export const practiceEditions: Record<Locale, PracticeEdition> = {
+  zh: createEdition('zh', { ...planned, open: true, moreInChinese: false }),
+  en: createEdition('en', english()),
+};
+
+const addresses = new Map<Locale, ReadonlySet<string>>();
+/** The same page in the other language, or nothing while it has none. A topic can stand under another list there. */
+export function practicePair(locale: Locale, route: string): string | undefined {
+  const other = locale === 'zh' ? 'en' : 'zh', edition = practiceEditions[other];
+  if (!addresses.has(other)) addresses.set(other, new Set(edition.routes().map(page => page.route)));
+  const below = route.slice(practiceEditions[locale].root.length), same = edition.root + below;
+  return addresses.get(other)!.has(same) ? same : edition.topicAddress(below.split('/')[1] ?? '');
+}
+
+// Existing routes and the change log describe the Chinese edition only.
+export const {
+  root: practiceRoot, title: practiceTitle, lists: practiceLists, paths: practicePaths, project: practiceProject,
+  guide: howToUsePath, fields: practiceFields, listPath, topicPath, home: practiceHome, canonicalTopicPath,
+  list: practiceList, folderLine: practiceFolder, source: practiceSource, topic: practiceTopic,
+  placeId, places: listPlaces, allPlaces, routes: practiceRoutes,
+  stageTime, roughTime, writtenTopics, listState,
+} = practiceEditions.zh;
 
 export function overviewPrompt(item: PracticeList | PracticePath): string {
-  if (!item.overview) throw new Error('No overview for ' + item.slug);
-  const isList = 'topics' in item;
-  const { fields, body } = readSource('overviews/' + (isList ? '' : 'path-') + item.slug + '.md');
-  const units = isList ? item.topics.map(topic => topic.title) : item.lists.map(slug => practiceList(slug).name);
-  const route = '\n### 路线\n\n' + item.overview.stages.map((stage, index) =>
-    `${index + 1}. **${stage.name}：** ${units.slice(stage.start - 1, stage.end).join('；')}`).join('\n') + '\n';
-  return assemble(item.name + ' · 全貌', fields.id + '-overview', fields.checked, 'instructions-overview.md', body + route).prompt;
-}
-
-/** What the device remembers as the last place. A topic opened from the project resumes in the project. */
-export const placeId = (list: PracticeList, id: string) => list === practiceProject ? list.slug + '/' + id : id;
-
-/** Topic pages of one list, in reading order. An earlier shared prompt comes last: its page still opens, but no new reader is sent there. */
-export function listPlaces(list: PracticeList): (PracticePlace & { topic: string })[] {
-  const places = list.topics.flatMap((topic, index) => {
-    const written = practiceTopic(topic.id);
-    return written ? [{ id: placeId(list, topic.id), list: list.slug, topic: topic.id, title: written.name, place: `${list.name} · 第 ${index + 1} 个`,
-      href: topicPath(list, topic.id) }] : [];
-  });
-  if (!list.shared) return places;
-  const shared = practiceTopic(list.shared);
-  if (!shared) throw new Error('Missing shared prompt: ' + list.shared);
-  return [...places, { id: shared.id, list: list.slug, topic: shared.id, title: shared.name, place: list.name, href: topicPath(list, shared.id),
-    covers: list.topics.map(topic => topic.id) }];
-}
-
-export const allPlaces = (): PracticePlace[] => [practiceProject, ...practiceLists].flatMap(listPlaces)
-  .map(({ id, list, title, place, href, covers }) => ({ id, list, title, place, href, covers }));
-
-/** Every practice page, for the export check. The sitemap keeps only pages that are their own canonical address. */
-export function practiceRoutes(): { route: string; title: string; canonical: string }[] {
-  const page = (route: string, name?: string, canonical = route) => ({ route, canonical, title: name ? name + ' · 动手做' : practiceTitle });
-  return [
-    page(practiceRoot), page(howToUsePath, '怎么用'),
-    ...[practiceProject, ...practicePaths, ...practiceLists].map(item => page(listPath(item.slug), item.name)),
-    ...[practiceProject, ...practiceLists].flatMap(list => listPlaces(list)
-      .map(place => page(place.href, place.title, canonicalTopicPath(list, place.topic)))),
-  ];
-}
-
-// Known only when every topic in the range carries its own estimate.
-function writtenMinutes(list: PracticeList, { start, end }: Pick<Stage, 'start' | 'end'>) {
-  let total = 0;
-  for (const topic of list.topics.slice(start - 1, end)) {
-    const minutes = /^约 (\d+) 分钟/.exec(practiceTopic(topic.id)?.time ?? '')?.[1];
-    if (!minutes) return null;
-    total += Number(minutes);
-  }
-  return total;
-}
-export function stageTime(list: PracticeList, stage: Stage) {
-  const total = writtenMinutes(list, stage);
-  if (total === null) return null;
-  return practiceWords.zh.duration(total);
-}
-/** For longer stretches, to the nearest half hour. */
-export function roughTime(list: PracticeList, range: Pick<Stage, 'start' | 'end'>) {
-  const total = writtenMinutes(list, range);
-  if (total === null) return null;
-  const halves = Math.max(1, Math.round(total / 30));
-  const hours = Math.floor(halves / 2);
-  if (!hours) return '约半小时';
-  return halves % 2 ? `约 ${hours} 个半小时` : `约 ${hours} 小时`;
-}
-
-/** Whether a checklist can be followed yet: all of it, its first topics, or none. */
-export const writtenTopics = (list: PracticeList) => list.topics.filter(topic => practiceTopic(topic.id)).length;
-export function listState(list: PracticeList): 'written' | 'started' | 'empty' {
-  const written = writtenTopics(list);
-  return written === list.topics.length ? 'written' : written ? 'started' : 'empty';
+  const prompt = practiceEditions.zh.overviewPrompt(item);
+  if (prompt === null) throw new Error('No overview for ' + item.slug);
+  return prompt;
 }

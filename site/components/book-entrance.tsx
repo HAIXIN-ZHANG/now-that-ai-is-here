@@ -8,7 +8,7 @@ import { bookMapPath } from '../config/volume-map-paths.ts';
 import { getReaderEnglishBook, getRevisedBook } from '../content/book.ts';
 import { englishEditionCounts, englishIsComplete, englishOverviewLabel, englishReadingRange } from '../content/english-edition.ts';
 import { nodeText } from '../content/markdown.ts';
-import { allPlaces } from '../content/practice.ts';
+import { practiceEditions } from '../content/practice.ts';
 import { previewChapters, previewEditions, previewRoot } from '../content/preview-books.ts';
 import { openingText } from '../content/page-descriptions.ts';
 import { bookData } from '../content/structured-data.ts';
@@ -89,7 +89,7 @@ export async function BookEntrance({ locale, current }: { locale: Locale; curren
         ]} />
       </section>}>
       {work && <StudyRoutes study={volumeOneStudy(texts, locale)} locale={locale} />}
-      {work && zh && <PracticePanel places={allPlaces()} />}
+      {work && practiceEditions[locale].open && <PracticePanel locale={locale} places={practiceEditions[locale].allPlaces()} />}
       <OtherBooks locale={locale} current={current} />
     </BookPage>
   </SeriesPage>;

@@ -1,4 +1,5 @@
-import { readdirSync, writeFileSync } from 'node:fs';
+import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { publishedView, register } from '../site/config/works.ts';
 import { clearAbandonedPreview, requireShelf, work } from './shelf-state.ts';
 
@@ -6,6 +7,8 @@ requireShelf('book/shelf', work);
 clearAbandonedPreview();
 
 const view = publishedView(register);
+const practiceOpen = catalogue.project.topics.every(item =>
+  existsSync('book/practice/en/topics/' + (typeof item === 'string' ? item : item.id) + '.md'));
 
 // Everything in site/public is copied to the site as it is, so a draft's pictures cannot wait there.
 const assets = readdirSync(new URL('../site/public/', import.meta.url), { recursive: true, encoding: 'utf8' }).map(file => '/' + file);
@@ -22,7 +25,7 @@ for (const [id, { visibility, editions, named }] of Object.entries(register.work
 type Shelf = { name: Record<'zh' | 'en', string>; line: string; path: string; kinds: Record<'zh' | 'en', { id: string; name: string }[]> };
 const write = (shelf?: Shelf) => writeFileSync(new URL('../site/config/published.ts', import.meta.url),
   '// Written by `npm run codegen` from works.ts and book/shelf. Do not edit.\n' +
-  `export const published = ${JSON.stringify(view, null, 2)} as const;\nexport const shelfOpen: boolean = ${Boolean(shelf)};\n` +
+  `export const published = ${JSON.stringify(view, null, 2)} as const;\nexport const englishPracticeOpen: boolean = ${practiceOpen};\nexport const shelfOpen: boolean = ${Boolean(shelf)};\n` +
   `/** The section's name, line, address and the kinds of text it holds, for browser code. A closed shelf has none, so no script can mention it. */\n` +
   `export const publishedShelf: { name: Record<'zh' | 'en', string>; line: string; path: string; kinds: Record<'zh' | 'en', { id: string; name: string }[]> } | null = ${JSON.stringify(shelf ?? null)};\n`);
 write();

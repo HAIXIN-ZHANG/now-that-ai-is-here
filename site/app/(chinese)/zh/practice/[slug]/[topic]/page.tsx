@@ -5,7 +5,7 @@ import { topicDescription } from '../../../../../../content/page-descriptions.ts
 import { practiceMetadata } from '../../../../../../content/practice-metadata.ts';
 import { practiceTopicData } from '../../../../../../content/structured-data.ts';
 import { StructuredData } from '../../../../../../components/structured-data.tsx';
-import { canonicalTopicPath, listPlaces, practiceLists, practiceProject, practiceTopic } from '../../../../../../content/practice.ts';
+import { topicPath, canonicalTopicPath, listPlaces, practiceLists, practiceProject, practiceTopic } from '../../../../../../content/practice.ts';
 
 type Props = { params: Promise<{ slug: string; topic: string }> };
 const lists = [practiceProject, ...practiceLists];
@@ -25,7 +25,7 @@ async function resolve(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { list, topic, route } = await resolve(params);
-  return practiceMetadata(route, `${topic.name} · 动手做`, topicDescription(list, topic));
+  return practiceMetadata(route, `${topic.name} · 动手做`, topicDescription(list, topic), 'zh', topicPath(list, topic.id));
 }
 
 export default async function PracticeTopic({ params }: Props) {

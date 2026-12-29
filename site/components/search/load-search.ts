@@ -16,8 +16,8 @@ export function searchedBooks(bookId: BookId, locale: Locale): BookId[] {
   return books.includes(bookId) || !inCatalogue(bookId) ? [bookId, ...books.filter(id => id !== bookId)] : books;
 }
 
-/** The sections that the site index holds. Practice has no English edition. */
-const siteParts = (locale: Locale) => siteSections(locale).filter(({ id }) => id === 'shelf' || id === 'practice' && locale === 'zh');
+/** The sections that the site index holds. Only include a practice edition in the selected language. */
+const siteParts = (locale: Locale) => siteSections(locale).filter(({ id, chinese }) => id === 'shelf' || id === 'practice' && !chinese);
 
 /** What a page searches, its own scope first: the book it belongs to, or else everything outside the books. */
 export function searchParts(locale: Locale, book?: BookId): SearchPart[] {

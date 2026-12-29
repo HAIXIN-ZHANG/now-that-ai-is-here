@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { shelfOpen } from '../../site/config/published.ts';
+import { englishPracticeOpen, shelfOpen } from '../../site/config/published.ts';
 import { at, byId, expect, expectNoSidewaysScroll, expectReadable, fragment, open, phone, readOn, reading, test } from './reader.ts';
 
 const chapterOne = '/zh/read/a-page-and-a-system/', browser = '/zh/read/browser-foundations/';
@@ -85,9 +85,15 @@ test('English search stays in English and is honest about practice', { tag: '@sm
   await open(page, '/read/');
   await trigger(page).click();
   const practice = options(page).filter({ hasText: 'Practice' });
-  await expect(practice).toContainText('No English edition yet');
-  await expect(practice).toHaveAttribute('href', at('/zh/practice/'));
-  await expect(practice).toHaveAttribute('hreflang', 'zh-CN');
+  if (englishPracticeOpen) {
+    await expect(practice).toHaveAttribute('href', at('/practice/'));
+    await field(page).fill('Your first commit');
+    await expect(options(page).filter({ hasText: 'Your first commit' }).first()).toHaveAttribute('href', at('/practice/course-signup/git-01-first-commit/'));
+  } else {
+    await expect(practice).toContainText('No English edition yet');
+    await expect(practice).toHaveAttribute('href', at('/zh/practice/'));
+    await expect(practice).toHaveAttribute('hreflang', 'zh-CN');
+  }
   await field(page).fill('browser');
   await expect(options(page).first()).toHaveAttribute('href', /passage-|\/read\//);
   for (const link of await page.locator('dialog[open] a[role=option]').all()) expect(await link.getAttribute('href')).not.toContain('/zh/');

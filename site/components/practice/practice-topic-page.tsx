@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import { site } from '../../config/site.ts';
 import {
-  listPath, placeId, practiceFolder, practiceProject, practiceTopic, promptPreview, ringedTopics, stagesOf, topicParts, topicPath,
+  practiceEditions, practicePair, promptPreview, ringedTopics, stagesOf, topicParts,
   type PracticeList, type PracticeTopic,
 } from '../../content/practice.ts';
 import { pageColumn } from '../../styled-system/recipes/page-column.js';
@@ -34,7 +34,8 @@ function OnThisPage({ topic, className, locale }: { topic: PracticeTopic; classN
 
 /** The ring, the current row and the tick at the end each stand alone, by sight and when they are read out. */
 function Contents({ list, current, locale }: { list: PracticeList; current: number } & InLocale) {
-  const { advice, topic: words } = practiceWords[locale], ringed = ringedTopics(list);
+  const { topic: practiceTopic, topicPath } = practiceEditions[locale];
+  const { ringMark, topic: words } = practiceWords[locale], ringed = ringedTopics(list);
   return <nav aria-label={words.contentsOf(list.name)}>
     <p className="topic-list-head"><span>{list.name}</span> <small>{current + 1} / {list.topics.length}</small></p>
     {ringed.size > 0 && <p className="topic-ring-note"><span className="practice-ring" aria-hidden="true" />{words.ringed}</p>}
@@ -43,7 +44,7 @@ function Contents({ list, current, locale }: { list: PracticeList; current: numb
       <ol start={stage.start}>{list.topics.slice(stage.start - 1, stage.end).map(({ id, title }, index) => {
         const position = stage.start - 1 + index, first = ringed.has(id);
         const row = <><span className={first ? 'practice-ring' : 'topic-number'} aria-hidden="true">{position + 1}</span>
-          <span>{title}{first && <span className="visually-hidden">（{advice.first}）</span>}</span><KnownMark id={id} locale={locale} /></>;
+          <span>{title}{first && <span className="visually-hidden">{ringMark}</span>}</span><KnownMark id={id} locale={locale} /></>;
         return <li key={id}>{practiceTopic(id)
           ? <Link prefetch={false} href={topicPath(list, id)} aria-current={position === current ? 'page' : undefined}>{row}</Link>
           : <div>{row}</div>}</li>;
@@ -54,14 +55,15 @@ function Contents({ list, current, locale }: { list: PracticeList; current: numb
 
 /** The dark panel: what the topic needs, what it costs, the steps and the prompt, in this order. */
 function Work({ list, topic, locale }: Props) {
+  const { folderLine, placeId } = practiceEditions[locale];
   const words = practiceWords[locale].topic;
   return <section id={topicParts.work} className="topic-work" aria-labelledby="work-title">
     <h2 id="work-title">{words.work}</h2>
-    <p className="topic-line"><Phrases after={/(?<=。)/}>{words.workLine}</Phrases></p>
+    <p className="topic-line">{locale === 'zh' ? <Phrases after={/(?<=。)/}>{words.workLine}</Phrases> : words.workLine}</p>
     <dl className="topic-facts">
       <div><dt>{words.need}</dt><dd>{withCode(words.needed(topic.need))}</dd></div>
       <div><dt>{words.out}</dt><dd>{withCode(topic.out)}</dd></div>
-      {topic.where && <div><dt>{words.folder}</dt><dd>{withCode(practiceFolder(topic.where))}</dd></div>}
+      {topic.where && <div><dt>{words.folder}</dt><dd>{withCode(folderLine(topic.where))}</dd></div>}
       <div><dt>{words.cost}</dt><dd>{words.costLine}</dd></div>
     </dl>
     {topic.paid && <section className="practice-cost" aria-labelledby="cost">
@@ -93,7 +95,7 @@ function Help({ locale }: InLocale) {
 }
 
 function Finished({ list, topic, listed, locale }: Props & { listed: boolean }) {
-  const words = practiceWords[locale].topic, place = placeId(list, topic.id);
+  const words = practiceWords[locale].topic, place = practiceEditions[locale].placeId(list, topic.id);
   return <section id={topicParts.finished} aria-labelledby="finished-title">
     <h2 id="finished-title">{words.finished}</h2>
     <p className="topic-line">{words.finishedLine}</p>
@@ -105,13 +107,14 @@ function Finished({ list, topic, listed, locale }: Props & { listed: boolean }) 
 }
 
 export function PracticeTopicPage({ list, topic, locale }: Props) {
+  const { topic: practiceTopic, project, listPath, topicPath, placeId } = practiceEditions[locale];
   const position = list.topics.findIndex(item => item.id === topic.id), entry = list.topics[position];
   // The next one that can be opened. Topics still being written are passed over.
   const next = entry && list.topics.find((item, index) => index > position && practiceTopic(item.id));
   const { level, advice, paid, topic: words } = practiceWords[locale], place = placeId(list, topic.id);
   const facts = [...entry ? [advice[entry.advice], level[entry.level]] : [], ...topic.text ? [words.reading(topic.text.minutes)] : [], words.doing(topic.time)];
   return <SeriesPage locale={locale}>
-    <ReaderLandingHeader locale={locale} section="practice" />
+    <ReaderLandingHeader locale={locale} section="practice" language={practicePair(locale, topicPath(list, topic.id))} />
     <div className={pageColumn() + ' ' + topicRecipe()} data-topic="">
       <div className="topic-body"><div className="topic-bar">
         <BackLink href={listPath(list.slug)}>{list.name}</BackLink>
@@ -122,7 +125,7 @@ export function PracticeTopicPage({ list, topic, locale }: Props) {
       </div>
       <article>
         <header>
-          <h1><Phrases after={/(?<=[，：、])/}>{topic.name}</Phrases></h1>
+          <h1>{locale === 'zh' ? <Phrases after={/(?<=[，：、])/}>{topic.name}</Phrases> : topic.name}</h1>
           <p className="topic-dek">{withCode(topic.line)}</p>
           <div className="topic-meta">
             <p>{facts.join(' · ')}</p>
@@ -140,7 +143,7 @@ export function PracticeTopicPage({ list, topic, locale }: Props) {
         {next ? <NextTopic from={place} to={placeId(list, next.id)} href={topicPath(list, next.id)}>
           <span><small>{words.next}</small><strong>{next.title}</strong></span><span aria-hidden="true">›</span>
         </NextTopic> : entry && <Link prefetch={false} href={listPath(list.slug)}>
-          <span><small>{position === list.topics.length - 1 ? words.last : words.restNotWritten}</small><strong>{(list === practiceProject ? words.backToProject : words.backToList)(list.name)}</strong></span><span aria-hidden="true">›</span>
+          <span><small>{position === list.topics.length - 1 ? words.last : words.restNotWritten}</small><strong>{(list === project ? words.backToProject : words.backToList)(list.name)}</strong></span><span aria-hidden="true">›</span>
         </Link>}
         <footer>
           <p>{words.tellMe}</p>

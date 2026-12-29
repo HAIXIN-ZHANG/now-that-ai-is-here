@@ -10,10 +10,10 @@ export type SiteEntry = {
   words: string[];
   href: string;
 };
-/** Everything outside the books in one language. An English one has no practice, which exists in Chinese only. */
+/** Everything outside the books in one language. */
 export type SiteIndex = { version: 1; locale: Locale; entries: SiteEntry[] };
 
-const addresses = { practice: /^\/zh\/practice\/(?:[a-z0-9-]+\/){1,2}$/, shelf: /^\/(?:zh\/)?books\/[a-z0-9-]+\/$/ };
+const addresses = { practice: /^\/(?:zh\/)?practice\/(?:[a-z0-9-]+\/){1,2}$/, shelf: /^\/(?:zh\/)?books\/[a-z0-9-]+\/$/ };
 
 export function readSiteIndex(value: unknown, locale: Locale): SiteIndex {
   const index = value as SiteIndex | null;
@@ -21,6 +21,7 @@ export function readSiteIndex(value: unknown, locale: Locale): SiteIndex {
   for (const entry of index.entries as Partial<SiteEntry>[]) {
     if (!entry || typeof entry !== 'object' || ![entry.title, entry.line, entry.place, entry.href].every(text => typeof text === 'string') ||
       !Array.isArray(entry.words) || !entry.words.every(word => typeof word === 'string') ||
+      (entry.section === 'practice' && entry.href?.startsWith('/zh/') !== (locale === 'zh')) ||
       !entry.section || !Object.hasOwn(addresses, entry.section) || !addresses[entry.section].test(entry.href!)) throw new Error('Invalid site entry');
   }
   return index;

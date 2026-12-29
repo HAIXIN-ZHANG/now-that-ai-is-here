@@ -5,7 +5,8 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { bookCatalog, bookRoot, bookShortName, hasEdition, inCatalogue, openEdition, readingRoot, type BookId, type ShelfFacts } from '../config/books.ts';
 import { getMessages, languageSwitchTarget, localePath, type Locale } from '../config/i18n.ts';
-import { published } from '../config/published.ts';
+import { englishPractice } from '../config/practice-words.ts';
+import { englishPracticeOpen, published } from '../config/published.ts';
 import { shelfKinds, siteSections, type SectionId } from '../config/site-sections.ts';
 import { site } from '../config/site.ts';
 import { updatesName, updatesPath } from '../config/updates-address.ts';
@@ -55,7 +56,11 @@ function Books({ locale }: { locale: Locale }) {
 }
 
 function Practice({ locale }: { locale: Locale }) {
-  if (locale === 'en') return <span className="series-note">{missingEdition}</span>;
+  if (locale === 'en') return englishPracticeOpen ? <>
+    <Link prefetch={false} href="/practice/how-to-use/">{englishPractice.footer.guide}</Link>
+    <Link prefetch={false} href="/practice/course-signup/">{englishPractice.footer.project}</Link>
+    <Link prefetch={false} href="/practice/">{englishPractice.footer.all}</Link>
+  </> : <span className="series-note">{missingEdition}</span>;
   const home = published.sections.practice.home.zh;
   return <>
     <Link prefetch={false} href={home + 'how-to-use/'}>先看怎么用</Link>

@@ -1,4 +1,4 @@
-import { shelfOpen } from '../../site/config/published.ts';
+import { englishPracticeOpen, shelfOpen } from '../../site/config/published.ts';
 import { hasEdition } from '../../site/config/books.ts';
 import { sectionAt } from '../../site/config/site-sections.ts';
 import { at, computer, expect, expectReadable, open, pathOf, phone, test } from './reader.ts';
@@ -62,7 +62,7 @@ test('a missing page says so in the right language and leads to every section an
     ['/zh/nowhere/', missing, '/zh/', [books, practice, ...shelf], '/zh/#books'],
     // Any other book's address is one of the shelf's.
     ['/zh/books/nowhere/', missing, '/zh/', [...shelf, books, practice], shelfOpen ? '/zh/shelf/' : '/zh/#books'],
-    ['/read/nowhere/', 'This page seems to have wandered off', '/', [/^Contents/, /^Books/, /^Practice\s*No English edition yet\s*Open in Chinese/, ...shelfInChinese], '/read/'],
+    ['/read/nowhere/', 'This page seems to have wandered off', '/', [/^Contents/, /^Books/, englishPracticeOpen ? /^Practice\s*Small jobs/ : /^Practice\s*No English edition yet\s*Open in Chinese/, ...shelfInChinese], '/read/'],
     // Without an English edition of the guide there are no contents to offer.
     ['/books/production-guide/nowhere/', 'This page seems to have wandered off', '/', [...guideInEnglish ? [/^Contents/] : [], /^Books/, /^Practice/, ...shelfInChinese],
       guideInEnglish ? '/books/production-guide/read/' : '/#books'],
@@ -125,7 +125,7 @@ test('the language link opens the same page in the other language', { tag: ['@sm
 test('a page without a translation says that its language link opens a home page', async ({ page, allowStatus }) => {
   allowStatus(404);
   for (const [path, home, name] of [
-    ['/zh/practice/', '/', '英文首页'], ['/zh/practice/course-signup/git-01-first-commit/', '/', '英文首页'],
+    ['/zh/practice/git-and-github/git-04-undo/', '/#practice', '英文首页，English home'],
     ...guideInEnglish ? [] : [['/zh/books/production-guide/', '/', '英文首页']],
     ['/books/nowhere/', '/zh/', '中文首页'],
   ]) {

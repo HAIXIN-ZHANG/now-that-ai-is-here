@@ -5,7 +5,8 @@ import { shelfIsOpen } from '../../config/shelf-open.ts';
 import { shelfName } from '../../config/shelf-section.ts';
 import { sectionName } from '../../config/site-sections.ts';
 import { site } from '../../config/site.ts';
-import { allPlaces, howToUsePath } from '../../content/practice.ts';
+import { englishPractice } from '../../config/practice-words.ts';
+import { allPlaces, howToUsePath, practiceEditions } from '../../content/practice.ts';
 import { placePictures, practiceDirections } from '../../content/practice-directions.ts';
 import { homeData } from '../../content/structured-data.ts';
 import { landingPage } from '../../styled-system/recipes/landing-page.js';
@@ -40,6 +41,18 @@ function ChinesePractice({ places }: { places: ReturnType<typeof allPlaces> }) {
   </LandingPanel>;
 }
 function EnglishPractice() {
+  const edition = practiceEditions.en;
+  if (edition.open) {
+    const { project, paths } = edition, count = project.topics.length;
+    const time = edition.roughTime(project, { start: 1, end: count });
+    return <LandingPanel id="practice" title={edition.title} line={paths.length ? englishPractice.homeDirections : englishPractice.homeLine}>
+      <ul className="landing-directions">{practiceDirections('en').map(direction =>
+        <li key={direction.href} data-arrive=""><DirectionLink {...direction} {...paths.length ? {} : {
+          model: 'web-page', name: project.name, note: englishPractice.homeProject, count: time ? englishPractice.homeFacts(count, time) : direction.count,
+        }} /></li>)}</ul>
+      <PracticeNextStep places={edition.allPlaces()} guide={edition.guide} locale="en" />
+    </LandingPanel>;
+  }
   return <LandingPanel id="practice" title={sectionName('practice', 'en')} line="No English edition yet">
     <div className="landing-pictures" data-arrive="" aria-hidden="true">{['web-page', 'layers', 'laptop'].map(model => <PracticePicture key={model} model={model} />)}</div>
     <div className="landing-actions">
@@ -51,7 +64,7 @@ function EnglishPractice() {
 /** The front page in either language: the sections, one place to go on from, and what is new. Accepted Figma frames 1282:662 and 1295:4764. */
 export async function LandingPage({ locale }: { locale: Locale }) {
   const zh = locale === 'zh';
-  const books = await shelfItems(locale), places = zh ? allPlaces() : [];
+  const books = await shelfItems(locale), places = practiceEditions[locale].allPlaces();
   return <SeriesPage className={landingPage()} locale={locale}>
     <StructuredData data={homeData(locale)} />
     <MovedAnchor locale={locale} />
@@ -60,7 +73,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
     <div className="landing-body">
       <section className="landing-opening">
         {zh ? <ChineseOpening /> : <EnglishOpening />}
-        <ContinueStrip locale={locale} books={books} practice={zh ? { places, pictures: placePictures(places) } : undefined} />
+        <ContinueStrip locale={locale} books={books} practice={practiceEditions[locale].open ? { places, pictures: placePictures(places, locale) } : undefined} />
       </section>
       <ArrivingSections>
         <LandingPanel id="read" title={sectionName('books', locale)} line={zh && <><span>三本书，</span><span>聊软件、工作和下班后的日子。</span></>}>

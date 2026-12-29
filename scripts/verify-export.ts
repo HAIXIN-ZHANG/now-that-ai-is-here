@@ -35,7 +35,7 @@ import { readSiteIndex } from '../site/content/site-index.ts';
 import { siteIndexFilename } from '../site/components/search/search-source.ts';
 
 import { allUpdates } from '../site/content/all-updates.ts';
-import { practiceRoutes } from '../site/content/practice.ts';
+import { practiceEditions, practicePair } from '../site/content/practice.ts';
 import { listedRoutes, previewRoutes } from '../site/content/preview-routes.ts';
 import { shelfOpen } from '../site/config/published.ts';
 import { editionChapters, readerEditions, shelfEdition, shelfEditions, shelfNotices } from '../site/content/shelf-books.ts';
@@ -130,8 +130,12 @@ for (const locale of ['zh', 'en'] as const) {
   const mapTitle = locale === 'en' ? 'A map of the book' : '全书地图';
   pages.push([bookMapPath(locale).slice(1) + 'index.html', language, mapTitle + ' | ' + getMessages(locale).title, bookMapPath(other)]);
 }
-for (const { route, title } of practiceRoutes()) {
-  pages.push([route.slice(1) + 'index.html', 'zh-CN', title + ' | ' + seriesMetadataName('zh'), '/']);
+for (const edition of Object.values(practiceEditions)) {
+  const { locale } = edition;
+  for (const { route, title } of edition.routes()) {
+    const alternate = practicePair(locale, route) ?? (locale === 'zh' ? '/#practice' : '/zh/#practice');
+    pages.push([route.slice(1) + 'index.html', getMessages(locale).lang, title + ' | ' + seriesMetadataName(locale), alternate]);
+  }
 }
 const frameworkPages = ['404/index.html', '_not-found/index.html'];
 // The four archived HTML pages now link to the published edition. Their 14
@@ -588,11 +592,11 @@ const expectedRoutes = pages.filter(([page]) => page !== '404.html' && !chapterP
   .map(([page]) => '/' + page.slice(0, -'index.html'.length));
 // The project shows checklist topics in its own order. Each copy names the checklist page as canonical and stays out of the sitemap.
 // Work this out from the exported files alone, so a mistake in the content module cannot approve itself.
-const practicePages = expectedRoutes.filter(route => route.startsWith('/zh/practice/'));
+const practicePages = expectedRoutes.filter(route => route.startsWith('/zh/practice/') || route.startsWith('/practice/'));
 const borrowed = new Set<string>();
 for (const route of practicePages) {
-  const id = /^\/zh\/practice\/course-signup\/([^/]+)\/$/.exec(route)?.[1];
-  const originals = id ? practicePages.filter(other => other !== route && other.endsWith(`/${id}/`)) : [];
+  const id = /^\/(?:zh\/)?practice\/course-signup\/([^/]+)\/$/.exec(route)?.[1];
+  const originals = id ? practicePages.filter(other => other.startsWith('/zh/') === route.startsWith('/zh/') && other !== route && other.endsWith(`/${id}/`)) : [];
   assert.ok(originals.length < 2, `${route}: more than one checklist page`);
   const html = await readFile(path.join(output, route.slice(1) + 'index.html'), 'utf8');
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag)).filter(link => link.rel === 'canonical');

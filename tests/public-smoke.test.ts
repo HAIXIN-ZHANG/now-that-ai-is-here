@@ -7,7 +7,7 @@ import { smokePublicRelease, validatePublicTarget } from '../scripts/public-smok
 import { listeningPort } from '../scripts/static-preview.ts';
 import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { getMessages, localePath } from '../site/config/i18n.ts';
-import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
+import { practiceRoutes, practiceEditions } from '../site/content/practice.ts';
 import { site } from '../site/config/site.ts';
 import { bookCatalog, bookRoot, hasEdition } from '../site/config/books.ts';
 import { shelfPath } from '../site/config/shelf-section.ts';
@@ -142,9 +142,10 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     })) }), 'application/json');
   }
   if (shelfEditions().length) set(shelfPath, `<html lang="zh-CN">${shelfEditions().map(({ bookId, locale }) => `<a href="${pagesBasePath}${bookRoot(bookId, locale)}">Read</a>`).join('')}</html>`);
-  for (const { route, title, canonical } of practiceRoutes()) {
-    const topic = route.split('/').length === 6 ? practiceTopic(route.split('/')[4]) : null;
-    set(route, `<html lang="zh-CN"><head><title>${title} | 既然 AI 已经来了</title><link rel="canonical" href="${site.publicOrigin}${pagesBasePath}${canonical}"/></head>
+  for (const { route, title, canonical } of Object.values(practiceEditions).flatMap(edition => edition.routes())) {
+    const zh = route.startsWith('/zh/'), edition = practiceEditions[zh ? 'zh' : 'en'];
+    const id = route.slice(edition.root.length).split('/')[1], topic = id ? edition.topic(id) : null;
+    set(route, `<html lang="${zh ? 'zh-CN' : 'en'}"><head><title>${escapeHtml(title)} | ${zh ? '既然 AI 已经来了' : 'Now That AI Is Here'}</title><link rel="canonical" href="${site.publicOrigin}${pagesBasePath}${canonical}"/></head>
       <body>${topic ? `<pre id="prompt-text">${escapeHtml(topic.prompt)}</pre>` : ''}</body></html>`);
   }
   set('/style.css', 'body{color:black}', 'text/css');
@@ -185,7 +186,7 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
     // A shelf with books adds its own page. Each edition adds its home, its contents, and its first and last chapter.
     const shelf = shelfEditions();
     const sampled = shelf.reduce((sum, { entries }) => sum + 2 + Math.min(entries.length, 2), shelf.length ? 1 : 0);
-    const routes = 2 + chapters.length + english.length + 156 + (hasEdition('guide', 'en') ? 26 : 0) + practiceRoutes().length + sampled;
+    const routes = 2 + chapters.length + english.length + 156 + (hasEdition('guide', 'en') ? 26 : 0) + practiceRoutes().length + practiceEditions.en.routes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + an index for each edition + actual 404.
     assert.equal(result.requests, routes + 13 + Number(hasEdition('guide', 'en')) + shelf.length);

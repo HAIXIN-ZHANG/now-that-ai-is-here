@@ -1,3 +1,4 @@
+import { englishPracticeOpen } from '../site/config/published.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadParts, searchedBooks, searchParts, type SearchPart } from '../site/components/search/load-search.ts';
@@ -8,7 +9,7 @@ import { bookAt, sectionAt, siteSections, type SectionId } from '../site/config/
 import { getReaderEnglishBook, getRevisedBook } from '../site/content/book.ts';
 import { buildSearchIndex } from '../site/content/build-search-index.ts';
 import { buildSiteIndex } from '../site/content/build-site-index.ts';
-import { canonicalTopicPath, listPath, practiceLists, practicePaths, practiceTopic, writtenTopics } from '../site/content/practice.ts';
+import { canonicalTopicPath, listPath, practiceLists, practicePaths, practiceProject, practiceTopic, writtenTopics } from '../site/content/practice.ts';
 import { previewChapters, previewEditions } from '../site/content/preview-books.ts';
 import type { ShelfList } from '../site/content/shelf-list.ts';
 import { readSiteIndex, type SiteEntry } from '../site/content/site-index.ts';
@@ -48,7 +49,7 @@ test('a checklist is found by its line and its steps, and an unwritten one is no
   for (const words of [topic.line, ...topic.steps]) {
     assert.ok(chinese(words, ['practice'])[0]?.rows.some(row => row.href === canonicalTopicPath(list, id)), words);
   }
-  const index = buildSiteIndex('zh', emptyShelf), known = new Set(practiceLists.flatMap(item => item.topics).map(({ id: key }) => key).filter(key => practiceTopic(key)));
+  const index = buildSiteIndex('zh', emptyShelf), known = new Set([...practiceLists, practiceProject].flatMap(item => item.topics).map(({ id: key }) => key).filter(key => practiceTopic(key)));
   assert.equal(new Set(index.entries.filter(entry => entry.kind === 'topic').map(entry => entry.title)).size,
     new Set([...known].map(key => practiceTopic(key)!.name)).size);
   for (const unwritten of practiceLists.filter(item => !writtenTopics(item))) {
@@ -106,8 +107,7 @@ test('a page asks for its own scope first, and one file that fails is asked for 
   assert.deepEqual(searchParts('zh', 'life'), ['life', 'site', 'work', 'guide']);
   assert.deepEqual(searchParts('zh'), ['site', 'work', 'life', 'guide']);
   assert.deepEqual(searchParts('zh', 'a-shelf-book' as ShelfId), ['a-shelf-book', 'site', 'work', 'life', 'guide']);
-  // In English the site index holds the shelf alone.
-  assert.deepEqual(searchParts('en', 'guide'), [...guideInEnglish ? ['guide'] : [], ...shelfIsOpen ? ['site'] : [], 'work', 'life']);
+  assert.deepEqual(searchParts('en', 'guide'), [...guideInEnglish ? ['guide'] : [], ...shelfIsOpen || englishPracticeOpen ? ['site'] : [], 'work', 'life']);
   const asked: string[] = [], files: Record<string, unknown> = {
     'site-zh.json': buildSiteIndex('zh', emptyShelf), 'zh.json': buildSearchIndex(await getRevisedBook(), 'zh'), 'life-zh.json': { version: 0 },
   };
@@ -143,10 +143,14 @@ test('the shelf is not mentioned anywhere until it has a published book', () => 
     if (shelfIsOpen) continue;
     assert.doesNotMatch(JSON.stringify([sections, buildSiteIndex(locale)]), /随便写|Fiction|"shelf"/);
   }
-  // Practice has no English edition, and the English page says so.
+  // The practice link reflects the available edition.
   const practice = siteSections('en')[1];
-  assert.deepEqual([practice.href, practice.chinese, practice.line], ['/zh/practice/', true, 'No English edition yet']);
-  assert.deepEqual(buildSiteIndex('en', { ...emptyShelf, locale: 'en' }).entries, []);
+  assert.deepEqual([practice.href, practice.chinese, practice.line], englishPracticeOpen
+    ? ['/practice/', false, 'Small jobs, done by you, with your own AI to talk you through them.']
+    : ['/zh/practice/', true, 'No English edition yet']);
+  const entries = buildSiteIndex('en', { ...emptyShelf, locale: 'en' }).entries;
+  assert.ok(entries.every(entry => entry.section === 'practice' && entry.href.startsWith('/practice/')));
+  assert.equal(entries.length > 0, englishPracticeOpen);
 });
 
 test('a page leads with its own section and an address with its own book', () => {

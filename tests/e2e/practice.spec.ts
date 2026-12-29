@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { practiceList, practiceProject, practiceTopic } from '../../site/content/practice.ts';
+import { practiceEditions, practiceList, practiceProject, practiceTopic } from '../../site/content/practice.ts';
 import { at, expect, open, phone, store, test } from './reader.ts';
 
 const first = '/zh/practice/course-signup/git-01-first-commit/', undo = '/zh/practice/git-and-github/git-04-undo/';
@@ -159,4 +159,21 @@ test('practice that costs money says so before the copy button', async ({ page }
       return Boolean(cost.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING);
     })).toBe(true);
   }
+});
+
+test('an English learner copies a prompt, resumes and switches language on the same topic', async ({ page }) => {
+  const edition = practiceEditions.en;
+  test.skip(!edition.open, 'The project is not available in English yet');
+  const route = first.slice(3);
+  await recordCopy(page);
+  await open(page, route);
+  await page.getByRole('button', { name: 'Copy the prompt', exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.dataset.copied)).toBe(edition.topic('git-01-first-commit')!.prompt);
+  await open(page, edition.root);
+  await resume(page).click();
+  await expect(page).toHaveURL(at(route));
+  await page.locator('.v4-home-language').click();
+  await expect(page).toHaveURL(at(first));
+  await page.locator('.v4-home-language').click();
+  await expect(page).toHaveURL(at(route));
 });

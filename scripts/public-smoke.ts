@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { pagesBasePath, createReleaseMetadata, verifyReleaseMetadata, verifyPdfBytes } from './release-metadata.ts';
 import { readSearchIndex } from '../site/content/search.ts';
 import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
-import { practiceRoutes, practiceTopic } from '../site/content/practice.ts';
+import { practiceRoutes, practiceEditions } from '../site/content/practice.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { shelfEditions } from '../site/content/shelf-books.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../site/config/i18n.ts';
@@ -283,14 +283,15 @@ function escapeHtml(value: string) {
 }
 
 function verifyPractice(document: string, { route, title, canonical }: PracticePage) {
-  assert.ok(document.includes(`<title>${escapeHtml(title + ' | ' + seriesMetadataName('zh'))}</title>`), `${route}: wrong practice page title`);
+  const locale = route.startsWith('/zh/') ? 'zh' : 'en';
+  assert.ok(document.includes(`<title>${escapeHtml(title + ' | ' + seriesMetadataName(locale))}</title>`), `${route}: wrong practice page title`);
   const address = new URL(withBasePath(canonical, site.publicBasePath), site.publicOrigin).href;
   assert.deepEqual([...document.matchAll(/<link\b([^>]*)>/g)].map(([, tag]) => attributes(tag))
     .filter(({ rel }) => rel === 'canonical').map(({ href }) => href), [address], `${route}: wrong canonical address`);
   // Topic pages sit one level below their list. The prompt is what readers copy, so compare all of it.
-  const id = route.split('/').slice(4, -1)[0];
+  const id = route.slice(practiceEditions[locale].root.length).split('/')[1];
   if (!id) return;
-  const topic = practiceTopic(id);
+  const topic = practiceEditions[locale].topic(id);
   assert.ok(topic, `${route}: unknown topic`);
   const prompts = [...document.matchAll(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/g)]
     .filter(([, tag]) => attributes(tag).id === 'prompt-text').map(([, , text]) => text);
@@ -347,7 +348,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   const shelf = shelfSample();
   const visited = new Set(shelf.flatMap(book => book.visited));
   const extra = [...additional.values()].filter(({ route, bookId }) => bookId === 'series' || inCatalogue(bookId) || visited.has(route)).map(page => page.route);
-  const practice = new Map(practiceRoutes().map(page => [page.route, page]));
+  const practice = new Map(Object.values(practiceEditions).flatMap(edition => edition.routes()).map(page => [page.route, page]));
   const requestBudget = 70 + expected.chapters.length + expected.english.length + extra.length + practice.size + 2 * shelf.length;
   let requests = 0;
   async function request(route: string, status: number, type: RegExp) {

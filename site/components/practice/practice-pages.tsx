@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
+import { englishPractice, practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
+import { revisedEnglish } from '../../content/english-edition.ts';
 import { localEntries } from '../../content/local-edition.ts';
 import { chapterNumber, chapterPath } from '../../content/manifest.ts';
 import { checklistChanges, practiceUpdates, type TopicMark as TopicChange } from '../../content/all-updates.ts';
 import {
-  levelsIn, listPath, listPlaces, overviewPrompt, practiceList, practiceProject, practiceRoot, practiceTopic, ringedTopics, roughTime,
-  stagesOf, stageTime, topicPath, writtenTopics, type PracticeList, type PracticePath,
+  levelsIn, overviewPrompt as chineseOverview, practiceEditions, practicePair, ringedTopics, stagesOf, type PracticeList, type PracticePath,
 } from '../../content/practice.ts';
 import { writtenTopicsOn } from '../../content/practice-directions.ts';
 import { pageColumn } from '../../styled-system/recipes/page-column.js';
@@ -19,9 +19,9 @@ import { CopyPrompt, KnownCount, PracticeMark, ProjectAction, StartHere } from '
 import { SignUpPreview } from './sign-up-preview.tsx';
 import { TopicMark } from './topic-mark.tsx';
 
-export function PracticeFrame({ children, back }: { children: ReactNode; back: { href: string; label: string } }) {
-  return <SeriesPage locale="zh">
-    <ReaderLandingHeader locale="zh" section="practice" />
+export function PracticeFrame({ children, back, locale = 'zh', route }: { children: ReactNode; locale?: PracticeLocale; route: string; back: { href: string; label: string } }) {
+  return <SeriesPage locale={locale}>
+    <ReaderLandingHeader locale={locale} language={practicePair(locale, route)} section="practice" />
     <div className={pageColumn() + ' ' + practicePage()}>
       <BackLink href={back.href}>{back.label}</BackLink>
       {children}
@@ -29,51 +29,63 @@ export function PracticeFrame({ children, back }: { children: ReactNode; back: {
   </SeriesPage>;
 }
 
-export function PracticeProjectPage() {
-  const project = practiceProject;
-  const [first, ...later] = project.versions;
-  const count = project.topics.length;
-  const written = listPlaces(project);
-  const time = roughTime(project, { start: 1, end: count });
-  const chapters = project.chapters.map(id => {
+export function projectChapters(locale: PracticeLocale) {
+  return practiceEditions[locale].project.chapters.map(id => {
     const entry = localEntries.find(item => item.id === id);
     if (!entry) throw new Error('Unknown project chapter: ' + id);
-    return entry;
+    const edition = locale === 'en' ? revisedEnglish(id) : entry;
+    if (!edition) throw new Error('Missing English project chapter: ' + id);
+    return { id, number: chapterNumber(entry)!, title: edition.title, href: chapterPath({ ...entry, slug: edition.slug }, locale) };
   });
-  return <PracticeFrame back={{ href: practiceRoot, label: '动手做' }}>
+}
+
+export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale } = {}) {
+  const { project, root, listPath, places, roughTime } = practiceEditions[locale];
+  const { project: words, whereAndCost, section, notWritten, topics } = practiceWords[locale];
+  const [first, ...later] = project.versions;
+  const count = project.topics.length;
+  const written = places(project);
+  const time = roughTime(project, { start: 1, end: count });
+  return <PracticeFrame locale={locale} route={listPath(project.slug)} back={{ href: root, label: section }}>
     <h1>{project.name}</h1>
-    <p className="practice-dek">从一个能打开的网页，做到出了错也靠得住。一共五版，停在哪一版都能用。</p>
+    <p className="practice-dek">{words.dek}</p>
+    {whereAndCost && <p className="practice-note">{whereAndCost}</p>}
     <section className="practice-version" aria-labelledby="version-1">
       <div>
-        <p>第 1 版</p>
-        <h2 id="version-1">{first.name}</h2>
-        <p>{first.line}</p>
-        <p>{count} 个主题，{time ?? `写好了 ${written.length} 个`}。<br />做完前 {project.stages[0].end} 个，就有一个能发给别人的网址。</p>
+        {locale === 'en' ? <>
+          <h2 id="version-1">{englishPractice.projectHeading(count)}</h2>
+          {time && <p>{englishPractice.projectTime(time)}</p>}
+        </> : <>
+          <p>第 1 版</p>
+          <h2 id="version-1">{first.name}</h2>
+          <p>{first.line}</p>
+          <p>{count} 个主题，{time ?? `写好了 ${written.length} 个`}。<br />做完前 {project.stages[0].end} 个，就有一个能发给别人的网址。</p>
+        </>}
       </div>
-      <div className="practice-version-look"><SignUpPreview locale="zh" /><small aria-hidden="true">第 1 版大概长这样</small></div>
-      <div className="practice-version-action"><ProjectAction places={written.map(({ topic, ...place }) =>
+      <div className="practice-version-look"><SignUpPreview locale={locale} /><small aria-hidden="true">{words.look}</small></div>
+      <div className="practice-version-action"><ProjectAction locale={locale} places={written.map(({ topic, ...place }) =>
         ({ ...place, position: project.topics.findIndex(item => item.id === topic) + 1 }))} /></div>
     </section>
     <section aria-labelledby="route">
-      <h2 id="route">第 1 版怎么走</h2>
-      <p className="practice-note"><KnownCount ids={project.topics.map(topic => topic.id)} locale="zh" />会的在右边打勾，跳过就行。</p>
+      <h2 id="route">{words.route}</h2>
+      <p className="practice-note"><KnownCount project ids={project.topics.map(topic => topic.id)} locale={locale} /></p>
       <RowList>{project.stages.map((stage, index) => {
         const total = stage.end - stage.start + 1;
         const ready = written.filter(({ topic }) => project.topics.slice(stage.start - 1, stage.end).some(item => item.id === topic)).length;
         const estimate = roughTime(project, stage);
         return <FoldRow key={stage.name} rows title={stage.name} note={stage.result + (estimate ? ' · ' + estimate : '')} open={index === 0}
-          more={ready === total ? `${total} 个` : ready ? `写好 ${ready} 个` : '还没写'} empty={!ready} less="收起">
-          <TopicRows list={project} start={stage.start} end={stage.end} locale="zh" />
+          more={ready === total ? topics(total) : ready ? `写好 ${ready} 个` : notWritten} empty={!ready} less={words.less}>
+          <TopicRows list={project} start={stage.start} end={stage.end} locale={locale} />
         </FoldRow>;
       })}</RowList>
     </section>
     <section aria-labelledby="chapters">
-      <h2 id="chapters">书里对应的几章</h2>
-      <p className="practice-note">先读后做，先做后读，都行。</p>
-      <RowList>{chapters.map(entry => <Row key={entry.id} number={chapterNumber(entry)!} title={entry.title} href={chapterPath(entry)}
+      <h2 id="chapters">{words.chapters}</h2>
+      <p className="practice-note">{words.chaptersLine}</p>
+      <RowList>{projectChapters(locale).map(({ id, number, title, href }) => <Row key={id} number={number} title={title} href={href}
         meta={<span aria-hidden="true">›</span>} />)}</RowList>
     </section>
-    <section aria-labelledby="later">
+    {later.length > 0 && <section aria-labelledby="later">
       <h2 id="later">后面四版</h2>
       <p className="practice-note">第 1 版有人做完了，再写下一版。</p>
       <ol className="practice-steps practice-versions" start={2}>{later.map(version => <li key={version.name}><div>
@@ -81,7 +93,7 @@ export function PracticeProjectPage() {
         <p>{version.line}</p>
         <p>{version.uses}</p>
       </div></li>)}</ol>
-    </section>
+    </section>}
   </PracticeFrame>;
 }
 
@@ -100,52 +112,58 @@ function LastChange({ day, locale }: { day: string; locale: PracticeLocale }) {
 function TopicRows({ list, start, end, marks, tags, locale }: {
   list: PracticeList; start: number; end: number; marks?: ReadonlyMap<string, TopicChange>; tags?: boolean; locale: PracticeLocale;
 }) {
-  const { advice, level, paid, notWritten, knowTopic } = practiceWords[locale];
+  const { topic: practiceTopic, topicPath } = practiceEditions[locale];
+  const { ringMark, level, paid, notWritten, knowTopic } = practiceWords[locale];
   const marked = list.topics.slice(start - 1, end).some(({ id }) => marks?.has(id)), ringed = tags && ringedTopics(list);
   return <><RowList start={start}>{list.topics.slice(start - 1, end).map((topic, index) => {
     const written = practiceTopic(topic.id), change = marks?.get(topic.id), position = start + index, first = ringed && ringed.has(topic.id);
     const time = written?.time ?? notWritten;
     return <Row key={topic.id} number={first ? <span className="practice-ring">{position}</span> : position} title={topic.title} note={topic.paid && paid[topic.paid]}
-      mark={(first || change) && <>{first && <span className="visually-hidden">（{advice.first}）</span>}{change && <TopicMark kind={change.kind} until={markedUntil(change.date)} />}</>}
+      mark={(first || change) && <>{first && <span className="visually-hidden">{ringMark}</span>}{change && <TopicMark locale={locale} kind={change.kind} until={markedUntil(change.date)} />}</>}
       meta={tags ? `${level[topic.level]} · ${time}` : time} href={written ? topicPath(list, topic.id) : undefined}
       end={<PracticeMark kind="known" id={topic.id} label={knowTopic(topic.title)} />} />;
   })}</RowList>{marked && <script dangerouslySetInnerHTML={{ __html: showFreshMarks }} />}</>;
 }
 
-export function PracticePathPage({ path }: { path: PracticePath }) {
+export function PracticePathPage({ path, locale = 'zh' }: { path: PracticePath; locale?: PracticeLocale }) {
+  const { root, listPath, list: practiceList, overviewPrompt, places, writtenTopics } = practiceEditions[locale];
+  const { path: words, section, notWritten } = practiceWords[locale];
+  const prompt = locale === 'zh' && path.overview ? chineseOverview(path) : overviewPrompt(path);
   const lists = path.lists.map(practiceList);
   const ids = lists.flatMap(list => list.topics.map(topic => topic.id));
-  const open = writtenTopicsOn(path.slug);
-  return <PracticeFrame back={{ href: practiceRoot, label: '动手做' }}>
+  const open = writtenTopicsOn(path.slug, locale);
+  return <PracticeFrame locale={locale} route={listPath(path.slug)} back={{ href: root, label: section }}>
     <h1>{path.name}</h1>
-    <p className="practice-dek">{path.note}。</p>
-    <p className="practice-note">{lists.length} 份清单，{ids.length} 个主题{open < ids.length && `，写好了 ${open} 个`}。<KnownCount ids={ids} locale="zh" />会的跳过，不用全做。</p>
-    {path.overview && <section aria-labelledby="overview">
-      <h2 id="overview">先看全貌</h2>
-      <p className="practice-note">贴给 AI，聊 20–30 分钟，先知道这些东西怎么连在一起。</p>
-      <div className="practice-links"><CopyPrompt source={{ text: overviewPrompt(path) }} locale="zh">复制全貌 prompt</CopyPrompt></div>
+    <p className="practice-dek">{words.dek(path.note)}</p>
+    <p className="practice-note">{words.count(lists.length, ids.length, open)}<KnownCount ids={ids} locale={locale} />{words.skip}</p>
+    {prompt && <section aria-labelledby="overview">
+      <h2 id="overview">{words.overview}</h2>
+      <p className="practice-note">{words.overviewLine}</p>
+      <div className="practice-links"><CopyPrompt source={{ text: prompt }} locale={locale}>{words.copyOverview}</CopyPrompt></div>
     </section>}
-    <StartHere places={lists.flatMap(listPlaces)} />
-    {stagesOf(path, '顺序').map(stage => <section key={stage.start} aria-labelledby={'stage-' + stage.start}>
+    <StartHere locale={locale} places={lists.flatMap(places)} />
+    {stagesOf(path, words.order).map(stage => <section key={stage.start} aria-labelledby={'stage-' + stage.start}>
       <h2 id={'stage-' + stage.start}>{stage.name}</h2>
       <RowList start={stage.start}>{lists.slice(stage.start - 1, stage.end).map((list, index) => {
         const written = writtenTopics(list);
         return <Row key={list.slug} number={stage.start + index} title={list.name} href={listPath(list.slug)}
-          meta={written === list.topics.length ? <>{written} 个主题<KnownCount inline ids={list.topics.map(topic => topic.id)} locale="zh" /></>
-            : written ? `写好 ${written} 个` : '还没写'} />;
+          meta={written === list.topics.length ? <>{words.listTopics(written)}<KnownCount inline ids={list.topics.map(topic => topic.id)} locale={locale} /></>
+            : written ? `写好 ${written} 个` : notWritten} />;
       })}</RowList>
     </section>)}
   </PracticeFrame>;
 }
 
 export function PracticeListPage({ list, locale }: { list: PracticeList; locale: PracticeLocale }) {
-  const { last, marks } = checklistChanges(list), { section, list: words } = practiceWords[locale];
-  return <PracticeFrame back={{ href: practiceRoot, label: section }}>
+  const { root, listPath, stageTime, overviewPrompt } = practiceEditions[locale];
+  const { section, list: words, whereAndCost } = practiceWords[locale];
+  const { last, marks } = locale === 'zh' ? checklistChanges(list) : { last: undefined, marks: undefined };
+  const prompt = locale === 'zh' && list.overview ? chineseOverview(list) : overviewPrompt(list);
+  return <PracticeFrame locale={locale} route={listPath(list.slug)} back={{ href: root, label: section }}>
     <h1>{list.name}</h1>
-    {list.overview && <>
-      <p className="practice-dek">{list.overview.line}</p>
-      <div className="practice-links"><CopyPrompt source={{ text: overviewPrompt(list) }} locale={locale}>{words.overview}</CopyPrompt></div>
-    </>}
+    {list.overview && <p className="practice-dek">{list.overview.line}</p>}
+    {whereAndCost && <p className="practice-note">{whereAndCost}</p>}
+    {prompt && <div className="practice-links"><CopyPrompt source={{ text: prompt }} locale={locale}>{words.overview}</CopyPrompt></div>}
     <p className="practice-note">{words.count(list.topics.length, ringedTopics(list).size > 0)}<KnownCount ids={list.topics.map(topic => topic.id)} locale={locale} />{words.tick}</p>
     <p className="practice-note practice-changed">{words.joinLevels(levelsIn(list).map(level => words.levels[level]))}</p>
     {last && <LastChange day={last} locale={locale} />}
