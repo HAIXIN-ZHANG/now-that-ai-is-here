@@ -1,6 +1,7 @@
 import { listPlaces, practiceProject, practiceRoot } from '../../content/practice.ts';
 import { PrimaryLink } from '../ui/primary-link.tsx';
-import { PracticeFrame, withCode } from './practice-pages.tsx';
+import { PracticeFrame } from './practice-pages.tsx';
+import { withCode } from './topic-text.tsx';
 
 const steps = ['挑一个主题，按“复制 prompt”', '打开 Codex 或 Claude，开一个新对话，贴进去', '回答它开头的几个问题，照着做'];
 const step = '【第一次提交 · 第 2 步 / 共 3 步】';

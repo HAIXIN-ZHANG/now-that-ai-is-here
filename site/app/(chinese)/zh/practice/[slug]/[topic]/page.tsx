@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PracticeTopicPage } from '../../../../../../components/practice/practice-pages.tsx';
+import { PracticeTopicPage } from '../../../../../../components/practice/practice-topic-page.tsx';
 import { topicDescription } from '../../../../../../content/page-descriptions.ts';
 import { practiceMetadata } from '../../../../../../content/practice-metadata.ts';
 import { practiceTopicData } from '../../../../../../content/structured-data.ts';
@@ -30,5 +30,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PracticeTopic({ params }: Props) {
   const { list, topic } = await resolve(params);
-  return <><StructuredData data={practiceTopicData(list, topic)} /><PracticeTopicPage list={list} topic={topic} /></>;
+  return <><StructuredData data={practiceTopicData(list, topic)} /><PracticeTopicPage list={list} topic={topic} locale="zh" /></>;
 }

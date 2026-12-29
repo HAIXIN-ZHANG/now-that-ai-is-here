@@ -37,8 +37,9 @@ test('without JavaScript every part of the home page and the figures are there',
 test('without JavaScript the whole prompt of a topic can be read', async ({ page }) => {
   await page.goto(at('/zh/practice/git-and-github/git-04-undo/'));
   await expect(page.getByRole('button', { name: '复制 prompt' })).toBeHidden();
-  await page.getByText('看 prompt 全文（里面有答案）').click();
+  await expect(page.locator('#prompt-text')).toBeVisible();
   await expect(page.locator('#prompt-text')).toContainText('现在开始。先问我“开始前问”里的问题');
+  await expect(page.locator('.practice-goal-list li').first()).toBeVisible();
 });
 
 test('without JavaScript the table of updates is whole and offers no choice that would do nothing', async ({ page }) => {

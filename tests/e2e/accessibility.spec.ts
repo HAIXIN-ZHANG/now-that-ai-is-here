@@ -11,7 +11,8 @@ import {
 const chapter = '/zh/read/browser-foundations/';
 const pageKinds = ['/zh/', '/', '/zh/books/ai-wrote-it/', '/zh/books/everyday-life/', '/zh/read/', '/zh/read/map/', chapter,
   '/zh/books/volume-one/updates/', '/zh/updates/', '/updates/',
-  '/zh/practice/', '/zh/practice/course-signup/', '/zh/practice/how-to-use/', '/zh/practice/git-and-github/', '/zh/practice/calling-models/ai-api-01-first-call/'];
+  '/zh/practice/', '/zh/practice/course-signup/', '/zh/practice/how-to-use/', '/zh/practice/git-and-github/', '/zh/practice/calling-models/ai-api-01-first-call/',
+  '/zh/practice/model-basics/model-basics-tokens-and-the-context-window/'];
 
 // The shelf, and one book in each language, as soon as they exist.
 const shelfPages = [...shelfEditions().length ? ['/zh/shelf/'] : [],

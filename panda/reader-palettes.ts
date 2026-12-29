@@ -47,6 +47,14 @@ export const landingPalette: { base: Roles; _dark: Roles } = {
   },
 };
 
+// The dark panel on a topic's page, day and night. Everything inside it, shared buttons included, takes its light-on-dark colours.
+const workPanel = {
+  'fg-default': '#f5f5f7', 'fg-muted': '#a1a1a8', 'fg-link': '#7fa6ff', 'accent-default': '#7fa6ff', 'accent-hover': '#9cbaff', 'on-accent': '#0b1430',
+  'border-control': '#a1a1a8', 'focus-ring': '#f5f5f7', 'panel-raised': '#ffffff24', 'panel-rim': '#ffffff00', 'panel-lift': '#00000000',
+  'state-hover': '#ffffff14', 'state-pressed': '#ffffff29',
+};
+const workGround = { base: { 'bg-canvas': '#1d2637', 'border-default': '#ffffff21' }, _dark: { 'bg-canvas': '#273146', 'border-default': '#ffffff26' } };
+
 export const readerAccents: Record<'blue' | 'purple' | 'graphite', { base: string; _dark: string }> = {
   blue: { base: '#1958cf', _dark: '#91b1ff' },
   purple: { base: '#6a45c2', _dark: '#b9a3ff' },
@@ -64,8 +72,8 @@ const toneRoles = (tone: Roles) => roles({ ...tone, 'bg-footer': tone['bg-subtle
 const accentRoles = (value: string) => roles({ 'accent-default': value, 'fg-link': value });
 const dark = (selector: string) => '[data-theme="dark"] ' + selector;
 
-// What stands on white panels: the home page, the shelf, the practice page, and the search window over any page.
-const panelPages = ':is(.landing-page, .shelf-page, .practice-index, .search-dialog)';
+// What stands on white panels: the home page, the shelf, the practice page, the end of a topic's page, and the search window over any page.
+const panelPages = ':is(.landing-page, .shelf-page, .practice-index, .topic-after, .search-dialog)';
 
 export const readerPaletteCss = {
   // Reader and series pages share one paper palette, including cross-tab changes.
@@ -81,9 +89,10 @@ export const readerPaletteCss = {
   })),
   // One class, so any chosen tone above outranks it.
   ...Object.fromEntries([[panelPages, roles(landingPalette.base)], [dark(panelPages), roles(landingPalette._dark)]]),
+  ...Object.fromEntries([['.topic-work', roles({ ...workPanel, ...workGround.base })], [dark('.topic-work'), roles(workGround._dark)]]),
   // Before the theme starts, or without JavaScript, the server supplies the default blue.
   '@media (prefers-color-scheme: dark)': {
-    ...Object.fromEntries([[':root:not([data-theme]) ' + panelPages, roles(landingPalette._dark)]]),
+    ...Object.fromEntries([[':root:not([data-theme]) .topic-work', roles(workGround._dark)], [':root:not([data-theme]) ' + panelPages, roles(landingPalette._dark)]]),
     ':root:not([data-theme]) .chapter-layout[data-reader-accent="blue"]': accentRoles(readerAccents.blue._dark),
   },
 };

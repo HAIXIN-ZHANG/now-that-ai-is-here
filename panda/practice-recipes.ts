@@ -1,11 +1,18 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, focusRing, frameSides, hairline, motion, openingRow, phone, pointer, radius, tablet, tint, touch, uiFont, wide } from './foundations.ts';
+import { elevation, focusRing, frameSides, hairline, motion, openingRow, phone, pointer, radius, tablet, touch, uiFont, wide } from './foundations.ts';
 
-// Practice: the index, how-to-use, project, direction and list pages in the shared page column, and a page for each topic.
+// Practice: the index, how-to-use, project, direction and list pages in the shared page column. A topic's page is in practice-topic-recipe.ts.
 const serif = 'token(fonts.readingChinese)';
 const heading = 'token(fonts.heading)';
 const muted = { color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6) } as const;
 const card = { borderRadius: 'token(radii.shape.panel)', background: 'token(colors.bg.subtle)' } as const;
+
+/** Short code keeps to one line. site/components/practice/topic-text.tsx marks its words. */
+export const inlineCode = { font: '.94em token(fonts.mono)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', '& .code-word': { whiteSpace: 'nowrap' } } as const;
+/** Round the number of a topic to do first. The page says what it means, and each row has the words for screen readers. */
+export const ring = {
+  display: 'inline-grid', placeItems: 'center', border: '1.2px solid', borderColor: 'token(colors.fg.muted)', borderRadius: '50%', color: 'token(colors.fg.default)', fontVariantNumeric: 'tabular-nums',
+} as const;
 
 const marker = {
   display: 'grid', placeItems: 'center', width: '28px', height: '28px', border: '1px solid token(colors.border.control)', borderRadius: '50%',
@@ -39,7 +46,7 @@ export const practicePage = defineRecipe({
     '& :where(ul, ol)': { padding: 0, listStyle: 'none' },
     '& :where(small)': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
     '& h2': { margin: '36px 0 12px', font: '700 1.0625rem/1.53 token(fonts.ui)', letterSpacing: 0, scrollMarginBlockStart: '5rem' },
-    '& code': { font: '.94em token(fonts.mono)', overflowWrap: 'anywhere' },
+    '& code': inlineCode,
     '& .practice-dek': { marginTop: '8px', color: 'token(colors.fg.muted)', font: '400 1rem/1.625 token(fonts.ui)' },
     '& .practice-note': { ...muted, marginTop: '4px' },
     '& h2 + .practice-note': { marginTop: '-4px' },
@@ -129,94 +136,7 @@ export const practicePage = defineRecipe({
       '& :is(a, button)': { width: 'fit-content', '@media (max-width: 599px)': { width: '100%' } },
     },
 
-    // Topic page.
-    '&[data-topic]': {
-      '& h2': { font: `700 1.125rem/1.45 ${serif}` },
-      '& .practice-opener': {
-        display: 'grid', justifyItems: 'center', padding: '20px 0 28px', textAlign: 'center',
-        '& p': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.43, 500) },
-        '& .practice-number': { color: 'token(colors.fg.link)', font: '400 2.875rem/1.09 token(fonts.readingEnglish)', marginBlock: '6px 10px' },
-        '& h1': { margin: '0 0 10px', font: `700 1.6875rem/1.41 ${serif}`, textWrap: 'balance', '& span': { display: 'inline-block' } },
-        '& > p:first-child + h1': { marginTop: '14px' },
-      },
-      '& .practice-line': { font: `400 1.0625rem/1.77 ${serif}` },
-      '& .practice-facts': {
-        display: 'grid', gap: '8px', marginTop: '14px', font: uiFont('subhead', 1.6),
-        '& > div': { display: 'grid', gridTemplateColumns: '48px minmax(0, 1fr)', gap: '16px' },
-        '& dt': { color: 'token(colors.fg.muted)' },
-      },
-      '& .practice-cost': {
-        ...card, marginTop: '24px', padding: '16px',
-        '& h2': { margin: '0 0 8px' },
-        '& ul': { display: 'grid', gap: '2px', paddingInlineStart: '1.2em', listStyle: 'disc', font: uiFont('subhead', 1.6) },
-      },
-      '& .practice-how': { paddingInlineStart: '1.4em', listStyle: 'decimal', font: uiFont('subhead', 1.6) },
-      '& .practice-rescue': {
-        marginTop: '12px',
-        '& > li': { gridTemplateColumns: '60px minmax(0, 1fr) auto', gap: '12px', padding: '8px 18px' },
-        '& p': { font: '400 1rem/1.625 token(fonts.ui)' },
-        '& button': { justifyContent: 'flex-end', minWidth: touch, fontSize: 'token(fontSizes.ui.label)' },
-      },
-      '& .practice-full': {
-        '& summary': { width: 'fit-content', listStyle: 'none', '&::-webkit-details-marker': { display: 'none' } },
-        '& pre': {
-          ...card, margin: '4px 0 0', padding: '16px 18px', maxHeight: '60vh', overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
-          font: uiFont('label', 1.7),
-        },
-      },
-      '& .practice-goal-list': { marginTop: '4px' },
-      '& .practice-after': {
-        marginTop: '30px', borderTop: hairline,
-        '& label': { minHeight: '55px' },
-        '& a': {
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: touch, paddingBlock: '16px',
-          borderTop: hairline, color: 'inherit', textDecoration: 'none',
-          '& > span:first-child': { display: 'grid', gap: '4px' },
-          '& > span:last-child': { color: 'token(colors.fg.link)', font: '500 1.25rem/1 token(fonts.ui)' },
-          '& strong': { font: `700 1.25rem/1.5 ${serif}` },
-          '&:hover strong': { textDecoration: 'underline' },
-        },
-      },
-      '@media (min-width: 768px)': {
-        '& .practice-opener .practice-number': { fontSize: '3.75rem', lineHeight: 1.07 },
-        '& .practice-opener h1': { fontSize: '2.125rem', lineHeight: 1.36 },
-        '& .practice-line': { fontSize: '1.15625rem', lineHeight: 1.73 },
-      },
-    },
-
-    '& .practice-contents': {
-      borderBlock: hairline,
-      '& summary': {
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: touch, cursor: 'pointer', listStyle: 'none',
-        color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 500), '&::-webkit-details-marker': { display: 'none' },
-      },
-      '& nav': { paddingBottom: '12px' },
-      '& nav p': { margin: '14px 0 4px', color: 'token(colors.fg.muted)', font: uiFont('footnote', 1.54) },
-      '& li > :is(a, div)': {
-        // The number column holds two bold digits. Sized in em, it grows with large text and is the same for every row.
-        display: 'grid', gridTemplateColumns: '1.5em minmax(0, 1fr) auto', gap: '8px', minHeight: touch, padding: '11px 8px', marginInline: '-8px',
-        borderRadius: 'token(radii.shape.control)', color: 'inherit', textDecoration: 'none', font: uiFont('label', 1.57),
-        '& > span:first-child': { color: 'token(colors.fg.muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
-      },
-      '& li > div': { color: 'token(colors.fg.muted)' },
-      '& li > a': tint,
-      '& li > a[aria-current]': {
-        background: 'token(colors.bg.selected)', color: 'token(colors.fg.link)', fontWeight: 700,
-        '& > span:first-child': { color: 'inherit' },
-      },
-      '& .practice-known': { color: 'token(colors.fg.link)' },
-    },
-    '@media (min-width: 1000px)': {
-      '&[data-topic]:has(.practice-contents)': {
-        display: 'grid', gridTemplateColumns: '240px minmax(0, 640px)', gridTemplateRows: 'auto 1fr', columnGap: '48px',
-        width: 'min(100% - 44px, 928px)', '& > .page-back': { gridArea: '1 / 2', justifySelf: 'start' }, '& > article': { gridArea: '2 / 2' },
-      },
-      '& .practice-contents': {
-        gridArea: '1 / 1 / 3 / 2', alignSelf: 'start', position: 'sticky', top: '76px', maxHeight: 'calc(100svh - 92px)', overflowY: 'auto',
-        paddingInline: '8px 16px', border: 0, borderInlineEnd: hairline, scrollbarWidth: 'thin',
-        '& summary': { color: 'inherit', fontWeight: 700 },
-      },
-    },
+    '& .practice-ring': { ...ring, width: '24px', height: '24px', font: uiFont('footnote', 1, 600) },
     '@media (scripting: none)': {
       '& button': { display: 'none' },
     },

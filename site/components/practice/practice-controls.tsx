@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useSyncExternalStore, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import type { PracticePlace } from '../../content/practice.ts';
 import { practicePanel } from '../../styled-system/recipes/practice-panel.js';
 import { textAction } from '../../styled-system/recipes/text-action.js';
@@ -13,14 +14,14 @@ import { useWide } from '../ui/use-wide.ts';
 import { PracticePicture } from './practice-picture.tsx';
 import { firstUnknown, mark, moveOn, rememberPlace, topicOf, usePractice } from './practice-progress.ts';
 
-const manual = { failed: '没复制成功，在下面手动复制', manual: '手动复制这段文字' };
-
-/** A prompt to paste into the reader's AI. Copying a topic's prompt makes its place the one to resume. */
-export function CopyPrompt({ place, ...props }: Pick<CopyButtonProps, 'children' | 'source' | 'primary'> & { place?: string }) {
-  return <CopyButton {...props} labels={{ copied: '已复制，去贴给 AI', ...manual }} onCopied={place ? () => rememberPlace(place) : undefined} />;
+/** A prompt to paste into the reader's AI. */
+export function CopyPrompt({ locale, ...props }: Pick<CopyButtonProps, 'children' | 'source' | 'primary' | 'onCopied'> & { locale: PracticeLocale }) {
+  const { copied, copyFailed, copyByHand } = practiceWords[locale];
+  return <CopyButton {...props} labels={{ copied, failed: copyFailed, manual: copyByHand }} />;
 }
-export function CopyLine(props: Pick<CopyButtonProps, 'children' | 'source' | 'label'>) {
-  return <CopyButton {...props} labels={{ copied: '已复制', ...manual }} />;
+export function CopyLine({ locale, ...props }: Pick<CopyButtonProps, 'children' | 'source' | 'label'> & { locale: PracticeLocale }) {
+  const { copiedLine, copyFailed, copyByHand } = practiceWords[locale];
+  return <CopyButton {...props} labels={{ copied: copiedLine, failed: copyFailed, manual: copyByHand }} />;
 }
 
 /** Marks a topic as known, or one goal of a topic as checked. On a topic's own page a tick also makes its place the one to resume. */
@@ -41,12 +42,12 @@ function useKnown(ids: readonly string[]) {
   const { known } = usePractice();
   return ids.filter(id => known.includes(id)).length;
 }
-export function KnownCount({ ids, inline = false }: { ids: readonly string[]; inline?: boolean }) {
-  const count = useKnown(ids);
-  return count ? inline ? ` · 会了 ${count}` : `会了 ${count} 个。` : null;
+export function KnownCount({ ids, locale, inline = false }: { ids: readonly string[]; locale: PracticeLocale; inline?: boolean }) {
+  const count = useKnown(ids), words = practiceWords[locale];
+  return count ? inline ? words.knownInRow(count) : words.knownCount(count) : null;
 }
-export function KnownMark({ id }: { id: string }) {
-  return useKnown([id]) ? <span className="practice-known"><span aria-hidden="true">✓</span><span className="visually-hidden">会了</span></span> : null;
+export function KnownMark({ id, locale }: { id: string; locale: PracticeLocale }) {
+  return useKnown([id]) ? <span className="practice-known"><span aria-hidden="true">✓</span><span className="visually-hidden">{practiceWords[locale].known}</span></span> : null;
 }
 
 /** The last place, and the one to go on with: the same topic, or the next unknown one in its list. None once the list is done. */
@@ -59,13 +60,13 @@ export function useResume(places: readonly PracticePlace[]) {
 }
 
 /** `pictures` names the model beside a place, for each list. */
-export function PracticeStrip({ place, pictures }: { place: PracticePlace; pictures: Record<string, string> }) {
-  return <PlaceCard action="接着来" place={place.place} title={place.title} href={place.href}
+export function PracticeStrip({ place, pictures, locale }: { place: PracticePlace; pictures: Record<string, string>; locale: PracticeLocale }) {
+  return <PlaceCard action={practiceWords[locale].front.resume} place={place.place} title={place.title} href={place.href}
     picture={<span className="resume-model"><PracticePicture model={pictures[place.list]} /></span>} />;
 }
-export function ResumePractice({ places, pictures }: { places: readonly PracticePlace[]; pictures: Record<string, string> }) {
+export function ResumePractice({ places, pictures, locale }: { places: readonly PracticePlace[]; pictures: Record<string, string>; locale: PracticeLocale }) {
   const { next } = useResume(places);
-  return next ? <PracticeStrip place={next} pictures={pictures} /> : null;
+  return next ? <PracticeStrip place={next} pictures={pictures} locale={locale} /> : null;
 }
 
 // The first written topic the reader has not marked as known.
@@ -79,12 +80,13 @@ export function StartHere({ places }: { places: readonly PracticePlace[] }) {
 }
 
 /** One strong action per page: the resume card takes over once there is a place to return to. A finished project needs none. */
-export function OpenProject({ list, href, places }: { list: string; href: string; places: readonly PracticePlace[] }) {
+export function OpenProject({ list, href, places, locale }: { list: string; href: string; places: readonly PracticePlace[]; locale: PracticeLocale }) {
+  const { openProject, startProject } = practiceWords[locale].front;
   const { next } = useResume(places);
   const topics = places.filter(place => place.list === list).map(place => topicOf(place.id));
   const known = useKnown(topics);
-  return next || known === topics.length ? <Link prefetch={false} className={textAction()} href={href}>打开这个项目</Link>
-    : <PrimaryLink href={href}>{known ? '打开这个项目' : '从第 1 版开始'}</PrimaryLink>;
+  return next || known === topics.length ? <Link prefetch={false} className={textAction()} href={href}>{openProject}</Link>
+    : <PrimaryLink href={href}>{known ? openProject : startProject}</PrimaryLink>;
 }
 
 // Goes on from the last place, even one reached through a checklist, to the first written topic not marked as known.
@@ -102,21 +104,6 @@ export function PracticeField({ name, state, open, children }: { name: string; s
   const heading = <><h3>{name}</h3><small>{state}</small></>;
   return useWide() ? <section><div className="practice-field-name">{heading}</div>{children}</section>
     : <details open={open}><summary className="practice-field-name">{heading}</summary>{children}</details>;
-}
-
-const wide = () => window.matchMedia('(min-width: 1000px)');
-function subscribeWide(update: () => void) {
-  const media = wide();
-  media.addEventListener('change', update);
-  return () => media.removeEventListener('change', update);
-}
-// Folded on phones, open beside the page on wide screens.
-export function TopicContents({ position, children }: { position: string; children: ReactNode }) {
-  const open = useSyncExternalStore(subscribeWide, () => wide().matches, () => false);
-  return <details className="practice-contents" open={open}>
-    <summary><span>目录</span><small>{position}</small></summary>
-    {children}
-  </details>;
 }
 
 export function PracticePanel({ places }: { places: readonly PracticePlace[] }) {

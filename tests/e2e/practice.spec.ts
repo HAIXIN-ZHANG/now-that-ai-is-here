@@ -3,6 +3,7 @@ import { practiceList, practiceProject, practiceTopic } from '../../site/content
 import { at, expect, open, phone, store, test } from './reader.ts';
 
 const first = '/zh/practice/course-signup/git-01-first-commit/', undo = '/zh/practice/git-and-github/git-04-undo/';
+const strings = '/zh/practice/javascript/javascript-strings-and-template-literals/';
 const resume = (page: Page) => page.locator('.resume-card');
 const goal = (page: Page) => page.locator('.practice-goal-list input').first();
 // Works in every browser: the page falls back to the older copy command, and the test reads what it copied.
@@ -31,6 +32,49 @@ test('a reader finds a topic, copies its prompt, ticks a goal and finds it ticke
   await expect(goal(page)).toBeChecked();
 });
 
+test('a reader can go past the text to the work, and back', { tag: '@safari' }, async ({ page }) => {
+  await recordCopy(page);
+  await open(page, strings);
+  await page.getByRole('link', { name: '直接动手' }).click();
+  await expect(page.getByRole('heading', { name: '换你动手' })).toBeInViewport();
+  // Where the work happens and what it costs come before the prompt.
+  const [cost, copy] = await Promise.all([page.locator('.topic-facts').getByText('免费版也可以试'), page.getByRole('button', { name: '复制 prompt' })].map(async part => (await part.boundingBox())!.y));
+  expect(cost).toBeLessThan(copy!);
+  await page.getByRole('link', { name: '回到讲解' }).click();
+  await expect(page.getByText('偶尔会收到这样一封邮件')).toBeInViewport();
+  // Once the prompt is copied, the same place at the top leads to the help.
+  await page.getByRole('button', { name: '看全文' }).click();
+  await expect(page.locator('#prompt-text')).toBeVisible();
+  await page.getByRole('button', { name: '复制 prompt' }).click();
+  await expect(page.getByRole('link', { name: /^卡住了，回到这一页/ })).toBeVisible();
+  await page.reload();
+  await page.getByRole('link', { name: '卡住了，去拿一句话' }).click();
+  await expect(page.getByRole('heading', { name: '卡住了' })).toBeInViewport();
+});
+
+test('the contents name what to do first, where the reader is and what is finished', async ({ page }) => {
+  await open(page, strings);
+  await store(page, { 'vctw.practice.v1': JSON.stringify({ last: null, known: ['javascript-strings-and-template-literals'], checked: [] }) });
+  await page.reload();
+  await page.locator('.topic-contents summary').click();
+  const list = page.getByRole('navigation', { name: 'JavaScript目录' });
+  await expect(list.getByText('圈起来的先做')).toBeVisible();
+  const current = list.getByRole('link', { name: /字符串和模板字符串/ });
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  await expect(current).toHaveAccessibleName(/先做.*会了/);
+  // Choosing a heading of this page closes the contents.
+  await page.getByRole('navigation', { name: '这一页' }).getByRole('link', { name: '拼砸了，长什么样' }).click();
+  await expect(list).toBeHidden();
+  await expect(page.getByRole('heading', { name: '拼砸了，长什么样' })).toBeInViewport();
+});
+
+test('a topic without a text goes from its title to the work', async ({ page }) => {
+  await open(page, undo);
+  await expect(page.getByRole('link', { name: '直接动手' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '回到讲解' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '换你动手' })).toBeInViewport();
+});
+
 test('the project starts at its first topic and goes on to the next', { tag: '@smoke' }, async ({ page }) => {
   await open(page, '/zh/practice/');
   await page.getByRole('link', { name: '从第 1 版开始' }).click();
@@ -46,7 +90,7 @@ test('the project starts at its first topic and goes on to the next', { tag: '@s
 
 test('what the reader already knows moves the suggested next topic everywhere', async ({ page }) => {
   await open(page, first);
-  await page.getByText('这个我会了').click();
+  await page.getByText('这个主题我会了').click();
   for (const path of ['/zh/', '/zh/books/ai-wrote-it/']) {
     await open(page, path);
     await expect(page.locator('main')).toContainText('接下来 · 课程报名系统 · 第 6 个');

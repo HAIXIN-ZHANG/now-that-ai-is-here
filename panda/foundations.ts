@@ -78,6 +78,8 @@ export const elevation = {
   quietCapsule: '0 6px 14px -8px token(colors.panel.lift), 0 0 0 1px token(colors.panel.rim)',
   lightCapsule: '0 12px 28px -10px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 70%, transparent)',
   choiceMenu: '0 18px 40px -14px token(colors.panel.lift), 0 0 0 1px color-mix(in srgb, token(colors.border.default) 80%, transparent)',
+  workPanel: 'inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 28px -16px rgb(20 30 55 / .42)',
+  message: '0 0 0 1px token(colors.panel.rim), 0 1px 3px token(colors.panel.rim)',
   standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',
   updateCover: '0 1px 2px rgb(20 30 50 / .2), 0 10px 18px -8px rgb(20 30 50 / .45)',
 } as const;
@@ -94,6 +96,12 @@ export const scrim = {
 export const sheen = 'linear-gradient(rgb(255 255 255 / .08), transparent 75%)';
 export const pointerLight =
   'radial-gradient(72px circle at var(--light-x, 50%) var(--light-y, 0px), rgb(255 255 255 / .16), transparent)';
+
+// The light on the upper half of a topic's dark panel.
+export const panelSheen = 'linear-gradient(rgb(255 255 255 / .035), transparent 50%)';
+
+// A mask for lines that go on below the edge.
+export const moreBelow = 'linear-gradient(#000 25%, transparent)';
 
 // Stacking order, lowest first. The first four order things inside one component.
 export const layer = {

@@ -13,6 +13,7 @@ import {
 import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
 import { changeMark, checkBox, copyField, primaryAction, quietAction, rowList, segments, textAction } from './panda/control-recipes.ts';
 import { practiceIndex, practicePage, practicePanel } from './panda/practice-recipes.ts';
+import { practiceTopic } from './panda/practice-topic-recipe.ts';
 import { searchDialog, sectionLinks } from './panda/search-recipes.ts';
 import {
   landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
@@ -92,7 +93,7 @@ export default defineConfig({
         bookCover, homeShelf, shelfBook, shelfPage, shelfSheet, bookPage, otherBooks, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
-        searchDialog, sectionLinks, readingNavigation, practiceIndex, practicePage, practicePanel,
+        searchDialog, sectionLinks, readingNavigation, practiceIndex, practicePage, practicePanel, practiceTopic,
         changeMark, checkBox, copyField, primaryAction, quietAction, rowList, segments, textAction, updatesPage,
         adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
         openingTitles, passageTools, shortReading,
