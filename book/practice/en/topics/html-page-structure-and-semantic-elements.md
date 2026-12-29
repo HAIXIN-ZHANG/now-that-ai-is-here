@@ -42,7 +42,7 @@ In a spare folder, make a file called `found.html`. Save this page in it and dou
 </html>
 ```
 
-Open a few more tabs and go somewhere else. To find the club again, you're relying on `title`. It lives in `head` alongside information that helps the browser read the file. Save the file as UTF-8 and declare that encoding in `meta`. Changing the declaration alone won't convert a file saved in another encoding. Someone's name with an accent might still come out wrong.
+Open a few more tabs and go somewhere else. To find the club again, you’re relying on `title`. It lives in `head` alongside information that helps the browser read the file. Save the file as UTF-8 and declare that encoding in `meta`. Changing the declaration alone won’t convert a file saved in another encoding. Someone’s name with an accent might still come out wrong.
 
 Switch back. The biggest line on the page comes from `h1`. It lives in `body` along with the umbrella. You can ask a long question here and still keep the tab short. Change just the question, save and refresh. Where did the change show up?
 
@@ -50,19 +50,19 @@ The outer `html` element holds both halves together. Its `lang` tells a screen r
 
 ### What travels with the umbrella?
 
-Suppose the drama club next door offers to run the notice. Select “Blue umbrella” and the two paragraphs below it. That will do. There's enough there to recognise the umbrella, work out where it was found and go and claim it. The drama club probably doesn't want to promise Monday updates on your behalf.
+Suppose the drama club next door offers to run the notice. Select “Blue umbrella” and the two paragraphs below it. That will do. There’s enough there to recognise the umbrella, work out where it was found and go and claim it. The drama club probably doesn’t want to promise Monday updates on your behalf.
 
 A notice that makes sense on its own is a good candidate for `article`. If someone finds a pair of glasses tomorrow, a second article can go alongside it. Both belong in the same `main`. This is what people came for. A screen reader can use that landmark to take someone past the introductions that turn up on every page.
 
-The page opens with `header` and keeps its housekeeping in `footer`. Both go inside `body`. It's terribly easy to put `header` inside `head` because the words look so alike. Think about where you want the words to appear.
+The page opens with `header` and keeps its housekeeping in `footer`. Both go inside `body`. It’s terribly easy to put `header` inside `head` because the words look so alike. Think about where you want the words to appear.
 
-### Where's the border?
+### Where’s the border?
 
-Look at the notice. We've gone to the trouble of wrapping it in an `article` and there's hardly a line to show for it.
+Look at the notice. We’ve gone to the trouble of wrapping it in an `article` and there’s hardly a line to show for it.
 
 Try taking away just `<article>` and `</article>`. Leave everything between them alone. Refresh. The page may look identical. But someone coming along to write up the second item has lost a useful pair of markers in the source showing where one notice ends and the next can begin.
 
-Put the tags back. The first one you open goes on the outside. Close them from the inside out. Indenting the lines helps you see what belongs inside what. The browser normally collapses runs of spaces and line breaks in ordinary text, so the instructions for collecting the umbrella get a `p` of their own. Once the notices pile up, we'll give each item a name you can jump to.
+Put the tags back. The first one you open goes on the outside. Close them from the inside out. Indenting the lines helps you see what belongs inside what. The browser normally collapses runs of spaces and line breaks in ordinary text, so the instructions for collecting the umbrella get a `p` of their own. Once the notices pile up, we’ll give each item a name you can jump to.
 
 ## Topic · The bones of a page, and tags that mean something
 

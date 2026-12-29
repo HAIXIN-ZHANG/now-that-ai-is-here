@@ -15,11 +15,11 @@ If they could pick out a pair of glasses on a page of tiny print, they might be 
 
 ### Cover up the paragraphs
 
-The page asks “Did you leave something behind?” Then come a blue umbrella and a pair of glasses. Whoever lost the glasses needs a claim slip, so there's a little extra heading under the glasses, “Getting a replacement slip”.
+The page asks “Did you leave something behind?” Then come a blue umbrella and a pair of glasses. Whoever lost the glasses needs a claim slip, so there’s a little extra heading under the glasses, “Getting a replacement slip”.
 
 Read just the headings. Would you need a slip for the umbrella too?
 
-Give all three items the same rank and you might have to think about it. Give the page an `h1`, each lost item an `h2` and the extra instructions an `h3`. Now someone listening to the headings and their levels can hear that the last bit belongs to the glasses. The next item gets an `h2` again, however many headings you've written by then. The number tells you how far in you are.
+Give all three items the same rank and you might have to think about it. Give the page an `h1`, each lost item an `h2` and the extra instructions an `h3`. Now someone listening to the headings and their levels can hear that the last bit belongs to the glasses. The next item gets an `h2` again, however many headings you’ve written by then. The number tells you how far in you are.
 
 ### The words on the link and the name on the door
 
@@ -45,17 +45,17 @@ In the `found.html` from last time, replace everything from `<main>` through `</
 </main>
 ```
 
-Either item can come first, so the directory gets a `ul`, an unordered list. Each `li` holds one entry. The browser adds the bullets. Typing two bullets and a line break might look convincing, but a screen reader may have no idea it's a list of two items. For steps like taking a number before joining a queue, where the order could cost you an afternoon, use `ol`. The items are still `li`.
+Either item can come first, so the directory gets a `ul`, an unordered list. Each `li` holds one entry. The browser adds the bullets. Typing two bullets and a line break might look convincing, but a screen reader may have no idea it’s a list of two items. For steps like taking a number before joining a queue, where the order could cost you an afternoon, use `ol`. The items are still `li`.
 
-Tab to the glasses link and press Enter. Look for `#glasses` at the end of the address. The words inside `a` tell a person what to expect. Its `href` tells the browser where to go. The hash sends it looking in this document for the element whose `id` is `glasses`. There's no hash on the door itself. You can reword the link and keep that address.
+Tab to the glasses link and press Enter. Safari on a Mac skips links when you press Tab, so use Option and Tab there. Look for `#glasses` at the end of the address. The words inside `a` tell a person what to expect. Its `href` tells the browser where to go. The hash sends it looking in this document for the element whose `id` is `glasses`. There’s no hash on the door itself. You can reword the link and keep that address.
 
-### The address changed. Why didn't the page move?
+### The address changed. Why didn’t the page move?
 
 Make the window shorter. Try the umbrella, then the glasses. Any movement? If the whole page fitted in the window, there was nowhere to scroll. Even now there may be too little space below the last item to bring it all the way to the top.
 
-There's another way to get the same symptom. Temporarily change `#glasses` in the list to `#glass`, leaving the article alone. Click again. Even a broken link can change the address. Check the spelling, including capital letters, and make sure only one element on the page has that ID. Put the missing letters back.
+There’s another way to get the same symptom. Temporarily change `#glasses` in the list to `#glass`, leaving the article alone. Click again. Even a broken link can change the address. Check the spelling, including capital letters, and make sure only one element on the page has that ID. Put the missing letters back.
 
-The last link has a full address beginning with `https://`. It takes you away from the club. Write just `www.w3.org` and the browser will look for a nearby file. Now read out the links on their own, the way someone might browse a list of links with a screen reader. A whole chorus of “click here” sounds eager to help and tells you absolutely nothing.
+The last link has a full address beginning with `https://`. It takes you away from the club. The `https://` at the front looks like a formality. Leave it on for now. You’ll get a chance to find out where a link goes without it. Now read out the links on their own, the way someone might browse a list of links with a screen reader. A whole chorus of “click here” sounds eager to help and tells you absolutely nothing.
 
 ## Topic · Headings, lists and links
 
@@ -130,7 +130,7 @@ CSS and JavaScript.
 
 **Step 1**
 
-Replace the English name paragraph with an h2. Add Maths on Saturday at 14:00 with three places left and Coding at 10:00, full. Choose locations. Count headings.
+Replace the English name paragraph with an h2. Add Maths on Saturday at 14:00 with three places left, and Coding on Saturday at 10:00, full. Choose locations. Count headings.
 
 Ask before moving on: Should the number of places be an h2 to make it stand out?
 

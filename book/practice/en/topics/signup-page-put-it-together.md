@@ -9,25 +9,25 @@ checked: 2026-12-25
 ---
 ## Explanation
 
-It's pouring. I borrow the last umbrella from a café. The person behind the counter clicks a button. Umbrellas available, zero. On my way out I glance back. They've refreshed the page.
+It’s pouring. I borrow the last umbrella from a café. The person behind the counter clicks a button. Umbrellas available, zero. On my way out I glance back. They’ve refreshed the page.
 
-There's another umbrella.
+There’s another umbrella.
 
 If you manage to get that one, save it for me. In the meantime, where did it come from?
 
 ### Three places to ask
 
-There's a number on the screen, a list of loans in memory and a copy of that list in the browser's storage. On a good day they all tell the same story.
+There’s a number on the screen, a list of loans in memory and a copy of that list in the browser’s storage. On a good day they all tell the same story.
 
 Change just the number and it jumps back to one the next time the program draws the page from the empty list. Update just the list and the customer still sees one. Update both but forget to save, and you can run a perfectly respectable lending service right up until somebody reloads the page.
 
-That last one sounds promising. There's another possibility, though. The café saved the list just fine and opened for business by saving a fresh, empty list over it.
+That last one sounds promising. There’s another possibility, though. The café saved the list just fine and opened for business by saving a fresh, empty list over it.
 
-Check the stored entry **before** refreshing. No name there yet? Look at the path from the button to the save. Name there until you reload? Look at what the page reads and writes on startup, in order. Resist the urge to clear all your browser data. That's the crime scene.
+Check the stored entry **before** refreshing. No name there yet? Look at the path from the button to the save. Name there until you reload? Look at what the page reads and writes on startup, in order. Resist the urge to clear all your browser data. That’s the crime scene.
 
 ### Send in a second customer
 
-Leave the screen out of it for a minute. Give the program a list and a customer and ask for a decision. Run this whole block in the browser console. It only uses temporary variables. A scrap of paper called `slip` stands in for the string the browser would keep.
+Leave the screen out of it for a minute. Give the program a list and a customer and ask for a decision. Save this whole block as `umbrella.mjs` in your practice folder and run `node umbrella.mjs`. A scrap of paper called `slip` stands in for the string the browser would keep.
 
 ```js
 {
@@ -60,19 +60,19 @@ All out ["Ray"]
 Left after reading it back 0
 ```
 
-Look at line three. When Ray comes back, we're also out of umbrellas. Swap those two checks and the list stays exactly the same, but the person behind the counter says something different. Which would you like Ray to hear? That's a decision for the café. And if two people called Ray walk in, this little list can't tell them apart. I wouldn't try to collect a debt on the strength of it.
+Look at line three. When Ray comes back, we’re also out of umbrellas. Swap those two checks and the list stays exactly the same, but the person behind the counter says something different. Which would you like Ray to hear? That’s a decision for the café. And if two people called Ray walk in, this little list can’t tell them apart. I wouldn’t try to collect a debt on the strength of it.
 
 ### Put the button back
 
-Our scrap of paper can only do so much. Actually refresh and `slip` goes away with the program. A working page reads the saved string from `localStorage` and uses the starting list if there's no entry yet. Draw the page once from what you read.
+Our scrap of paper can only do so much. The program ends and `slip` goes with it. A working page reads the saved string from `localStorage` and uses the starting list if there’s no entry yet. Draw the page once from what you read.
 
-On submission, stop the form's default navigation, find the item the customer picked this time and ask for a decision. A refusal gets a reason and stops there. On success, update the list, redraw from it and then save it. Storage can fail too. If it does, don't promise the customer the record will survive a reload.
+On submission, stop the form’s default navigation, find the item the customer picked this time and ask for a decision. A refusal gets a reason and stops there. On success, update the list, redraw from it and then save it. Storage can fail too. If it does, don’t promise the customer the record will survive a reload.
 
-Back on your enrolment page, jot down what you'll try. For each attempt, note which course changed and which stayed put, as well as what the message said. Fill one course, then switch to another and try again. A handler that always updates the first course can look impeccable all day if you only ever test the first course.
+Back on your enrolment page, jot down what you’ll try. For each attempt, note which course changed and which stayed put, as well as what the message said. Fill one course, then switch to another and try again. A handler that always updates the first course can look impeccable all day if you only ever test the first course.
 
 Try a very long made-up name on a narrow screen. You can get the count right and still leave someone scrolling sideways to find out whether they got in.
 
-Running only on your computer? Mark the phone check as untested. If your practice page is already public, ask a friend to open the same address on their phone and both try it with made-up names. If you both get the last umbrella, speed has very little to do with it. You've each been handed the same kit for setting up shop. You're sitting behind separate counters. That's worth mentioning in the instructions you'll write next.
+Running only on your computer? Mark the phone check as untested. If your practice page is already public, ask a friend to open the same address on their phone and both try it with made-up names. If you both get the last umbrella, speed has very little to do with it. You’ve each been handed the same kit for setting up shop. You’re sitting behind separate counters. That’s worth mentioning in the instructions you’ll write next.
 
 ## Topic · Put it together: the enrolment page
 
@@ -234,7 +234,7 @@ Listen for: That I'm already enrolled. Check that first.
 
 **Step 3**
 
-Try keyboard only and visible focus, 320px width, a very long name, the literal name `<b>Lin</b>`, filling Maths then trying again, and refreshing after removing only this exercise's stored record. Use textContent if the name turns bold. Try overflow-wrap: anywhere for long names. If all pass, clarify a message.
+Try keyboard only and visible focus, 320px width, a very long name, the literal name `<b>Lin</b>`, filling Maths then trying again, and refreshing after removing only this exercise's stored record. Use textContent if the name turns bold. Try overflow-wrap: anywhere for long names. In Safari on a Mac, Tab reaches buttons only with Keyboard Navigation on in System Settings. If all pass, clarify a message.
 
 Ask before moving on: Which result surprised you?
 

@@ -39,9 +39,9 @@ Save this as `gate.html` and open it in a browser.
 
 In Chrome, open Inspect and click the little phone and tablet in the developer tools. Choose Responsive, set the width to 360, select Mobile as the device type and reload. If the device type is hidden, show it from the device toolbar menu. Collections comes first, with Returns underneath.
 
-Cut out the whole `viewport` line and keep it handy. Save and reload. The words get smaller and the two signs sit side by side. You haven't touched the layout rules. How did they get involved?
+Cut out the whole `viewport` line and keep it handy. Save and reload. The words get smaller and the two signs sit side by side. You haven’t touched the layout rules. How did they get involved?
 
-A phone browser faced with an old page that says nothing about its width may give it a generous space to lay everything out, then scale the entire result down to fit the screen. A media query asks **how wide that layout space is**. You're holding a small phone and the page thinks it qualifies for the wide layout.
+A phone browser faced with an old page that says nothing about its width may give it a generous space to lay everything out, then scale the entire result down to fit the screen. A media query asks **how wide that layout space is**. You’re holding a small phone and the page thinks it qualifies for the wide layout.
 
 Paste the line back. `width=device-width` sizes the layout viewport to the device width and `initial-scale=1` sets the initial zoom to one. Width here is measured in CSS pixels. The number of tiny dots across the display in the phone brochure is a different measurement. Leave the option to zoom in available. The courier might appreciate it.
 
@@ -49,13 +49,13 @@ Paste the line back. `width=device-width` sizes the layout viewport to the devic
 
 Ignore the little `@media` block for a moment. The flex container `main` uses `column` to arrange the signs from top to bottom with a gap of 16. The narrow layout already works.
 
-The rules inside `@media` join in when the condition is met. The number in `min-width` counts too. Try 559 and 560 in the device toolbar. That's where the signs go from stacked to side by side. Only the direction changes. The borders, padding and gap all carry over. Duplicate the entire set of rules for the wide page and you'll have two sets of spacing to maintain.
+The rules inside `@media` join in when the condition is met. The number in `min-width` counts too. Try 559 and 560 in the device toolbar. That’s where the signs go from stacked to side by side. Only the direction changes. The borders, padding and gap all carry over. Duplicate the entire set of rules for the wide page and you’ll have two sets of spacing to maintain.
 
-Why that width? At 560, take off 16 on either side and 16 in the middle. Each sign gets 256. Try the real address. If “West Gate” looks ridiculous split across two lines, let the signs wait a little longer to share a row. Pick a point where the words sit comfortably and you won't need a new rule every time somebody buys a new phone.
+Why that width? At 560, take off 16 on either side and 16 in the middle. Each sign gets 256. Try the real address. If “West Gate” looks ridiculous split across two lines, let the signs wait a little longer to share a row. Pick a point where the words sit comfortably and you won’t need a new rule every time somebody buys a new phone.
 
 ### A little extra page on the right
 
-Deliberately add `width: 400px;` to the `section` rule and go back to 360. Swipe left and the page moves sideways. Inspect the sign and follow the highlighted area to the right. Even the border is off the screen. Untick the width you added and try again. If the sideways movement is gone, you've found the cause this time.
+Deliberately add `width: 400px;` to the `section` rule and go back to 360. Swipe left and the page moves sideways. Inspect the sign and follow the highlighted area to the right. Even the border is off the screen. Untick the width you added and try again. If the sideways movement is gone, you’ve found the cause this time.
 
 On a real page, start with the widest block and work inwards. Try turning off a fixed width. Look for an unbroken web address or a picture bigger than its box. Hiding the overhang might hide the street number too.
 

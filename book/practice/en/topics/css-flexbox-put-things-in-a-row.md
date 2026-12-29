@@ -9,7 +9,7 @@ checked: 2026-12-25
 ---
 ## Explanation
 
-There's a new departure board at the ferry terminal. You used to be able to see four sailings at a glance. Now you can see one. Scroll down and the other three are there.
+There’s a new departure board at the ferry terminal. You used to be able to see four sailings at a glance. Now you can see one. Scroll down and the other three are there.
 
 All four ferries ran on time. You missed yours looking for the other three.
 
@@ -45,7 +45,7 @@ Save this little board as `pier.html` and open it in a browser.
 
 In Inspect, select the element with `class="sailings"`. Untick `display: flex` in Styles. The departures stack up. Each of these `div` elements normally starts a new line as a block. Tick the box again. That outer element becomes a flex container. Its four immediate children become flex items, laid out in the default direction, a row.
 
-Look one level up. South Pier is a sibling of the container, so the heading stays above it. Look one level down. The message for cyclists belongs to the first sailing. It doesn't get a place of its own in the queue. If you make `body` the flex container, you'll get the heading beside the whole board. Pick the wrong level and the result can be quite handsome, if a little unexpected.
+Look one level up. South Pier is a sibling of the container, so the heading stays above it. Look one level down. The message for cyclists belongs to the first sailing. It doesn’t get a place of its own in the queue. If you make `body` the flex container, you’ll get the heading beside the whole board. Pick the wrong level and the result can be quite handsome, if a little unexpected.
 
 The dot selects a class. Read the angle bracket in `.sailings > div` as “directly inside”. You could turn each time into a link inside its box. The same four boxes would still line up and the links would still work.
 
@@ -55,9 +55,9 @@ How much space does each sailing get in a 680-pixel window? A fair split sounds 
 
 `gap` puts space between neighbours, with none at either end. Four items leave three gaps, so take away 36 first. That leaves 644. We measured 161 per item, including the padding and border. For space at the ends, give the container some padding. Watch for old margins on the items too. Those still take up room.
 
-Read `flex: 1 1 140px` from the end. Each item would like to start at 140 pixels. The first number controls growth when there's space left over. The second lets the item shrink when space is tight. Here all four start equal, have equal shares in the extra space and have words that fit. They end up the same width. For a simple equal split in one row with short text, you'll often see `flex: 1`. We've kept the 140 for a reason.
+Read `flex: 1 1 140px` from the end. Each item would like to start at 140 pixels. The first number controls growth when there’s space left over. The second lets the item shrink when space is tight. Here all four start equal, have equal shares in the extra space and have words that fit. They end up the same width. For a simple equal split in one row with short text, you’ll often see `flex: 1`. We’ve kept the 140 for a reason.
 
-The first sailing gets an extra line for cyclists. The others get an empty line's worth of space. With no set height here, shorter boxes stretch to the height of their row by default. The next row gets to decide its own height.
+The first sailing gets an extra line for cyclists. The others get an empty line’s worth of space. With no set height here, shorter boxes stretch to the height of their row by default. The next row gets to decide its own height.
 
 ### One pixel sends the last ferry downstairs
 
@@ -65,7 +65,7 @@ Four departures at their proposed widths need `4 × 140 + 3 × 12`, exactly 596 
 
 `flex-wrap: wrap` lets items start a new row. Turn it off for a moment. By default they have to stay together and the 140 can shrink. Go narrower still and a long, unbreakable word can stick out.
 
-Some boards want as many departures as will fit. What if the harbour master will accept four across or one per line, with absolutely no twos or threes in between? That's a job for the media query on the next page.
+Some boards want as many departures as will fit. What if the harbour master will accept four across or one per line, with absolutely no twos or threes in between? That’s a job for a media query. We’ll meet one later.
 
 ## Topic · Flexbox: getting things to sit in a row
 
@@ -174,7 +174,7 @@ Listen for: Items in the same row stretch to match the tallest by default.
 
 **Step 3**
 
-Enable flex-wrap: wrap on .courses. Change the cards to flex: 1 1 220px. Each starts at 220px and can grow or shrink.
+Enable flex-wrap: wrap on .courses. Change the cards to flex: 1 1 220px. Each starts at 220px and can grow or shrink. If the window won't go narrow enough for a single column, dock Inspect on the right and drag the divider.
 
 Ask before moving on: Why does the last card get a whole row?
 

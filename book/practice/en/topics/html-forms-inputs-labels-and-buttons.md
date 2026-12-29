@@ -1,6 +1,6 @@
 ---
 name: Forms: inputs, labels and buttons
-line: The hint says “Enter your name”. One keystroke and the hint's gone.
+line: The hint says “Enter your name”. One keystroke and the hint’s gone.
 need: A page with several courses
 time: 30 min
 out: A form you can use with a keyboard and a reminder for missing names
@@ -39,7 +39,7 @@ Save this as `prints.html` and open it in a browser. Make up a ticket number. Th
 </html>
 ```
 
-Imagine you’ve got a bag in each hand and one finger free. Aim for the words “Collection number”. The cursor lands in the box. Press Tab to get to the shop menu and Tab again to reach the button. You can put the mouse well out of reach and still make your way through the form.
+Imagine you’ve got a bag in each hand and one finger free. Aim for the words “Collection number”. The cursor lands in the box. Press Tab to get to the shop menu and Tab again to reach the button. You can put the mouse well out of reach and still make your way through the form. In Safari on a Mac, Tab may pass the button by. Turn on Keyboard Navigation under Keyboard in System Settings, or try Chrome.
 
 How does the browser know which box you meant? It doesn’t measure the distance. Swap the first label and input lines. The words move to the right and a click still works. Look for `ticket` in two places, the label’s `for` and the input’s `id`. That link also lets a screen reader announce the field’s name when you arrive there.
 
@@ -146,7 +146,7 @@ Processing submissions and styling the form.
 
 **Step 1**
 
-Show a different example first: `<label for="city">City</label> <input id="city">`. In main add a heading and a form with id signup. Pair a label's for with the input id name. Put the button inside the form. Explain how the label helps a screen reader.
+Show a different example first: `<label for="city">City</label> <input id="city">`. In main add a heading and a form with id signup. Pair a label's for with the input id name. Put the button inside the form. Explain how the label helps a screen reader. If Tab skips the button in Safari on a Mac, the code may be fine. Turn on Keyboard Navigation in System Settings or use Chrome.
 
 Ask before moving on: Can a placeholder replace a label?
 

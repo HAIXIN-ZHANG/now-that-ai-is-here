@@ -170,11 +170,11 @@ Listen for: The lookup returns null. Trying to assign its textContent fails.
 
 **Step 3**
 
-Give only the data: const courses = [{id:'english',name:'English',seats:10,signed:[]},{id:'maths',name:'Maths',seats:3,signed:['Ming']},{id:'coding',name:'Coding',seats:2,signed:['Lin','Zhou']}]. Let me write seatsLeft and showSeats. Hint at for…of, '#' + course.id + ' .left' and calling showSeats(). Use textContent so input stays text rather than being interpreted as HTML.
+Give only the data: const courses = [{id:'english',name:'English',seats:10,signed:[]},{id:'maths',name:'Maths',seats:3,signed:['Ming']},{id:'coding',name:'Coding',seats:2,signed:['Lin','Zhou']}]. Let me write seatsLeft and showSeats. Hint at for…of, '#' + course.id + ' .left' and calling showSeats(). If I changed English to twelve places in an earlier topic, use my number. Use textContent so input stays text rather than being interpreted as HTML.
 
 Ask before moving on: Change English capacity to 0 and then 12. How many places in the code need changing?
 
-Listen for: One data value. Restore ten after checking.
+Listen for: One data value. Restore the original number after checking.
 
 ### Explain it back
 

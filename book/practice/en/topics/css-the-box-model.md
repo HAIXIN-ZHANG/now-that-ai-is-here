@@ -15,7 +15,7 @@ The baker, who distinctly remembers measuring this once already, gets the ruler 
 
 ### Where does the ruler stop?
 
-Save this as `bakery.html` and open it in a browser. Keep the tab open as you edit. Save and reload after each change.
+Save this as `bakery.html` and open it in Chrome or Edge. We’ll be borrowing the ruler they come with. Keep the tab open as you edit. Save and reload after each change.
 
 ```html
 <!doctype html>
@@ -34,7 +34,7 @@ Save this as `bakery.html` and open it in a browser. Keep the tab open as you ed
 
 The words sit in the content area of the `aside`. They have 240 pixels to play with. The empty space after the full stop still belongs to that area. Change the notice to “Gone.” It keeps its width.
 
-Walk out from the content and you cross the **padding** first. A single value gives you that much on each of the four sides. Next comes the solid line, the **border**. Once you step over that you're in the **margin**, the space between the notice and its neighbours.
+Walk out from the content and you cross the **padding** first. A single value gives you that much on each of the four sides. Next comes the solid line, the **border**. Once you step over that you’re in the **margin**, the space between the notice and its neighbours.
 
 Swap the padding and margin values. The two numbers still add up to the same thing. The words have more room inside the line and the line has moved closer to the window edge. Ask the baker whether the measurement should include the gap outside the ink.
 
@@ -46,15 +46,15 @@ From the outside edge of one black line to the other we measured `3 + 12 + 240 +
 
 Add `box-sizing: border-box;` inside the `aside` rule. Measure again. The outside width is now 240 and the words have 210. Both the line and the padding kept their sizes. The width now pays for everything out to the border. The default here, `content-box`, only covered the content area.
 
-Watch what happens to a line of text that only just fitted before. It might take two lines now. Worth checking when there's a small “Limit two per person” just below it.
+Watch what happens to a line of text that only just fitted before. It might take two lines now. Worth checking when there’s a small “Limit two per person” just below it.
 
 ### Leave room for the whole shop
 
-The same `aside` rule applies to every such element on this page. When the baker asks for a thinner line, there's one number to change. To share the rule across pages, move everything between the style tags into `bakery.css` in the same folder. Replace the whole style block with `<link rel="stylesheet" href="bakery.css">`. If the lines all disappear on reload, check the file name and path first.
+The same `aside` rule applies to every such element on this page. When the baker asks for a thinner line, there’s one number to change. To share the rule across pages, move everything between the style tags into `bakery.css` in the same folder. Replace the whole style block with `<link rel="stylesheet" href="bakery.css">`. If the lines all disappear on reload, check the file name and path first.
 
-Keep `border-box`, **remove** the fixed `width` and use `max-width: 480px;` instead. Change the margin to `margin: 18px auto;`. The first value takes care of top and bottom. The browser splits the remaining width between the two sides. In a 720-pixel window we got a 480-pixel notice and 120 on each side. At 360 the notice came down to 360. There was nothing left to split.
+Keep `border-box`, **remove** the fixed `width` and use `max-width: 480px;` instead. Change the margin to `margin: 18px auto;`. The first value takes care of top and bottom. The browser splits the remaining width between the two sides. To find out how wide the window is, type `innerWidth` in the Console tab of Inspect. In a 720-pixel window we got a 480-pixel notice and 120 on each side. At 360 the notice came down to 360. There was nothing left to split. If your window won’t go that narrow, dock Inspect on the right and drag the line between it and the page.
 
-If the line now touches the edge of the phone, give `body` a little padding on the left and right. Tomorrow's “Sold out” notice will line up with today's offer.
+If the line now touches the edge of the phone, give `body` a little padding on the left and right. Tomorrow’s “Sold out” notice will line up with today’s offer.
 
 ## Topic · The box model
 
@@ -142,7 +142,7 @@ Listen for: Padding. Margin is outside.
 
 **Step 2**
 
-The default for an article counts content only. Add both sides of the padding and border. Inspect the article. Try `* { box-sizing: border-box; }` at the top and measure again.
+The default for an article counts content only. Add both sides of the padding and border. Inspect the article in Chrome or Edge. Safari needs “Show features for web developers” switched on under Advanced settings first. Try `* { box-sizing: border-box; }` at the top and measure again.
 
 Ask before moving on: How wide is the content now?
 

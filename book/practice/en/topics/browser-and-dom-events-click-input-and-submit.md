@@ -1,6 +1,6 @@
 ---
 name: Events: click, type and submit
-line: You click Enrol. The page blinks and your name's gone.
+line: You click Enrol. The page blinks and your name’s gone.
 need: Find and edit elements in the DOM
 time: 30 min
 out: A page that responds to clicks, typing and form submission

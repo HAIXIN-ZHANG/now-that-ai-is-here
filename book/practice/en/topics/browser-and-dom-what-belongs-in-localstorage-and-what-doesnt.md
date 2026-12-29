@@ -17,7 +17,7 @@ It’s easy to get the address of that bookmark wrong. It lives in the browser y
 
 The browser gives a site a little space called `localStorage`. Put a name on one side, the key, and a piece of text on the other, the value. Write under the same key again and you replace the old text. A refresh starts your variables from scratch. This little space usually survives.
 
-Save this as `atlas.html`. Open it on your own local practice site at an address like `http://localhost:8000/atlas.html`, using your own port. If you haven’t got a site running, follow the results below for now. Double-clicking a file gives you a `file:` address. You can’t count on browsers handling storage the same way there.
+Save this as `atlas.html` and open it in Chrome. A file you double-click has an address beginning with `file:`, and browsers make no common promise about looking after your bookmark there. If another browser forgets after one refresh, try Chrome before you blame your code. Once a page is online its address begins with `https:` and that doubt goes away.
 
 ```html
 <!doctype html>
@@ -80,7 +80,7 @@ Writes can fail too. The browser might block storage or the space might be full.
 
 In that same row, edit the value to `{"page":86}`, press Enter and refresh. In the test it opened on `Page 86`. You didn’t read any of the intervening pages. If there were prizes for finishing the atlas, you’d run out of prizes rather quickly.
 
-Within the same browser profile on this device, pages with the same scheme, hostname and port normally share this space. Change directories and your key may still be there. Change ports or swap `localhost` for `127.0.0.1` and you’ve changed origins. To start over, type `localStorage.removeItem('atlas-demo:bookmark')` in the Console on your practice page and refresh. You’ve taken out just your bookmark. Emptying the whole space could take the neighbours’ things too.
+Within the same browser profile on this device, pages with the same scheme, hostname and port normally share this space. Change directories and your key may still be there. Move to a different hostname, or go from `http:` to `https:`, and you’ve changed origins. To start over, type `localStorage.removeItem('atlas-demo:bookmark')` in the Console on your practice page and refresh. You’ve taken out just your bookmark. Emptying the whole space could take the neighbours’ things too.
 
 Lose your map colour or a reading position you don’t mind sharing and you can pick it again. For anything else, ask who can see it, who can change it and who loses out if it disappears. Scripts running in this origin can read it. A malicious script could walk off with passwords, sign-in tokens or somebody else’s home address. Keep those out. And if two people want the last ferry ticket, even two perfectly honest phones have separate memories. You’ll need a ticket office they can both ask, somewhere that can check and record the sale.
 
@@ -92,7 +92,7 @@ Can you find courses and showSeats in app.js? Which browser are you using?
 
 ### Starting code
 
-Use your own course-signup or these files if starting fresh. Work on an isolated practice origin with fictional data. Check keys are unused. Storage for file URLs can vary by browser.
+Use your own course-signup or these files if starting fresh. Work on an isolated practice origin with fictional data. Check keys are unused. Storage for file URLs can vary by browser. If values disappear after a refresh, try Chrome or the published address.
 
 index.html
 
