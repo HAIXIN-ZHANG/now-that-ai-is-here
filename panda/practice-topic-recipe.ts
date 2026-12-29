@@ -129,6 +129,8 @@ const reading = {
       '& > li::before': { content: '""', position: 'absolute', insetInlineStart: '-19px', top: 'calc(.92em - 2.5px)', width: '5px', height: '5px', borderRadius: '50%', background: muted },
     },
     '& > ol': { counterReset: 'line', '& > li': { counterIncrement: 'line' }, '& > li::before': { content: 'counter(line)', top: 0, insetInlineStart: '-21px', width: 'auto', height: 'auto', background: 'none', color: muted, font: `500 .75em/2.47 ${ui}` } },
+    // English lines stand closer, as in the books. The marks of a list stay in the middle of its first line.
+    '&:lang(en)': { lineHeight: 1.65, '& > :is(ul, ol) > li::before': { top: 'calc(.825em - 2.5px)' }, '& > ol > li::before': { top: 0, lineHeight: 2.2 } },
     '& a': { color: 'token(colors.fg.proseLink)', textDecorationThickness: '1px', textUnderlineOffset: '3px' },
     '& :not(pre) > code': { ...inlineCode, fontSize: '.86em' },
   },
