@@ -118,7 +118,8 @@ const reading = {
     containerType: 'inline-size', font: `400 1.0625rem/1.853 ${serif}`, overflowWrap: 'break-word', [beside]: { fontSize: '1.1875rem', lineHeight: 1.842 },
     '& > *': { marginBlock: '1em 0' }, '& > :first-child': { marginTop: 0 },
     '& > h2': { ...heading, marginBlock: '38px 12px', scrollMarginBlockStart: '12px', textWrap: 'balance', [wide]: { marginBlock: '44px 14px' }, '& + *': { marginTop: 0 } },
-    '& :is(p, li)': { textAlign: 'justify', lineBreak: 'strict' },
+    // Only Chinese is set in even lines, as in the books. English would open wide gaps between its words.
+    '& :is(p, li)': { textAlign: 'justify', lineBreak: 'strict', '&:lang(en)': { textAlign: 'start' } },
     // A few characters on a line cannot be spread out without holes.
     '@container (width < 17em)': { '& :is(p, li)': { textAlign: 'start' } },
     '& > :is(ul, ol)': {
