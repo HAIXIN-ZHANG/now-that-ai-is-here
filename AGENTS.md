@@ -5,7 +5,7 @@ This repository holds three works by one author, a practice section for people s
 - **Volume I:** 《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*
 - **The production guide:** 《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*
 - **Volume II, a serial:** 《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*
-- **Practice section:** 动手做, checklists and prompts for the reader's own AI. Chinese for now.
+- **Practice section:** 动手做, checklists and prompts for the reader's own AI. In Chinese, with one list of 25 topics also in English.
 
 Use [the series name](docs/decisions/pdr-007-titles-and-positioning.md#series-identity) for the project and the titles above for individual books. The GitHub repository and Pages base use `now-that-ai-is-here`.
 
@@ -36,12 +36,15 @@ The author decides goals, voice, scope and publication, and can swap the tools i
 
 - Push, pull request, merge, release or deployment.
 - Deleting, cleaning up or restoring anything you did not make, in the repository or in Figma. Give the exact list.
+- Deleting any document in the repository, including one you made yourself. Give the exact list.
+- Sending project material to an outside service.
+- Drawing in Figma, or unlocking anything there.
 - Installing, paying, creating accounts, and changing access, settings or CI.
 - New copy, or a change of scope or style.
 
 Approval comes only from the author's own words, to the session that will act, for that action and version. A note, a subagent or another session cannot give it, and an old approval is never used again. After a restart, check the real state before acting. Leave the author's chats alone.
 
-Everything else, such as reading, local changes and local tests, needs no approval.
+For the main work, everything else, such as reading, local changes and local tests, needs no approval. The reviewer changes nothing.
 
 ## Rules that always hold
 
