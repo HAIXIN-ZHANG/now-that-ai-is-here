@@ -9,21 +9,33 @@ checked: 2026-12-24
 ---
 ## Explanation
 
-You have two folders called Photos. One lives on the desktop, the other on a portable drive. If someone asked you to put tonight's pictures in Photos, you'd probably ask which one.
+You have two folders called Photos. One lives on the desktop, the other on a portable drive. If someone asked you to put tonight’s pictures in Photos, you’d probably ask which one.
 
-The terminal has very little curiosity about these things. Ask to go into `photos` and it'll look right where you are. If there happens to be a folder by that name here too, in you go. No questions asked.
+The terminal has very little curiosity about these things. Ask to go into `photos` and it’ll look right where you are. If there happens to be a folder by that name here too, in you go. No questions asked.
 
 ### Who typed the dollar sign?
 
 On a Mac, press Command and Space and look for Terminal. On Windows with [Git for Windows](https://git-scm.com/install/windows) installed, look for Git Bash in Start. The commands below work in either. On a managed machine, ask your administrator about any missing software.
 
-The window is a terminal. A program inside it, the shell, reads what you type. It writes a little invitation called a prompt, often ending in `%` or `$`, and waits. In this book a dollar sign marks your turn. **Type what comes after it**, then press Enter. The other lines are the computer talking back.
+The window is a terminal. A program inside it, the shell, reads what you type. It writes a little invitation called a prompt, often ending in `%` or `$`, and waits. Here a dollar sign marks your turn. **Type what comes after it**, then press Enter. The other lines are the computer talking back.
 
-Some prompts tell you which folder you're in. Others give you just the tail end of its address. Ask for the whole thing with `pwd`. That address is called a path. A slash separates each folder from the next.
+Some prompts tell you which folder you’re in. Others give you just the tail end of its address. Ask for the whole thing with `pwd`. That address is called a path. A slash separates each folder from the next.
 
 ### Somewhere to keep the tickets
 
-Our film club needs a place to keep its tickets. Start in an empty folder where you can practise. Make a folder for the club, go in and make one for the tickets.
+Our film club needs a place to keep its tickets. Go back to your own home folder first. Make a folder called `practice` there and step inside. From now on, this is where you can try things out.
+
+```text
+$ cd ~
+$ mkdir practice
+$ cd practice
+```
+
+Give `mkdir` the name you want to make and `cd` the place you want to go. A space separates the command from the name. The `~` is short for your home folder. Three lines and not a word in reply. That means it worked. The terminal speaks up when it has a complaint.
+
+If it does, read the last few words. `File exists` means the name is taken, so try `ls practice` to see what’s in there. `No such file or directory` means there’s nothing by that name right here. Check your spelling, then check where you’re standing.
+
+Now make a folder for the club, go in and make one for the tickets.
 
 ```text
 $ mkdir "Film Club"
@@ -33,26 +45,26 @@ $ ls
 tickets
 ```
 
-Give `mkdir` the name you want to make and `cd` the place you want to go. A space separates the command from the name. The club rather inconveniently has a space in its own name. The straight quotes keep those two words together so the shell doesn't make two folders. The quotes stay off the sign.
+The club rather inconveniently has a space in its own name. The straight quotes keep those two words together so the shell doesn’t make two folders. The quotes stay off the sign.
 
-The last line is the listing from `ls`. You can see `tickets`. With a mouse, this is the point where you'd double-click it. Carry on in the same window.
+The last line is the listing from `ls`. You can see `tickets`. With a mouse, this is the point where you’d double-click it. Carry on in the same window.
 
 ```text
 $ cd tickets
 $ pwd
-/private/tmp/practiceseven.LLQWUC/Film Club/tickets
+/Users/lin/practice/Film Club/tickets
 $ cd ..
 $ ls
 tickets
 ```
 
-The first part of that path is where we tried this out. Yours will probably look quite different. Read the end. The folder that was sitting in front of you a moment ago is now the place you're standing in. Go up a level and there's the ticket folder in front of you again.
+The first part says whose computer this is. Yours will have your own user name, and in Git Bash it starts with `/c/Users/`. Read the end. The folder that was sitting in front of you a moment ago is now the place you’re standing in. Go up a level and there’s the ticket folder in front of you again.
 
 ### Each window takes its own walk
 
 Leave that window open and start another. Try `pwd` in both. Even if the lines match at first, you can change folders in one window and leave the other exactly where it was.
 
-Tomorrow you might find yourself staring at a file in your editor while a terminal insists it doesn't exist. Before you make another copy, look at the folder in the editor and the path in the window that complained. One of them may still be at the club. The other has gone home.
+Tomorrow you might find yourself staring at a file in your editor while a terminal insists it doesn’t exist. Before you make another copy, look at the folder in the editor and the path in the window that complained. One of them may still be at the club. The other has gone home.
 
 ## Topic · The terminal, and finding your way around folders
 

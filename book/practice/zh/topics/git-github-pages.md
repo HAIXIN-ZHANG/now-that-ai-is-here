@@ -47,7 +47,7 @@ Black glasses
 
 在 GitHub 仓库页再认一遍所有者和仓库名。确认愿意公开，才在 Settings 底下的 Danger Zone 找 [Change visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)，亲自读完提示再决定。拿一个没登录的隐私窗口试开仓库。平常自己的账号两种仓库都能看，当不了陌生人。
 
-接着去 Settings 里的 Pages，按[发布源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)选 Deploy from a branch，选放着网页的分支，比如 `main`，目录选 `/ (root)`，保存。等发布成功，从 [Visit site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) 打开，把这回的地址拿去手机上试。该出现的是招领簿。拿到一串 `file:` 开头的地址，说明你又把自己电脑里的文件递过去了。
+接着去 Settings 里的 Pages，按[发布源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)选 Deploy from a branch，选放着网页的分支，比如 `main`，目录选 `/ (root)`，保存。等发布成功，从 [Visit site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) 打开，把这回的地址拿去手机上试。头一回可能迎面一个 `404`。GitHub 说，最多可能要等十分钟，先喝口水再刷新。还是 `404`，就去看文件名是不是全小写的 `index.html`，是不是放在最外面一层。该出现的是招领簿。拿到一串 `file:` 开头的地址，说明你又把自己电脑里的文件递过去了。
 
 ### 朋友说，还是周一
 

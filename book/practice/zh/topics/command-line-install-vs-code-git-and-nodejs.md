@@ -15,7 +15,7 @@ checked: 2026-12-24
 
 ### 先看看谁到了
 
-在 [VS Code](https://code.visualstudio.com/docs/terminal/basics) 里选“文件 → 打开文件夹”，挑一个自己建的练习文件夹。左边会列出里面的文件。再选“终端 → 新建终端”。Windows 上想接着用 Git Bash，可以在终端旁边的下拉菜单里选它。用 `pwd` 对一下地方。
+先从[官网](https://code.visualstudio.com/download)下载 VS Code，装好，打开。选“文件 → 打开文件夹”，挑一个自己建的练习文件夹，菜单是英文的就找 File → Open Folder。左边会列出里面的文件。再选“终端 → [新建终端](https://code.visualstudio.com/docs/terminal/basics)”。它可能先问你信不信任这个文件夹，东西都是你自己放的，就点信任，不然终端开不出来。Windows 上想接着用 Git Bash，可以在终端旁边的下拉菜单里选它。用 `pwd` 对一下地方。
 
 能在左边新建文件、写几个字、存盘，再关掉文件打开看，编辑器这份活就有人干了。还有两位，直接点名。
 
@@ -26,7 +26,9 @@ $ node -v
 v24.14.1
 ```
 
-这是 2026 年 12 月试跑的两声答到。你的号码可以不同。[Git](https://git-scm.com/install/) 以后负责记下你愿意留下的各版文件。[Node.js](https://nodejs.org/en/download) 能在浏览器外运行 JavaScript。缺哪样再去装哪样，Node.js 选标着 LTS 的长期支持版。
+这是 2026 年 12 月试跑的两声答到。你的号码可以不同。[Git](https://git-scm.com/install/) 以后负责记下你愿意留下的各版文件。[Node.js](https://nodejs.org/en/download) 能在浏览器外运行 JavaScript。
+
+缺哪样再去装哪样，都从官网下，安装时一路用默认选项。Mac 上没装过 Git 的话，头一回敲 `git --version`，会弹出一个窗口，问要不要装“命令行开发者工具”。Git 就在里面，点安装，等它慢慢下完。Windows 上能打开 Git Bash，Git 就已经在了。Node.js 选标着 LTS 的长期支持版。
 
 要是 shell 说 `command not found`，它连人都还没找到。它有一张叫 `PATH` 的清单，列着可以去找程序的地方。安装器改过清单，早就开着的编辑器还可能拿着老的那张，连它后来开的终端也跟着拿错。存好手头的文件，完全退出 VS Code，再打开试一次。
 
@@ -108,7 +110,7 @@ VS Code 插件、版本管理器、`npm` 怎么用、JavaScript 语法。
 **第 1 步**
 - 先讲：VS Code 是写代码的地方。它一次打开一个文件夹，左边看文件，下面敲命令。
 - 必讲：打开的是文件夹，不是单个文件，这样终端一开始就站在对的地方。
-- 提示：① 菜单选“文件 → 打开文件夹”，找到用户文件夹里的 `course-signup`。 ② 菜单选“终端 → 新建终端”。 ③ Windows 在终端右上角的下拉箭头里，把默认配置选成 Git Bash，再开一个新终端。
+- 提示：① 菜单选“文件 → 打开文件夹”（英文界面是 File → Open Folder），找到用户文件夹里的 `course-signup`。 ② 菜单选“终端 → 新建终端”（Terminal → New Terminal）。问信不信任这个文件夹，是自己建的就选信任，不信任开不了终端。 ③ Windows 在终端右上角的下拉箭头里，把默认配置选成 Git Bash，再开一个新终端。
 - 过关前问：左边列出来的文件，和终端里 `ls` 打出来的，是同一批吗？
 - 参考答案：是同一个文件夹，只是两种看法。`ls` 默认不显示名字以点开头的文件。
 

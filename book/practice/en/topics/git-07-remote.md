@@ -1,6 +1,6 @@
 ---
 name: Connect to GitHub and push
-line: You committed it. Why can't your colleague see it?
+line: You committed it. Why can’t your colleague see it?
 need: A local commit and your own GitHub account
 time: 30 min
 out: Matching local and remote copies
@@ -9,25 +9,25 @@ checked: 2026-12-24
 ---
 ## Explanation
 
-“Someone's collected the umbrella.”
+“Someone’s collected the umbrella.”
 
-“It's still here on my screen.”
+“It’s still here on my screen.”
 
 Both volunteers hit refresh. Lin is looking at a file on a laptop. The other volunteer is looking at GitHub. Each sees exactly what they saw a moment ago.
 
 ### A short name for the other end
 
-Git can keep records on your computer all by itself. To share them with the other box office, you can keep a repository on GitHub and give the right people access. With two copies, there's room for a little disagreement.
+Git can keep records on your computer all by itself. To share them with the other box office, you can keep a repository on GitHub and give the right people access. With two copies, there’s room for a little disagreement.
 
 In the repository you plan to send, use `git config user.email` to check the address for future commits. Then look at `git log --format='%an <%ae> %s'` on your own screen to see the names, addresses and messages already on record. New settings only affect new commits. Check past contents too. Keep personal details, passwords and keys out of the upload even if the destination will be private.
 
 On GitHub choose New repository, check who will own it and pick Private. If you already have commits on your machine, leave the new repository empty. Skip the README, licence and ignore file on the website. Give each end a first entry of its own and Git has good reason to ask why one book should be allowed to overwrite the other.
 
-The empty repository has instructions for pushing an existing repository. Find the HTTPS address with your account and repository name in it. That's what goes after `git remote add origin`. The word `origin` is a local nickname for the address. Put it in the address book and the letter is still on the desk.
+The empty repository has instructions for pushing an existing repository. Find the HTTPS address with your account and repository name in it. That’s what goes after `git remote add origin`. The word `origin` is a local nickname for the address. Put it in the address book and the letter is still on the desk.
 
 ### A rehearsal in the next folder
 
-You can do this part offline. Continue with **the practice ledger from last time**, with two commits for the umbrella and the glasses and no remote yet. Check that its parent is your own scratch folder and there's nothing called `desk.git` there. Skip this example in a project that's already connected to GitHub. We're borrowing two folders to see what travels between them.
+You can do this part offline. Continue with **the practice ledger from last time** in `lost-property`, with two commits for the umbrella and the glasses and no remote yet. Check that its parent is your own scratch folder and there’s nothing called `desk.git` there. Skip this example in a project that’s already connected to GitHub. We’re borrowing two folders to see what travels between them.
 
 ```text
 $ git init --bare -q -b main ../desk.git
@@ -41,9 +41,9 @@ To ../desk.git
 branch 'main' set up to track 'origin/main'.
 ```
 
-The first line makes a repository next door to hold the records, so we can skip signing in. `remote -v` lists the name twice, once for fetching and once for sending. For a real GitHub destination, check both here, especially the account name. Stop if you don't recognise the address.
+The first line makes a repository next door to hold the records, so we can skip signing in. `remote -v` lists the name twice, once for fetching and once for sending. For a real GitHub destination, check both here, especially the account name. Stop if you don’t recognise the address.
 
-In the last command `push` does the sending, `origin` says where and `main` names the branch we're sending. The `-u` remembers which branch to compare this one with. Both are called `main` here. With Git's defaults we can now use just `git push` on this branch.
+In the last command `push` does the sending, `origin` says where and `main` names the branch we’re sending. The `-u` remembers which branch to compare this one with. Both are called `main` here. With Git’s defaults we can now use just `git push` on this branch.
 
 ### All the work is in. Why are we one ahead?
 
@@ -58,7 +58,7 @@ $ git log -1 --format=%s origin/main
 Record the glasses
 ```
 
-No file is waiting to be committed. There's still an `ahead 1`. Both can be true. All the edits are accounted for, and the newest entry lives only here. `origin/main` is your computer's memory of the other end. Checking status doesn't call home. If someone else has just changed something over there, that memory can be out of date.
+No file is waiting to be committed. There’s still an `ahead 1`. Both can be true. All the edits are accounted for, and the newest entry lives only here. `origin/main` is your computer’s memory of the other end. Checking status doesn’t call home. If someone else has just changed something over there, that memory can be out of date.
 
 Now send the entry.
 
@@ -74,7 +74,7 @@ Return the umbrella
 
 Your two short IDs will differ. Look at the last line. The other desk has the return on record too.
 
-For your own project, use the address GitHub gives you and follow its [instructions for an existing repository](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) in that project's folder. Use the official sign-in window if asked. Keep passwords and tokens out of the chat. If the push is rejected, check the address, permissions and existing commits at the destination before going any further. Don't force it. After a successful push, open the website, select the branch you just sent and check both the latest message and the line in the file.
+For your own project, use the address GitHub gives you and follow its [instructions for an existing repository](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) in that project’s folder. Use the official sign-in window if asked. Keep passwords and tokens out of the chat. If the push is rejected, check the address, permissions and existing commits at the destination before going any further. Don’t force it. After a successful push, open the website, select the branch you just sent and check both the latest message and the line in the file.
 
 ## Topic · Connect to GitHub and push
 
@@ -123,7 +123,7 @@ Publishing the site, force pushes and rewriting history.
 |---|---|---|
 | 1 | Check your commit email and create an empty private GitHub repository | Verify your own GitHub noreply address privately and find the instructions for an existing repository |
 | 2 | Connect to the remote and push | After a refresh the files and messages appear on GitHub |
-| 3 | Change Places from 10 to 12 in the README, commit, inspect and push | Status says ahead by one before the push, and GitHub shows 12 afterwards |
+| 3 | Change ten places to twelve in every file that gives the number, commit, inspect and push | Status says ahead by one before the push, and GitHub shows 12 afterwards |
 
 ### Tutor notes and answer key (for the AI only)
 
@@ -137,7 +137,7 @@ Listen for: It would create a remote commit my local branch lacks and could bloc
 
 **Step 2**
 
-Use the existing repository instructions. Check the destination privately with git remote -v. Sign in through the browser or official tool. Never paste tokens or passwords.
+Use the existing repository instructions. Check the destination privately with git remote -v. Sign in through the browser or official tool. Never paste tokens or passwords. If Git asks for a password, my GitHub account password won't work there. Use the browser sign-in.
 
 Ask before moving on: Will the next commit arrive on its own?
 
@@ -145,7 +145,7 @@ Listen for: No. It needs another push.
 
 **Step 3**
 
-Stage the README, commit, inspect status and push. Refresh the repository page.
+If both the README and the page give the number, change both or readers will see two answers. Stage the changed files, commit, inspect status and push. Refresh the repository page.
 
 Ask before moving on: What if I lose the computer before pushing?
 

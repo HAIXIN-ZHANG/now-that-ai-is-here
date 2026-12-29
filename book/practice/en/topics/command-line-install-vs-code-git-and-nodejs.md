@@ -1,6 +1,6 @@
 ---
 name: Install VS Code, Git and Node.js
-line: You've just installed it. The terminal has never heard of it.
+line: You’ve just installed it. The terminal has never heard of it.
 need: Move between folders in a terminal
 time: 30 min, plus downloads
 out: An editor, version control and a working JavaScript runtime
@@ -11,11 +11,11 @@ checked: 2026-12-24
 
 The film club has changed its opening time. You can see seven on the screen. The program is quite adamant the doors open at six.
 
-That's encouraging. At least the program runs.
+That’s encouraging. At least the program runs.
 
 ### Take attendance
 
-In [VS Code](https://code.visualstudio.com/docs/terminal/basics), choose File → Open Folder and pick a practice folder you made. Its files appear on the left. Choose Terminal → New Terminal. On Windows you can pick Git Bash from the terminal dropdown to keep using the same shell. Check the location with `pwd`.
+Get VS Code from the [official site](https://code.visualstudio.com/download), install it and open it. Choose File → Open Folder and pick a practice folder you made. Its files appear on the left. Choose [Terminal → New Terminal](https://code.visualstudio.com/docs/terminal/basics). It may ask whether you trust the folder. Everything in there is yours, so say yes. The terminal won’t open otherwise. On Windows you can pick Git Bash from the terminal dropdown to keep using the same shell. Check the location with `pwd`.
 
 Make a file on the left, type a few words, save it, close it and open it again. If the words are there, the editor has done its part. Call the other two by name.
 
@@ -26,9 +26,11 @@ $ node -v
 v24.14.1
 ```
 
-Those are the two replies from a run in December 2026. Your numbers can differ. [Git](https://git-scm.com/install/) will keep the versions of your files you choose to record. [Node.js](https://nodejs.org/en/download) runs JavaScript outside the browser. Install whichever you're missing. For Node.js, pick the long-term support release marked LTS.
+Those are the two replies from a run in December 2026. Your numbers can differ. [Git](https://git-scm.com/install/) will keep the versions of your files you choose to record. [Node.js](https://nodejs.org/en/download) runs JavaScript outside the browser.
 
-If the shell says `command not found`, it hasn't even found the program. It looks for programs in a list of places called `PATH`. An installer can update that list while an editor that's been open all day still has the old one. Even a new terminal inside that editor can inherit the old list. Save your work, quit VS Code completely and try again after opening it.
+Install whichever you’re missing, always from the official site, and accept the default options. On a Mac without Git, your first `git --version` brings up a window offering to install the command line developer tools. Git comes with them. Click Install and give it time. On Windows, if you can open Git Bash you already have Git. For Node.js, pick the long-term support release marked LTS.
+
+If the shell says `command not found`, it hasn’t even found the program. It looks for programs in a list of places called `PATH`. An installer can update that list while an editor that’s been open all day still has the old one. Even a new terminal inside that editor can inherit the old list. Save your work, quit VS Code completely and try again after opening it.
 
 ### Who said six?
 
@@ -46,7 +48,7 @@ Doors open at six.
 
 How do you get it to print? Type `node doors.js` in that terminal. The first word names the program. The second tells it which file to read. If you get `Cannot find module` followed by the path to that very file, read the whole path. Look out for a little extra `.txt` at the end. By the time you get this message, Node has turned up.
 
-Change `six` to `seven`. Check Auto Save in the File menu. If it's off, leave the change on screen for a moment. In the terminal press the up arrow to bring back the last command and press Enter. Now save the file and run it again.
+Change `six` to `seven`. Check Auto Save in the File menu. If it’s off, leave the change on screen for a moment. In the terminal press the up arrow to bring back the last command and press Enter. Now save the file and run it again.
 
 ```text
 $ node doors.js
@@ -65,7 +67,7 @@ Which system are you using? Can you install software there? Which of these three
 
 ### Starting code
 
-Reuse your practice folder. Run this only if you don't have one.
+Reuse my own course-signup folder. I'll run this only if I don't have one.
 
 ```bash
 cd ~ &&
@@ -108,7 +110,7 @@ Extensions, Git commands beyond checking the version and JavaScript syntax.
 
 **Step 1**
 
-Use the official download if needed. File → Open Folder, then Terminal → New Terminal. On Windows choose Git Bash as the default profile and open a fresh terminal.
+Use the official download if needed. File → Open Folder, then Terminal → New Terminal. If VS Code asks about trust, a folder I made myself is safe to trust. The terminal stays blocked otherwise. On Windows choose Git Bash as the default profile and open a fresh terminal.
 
 Ask before moving on: Should Explorer and ls show the same files?
 

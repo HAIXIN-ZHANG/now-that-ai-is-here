@@ -9,9 +9,9 @@ checked: 2026-12-24
 ---
 ## Explanation
 
-The box office is about to close. Lin has put a blue umbrella in the lost property file and is about to record the day's find. A voice from the door calls out, “Hang on, there's a pair of glasses too.”
+The box office is about to close. Lin has put a blue umbrella in the lost property file and is about to record the day’s find. A voice from the door calls out, “Hang on, there’s a pair of glasses too.”
 
-Lin adds a line, saves the file and commits. In the version just recorded there's an umbrella.
+Lin adds a line, saves the file and commits. In the version just recorded there’s an umbrella.
 
 Where are the glasses?
 
@@ -19,7 +19,7 @@ Where are the glasses?
 
 Save a file and the next time you open it you get the new one. To keep the old one, you might make a copy first and call it “Lost property old”. Given time, the folder acquires “old”, “old old” and “the one from yesterday that was actually right”.
 
-Git lets you pick what to keep at a particular moment, give it a description and look it up later. Recording a version like this is called making a commit. Git keeps the records in a repository. Try it in a new empty folder outside any other project. Check where you are with `pwd`. These are made-up details for the club, just for this practice repository.
+Git lets you pick what to keep at a particular moment, give it a description and look it up later. Recording a version like this is called making a commit. Git keeps the records in a repository. Try it in a new empty folder. You could make one called `lost-property` inside `practice` and step into it. Check with `pwd` that you’re not inside another project. Keep this folder. We’ll need it again when we connect to GitHub. These are made-up details for the club, just for this practice repository.
 
 ```text
 $ git init -q -b main
@@ -27,9 +27,9 @@ $ git config user.name "Film Club"
 $ git config user.email "club@example.org"
 ```
 
-`init` starts a repository here. The `-q` asks for quiet and `-b main` names the first branch, the line of history we'll follow for now. Don't worry if `ls` shows nothing new. Git keeps its books in a hidden directory called `.git`.
+`init` starts a repository here. The `-q` asks for quiet and `-b main` names the first branch, the line of history we’ll follow for now. Don’t worry if `ls` shows nothing new. Git keeps its books in a hidden directory called `.git`.
 
-The last two lines tell Git whose name to put on future commits in this repository. For your own work, pick a name and address you're willing to have readers see. To keep a personal address private, look in your GitHub account's Emails settings for the `noreply` address it gives you. Changing these details leaves old entries alone.
+The last two lines tell Git whose name to put on future commits in this repository. For your own work, pick a name and address you’re willing to have readers see. To keep a personal address private, look in your GitHub account’s Emails settings for the `noreply` address it gives you. Changing these details leaves old entries alone.
 
 ### The exact moment the glasses went missing
 
@@ -43,7 +43,7 @@ $ git status -s
 A  found.txt
 ```
 
-The two question marks say Git sees a new file it isn't tracking yet. The `-s` asks for the short reply. After `add` there's an `A` on the left. That version of the new file is in the **staging area**, the contents you've picked for your next commit.
+The two question marks say Git sees a new file it isn’t tracking yet. The `-s` asks for the short reply. After `add` there’s an `A` on the left. That version of the new file is in the **staging area**, the contents you’ve picked for your next commit. On Windows you may also get a `warning` that `LF will be replaced by CRLF`. That’s about the marks at the ends of lines. Your words are untouched.
 
 Only now do the glasses arrive. Put `Black glasses` on the second line, press Enter and save. Hold off on another `add`.
 
@@ -60,11 +60,11 @@ $ git status -s
  M found.txt
 ```
 
-Both letters in `AM` have a point. The one on the left says there's a new file ready to go into the next commit. The one on the right says the file in your hands has changed since you picked it. **You picked the contents at that moment.** The file can keep exactly the same name and still need another trip to the staging area for the second line to make it in.
+Both letters in `AM` have a point. The one on the left says there’s a new file ready to go into the next commit. The one on the right says the file in your hands has changed since you picked it. **You picked the contents at that moment.** The file can keep exactly the same name and still need another trip to the staging area for the second line to make it in.
 
 `commit` records what you picked. The `-qm` combines quiet mode with `-m` for the message. We asked for two readings. `git show HEAD:found.txt` reads the version just committed. `cat found.txt` reads the file on disk. Both have the umbrella. Only one has the glasses. That last `M` is still waiting for you.
 
-### Who's on tomorrow?
+### Who’s on tomorrow?
 
 Carry on by recording the glasses. Give the next person a fair chance of finding them in the morning by saying what you added.
 
@@ -79,7 +79,7 @@ $ git status -s
 
 `log` lists the commits newest first. The `%s` asks for just the subject of each message. This time the final status command says nothing. The working file, the staged copy and the latest commit agree.
 
-Lin closes the laptop. Tomorrow's volunteer could sit down at this computer and find both entries. There's just one thing. They're working in the other box office.
+Lin closes the laptop. Tomorrow’s volunteer could sit down at this computer and find both entries. There’s just one thing. They’re working in the other box office.
 
 ## Topic · Your first commit
 

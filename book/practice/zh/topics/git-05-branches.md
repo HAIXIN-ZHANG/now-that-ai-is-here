@@ -15,7 +15,20 @@ checked: 2026-12-24
 
 ### 同一个文件名，两种安排
 
-在一个练习仓库里，`main` 已经有一次提交，里面的 `hours.js` 只有一行 `console.log(17 - 9);`。以这个状态为起点。下面只动练习仓库，先用 `git status` 确认当前在 `main`，工作区干净。再运行 `git branch --list late`，没有输出，才说明本地还没有这个名字。
+先备一间练手的阅览室。写 README 的时候要是建过 `reading-room`，两个文件也都提交了，接着用它就行。没有的话，在 `practice` 里建一个：
+
+```text
+$ mkdir reading-room
+$ cd reading-room
+$ git init -q -b main
+$ git config user.name "Reading Room"
+$ git config user.email "room@example.org"
+$ echo "console.log(17 - 9);" > hours.js
+$ git add hours.js
+$ git commit -qm "Open nine to five"
+```
+
+`echo` 那一行把引号里的字写进 `hours.js`，省得开一趟编辑器。先用 `git status` 确认当前在 `main`，工作区干净。再运行 `git branch --list late`，没有输出，才说明本地还没有这个名字。
 
 运行 `git switch -c late`。这一步办了两件事，给眼前这次提交添一个名字 `late`，再把你切过去。打开文件，还是 17。两个名字暂时指着同一次提交，连一个逗号都没差。
 
@@ -43,6 +56,16 @@ late
 
 从头到尾，运行的命令里连文件名都没换。切换时，Git 按目标提交把工作目录里受它管理的文件换成对应的内容。你眼前只有一张时间表，另外那张可以从提交里找回来。
 
+想一眼看见两张，请 Git 画出来：
+
+```text
+$ git log --oneline --decorate --graph --all
+* 1e0b4dd (HEAD -> late) Stay open later
+* 8c709ad (main) Open nine to five
+```
+
+一行是一次提交，新的在上面，编号每个人不同。接着旧仓库做的，底下还会多几行从前的提交。括号里是此刻贴在这次提交上的名字，`HEAD ->` 指着你站的那一条。
+
 ### 没交上去的那一笔算谁的
 
 有个很容易踩中的坑。刚才新建完 `late`，还没做新提交，两条分支指着同一个地方。假设这时你改了 17，存了文件，立刻切回 `main`。打开一看，怎么这里也成了 19？
@@ -51,7 +74,7 @@ late
 
 ### 再开一家，打哪儿出发
 
-有人又提议周末早开一小时。你若还站在 `late` 上直接开新分支，周末那份计划一出生就带着延时关门的安排。要是这两件事得分开商量，先把工作收好，回到原来的 `main` 再开。看 `git log --oneline --decorate --graph --all`，找找三个名字各在图的哪一点。挨在同一点的两个名字，未必是你以为的那两个。
+有人又提议周末早开一小时。你若还站在 `late` 上直接开新分支，周末那份计划一出生就带着延时关门的安排。要是这两件事得分开商量，先把工作收好，回到原来的 `main` 再开。开完再请 Git 画一次，找找三个名字各在图的哪一点。挨在同一点的两个名字，未必是你以为的那两个。
 
 ## 主题 · 分支：开和切
 
