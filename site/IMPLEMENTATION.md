@@ -19,7 +19,7 @@ The author asked for a Markdown implementation proposal that the roles could ins
 - The repository/site direction is public reading with issues and proposed PRs; authorized maintainers retain write, merge and publishing control.
 - D01 delivered only a proposal/handoff. The author then directly authorized D02 and English-default bilingual UI; this does not invent a D01 review acceptance or give every later stage Git/release authority.
 
-Inputs: [brief](../docs/project-brief.md), [collaboration](../docs/collaboration.md), [Developer role](../docs/roles/developer.md). The author decides product names and content. The Writer handles assigned explanations.
+Inputs: [brief](../docs/project-brief.md), [working rules](../AGENTS.md). The author decides product names and content. The Writer handles assigned explanations.
 
 ## 2. Original technical proposal
 
@@ -88,7 +88,7 @@ beyond-the-frontend/
 
 Use one root npm manifest and Next's `site/` application directory rather than introducing monorepo tooling for one reading site. Ignore generated/cache output: `site/.next/`, `site/out/`, dependencies and local validation artifacts.
 
-The original plan assigned shared entries/contracts and reviews to Coordinator. The later role decision delegates formal technical writing to Developer and product explanations to Writer; Coordinator retains decisions/review/Git. Current [ownership](../docs/collaboration.md) supersedes this historical allocation. Never edit another owner's decisions merely because a dependency needs agreement.
+The original plan assigned shared entries/contracts and reviews to Coordinator. The later role decision delegates formal technical writing to Developer and product explanations to Writer; Coordinator retains decisions/review/Git. Current [ownership](../AGENTS.md) supersedes this historical allocation. Never edit another owner's decisions merely because a dependency needs agreement.
 
 ## 5. Proposed content interface
 
@@ -159,7 +159,7 @@ At the original proposal checkpoint, public visibility/Issues and disabled auto-
 
 ## 8. Handoff and review
 
-Record each reviewable stage in the [task Handoff](../docs/tasks/TEMPLATE.md#where-it-stands). Include scope, paths, actual commands/results, real page/screenshot evidence, missing checks, limits and cross-role dependencies. The Tech Lead reviews the work first. The Developer records revisions in the same Handoff. Follow the [checkpoints](../docs/collaboration.md#checkpoints) for dependent work. Return content or diagram meaning changes to the Writer.
+For longer work, keep the [task file](../docs/tasks/TEMPLATE.md) current: scope, commands and results, page evidence, and what was not checked. Follow the [review rules](../AGENTS.md#who-does-what). Return changes of content or diagram meaning to the writing work.
 
 The original proposal expected user-relayed feedback; later explicit authorization enables direct messages among the existing roles. Neither the historical proposal nor the updated process is background file monitoring.
 

@@ -1,7 +1,7 @@
 # Beta 1 reading components — review
 
 - **Date/reviewer:** 2026-11-16, Australia/Perth; Coordinator/Reviewer.
-- **Gate:** [Developer handoff](../handoffs/developer/beta1-reading-components.md), Header/Appearance and reusable reading primitives only, based on main `2534b90d23c3624e4ce393aa02f52df4dea75e06`.
+- **Gate:** [Developer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/handoffs/developer/beta1-reading-components.md), Header/Appearance and reusable reading primitives only, based on main `2534b90d23c3624e4ce393aa02f52df4dea75e06`.
 - **Revision inspected:** frozen r4, 16 live owner files plus one deletion and the handoff; actual source/export checks below. Owner's 16 hashes and deletion match the independently tested 17-path snapshot exactly. Initial in-progress failures are retained below as history.
 - **Outcome:** Accepted after actual affected re-review and frozen-manifest comparison. CMP-01–04 closed; no required revision remains. Earlier failed matrices remain history, not passes.
 - **Next boundary:** Coordinator creates the scoped PR, verifies final reviewed head and required cloud jobs/steps, then performs the authorized squash merge. No renderer or deployment assignment follows automatically.

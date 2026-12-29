@@ -16,10 +16,9 @@ List checks actually run, their results, and material checks not performed.
 
 ## Before merge
 
-- [ ] The Tech Lead reviewed this head and all blockers are resolved.
-- [ ] The Final Reviewer has accepted this head where required. For routine work, Ready for acceptance suffices until the stage review.
+- [ ] The main session read the whole change, and the reviewer’s blocking findings are fixed. If nobody else reviewed it, say so here.
 - [ ] Required checks pass on this head. Changes after review were rechecked.
 - [ ] No credentials, private notes, generated output or unrelated changes are included.
 - [ ] The author approved this exact head for squash merge into `main`.
 
-PR authors do not approve their own work. Record first review, acceptance, CI, merge and deployment separately. No GitHub AI review action is required. Deployment, access changes and installation each need separate approval. Follow the [review and merge rules](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/main/docs/collaboration.md#the-loop).
+Review, CI, merge and release are separate facts. Merging, releasing, installing and changing access each need the author’s approval. See the [working rules](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/main/AGENTS.md).

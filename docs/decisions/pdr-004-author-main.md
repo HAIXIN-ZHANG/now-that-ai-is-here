@@ -12,4 +12,4 @@ Committing every local file to public main would mix accepted changes with unpub
 
 Agents must use the assigned working directory explicitly even when their chat opens at the author's path. An archived manuscript or design is not accepted/public just because it has a recovery commit. Keep private paths and archive identities in the local handoff; preserve historical evidence and never reset/clean to hide a mismatch. Main advances after reviewed merge, not after a task merely finishes.
 
-Authority: [workspace policy](../collaboration.md#workspace-and-main-checkout), [agent entry](../../AGENTS.md). Verification of a new update checks author branch, clean state and remote identity separately; the original migration does not prove future updates occurred.
+Authority: [workspace policy](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md#workspace-and-main-checkout), [agent entry](../../AGENTS.md). Verification of a new update checks author branch, clean state and remote identity separately; the original migration does not prove future updates occurred.

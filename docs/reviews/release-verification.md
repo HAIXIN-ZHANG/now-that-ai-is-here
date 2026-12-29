@@ -4,7 +4,7 @@ Owner: Coordinator/Reviewer. Started: 2026-11-17 (Australia/Perth). Status: Deve
 
 ## Assignment and baseline
 
-The author assigned remaining Milestone 1 release work, correcting demonstrated issues before progression. Verified clean main/origin-main `e0b530a3ef7397c16158cde8d59190f18f84e57b`; assigned branch `codex/milestone-1-release-verification`. [Developer brief](../handoffs/developer/release-verification.md) owns a maintained root/Pages browser suite, ordinary CI and current dependency disposition. [Writer brief](../handoffs/writer/release-materials.md) owns approved-material/public-copy evidence. Coordinator owns actual review, feedback, board and Git integration. This is not new chapter acceptance, full-book publication or design work.
+The author assigned remaining Milestone 1 release work, correcting demonstrated issues before progression. Verified clean main/origin-main `e0b530a3ef7397c16158cde8d59190f18f84e57b`; assigned branch `codex/milestone-1-release-verification`. [Developer brief](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/handoffs/developer/release-verification.md) owns a maintained root/Pages browser suite, ordinary CI and current dependency disposition. [Writer brief](../handoffs/writer/release-materials.md) owns approved-material/public-copy evidence. Coordinator owns actual review, feedback, board and Git integration. This is not new chapter acceptance, full-book publication or design work.
 
 ## Acceptance and next boundary
 

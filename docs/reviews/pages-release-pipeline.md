@@ -1,7 +1,7 @@
 # Milestone 1 Pages release — review
 
 - **Reviewer/date:** Coordinator/Reviewer; 2026-11-17 (Australia/Perth).
-- **Gate:** [Developer handoff](../handoffs/developer/pages-release-pipeline.md), manual publication tooling and actual release/recovery.
+- **Gate:** [Developer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/handoffs/developer/pages-release-pipeline.md), manual publication tooling and actual release/recovery.
 - **Baseline:** clean main/origin-main `d390f53420f88deda0627328d140be058a91feac`, from reviewed PR20; branch `codex/pages-release-pipeline`.
 - **Status:** Locale/typography r3 accepted after actual source/visual/affected browser review. Matching-head integration and corrected public UI acceptance remain separate execution gates; earlier publication/recovery evidence retains its named source.
 

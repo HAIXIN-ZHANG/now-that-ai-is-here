@@ -191,7 +191,7 @@ The [roadmap](../roadmap.md#order-of-work--rules-for-every-role-and-ai) holds th
 
 ## Adoption sequence
 
-These steps are carried out together, later. Owners follow [Collaboration](../collaboration.md).
+These steps are carried out together, later. Owners follow [Collaboration](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md).
 
 0. **Close out work in progress** according to the disposition table. *Coordinator.*
 1. **This record.** *Author: done.*
@@ -199,7 +199,7 @@ These steps are carried out together, later. Owners follow [Collaboration](../co
    - shorten the board to one screen;
    - add P0/P1 priorities and a current-gap table to the PRD;
    - remove stale facts from the vision.
-3. **Lighten the process** in [Collaboration](../collaboration.md):
+3. **Lighten the process** in [Collaboration](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md):
    - Full handoff and review only for reader-visible, irreversible or externally published changes. Everything else needs a PR description and CI.
    - One record per task.
    - Document budgets: roadmap two pages, board one screen, PRD 1,500 words, review one page.

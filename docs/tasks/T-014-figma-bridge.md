@@ -5,7 +5,7 @@
 *Delivery Lead, 28 November 2026; updated by the PM and Designer on 29 November for [PDR-011](../decisions/pdr-011-figma-first.md), starting at step 2. Step 1 is unchanged. Base: main. **First in the queue (author, 28 November).***
 
 - **Goal.** The author starts one plugin in Figma's desktop app once per session. After that, either group's AI can draw and redraw designs in the author's own Figma draft with no further clicks, and check each result from exported images and a measurement report. This replaces the paid Figma MCP write path, which the author's free Starter plan with a View seat cannot use ([v4 status](../design/v4-status.md)).
-- **Executor.** Developer. **First review.** Tech Lead. **Acceptance.** PM and Designer, at two [checkpoints](../collaboration.md#checkpoints): after step 1, and at the end.
+- **Executor.** Developer. **First review.** Tech Lead. **Acceptance.** PM and Designer, at two [checkpoints](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md#checkpoints): after step 1, and at the end.
 
 ### How it works
 

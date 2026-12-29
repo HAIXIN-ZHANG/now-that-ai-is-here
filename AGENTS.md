@@ -60,4 +60,4 @@ Everything else, such as reading, local changes and local tests, needs no approv
 - A page speaks the language of its address, and says honestly what is available.
 - Figma files, pages and layers have English names, with an English caption below each Chinese screen.
 
-All tools follow this file. `CLAUDE.md` only imports it.
+All tools follow this file. `CLAUDE.md` only imports it. Older pages speak of a PM, Tech Lead, Writer or Developer: read those as the main session, and a Final Reviewer as the reviewer.

@@ -22,4 +22,4 @@ Support both sequential reading and entry through a concrete problem. Keep one c
 
 ## Handoff
 
-Each owner reports the agreed stage through `docs/handoffs/`, using the existing template. Coordinator reads the actual materials and evidence. Follow [file ownership and handoff](collaboration.md) for shared documents, diagrams and implementation. This historical synchronization record is not authorization for another stage, installation, commits or publication.
+Each owner reports the agreed stage through `docs/handoffs/`, using the existing template. Coordinator reads the actual materials and evidence. Follow [file ownership and handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md) for shared documents, diagrams and implementation. This historical synchronization record is not authorization for another stage, installation, commits or publication.

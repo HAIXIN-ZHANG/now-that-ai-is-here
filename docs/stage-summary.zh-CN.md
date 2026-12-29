@@ -16,8 +16,8 @@
 
 ## 怎么干活
 
-- **角色：** PM、设计、交付负责人、写作、开发，再加一组模拟读者，详见[角色卡](roles/)。
-- **谁来担任：** 由[团队配置](team.md)决定。现在是 Claude 加 Codex 的双 AI 模式，只有 Codex 时也能照样运作。
+- **角色：** PM、设计、交付负责人、写作、开发，再加一组模拟读者，详见[角色卡](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/tree/3647cd994d451eef84f2ac21ab65d83120928b51/docs/roles)。
+- **谁来担任：** 由[团队配置](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/team.md)决定。现在是 Claude 加 Codex 的双 AI 模式，只有 Codex 时也能照样运作。
 - **规则：** 执行的人不审自己的东西；模拟读者只提假设，不算验收；语气最后由作者把关；发布和合并都需要作者授权。
 
 ## 先后顺序（作者，11 月 28 日）

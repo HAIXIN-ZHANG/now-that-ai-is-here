@@ -6,7 +6,7 @@
 
 - **Goal.** Project information lives in [four main documents](../../AGENTS.md): `AGENTS.md`, the PRD, the roadmap and `docs/engineering.md`. Agents read less, and each rule is written once. Move only what still applies, in short form. Do not copy whole files together.
 - **When.** One batch follows each milestone. It fits between engineering tasks and never delays the next milestone. Only one batch may be waiting at a time. Once T-010 is ready, it goes first: stop the batch at a safe commit and update the Handoff.
-- **Who does what.** The Developer makes the list, fixes links and makes the approved deletions. The PM moves the content. The Tech Lead checks the Developer's work, and checks the PM's text against its sources. The direction group checks each step. If the PM wrote the text, the final check follows the [independence rules](../collaboration.md#independence).
+- **Who does what.** The Developer makes the list, fixes links and makes the approved deletions. The PM moves the content. The Tech Lead checks the Developer's work, and checks the PM's text against its sources. The direction group checks each step. If the PM wrote the text, the final check follows the [independence rules](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/collaboration.md#independence).
 - **Size.** Each pull request covers one subject and at most 25 old files. A larger batch uses several. Two pull requests never edit the same main document at the same time.
 
 ### Batches
@@ -88,8 +88,8 @@ After #134 migrated the links, [#135](https://github.com/HAIXIN-ZHANG/now-that-a
 | `docs/product-design-role.md` | 4 | 2 | Check the PM, Designer and Visual Designer split. Keep evidence from the original design reviews. |
 | `docs/reviews/TEMPLATE.md` | 5 | 3 | Use the [task Review](TEMPLATE.md#review) for new findings. Keep earlier verdicts at their reviewed versions. |
 | `docs/agent-notes-policy.md` | 5 | 5 | Move the live collaboration link to [document handling](../../AGENTS.md). Retain the warning about shared access. |
-| `docs/developer-sync-prompt.md` | 7 | 7 | Use the [Developer card](../roles/developer.md). Preserve the historical implementation plan. |
-| `docs/writer-sync-prompt.md` | 5 | 5 | Check the live writing plan and workflow with the Writer. Use the [Writer card](../roles/writer.md) for current duties. |
+| `docs/developer-sync-prompt.md` | 7 | 7 | Use the [Developer card](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/roles/developer.md). Preserve the historical implementation plan. |
+| `docs/writer-sync-prompt.md` | 5 | 5 | Check the live writing plan and workflow with the Writer. Use the [Writer card](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/roles/writer.md) for current duties. |
 | `docs/handoffs/TEMPLATE.md` | 11 | 7 | Check both writing entry points against the [task Handoff](TEMPLATE.md#where-it-stands). Preserve historic briefs. |
 | `docs/coordination.md` | 106 | 99 | Move live assignments to the [queue](README.md). Keep evidence links on their original sections. Resolve the two mixed references in the content contract last. |
 

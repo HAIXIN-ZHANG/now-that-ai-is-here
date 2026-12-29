@@ -1,6 +1,6 @@
 # Exact chapter-title search — affected review
 
-Coordinator/Reviewer, 2026-11-19 Australia/Perth. [Developer handoff](../handoffs/developer/m2-exact-title-search.md). Candidate in `/private/tmp/vctw-m2-exact-title-search`, based on integrated main `7fcb8c404243b6cee043c8cf92debf387ab74a06`. No release was included in this review.
+Coordinator/Reviewer, 2026-11-19 Australia/Perth. [Developer handoff](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/3647cd994d451eef84f2ac21ab65d83120928b51/docs/handoffs/developer/m2-exact-title-search.md). Candidate in `/private/tmp/vctw-m2-exact-title-search`, based on integrated main `7fcb8c404243b6cee043c8cf92debf387ab74a06`. No release was included in this review.
 
 ## Baseline and first feedback
 
