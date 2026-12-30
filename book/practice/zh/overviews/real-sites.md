@@ -1,6 +1,6 @@
 ---
 id: real-sites
-checked: 2026-12-30
+checked: 2026-12-31
 ---
 ## 全貌 · 真实网站里常有的
 
@@ -25,6 +25,7 @@ checked: 2026-12-30
 - **实时更新：** 不用刷新，新的消息自己到页面上。
 - **GraphQL 和 Redux Toolkit：** 一个管怎么去拿数据，一个管拿来的数据放在哪儿。不是每一页都要用。
 - **看着它：** 错误有人知道，包有人升，钥匙漏了有人换。
+- **功能开关：** 代码先放上去，客人还看不见。哪天开，先给谁开，另外再定。
 
 ### 讲的顺序
 
@@ -36,6 +37,7 @@ checked: 2026-12-30
 | 4 | 客人开着页面等。线断了再接上，要从漏掉的那一句接着说 | 一分钟晚一点也没关系，还要一直连着吗？ |
 | 5 | 一页要好几样东西，可以一次拿齐。同一个数只存一份，几个地方都去看它 | 状态是 200，页面却是空的，去哪儿看？ |
 | 6 | 出了错自己先知道，升级一次只升一个，钥匙进过提交记录，就当它已经漏了 | 每个错都响一声，为什么反而没人看了？ |
+| 7 | 新的功能写好了，还不到开张的日子。代码先上去，外面包一个开关，先给一两个人试，不对马上关 | 开关关着，网页上那一栏没了。有人还是交了过来，收不收？ |
 
 ### 答案要点（只给 AI 看）
 
@@ -45,6 +47,7 @@ checked: 2026-12-30
 4. 不用。隔一会儿问一次就行，简单，断了自己也会好。
 5. 看回来的内容。GraphQL 常常把拿不到的写在 `errors` 里，状态还是 200。
 6. 吵得多了，大家就把声音关了。同一种归成一件，头一回见到，或者忽然变多，再响。
+7. 不收，也要告诉他为什么。那一页可能是关掉以前打开的，所以收的地方要自己再看一次。已经收下的，照样做完。
 
 ### 容易误会的地方（只给 AI 看）
 
@@ -59,4 +62,4 @@ checked: 2026-12-30
 
 ### 依据
 
-[OWASP：上传文件](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)、[Stripe：同一个请求重发，只算一次](https://docs.stripe.com/api/idempotent_requests)、[Stripe：Webhooks](https://docs.stripe.com/webhooks)、[MDN：使用服务器推送事件](https://developer.mozilla.org/zh-CN/docs/Web/API/Server-sent_events/Using_server-sent_events)、[GraphQL：执行，和拿到一半的结果](https://graphql.org/learn/response/)
+[OWASP：上传文件](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)、[Stripe：同一个请求重发，只算一次](https://docs.stripe.com/api/idempotent_requests)、[Stripe：Webhooks](https://docs.stripe.com/webhooks)、[MDN：使用服务器推送事件](https://developer.mozilla.org/zh-CN/docs/Web/API/Server-sent_events/Using_server-sent_events)、[GraphQL：执行，和拿到一半的结果](https://graphql.org/learn/response/)、[Feature Toggles](https://martinfowler.com/articles/feature-toggles.html)

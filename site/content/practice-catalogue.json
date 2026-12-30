@@ -2587,7 +2587,7 @@
           {
             "name": "上了线，还得有人看着",
             "start": 7,
-            "end": 8
+            "end": 9
           }
         ]
       },
@@ -2637,6 +2637,12 @@
         {
           "id": "real-sites-one-update-and-one-leaked-key",
           "title": "升一个包，换一把钥匙，都别顺手",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "real-sites-ship-it-now-switch-it-on-later",
+          "title": "代码先上去，晚点再打开：功能开关",
           "level": "intermediate",
           "advice": "common"
         }

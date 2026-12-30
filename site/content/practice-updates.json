@@ -3,6 +3,7 @@
     {
       "date": "2027-01-01",
       "new": [
+        "real-sites-ship-it-now-switch-it-on-later",
         "command-line-a-port-is-taken",
         "docker-nginx-in-front-of-the-app",
         "git-check-before-each-commit",
@@ -699,6 +700,7 @@
     "real-sites-three-panels-three-numbers": "steps:6cb489 code:8ec064 goals:4d6711 facts:1dc942",
     "real-sites-know-about-errors-before-customers-call": "steps:620ccb code:e5a150 goals:226682 facts:277b2e",
     "real-sites-one-update-and-one-leaked-key": "steps:dc15be code:06abdd goals:f0dcd5 facts:9c7ede",
+    "real-sites-ship-it-now-switch-it-on-later": "steps:bf5ac8 code:3f3a8c goals:a95e80 facts:4fa7bb",
     "python-install-python-and-run-your-first-file": "steps:ea8c4a code:3d46e1 goals:6b41fc facts:b466e1",
     "python-virtual-environments-and-installing-packages-with-uv": "steps:4df9fc code:88888f goals:bfd3aa facts:3a40a9",
     "python-variables-strings-and-indentation": "steps:3354a3 code:08eecb goals:1370a1 facts:8d1961",
