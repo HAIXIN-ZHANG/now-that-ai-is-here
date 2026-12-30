@@ -19,8 +19,11 @@ function shelfPlace(chapters: readonly ReadingLocator[], locale: Locale, { chapt
 export function placeLabel(item: { id: BookId; chapters: readonly ReadingLocator[] }, locale: Locale, chapter?: ReadingLocator) {
   const zh = locale === 'zh';
   if (!inCatalogue(item.id)) return shelfPlace(item.chapters, locale, chapter);
-  const number = chapter && item.chapters.indexOf(chapter);
-  return number && number !== item.chapters.length - 1
+  const at = chapter && item.chapters.indexOf(chapter), middle = at && at !== item.chapters.length - 1;
+  // An essay added later has no number, and those after it keep theirs.
+  if (middle && chapter.number === null) return zh ? '新添的一篇' : 'A newer essay';
+  const number = middle ? chapter.number ?? at : at;
+  return middle
     ? zh ? '第 ' + number + (item.id === 'life' ? ' 篇' : ' 章')
       : (item.id === 'life' ? 'Essay ' : 'Chapter ') + number
     : number ? (zh ? '尾声' : item.id === 'work' ? 'Closing' : 'Afterword') : (zh ? '序' : 'Preface');

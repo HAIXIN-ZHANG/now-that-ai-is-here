@@ -8,7 +8,7 @@ import { VolumeTwoDownload } from './series-footer.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, Fragment } from 'react';
-import { bookCatalog, hasEdition, inCatalogue, openEdition, readingRoot, type BookId } from '../config/books.ts';
+import { bookCatalog, inCatalogue, openEdition, readingRoot, type BookId } from '../config/books.ts';
 import { bookSelectionPath, getMessages, localePath, type Locale } from '../config/i18n.ts';
 import { shelfName, shelfPath } from '../config/shelf-section.ts';
 import { readingMetadata, updatesText } from '../config/page-metadata.ts';
@@ -77,11 +77,11 @@ function findPage(locale: Locale, reading: string[]) {
 
 const isEntrance = ({ bookId, locale, route }: PreviewPage) => route === previewRoot(bookId, locale);
 
-function alternate({ bookId, locale, route }: PreviewPage) {
+function alternate({ locale, route }: PreviewPage) {
   const other = locale === 'zh' ? 'en' : 'zh';
   const target = locale === 'zh' ? route.slice(3) : '/zh' + route;
-  // A shelf book can have more chapters in one language than in the other.
-  if (inCatalogue(bookId) ? !hasEdition(bookId, other) : !pages(other).some(item => item.route === target && !item.notice)) return;
+  // A book can have more texts in one language than in the other.
+  if (!pages(other).some(item => item.route === target && !item.notice)) return;
   return target;
 }
 
@@ -162,7 +162,7 @@ function groups(edition: ReaderEdition, current?: string): ChapterNavigationGrou
       result.push(group);
     }
     const title = (row.number === null ? (!row.source && row.label ? row.label + ' · ' : '') : row.label + ' · ') + row.title;
-    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : row.draft ? getMessages(locale).draft : '', status: 'available' as const,
+    const entry = row.source ? { id: row.slug, title, availability: current === row.slug ? (locale === 'zh' ? '正在读' : 'Reading now') : row.draft ? getMessages(locale).draft : row.kind === 'essay' && row.number === null ? row.label : '', status: 'available' as const,
       href: readingRoot(bookId, locale) + row.slug + '/', current: current === row.slug }
       : { id: row.slug, title, availability: '写作中', status: 'planned' as const };
     group.chapters = [...group.chapters, entry];

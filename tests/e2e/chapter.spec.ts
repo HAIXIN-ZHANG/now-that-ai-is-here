@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
-import { at, byId, computer, expect, expectNoSidewaysScroll, expectReadable, fragment, isSafari, open, phone, ready, stored, tabKey, test } from './reader.ts';
+import { previewEditions } from '../../site/content/preview-books.ts';
+import { readingKey } from '../../site/reading-progress/store.ts';
+import { at, byId, computer, expect, expectNoSidewaysScroll, expectReadable, fragment, isSafari, open, phone, place, ready, store, stored, tabKey, test } from './reader.ts';
 
 const browser = '/zh/read/browser-foundations/', nextChapter = '/zh/read/p1-course-boundaries/';
 const sheet = (page: Page, name: string) => page.locator(`dialog[data-sheet="${name}"]`);
@@ -85,6 +87,33 @@ test('next and previous go through the chapters of each book', { tag: '@smoke' }
     await expect(page.locator('.chapter-pagination a[rel="next"]')).toHaveCount(0);
     await page.locator('.pagination-index').click();
     await expect(page).toHaveURL(at(contents!));
+  }
+});
+
+test('an essay without a number is read in its place and offers no English page', async ({ page }) => {
+  const root = '/zh/books/everyday-life/read/';
+  for (const [before, slug, after] of [['essay-29', 'one-dish', 'essay-30'], ['essay-50', 'oven-clock', 'essay-51']]) {
+    await open(page, root + before + '/');
+    await page.locator('.chapter-pagination a[rel="next"]').click();
+    await expect(page).toHaveURL(at(root + slug + '/'));
+    await expectReadable(page.locator('article h1'));
+    await expect(page.locator('.chapter-number')).toHaveCount(0);
+    await expect(page.locator('a[hreflang="en"]')).toHaveCount(0);
+    await page.locator('.chapter-pagination a[rel="next"]').click();
+    await expect(page).toHaveURL(at(root + after + '/'));
+    await expect(page.locator('.chapter-number')).toHaveText(String(Number(after!.slice(-2))));
+    await page.locator('.chapter-pagination a[rel="prev"]').click();
+    await expect(page).toHaveURL(at(root + slug + '/'));
+  }
+  await open(page, root);
+  await expect(page.locator('.available-chapters a[href$="/one-dish/"]')).toContainText('新添');
+  // The card that goes on reading must not count places, or every later number would be wrong.
+  for (const [slug, label] of [['essay-29', '第 29 篇'], ['one-dish', '新添的一篇'], ['essay-30', '第 30 篇'], ['essay-52', '第 52 篇'], ['closing', '尾声']]) {
+    const { sha256 } = previewEditions().find(book => book.bookId === 'life' && book.locale === 'zh')!.entries.find(row => row.slug === slug)!;
+    await open(page, '/zh/books/everyday-life/');
+    await store(page, { [readingKey('life', 'zh')]: place(slug!, sha256!) });
+    await page.reload();
+    await expect(page.locator('.resume-card')).toContainText(label!);
   }
 });
 

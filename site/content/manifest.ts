@@ -7,6 +7,8 @@ export type ChapterEntry = {
   slug: string;
   title: string;
   order: number;
+  /** Set when the number is not the place in the book. Null means that the text has none. */
+  number?: number | null;
   part: number;
   source: string;
   sha256: string;
@@ -311,7 +313,8 @@ export function chapterNeighbors(entries: readonly ChapterEntry[], chapter: Chap
   return { previous: chapters[index - 1], next: chapters[index + 1] };
 }
 
-export function chapterNumber(chapter: Pick<ChapterEntry, 'order' | 'part'> & { bookId?: BookId }): number | undefined {
+export function chapterNumber(chapter: Pick<ChapterEntry, 'order' | 'number' | 'part'> & { bookId?: BookId }): number | undefined {
+  if (chapter.number !== undefined) return chapter.number ?? undefined;
   return chapter.part === 0 || chapter.part === 9 && chapter.bookId !== 'life' ? undefined : chapter.order - 1;
 }
 

@@ -4,7 +4,8 @@ import test from 'node:test';
 import { bookCatalog } from '../site/config/books.ts';
 import { published } from '../site/config/published.ts';
 import { publishedView, register, type Work } from '../site/config/works.ts';
-import { checkEntries, previewEditions, type PreviewEntry } from '../site/content/preview-books.ts';
+import { chapterNumber } from '../site/content/manifest.ts';
+import { checkEntries, previewChapters, previewEditions, type PreviewEntry } from '../site/content/preview-books.ts';
 
 // An invented work. Real unpublished text never belongs in this public repository.
 const story: Work = {
@@ -73,4 +74,19 @@ test('an edition opens whole, in its own words, with its drafts labelled', () =>
     [changed(4, { title: original[4].title }), /Not the piece of the original at guide\/en\/04/],
     [english.map(row => ({ ...row, partTitle: original[row.order].partTitle })), /Not the piece of the original at guide\/en\/01/],
   ] as const) assert.throws(() => checkEntries(rows, 'guide/en', drafts, original), reason);
+});
+
+test('an essay added later has no number, moves no other address and can wait for its translation', () => {
+  const [zh, en] = (['zh', 'en'] as const).map(locale => previewEditions().find(row => row.bookId === 'life' && row.locale === locale)!.entries);
+  const added = zh.filter(row => row.kind === 'essay' && row.number === null);
+  assert.deepEqual(added.map(({ slug }) => [slug, en.some(row => row.slug === slug)]), [['one-dish', false], ['oven-clock', false]]);
+  checkEntries(zh, 'life/zh');
+  checkEntries(en, 'life/en', [], zh);
+  const changed = (slug: string, change: Partial<PreviewEntry>) => zh.map(row => row.slug === slug ? { ...row, ...change } : row);
+  for (const rows of [changed('one-dish', { slug: 'essay-53' }), changed('one-dish', { label: '' }), changed('essay-30', { slug: 'essay-31', number: 31 }), zh.filter(row => row.number !== 30)]) {
+    assert.throws(() => checkEntries(rows, 'life/zh'));
+  }
+  assert.throws(() => checkEntries(en.filter(row => row.number !== 52), 'life/en', [], zh), /Not the pieces of the original/);
+  assert.deepEqual(previewChapters(previewEditions().find(row => row.bookId === 'life' && row.locale === 'zh')!).filter(({ entry }) => ['essay-29', 'one-dish', 'essay-30', 'essay-52'].includes(entry.id))
+    .map(({ entry }) => chapterNumber(entry)), [29, undefined, 30, 52]);
 });

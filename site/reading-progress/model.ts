@@ -4,7 +4,7 @@ export type ReadingLocator = {
   chapterId: string; title: string; href: string; sourceHash: string;
   previous?: { sourceHash: string; verified: readonly string[] };
   headings: readonly { id: string; title: string }[];
-  /** The number shown for a shelf chapter, or null for a preface and a book in one piece. Its address can hold another. */
+  /** The number shown for a shelf chapter or an essay, or null for a preface, a book in one piece and an essay added later. Its address can hold another. */
   number?: number | null;
 };
 export type ReadingPoint = { passageId: string | null; fraction: number };

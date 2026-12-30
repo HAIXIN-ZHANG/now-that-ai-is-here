@@ -30,13 +30,14 @@ function readFile(source: string) {
   return readFileSync(file);
 }
 
-function hasExpectedSlug({ bookId, slug }: PreviewEntry, order: number, last: number) {
+function hasExpectedSlug({ bookId, slug, number }: PreviewEntry, order: number, last: number) {
   if (bookId === 'life' || bookId === 'guide') {
     if (order === 0) return slug === 'opening';
     if (order === last) return slug === 'closing';
   }
-  // Volume II names its essays by number. Another work chooses its own slugs.
-  return bookId === 'life' ? slug === 'essay-' + String(order).padStart(2, '0') : /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+  // Volume II names its essays by number. One added later has no number, so that no other address moves, and a slug of its own.
+  if (bookId === 'life' && number !== null) return slug === 'essay-' + String(number).padStart(2, '0');
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && !/^essay-\d/.test(slug);
 }
 
 const pieceLabels: Record<Locale, { opening: string; closing: string; chapter: (number: number) => string }> = {
@@ -60,16 +61,20 @@ function isTranslationOf(row: PreviewEntry, original: PreviewEntry | undefined) 
 
 /** Refuses an edition with a piece out of place, a wrong label or a draft that does not say so. */
 export function checkEntries(entries: readonly PreviewEntry[], key: string, drafts: readonly string[] = [], original?: readonly PreviewEntry[]) {
-  if (original && original.length !== entries.length) throw new Error('Not the pieces of the original in ' + key);
+  // An essay without a number can wait for its translation.
+  const expected = original?.filter(({ kind, number, slug }) => kind !== 'essay' || number !== null || entries.some(row => row.slug === slug));
+  if (expected && expected.length !== entries.length) throw new Error('Not the pieces of the original in ' + key);
   for (const field of ['slug', 'source'] as const) {
     if (new Set(entries.map(row => row[field])).size !== entries.length) throw new Error(`Repeated ${field} in ${key}`);
   }
+  let essays = 0;
   for (const [order, row] of entries.entries()) {
     const place = key + '/' + String(order).padStart(2, '0');
     if (!row.title || !hasExpectedSlug(row, order, entries.length - 1) || !/^\d+\.md$/.test(row.source?.slice(key.length + 1) ?? '') ||
       !row.source!.startsWith(key + '/')) throw new Error('Invalid chapter at ' + place);
     if (row.draft !== (drafts.includes(row.slug) ? true : undefined) || !hasExpectedPlace(row, entries[order - 1])) throw new Error('Invalid draft status or numbering at ' + place);
-    if (original && !isTranslationOf(row, original[order])) throw new Error('Not the piece of the original at ' + place);
+    if (row.kind === 'essay' && !(row.number === null ? row.label : row.number === ++essays)) throw new Error('Invalid essay number at ' + place);
+    if (expected && !isTranslationOf(row, expected[order])) throw new Error('Not the piece of the original at ' + place);
   }
 }
 
@@ -137,7 +142,7 @@ export function previewChapters(edition: PreviewEdition): LoadedChapter[] {
     return [{
       ...parsed, entry: {
         id: row.slug, bookId: row.bookId, locale: row.locale, title: row.title, slug: row.slug,
-        order: row.order + 1, part: row.part ?? 0, source: row.source, sha256,
+        order: row.order + 1, number: row.number, part: row.part ?? 0, source: row.source, sha256,
         status: 'reviewed-draft', revision: 'revised', review: 'book/editions/index.json',
       },
     }];

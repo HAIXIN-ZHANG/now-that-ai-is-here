@@ -387,6 +387,18 @@
       "bookId": "life",
       "locale": "zh",
       "kind": "essay",
+      "title": "一共一道菜",
+      "slug": "one-dish",
+      "source": "life/zh/54.md",
+      "number": null,
+      "part": 6,
+      "partTitle": "第六辑 · AI 住在我们家",
+      "label": "新添"
+    },
+    {
+      "bookId": "life",
+      "locale": "zh",
+      "kind": "essay",
       "title": "凌晨一点，它倒是一直在",
       "slug": "essay-30",
       "source": "life/zh/30.md",
@@ -634,6 +646,18 @@
       "part": 10,
       "partTitle": "第十辑 · 那个下午，我想留给自己",
       "label": "50"
+    },
+    {
+      "bookId": "life",
+      "locale": "zh",
+      "kind": "essay",
+      "title": "烤箱怎么慢了？",
+      "slug": "oven-clock",
+      "source": "life/zh/55.md",
+      "number": null,
+      "part": 10,
+      "partTitle": "第十辑 · 那个下午，我想留给自己",
+      "label": "新添"
     },
     {
       "bookId": "life",
