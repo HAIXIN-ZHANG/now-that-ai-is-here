@@ -40,6 +40,7 @@
     "frontend-testing": {"name": "Front-end testing"},
     "node-and-express": {"name": "Node.js and Express"},
     "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
+    "docker": {"name": "Docker", "overview": {"line": "There’s a new version of the app. It had better be the same old list.", "stages": ["Pack one up", "Connect it to the outside", "Start several together"]}},
     "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
     "aws": {"name": "AWS"},
     "model-basics": {"name": "Model basics"},
@@ -206,6 +207,10 @@
     "table-design-find-the-tables-and-relationships-in-a-request": "Find the tables and relationships in a request",
     "table-design-one-to-many-and-many-to-many": "One-to-many and many-to-many",
     "table-design-keep-each-fact-in-one-place": "Keep each fact in one place",
-    "table-design-delete-it-or-mark-it-deleted": "Delete it, or mark it deleted"
+    "table-design-delete-it-or-mark-it-deleted": "Delete it, or mark it deleted",
+    "docker-images-and-containers": "Images and containers",
+    "docker-write-a-dockerfile": "Write a Dockerfile",
+    "docker-ports-volumes-and-environment-variables": "Ports, volumes and environment variables",
+    "docker-run-an-app-and-its-database-with-compose": "Run an app and its database with Compose"
   }
 }
