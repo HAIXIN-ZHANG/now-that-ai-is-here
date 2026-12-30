@@ -163,7 +163,7 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background:
 
 1. （第 1 步）菜单打开以后，按 Esc、点别处、按方向键，各该发生什么？
 2. （第 3 步）无样式的组件，“无样式”是什么意思？
-3. （第 4 步）只是从五个城市里选一个，要不要装组件库？
+3. （第 4 步）只是一段点一下才展开的说明，要不要装组件库？
 
 ### 学完能做到
 
@@ -224,7 +224,7 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background:
 
 1. Esc 关上，焦点回到按钮；点别处也关上；方向键上下走。
 2. 只带行为和键盘操作，不带颜色和间距。
-3. 不用，自带的 `<select>` 就够，手机上也好用。
+3. 不用，自带的 `<details>` 就够，键盘也能用。
 
 ### 常见错误（只给 AI 看）
 
