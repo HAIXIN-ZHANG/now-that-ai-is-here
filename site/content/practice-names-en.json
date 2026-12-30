@@ -21,7 +21,7 @@
     "coding-with-ai": {"name": "Coding with AI", "note": "Know a bit, want more", "overview": {"line": "You asked for one fix and it touched six files. Do you keep it?", "stages": ["Ask well, then check", "Always have a way back", "Agree what finished means", "Let it get on with it"]}}
   },
   "lists": {
-    "command-line": {"name": "Command line and setup", "overview": {"line": "You type a line of text. How does the computer know who to call?", "stages": ["Know your way around", "Find the program"]}},
+    "command-line": {"name": "Command line and setup", "overview": {"line": "You type a line of text. How does the computer know who to call?", "stages": ["Know your way around", "Find the program", "Things you’ll meet most days"]}},
     "learning-with-ai": {"name": "Learning with AI", "overview": {"line": "It has an answer for everything. So what’s left for you to learn?", "stages": ["Ask clearly, check properly", "Hold on to what’s yours"]}},
     "javascript": {"name": "JavaScript", "overview": {"line": "A program remembers a few things, then changes them by the rules.", "stages": ["Remember things", "Write down the rules", "Keep things apart, catch what goes wrong", "Learn to wait", "Put it together"]}},
     "debugging": {"name": "Debugging", "overview": {"line": "You don’t need sharp eyes. You need to rule out half of it at a time.", "stages": ["It tells you where it hurts", "You go in and look", "It doesn’t say a word"]}},

@@ -814,6 +814,11 @@
             "name": "找得到程序",
             "start": 4,
             "end": 6
+          },
+          {
+            "name": "天天碰得上",
+            "start": 7,
+            "end": 7
           }
         ]
       },
@@ -852,6 +857,12 @@
           "id": "command-line-what-environment-variables-are",
           "title": "环境变量是什么",
           "level": "beginner",
+          "advice": "common"
+        },
+        {
+          "id": "command-line-ssh-keys",
+          "title": "SSH 钥匙：一把留下，一把交出去",
+          "level": "intermediate",
           "advice": "common"
         }
       ]
