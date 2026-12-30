@@ -55,7 +55,7 @@ The Region you write down is the door you knock on. Where it goes once it’s in
 | Within one part of the world | In one of several Regions there, all in the US, say, or all in the EU |
 | Global | Quite possibly in another commercial Region anywhere in the world |
 
-The last two are called cross-Region inference. It goes wherever there’s room, and the good thing about that’s that you’re less likely to be turned away at busy times. You can tell which kind it is by how the model’s ID begins. `us.` or `eu.` is one part of the world, `global.` is all of it, and one with nothing in front mostly stays in the Region. Not every model comes in all three.
+The last two are called cross-Region inference. It goes wherever there’s room, and the good thing about that is that you’re less likely to be turned away at busy times. You can tell which kind it is by how the model’s ID begins. `us.` or `eu.` is one part of the world, `global.` is all of it, and one with nothing in front mostly stays in the Region. Not every model comes in all three.
 
 For a little page with times tables it doesn’t matter where the sums get done. For medical records it does.
 

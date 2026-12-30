@@ -10,7 +10,7 @@ checked: 2026-12-30
 ---
 ## Explanation
 
-If you’ve ever washed your clothes by hand and then bought a washing machine, you know what it’s up to in there. Water in, rub, water out, and round again. If you haven’t, all you see’s a box that makes a noise.
+If you’ve ever washed your clothes by hand and then bought a washing machine, you know what it’s up to in there. Water in, rub, water out, and round again. If you haven’t, all you see is a box that makes a noise.
 
 What it saves you is the rubbing. What mustn’t go in is still your business. The first woolly jumper to come out small enough for a doll had it on the label, too.
 
@@ -46,7 +46,7 @@ It prints:
 {'error': 'No Rafi here, please check the name'}
 ```
 
-The part between the three quotes is usually for your colleagues, and you write it if you feel like it. Given to Strands, it becomes the description for the model. Put a line with `@tool` above the function, and it’ll fetch the rest itself. The name of the function’s the name of the tool, that text is the description, what’s under `Args:` describes the details, and `name: str` gives the type.
+The part between the three quotes is usually for your colleagues, and you write it if you feel like it. Given to Strands, it becomes the description for the model. Put a line with `@tool` above the function, and it’ll fetch the rest itself. The function’s name becomes the tool’s name, that text is the description, what’s under `Args:` describes the details, and `name: str` gives the type.
 
 When you wrote it by hand, the description and the function were in two places, and it was quite normal to change one and forget the other. Now they’re next to each other, and you have to try a bit harder to forget.
 
@@ -123,7 +123,7 @@ The jumper went to the cat downstairs in the end. It fits beautifully.
 Once I've answered “Before we start”, tell me the points below. Wait until I tell you myself that I understand and that I'm paying for it, and only then begin step 1.
 
 - This topic uses my own AWS account. **It does cost money, and I pay the bill.**
-- If I have no account yet, or no budget alert, do “Open an account: free tier, budget alerts and MFA” from the AWS list first. If that topic isn't in English yet, take me through it from AWS's own pages: which plan I'm on, MFA on the root user, a separate administrator called my-admin, and a budget alert.
+- If I have no account yet, or no budget alert, do “Open an account: free credit, budget alerts and MFA” from the AWS list first.
 - What the free plan lets me use changes. If the page says I have to upgrade for this, stop and explain it: after that, anything over the credit is really charged. Whether I upgrade is up to me.
 - Step 1 calls no model and costs nothing. After that it's charged by tokens, a question takes two or three rounds with one call each, and the whole topic comes to about fifteen calls, all short. Look up the price on the official page at the time, don't quote it from memory.
 - **Clean up afterwards.** Whatever it costs because something wasn't cleaned up, I pay as well.

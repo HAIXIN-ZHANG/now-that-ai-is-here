@@ -102,7 +102,7 @@ And one more thing. There has to be a limit to the back and forth, five times, p
 Once I've answered “Before we start”, tell me the points below. Wait until I tell you myself that I understand and that I'm paying for it, and only then begin step 1.
 
 - This topic uses my own AWS account. **It does cost money, and I pay the bill.**
-- If I have no account yet, or no budget alert, do “Open an account: free tier, budget alerts and MFA” from the AWS list first. If that topic isn't in English yet, take me through it from AWS's own pages: which plan I'm on, MFA on the root user, a separate administrator called my-admin, and a budget alert.
+- If I have no account yet, or no budget alert, do “Open an account: free credit, budget alerts and MFA” from the AWS list first.
 - What the free plan lets me use changes. If the page says I have to upgrade for this, stop and explain it: after that, anything over the credit is really charged. Whether I upgrade is up to me.
 - The first four steps use made-up answers and cost nothing. Only the last step calls a real model, charged by tokens, and a question with a tool usually takes two calls or more. Look up the price on the official page at the time, don't quote it from memory.
 - **Clean up afterwards.** Whatever it costs because something wasn't cleaned up, I pay as well.

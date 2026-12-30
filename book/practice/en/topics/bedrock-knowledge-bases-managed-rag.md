@@ -90,7 +90,7 @@ It’s built from several things: the knowledge base, your bucket, the role it m
 Once I've answered “Before we start”, tell me the points below. Wait until I tell you myself that I understand and that I'm paying for it, and only then begin step 1.
 
 - This topic uses my own AWS account. **It does cost money, and I pay the bill.**
-- If I have no account yet, or no budget alert, do “Open an account: free tier, budget alerts and MFA” from the AWS list first. If that topic isn't in English yet, take me through it from AWS's own pages: which plan I'm on, MFA on the root user, a separate administrator called my-admin, and a budget alert.
+- If I have no account yet, or no budget alert, do “Open an account: free credit, budget alerts and MFA” from the AWS list first.
 - What the free plan lets me use changes. If the page says I have to upgrade for this, stop and explain it: after that, anything over the credit is really charged. Whether I upgrade is up to me.
 - A managed knowledge base is charged every month by how much is stored in it, and again for every search. Having it write the answer costs more, because one question may search several times behind the scenes, and if I choose the model myself, its tokens come on top. This topic puts in three tiny files and searches about ten times. The kind I look after myself needs a separate vector store, and some of those are charged even when nobody uses them, so this topic doesn't choose it. Look up the prices on the official page at the time, don't quote them from memory.
 - **Clean up afterwards.** Whatever it costs because something wasn't cleaned up, I pay as well.
@@ -196,7 +196,7 @@ This is the first thing to do when we finish, before the chat gets closed. Have 
 
 **Step 1**
 
-To do RAG yourself you cut up the text, turn the pieces into vectors, store them, search when a question comes, put the passages in the prompt and write the answer. Managed takes care of everything in the middle. There are two kinds. Managed looks after the storage as well. With customer-managed the vector store is yours, and so are its cost and upkeep. AWS recommends the managed kind. Hints: Draw “file” and “answer” first, then fill in the middle. Which steps are done before anybody asks anything? Which have to be done for every question?
+To do RAG yourself you cut up the text, turn the pieces into vectors, store them, search when a question comes, put the passages in the prompt and write the answer. Managed takes care of everything in the middle. There are two kinds. Managed looks after the storage as well. With customer-managed the vector store is yours, and so are its cost and upkeep. For a new one, AWS recommends starting with the managed kind. Hints: Draw “file” and “answer” first, then fill in the middle. Which steps are done before anybody asks anything? Which have to be done for every question?
 
 Ask before moving on: The rules have changed. You only change the file in S3. Does it know straight away?
 
