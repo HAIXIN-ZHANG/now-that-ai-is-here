@@ -278,7 +278,7 @@ def downgrade():
 import os
 import tempfile
 
-# 测试用自己的库和自己的钥匙，写在最前面，后面导入的程序才看得到。
+# 测试用自己的库和自己的密钥，写在最前面，后面导入的程序才看得到。
 os.environ["DATABASE_URL"] = "sqlite:///" + tempfile.mkdtemp() + "/test.db"
 os.environ["TEACHER_KEY"] = "test-key"
 
@@ -383,7 +383,7 @@ uv run alembic upgrade head
 TEACHER_KEY=practice uv run fastapi dev app/main.py
 ```
 
-- 在 `http://127.0.0.1:8000/docs` 里试。老师那一页的 `x-teacher-key` 填 `practice`。这个词只是练习用的，真的钥匙不写在命令里，也不发给 AI。
+- 在 `http://127.0.0.1:8000/docs` 里试。老师那一页的 `x-teacher-key` 填 `practice`。这个词只是练习用的，真的密钥不写在命令里，也不发给 AI。
 - 只改了收的那一处，忘了存，接口照样回 201，老师那里却是 `null`。这个不报错，要他自己看见。
 - 必讲：`None` 是没问过，`""` 是问了，说没有。何老师要靠这个打电话。
 - 过关前问：为什么不写成必填？
@@ -391,7 +391,7 @@ TEACHER_KEY=practice uv run fastapi dev app/main.py
 
 **第 3 步**
 - 先跑原来的两条测试，全绿。问他：可以合进去了吗？
-- 再请他用没有钥匙的样子，去看 `/courses/英语/names`。让他自己说出看见了什么。
+- 再请他用没有密钥的样子，去看 `/courses/英语/names`。让他自己说出看见了什么。
 - 必讲：那个接口写着 `-> list[Signup]`，表里有什么就交什么。它不是这次写错的，是这次才看得出来。
 - 提示：① 给门口单独写一个模型，只点两样的名。 ② 写在 `response_model` 里。 ③ 测试看的是有哪几栏，不是有没有“花生”，这样以后再加一栏也守得住。
 - 先写测试，看它红，再改。
@@ -463,7 +463,7 @@ def test_the_door_shows_names_only(client):
 - `ModuleNotFoundError: No module named 'app'`：不在 `ticket` 里，或者敲的是 `pytest`。写成 `python -m pytest`，它会把现在的文件夹也算进去。
 - `no such column: signup.allergy`：改了类，迁移还没跑。
 - 测试绿，自己打开却报错：测试用的是另一个库，每次从头跑迁移；自己的 `school.db` 要自己 `upgrade`。
-- 打开老师那一页是 500，日志里有 `KeyError: 'TEACHER_KEY'`：开服务器的时候没有给钥匙。
+- 打开老师那一页是 500，日志里有 `KeyError: 'TEACHER_KEY'`：开服务器的时候没有给密钥。
 - 把老的两个人都填成“无”。没有问过，不能替他们说。
 - 顺手把别的地方也改漂亮了。放到另一个 PR 里，不然看的人找不到这张票在哪儿。
 
