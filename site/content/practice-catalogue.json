@@ -818,7 +818,7 @@
           {
             "name": "天天碰得上",
             "start": 7,
-            "end": 7
+            "end": 8
           }
         ]
       },
@@ -863,6 +863,12 @@
           "id": "command-line-ssh-keys",
           "title": "SSH 钥匙：一把留下，一把交出去",
           "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "command-line-find-a-line-with-grep-and-jq",
+          "title": "在一堆文件里找一句话：grep、管道和 jq",
+          "level": "beginner",
           "advice": "common"
         }
       ]
