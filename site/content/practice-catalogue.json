@@ -6,11 +6,11 @@
     "react-signup": "`react-signup` 文件夹。React、React 项目常用的东西、Design System 和前端测试这四组都用它，和 `course-signup` 分开放，没有的，AI 会带你建",
     "signup-api": "`signup-api` 文件夹。Node.js 和 Express 这一组都用它，每个主题新建自己的文件；设计接口和 Prisma 的几个主题，也在里面各开一个小文件夹。没有的，AI 会带你建",
     "signup-db": "`signup-db` 文件夹。SQL 和 Postgres、设计表、数据仓库、dbt、定时跑这几组都用它，放写好的 SQL。没有的，先做“装 Postgres，连上去”，那里会带你建",
-    "docker-signup": "`docker-signup` 文件夹。Docker 这一组从写 Dockerfile 开始都用它，每个主题在里面新建一个小文件夹，没有的，AI 会带你建",
+    "docker-signup": "`docker-signup` 文件夹。Docker 这一组从写 Dockerfile 开始都用它，Airflow 这一组也放在里面，每个主题在里面新建一个小文件夹，没有的，AI 会带你建",
     "ci-signup": "`ci-signup` 文件夹，也是 GitHub 上一个公开的练习仓库。CI/CD 这一组都用它，没有的，AI 会带你建好、推上去",
     "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock、第一次调用、Strands 和比模型都用它",
     "aws-practice": "`aws-practice` 文件夹，在 AWS 网页的 CloudShell 里。主题里说可以在自己电脑上做的，就建在电脑上。没有就照起始代码新建",
-    "python-practice": "`python-practice` 文件夹，专放 Python 小练习，没有就新建",
+    "python-practice": "`python-practice` 文件夹，专放 Python 小练习，Spark 的也放在里面，没有就新建",
     "fastapi-signup": "`fastapi-signup` 文件夹。FastAPI 这一组都用它，没有的，AI 会带你建",
     "room-desk": "`room-desk` 文件夹，订会议室的小系统。像上班一样做这一组都用它，没有的，AI 会带你造一个",
     "docs-assistant": "`docs-assistant` 文件夹，搬家公司的文件助手。这一组都用它，每个主题各造一份，AI 会带你造",
@@ -744,7 +744,9 @@
         "pandas",
         "warehouse",
         "dbt",
-        "cron"
+        "cron",
+        "airflow",
+        "spark-and-delta"
       ],
       "overview": {
         "line": "报表上的数，敢不敢拿去跟银行对？",
@@ -767,7 +769,12 @@
           {
             "name": "明天还要对",
             "start": 10,
-            "end": 11
+            "end": 12
+          },
+          {
+            "name": "一台电脑放不下了",
+            "start": 13,
+            "end": 13
           }
         ]
       }
@@ -3599,6 +3606,80 @@
         {
           "id": "cron-who-notices-when-it-did-not-run",
           "title": "没有消息：它没跑，谁会知道",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "airflow",
+      "name": "Airflow：到哪一步了",
+      "field": "数据",
+      "overview": {
+        "line": "有哪几步，谁等谁，断了从哪里接着来。",
+        "stages": [
+          {
+            "name": "看得见断在哪",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "敢重跑，也敢改",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "airflow-the-morning-steps-one-by-one",
+          "title": "饺子到哪一步了：把早上那条流程搬进 Airflow",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "airflow-retries-backfills-and-safe-reruns",
+          "title": "浇过没有：重试、补跑，和重跑不翻倍",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "airflow-tell-someone-and-test-a-change",
+          "title": "鱼竿上的铃铛：出事有人知道，改了先试",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "spark-and-delta",
+      "name": "Spark",
+      "field": "数据",
+      "overview": {
+        "line": "一台电脑放不下的表，分给很多台一起算。先看用不用得着。",
+        "stages": [
+          {
+            "name": "什么时候才动手",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "慢在哪",
+            "start": 2,
+            "end": 2
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "spark-nothing-happens-until-you-ask",
+          "title": "说了三个星期的车库：Spark 和 pandas 差在哪",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "spark-why-is-it-slow",
+          "title": "王字窗口的队：Spark 慢在哪",
           "level": "intermediate",
           "advice": "common"
         }
