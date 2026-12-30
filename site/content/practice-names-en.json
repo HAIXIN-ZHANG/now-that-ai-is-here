@@ -702,6 +702,51 @@
           "Somebody changed it, somebody wants to"
         ]
       }
+    },
+    "docs-assistant": {
+      "name": "Build a company document assistant",
+      "overview": {
+        "line": "In Python. Ask about a company rule, and it answers and shows you which file. What you mustn’t see, you can’t find, and before it touches anything it waits for a yes.",
+        "stages": [
+          "Get it running",
+          "The right answer, for the right person",
+          "Let it act, let others ask",
+          "Ready to go live"
+        ]
+      }
+    },
+    "spark-and-delta": {
+      "name": "Spark and Delta",
+      "overview": {
+        "line": "When a table gets big, share it out over a lot of machines. When a change goes wrong, turn back the page.",
+        "stages": [
+          "Share the work out",
+          "Change it, and be able to go back",
+          "Take it somewhere else to run"
+        ]
+      }
+    },
+    "images-and-sound": {
+      "name": "Pictures and sound",
+      "overview": {
+        "line": "It can see, draw and hear. All three need checking.",
+        "stages": [
+          "Look and draw",
+          "Listen and talk"
+        ]
+      }
+    },
+    "kubernetes": {
+      "name": "Kubernetes: lots of copies, and somebody always watching",
+      "overview": {
+        "line": "It says four soldiers on stage. One goes down. Who sends on the next?",
+        "stages": [
+          "What it watches for you",
+          "Findable, and easy to change",
+          "A new version, and nobody notices",
+          "Write it once, use it twice, and find out what’s wrong"
+        ]
+      }
     }
   },
   "topics": {
@@ -1105,6 +1150,39 @@
     "terraform-the-state-file": "A notebook called state: lose it, and nothing’s gone but knowing what’s yours",
     "terraform-variables-and-modules": "Variables and modules: you drop one hall, so why do all three go?",
     "terraform-changed-by-hand": "Somebody changed it by hand: do you go by that, or by the list?",
-    "terraform-check-a-plan-in-ci": "Let a machine read the plan first: what it can stop, and what it can’t"
+    "terraform-check-a-plan-in-ci": "Let a machine read the plan first: what it can stop, and what it can’t",
+    "calling-models-easy-questions-to-a-cheaper-model": "Easy questions to the cheaper model, hard ones to the good one",
+    "ai-quality-judge-an-agent-by-its-steps": "Right isn’t enough: judge an agent by its steps",
+    "tools-rag-and-agents-read-scanned-forms-and-ask-a-person": "Scanned forms: when it isn’t sure, ask a person",
+    "bedrock-the-same-ideas-on-azure-and-sagemaker": "The same ideas on Azure and SageMaker, under other names (ideas only)",
+    "agents-in-production-records-a-company-needs": "When a company uses AI: what to keep on record",
+    "python-ai-start-the-project": "A script for one person, now for the whole company",
+    "python-ai-take-files-in": "Load the files, and swap only the one that changed",
+    "python-ai-search-what-you-may-see": "What they mustn’t see, they can’t even find",
+    "python-ai-answer-with-sources": "It answers, and it can show you where it says so",
+    "python-ai-agent-that-waits": "Before it touches anything, it stops and waits for a yes",
+    "python-ai-offer-it-through-mcp": "Let other AI tools ask as well",
+    "python-ai-questions-as-a-gate": "One sentence changed in the prompt: twenty questions first",
+    "python-ai-after-release": "After it goes live: what to watch, and what to do when the model stops",
+    "delta-merge-history-and-new-columns": "Pop’s address book: how to change a Delta table, and how to go back",
+    "lakehouse-from-raw-files-to-a-report": "Grit in the leeks: from raw files to a report, one layer at a time",
+    "databricks-move-the-tables-off-your-laptop": "The kitchen at the surf club: move the morning run to Databricks",
+    "docker-put-nginx-in-front-of-the-app": "Ask at the front desk: Nginx in front of your app",
+    "browser-and-dom-a-small-database-in-the-browser": "IndexedDB: a small database in the browser",
+    "browser-and-dom-write-offline-send-later": "Write it down now, send it later, never twice",
+    "images-and-sound-read-a-photo-and-check-it": "Read a photo, then check what it read",
+    "images-and-sound-a-picture-made-to-order": "Order a picture: say what you want, check it, label it",
+    "images-and-sound-speech-to-text": "Turn a recording into words, then listen again",
+    "images-and-sound-talk-to-it-waiting-and-interrupting": "Talk to it: how long to wait, and when to stop",
+    "local-models-run-one-and-see-what-fits": "Run a model on your own computer, and see first whether it fits",
+    "local-models-one-way-to-call-them-all": "Call it from a program, the same way as the one you pay for",
+    "local-models-smaller-numbers": "Rougher numbers: what quantization saves, and what it loses",
+    "kubernetes-what-it-takes-over-from-compose": "From Compose to Kubernetes: what it takes off your hands",
+    "kubernetes-pods-and-deployments": "Pods and Deployments: always four soldiers on stage",
+    "kubernetes-service-and-ingress": "The switchboard and the front gate: Services and Ingress",
+    "kubernetes-settings-and-secrets": "Where settings and passwords go: you changed a word, so why’s nothing different?",
+    "kubernetes-ready-alive-and-limits": "Alive, ready, and a limit: the database had a rest, so why did the whole site go down?",
+    "kubernetes-roll-out-and-roll-back": "A new version, and back again: one zero too many, and 45 customers saw it",
+    "kubernetes-helm-one-pattern-two-halls": "Helm: one pattern, two halls"
   }
 }
