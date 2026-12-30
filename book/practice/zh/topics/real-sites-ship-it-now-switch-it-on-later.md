@@ -25,22 +25,23 @@ checked: 2026-12-31
 
 ### 先亮给自己人看
 
-闸不只有开和关。面包店要在网上卖生日蛋糕，先只给店里的人看：
+一个闸管一样东西，上面贴着名字。面包店要在网上卖生日蛋糕：
 
 ```js
-const switches = { cakes: ['店里的人'] };
-const isOn = (name, who) => switches[name] === 'on' || (switches[name]?.includes(who) ?? false);
+const switches = { cakes: true };
 
-console.log(isOn('cakes', '店里的人'), isOn('cakes', '客人'), isOn('caeks', '店里的人'));
+console.log(switches.cakes === true, switches.caeks === true);
 ```
 
 打印出来：
 
 ```text
-true false false
+true false
 ```
 
-第三个是名字打错了。没有这个闸，就当它关着。拿不准的时候，宁可还是老样子，不要忽然亮出一个没做好的东西。
+第二个是名字打错了。它不报错，只是那个闸怎么推，灯都不亮。
+
+开的时候，也不一定一下子给所有人。先只给店里的人看。
 
 店里的人用了几天，没事，再开给一小部分客人，再开给所有人。只开给一部分的时候，同一个人每次来，答案要一样。早上看见蛋糕，下午又没了，他会以为自己眼花。所以按他的编号来算，不是每次扔骰子。
 
