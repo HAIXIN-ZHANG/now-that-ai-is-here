@@ -70,7 +70,7 @@ And then there’s the one where you call out and the kitchen doesn’t make a s
 
 Was the door shut, and they never heard? Or did they hear, and they’re plating it up right now, and the exhaust fan drowned out the answer? Write “Order failed, please try again” at this point and you’re making up a line for the kitchen. It’s more honest to say you heard nothing back and you don’t know if the order went in.
 
-If they call it out again, will there be two plates? That’s up to the kitchen. Last time you put a rule on your list, one row for one name in one course, and this is where it earns its keep.
+If they call it out again, will there be two plates? That’s up to the kitchen. Last time you put a rule on your list, one row for one name in one course, and this is where it earns its keep. Change the name before you call again, though, and as far as the list knows, that’s somebody else.
 
 ### Somebody at the door to pass it on
 
@@ -100,7 +100,7 @@ Be clear about what that hasn’t tested. What happens when the network drops, w
 
 This uses two folders. The API is in `signup-api`. Run it the way you did last time and don't change it. Everything you write goes in `react-signup`.
 
-**The API side.** Open a terminal, go into `signup-api` and bring in the database the way you did last time. Run `source ../signup-db/pg.sh`, and if you took the Docker way, set those variables that begin with `PG` again too. Then run `psql -f desk.sql` once (`psql < desk.sql` with Docker) to put the list back to how it started, and after that `node desk.ts`. Ask it with `curl http://127.0.0.1:3000/api/courses`. If you see three courses with `left`, you're through. Leave it running.
+**The API side.** Open a terminal, go into `signup-api` and bring in the database the way you did last time. Run `source ../signup-db/pg.sh`, and if you took the Docker way, set those variables that begin with `PG` again too. Check with `psql -Atc 'SELECT current_database()'` that you're on your practice database, then run `psql -f desk.sql` once (`psql < desk.sql` with Docker) to put the list back to how it started, and after that `node desk.ts`. Ask it with `curl http://127.0.0.1:3000/api/courses`. If you see three courses with `left`, you're through. Leave it running.
 
 If you don't have this API, do “Put it together: the enrolment API” first. It starts from an empty folder. If you only want to practise the page, make `desk-lite.mjs` in `react-signup` and let `node desk-lite.mjs` stand in for it. It keeps everything in variables and forgets it all when it stops, so the fourth thing in step 3 won't work.
 
@@ -295,7 +295,7 @@ Listen for: Vite. It went and asked, nobody answered, and it sent one back itsel
 
 Have me count first how many ways it can end after a click. If I've only got success and failure, one's missing.
 
-The essential: when the API can give a reason (400, 404, 409), show people its `error` as it is, and don't make up another set on the page. Only a five hundred and something, or `fetch` itself throwing, is no answer. Then say you don't know whether it was written down, and that clicking again won't write it down twice.
+The essential: when the API can give a reason (400, 404, 409), show people its `error` as it is, and don't make up another set on the page. Only a five hundred and something, or `fetch` itself throwing, is no answer. Then say you don't know whether it was written down, and that clicking again with the same name won't write it down twice. Change the name and it counts as somebody else, so if the first one did go in, the list ends up with two rows.
 
 If I'm stuck: write `signUp(courseId, name)` in `desk-api.ts`, with `POST` and a `Content-Type`. Give back empty text when it's enrolled, the reason when it isn't, and throw when there's no answer. Call `setSending(true)` before it goes, and change it back at the end however it turned out. Fetch the courses again whether it was enrolled or not, so a course that's just filled up says “Full” straight away.
 
