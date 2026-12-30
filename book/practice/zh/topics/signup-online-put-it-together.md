@@ -6,7 +6,7 @@ time: 约 75 分钟；租机器的那几步再加 60 分钟
 out: 一句命令开得起来的整个报名网站，在自己电脑上跑过，也可以在租来的机器上放一个下午
 where: signup-api
 paid: aws
-checked: 2026-12-30
+checked: 2026-12-31
 ---
 ## 讲解
 
@@ -80,7 +80,7 @@ for (const [from, want] of [
 
 ### 只放一场
 
-这一场没有证书，地址是 `http` 开头，名字在路上像写在明信片上，经手的人都看得见。也没有登录，进得来的人都能报。所以只写编的名字，院门只对自己家开，散场就拆。
+这一场没有证书，地址是 `http` 开头，名字在路上像写在明信片上，经手的人都看得见。也没有登录，进得来的人都能报。猜一个名字再报一次，它会照实说“已经报过”，等于告诉人家谁在名单上。所以只写编的名字，院门只对自己家开，散场就拆。自己家，说的是家里那条网：一家人共用一个地址，连着 Wi-Fi 的都进得来。
 
 真要天天开门，得有域名和证书，有登录，拦得住一口气报一千次的人，名单每天有备份，夜里停了，有人知道。这几样，一个下午置办不齐。
 
@@ -101,7 +101,7 @@ for (const [from, want] of [
 前三步不花钱。对方要做第 4 步的，先把下面几条讲给他，等他亲口说“知道了，费用我自己承担”，再进第 4 步。
 
 - 用的是对方自己的 AWS 账户，**会产生费用，账单由对方自己负责**。只在专门练习、没有要紧东西的账户里做；公司的，或者和别人一起用的，只看着讲。没有账户、没设过预算提醒的，先去做“开账号：免费额度、预算提醒和 MFA”。没租过机器的，先去做“EC2：租一台服务器”。
-- **从哪步起可能收钱：** 第 4 步开机器起，到机器和硬盘都删掉为止。三样按时间收：机器、它的公网 IPv4 地址、它的硬盘。2026-12-30 查到的标价，`us-east-1` 的一台 `t3.micro` 加 8 GB 硬盘，合起来每小时约 0.016 美元，不含税。开三个小时约 0.05 美元；忘了删，一个月约 12 美元。
+- **从哪步起可能收钱：** 第 4 步开机器起，到机器和硬盘都删掉为止。三样按时间收：机器、它的公网 IPv4 地址、它的硬盘。2026-12-30 查到的标价，`us-east-1` 的一台 `t3.micro`（Linux，按需）加 8 GB 的 gp3 硬盘，合起来每小时约 0.016 美元，不含税。开三个小时约 0.05 美元；忘了删，一个月约 12 美元。这是按机器不忙算的：流量没有算，长时间忙起来，T3 还会另收一笔 CPU 积分的钱，也没有算。
 - **做到一半要走：** 照表删，建了几样删几样：机器先删，只建了安全组的，删安全组就行。删完再收回这次加的权限。机器删了，那边的名单也没了，这次本来就都是编的。
 - **第二天查：** 账单里 EC2 和 VPC 那两行还涨不涨；表上那台机器和那块硬盘，是不是真的没了。
 - 价格会变，各地区也不一样。开机器之前，请 AI 当场查依据里的官方价格页，不凭记忆报。
@@ -205,10 +205,10 @@ services:
 
 `init: true` 是请一位管事的站在门口，叫它停，它马上停。`SHOW_ON` 没写，就只有这台电脑自己打得开。`NODE_ENV: production` 是出错时，别把里面的文件路径写给外人看。Dockerfile 请对方自己写，写过的。
 
-**第 4 步才用的权限。** 练习身份要临时加两份。请对方在一个无痕窗口里登录管理员身份来加，不用 root。**加之前，先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
+**第 4 步才用的权限。** 练习身份要临时加两份。请对方在一个无痕窗口里登录管理员身份来加，不用 root。**加之前，先把练习身份 Permissions 里现有的几条抄进表，附加的（Directly）和内联的（Inline）都抄。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
 
 - `AmazonEC2FullAccess`：开机器、设安全组、查看、删除。
-- 内联权限 `practice-ec2-批号`，内容在下面：能从网页连上机器；只许开 `t3.micro`，手滑选了大机器，会被拦下。
+- 内联权限 `practice-ec2-批号`，内容在下面，里面的 `批号` 也换掉。三条：只能从网页连上名字叫 `practice-web-批号` 的那台；机器只许开 `t3.micro`；上面那份带来的几样服务，只许在 `us-east-1` 用。
 
 ```json
 {
@@ -218,19 +218,29 @@ services:
       "Effect": "Allow",
       "Action": "ec2-instance-connect:SendSSHPublicKey",
       "Resource": "arn:aws:ec2:us-east-1:*:instance/*",
-      "Condition": { "StringEquals": { "ec2:osuser": "ec2-user" } }
+      "Condition": {
+        "StringEquals": { "ec2:osuser": "ec2-user", "aws:ResourceTag/Name": "practice-web-批号" }
+      }
     },
     {
       "Effect": "Deny",
       "Action": "ec2:RunInstances",
       "Resource": "arn:aws:ec2:*:*:instance/*",
       "Condition": { "StringNotEquals": { "ec2:InstanceType": "t3.micro" } }
+    },
+    {
+      "Effect": "Deny",
+      "Action": ["ec2:*", "elasticloadbalancing:*", "autoscaling:*", "cloudwatch:*"],
+      "Resource": "*",
+      "Condition": { "StringNotEquals": { "aws:RequestedRegion": "us-east-1" } }
     }
   ]
 }
 ```
 
-用 Google、GitHub 账号登录的那种新账户，不用加这两份，就用自己的身份，也就没有这道保险，选机器时多看一眼。地区用 AWS 给的那个，`us-east-1` 都换掉。
+照实跟他说：这不是账单上限。开几台、硬盘多大、在这个地区里动别的机器，它都不管，还是要靠那张表和当天删。这份内容照官方文档写的，没有在真的 AWS 上试过；哪一步说没有权限，先停，对一对地区和机器的名字，别为了过去就把限制删掉。
+
+用 Google、GitHub 账号登录的那种新账户，不用加这两份，就用自己的身份，也就没有这几道保险，选机器和地区时多看一眼。地区用 AWS 给的那个，这一篇里的 `us-east-1` 都换掉。
 
 ### 跳过小题
 
@@ -252,9 +262,9 @@ services:
 
 ### 依据
 
-本机这半：[Vite：打包](https://vite.dev/guide/build)、[Express：送文件](https://expressjs.com/en/starter/static-files.html)、[Express：出错时给外面看什么](https://expressjs.com/en/guide/error-handling/)、[Docker：Compose 的服务怎么写](https://docs.docker.com/reference/compose-file/services/)、[Docker：端口开给谁](https://docs.docker.com/engine/network/port-publishing/)、[Docker：postgres 镜像](https://hub.docker.com/_/postgres)、[Docker：芯片不一样怎么办](https://docs.docker.com/build/building/multi-platform/)、[GitHub：改成公开](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)
+本机这半：[Vite：打包](https://vite.dev/guide/build)、[Express：送文件](https://expressjs.com/en/starter/static-files.html)、[Express：出错时给外面看什么](https://expressjs.com/en/guide/error-handling/)、[Docker：Compose 的服务怎么写](https://docs.docker.com/reference/compose-file/services/)、[Docker：端口开给谁](https://docs.docker.com/engine/network/port-publishing/)、[Docker：postgres 镜像](https://hub.docker.com/_/postgres)、[Docker：芯片不一样怎么办](https://docs.docker.com/build/building/multi-platform/)、[Vite：`VITE_` 开头的值会进页面](https://vite.dev/guide/env-and-mode)、[GitHub：改成公开](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)
 
-机器那半：[AWS：开一台机器](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-instance-wizard.html)、[AWS：从网页连上机器](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-tutorial.html)、[AWS：安全组的规则](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/changing-security-group.html)、[AWS：这台系统有哪些软件](https://docs.aws.amazon.com/linux/al2023/release-notes/all-packages-AL2023.12.html)、[Docker：在 Linux 上装 Compose](https://docs.docker.com/compose/install/linux/)、[Amazon Linux：Compose 说 buildx 太旧](https://github.com/amazonlinux/amazon-linux-2023/issues/1032)、[AWS：终止机器](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html)、[AWS：删安全组](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deleting-security-group.html)、[AWS：一次看所有地区](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/global-view.html)、价格：[EC2](https://aws.amazon.com/ec2/pricing/on-demand/)、[公网 IPv4](https://aws.amazon.com/vpc/pricing/)、[硬盘](https://aws.amazon.com/ebs/pricing/)
+机器那半：[AWS：开一台机器](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-instance-wizard.html)、[AWS：从网页连上机器](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-tutorial.html)、[AWS：连机器的权限能按标签限](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2instanceconnect.html)、[AWS：只许在一个地区](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html)、[AWS：公网 IP 那一格](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-launch-parameters.html)、[AWS：安全组的规则](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/changing-security-group.html)、[AWS：这台系统有哪些软件](https://docs.aws.amazon.com/linux/al2023/release-notes/all-packages-AL2023.12.html)、[Docker：在 Linux 上装 Compose](https://docs.docker.com/compose/install/linux/)、[Amazon Linux：Compose 说 buildx 太旧](https://github.com/amazonlinux/amazon-linux-2023/issues/1032)、[AWS：终止机器](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html)、[AWS：刚终止的机器还看得见](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-instances.html)、[AWS：删安全组](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deleting-security-group.html)、[AWS：一次看所有地区](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/global-view.html)、价格：[EC2](https://aws.amazon.com/ec2/pricing/on-demand/)、[T3 忙起来的积分](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html)、[公网 IPv4](https://aws.amazon.com/vpc/pricing/)、[硬盘](https://aws.amazon.com/ebs/pricing/)
 
 ### 步骤
 
@@ -263,7 +273,7 @@ services:
 | 1 | 把页面打包进 `signup-api/page`，让 Express 送它；Vite 关掉，只开 `node desk.ts` | `http://127.0.0.1:3000` 看得到报名页，也报得上名；`/desk.sql` 是 404 |
 | 2 | 写 Dockerfile，补齐 `compose.yaml` 缺的几样，一句命令把应用和数据库都开起来 | `docker compose ps` 里两个都开着，数据库写着 `healthy`；页面报得上一个名 |
 | 3 | 关掉再开，看名单；再查三样：数据库从外面敲不敲得开、程序用谁的身份跑、镜像里有没有密码 | 报过的名还在；三样都贴了结果；写出一张“要带的、不能带的” |
-| 4 | （要花钱，可以不做）只把要带的推上 GitHub；建安全组，开一台 `t3.micro` | 仓库里没有 `.env`；安全组只有两条进来的规则，来源都不是 `0.0.0.0/0`；机器显示 Running |
+| 4 | （要花钱，可以不做）只把要带的推上 GitHub；建安全组，开一台 `t3.micro` | 仓库里只有名单上的文件；安全组只有两条进来的规则，来源都不是 `0.0.0.0/0`；机器显示 Running |
 | 5 | 在机器上做镜像，开起来；电脑、连着家里网的手机、用流量的手机，各打开一次 | 手机上报一个名，电脑刷新，位子跟着少；用流量打不开，说得出是谁拦的 |
 | 6 | 终止机器，删干净，收回权限；写下要真的开门，还差哪几样、先补哪样 | “清理”里每一样都查过，贴了结果；至少写了三样，每样一句为什么 |
 
@@ -271,13 +281,13 @@ services:
 
 第 6 步就是做这个。请对方一样一样确认，做完贴结果。只删“记下这次建的”那张表上的；表丢了，从操作记录找回编号，不能只凭列表认领；找不回、对不上的，写“待查”，今天不删。机器到安全组这四样用练习身份做，地区是 `us-east-1`。
 
-- **机器：** 对上 `i-` 开头的编号，再选中它，Instance state → Terminate (delete)。状态变成 Terminated 才算。写着 Stopped 不算，硬盘还在收钱。
+- **机器：** 对上 `i-` 开头的编号，再选中它，Instance state → Terminate (delete)。状态变成 Terminated，这一样就算完。那一行还会留一阵子，官方说通常不到一个钟头，不用等它消失。写着 Stopped 不算，硬盘还在收钱。
 - **硬盘：** 左边 Volumes，表上那个 `vol-` 编号不见了才算。它还在，就是没跟着删，对上编号再删。别的硬盘不是这次的，大小一样也不动。
 - **快照和固定 IP：** Snapshots（只看自己的）和 Elastic IPs，这次都没有建过，看一眼就好。里面有东西，也不是这次的，记下来，不删。
 - **安全组：** 机器终止后等一两分钟，对上 `sg-` 编号再删。名字叫 `default` 的不用删，也删不掉。
-- **换个地方再查一遍：** 在管理员窗口搜 AWS Global View，看所有地区的 Instances 和 Volumes，表上的都没有了才算。不认识的记下来，不删。它在 Firefox 的隐私窗口里打不开，换 Chrome、Edge 或 Safari。
-- **收回权限：** 以上都确认了，在管理员窗口里，从练习身份上移除 `AmazonEC2FullAccess`，删掉内联权限 `practice-ec2-批号`。剩下的几条，要和开头抄的一样。
-- **确认真的收回了：** 等几秒，用练习身份打开 CloudShell，运行 `aws ec2 describe-instances --region us-east-1`，应该是没有权限（`UnauthorizedOperation`）。然后退出管理员身份。
+- **换个地方再查一遍：** 在管理员窗口搜 AWS Global View，看所有地区的 Instances 和 Volumes。表上那台写着 Terminated，或者已经不在了；那块硬盘不在了，就算完。不认识的记下来，不删。它在 Firefox 的隐私窗口里打不开，换 Chrome、Edge 或 Safari。
+- **收回权限：** 以上都确认了，在管理员窗口里，从练习身份上移除 `AmazonEC2FullAccess`，删掉内联权限 `practice-ec2-批号`。
+- **确认真的收回了：** 等几秒，用练习身份打开 CloudShell，运行 `aws ec2 describe-instances --region us-east-1`，应该是没有权限（`UnauthorizedOperation`）。这只证明看不了机器。再回到管理员窗口，刷新练习身份的 Permissions，附加的和内联的一条条念，跟开头抄的一样，才算收完。然后退出管理员身份。
 - **账单：** 数据会晚到，隔天看一次，过两三天再看一次，都用管理员身份。免费方案看额度还掉不掉，付费方案看 EC2 和 VPC 那两行。预算提醒留着。
 - **那张表留着：** 每一行后面写上删掉的时间，或者“待查”，不要扔。下一个主题查账单，要拿它来对。
 - **用 Google、GitHub 账号登录的新账户：** 没加过权限，收回和确认收回那两条跳过；别的都用自己的身份做，账单和额度在 AWS Settings 的 Billing 里。
@@ -325,21 +335,28 @@ services:
 - 参考答案：开不起来，会说 `DESK_PASSWORD` 没写。他自己编一个就行，两个密码不用一样。
 
 **第 4 步**
-- 先讲“先说钱”，等他说那句话。再讲“记下这次建的”。
-- **先推代码，再租机器，** 机器一开就在算钱。在 `signup-api` 里先敲 `git rev-parse --show-toplevel`：说不是仓库，就 `git init -b main`；打出来的是这个文件夹，接着用；是外面别的文件夹，停下来，先弄清那是谁的。
-- 提交用的昵称和邮箱，照“用 GitHub Pages 放上网”那次用不公开的那个。一个一个写名字，不用 `git add .`：
+- 先讲“先说钱”，再讲“记下这次建的”。**碰到这几样就停，弄清了再往下：**
+  1. 他没说“费用我自己承担”，或者页面要他升级方案。
+  2. 仓库里有名单外的文件，或者以前提交过秘密。
+  3. 练习身份多出不认识的权限，或者名字撞了。
+  4. 不是 `t3.micro`，公网 IP 不是 Enable，进来的规则里有 `0.0.0.0/0`。
+  5. 点了 Launch，没看到编号。不点第二次。
+- **先推代码，再租机器，** 机器一开就在算钱。在 `signup-api` 里先敲 `git rev-parse --show-toplevel`：说不是仓库，就 `git init -b main`；是这个文件夹，接着用；是外面别的，先弄清那是谁的。
+- 提交用的昵称和邮箱，照“用 GitHub Pages 放上网”那次用不公开的那个。不用 `git add .`，一个一个写：
 
   ```bash
   git add .gitignore .dockerignore Dockerfile compose.yaml package.json package-lock.json desk.ts desk.sql page
   git status --short
   ```
 
-  第 2 步里 Dockerfile 多抄了哪几个，这里也加上哪几个。前面是 `A` 的才会进去，请他一行行念一遍，没有 `.env` 再提交。以前提交过的仓库，翻一遍历史，里面有过秘密的不能公开，另起一个。
-- 在 GitHub 新建一个空的私有仓库 `signup-online`，推上去，在网页上看过一遍，再改成公开。公开是为了机器不用登录就拿得到，也省得把令牌放到机器上。
-- 然后临时权限，再建安全组和机器。开之前请他说一次三样收费的东西和怎么删，他同意才开，同时当场查一次价格。
-- 只说要求：安全组名字叫 `practice-web-批号`，用默认的 VPC，进来的规则只有两条。登录用的 22，来源选 EC2 Instance Connect 的地址清单（prefix list）。网站用的 3000（Custom TCP），来源选 My IP。出去的规则不动。数据库的 5432 不写。
-- 提示：① EC2 → Security Groups → Create security group。22 那条，在来源框里搜 `ec2-instance-connect`，选 `com.amazonaws.us-east-1.ec2-instance-connect`，不要选带 `ipv6` 的。 ② 开机器：名字 `practice-web-批号`，系统选 Amazon Linux 2023，类型 `t3.micro`，Key pair 选不要（Proceed without a key pair），安全组选现成的那个。 ③ 硬盘不改，自动分配公网 IP 要是开着的，高级选项一样都不动。
-- 点了 Launch 就马上抄下 `i-` 编号，再点开它，把 Storage 那一页里硬盘的编号也填进表，不等它 Running。页面没有回音，先到 Instances 里搜这个名字，不重复点。同名有好几台的，让管理员从创建记录核对，不能挑最新那台猜。
+  Dockerfile 多抄了哪几个，这里也加上。提交以后敲 `git ls-files`，整张念一遍，跟上面这串对。旧仓库以前提交过的，连历史也一起公开；说不清的，另起一个。
+- `page` 也看一眼：`react-signup` 里 `VITE_` 开头的变量，值会印进打包好的文件，谁都读得到。
+- 在 GitHub 新建一个空的私有仓库 `signup-online`，推上去，在网页上看过，再改成公开，机器就不用登录，也不用放令牌。
+- 然后加临时权限，再建安全组和机器。开之前当场查价格，请他说一遍三样收费的和怎么删，他同意才开。
+- 只说要求，安全组：名字 `practice-web-批号`，默认的 VPC，进来的只有两条。登录用的 22，来源是 EC2 Instance Connect 的地址清单（prefix list）；网站用的 3000（Custom TCP），来源是 My IP。出去的不动，5432 不写。
+- 只说要求，机器：名字也是 `practice-web-批号`，差一个字，网页就连不上它；Amazon Linux 2023，`t3.micro`，Key pair 选 Proceed without a key pair，用刚建的安全组；**Auto-assign public IP 必须是 Enable**。别的不动。
+- 提示：① EC2 → Security Groups → Create security group。22 那条，搜 `ec2-instance-connect`，选 `com.amazonaws.us-east-1.ec2-instance-connect`，不要带 `ipv6` 的。 ② 公网 IP 在 Network settings 里，写着 Disable，多半是子网选错了。
+- 点了 Launch 就抄下 `i-` 编号，再点开它，把 Storage 那一页里硬盘的编号也填进表，不等它 Running。没有回音，先在 Instances 里搜名字。同名有好几台，让管理员从创建记录核对，不挑最新那台猜。
 - 过关前问：仓库公开了，谁都看得到代码。数据库的密码呢？
 - 参考答案：不在里面。那台机器上的密码到了才编，只在那台机器上。
 
