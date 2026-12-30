@@ -3,6 +3,9 @@
     {
       "date": "2027-01-01",
       "new": [
+        "delta-merge-history-and-new-columns",
+        "lakehouse-from-raw-files-to-a-report",
+        "databricks-move-the-tables-off-your-laptop",
         "airflow-the-morning-steps-one-by-one",
         "airflow-retries-backfills-and-safe-reruns",
         "airflow-tell-someone-and-test-a-change",
@@ -833,6 +836,9 @@
     "airflow-tell-someone-and-test-a-change": "steps:4fcbc9 code:9e3417 goals:772165 facts:d51a59",
     "spark-nothing-happens-until-you-ask": "steps:7c4c3f code:e1f1d7 goals:6b5f90 facts:5d5bed",
     "spark-why-is-it-slow": "steps:56bcf0 code:b300dd goals:12c970 facts:fc76b0",
+    "delta-merge-history-and-new-columns": "steps:a524e6 code:aa4c93 goals:3e0da1 facts:296897",
+    "lakehouse-from-raw-files-to-a-report": "steps:1d3edf code:42828c goals:f2a8cc facts:ee73b9",
+    "databricks-move-the-tables-off-your-laptop": "steps:dd3082 code:db3d95 goals:2765cc facts:60bf4d",
     "docker-images-and-containers": "steps:2fce37 code:2de1d1 goals:f7aeba facts:98a4eb",
     "docker-write-a-dockerfile": "steps:fb89e2 code:a3a575 goals:a29366 facts:4e919c",
     "docker-ports-volumes-and-environment-variables": "steps:2f4840 code:4ecffd goals:a2c8d8 facts:439438",

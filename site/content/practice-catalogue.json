@@ -10,7 +10,7 @@
     "ci-signup": "`ci-signup` 文件夹，也是 GitHub 上一个公开的练习仓库。CI/CD 这一组都用它，没有的，AI 会带你建好、推上去",
     "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock、第一次调用、Strands 和比模型都用它",
     "aws-practice": "`aws-practice` 文件夹，在 AWS 网页的 CloudShell 里。主题里说可以在自己电脑上做的，就建在电脑上。没有就照起始代码新建",
-    "python-practice": "`python-practice` 文件夹，专放 Python 小练习，Spark 的也放在里面，没有就新建",
+    "python-practice": "`python-practice` 文件夹，专放 Python 小练习，Spark 和 Delta 的也放在里面，没有就新建",
     "fastapi-signup": "`fastapi-signup` 文件夹。FastAPI 这一组都用它，没有的，AI 会带你建",
     "room-desk": "`room-desk` 文件夹，订会议室的小系统。像上班一样做这一组都用它，没有的，AI 会带你造一个",
     "docs-assistant": "`docs-assistant` 文件夹，搬家公司的文件助手。这一组都用它，每个主题各造一份，AI 会带你造",
@@ -3653,20 +3653,25 @@
     },
     {
       "slug": "spark-and-delta",
-      "name": "Spark",
+      "name": "Spark 和 Delta",
       "field": "数据",
       "overview": {
-        "line": "一台电脑放不下的表，分给很多台一起算。先看用不用得着。",
+        "line": "表大了，分给很多台一起算。改错了，也翻得回去。",
         "stages": [
           {
-            "name": "什么时候才动手",
+            "name": "分开算",
             "start": 1,
-            "end": 1
+            "end": 2
           },
           {
-            "name": "慢在哪",
-            "start": 2,
-            "end": 2
+            "name": "改得动，也回得去",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "搬到别处去跑",
+            "start": 5,
+            "end": 5
           }
         ]
       },
@@ -3680,6 +3685,24 @@
         {
           "id": "spark-why-is-it-slow",
           "title": "王字窗口的队：Spark 慢在哪",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "delta-merge-history-and-new-columns",
+          "title": "外公的电话本：Delta 表怎么改，怎么回去",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "lakehouse-from-raw-files-to-a-report",
+          "title": "芹菜里有沙子：从原始文件一层层整理到报表",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "databricks-move-the-tables-off-your-laptop",
+          "title": "借来的大厨房：把这条流程搬上 Databricks",
           "level": "intermediate",
           "advice": "common"
         }
