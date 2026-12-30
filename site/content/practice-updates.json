@@ -771,7 +771,7 @@
     "docker-write-a-dockerfile": "steps:fb89e2 code:a3a575 goals:a29366 facts:4e919c",
     "docker-ports-volumes-and-environment-variables": "steps:2f4840 code:4ecffd goals:a2c8d8 facts:439438",
     "docker-run-an-app-and-its-database-with-compose": "steps:f67496 code:8433a3 goals:eb7812 facts:2bb245",
-    "docker-nginx-in-front-of-the-app": "steps:6a5e9e code:74d9b5 goals:cfa425 facts:59aab2",
+    "docker-nginx-in-front-of-the-app": "steps:876dc9 code:74d9b5 goals:cfa425 facts:59aab2",
     "ci-cd-check-every-push-automatically": "steps:24f2eb code:ed99e7 goals:8118de facts:8c5cfa",
     "ci-cd-read-a-failed-check": "steps:8b9a5b code:5cddfa goals:a0b85a facts:7d9095",
     "ci-cd-deploy-automatically-and-go-back-a-version": "steps:44c98a code:74b9a3 goals:26a88c facts:20627d",
