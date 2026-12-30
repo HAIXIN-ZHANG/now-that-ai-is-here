@@ -2611,7 +2611,7 @@
           {
             "name": "认得人，也长得大",
             "start": 13,
-            "end": 17
+            "end": 18
           }
         ]
       },
@@ -2716,6 +2716,12 @@
         {
           "id": "fastapi-change-tables-with-alembic",
           "title": "用 Alembic 改表",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "fastapi-run-in-docker-with-postgres",
+          "title": "装进 Docker：先改表，再开门",
           "level": "intermediate",
           "advice": "common"
         }

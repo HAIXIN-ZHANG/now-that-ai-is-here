@@ -3,6 +3,7 @@
     {
       "date": "2026-12-31",
       "new": [
+        "fastapi-run-in-docker-with-postgres",
         "fastapi-change-tables-with-alembic",
         "work-tickets-run-a-project-youve-never-seen",
         "work-tickets-a-bug-with-one-line-of-log",
@@ -653,6 +654,7 @@
     "fastapi-split-an-app-into-files": "steps:196b8d code:920150 goals:4491d4 facts:9f7b9c",
     "fastapi-background-tasks-and-their-limits": "steps:9e6c55 code:acd194 goals:14d8e6 facts:289507",
     "fastapi-change-tables-with-alembic": "steps:b50024 code:c7cf09 goals:01d009 facts:578ce2",
+    "fastapi-run-in-docker-with-postgres": "steps:3dce01 code:c325d9 goals:5b28c3 facts:17d65e",
     "sql-and-postgres-install-postgres-and-connect": "steps:b03db3 code:47e1b3 goals:276726 facts:2bc101 cost:cfefd6",
     "sql-and-postgres-create-tables-and-choose-data-types": "steps:74cac2 code:5dccec goals:03041a facts:f9fac9",
     "sql-and-postgres-insert-select-update-and-delete": "steps:3ac887 code:fbaf95 goals:46aa49 facts:bc0f4d",
