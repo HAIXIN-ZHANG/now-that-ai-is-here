@@ -56,7 +56,7 @@
     "calling-models": {"name": "Calling a model from code", "overview": {"line": "It meets you for the first time, every time. It also gets busy, breaks off and sends a bill.", "stages": ["Getting through", "Keeping it steady", "Being straight with people"]}},
     "bedrock": {"name": "Amazon Bedrock"},
     "tools-rag-and-agents": {"name": "Tools, RAG and a first agent"},
-    "ai-quality": {"name": "Checking what AI gets right"},
+    "ai-quality": {"name": "Checking what AI gets right", "overview": {"line": "Looking right isn’t the same as being right.", "stages": ["Is the answer right?", "Finding what went wrong", "Changing it without making it worse"]}},
     "agents-in-production": {"name": "Putting an agent into a product"},
     "ai-coding-tools": {"name": "AI coding tools", "overview": {"line": "It’s fast at writing. You still have to know what you want.", "stages": ["Pick the right place", "Write the rules down", "Before and after a change", "Decide what it may do"]}}
   },
@@ -345,6 +345,11 @@
     "calling-models-timeouts-rate-limits-and-retries": "Timeouts, rate limits and retries",
     "calling-models-track-usage-and-work-out-the-cost-of-one-call": "Track usage and work out the cost of one call",
     "calling-models-pay-less-with-caching-and-batches": "Pay less with caching and batches",
-    "calling-models-tell-people-its-written-by-ai-and-may-be-wrong": "Tell people it’s written by AI and may be wrong"
+    "calling-models-tell-people-its-written-by-ai-and-may-be-wrong": "Tell people it’s written by AI and may be wrong",
+    "ai-quality-did-retrieval-find-it": "Did retrieval find it?",
+    "ai-quality-is-the-answer-supported": "Is the answer supported?",
+    "ai-quality-a-model-as-judge": "Use a model as judge, but test the judge first",
+    "ai-quality-trace-every-step": "Trace every step",
+    "ai-quality-change-without-getting-worse": "Change the model or the prompt without getting worse"
   }
 }
