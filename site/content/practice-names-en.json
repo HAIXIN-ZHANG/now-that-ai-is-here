@@ -38,6 +38,7 @@
     "design-systems": {"name": "Design systems"},
     "accessibility": {"name": "Accessibility", "overview": {"line": "Could you enrol on your own page without a mouse?", "stages": ["Getting through it", "Heard and seen clearly"]}},
     "frontend-testing": {"name": "Front-end testing"},
+    "python": {"name": "Python", "overview": {"line": "It all looks familiar until you start typing. Somebody’s changed the rules.", "stages": ["Get it running", "Remember things, then pick", "Break it into small pieces", "Use it with an easy mind", "Unlearn old habits"]}},
     "node-and-express": {"name": "Node.js and Express"},
     "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
     "docker": {"name": "Docker", "overview": {"line": "There’s a new version of the app. It had better be the same old list.", "stages": ["Pack one up", "Connect it to the outside", "Start several together"]}},
@@ -217,6 +218,19 @@
     "ai-coding-tools-what-a-skill-is-and-writing-your-own": "What a skill is, and writing your own",
     "ai-coding-tools-ask-for-a-plan-before-any-changes": "Ask for a plan before any changes",
     "ai-coding-tools-check-code-written-by-ai": "Checking code an AI wrote",
-    "ai-coding-tools-think-before-you-give-it-permission": "Before you give it permission"
+    "ai-coding-tools-think-before-you-give-it-permission": "Before you give it permission",
+    "python-install-python-and-run-your-first-file": "Install Python and run your first file",
+    "python-virtual-environments-and-installing-packages-with-uv": "Virtual environments, and installing packages with uv",
+    "python-variables-strings-and-indentation": "Variables, strings and indentation",
+    "python-lists-dictionaries-tuples-and-sets": "Lists, dictionaries, tuples and sets",
+    "python-conditions-loops-and-comprehensions": "Conditions, loops and comprehensions",
+    "python-functions-and-the-default-argument-trap": "Functions and the default argument trap",
+    "python-classes-and-dataclasses": "Classes and dataclasses",
+    "python-modules-and-packages": "Modules and packages",
+    "python-exceptions-and-with": "Exceptions and with",
+    "python-type-hints": "Type hints",
+    "python-async-and-await": "async and await",
+    "python-write-tests-with-pytest": "Writing tests with pytest",
+    "python-what-javascript-developers-get-wrong-first": "What JavaScript developers get wrong first"
   }
 }
