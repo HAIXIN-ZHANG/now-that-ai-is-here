@@ -16,7 +16,7 @@ The framework’s tucked the loop away out of sight. It’s not a long loop. Wri
 
 ### Ask, do it, ask again
 
-One round of a tool call goes like this. The model writes a note to say which tool it wants, your code does it, and the result goes back. An agent’s that same round inside a loop. Having seen the result, the model can write another note, until it stops writing notes and gives you a sentence instead.
+One round of a tool call goes like this. The model writes a note to say which tool it wants, your code does it, and the result goes back. An agent is that same round inside a loop. Having seen the result, the model can write another note, until it stops writing notes and gives you a sentence instead.
 
 Let’s have it find somebody to cover a shift at a café. The model’s a fake and so are the tools, and nobody really got a message:
 
@@ -67,9 +67,9 @@ The line that puts the result back into `messages` is the least striking of the 
 
 There are two places where the loop can end.
 
-One’s `if (next.text)`. It doesn’t want another tool, it’s given you a sentence, and that means it’s finished.
+One is `if (next.text)`. It doesn’t want another tool, it’s given you a sentence, and that means it’s finished.
 
-The other’s `maxSteps`. The steps are used up and it hasn’t managed. Try it with a more stubborn model, one that only ever looks up who’s free:
+The other is `maxSteps`. The steps are used up and it hasn’t managed. Try it with a more stubborn model, one that only ever looks up who’s free:
 
 ```js continues
 const stubborn = () => ({ tool: 'whoIsFree', input: { day: 'Wednesday' } });

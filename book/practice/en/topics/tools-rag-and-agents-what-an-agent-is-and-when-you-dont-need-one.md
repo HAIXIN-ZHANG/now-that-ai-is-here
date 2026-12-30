@@ -51,7 +51,7 @@ Letting it choose the route sounds restful. Do the sums, though.
 
 **It goes a different way each time.** Yesterday it looked up who’s free and then asked. Today it asks first and looks up after. Mostly it gets there. But on the day it goes wrong and you’d like to see exactly that again, it won’t oblige.
 
-**Mistakes add up.** Even if it’s 97% sure of every step, the chance of twenty steps without a single mistake is only about 54%, which is twenty times 0.97 multiplied together. That’s a rough sum that treats every step as if it had nothing to do with the others. A real agent may notice that something went wrong and come back round. It may also follow one mistake all the way down.
+**Mistakes add up.** Even if it’s 97% sure of every step, the chance of twenty steps without a single mistake is only about 54%, which is what you get when you multiply twenty 0.97s together. That’s a rough sum that treats every step as if it had nothing to do with the others. A real agent may notice that something went wrong and come back round. It may also follow one mistake all the way down.
 
 So if you can write the route down, don’t send a scout. There’s nothing wrong with agents. You’d just be paying someone to look for a road you’re already standing on.
 

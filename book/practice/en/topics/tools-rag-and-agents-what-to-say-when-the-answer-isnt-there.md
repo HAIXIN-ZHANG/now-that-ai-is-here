@@ -21,7 +21,7 @@ A helper that answers from your material starts by searching. And the trouble wi
 
 You ask whether dogs are allowed at the local pool, and there isn’t a word about dogs anywhere in the rules. The search doesn’t say so. It brings what’s most like it: “No running at the poolside.” The model sees a passage, and somebody waiting, and goes along with it: “Yes, they are! Please make sure your dog doesn’t run.”
 
-So thoughtful. And not a word of it’s based on anything.
+So thoughtful. And not a word of it is based on anything.
 
 It needs stopping, then, and in two places.
 

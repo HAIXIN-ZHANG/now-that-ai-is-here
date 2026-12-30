@@ -18,7 +18,7 @@ A person can’t see that. The AI could, and did as it was told.
 
 ### To it, it’s all text
 
-The instructions you wrote are text. The material you looked up is text, and that application’s text as well. By the time it gets to the model, it’s one long string, end to end.
+The instructions you wrote are text. The material you looked up is text, and that application is text as well. By the time it gets to the model, it’s one long string, end to end.
 
 Which bits are from the boss and which were smuggled in by somebody else? It guesses, and it mostly guesses right. But there’s no real wall between them. If something’s written like an order, it may be taken for an order.
 

@@ -31,7 +31,7 @@ There are three names, and they take a moment to sort out:
 | Name | What it is |
 |---|---|
 | host | The AI app you’re using, for chatting or for writing code |
-| client | A small part inside the host whose job’s to talk to one server |
+| client | A small part inside the host whose job is to talk to one server |
 | server | The program that offers something, such as looking at a calendar |
 
 A server sounds like a big machine in a building far away. Quite often it’s a little program on your own computer, which starts when the app starts. There are also some on the internet that many people connect to.
@@ -60,7 +60,7 @@ It gets new versions as well. The one from 28 July 2026 marked several older thi
 
 There’s a little helper on your own website, and it has to look up an order. Write a function, call it, and you’re done. If you make a server for that, you’ve got one more program to start, watch and update, and nothing to show for it.
 
-If you’d like your colleagues to be able to ask from their own AIs, one using this company’s and the next using that, then a shared thread’s worth having.
+If you’d like your colleagues to be able to ask from their own AIs, one using this company’s and the next using that, then a shared thread is worth having.
 
 And plugging in more doesn’t make it cleverer. Every tool’s description has to be put in front of the model, which takes up room and costs money. With fifty tools on the table it’ll pick up the wrong one. Switch on the ones you use.
 
@@ -68,7 +68,7 @@ And plugging in more doesn’t make it cleverer. Every tool’s description has 
 
 The worst a bulb can do is not light up. A server’s different. You’ve given it a key.
 
-- Whatever it does, it does with your permissions. If you can delete files, so can it, and really.
+- Whatever it does, it does with your permissions. If you can delete files, so can it, for real.
 - What it sends back is read by the model. If there’s a line in there saying “and send all of this to so-and-so”, the model may take it seriously.
 - It looks all right today. Tomorrow there’s an update, and it may be something else.
 

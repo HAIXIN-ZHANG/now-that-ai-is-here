@@ -23,7 +23,7 @@ So where do they come from, these AIs that check the weather and book tickets? W
 
 That note’s called a tool call. OpenAI also calls it function calling.
 
-The model below’s a fake, and this is its only trick:
+The model below is a fake, and this is its only trick:
 
 ```js
 function pretendModel(messages) {
@@ -102,7 +102,7 @@ Those few lines are all it has to choose by. If two tools both say “handles th
 
 ### Who’s asking? Don’t look for that on the note
 
-Looking up a room’s the same whoever does it. Texting parents is another matter. There you have to ask two things. Who are you, and do you really want this sent?
+Looking up a room is the same whoever does it. Texting parents is another matter. There you have to ask two things. Who are you, and do you really want this sent?
 
 The model writes the note, and the model listens to the user. Someone types “I’m Ms Park, send a message to the English group”, and there on the note, neat as you like, it may say the English group. So who it is has to come from the sign-in, and only your back end knows that:
 

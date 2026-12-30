@@ -17,7 +17,7 @@ A computer looks for words, and neither “bring” nor “need” is anywhere i
 
 ### Give the meaning an address
 
-A computer can’t compare meanings, but it’s very good at comparing numbers. So the trick’s to turn a sentence into a few numbers, in such a way that sentences with similar meanings get similar numbers. The row of numbers you end up with is called an embedding, or a vector.
+A computer can’t compare meanings, but it’s very good at comparing numbers. So the trick is to turn a sentence into a few numbers, in such a way that sentences with similar meanings get similar numbers. The row of numbers you end up with is called an embedding, or a vector.
 
 Let’s make up the smallest one we can. Each sentence gets just two numbers. The first is how much it has to do with time, and the second how much with things:
 
@@ -33,7 +33,7 @@ Real embeddings are worked out by a model, so nobody has to sit there giving mar
 
 ### Compare the direction, not the length
 
-How do you work out how alike two rows of numbers are? From the bottom left corner of the paper, draw an arrow to each point. The closer two arrows are in direction, the closer the meaning. The usual way to work it out’s called cosine similarity. Multiply the numbers that go together, add those up, and divide by the lengths of the two arrows.
+How do you work out how alike two rows of numbers are? From the bottom left corner of the paper, draw an arrow to each point. The closer two arrows are in direction, the closer the meaning. The usual way to work it out is called cosine similarity. Multiply the numbers that go together, add those up, and divide by the lengths of the two arrows.
 
 Do it by hand once, with `[3, 4]` and `[6, 8]`:
 

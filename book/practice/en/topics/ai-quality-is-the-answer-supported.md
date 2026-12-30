@@ -16,7 +16,7 @@ I know, said the checker. Only this half a sentence here. Who told you that?
 
 ### The half it threw in
 
-When an AI writes an answer from your material, most of it’s right. That makes the part that isn’t so much harder to see.
+When an AI writes an answer from your material, most of it’s right. That makes the part that’s wrong all the harder to see.
 
 Say this is what it was given:
 
@@ -149,7 +149,7 @@ Having a model act as judge, rewriting answers automatically and legal liability
 
 **Step 1**
 
-Supported means it can be found in the material it was given. It's often called groundedness or faithfulness. If the material itself is out of date, an answer can be fully supported and still wrong. Those are two separate things. Hints: Read one sentence at a time with a finger on the material. Which case are 4 hours? Where does it say anything about three days?
+Supported means it can be found in the material it was given. It's often called groundedness or faithfulness. If the material itself is out of date, an answer can be fully supported and still wrong. Those are two separate things. Hints: Read one sentence at a time with a finger on the material. Which of the cases do 4 hours fall under? Where does it say anything about three days?
 
 Ask before moving on: In number 6 the first sentence is right. Is the answer as a whole good or not?
 

@@ -43,7 +43,7 @@ The 3 in `vector(3)` means that every vector has exactly three numbers, no more 
 
 ### Ask who’s nearest
 
-Someone comes in and says they’ve lost their water bottle. Let’s say the vector for that’s `[0.95, 0.05, 0.05]`.
+Someone comes in and says they’ve lost their water bottle. Let’s say the vector for that is `[0.95, 0.05, 0.05]`.
 
 ```sql
 SELECT name, room, embedding <=> '[0.95, 0.05, 0.05]' AS distance
@@ -97,7 +97,7 @@ The index also has to match the operator. If you search with `<=>`, write `vecto
 
 ### Plug it into the answers
 
-In the kind of answering that gives its sources, the first step’s to find the passages. You used to look in an array. Put this table there, and the rest stays exactly as it is: the prompt, the answer, the source.
+In the kind of answering that gives its sources, the first step is to find the passages. You used to look in an array. Put this table there, and the rest stays exactly as it is: the prompt, the answer, the source.
 
 ## Topic · Keep the vectors in Postgres
 

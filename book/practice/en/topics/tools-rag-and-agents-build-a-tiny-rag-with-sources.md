@@ -19,7 +19,7 @@ The sheet’s in the drawer, about a metre from Theo’s knee. The AI’s never 
 
 ### Let it have the book open
 
-A model’s read an enormous amount, and your rules weren’t in it. So when you ask, it writes what a place like yours would probably say.
+A model has read an enormous amount, and your rules weren’t in it. So when you ask, it writes what a place like yours would probably say.
 
 The cure’s an old one. Find the sheet, put it in front of it, and say, answer from this. In an exam that’s called open book. People who write programs call it RAG. The letters stand for retrieval, augmented and generation, or finding, adding and writing.
 

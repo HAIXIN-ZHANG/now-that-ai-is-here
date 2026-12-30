@@ -20,7 +20,7 @@ When you let a model do things step by step, there’s one loop in the middle of
 
 Written by hand, that’s a few dozen lines. How many steps at most, what to do when something goes wrong and asking before it acts are another few dozen.
 
-A framework’s that loop, written by somebody else, with a great deal of other stuff attached. It won’t make the model any cleverer. It’s the same model in there. What it looks after is everything around the model.
+A framework is that loop, written by somebody else, with a great deal of other stuff attached. It won’t make the model any cleverer. It’s the same model in there. What it looks after is everything around the model.
 
 So the question isn’t whether you ought to use a framework. It’s what you’re missing.
 
@@ -35,9 +35,9 @@ So the question isn’t whether you ought to use a framework. It’s what you’
 | Changing to another model provider | Not hard. Put a layer in between |
 | A question, an answer, two or three tools | A few dozen lines |
 
-If the ones at the top are really coming your way, a framework’s worth money. Just “carry on where it broke off” has a lot of holes to fall into if you want to get it right by yourself, and somebody else has fallen into them for you.
+If the ones at the top are really coming your way, a framework is worth the money. Just “carry on where it broke off” has a lot of holes to fall into if you want to get it right by yourself, and somebody else has fallen into them for you.
 
-If none of them is, and all you’ve got’s the last line, then you’re carrying climbing rope to a caravan park.
+If none of them is, and all you’ve got is the last line, then you’re carrying climbing rope to a caravan park.
 
 And don’t get stuck on “we might need it one day”. Write it down: when there’s a second thing that has to wait for someone’s yes, we’ll look again.
 
@@ -51,7 +51,7 @@ Permissions mostly aren’t its business either. Whether somebody can have a ref
 
 ### Having it costs something too
 
-**You have to learn its language.** The same thing’s a node here, a step there and a chain somewhere else. Once you’ve learnt one, you change over and start again.
+**You have to learn its language.** The same thing is a node here, a step there and a chain somewhere else. Once you’ve learnt one, you change over and start again.
 
 **It changes.** Things like this move fast. Type in a guide from two years ago, and the very first line gives you an error. Ask an AI, and what it learnt is often the old way too. Before you install it, look up when the last big change was.
 

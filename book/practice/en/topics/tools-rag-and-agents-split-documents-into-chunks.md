@@ -16,11 +16,11 @@ Two spoons of what? What’s in the pot? That’s all on some other page.
 
 ### Why cut it up at all?
 
-If an AI’s to answer from your documents, someone has to find the right bits first and put them in front of it. And finding needs a unit. You can’t have every search come back with the whole book.
+If an AI is to answer from your documents, someone has to find the right bits first and put them in front of it. And finding needs a unit. You can’t have every search come back with the whole book.
 
 So you cut the material into small pieces beforehand, which are called chunks, and store them. When a question comes in, you compare it with them and take out the few that are most like it.
 
-If there isn’t much, you needn’t cut at all. An article of Anthropic’s from 2024 says that below two hundred thousand tokens, about five hundred pages, you can just hand over the lot. Only then it reads five hundred pages every time, which is slow and dear, and the article says you’ll want caching for that. If what you’ve got’s a notice of two pages, leave the scissors in the drawer.
+If there isn’t much, you needn’t cut at all. An article of Anthropic’s from 2024 says that below two hundred thousand tokens, about five hundred pages, you can just hand over the lot. Only then it reads five hundred pages every time, which is slow and dear, and the article says you’ll want caching for that. If what you’ve got is a notice of two pages, leave the scissors in the drawer.
 
 ### Cutting by length is what the leak did
 
