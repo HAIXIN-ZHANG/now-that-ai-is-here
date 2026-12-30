@@ -3,6 +3,7 @@
     {
       "date": "2027-01-01",
       "new": [
+        "git-tidy-commits-before-merging",
         "git-stash",
         "command-line-find-a-line-with-grep-and-jq",
         "command-line-ssh-keys",
@@ -539,6 +540,7 @@
     "git-08-pull-request": "steps:2d670b code:58a958 goals:b66a0b facts:44d49c",
     "git-review-merge": "steps:216654 code:d669ed goals:976bd3 facts:34f5ef",
     "git-09-messages-readme": "steps:e830ed code:90b65f goals:144e24 facts:cb0bb6",
+    "git-tidy-commits-before-merging": "steps:3a15a8 code:be2891 goals:f4a423 facts:5e685e",
     "git-readme": "steps:e0d6d2 code:922125 goals:b4bcca facts:3feff3",
     "git-10-leaked-secret": "steps:b71a87 code:f43a86 goals:22826a facts:830015",
     "web-and-http-from-typing-a-url-to-seeing-a-page": "steps:b835cb code:420fd5 goals:9d4573 facts:84aaa0",
