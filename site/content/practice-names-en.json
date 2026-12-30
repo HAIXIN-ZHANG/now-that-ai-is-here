@@ -51,7 +51,7 @@
     "sign-in-and-permissions": {"name": "Sign-in and permissions", "overview": {"line": "Knowing who they are isn’t the same as letting them do everything.", "stages": ["Know the person, keep no password", "Next time they come, still know them", "Look after what’s inside"]}},
     "sql-and-postgres": {"name": "SQL and Postgres"},
     "aws": {"name": "AWS", "overview": {"line": "The handful of things you need to go live. Meet them once, and learn how to turn them off.", "stages": ["Find your feet", "Machines and the network", "Web pages", "The back end", "Data and secrets", "Keep an eye on it"]}},
-    "model-basics": {"name": "Model basics"},
+    "model-basics": {"name": "Model basics", "overview": {"line": "It guesses one small piece at a time. It just happens to guess very well.", "stages": ["How it comes up with an answer", "Choosing one and improving it"]}},
     "prompting": {"name": "Prompting"},
     "calling-models": {"name": "Calling a model from code"},
     "bedrock": {"name": "Amazon Bedrock"},
@@ -328,6 +328,11 @@
     "aws-rds-managed-postgres": "RDS: Postgres looked after for you",
     "aws-where-to-keep-secrets": "Where to keep secrets",
     "aws-cloudwatch-read-logs-and-set-alarms": "CloudWatch: read logs and set an alarm",
-    "aws-check-the-bill-and-delete-what-you-dont-use": "Check the bill and delete what you don’t use"
+    "aws-check-the-bill-and-delete-what-you-dont-use": "Check the bill and delete what you don’t use",
+    "model-basics-tokens-and-the-context-window": "Tokens and the context window",
+    "model-basics-why-models-make-things-up": "Why models make things up",
+    "model-basics-same-question-different-answers-why": "Same question, different answers. Why?",
+    "model-basics-choose-a-model-quality-speed-and-price": "Choosing a model: quality, speed and price",
+    "model-basics-what-fine-tuning-rag-and-prompting-each-solve": "What fine-tuning, RAG and prompting each solve"
   }
 }
