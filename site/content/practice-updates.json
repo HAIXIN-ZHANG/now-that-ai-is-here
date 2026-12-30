@@ -722,7 +722,7 @@
     "tools-rag-and-agents-what-an-agent-is-and-when-you-dont-need-one": "steps:23bd16 code:315834 goals:6b0d1e facts:946119",
     "tools-rag-and-agents-write-an-agent-loop-by-hand": "steps:68a346 code:32e488 goals:d1472c facts:16eb56",
     "tools-rag-and-agents-when-a-framework-helps": "steps:a46de7 code:98bd2e goals:7ac8ba facts:cd660e",
-    "tools-rag-and-agents-prompt-injection": "steps:89c0f3 code:4625dc goals:1c5899 facts:6a942f",
+    "tools-rag-and-agents-prompt-injection": "steps:89c0f3 code:4625dc goals:d4f63a facts:6a942f",
     "ai-quality-did-retrieval-find-it": "steps:770fd5 code:085349 goals:e12bde facts:687ff1",
     "ai-quality-is-the-answer-supported": "steps:b97716 code:599e1f goals:083d91 facts:dccd78",
     "ai-quality-a-model-as-judge": "steps:9aeb80 code:407838 goals:9df6f7 facts:1b91e9 cost:c17d7e",
