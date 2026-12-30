@@ -50,7 +50,7 @@
     "api-design": {"name": "API design", "overview": {"line": "Whoever writes the page has never seen your code. These few addresses are all they can see.", "stages": ["Easy to guess, and a full answer", "When there’s a lot, and when it goes wrong", "Write it down and keep it true"]}},
     "sign-in-and-permissions": {"name": "Sign-in and permissions", "overview": {"line": "Knowing who they are isn’t the same as letting them do everything.", "stages": ["Know the person, keep no password", "Next time they come, still know them", "Look after what’s inside"]}},
     "sql-and-postgres": {"name": "SQL and Postgres"},
-    "aws": {"name": "AWS"},
+    "aws": {"name": "AWS", "overview": {"line": "The handful of things you need to go live. Meet them once, and learn how to turn them off.", "stages": ["Find your feet", "Machines and the network", "Web pages", "The back end", "Data and secrets", "Keep an eye on it"]}},
     "model-basics": {"name": "Model basics"},
     "prompting": {"name": "Prompting"},
     "calling-models": {"name": "Calling a model from code"},
@@ -314,6 +314,20 @@
     "ci-cd-give-secrets-to-a-pipeline": "Give secrets to a pipeline",
     "mongodb-and-redis-document-or-relational-how-to-choose": "Document or relational: how to choose",
     "mongodb-and-redis-mongodb-insert-find-update-and-delete": "MongoDB: insert, find, update and delete",
-    "mongodb-and-redis-redis-and-caching-what-to-keep-and-for-how-long": "Redis and caching: what to keep, and for how long"
+    "mongodb-and-redis-redis-and-caching-what-to-keep-and-for-how-long": "Redis and caching: what to keep, and for how long",
+    "aws-01-account": "Open an account: free credit, budget alerts and MFA",
+    "aws-regions-and-availability-zones": "Regions and Availability Zones",
+    "aws-iam-who-can-do-what": "IAM: who can do what",
+    "aws-ec2-rent-a-server": "EC2: rent a server",
+    "aws-networking-public-private-and-security-groups": "Networking: public, private and security groups",
+    "aws-s3-files-and-static-pages": "S3: files and static pages",
+    "aws-cloudfront-and-domain-names": "CloudFront and a domain name",
+    "aws-lambda-functions-without-servers-to-look-after": "Lambda: functions without a server to look after",
+    "aws-what-ecs-and-eks-are-ideas-only": "ECS and EKS: just the idea",
+    "aws-run-a-backend-in-containers": "Run a back end in containers",
+    "aws-rds-managed-postgres": "RDS: Postgres looked after for you",
+    "aws-where-to-keep-secrets": "Where to keep secrets",
+    "aws-cloudwatch-read-logs-and-set-alarms": "CloudWatch: read logs and set an alarm",
+    "aws-check-the-bill-and-delete-what-you-dont-use": "Check the bill and delete what you don’t use"
   }
 }
