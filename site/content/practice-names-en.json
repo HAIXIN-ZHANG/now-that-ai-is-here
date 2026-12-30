@@ -757,6 +757,74 @@
           "Choose a size, and see if it’s worth it"
         ]
       }
+    },
+    "aws-together": {
+      "name": "AWS: several services working together",
+      "overview": {
+        "line": "The letters broke down. People could still sign up.",
+        "stages": [
+          "In the door and written down",
+          "Slow jobs go out the back",
+          "Know who’s who, and build a second one",
+          "Find it, and stay standing"
+        ]
+      }
+    },
+    "fine-tuning": {
+      "name": "Fine-tuning",
+      "overview": {
+        "line": "Open the ones it got wrong first. You probably won’t need it.",
+        "stages": [
+          "Whether to do it at all",
+          "Make the examples and the test",
+          "Try it once, then decide if it stays"
+        ]
+      }
+    },
+    "system-design": {
+      "name": "System design",
+      "overview": {
+        "line": "Anybody can draw the boxes. The hard part is saying why a box is there.",
+        "stages": [
+          "Ask first, then do the sums",
+          "Take the weight, one part at a time",
+          "Split it or not, and how to explain it"
+        ]
+      }
+    },
+    "search": {
+      "name": "Search: help people find it",
+      "overview": {
+        "line": "We’ve got the book. Why can’t they find it?",
+        "stages": [
+          "Let the database look",
+          "Look by meaning, and measure it",
+          "Bring in a search engine",
+          "Now you have to look after it"
+        ]
+      }
+    },
+    "linux-server": {
+      "name": "Working on a Linux server",
+      "overview": {
+        "line": "You’ve gone home and nobody’s watching that machine. Will it still be up in the morning?",
+        "stages": [
+          "Which one is it, and who may touch what",
+          "What’s running, and what’s filled up",
+          "Standing by itself, with the door shut"
+        ]
+      }
+    },
+    "watch-a-system": {
+      "name": "Keep an eye on a system, and what to do when it goes wrong",
+      "overview": {
+        "line": "The light’s green and the toast is white. Who’ll tell you first?",
+        "stages": [
+          "What to measure, what to write down",
+          "Draw the line, wake somebody up",
+          "When it happens, and the day after"
+        ]
+      }
     }
   },
   "topics": {
@@ -1195,6 +1263,44 @@
     "kubernetes-roll-out-and-roll-back": "A new version, and back again: one zero too many, and 45 customers saw it",
     "kubernetes-helm-one-pattern-two-halls": "Helm: one pattern, two halls",
     "local-models-is-it-worth-it": "When it’s worth running a model yourself: measure, then decide",
-    "kubernetes-why-wont-it-start": "Why won’t it start: five new halls, five ways to fail"
+    "kubernetes-why-wont-it-start": "Why won’t it start: five new halls, five ways to fail",
+    "aws-api-gateway-a-front-door-for-your-functions": "API Gateway: a front door for your functions",
+    "aws-dynamodb-questions-first-then-the-table": "DynamoDB: think of the questions first, then make the table",
+    "aws-sqs-a-queue-and-the-messages-that-fail": "Queues: the slow part goes to the back, and what failed is kept",
+    "aws-eventbridge-one-event-several-listeners": "Something’s happened, and several places need to know",
+    "aws-step-functions-waiting-and-trying-again": "One step at a time: waiting and trying again",
+    "aws-cognito-check-the-card-not-the-name": "Cognito: somebody else looks after signing in, you only read the card",
+    "aws-cloudformation-write-down-what-you-built": "Write down what you built, as code",
+    "aws-follow-one-request-to-the-end": "Follow one request to the end",
+    "aws-load-balancing-and-scaling-ideas-only": "Load balancing and scaling: just the idea",
+    "fine-tuning-do-you-need-it-at-all": "Before you fine-tune, read the ones it got wrong",
+    "fine-tuning-make-and-clean-the-examples": "Make the examples, and wash them",
+    "fine-tuning-hold-some-back-and-score-first": "Keep a test back, and take it once before you start",
+    "fine-tuning-a-small-lora-run": "Train it once for real",
+    "fine-tuning-compare-and-when-to-throw-it-away": "Compare it, and know when to throw it out",
+    "system-design-ask-before-you-draw": "Ask before you draw: turn one sentence into a diagram",
+    "system-design-on-the-back-of-an-envelope": "The back of an envelope: is that a lot, or not much?",
+    "system-design-one-machine-first": "One machine first: how long until you need a second?",
+    "system-design-what-to-cache": "What to cache, and what goes wrong when you do",
+    "system-design-put-it-in-a-queue": "Put it in a queue: people leave, the work gets done later",
+    "system-design-more-copies-of-the-data": "More copies of the data, and the one that’s out of date",
+    "system-design-split-a-service-or-not": "Two services, or leave it as one?",
+    "system-design-explain-it-in-forty-minutes": "Forty minutes to explain a design, and what you gave up",
+    "search-when-like-is-not-enough": "When LIKE isn’t enough",
+    "search-postgres-word-forms-typos-and-chinese": "Postgres can search too: word forms, typos, and words with no spaces",
+    "search-vectors-compare-all-or-take-a-shortcut": "Finding by meaning: compare with everything, or take a shortcut",
+    "search-words-and-meaning-is-it-really-better": "Words and meaning together: is it really better?",
+    "search-elasticsearch-who-is-in-which-photo": "Elasticsearch: write down who’s in which photo",
+    "search-chinese-word-splitting-and-ranking": "Where to cut the words, and who comes first",
+    "search-keep-the-index-in-step-with-the-database": "The copy you search, and keeping it the same as the database",
+    "search-filters-counts-and-paging": "Filters, counts and paging",
+    "linux-server-find-your-way-and-the-logs": "First time on a server: work out which one it is, then find the logs",
+    "linux-server-who-may-touch-which-file": "Who may touch which file: no more 777",
+    "linux-server-what-is-running-and-stopping-it": "What’s running, and how to stop it properly: the same text message, twice",
+    "linux-server-when-disk-or-memory-is-full": "The disk’s full, the memory’s full: first see who’s taking it up",
+    "linux-server-keep-it-running-with-systemd": "Keep a program running: somebody to pick it up, and back after a restart",
+    "watch-a-system-what-to-measure": "Which numbers to measure: the monitor’s green and customers can’t book",
+    "watch-a-system-logs-you-can-search": "Logs you can search: no more “Something went wrong!!!”",
+    "watch-a-system-an-alert-worth-waking-up-for": "An alert worth waking up for: thirty nights, and twenty-nine of them for nothing"
   }
 }
