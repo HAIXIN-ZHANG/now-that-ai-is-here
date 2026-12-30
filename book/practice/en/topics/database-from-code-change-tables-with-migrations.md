@@ -1,7 +1,7 @@
 ---
 name: Change tables with migrations
 line: "It works on my computer." It would. That’s the only one with the column.
-need: Write ALTER TABLE, know what a transaction is, and have connected to Postgres from Node.js
+need: Know what a transaction is, and have connected to Postgres from Node.js
 time: 55 min
 out: A record of table changes that runs the same for everyone, and a column renamed without stopping
 where: signup-api
