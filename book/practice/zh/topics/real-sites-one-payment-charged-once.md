@@ -121,7 +121,7 @@ if (!existsSync(root)) {
   git(['config', 'commit.gpgsign', 'false']);
   git(['config', 'core.autocrlf', 'false']);
 } else {
-  if (!existsSync(at('.git')) || !existsSync(at('src/store.ts'))) stop('这里的 repair-shop 不是这一组的项目');
+  if (!existsSync(at('.git')) || !existsSync(at('README.md')) || !readFileSync(at('README.md'), 'utf8').startsWith('# repair-shop')) stop('这里的 repair-shop 不是这一组的项目');
   if (git(['branch', '--list', branch])) stop('已经有 ' + branch + ' 这条分支了，进去接着做：git switch ' + branch);
   const left = git(['status', '--short', '--untracked-files=no']);
   if (left) stop('repair-shop 里有没提交的改动，先提交，或者用 git restore 还原：\n' + left);
@@ -146,7 +146,16 @@ const commit = (who, date, ...message) => {
   names.length = 0;
 };
 
-put('.gitignore', 'node_modules/\ndata/*.log\n');
+put('.gitignore', `node_modules/
+dist/
+.env
+public/uploads/
+data/photos/
+data/*.log
+data/events.json
+data/errors.json
+data/sms-company.json
+`);
 put('README.md', `# repair-shop
 
 半日修理铺的网站：客人交单子，老秦修，修好了来拿。
