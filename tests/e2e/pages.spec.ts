@@ -124,7 +124,7 @@ test('the language link opens the same page in the other language', { tag: ['@sm
 test('a page without a translation says that its language link opens a home page', async ({ page, allowStatus }) => {
   allowStatus(404);
   for (const [path, home, name] of [
-    ['/zh/practice/git-and-github/git-04-undo/', '/#practice', '英文首页，English home'],
+    ['/zh/practice/course-signup/signup-api-put-it-together/', '/#practice', '英文首页，English home'],
     ...guideInEnglish ? [] : [['/zh/books/production-guide/', '/', '英文首页']],
     ['/books/nowhere/', '/zh/', '中文首页'],
   ]) {

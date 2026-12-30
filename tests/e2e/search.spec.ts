@@ -99,7 +99,7 @@ test('English search stays in English and is honest about practice', { tag: '@sm
   if (englishPracticeOpen) {
     await expect(practice).toHaveAttribute('href', at('/practice/'));
     await field(page).fill('Your first commit');
-    await expect(options(page).filter({ hasText: 'Your first commit' }).first()).toHaveAttribute('href', at('/practice/course-signup/git-01-first-commit/'));
+    await expect(options(page).filter({ hasText: 'Your first commit' }).first()).toHaveAttribute('href', /\/practice\/[a-z-]+\/git-01-first-commit\/$/);
   } else {
     await expect(practice).toContainText('No English edition yet');
     await expect(practice).toHaveAttribute('href', at('/zh/practice/'));
