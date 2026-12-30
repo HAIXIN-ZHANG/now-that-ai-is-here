@@ -229,6 +229,30 @@ export async function openSite(env: Record<string, string> = {}) {
 }
 `);
 
+put('test/form.ts', `// 不开浏览器，也不靠网页上的脚本，像一个最普通的表单那样交上去
+const unquote = (text: string) => text.replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+type Who = { cookie?: string; sendAs?: string };
+
+// cookie 是谁打开的网页，sendAs 是谁交的表单，不写就是同一个人
+export async function post(url: string, fields: Record<string, string>, { cookie = '', sendAs = cookie }: Who = {}) {
+  const page = await (await fetch(url, { headers: { Cookie: cookie } })).text();
+  const html = /<form[\\s\\S]*?<\\/form>/.exec(page)?.[0] ?? '';
+  const form = new FormData();
+  for (const [input] of html.matchAll(/<input[^>]*>/g)) {
+    const name = /name="([^"]*)"/.exec(input)?.[1];
+    if (name) form.set(unquote(name), unquote(/value="([^"]*)"/.exec(input)?.[1] ?? ''));
+  }
+  for (const [name, value] of Object.entries(fields)) form.set(name, value);
+  return fetch(url, { method: 'POST', body: form, redirect: 'manual', headers: { Origin: new URL(url).origin, Cookie: sendAs } });
+}
+
+// 服务器回的那句话，和网页一起送回来，夹在脚本里
+export async function submit(url: string, fields: Record<string, string>, who: Who = {}) {
+  const found = /push\\(\\[2,([\\s\\S]*?)\\]\\)<\\/script>/.exec(await (await post(url, fields, who)).text());
+  return found ? JSON.parse(found[1])[0] : null;
+}
+`);
+
 put('lib/tickets.ts', `import 'server-only';
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -298,24 +322,6 @@ export default function Home() {
       <BuyForm price={45} />
     </main>
   );
-}
-`);
-put('test/form.ts', `// 不开浏览器，也不靠网页上的脚本，像一个最普通的表单那样交上去
-const unquote = (text: string) => text.replaceAll('&quot;', '"').replaceAll('&amp;', '&');
-
-export async function submit(url: string, fields: Record<string, string>) {
-  const page = await (await fetch(url)).text();
-  const html = /<form[\\s\\S]*?<\\/form>/.exec(page)?.[0] ?? '';
-  const form = new FormData();
-  for (const [input] of html.matchAll(/<input[^>]*>/g)) {
-    const name = /name="([^"]*)"/.exec(input)?.[1];
-    if (name) form.set(unquote(name), unquote(/value="([^"]*)"/.exec(input)?.[1] ?? ''));
-  }
-  for (const [name, value] of Object.entries(fields)) form.set(name, value);
-  const res = await fetch(url, { method: 'POST', body: form, headers: { Origin: new URL(url).origin } });
-  // 服务器回的那句话，和网页一起送回来，夹在脚本里
-  const found = /push\\(\\[2,([\\s\\S]*?)\\]\\)<\\/script>/.exec(await res.text());
-  return found ? JSON.parse(found[1])[0] : null;
 }
 `);
 put('scripts/cheat.mjs', `// 不用网页，直接把表单交上去，写什么都行：
