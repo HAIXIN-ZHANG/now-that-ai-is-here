@@ -5,7 +5,7 @@ need: 知道 RAG 是什么，做过 Bedrock 的开通
 time: 约 60 分钟
 out: 一个问得到出处的小知识库，用完删干净
 paid: aws
-checked: 2026-12-27
+checked: 2026-12-30
 ---
 ## 讲解
 

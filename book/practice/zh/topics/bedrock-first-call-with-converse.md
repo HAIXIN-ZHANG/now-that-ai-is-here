@@ -6,7 +6,7 @@ time: 约 40 分钟
 out: 一个能换着模型问的小程序，和一张对照表
 where: bedrock-practice
 paid: aws
-checked: 2026-12-25
+checked: 2026-12-30
 ---
 ## 讲解
 

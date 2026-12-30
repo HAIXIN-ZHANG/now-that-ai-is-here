@@ -54,7 +54,7 @@
     "model-basics": {"name": "Model basics", "overview": {"line": "It guesses one small piece at a time. It just happens to guess very well.", "stages": ["How it comes up with an answer", "Choosing one and improving it"]}},
     "prompting": {"name": "Prompting", "overview": {"line": "Say it clearly, show an example, then test it.", "stages": ["Make yourself clear", "When a program’s reading it"]}},
     "calling-models": {"name": "Calling a model from code", "overview": {"line": "It meets you for the first time, every time. It also gets busy, breaks off and sends a bill.", "stages": ["Getting through", "Keeping it steady", "Being straight with people"]}},
-    "bedrock": {"name": "Amazon Bedrock"},
+    "bedrock": {"name": "Amazon Bedrock", "overview": {"line": "The models are the same ones. It’s just another door, another bill and another set of permissions.", "stages": ["Get connected", "Put it online", "Use what’s ready-made", "Tidy up"]}},
     "tools-rag-and-agents": {"name": "Tools, RAG and a first agent", "overview": {"line": "It can’t see your material and it can’t lift a finger. Both of those have to come from you.", "stages": ["Give it tools", "Give it your material", "Let it take a few steps itself", "Keep it out of trouble"]}},
     "ai-quality": {"name": "Checking what AI gets right", "overview": {"line": "Looking right isn’t the same as being right.", "stages": ["Is the answer right?", "Finding what went wrong", "Changing it without making it worse"]}},
     "agents-in-production": {"name": "Putting an agent into a product"},
@@ -364,6 +364,17 @@
     "tools-rag-and-agents-what-an-agent-is-and-when-you-dont-need-one": "What an agent is, and when you don’t need one",
     "tools-rag-and-agents-write-an-agent-loop-by-hand": "Write an agent loop by hand",
     "tools-rag-and-agents-when-a-framework-helps": "When a framework helps",
-    "tools-rag-and-agents-prompt-injection": "Prompt injection"
+    "tools-rag-and-agents-prompt-injection": "Prompt injection",
+    "bedrock-what-it-is-and-when-to-use-it": "What Amazon Bedrock is, and when to use it",
+    "bedrock-get-access-region-key-and-budget": "Get access: Region, short-term key and budget",
+    "bedrock-first-call-with-converse": "Your first call with Converse",
+    "bedrock-put-it-online-with-lambda-and-a-role": "Put it online with Lambda and a role",
+    "bedrock-streaming-and-tool-use": "Streaming and tool use",
+    "bedrock-knowledge-bases-managed-rag": "Knowledge Bases: managed RAG",
+    "bedrock-guardrails-what-they-catch-and-miss": "Guardrails: what they catch and what they miss",
+    "bedrock-what-agentcore-is-ideas-only": "What AgentCore is, ideas only",
+    "bedrock-write-a-small-agent-with-strands": "Write a small agent with Strands",
+    "bedrock-compare-two-models-with-an-evaluation": "Compare two models with your own questions",
+    "bedrock-logs-cost-and-clean-up": "Logs, cost and cleaning up"
   }
 }

@@ -4,7 +4,7 @@ line: 同一个模型，为什么有人要绕到 AWS 里去用？
 need: 知道什么是 API，知道 AWS 是云
 time: 约 25 分钟
 out: 一张自己的选择表：什么时候用 Bedrock，什么时候直接调用
-checked: 2026-12-25
+checked: 2026-12-30
 ---
 ## 讲解
 

@@ -5,7 +5,7 @@ need: 做过 Converse 的第一次调用
 time: 约 50 分钟
 out: 一张记着“拦住了、漏掉了、拦错了”的测试表
 paid: aws
-checked: 2026-12-25
+checked: 2026-12-30
 ---
 ## 讲解
 

@@ -5,7 +5,7 @@ need: 做过 Converse 的第一次调用
 time: 约 55 分钟
 out: 一个跑在云上、没有存任何密钥的小函数
 paid: aws
-checked: 2026-12-27
+checked: 2026-12-30
 ---
 ## 讲解
 

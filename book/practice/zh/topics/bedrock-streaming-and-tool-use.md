@@ -5,7 +5,7 @@ need: 做过 Converse 的第一次调用，会写循环
 time: 约 55 分钟
 out: 一个会自己去查位子的小助手
 paid: aws
-checked: 2026-12-25
+checked: 2026-12-30
 ---
 ## 讲解
 

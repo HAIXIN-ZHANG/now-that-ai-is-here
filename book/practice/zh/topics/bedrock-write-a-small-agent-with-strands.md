@@ -6,7 +6,7 @@ time: 约 55 分钟
 out: 一个会查位子、换场次前先问人的小 Agent，和一张对照表
 where: bedrock-practice
 paid: aws
-checked: 2026-12-29
+checked: 2026-12-30
 ---
 ## 讲解
 

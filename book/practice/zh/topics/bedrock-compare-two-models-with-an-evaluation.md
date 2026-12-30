@@ -6,7 +6,7 @@ time: 约 55 分钟
 out: 十道自己的题，两个模型，一张说得出选谁的表
 where: bedrock-practice
 paid: aws
-checked: 2026-12-29
+checked: 2026-12-30
 ---
 ## 讲解
 

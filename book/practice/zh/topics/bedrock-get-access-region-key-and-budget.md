@@ -6,7 +6,7 @@ time: 约 45 分钟
 out: 一个能在网页里调用 Bedrock 的练习身份，和一把会过期的钥匙
 where: bedrock-practice
 paid: aws
-checked: 2026-12-27
+checked: 2026-12-30
 ---
 ## 讲解
 
