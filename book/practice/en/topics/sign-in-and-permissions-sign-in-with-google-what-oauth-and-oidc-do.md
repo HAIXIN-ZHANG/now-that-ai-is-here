@@ -247,9 +247,9 @@ Cookies take no notice of ports. Whatever other projects have put on localhost c
 
 ### Quick checks
 
-1. (Step 1) OAuth and OIDC: which one's for knowing who they are?
-2. (Step 2) Why bring back a `code` first, and not put the letter straight in the address?
-3. (Step 4) Do you know people by `sub` or by email?
+1. (Step 1) A site that prints photos only wants to fetch yours. Does it need an ID token for that?
+2. (Step 2) Somebody finds yesterday's address, `code` and all, in your browsing history. What can they do with it?
+3. (Step 4) Somebody changes the email address on their Google account and then signs in at the shop. Do they get a new account there?
 
 ### Goals
 
@@ -345,6 +345,12 @@ Listen for: They don't know it, and so they save their own address, card and fil
 **Watch for**
 
 Taking an access token as proof of who they are. Opening the `id_token` and using it without checking. Writing the `client_secret` in the front end, where everybody can see the code. Allowing any `redirect_uri` at all, which is asking villains to collect the `code`. Seeing the same email and joining two accounts into one by yourself. Copying the cookie here as it is for what goes online. The exercise goes over `http`, so `secure` isn't there. Online it has to be added.
+
+### Quick check answers (for the AI only)
+
+1. No. That's about what it can fetch, which is OAuth, and an access token does it. An ID token is from OIDC, for when you want to know who it is.
+2. Nothing. It's good for one use, and changing it for the letter takes the shop's secret and the `verifier` as well.
+3. Not if the shop goes by `sub`, because that stays the same. If it goes by the email, it takes them for a stranger.
 
 ### Explain it back
 

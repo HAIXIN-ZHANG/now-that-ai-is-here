@@ -173,8 +173,8 @@ console.log(describe(chemistry));
 ### Quick checks
 
 1. (Step 2) How does the position of the error differ when the type is on the function's parameter and when it's on the variable?
-2. (Step 3) How do you add one more entry to an existing type with `interface`, and with `type`?
-3. (Step 3) An object has one entry too many. Can you still pass it to a function that only wants a `Course`?
+2. (Step 3) You have a type called `Course` and want one called `Trip` with all of that and a `bus`, which is text. How do you write it with `interface`, and with `type`?
+3. (Step 3) You write an object with one entry too many straight into the brackets of the call. Does it pass?
 
 ### Goals
 
@@ -233,6 +233,12 @@ Listen for: It only looks for the entries it needs. Extras don't matter. TypeScr
 **Watch for**
 
 Writing a new object directly in the call with an extra entry, getting an error, and deciding extras aren't allowed. Fresh objects are checked more strictly, to catch misspelt names. Declaring the same `interface` twice, which merges them silently, while two `type`s with one name are reported. Spending a long time arguing over which to use. Consistency within the project is enough.
+
+### Quick check answers (for the AI only)
+
+1. On the parameter, the error's on the line that calls the function. On the variable, it's where the object was written, next to the mistake.
+2. `interface Trip extends Course { bus: string }`, or `type Trip = Course & { bus: string }`.
+3. No. Freshly written, one too many is taken for a slip. Put it in a variable first and it passes, because everything that's wanted is there.
 
 ### Explain it back
 

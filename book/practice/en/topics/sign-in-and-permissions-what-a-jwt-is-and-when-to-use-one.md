@@ -279,9 +279,9 @@ Don't go on until both of them say they're running. If one says `EADDRINUSE`, th
 
 ### Quick checks
 
-1. (Step 2) You've got a JWT and no key. Can you read what's in it? Can you change it?
-2. (Step 3) Why does the places service only need the public key?
-3. (Step 5) With only one site and one back end, sessions or JWT?
+1. (Step 2) Somebody opens the middle part of their JWT, changes `clerk` to `owner` and sends it in. What happens?
+2. (Step 3) A thief gets into the places service and copies the public key. Can they write letters with it?
+3. (Step 5) A site with one back end uses JWTs that last 30 days. You close somebody's account this morning. When are they shut out?
 
 ### Goals
 
@@ -379,6 +379,12 @@ To finish: stop all three terminals. Throw the token away with `node try.js logo
 **Watch for**
 
 Only using `decodeJwt` without checking, and then using the number inside. Opening it isn't the same as checking it. Putting phone numbers or addresses in the letter, when anybody can read it. Not writing `algorithms`, or not looking at `aud`, or taking a letter with no `exp`. Saying "JWT doesn't have to store anything, so it's safer". What it saves is looking in the book. For safety there's one thing more to deal with, which is that you can't take it back.
+
+### Quick check answers (for the AI only)
+
+1. It's turned away, because the signature doesn't match any more. Anybody can read it, but without the key they can't work out a new signature.
+2. No. A public key can only check a seal. Making one takes the private key, and only the sign-in service has that.
+3. Perhaps not for 30 days, because the letter's still good. With a session you'd cross out one line and that'd be that, so with one site and one back end, use sessions.
 
 ### Explain it back
 

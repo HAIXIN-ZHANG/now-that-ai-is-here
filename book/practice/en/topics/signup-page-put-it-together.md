@@ -185,8 +185,8 @@ showSeats();
 
 ### Quick checks
 
-1. (Step 1) What should change first, the data, the screen or the stored copy?
-2. (Step 2) Which three situations should prevent an enrolment?
+1. (Step 1) You save to `localStorage` first and add the name to the list afterwards. What's wrong with what's been saved?
+2. (Step 2) English is full and Maths has places. Somebody who's already in English signs up for Maths. Which of your checks should stop them?
 3. (Step 3) Why test against a list rather than going by feel?
 
 ### Goals
@@ -247,6 +247,12 @@ Inspect changes before staging only safe files. Wait for publication and try a p
 Ask before moving on: What if two phones take the last place together?
 
 Listen for: Both may appear to succeed. A shared server and database would have to make that decision.
+
+### Quick check answers (for the AI only)
+
+1. It's the old list, without the new name. Change the data first, then draw the page from it and save it.
+2. None of them. They look at the course that was picked: there's a name, it isn't on that list yet, and there's room.
+3. Going by feel, you take the road you know works. A list takes you to the ones you hadn't thought of, such as an empty name or a second course.
 
 ### Explain it back
 

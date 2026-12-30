@@ -174,9 +174,9 @@ console.log(total('eighty', 2, 10));
 
 ### Quick checks
 
-1. (Step 1) Can inference spare you from typing a function's parameters?
-2. (Step 2) It can work out the return type by itself. What's the use of writing it?
-3. (Step 4) An `async` function says `return 80`. What type do you get outside?
+1. (Step 1) In `prices.map(p => p * 2)` you never wrote a type for `p`, and nobody complains. Why not?
+2. (Step 2) You've written `: number` for what a function hands back. Somebody changes the inside, and now one way through hands back nothing. Where's the error?
+3. (Step 4) `getTotal` is an `async` function that says `return 80`. What type is `await getTotal()`, and what is it without the `await`?
 
 ### Goals
 
@@ -246,6 +246,12 @@ Listen for: No. A ticket can be printed too, and you see `Promise { … }`. Only
 **Watch for**
 
 An optional parameter in front of a required one, which is reported. Optional ones go last. Parameters piling up until a call reads `total(80, 2, 0, true, false)`. Past three, pass one object. A return type of `any`, after which nothing outside is checked.
+
+### Quick check answers (for the AI only)
+
+1. It's a callback, and `map` already says what it'll be handed, one thing out of `prices`. In a function that stands by itself, you write the type.
+2. At the function itself. If you hadn't written it, the error would turn up wherever somebody uses the result.
+3. `number`. Without it you've only got the ticket, `Promise<number>`.
 
 ### Explain it back
 

@@ -151,8 +151,8 @@ console.log(labels);
 
 ### Quick checks
 
-1. (Step 2) What does `Omit<Student, 'id'>` give you?
-2. (Step 2) What does `Partial<Student>` give you?
+1. (Step 2) Next month `Student` gets an `email`. Will `Omit<Student, 'id'>` have it too?
+2. (Step 2) A function wants a `Partial<Student>`, and you hand it `{}`. Does it take it?
 3. (Step 3) You leave one entry out of a `Record<'a' | 'b', string>`. Is it reported?
 
 ### Goals
@@ -211,6 +211,12 @@ Listen for: `labels` immediately reports one missing. Nobody has to find a blank
 **Watch for**
 
 A misspelt name in `Omit`, which isn't reported and takes nothing away. `Pick` does report it. Layer inside layer until no one can read it. Past two, name one, or write it out. Believing `Omit` removes the entry from the data. It only changes the type. Passwords and the like have to be taken out in the code.
+
+### Quick check answers (for the AI only)
+
+1. Yes. It's everything in `Student` but the `id`, whatever's in there at the time. With `Pick` you'd have to name it.
+2. Yes. Every entry can be left out, so all of them can. The ones you do give still have to be the right type.
+3. Yes, and it says which one's missing.
 
 ### Explain it back
 

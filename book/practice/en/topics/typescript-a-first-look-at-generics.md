@@ -162,8 +162,8 @@ console.log(last(['Lin', 'Zhou']));
 
 ### Quick checks
 
-1. (Step 1) The parameter is `any[]`. What type do you get back?
-2. (Step 2) In `function last<T>(list: T[])`, who decides what `T` is?
+1. (Step 1) A function takes `any[]` and hands back one of them. You get a number and write `.toUpperCase()` after it. Does the inspector say anything?
+2. (Step 2) With `function last<T>(list: T[])`, you call `last([3, 5])` and then `last(['a'])`. What's `T` each time?
 3. (Step 3) What does `<T extends { id: string }>` restrict?
 
 ### Goals
@@ -223,6 +223,12 @@ Listen for: Then what you find has only an `id`, and the name and seats are forg
 **Watch for**
 
 Making every function generic. If `T` appears only once you probably don't need it. Three or more single letters, which nobody can read. A name like `TItem` is fine. Writing `as any` inside the function to keep it quiet.
+
+### Quick check answers (for the AI only)
+
+1. No. What you get back is `any`, so nobody's checking. It falls over when it runs.
+2. `number`, and then `string`. Whoever calls it decides, by what they hand in.
+3. Whatever comes in has to have at least an `id`, and it has to be text. What else it has is up to you.
 
 ### Explain it back
 

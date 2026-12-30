@@ -181,9 +181,9 @@ Run node server.mjs and leave it open. After a change, stop it and run it again.
 
 ### Quick checks
 
-1. (Step 1) How does a browser know it received a web page and not plain text?
-2. (Step 2) What does charset=utf-8 tell it?
-3. (Step 3) Why write a Content-Type when you send JSON to a server?
+1. (Step 1) A file called `menu.html` arrives with the label `text/plain`. What does the person see?
+2. (Step 2) The text was saved as UTF-8, and the label says `charset=windows-1252`. What happens to an é?
+3. (Step 3) You send JSON with `fetch` and no label. In the Payload the name's plainly there, and the server says it's missing. Why?
 
 ### Goals
 
@@ -242,6 +242,12 @@ Use it with `const text = await readBody(request);`, and add async to the functi
 Ask before moving on: Without -H, which label did curl put on for you?
 
 Listen for: application/x-www-form-urlencoded, the default format for forms. You can see it with -v.
+
+### Quick check answers (for the AI only)
+
+1. The tags, angle brackets and all. The browser goes by `Content-Type`, not by the name of the file.
+2. It turns into two odd characters. `charset` says how to turn the numbers back into letters, and that's the wrong way for these.
+3. `fetch` labelled it as plain text, so the server didn't read it as JSON and found nothing. Write `Content-Type: application/json`.
 
 ### Explain it back
 
