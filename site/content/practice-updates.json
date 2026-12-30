@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "date": "2026-12-31",
+      "new": [
+        "signup-api-put-it-together",
+        "signup-two-browsers-put-it-together"
+      ],
+      "changed": []
+    },
+    {
       "date": "2026-12-30",
       "new": [
         "api-design-name-resources-and-urls",
@@ -732,6 +740,8 @@
     "ai-coding-tools-ask-for-a-plan-before-any-changes": "steps:2312c8 code:303959 goals:a0b1a0 facts:f44bb7",
     "ai-coding-tools-check-code-written-by-ai": "steps:dfe676 code:c8ac72 goals:bc6dd0 facts:f71271",
     "ai-coding-tools-think-before-you-give-it-permission": "steps:c24cdf code:959509 goals:2db793 facts:2de38e",
-    "signup-page-put-it-together": "steps:137161 code:912127 goals:c909f1 facts:d1bf23"
+    "signup-page-put-it-together": "steps:137161 code:912127 goals:c909f1 facts:d1bf23",
+    "signup-api-put-it-together": "steps:29bd13 code:954b07 goals:8e9b3e facts:dba122",
+    "signup-two-browsers-put-it-together": "steps:f095f5 code:a4d70e goals:7b99f7 facts:81346d"
   }
 }

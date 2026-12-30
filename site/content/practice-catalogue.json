@@ -19,12 +19,77 @@
     "versions": [
       {
         "name": "能打开",
-        "line": "手机上看课、查位子、报名，刷新还在。"
+        "line": "手机上看课、查位子、报名，刷新还在。",
+        "stages": [
+          {
+            "name": "先上线",
+            "result": "做完有一个能发给别人的网址",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "排整齐",
+            "result": "手机上也好看",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "name": "会算名额",
+            "result": "查得出还剩几个位子",
+            "start": 11,
+            "end": 15
+          },
+          {
+            "name": "点得动",
+            "result": "能报名，刷新以后还在",
+            "start": 16,
+            "end": 21
+          },
+          {
+            "name": "拿得出手",
+            "result": "一个讲得清楚的作品",
+            "start": 22,
+            "end": 25
+          }
+        ]
       },
       {
         "name": "记得住",
         "line": "换一台电脑，名单还在。",
-        "uses": "TypeScript、React、Node.js、Postgres"
+        "uses": "TypeScript、React、Node.js、Postgres",
+        "stages": [
+          {
+            "name": "名单搬出浏览器",
+            "result": "在数据库里数得出还剩几个位子",
+            "start": 26,
+            "end": 31
+          },
+          {
+            "name": "有人守着名单",
+            "result": "服务器关了再开，名单还在",
+            "start": 32,
+            "end": 43
+          },
+          {
+            "name": "页面换个写法",
+            "result": "还是那张报名表，换成 React 来写",
+            "start": 44,
+            "end": 50
+          },
+          {
+            "name": "两头接上",
+            "result": "两个浏览器，看到同样的位子",
+            "start": 51,
+            "end": 55
+          },
+          {
+            "name": "改了不怕",
+            "result": "改完敲一句命令，就知道坏没坏",
+            "start": 56,
+            "end": 57
+          }
+        ],
+        "note": "都在自己的电脑上做，不用另外花钱。“换一台电脑”先拿第二个浏览器来试，放到网上是第 3 版的事。"
       },
       {
         "name": "会回答",
@@ -40,38 +105,6 @@
         "name": "会取舍",
         "line": "预算少一半，或者人多十倍，再选一次。",
         "uses": "没有标准答案，说得出放弃了什么就行"
-      }
-    ],
-    "stages": [
-      {
-        "name": "先上线",
-        "result": "做完有一个能发给别人的网址",
-        "start": 1,
-        "end": 7
-      },
-      {
-        "name": "排整齐",
-        "result": "手机上也好看",
-        "start": 8,
-        "end": 10
-      },
-      {
-        "name": "会算名额",
-        "result": "查得出还剩几个位子",
-        "start": 11,
-        "end": 15
-      },
-      {
-        "name": "点得动",
-        "result": "能报名，刷新以后还在",
-        "start": 16,
-        "end": 21
-      },
-      {
-        "name": "拿得出手",
-        "result": "一个讲得清楚的作品",
-        "start": 22,
-        "end": 25
       }
     ],
     "topics": [
@@ -104,7 +137,49 @@
       },
       "git-readme",
       "git-05-branches",
-      "git-08-pull-request"
+      "git-08-pull-request",
+      "sql-and-postgres-install-postgres-and-connect",
+      "sql-and-postgres-create-tables-and-choose-data-types",
+      "sql-and-postgres-insert-select-update-and-delete",
+      "sql-and-postgres-join-bring-two-tables-together",
+      "sql-and-postgres-grouping-and-counting",
+      "sql-and-postgres-primary-keys-foreign-keys-and-unique-constraints",
+      "web-and-http-what-requests-and-responses-look-like",
+      "node-and-express-express-your-first-route",
+      "node-and-express-read-a-request-body",
+      "api-design-name-resources-and-urls",
+      "javascript-promises-and-async-await",
+      "database-from-code-connect-and-query-from-nodejs",
+      "database-from-code-parameterised-queries-keep-injection-out",
+      "node-and-express-validate-input-with-zod",
+      "typescript-why-types-and-how-to-run-it",
+      "typescript-object-types-type-and-interface",
+      "node-and-express-a-backend-in-typescript",
+      {
+        "id": "signup-api-put-it-together",
+        "title": "合起来做：报名接口",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "javascript-map-filter-and-find",
+      "react-your-first-component",
+      "react-pass-data-with-props",
+      "react-lists-and-keys",
+      "react-usestate-a-components-memory",
+      "react-controlled-forms",
+      "react-components-in-typescript",
+      "javascript-fetching-data-with-fetch",
+      "react-useeffect-sync-with-the-outside",
+      "react-fetching-data-loading-errors-empty-results-and-races",
+      "react-project-tools-screens-for-submitting-success-and-failure",
+      {
+        "id": "signup-two-browsers-put-it-together",
+        "title": "合起来做：换个浏览器，名单还在",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "node-and-express-test-an-endpoint",
+      "frontend-testing-walk-through-one-enrolment-with-playwright"
     ],
     "chapters": [
       "G01",

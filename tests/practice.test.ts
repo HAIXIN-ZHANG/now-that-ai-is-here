@@ -3,10 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { englishPracticeOpen } from '../site/config/published.ts';
 import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
+import englishNames from '../site/content/practice-names-en.json' with { type: 'json' };
 import { firstUnknown, parseCopied, parsePractice } from '../site/components/practice/practice-progress.ts';
 import {
-  allPlaces, checkTopicTags, listPlaces, listState, overviewPrompt, practiceFolder, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
+  allPlaces, checkTopicTags, englishContents, listPlaces, listState, overviewPrompt, practiceEditions, practiceFolder, practiceList, practiceLists, practicePaths, practiceProject, practiceRoutes, practiceTopic,
   ringedTopics, roughTime, stagesOf, stageTime,
 } from '../site/content/practice.ts';
 import { parseTopicText, splitTopicText } from '../site/content/topic-text.ts';
@@ -35,8 +37,8 @@ test('the project borrows topics in its own order without a second public addres
   const ids = practiceProject.topics.map(topic => topic.id);
   assert.equal(new Set(ids).size, ids.length);
   const own = ids.filter(id => !practiceLists.some(list => list.topics.some(topic => topic.id === id)));
-  assert.deepEqual(own, ['signup-page-put-it-together']);
-  // Version one must stay complete: it is the page's strongest suggestion.
+  assert.deepEqual(own, ['signup-page-put-it-together', 'signup-api-put-it-together', 'signup-two-browsers-put-it-together']);
+  // A version on the page must stay complete, and the first is the page's strongest suggestion.
   assert.ok(ids.every(id => practiceTopic(id)));
   assert.equal(roughTime(practiceProject, practiceProject.stages[0]), '约 3 小时');
   const routes = practiceRoutes();
@@ -49,6 +51,35 @@ test('the project borrows topics in its own order without a second public addres
   assert.equal(new Set(places.map(place => place.id)).size, places.length);
   assert.equal(places.find(place => place.id === 'course-signup/git-01-first-commit')?.place, '课程报名系统 · 第 5 个');
   assert.equal(places.find(place => place.id === 'git-01-first-commit')?.place, 'Git 和 GitHub · 第 1 个');
+});
+
+test('each written version has its own stages, and a new one leaves the places before it alone', () => {
+  const { versions, topics } = practiceProject;
+  assert.deepEqual(versions.map(({ stages }) => stages && [stages[0]!.start, stages.at(-1)!.end]), [[1, 25], [26, 57], undefined, undefined, undefined]);
+  // Readers have these saved, by topic and by position.
+  assert.deepEqual([topics[0]!.id, topics[21]!.id, topics[24]!.id],
+    ['command-line-what-a-terminal-is-and-moving-between-folders', 'signup-page-put-it-together', 'git-08-pull-request']);
+  const names = practiceProject.stages.map(({ name }) => name);
+  assert.equal(new Set(names).size, names.length);
+});
+
+test('English opens with version one and never mentions a version that is only in Chinese', () => {
+  const { open, project, routes, allPlaces: englishPlaces } = practiceEditions.en, first = practiceProject.topics.slice(0, 25).map(({ id }) => id);
+  assert.ok(open);
+  assert.deepEqual(project.topics.map(({ id }) => id), first);
+  assert.equal(project.stages.at(-1)!.end, 25);
+  assert.deepEqual(project.versions, []);
+  const inProject = (href: string) => href.startsWith('/practice/course-signup/');
+  assert.equal(routes().filter(({ route }) => inProject(route)).length, 1 + 25);
+  assert.equal(englishPlaces().filter(({ href }) => inProject(href)).length, 25);
+  // Version two is not needed to open the front door. Every topic of version one is.
+  const written = (locale: string) => new Set(readdirSync(`book/practice/${locale}/topics`).map(file => file.replace(/\.md$/, '')));
+  const zh = written('zh'), en = written('en');
+  assert.ok(practiceProject.topics.some(({ id }) => !en.has(id)));
+  assert.ok(englishContents(englishNames, { zh, en }).open);
+  en.delete(first[0]!);
+  assert.ok(!englishContents(englishNames, { zh, en }).open);
+  assert.ok(englishPracticeOpen);
 });
 
 test('a goal keeps its id wherever it moves', () => {
@@ -120,7 +151,9 @@ test('a page names the same shared folder as its prompt', () => {
   }
   assert.deepEqual(ownFolder.sort(), ['git-05-branches.md', 'git-08-pull-request.md', 'git-readme.md']);
   for (const key of keys) assert.ok(shown.has(key), key);
-  assert.ok(practiceProject.topics.every(({ id }) => practiceTopic(id)!.where));
+  // Version one keeps one site from topic to topic, and so do the pieces that put a version together.
+  const together = practiceProject.topics.filter(({ id }, index) => index < 25 || id.endsWith('-put-it-together'));
+  assert.ok(together.every(({ id }) => practiceTopic(id)!.where));
 });
 
 test('setup commands stop at an existing folder and never touch the global Git identity', () => {
@@ -254,7 +287,7 @@ test('saved practice tolerates missing, broken and unexpected data', () => {
 });
 
 test('the landing page directions lead to real paths and count their written topics once', () => {
-  type Catalogue = { paths: { slug: string; lists: string[] }[]; lists: { slug: string; topics: { id: string }[] }[]; project: { topics: (string | { id: string })[] } };
+  type Catalogue = { paths: { slug: string; lists: string[] }[]; lists: { slug: string; topics: { id: string }[] }[]; project: { versions: { stages?: { end: number }[] }[]; topics: (string | { id: string })[] } };
   const { paths, lists, project }: Catalogue = JSON.parse(readFileSync('site/content/practice-catalogue.json', 'utf8'));
   const written = new Set(readdirSync('book/practice/zh/topics').map(file => file.replace(/\.md$/, '')));
   const routes = new Set(practiceRoutes().map(page => page.route));
@@ -268,7 +301,7 @@ test('the landing page directions lead to real paths and count their written top
     for (const file of [model, model + '-frames', model + '-frames-phone']) assert.ok(readFileSync(`site/public/practice-models/${file}.webp`).length, file);
     // Counted here from the catalogue and the topic files, not with the page's own functions.
     const path = paths.find(item => item.slug === href.split('/')[3]);
-    const topics = path ? lists.filter(list => path.lists.includes(list.slug)).flatMap(list => list.topics) : project.topics;
+    const topics = path ? lists.filter(list => path.lists.includes(list.slug)).flatMap(list => list.topics) : project.topics.slice(0, project.versions[0]!.stages!.at(-1)!.end);
     const expected = new Set(topics.map(topic => typeof topic === 'string' ? topic : topic.id).filter(id => written.has(id))).size;
     assert.equal(count, expected + (name === '后端' ? ' 个基础主题' : ' 个主题'), name);
   }

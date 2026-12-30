@@ -1,6 +1,6 @@
 import { practiceWords, type PracticeLocale } from '../config/practice-words.ts';
 import {
-  practiceEditions, practiceFields, practiceProject, type PracticeList, type PracticePlace,
+  firstVersion, practiceEditions, practiceFields, practiceProject, type PracticeList, type PracticePlace,
 } from './practice.ts';
 
 // The six ways into the practice section, on the home page and on its own page. A model is a set of files in
@@ -18,7 +18,7 @@ const directions: readonly Direction[] = [
 
 function listsOn(slug: string, locale: PracticeLocale = 'zh'): PracticeList[] {
   const { project: practiceProject, paths: practicePaths, list: practiceList } = practiceEditions[locale];
-  if (slug === practiceProject.slug) return [practiceProject];
+  if (slug === practiceProject.slug) return [firstVersion(practiceProject)];
   const path = practicePaths.find(item => item.slug === slug);
   if (!path) throw new Error('Unknown practice path: ' + slug);
   return path.lists.map(practiceList);

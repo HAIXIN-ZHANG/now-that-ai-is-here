@@ -25,10 +25,13 @@ export type PracticeList = {
   // One prompt that serves the whole list until each topic has its own.
   shared?: string; overview?: Overview; topics: CatalogueTopic[];
 };
-// One system the reader builds, in versions. Version 1 borrows its topics from the checklists,
-// so it reads like a list with its own order, contents and next topic.
+// One system the reader builds, in versions. It borrows most of its topics from the checklists,
+// so it reads like a list with its own order, contents and next topic. A version that is written has
+// stages; the topics of all versions stand in one list, so the last of one leads to the first of the next.
+export type ProjectVersion = { name: string; line: string; uses?: string; note?: string; stages?: Stage[] };
 export type PracticeProject = PracticeList & {
-  versions: { name: string; line: string; uses?: string }[];
+  versions: ProjectVersion[];
+  // The stages of every written version, in order.
   stages: Stage[];
   // Chapters of Volume I about the same system.
   chapters: string[];
@@ -75,7 +78,8 @@ export type PracticeContents = {
 const planned: Pick<PracticeContents, 'lists' | 'paths' | 'project'> = (() => {
   const { lists, paths } = catalogue as { lists: PracticeList[]; paths: PracticePath[] };
   const listed = new Map(lists.flatMap(list => list.topics.map(topic => [topic.id, topic] as const)));
-  return { lists, paths, project: { ...catalogue.project, field: '', topics: catalogue.project.topics.map(item => {
+  const versions: ProjectVersion[] = catalogue.project.versions;
+  return { lists, paths, project: { ...catalogue.project, versions, stages: versions.flatMap(({ stages }) => stages ?? []), field: '', topics: catalogue.project.topics.map(item => {
     if (typeof item !== 'string') return item as CatalogueTopic;
     const topic = listed.get(item);
     if (!topic) throw new Error('Unknown project topic: ' + item);
@@ -83,14 +87,21 @@ const planned: Pick<PracticeContents, 'lists' | 'paths' | 'project'> = (() => {
   }) } };
 })();
 
+/** Version 1 ends in a page that works, and it is what the front door promises. Later versions go on from there. */
+export function firstVersion(project: PracticeProject): PracticeProject {
+  const [first] = project.versions, stages = first?.stages ?? project.stages;
+  return { ...project, versions: project.versions.slice(0, 1), stages, topics: project.topics.slice(0, stages.at(-1)!.end) };
+}
+
 export type EnglishNames = {
   fields: Record<string, string>; project: { name: string; stages: { name: string; result: string }[] };
   paths: Record<string, { name: string; note: string; waitsFor?: string; overview?: { line: string; stages: string[] } }>;
   lists: Record<string, { name: string; overview?: { line: string; stages: string[] } }>; topics: Record<string, string>;
 };
 
-/** The English edition, cut down to what is open. A name that an open page needs and does not have stops the build. */
-export function englishContents(names: EnglishNames, written: { zh: ReadonlySet<string>; en: ReadonlySet<string> }, { lists, paths, project } = planned): PracticeContents {
+/** The English edition, cut down to what is open. Its project is version 1; the later versions are in Chinese only. A name that an open page needs and does not have stops the build. */
+export function englishContents(names: EnglishNames, written: { zh: ReadonlySet<string>; en: ReadonlySet<string> }, { lists, paths, project: whole } = planned): PracticeContents {
+  const project = firstVersion(whole);
   const ids = (list: PracticeList) => list.topics.map(topic => topic.id);
   const open = openInEnglish({ project: ids(project), lists: lists.map(list => ({ slug: list.slug, topics: ids(list) })),
     paths: paths.map(({ slug, lists: slugs }) => ({ slug, lists: slugs, waitsFor: names.paths[slug]?.waitsFor })) }, written);

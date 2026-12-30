@@ -1,6 +1,6 @@
 // Which parts of the English 动手做 a reader can open. The topic files alone decide it.
 export type Contents = {
-  /** The topics of the starter project, which is the front door. */
+  /** The topics of the starter project's first version, which is the front door. */
   project: readonly string[];
   lists: readonly { slug: string; topics: readonly string[] }[];
   /** `waitsFor` names a checklist that the direction makes no sense without. */
@@ -10,7 +10,7 @@ export type Contents = {
 export type Written = { zh: ReadonlySet<string>; en: ReadonlySet<string> };
 
 /**
- * The front door opens once the whole project is in English, and nothing opens before it.
+ * The front door opens once version 1 of the project is in English, and nothing opens before it.
  * A checklist opens once everything a Chinese reader can do in it is in English.
  * A direction opens once every checklist that a Chinese reader can start in it is open.
  */

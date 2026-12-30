@@ -91,8 +91,8 @@ test('a practice topic says what it is about, using its own data', () => {
   assert.equal(practiceTopicData(list, { ...topic, time: '约 25 到 40 分钟' })[0].timeRequired, undefined, 'a range is not one duration');
 });
 
-test('the project describes the version that exists, not the ones still to be written', () => {
-  assert.match(projectDescription(), /第 1 版，\d+ 个主题：终端/);
+test('the project describes the versions that exist, not the ones still to be written', () => {
+  assert.match(projectDescription(), /写好了前 2 版，57 个主题：终端/);
   assert.doesNotMatch(projectDescription(), /五版/);
 });
 
