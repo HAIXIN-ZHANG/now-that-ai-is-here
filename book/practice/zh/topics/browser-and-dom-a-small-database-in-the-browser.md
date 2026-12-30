@@ -393,7 +393,7 @@ export async function addBox(box) {
 - 提示：① 换一台手机，还要不要看到？ ② 丢了，要紧吗？ ③ 别人也在改同一样吗？
 - 过关前问：这个登记页，现在能给店员用了吗？
 - 参考答案：还不能。没有网的时候页面本身打不开，记下的也没有送回店里。后一样，下一个主题做。
-- 收尾：回终端按 Ctrl 加 C，停掉 `server.mjs`。Application 里可以删掉 `book-intake` 这个数据库，要接着做下一个主题的就留着。
+- 收尾：回终端按 Ctrl + C，停掉 `server.mjs`。Application 里可以删掉 `book-intake` 这个数据库，要接着做下一个主题的就留着。
 
 ### 跳过小题的答案（只给 AI 看）
 

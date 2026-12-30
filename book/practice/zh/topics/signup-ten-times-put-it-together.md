@@ -240,7 +240,7 @@ for (const [what, list] of Object.entries(waits)) {
 
 ### 清理
 
-- 按 Ctrl 加 C 停掉服务器。
+- 按 Ctrl + C 停掉服务器。
 - `desk_ten` 是今天建的，不想留就删。它会先问，看清名字再敲 `y`：
 
   ```bash

@@ -335,7 +335,7 @@ console.log('好了，进去看看：cd alley-cinema，现在在 ' + branch + ' 
 **第 1 步**
 - 先讲：小棠翻来翻去没找到，因为她看的是页面。我们看寄出去的东西。
 - 找第一样：打开网页，右键“查看网页源代码”，搜“四成六”。在最下面的一段 `<script>` 里，整个 `film` 都在。这是**递过去**的：`page.tsx` 把整个对象当作 `film` 递给了客户端组件。
-- 找第二样：源代码里搜 `least` 搜不到。打开开发者工具的“网络”，刷新，在所有脚本里搜 `least:28`（Chrome 里 Mac 按 Command+Option+F，Windows 按 Ctrl+Shift+F）。它在打包好的脚本里。这是**引用**进去的：`film-view.tsx` 引用了 `lib/prices.ts`。
+- 找第二样：源代码里搜 `least` 搜不到。打开开发者工具的“网络”，刷新，在所有脚本里搜 `least:28`（Chrome 里 Mac 按 Command + Option + F，Windows 按 Ctrl + Shift + F）。它在打包好的脚本里。这是**引用**进去的：`film-view.tsx` 引用了 `lib/prices.ts`。
 - 两句 `console.log`：用 `npm run dev` 看。终端里两句都有。浏览器控制台里，`film-view.tsx` 那句是浏览器自己打的；`page.tsx` 那句前面有一个灰色的小标签，那是开发的时候 Next.js 把服务器的话抄一份过来给你看，不是浏览器跑的。用 `npm start` 再看，浏览器里就只剩 `film-view.tsx` 了。
 - 提示：① 先搜片名，看看它在源代码里出现几次。 ② `film-view.tsx` 第一行写着什么？它引用了谁？ ③ “讲什么的”没点开的时候，介绍在不在源代码里？
 - 过关前问：把 `{film.deal}` 从页面上删掉，有用吗？

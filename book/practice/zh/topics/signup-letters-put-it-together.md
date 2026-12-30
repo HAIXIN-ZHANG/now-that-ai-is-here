@@ -223,7 +223,7 @@ sign() {
 |---|---|---|
 | 1 | 先照最容易想到的写：在报名的请求里直接寄。寄在提交后面，再寄在提交前面，各弄坏一次 | 三样都亲眼看到：名单上有他，他看到的却是 500；五个人同时报，位子还有，却有人被 503 挡回来；信到了，名单上没有他 |
 | 2 | 不在请求里寄了，在同一个事务里写一行信；邮局关着门报名 | 报名是 201，很快就回；故意在提交前抛错，名单和信都没有多；同一个人再报一次，信还是一封 |
-| 3 | `mailman.ts` 一次领一封，领和写名字是同一句；没信就歇一秒再看；按 Ctrl 加 C，手里的办完再走 | 开两个一起寄五封，`log.txt` 里五行“收下”，没有“又来了”；正寄着的时候按停，那封是 `sent`，不是 `sending` |
+| 3 | `mailman.ts` 一次领一封，领和写名字是同一句；没信就歇一秒再看；按 Ctrl + C，手里的办完再走 | 开两个一起寄五封，`log.txt` 里五行“收下”，没有“又来了”；正寄着的时候按停，那封是 `sent`，不是 `sending` |
 | 4 | 寄不成就隔一会儿再试，越隔越久，四次还不行就放下，留给人看 | 邮局开门以后，自己寄到了；“查无此人”停在 `stuck`，写着原因，没有耽误别人；改好以后，由人放回去，寄到了 |
 | 5 | 寄出去了，还没写“寄到了”就停掉；让别人过了点能接手 | `log.txt` 里同一个编号，一行“收下”，一行“又来了”，`mailbox` 里只有一封；`README.md` 写好要开哪两个程序、怎么看板；`npx tsc` 什么也不说 |
 
@@ -232,7 +232,7 @@ sign() {
 收尾的第一件事就是这个，先做完再关对话。
 
 - 第 1、2、5 步临时加的抛错和 `CRASH` 那一行，都拿掉了。在 `signup-api` 里敲 `grep -nE "throw new Error|CRASH" desk.ts mailman.ts`，剩下的每一行都说得出为什么留着。
-- 两个程序都按 Ctrl 加 C 停掉。寄信的那个，等它说完再关终端。
+- 两个程序都按 Ctrl + C 停掉。寄信的那个，等它说完再关终端。
 - `mailbox` 里有名字。用 Git 的，把 `mailbox/` 写进 `.gitignore`。里面都是这次编的，不想留，先 `ls mailbox` 看清楚，再把这个文件夹删掉。
 - 走 Docker 那条路的，敲 `unset PGPASSWORD`，或者把终端关掉。
 
@@ -259,7 +259,7 @@ sign() {
 **第 3 步**
 - 先讲：现在板上有单子了，还没有人来取。先开两个现成的 `mailman.ts` 试试：`node mailman.ts & node mailman.ts & wait`，看 `log.txt`。
 - 必讲：先 `SELECT` 再 `UPDATE`，中间有一条缝，两个人拿到同一封。换成一句 `UPDATE`，里面用 `FOR UPDATE SKIP LOCKED` 挑一封，外面马上改成 `sending`。别人手里的跳过去，不站着等。
-- 提示：① 写一个 `take()`，`RETURNING id, text, tries`，领的时候 `tries` 加 1。 ② 没领到，就 `await sleep(1000)` 再看，`sleep` 来自 `node:timers/promises`。 ③ `process.on('SIGINT', …)` 里只把 `stopping` 改成 `true`，循环每转一圈看一眼；出了循环再 `await db.end()`。 ④ 两个一起开，按一次 Ctrl 加 C 可能只停得了一个。各开一个终端最清楚，第三个终端也要先把数据库接进来。
+- 提示：① 写一个 `take()`，`RETURNING id, text, tries`，领的时候 `tries` 加 1。 ② 没领到，就 `await sleep(1000)` 再看，`sleep` 来自 `node:timers/promises`。 ③ `process.on('SIGINT', …)` 里只把 `stopping` 改成 `true`，循环每转一圈看一眼；出了循环再 `await db.end()`。 ④ 两个一起开，按一次 Ctrl + C 可能只停得了一个。各开一个终端最清楚，第三个终端也要先把数据库接进来。
 - 领走以后马上就提交，不要抱着锁去寄。寄一封要 2 秒，那是外面的事，和第 1 步是同一个道理。
 - `take()` 连不上数据库会抛错，整个程序就倒了。循环里包一层 `try`，歇 3 秒再来。
 - 过关前问：寄信的程序一整天没开，报名的人会看到什么？你怎么知道？
@@ -387,7 +387,7 @@ await db.end();
 - 说 `cannot drop desired object(s) because other objects depend on them`：`desk.sql` 的 `DROP` 那行，忘了加 `desk_letters`。
 - 说 `ECONNREFUSED`，可是接口好好的：第二个终端没有把数据库接进来。
 - `mailman.ts` 开着，信一直是 `waiting`：看 `free_at` 是不是还没到点，再看 `mailbox/closed` 还在不在。
-- 按了 Ctrl 加 C 还不走：手里那封还没寄完，最多等 5 秒。程序后面没有 `await db.end()` 的，会多等一会儿。
+- 按了 Ctrl + C 还不走：手里那封还没寄完，最多等 5 秒。程序后面没有 `await db.end()` 的，会多等一会儿。
 - 失败的次数在 `catch` 里才加。倒在半路的那种，一次也没记上，永远在试。
 
 ### 讲清楚

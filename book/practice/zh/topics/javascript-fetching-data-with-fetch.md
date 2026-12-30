@@ -167,7 +167,7 @@ console.log(response);
 
 运行：`node server.mjs`
 
-再开一个终端，运行：`node get.mjs`。`server.mjs` 是练习用的小服务器，先不用懂。做完按 Ctrl+C 关掉它。
+再开一个终端，运行：`node get.mjs`。`server.mjs` 是练习用的小服务器，先不用懂。做完按 Ctrl + C 关掉它。
 
 ### 跳过小题
 
@@ -215,7 +215,7 @@ console.log(response);
 **第 3 步**
 - 先讲：这一步只说要求。
 - 必讲：没连上时，`fetch` 自己会抛出错误，那时连 `response` 都没有。
-- 提示：① 在服务器那个终端按 Ctrl+C。 ② 没开时，看看 `error.message` 是什么。 ③ `fetch` 那一行单独放进 `try`，接住了就说“连不上”。
+- 提示：① 在服务器那个终端按 Ctrl + C。 ② 没开时，看看 `error.message` 是什么。 ③ `fetch` 那一行单独放进 `try`，接住了就说“连不上”。
 - 过关前问：这两种失败，哪一种值得让用户再试一次？
 - 参考答案：连不上可以再试；这里的 404 是地址不对，地址不改，再试也一样。
 

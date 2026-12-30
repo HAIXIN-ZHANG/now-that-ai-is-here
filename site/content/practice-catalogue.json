@@ -913,7 +913,7 @@
         },
         {
           "id": "command-line-ssh-keys",
-          "title": "SSH 钥匙：一把留下，一把交出去",
+          "title": "SSH 密钥：一把留下，一把交出去",
           "level": "intermediate",
           "advice": "common"
         },
@@ -4062,7 +4062,7 @@
       "topics": [
         {
           "id": "aws-01-account",
-          "title": "开账号：免费额度、预算提醒和 MFA",
+          "title": "开账户：免费额度、预算提醒和 MFA",
           "paid": "aws",
           "level": "beginner",
           "advice": "first"

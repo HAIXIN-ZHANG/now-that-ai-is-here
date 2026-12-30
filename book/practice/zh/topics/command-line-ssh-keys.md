@@ -1,5 +1,5 @@
 ---
-name: SSH 钥匙：一把留下，一把交出去
+name: SSH 密钥：一把留下，一把交出去
 line: 铁门上挂着一串锁，四把。随便开哪一把，门都开。
 need: 把仓库推上过 GitHub，知道 PATH 和当前文件夹
 time: 约 35 分钟
@@ -76,7 +76,7 @@ The authenticity of host '…' can't be established.
 | `UNPROTECTED PRIVATE KEY FILE!` | 私钥这个文件，电脑上别的人也读得到，SSH 不肯用。`chmod 600` 加上文件名，只留给自己。 |
 | `already exists. Overwrite (y/n)?` | 这个名字的钥匙已经有了。敲 `n`。敲了 `y`，旧的那把就没了，靠它开的门都开不了。 |
 
-## 主题 · SSH 钥匙：一把留下，一把交出去
+## 主题 · SSH 密钥：一把留下，一把交出去
 
 ### 开始前问
 

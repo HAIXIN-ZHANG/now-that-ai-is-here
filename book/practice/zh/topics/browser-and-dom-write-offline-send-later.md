@@ -242,7 +242,7 @@ form.addEventListener('submit', async (event) => {
 await show();
 ```
 
-运行 `node server.mjs`，用平常的窗口打开 `http://localhost:5191`。按 Ctrl 加 C 停掉它，就当是没有信号。店里的账在 `/shop`，也存在 `shop.json` 里。
+运行 `node server.mjs`，用平常的窗口打开 `http://localhost:5191`。按 Ctrl + C 停掉它，就当是没有信号。店里的账在 `/shop`，也存在 `shop.json` 里。
 
 ### 跳过小题
 
