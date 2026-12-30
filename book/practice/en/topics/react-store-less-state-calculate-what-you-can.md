@@ -167,7 +167,7 @@ export default function App() {
 ### Quick checks
 
 1. (Step 1) You clicked to sign up. Which piece of data changed, and which didn't?
-2. (Step 2) Should the total be stored in state?
+2. (Step 2) There's a search box, and a list that shows what matches. Which of the two goes in state?
 3. (Step 3) For the selected course, do you store the whole course or its `id`?
 
 ### Goals
@@ -237,6 +237,12 @@ Listen for: Does it change? Was it passed in? Can it be worked out? Only if it c
 **Watch for**
 
 Using `useEffect` to update another piece of state that could be worked out. Storing `isSending` and `isDone` together, so one day both are true. A single `status` is safer. Copying props into state, which then doesn't change with them.
+
+### Quick check answers (for the AI only)
+
+1. `courses` changed. The total and the selected course didn't, because they're separate copies and nobody touched them.
+2. The words in the box. What matches is worked out from those words and the full list, every time.
+3. The `id`. Look the course up in the list by it and it's always the latest one. A whole course would be one more copy to go off.
 
 ### Explain it back
 

@@ -178,9 +178,9 @@ Run `node leaked.js`. Use only made-up passwords in this exercise, and don't wri
 
 ### Quick checks
 
-1. (Step 1) What's the difference between encryption and hashing? Which should you use for passwords?
-2. (Step 2) Why can't you just store the SHA-256? Give two reasons.
-3. (Step 3) Does the salt have to be secret? What's it for?
+1. (Step 1) A site has to print your home address on a parcel, and wants it kept safe in the database. Encryption or hashing?
+2. (Step 2) You give everybody a salt of their own and go on using SHA-256. What's still wrong?
+3. (Step 3) Somebody steals the table, and the salts are in it. Were the salts any use?
 
 ### Goals
 
@@ -267,6 +267,12 @@ Listen for: The person signing in has to wait, and when a lot of people come at 
 **Watch for**
 
 Everybody having the same salt, fixed in the code. Then it's back to the same password giving the same result. Making the salt with `Math.random()`, or using the email address as the salt. Use `randomBytes`. Thinking that putting it through SHA-256 before storing it is enough. Using bcrypt without knowing that it only looks at the first 72 bytes, and what comes after doesn't count. Writing the password to the log with `console.log(req.body)`. However well the hash is stored, there's already a copy in the log.
+
+### Quick check answers (for the AI only)
+
+1. Encryption. It has to be turned back into an address, and a hash can't be. A password never has to be read again, so that gets hashed.
+2. It's still far too fast. They can pick one person and try a great many common passwords in a second. Use one that's slow on purpose, such as scrypt.
+3. Yes, they don't have to be secret. The same password still looks different for everybody, and a list worked out beforehand is no good, so they have to start again for each person.
 
 ### Explain it back
 

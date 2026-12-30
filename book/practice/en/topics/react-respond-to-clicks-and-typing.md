@@ -169,8 +169,8 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) What's the difference between `onClick={signUp()}` and `onClick={signUp}`?
-2. (Step 2) How do you know what's in the text box at the moment?
+1. (Step 1) The function needs to know which course, so you write `onClick={remove(course.id)}`. What happens, and what should it say?
+2. (Step 2) You want to tidy up the spaces once they've finished typing. Is that `onChange` or `onBlur`, and how do you get the words?
 3. (Step 3) You click a button in a form. Why does the whole page reload?
 
 ### Goals
@@ -240,6 +240,12 @@ Listen for: A button in a form submits unless you say otherwise. Write `type="bu
 **Watch for**
 
 Writing `onclick`, all in small letters. Mixing up `stopPropagation` and `preventDefault`. One stops it travelling outwards, the other stops what the browser would normally do. Adding `stopPropagation` everywhere, so later, when something outside really does need to know about a click, it never hears.
+
+### Quick check answers (for the AI only)
+
+1. It runs while the page is being drawn, before anyone clicks. Wrap it in a function: `onClick={() => remove(course.id)}`.
+2. `onBlur`, because it only comes when the cursor leaves. The words are in `event.target.value`, the same as in `onChange`.
+3. The button submits the form, and the browser's habit is to load a page again when that happens. `event.preventDefault()` in `onSubmit` stops it.
 
 ### Explain it back
 

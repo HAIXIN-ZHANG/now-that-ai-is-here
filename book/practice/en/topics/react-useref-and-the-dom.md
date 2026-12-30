@@ -163,7 +163,7 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) In React, how do you get hold of the real text box on the page?
+1. (Step 1) `box` is a ref on a text box. What do you write in a click function to put the cursor in it?
 2. (Step 2) The text box is inside a component you wrote. How does the outside get hold of it?
 3. (Step 3) Does the timer's number go in state or in a ref?
 
@@ -226,6 +226,12 @@ Add this: if this page might be closed, the timer has to stop with it. The next 
 **Watch for**
 
 Forgetting `.current`. Using a ref to change text that React looks after. At the next drawing it's covered over again, or there's an error. Using `document.querySelector` for everything. When the page has two of the same component, it finds the wrong one.
+
+### Quick check answers (for the AI only)
+
+1. `box.current.focus()`. `box` is only the pocket. The real text box is in `current`.
+2. The component takes `ref` as a prop and puts it on the text box inside. The outside makes it with `useRef` and hands it in.
+3. In a ref. Nobody looks at it, and it only has to be there when you want to stop the timer.
 
 ### Explain it back
 

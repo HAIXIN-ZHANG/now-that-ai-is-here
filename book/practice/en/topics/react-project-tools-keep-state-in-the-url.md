@@ -209,7 +209,7 @@ The search cares about capitals, so type "Eng" and not "eng".
 
 1. (Step 1) Why are the filters gone when you come back from the course page?
 2. (Step 2) How do you read what's after the question mark in the address, and how do you write to it?
-3. (Step 4) Should "is the dialog open" go in the address?
+3. (Step 4) A course's details open in a dialog, and people want to send a friend straight to them. Does "which one's open" go in the address?
 
 ### Goals
 
@@ -282,6 +282,12 @@ Listen for: (a) In. (b) Usually not, unless the dialog is itself something worth
 **Watch for**
 
 `setParams({ q })` wiping out the other filter. Leaving empty ones behind, `?day=&q=`. It works, but it isn't pretty and it's harder to compare. Trusting a value from the address straight away and using it as a number, which gives `NaN`.
+
+### Quick check answers (for the AI only)
+
+1. The list was taken off the page when you went to the course, and its state went with it. Nothing in the address had remembered it.
+2. With `const [params, setParams] = useSearchParams()`. `params.get('day')` reads one, and `setParams({ day: 'sat' })` writes it.
+3. This time, yes, because the friend should see the same thing. A dialog that only asks "Are you sure?" can stay in the component.
 
 ### Explain it back
 

@@ -193,7 +193,7 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) You change one entry in an object and then call `setPerson(person)`. Why does nothing happen?
+1. (Step 1) You write `person.name = 'Zhou'` and then `setPerson({ ...person })`. Does the page change?
 2. (Step 2) You only want to change the city in `contact`. How many layers do you copy?
 3. (Step 3) Adding, removing and changing one. What do you write for each?
 
@@ -254,6 +254,12 @@ Listen for: There are two `c3`s, so the `key` is repeated. When you really add c
 **Watch for**
 
 Thinking `const copy = person;` makes a copy. It only gives it another name. Calling `courses.push(...)` and then `setCourses(courses)`. Writing `[...courses]` and then changing `copy[0].left`. The outside's new, but the course inside is still the old one.
+
+### Quick check answers (for the AI only)
+
+1. Yes, because what's handed over is a new object. But you've altered the old one as well, so put the change in the new one: `{ ...person, name: 'Zhou' }`.
+2. Two, `person` and `contact`. If you don't copy what's in `contact`, everything in it except the city is gone.
+3. Spread it out with `...` to add, `filter` to remove, `map` to change one. All three give you a new array.
 
 ### Explain it back
 

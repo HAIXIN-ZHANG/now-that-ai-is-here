@@ -146,8 +146,8 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) You changed an ordinary variable. Why doesn't the page change?
-2. (Step 2) `useState` gives you two things. What does each one do?
+1. (Step 1) You change an ordinary variable from 3 to 2. Then something else makes the component run again. What does the page show?
+2. (Step 2) You write `const [left] = useState(3)`. What can't you do?
 3. (Step 4) Can you write `useState` inside an `if`?
 
 ### Goals
@@ -218,6 +218,12 @@ Listen for: No. Sometimes it's reached and sometimes it isn't, so the order stil
 **Watch for**
 
 Writing `left = left - 1` directly. Leaving out the square brackets, `const left = useState(3)`. Putting everything in state. What doesn't change, or can be worked out from something else, needn't go in.
+
+### Quick check answers (for the AI only)
+
+1. 3. The function starts from the top, and its first line puts it back. Only state is remembered from one run to the next.
+2. Change it. The second thing is the function that does that, and you've left it out.
+3. No. React tells them apart by the order they're called in, so it has to be the same every time. Put them at the top of the component.
 
 ### Explain it back
 

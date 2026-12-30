@@ -177,8 +177,8 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) Does React promise to run a component only once?
-2. (Step 2) Can you change a variable outside the component while drawing?
+1. (Step 1) A component adds 1 to a number outside it every time it's drawn, and uses that as a ticket number. There's no `StrictMode` on the finished site. Is it all right there?
+2. (Step 2) While it's being drawn, a component makes an empty array and pushes three things into it. Is that allowed?
 3. (Step 3) Does `courses.sort()` change the original array?
 
 ### Goals
@@ -238,6 +238,12 @@ Listen for: No. When the page updates again, it'll be wrong again. It only happe
 **Watch for**
 
 Writing `document.title = …` or sending a request directly in the component. Using `Math.random()` or the current time while drawing, so it's different each time. Thinking React's broken because it runs twice, and searching for how to switch that off.
+
+### Quick check answers (for the AI only)
+
+1. No. React may draw it again whenever something above it changes, and then the ticket gets another number.
+2. Yes. The array was made in this drawing and nobody else has it. What you leave alone is what was there before you started.
+3. Yes, the original gets put in order too. Use `toSorted`, or copy it first with `[...courses].sort()`.
 
 ### Explain it back
 
