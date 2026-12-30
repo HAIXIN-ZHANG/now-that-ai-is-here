@@ -3353,7 +3353,7 @@
           {
             "name": "几个一起开",
             "start": 4,
-            "end": 4
+            "end": 5
           }
         ]
       },
@@ -3379,6 +3379,12 @@
         {
           "id": "docker-run-an-app-and-its-database-with-compose",
           "title": "用 Compose 同时跑应用和数据库",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "docker-nginx-in-front-of-the-app",
+          "title": "Nginx 站在应用前面：转发、静态文件和 502",
           "level": "intermediate",
           "advice": "common"
         }
