@@ -5,7 +5,7 @@ need: 做过第一次调用，会写 `async` 函数，用过 `fetch`
 time: 约 60 分钟
 out: 一个边写边显示、随时能停的问答页
 paid: ai
-checked: 2026-12-25
+checked: 2026-12-30
 ---
 ## 讲解
 

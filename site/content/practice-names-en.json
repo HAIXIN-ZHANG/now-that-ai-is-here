@@ -53,7 +53,7 @@
     "aws": {"name": "AWS", "overview": {"line": "The handful of things you need to go live. Meet them once, and learn how to turn them off.", "stages": ["Find your feet", "Machines and the network", "Web pages", "The back end", "Data and secrets", "Keep an eye on it"]}},
     "model-basics": {"name": "Model basics", "overview": {"line": "It guesses one small piece at a time. It just happens to guess very well.", "stages": ["How it comes up with an answer", "Choosing one and improving it"]}},
     "prompting": {"name": "Prompting", "overview": {"line": "Say it clearly, show an example, then test it.", "stages": ["Make yourself clear", "When a program’s reading it"]}},
-    "calling-models": {"name": "Calling a model from code"},
+    "calling-models": {"name": "Calling a model from code", "overview": {"line": "It meets you for the first time, every time. It also gets busy, breaks off and sends a bill.", "stages": ["Getting through", "Keeping it steady", "Being straight with people"]}},
     "bedrock": {"name": "Amazon Bedrock"},
     "tools-rag-and-agents": {"name": "Tools, RAG and a first agent"},
     "ai-quality": {"name": "Checking what AI gets right"},
@@ -338,6 +338,13 @@
     "prompting-give-examples": "Give examples",
     "prompting-split-a-complex-job-into-steps": "Split a complex job into steps",
     "prompting-get-json-you-can-rely-on": "Get JSON you can rely on",
-    "prompting-collect-test-cases-before-changing-a-prompt": "Collect test cases before changing a prompt"
+    "prompting-collect-test-cases-before-changing-a-prompt": "Collect test cases before changing a prompt",
+    "ai-api-01-first-call": "Your first call, with the key on the back end",
+    "calling-models-conversations-and-history": "Conversations and history",
+    "calling-models-streaming-output": "Streaming output",
+    "calling-models-timeouts-rate-limits-and-retries": "Timeouts, rate limits and retries",
+    "calling-models-track-usage-and-work-out-the-cost-of-one-call": "Track usage and work out the cost of one call",
+    "calling-models-pay-less-with-caching-and-batches": "Pay less with caching and batches",
+    "calling-models-tell-people-its-written-by-ai-and-may-be-wrong": "Tell people it’s written by AI and may be wrong"
   }
 }

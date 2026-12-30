@@ -5,7 +5,7 @@ need: 会算一次调用多少钱，会写循环和函数
 time: 约 50 分钟
 out: 一张算过账的表：哪种问法省了，哪种反而更贵
 paid: ai
-checked: 2026-12-29
+checked: 2026-12-30
 ---
 ## 讲解
 
@@ -81,7 +81,7 @@ console.log(sameStart(rules + '今天周一。', rules + '今天周二。'));
 
 算钱的时候留意一处：有的服务商，“输入”里已经包含了从缓存读的，有的不包含。直接相加，前一种会把同一段算两遍。
 
-2026-12-29 查的时候，Anthropic 要你在请求里标出来才留，OpenAI 的新模型默认就留。两家多数模型，写进去是平常价的 1.25 倍，读大约是十分之一，也有更低的。起步线从几百到几千 token 都有，随模型变。这些数过一阵就旧，动手前看它们自己的页面：[Claude 的缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)、[OpenAI 的缓存](https://developers.openai.com/api/docs/guides/prompt-caching)。
+2026-12-30 查的时候，Anthropic 要你在请求里标出来才留，OpenAI 的新模型默认就留。两家多数模型，写进去是平常价的 1.25 倍，读大约是十分之一，也有更低的。起步线从几百到几千 token 都有，随模型变。这些数过一阵就旧，动手前看它们自己的页面：[Claude 的缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)、[OpenAI 的缓存](https://developers.openai.com/api/docs/guides/prompt-caching)。
 
 ### 不急的，写信
 
