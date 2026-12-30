@@ -33,7 +33,7 @@ checked: 2026-12-30
 
 这张表会旧，而且旧得很快。
 
-Foundry IQ 那一格，不久以前还叫 Azure AI Search，现在很多文章、招聘启事上，写的还是老名字。Foundry 自己也换过两次，先叫 Azure AI Studio，又叫 Azure AI Foundry。官方页面上专门有一段，把老名字和新名字排在一起。
+Foundry IQ 那一格，不久以前还叫 Azure AI Search，现在很多文章、招聘启事上，写的还是老名字。它在新门户的功能清单上，也还标着预览，能不能给客户用，要另外问。Foundry 自己也换过两次，先叫 Azure AI Studio，又叫 Azure AI Foundry。官方页面上专门有一段，把老名字和新名字排在一起。
 
 所以抄一个名字，旁边要写哪天看的。别人说“我们用 Azure AI Search”，你知道他说的是哪一样，就够了，不用去纠正他。
 
@@ -132,7 +132,7 @@ Guardrails 拦不该说的，跑在一个有 IAM 角色的 Lambda 里。
 
 **第 2 步**
 - 先讲：一行一行找，找到就写日期。
-- 参考答案，2026 年 12 月 30 日看到的：Foundry Models；Foundry IQ；Foundry 里的 guardrails，用在 agent 上的那部分还是预览；跑代码的地方，像 Azure Functions，或者把 agent 交给 Foundry Agent Service；Entra ID，加上角色。
+- 参考答案，2026 年 12 月 30 日看到的：Foundry Models；Foundry IQ，在新门户的功能清单上还标着预览，它自己的页面说，有几样功能已经是正式的；Foundry 里的 guardrails，用在 agent 上的那部分也还是预览；跑代码的地方，像 Azure Functions，或者把 agent 交给 Foundry Agent Service；Entra ID，加上角色。
 - 三个老名字：Azure AI Search，现在是 Foundry IQ；Azure AI Foundry，现在是 Microsoft Foundry；Azure AI Services，现在是 Foundry Tools。
 - 提示：页面上有没有 preview 的字样？预览的东西，能不能给客户用，要另外问。
 - 过关前问：招聘启事上写“熟悉 Azure AI Search”，你怎么读？
@@ -158,7 +158,7 @@ Guardrails 拦不该说的，跑在一个有 IAM 角色的 Lambda 里。
 
 **第 5 步**
 - 先讲：开会的人要的是能不能做、先问什么，不是一张名字表。
-- 参考答案：照旧的，是那组测试题、prompt 的写法、文件怎么切、判卷的代码；要换的，是调用那一层、检索、护栏的设置、身份和权限；还不知道的，是资料要留在哪里、那里有没有要用的模型、护栏里还在预览的那部分能不能用、箱数那个模型有多大。
+- 参考答案：照旧的，是那组测试题、prompt 的写法、文件怎么切、判卷的代码；要换的，是调用那一层、检索、护栏的设置、身份和权限；还不知道的，是资料要留在哪里、那里有没有要用的模型、Foundry IQ 和护栏里还在预览的部分能不能用、箱数那个模型有多大。
 - prompt 的写法照旧，也要在新的地方把测试题重跑一遍，模型不一样，分数会变。
 - 你扮同事，只留这一条：“都是大厂，一一对应，换个名字的事，跟客户说两天就好。”
 - 他说得对的是，要做的事一样，学过的都用得上。不对的是两天：资料在哪里处理还没问，测试题也没在那边跑过。先答应两天能给什么：一页清楚的问题，加一个最小的、能跑通的样子。
