@@ -339,7 +339,6 @@ export function validatePublicTarget(value: string | URL = `http://127.0.0.1:417
 export async function smokePublicRelease({ url, commit }: { url?: string | URL; commit?: string } = {}) {
   const target = validatePublicTarget(url);
   const expected = createReleaseMetadata(commit, pagesBasePath);
-  const deadline = globalThis.AbortSignal.timeout(90_000);
   const additional = new Map(expected.additional?.map(page => [page.route, page]));
   const books = checkedEditions(expected.additional ?? []);
   const drafts = new Set(previewEditions().flatMap(({ bookId, locale, entries }) => entries.filter(row => row.draft).map(row => readingRoot(bookId, locale) + row.slug + '/')));
@@ -348,6 +347,8 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
   const extra = [...additional.values()].filter(({ route, bookId }) => bookId === 'series' || inCatalogue(bookId) || visited.has(route)).map(page => page.route);
   const practice = new Map(Object.values(practiceEditions).flatMap(edition => edition.routes()).map(page => [page.route, page]));
   const requestBudget = 70 + expected.chapters.length + expected.english.length + extra.length + practice.size + 2 * shelf.length;
+  // The whole run may take longer as the site grows. Each request still has its own ten seconds.
+  const deadline = globalThis.AbortSignal.timeout(Math.max(90_000, requestBudget * 150));
   let requests = 0;
   async function request(route: string, status: number, type: RegExp) {
     const destination = new URL(`${pagesBasePath}${route}`, target.origin);
@@ -407,7 +408,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     if (translation) verifyPairedChinese(route, translation.id, links, expected);
     for (const asset of assetsIn(html, route, target.origin)) assets.add(asset);
   }
-  // One GET per page, in small batches to keep the 90-second deadline across all editions and practice pages.
+  // One GET per page, in small batches, across all editions and practice pages.
   const batch = 8;
   for (let i = 0; i < routes.length; i += batch) {
     const results = await Promise.allSettled(routes.slice(i, i + batch).map(checkPage));
