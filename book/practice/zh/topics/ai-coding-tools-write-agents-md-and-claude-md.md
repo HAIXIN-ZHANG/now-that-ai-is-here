@@ -4,7 +4,7 @@ line: 每次开新对话，都要从头交代一遍。
 need: 有 Codex 或 Claude Code 更好，没有也能做
 time: 约 45 分钟
 out: 一份不到 20 行、试过管用的说明文件
-checked: 2026-12-25
+checked: 2026-12-30
 ---
 ## 讲解
 

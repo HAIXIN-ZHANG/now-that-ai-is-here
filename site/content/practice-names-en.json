@@ -18,7 +18,7 @@
     "frontend": {"name": "Front end", "note": "What people see"},
     "backend-node": {"name": "Back end with Node.js", "note": "Data and systems"},
     "backend-python": {"name": "Back end with Python", "note": "Data and systems", "waitsFor": "python"},
-    "coding-with-ai": {"name": "Coding with AI", "note": "Know a bit, want more"}
+    "coding-with-ai": {"name": "Coding with AI", "note": "Know a bit, want more", "overview": {"line": "You asked for one fix and it touched six files. Do you keep it?", "stages": ["Ask well, then check", "Always have a way back", "Agree what finished means", "Let it get on with it"]}}
   },
   "lists": {
     "command-line": {"name": "Command line and setup", "overview": {"line": "You type a line of text. How does the computer know who to call?", "stages": ["Know your way around", "Find the program"]}},
@@ -50,7 +50,7 @@
     "tools-rag-and-agents": {"name": "Tools, RAG and a first agent"},
     "ai-quality": {"name": "Checking what AI gets right"},
     "agents-in-production": {"name": "Putting an agent into a product"},
-    "ai-coding-tools": {"name": "AI coding tools"}
+    "ai-coding-tools": {"name": "AI coding tools", "overview": {"line": "It’s fast at writing. You still have to know what you want.", "stages": ["Pick the right place", "Write the rules down", "Before and after a change", "Decide what it may do"]}}
   },
   "topics": {
     "command-line-what-a-terminal-is-and-moving-between-folders": "The terminal, and finding your way around folders",
@@ -211,6 +211,12 @@
     "docker-images-and-containers": "Images and containers",
     "docker-write-a-dockerfile": "Write a Dockerfile",
     "docker-ports-volumes-and-environment-variables": "Ports, volumes and environment variables",
-    "docker-run-an-app-and-its-database-with-compose": "Run an app and its database with Compose"
+    "docker-run-an-app-and-its-database-with-compose": "Run an app and its database with Compose",
+    "ai-coding-tools-chat-editor-or-command-line": "Chat window, editor or command line?",
+    "ai-coding-tools-write-agents-md-and-claude-md": "Writing an AGENTS.md and a CLAUDE.md",
+    "ai-coding-tools-what-a-skill-is-and-writing-your-own": "What a skill is, and writing your own",
+    "ai-coding-tools-ask-for-a-plan-before-any-changes": "Ask for a plan before any changes",
+    "ai-coding-tools-check-code-written-by-ai": "Checking code an AI wrote",
+    "ai-coding-tools-think-before-you-give-it-permission": "Before you give it permission"
   }
 }
