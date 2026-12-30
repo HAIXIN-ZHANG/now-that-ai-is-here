@@ -170,7 +170,7 @@ To choose between them, ask whether the rest is still any use with one thing mis
 
 There are a thousand people on the list. `Promise.all(people.map(send))` does it in one line, and it also puts a thousand requests on the road at the same moment. The server at the other end may answer with a string of 429s, meaning you’re coming too often. If it’s less patient than that, it’ll simply stop answering.
 
-A few at once is no trouble, or a dozen. For more, go in batches. Send twenty, wait until they’re back, then send the next twenty.
+A few at once is no trouble, and nor is a dozen. For more, go in batches. Send twenty, wait until they’re back, then send the next twenty.
 
 ```js
 const people = Array.from({ length: 45 }, (_, i) => i);

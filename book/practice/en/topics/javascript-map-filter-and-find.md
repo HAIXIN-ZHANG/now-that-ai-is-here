@@ -154,7 +154,7 @@ It’s like opening a photo from the search results and renaming it. Go back to 
 
 ### Before we start
 
-How would you pick the courses that still have places out of a list of three today?
+You have three courses and want the ones that still have places. How would you write that with what you know now?
 
 ### Starting code
 

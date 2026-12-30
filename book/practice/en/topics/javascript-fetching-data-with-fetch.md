@@ -176,7 +176,7 @@ Run node server.mjs. Then open a second terminal and run node get.mjs. server.mj
 ### Goals
 
 - Get data back and use it as an object.
-- Tell “couldn't connect” from “connected, but the other side said no”.
+- Tell "couldn't connect" from "connected, but the other side said no".
 
 ### Leave out
 

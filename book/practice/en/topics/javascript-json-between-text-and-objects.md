@@ -209,7 +209,7 @@ Listen for: You didn't write it. It may have been cut off halfway, or it may rea
 
 **Step 3**
 
-JSON only knows text, numbers, true and false, null, arrays and objects. A date becomes text and doesn't turn back into a date when you read it. Hints in order: one at a time is easier to see. Compare how many entries there are before and after. Use typeof on the date you read back.
+JSON only knows text, numbers, true and false, null, arrays and objects. An entry whose value is undefined or a function is dropped. A date becomes text and doesn't turn back into a date when you read it. Hints in order: one at a time is easier to see. Compare how many entries there are before and after. Use typeof on the date you read back.
 
 Ask before moving on: The capacity hasn't been decided and you want to tell another program so. undefined or null?
 
