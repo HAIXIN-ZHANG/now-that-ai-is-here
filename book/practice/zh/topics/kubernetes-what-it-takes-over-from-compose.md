@@ -209,7 +209,7 @@ spec:
       targetPort: 3000
 ```
 
-再新建 `.gitignore`，一行：`kubeconfig`。那个文件第 2 步才有，里面里有进集群用的凭证，不提交，也不贴给 AI。
+再新建 `.gitignore`，一行：`kubeconfig`。那个文件第 2 步才有，里面有进集群用的凭证，不提交，也不贴给 AI。
 
 ### 跳过小题
 

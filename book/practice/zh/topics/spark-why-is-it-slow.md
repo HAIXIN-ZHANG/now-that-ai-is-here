@@ -195,7 +195,7 @@ print("文件", len(list(Path("out").rglob("*.parquet"))))
 - 在 `show` 前面加 `report.explain()`，从下往上念。
 - 提示：① `hashpartitioning(course…)` 出现几次？ ② `join` 的两边，为什么都要走？ ③ `RoundRobinPartitioning(8)` 是谁写的？
 - 过关前问：`joined` 后面又算报表，又写文件。两次都要从头换一遍吗？
-- 参考答案：要，动手两次，就换两次。要是这一步很贵，可以留住，上一篇做过。
+- 参考答案：要，动手两次，就换两次。要是这一步很贵，可以留住，上一个主题做过。
 
 **第 2 步**
 - 只说要求：`views.repartition(8, "course")`，再按“在第几份”数行数。

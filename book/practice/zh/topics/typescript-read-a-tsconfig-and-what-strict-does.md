@@ -53,7 +53,7 @@ $ node belt.ts
 TypeError: Cannot read properties of undefined (reading 'trim')
 ```
 
-车里没有后排中间这个位子，`find` 找不到，给回 `undefined`，一碰就倒。检查员安安静静，因为 `tsconfig.json` 第 3 行写着 `"strict": false`。
+车里没有后排中间这个位子，`find` 找不到，交回 `undefined`，一碰就倒。检查员安安静静，因为 `tsconfig.json` 第 3 行写着 `"strict": false`。
 
 把 `false` 改成 `true`：
 

@@ -84,7 +84,7 @@ for name, share in (("例子全看一遍", 1), ("只看受影响的一成", 0.1)
 
 ### 开始前问
 
-1. 上一篇练出来的 `adapter` 还在吗？考题对了几条？
+1. 上一个主题练出来的 `adapter` 还在吗？考题对了几条？
 2. 你做过什么东西，做的时候很得意，后来发现有更省事的办法？
 3. 电脑上有 Ollama 和 `qwen3:1.7b` 吗？没有也行，第 2 步会少一行。
 
@@ -103,7 +103,7 @@ WHALE-23  留下它吗
 阿萍：给我一页纸。留，还是不留。留的话谁管，不留的话用什么。
 ```
 
-接着用 `whale-tune`，先打开它的环境：Mac 和 Linux 敲 `source .venv/bin/activate`，Windows 敲 `.venv\Scripts\Activate.ps1`。里面要有上一篇的 `make_examples.py`、`split.py`、`model.py`、`test.jsonl` 和 `adapter`。缺了的，先回上一篇。
+接着用 `whale-tune`，先打开它的环境：Mac 和 Linux 敲 `source .venv/bin/activate`，Windows 敲 `.venv\Scripts\Activate.ps1`。里面要有上一个主题的 `make_examples.py`、`split.py`、`model.py`、`test.jsonl` 和 `adapter`。缺了的，先回上一个主题。
 
 再建 `new.py`，原样贴进去：
 
@@ -171,7 +171,7 @@ def after_change(rows):
 下面的数，是在一台 M4 Pro、24 GB 内存的 Mac 上跑出来的（2026-12-31）。对方的会不一样，照他自己的带。
 
 **第 1 步**
-- 先讲：上一篇只看了考题。考题里的话，和例子是同一个程序拼出来的。
+- 先讲：上一个主题只看了考题。考题里的话，和例子是同一个程序拼出来的。
 - 该看到的：考题 50 / 64，新说法 7 / 12，一条 0.05 秒。虫蛀、散了的书皮、蜡笔、红笔、晒白，这几种它都没认出来。
 - 三件小事：翻译和回客人都还行，数书从“3”变成了“三”。这里没有明显变差；三件太少，只能说这三件没坏。
 - 过关前问：十二条里对 7 条，能说它只有五成八吗？

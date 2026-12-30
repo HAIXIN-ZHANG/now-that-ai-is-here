@@ -1,7 +1,7 @@
 ---
 name: 浇过没有：重试、补跑，和重跑不翻倍
 line: 三个人都怕它渴着。
-need: 做过上一篇，会开 Airflow，会写 DELETE 和 INSERT
+need: 做过上一个主题，会开 Airflow，会写 DELETE 和 INSERT
 time: 约 60 分钟
 out: 一条断了自己再试、补哪天都不会多算的流程
 where: docker-signup
@@ -102,7 +102,7 @@ docker compose up -d
 
 `down` 只收这一套。这一套没有给数据库留地方，收了就回到最开始那几行假数据，正好重来。打开 `http://127.0.0.1:8080`，看得见 `morning`，才往下做。
 
-`dags/morning.py` 用上一篇“做完的样子”那份，自己写的也行。再把 06 号的价钱补上，今天不为它停：
+`dags/morning.py` 用上一个主题“做完的样子”那份，自己写的也行。再把 06 号的价钱补上，今天不为它停：
 
 ```bash
 docker compose exec db psql -U postgres -d school -c "UPDATE online SET fee = 1200 WHERE id = '06'"
@@ -141,7 +141,7 @@ docker compose exec db psql -U postgres -d school -c 'SELECT * FROM report ORDER
 
 ### 不讲
 
-几条 DAG 之间谁等谁、一次补几百天怎么分批、历史上改过算法的两套数怎么放、出事通知人（下一篇）。
+几条 DAG 之间谁等谁、一次补几百天怎么分批、历史上改过算法的两套数怎么放、出事通知人（下一个主题）。
 
 ### 依据
 
