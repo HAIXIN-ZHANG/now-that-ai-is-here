@@ -1,7 +1,7 @@
 ---
 name: Show progress while it works
 line: Twenty seconds of a spinning circle. Is it busy, or is it dead?
-need: Have done the topic on streaming, know a little JavaScript for web pages
+need: Have done “Streaming output”, know a little JavaScript for web pages
 time: 55 min
 out: A page that shows how far it’s got, and picks up again after the connection drops
 checked: 2026-12-30

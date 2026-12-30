@@ -1,7 +1,7 @@
 ---
 name: Where to keep chats and runs
 line: The program restarted, and everything you’d talked about was gone.
-need: A little SQL, better still if you’ve done the topic on conversations and their history
+need: A little SQL, better still if you’ve done “Conversations and history”
 time: 55 min
 out: A store for chats that survives a restart and never shows them to the wrong person
 checked: 2026-12-30
