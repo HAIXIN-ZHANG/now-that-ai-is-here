@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "date": "2027-01-01",
+      "new": [
+        "command-line-homebrew-and-winget"
+      ],
+      "changed": []
+    },
+    {
       "date": "2026-12-31",
       "new": [
         "dbt-the-first-model-and-ref",
@@ -482,6 +489,7 @@
     "command-line-install-vs-code-git-and-nodejs": "steps:fdf28f code:613108 goals:0728ad facts:b3ab7e",
     "command-line-absolute-and-relative-paths": "steps:60e665 code:6ab612 goals:167dad facts:35e896",
     "command-line-path-why-a-command-isnt-found": "steps:20d828 code:283693 goals:368663 facts:15664f",
+    "command-line-homebrew-and-winget": "steps:99566e code:ef319d goals:45fab3 facts:7aaa57",
     "command-line-what-environment-variables-are": "steps:1ae242 code:460b35 goals:1e893b facts:2f75f3",
     "learning-with-ai-ask-a-question-it-can-answer-well": "steps:ede642 code:fecbcc goals:0d9b2e facts:fae1c3",
     "learning-with-ai-check-what-the-ai-tells-you": "steps:38dac6 code:4eff41 goals:6dc585 facts:9e4fbb",

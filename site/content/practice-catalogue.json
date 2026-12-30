@@ -813,7 +813,7 @@
           {
             "name": "找得到程序",
             "start": 4,
-            "end": 5
+            "end": 6
           }
         ]
       },
@@ -841,6 +841,12 @@
           "title": "PATH：为什么找不到命令",
           "level": "beginner",
           "advice": "later"
+        },
+        {
+          "id": "command-line-homebrew-and-winget",
+          "title": "Homebrew 和 winget：装、更新、卸掉",
+          "level": "beginner",
+          "advice": "common"
         },
         {
           "id": "command-line-what-environment-variables-are",
