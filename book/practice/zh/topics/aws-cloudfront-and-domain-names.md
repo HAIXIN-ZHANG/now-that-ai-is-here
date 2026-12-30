@@ -270,7 +270,7 @@ EOF
 **第 2 步**
 - 先讲：CloudFront 是开在世界各地的小店。客人去最近的店，店里没有才回你的仓库拿。
 - 必讲：分发（distribution）就是这一套店面的设置，建好以后全世界都打得开。
-- 建之前，记下已有 OAC 的 ID 和已有 web ACL 的 ARN。回到本批目录核文件内容。运行 `aws s3api list-objects-v2 --bucket "$BUCKET" --query "Contents[].[Key,ETag]"`，只有 `index.html` 和 `style.css`，两个 ETag 都对才继续。再查 `aws s3api get-bucket-policy --bucket "$BUCKET"`，只接受明确的 `NoSuchBucketPolicy`。让他念出桶名和文件名，确认“这两个会公开”。
+- 建之前，记下已有 OAC 的 ID 和已有 web ACL 的 ARN。回到这一批的文件夹，核对文件内容。运行 `aws s3api list-objects-v2 --bucket "$BUCKET" --query "Contents[].[Key,ETag]"`，只有 `index.html` 和 `style.css`，两个 ETag 都对才继续。再查 `aws s3api get-bucket-policy --bucket "$BUCKET"`，只接受明确的 `NoSuchBucketPolicy`。让他念出桶名和文件名，确认“这两个会公开”。
 - 只说要求：在 CloudFront 建一个分发，名字 `practice-site-批号`，Origin 选 S3，提交前把选中的桶全名、账户和表对一遍，用推荐的设置，让 CloudFront 自动去改桶的权限。价格方案选按量付费，安全防护不开。
 - 提示：① 页面让选方案（pricing plan）时，找 pay-as-you-go。页面常常会变，没有这一项就不建了，别的都不要点。 ② Origin 不要选“website endpoint”，用 Browse S3 选桶。 ③ 点了创建，马上填表，不等它生效：分发 ID；点开它的 Origins 看用的是哪一个 OAC，到 Origin access 里抄它的 ID，刚才抄过的就是“原来就有”；再看它有没有连着 web ACL。没有回音，请管理员从创建记录核分发 ID、Origin、OAC 和 web ACL，未核清不重建。若源选错，先停用本次分发，请管理员核实公开范围和误加的授权。 ④ 等 Last modified 变成日期，再打开 `https://分发的域名/index.html`。
 - 打开是没有权限的，多半是桶的权限没有自动改好。运行 `aws s3api get-bucket-policy --bucket "$BUCKET"` 看。明明白白报 `NoSuchBucketPolicy`，才是还没有：分发的 Origins 里能复制到那段权限，核对只给这个分发读本批桶，存成文件，写入前再查一次仍无策略才用 `put-bucket-policy` 放上去。已经有一份的，或者报的是别的错（没权限、网络断了），都停下，不往上放：它会整份换掉原来的。
