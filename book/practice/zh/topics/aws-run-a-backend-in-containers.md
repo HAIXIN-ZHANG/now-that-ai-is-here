@@ -350,10 +350,10 @@ SERVICE=$(aws ecs create-express-gateway-service \
   --query service.serviceArn --output text)
 ```
 
-- `echo "$SERVICE"`，拿到 ARN 先填表。空值、`None`、断线，一律先停。重连先恢复前面的变量，再查同名服务，对照创建事件核对身份、账号、区、集群和时间。确认是这批才 `SERVICE='核实的完整ARN'`，再 `echo "$SERVICE"` 对表。查不到也不重建，按待查跟进费用。
+- `echo "$SERVICE"`，拿到 ARN 先填表。空值、`None`、断线，一律先停。重连先恢复前面的变量，再查同名服务，对照创建事件核对身份、账户、地区、集群和时间。确认是这批才 `SERVICE='核实的完整ARN'`，再 `echo "$SERVICE"` 对表。查不到也不重建，按待查跟进费用。
 - 先查资源，再等健康。网址和日志组的名字这样看：`aws ecs describe-express-gateway-service --service-arn "$SERVICE" --region us-east-1 --query "service.activeConfigurations[].[ingressPaths[].endpoint, primaryContainer.awsLogsConfiguration.logGroup, serviceRevisionArn]"`。没有日志组名字的，到 ECS 控制台这个服务的日志那一页找。名字填进表。
 - 上一条最后那串 `serviceRevisionArn`，拿来查它用的是哪个负载均衡：`aws ecs describe-service-revisions --service-revision-arns 那一串 --region us-east-1 --query "serviceRevisions[].ecsManagedResources.ingressPaths[].loadBalancer.[arn,status]"`。不等它健康，查到就填进表；还是空的，过一分钟再查。开服务以前就有的那个，注明“原来就有”。
-- 记完再看进度：`aws ecs monitor-express-gateway-service --service-arn "$SERVICE" --region us-east-1`。没有 revision 就先看资源进度和清理时的保留清单。请管理员在同区 CloudTrail 查 `CreateLoadBalancer`，拿返回的负载均衡 ARN 对照原清单、本批基础设施角色的会话签发者、账号和创建时间。复用旧资源可能没有新事件。即使知道谁建的，也不能断言现在没人合用。
+- 记完再看进度：`aws ecs monitor-express-gateway-service --service-arn "$SERVICE" --region us-east-1`。没有 revision 就先看资源进度和清理时的保留清单。请管理员在同区 CloudTrail 查 `CreateLoadBalancer`，拿返回的负载均衡 ARN 对照原清单、本批基础设施角色的会话签发者、账户和创建时间。复用旧资源可能没有新事件。即使知道谁建的，也不能断言现在没人合用。
 - 提示：① 说不能使用角色，先查创建结果和角色是否已生效，不重发创建命令，新角色要过一会儿才生效。 ② 说没有默认 VPC，就停在这里，照参考答案讲完。 ③ 一直不健康，先看日志，再对端口和 `/health`。
 - 网址打得开以后，请他先猜，再到 ECS 控制台停掉那个 task，看几分钟内会怎样。
 - 看完马上做“清理”，不等到最后。

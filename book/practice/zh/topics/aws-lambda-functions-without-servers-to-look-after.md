@@ -268,7 +268,7 @@ API Gateway、函数连数据库、用容器做函数、定时触发、几个函
 
 第 6 步就是做这个，收尾前先确认都做完了。请对方一样一样确认，做完贴结果。只删“记下这次建的”那张表上的；表丢了，从原回执和操作记录找回批号、编号，不能只凭列表认领；找不回、对不上的，写“待查”，今天不删。
 
-- **函数的网址：** 第 4 步哪怕没抄完就断了，也先按下面的“关掉”处理。核实本批 URL 已关，切到公开前的权限没有被改动。对不上先找管理员，别接着删函数。
+- **函数的网址：** 第 4 步哪怕没抄完就断了，也先按下面的“关掉”处理。核实本批 URL 已关，公开以前就有的权限也没有被改动。对不上先找管理员，别接着删函数。
 - **函数：** Lambda → 点开它，对上表里的 ARN → 抄好日志组全名 → Actions → Delete。
 - **日志：** 没调用过，可能还没产生日志。先用下一条按完整名称查。确属本次新建、没合用而且还在，才 `aws logs delete-log-group --log-group-name 表上的日志组 --region us-east-1`。
 - **确认真的删掉了：** 运行 `aws logs describe-log-groups --log-group-name-prefix 表上的日志组 --query "logGroups[].logGroupName" --region us-east-1`，结果里没有这个全名（相似前缀不算）；再运行 `aws lambda list-functions --query "Functions[].FunctionName" --region us-east-1`，里面没有表上那个。报错不算。
