@@ -150,7 +150,7 @@ put('.gitignore', `node_modules/
 next-env.d.ts
 *.tsbuildinfo
 .env
-data/tickets.json
+data/
 `);
 put('README.md', `# alley-cinema
 
@@ -189,6 +189,27 @@ export default function Layout({ children }: { children: ReactNode }) {
       <body style={{ fontFamily: 'system-ui', maxWidth: 640, margin: '2rem auto', padding: '0 1rem', lineHeight: 1.7 }}>{children}</body>
     </html>
   );
+}
+`);
+put('test/site.ts', `import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+
+// 把打好的网站开在一个空着的端口上，测试完关掉
+export async function openSite(env: Record<string, string> = {}) {
+  const probe = createServer().listen(0, '127.0.0.1');
+  await once(probe, 'listening');
+  const { port } = probe.address() as { port: number };
+  probe.close();
+  const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port), '-H', '127.0.0.1'], { stdio: 'ignore', env: { ...process.env, ...env } });
+  child.unref();
+  process.on('exit', () => { child.kill(); });
+  const url = 'http://127.0.0.1:' + port;
+  for (let i = 0; i < 100; i += 1) {
+    if (await fetch(url).then(() => true, () => false)) return url;
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  throw new Error('网站没有开起来');
 }
 `);
 
@@ -248,27 +269,6 @@ export function FilmView({ film }: { film: Film }) {
       <p>菜市场后门往里走，第二个路灯右边。楼梯很窄，请慢一点。</p>
     </main>
   );
-}
-`);
-put('test/site.ts', `import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { createServer } from 'node:net';
-
-// 把打好的网站开在一个空着的端口上，测试完关掉
-export async function openSite() {
-  const probe = createServer().listen(0, '127.0.0.1');
-  await once(probe, 'listening');
-  const { port } = probe.address() as { port: number };
-  probe.close();
-  const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port), '-H', '127.0.0.1'], { stdio: 'ignore' });
-  child.unref();
-  process.on('exit', () => { child.kill(); });
-  const url = 'http://127.0.0.1:' + port;
-  for (let i = 0; i < 100; i += 1) {
-    if (await fetch(url).then(() => true, () => false)) return url;
-    await new Promise((done) => setTimeout(done, 100));
-  }
-  throw new Error('网站没有开起来');
 }
 `);
 put('test/tonight.test.ts', `import assert from 'node:assert/strict';
