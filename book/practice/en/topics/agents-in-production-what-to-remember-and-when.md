@@ -95,7 +95,7 @@ Let people see the whole notebook, line by line, and change or delete any of it.
 
 When something’s been deleted, ask again a couple of days later to see whether it’s really been forgotten. Sometimes it remembers again, and then you have to go and find out where it saw it. Something that was deleted and comes back is more frightening than something that was never deleted at all.
 
-Every person has a notebook of their own. That sounds too obvious to mention. But when you’re writing code, one variable in the wrong place’s enough for one customer to be told what another’s allergic to.
+Every person has a notebook of their own. That sounds too obvious to mention. But when you’re writing code, one variable in the wrong place is enough for one customer to be told what another’s allergic to.
 
 ## Topic · What to remember, and when to bring it up
 

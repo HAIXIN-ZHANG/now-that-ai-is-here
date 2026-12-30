@@ -45,11 +45,11 @@ We let ten workers loose on fifty jobs at once with this, and each job was taken
 
 ### Somebody’s gone home in the middle
 
-Whoever took the job’s had a power cut. The list says “being done”, so nobody else touches it. And it goes on saying so.
+Whoever took the job has had a power cut. The list says “being done”, so nobody else touches it. And it goes on saying so.
 
 That’s why you write down a time when you take one: until then, it’s mine. That’s called a lease, and it’s the `lease_until` up there. If it’s past that time and still not finished, take it that they’ve gone, and somebody else can have it.
 
-Are five minutes right? If it’s too long and they really have gone, it’ll be a while before anyone takes over. If it’s too short, there’s trouble as well, and you can have a guess what kind. The safest way’s to measure how long that sort of job normally takes.
+Are five minutes right? If it’s too long and they really have gone, it’ll be a while before anyone takes over. If it’s too short, there’s trouble as well, and you can have a guess what kind. The safest way is to measure how long that sort of job normally takes.
 
 ### There’s one film that can’t be printed
 

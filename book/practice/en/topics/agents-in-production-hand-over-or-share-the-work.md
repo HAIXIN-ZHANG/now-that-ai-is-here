@@ -69,7 +69,7 @@ Whether they can work at the same time depends on whether any piece is waiting f
 
 ### How it gets into a mess
 
-The usual way’s passing the parcel. A says it’s B’s job, B looks at it and says it’s A’s, and round it goes, and nobody says stop. So make a rule: passed on twice at most, and after that a person gets it.
+The usual way is passing the parcel. A says it’s B’s job, B looks at it and says it’s A’s, and round it goes, and nobody says stop. So make a rule: passed on twice at most, and after that a person gets it.
 
 The other messes you have to think of beforehand too, one by one. The piece that was shared out never comes back. What then? Two of them change the same appointment. Whose counts? For each one you think of, write a sentence that stops it.
 
