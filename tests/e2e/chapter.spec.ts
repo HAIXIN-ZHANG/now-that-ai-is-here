@@ -107,6 +107,14 @@ test('an essay without a number is read in its place and offers no English page'
   }
   await open(page, root);
   await expect(page.locator('.available-chapters a[href$="/one-dish/"]')).toContainText('新添');
+  // Its title is in line with the others, in the contents and in the list beside an essay.
+  const edges = (list: string, title: string) => page.evaluate(([list, title]) => ['essay-29', 'one-dish', 'essay-30'].map(slug =>
+    Math.round([...document.querySelectorAll(`${list} a[href$="/${slug}/"] ${title}`)].find(node => node.getClientRects().length)!.getBoundingClientRect().left)), [list, title]);
+  expect(new Set(await edges('.available-chapters', '.directory-chapter-title')).size).toBe(1);
+  await open(page, root + 'one-dish/');
+  await page.locator('.reader-header').getByRole('button', { name: '目录' }).click();
+  await expect(page.locator('.reader-contents-title').filter({ hasText: '一共一道菜', visible: true })).toBeVisible();
+  expect(new Set(await edges('nav', '.reader-contents-title')).size).toBe(1);
   // The card that goes on reading must not count places, or every later number would be wrong.
   for (const [slug, label] of [['essay-29', '第 29 篇'], ['one-dish', '新添的一篇'], ['essay-30', '第 30 篇'], ['essay-52', '第 52 篇'], ['closing', '尾声']]) {
     const { sha256 } = previewEditions().find(book => book.bookId === 'life' && book.locale === 'zh')!.entries.find(row => row.slug === slug)!;

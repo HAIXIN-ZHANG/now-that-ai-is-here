@@ -4,7 +4,8 @@ import type { ChapterEntry } from '../../content/manifest.ts';
 import { ChapterEdition } from './chapter-edition.tsx';
 import { readingNavigation } from '../../styled-system/recipes/reading-navigation.js';
 
-type AvailableChapter = { id: string; number?: number; title: string; availability: string; status: 'available'; href: string; lang?: string; current?: boolean; revision?: ChapterEntry['revision'] };
+/** A number of null keeps the number column empty, so that the title stays in line with its neighbours. */
+type AvailableChapter = { id: string; number?: number | null; numberLabel?: string; title: string; availability: string; status: 'available'; href: string; lang?: string; current?: boolean; revision?: ChapterEntry['revision'] };
 type PlannedChapter = { id: string; title: string; availability: string; status: 'planned'; href?: never; current?: never };
 export type ChapterNavigationGroup = { id: string; title: string; chapters: readonly (AvailableChapter | PlannedChapter)[] };
 
@@ -22,7 +23,7 @@ export function ChapterNavigation({ label, groups, showAvailability = true, curr
                 aria-label={editionId && chapter.number === undefined ? chapter.title : undefined} aria-describedby={editionId} data-numbered={chapter.number !== undefined || undefined}>
               {chapter.number !== undefined && <span className="reader-contents-number" aria-hidden="true">{chapter.number}</span>}
               <span className="reader-contents-title">
-                {chapter.number !== undefined && <span className="visually-hidden">{chapter.lang === 'en' ? 'Chapter ' + chapter.number + ' · ' : '第 ' + chapter.number + ' 章 · '}</span>}
+                {typeof chapter.number === 'number' && <span className="visually-hidden">{chapter.numberLabel ? chapter.numberLabel + ' · ' : chapter.lang === 'en' ? 'Chapter ' + chapter.number + ' · ' : '第 ' + chapter.number + ' 章 · '}</span>}
                 {chapter.title}
               </span>{chapter.revision && <ChapterEdition id={editionId} revision={chapter.revision} />}
               {showAvailability ? <span className="reading-nav__availability">{chapter.availability}</span> : null}
