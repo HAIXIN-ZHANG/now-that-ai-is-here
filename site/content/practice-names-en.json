@@ -15,7 +15,7 @@
     "full-stack": {"name": "Full stack", "note": "An app of your own"},
     "full-stack-with-ai": {"name": "Full stack with AI", "note": "An app of your own"},
     "ai-engineer": {"name": "AI apps", "note": "AI inside a product"},
-    "frontend": {"name": "Front end", "note": "What people see"},
+    "frontend": {"name": "Front end", "note": "What people see", "overview": {"line": "The design only shows it one way. All the other ways are up to you.", "stages": ["Writing a little code first", "The three things every page comes with", "When there’s more than one page", "Anyone can use it, and you’re not afraid to change it"]}},
     "backend-node": {"name": "Back end with Node.js", "note": "Data and systems"},
     "backend-python": {"name": "Back end with Python", "note": "Data and systems", "waitsFor": "python"},
     "coding-with-ai": {"name": "Coding with AI", "note": "Know a bit, want more", "overview": {"line": "You asked for one fix and it touched six files. Do you keep it?", "stages": ["Ask well, then check", "Always have a way back", "Agree what finished means", "Let it get on with it"]}}
@@ -37,7 +37,7 @@
     "react-project-tools": {"name": "Everyday React tools", "overview": {"line": "React only does the drawing. The rest of the road is yours to lay.", "stages": ["Getting from page to page", "Sending data out and getting it back"]}},
     "design-systems": {"name": "Design systems", "overview": {"line": "It’s the tenth button. Why does it look different again?", "stages": ["Agreeing on the words first", "Making things you can use again and again", "Helping other people use them properly"]}},
     "accessibility": {"name": "Accessibility", "overview": {"line": "Could you enrol on your own page without a mouse?", "stages": ["Getting through it", "Heard and seen clearly"]}},
-    "frontend-testing": {"name": "Front-end testing"},
+    "frontend-testing": {"name": "Front-end testing", "overview": {"line": "Would you dare change this code on a Friday afternoon?", "stages": ["What you’re trying to prove", "Small and quick", "All the way through"]}},
     "python": {"name": "Python", "overview": {"line": "It all looks familiar until you start typing. Somebody’s changed the rules.", "stages": ["Get it running", "Remember things, then pick", "Break it into small pieces", "Use it with an easy mind", "Unlearn old habits"]}},
     "node-and-express": {"name": "Node.js and Express"},
     "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
@@ -245,6 +245,11 @@
     "design-systems-compound-components-card-and-dialog": "Compound components: Card and Dialog",
     "design-systems-document-components-in-storybook": "Document components in Storybook",
     "design-systems-use-ready-made-unstyled-components": "Use ready-made unstyled components",
-    "design-systems-from-figma-to-code-keep-them-matching": "From Figma to code: keep them matching"
+    "design-systems-from-figma-to-code-keep-them-matching": "From Figma to code: keep them matching",
+    "frontend-testing-what-a-test-proves": "What a test proves",
+    "frontend-testing-test-a-function-with-vitest": "Test a function with Vitest",
+    "frontend-testing-test-a-component-with-testing-library": "Test a component with Testing Library",
+    "frontend-testing-fake-an-api-success-failure-and-very-slow": "Fake an API: success, failure and very slow",
+    "frontend-testing-walk-through-one-enrolment-with-playwright": "Walk through one enrolment with Playwright"
   }
 }
