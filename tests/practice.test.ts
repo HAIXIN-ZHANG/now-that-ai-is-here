@@ -64,22 +64,30 @@ test('each written version has its own stages, and a new one leaves the places b
   assert.equal(new Set(names).size, names.length);
 });
 
-test('English opens with version one and never mentions a version that is only in Chinese', () => {
-  const { open, project, routes, allPlaces: englishPlaces } = practiceEditions.en, first = practiceProject.topics.slice(0, 25).map(({ id }) => id);
+test('English shows each version whose topics are all in English, and never mentions one that is only in Chinese', () => {
+  const { open, project, routes, allPlaces: englishPlaces } = practiceEditions.en, ids = practiceProject.topics.map(({ id }) => id);
   assert.ok(open);
-  assert.deepEqual(project.topics.map(({ id }) => id), first);
-  assert.equal(project.stages.at(-1)!.end, 25);
-  assert.deepEqual(project.versions, []);
-  const inProject = (href: string) => href.startsWith('/practice/course-signup/');
-  assert.equal(routes().filter(({ route }) => inProject(route)).length, 1 + 25);
-  assert.equal(englishPlaces().filter(({ href }) => inProject(href)).length, 25);
-  // Version two is not needed to open the front door. Every topic of version one is.
+  // The versions that open today are counted from the files, so a later one needs no change here.
   const written = (locale: string) => new Set(readdirSync(`book/practice/${locale}/topics`).map(file => file.replace(/\.md$/, '')));
-  const zh = written('zh'), en = written('en');
-  assert.ok(practiceProject.topics.some(({ id }) => !en.has(id)));
-  assert.ok(englishContents(englishNames, { zh, en }).open);
-  en.delete(first[0]!);
-  assert.ok(!englishContents(englishNames, { zh, en }).open);
+  const zh = written('zh'), en = written('en'), ends = practiceProject.versions.flatMap(({ stages }) => stages ? [stages.at(-1)!.end] : []);
+  const last = ends.filter(end => ids.slice(0, end).every(id => en.has(id))).at(-1)!;
+  assert.ok(last >= 57);
+  assert.deepEqual(project.topics.map(({ id }) => id), ids.slice(0, last));
+  assert.equal(project.stages.at(-1)!.end, last);
+  assert.equal(project.versions.length, ends.indexOf(last) + 1);
+  assert.doesNotMatch(JSON.stringify(project), /[\u3400-\u9fff]/);
+  const inProject = (href: string) => href.startsWith('/practice/course-signup/');
+  assert.equal(routes().filter(({ route }) => inProject(route)).length, 1 + last);
+  assert.equal(englishPlaces().filter(({ href }) => inProject(href)).length, last);
+  // One missing topic closes its version and those after it. Only version one is the condition for the front door.
+  const without = (id: string) => englishContents(englishNames, { zh, en: new Set([...en].filter(item => item !== id)) });
+  const one = without(ids[25]!);
+  assert.deepEqual([one.open, one.project.versions.length, one.project.topics.length, one.project.stages.at(-1)!.end], [true, 1, 25, 25]);
+  const none = without(ids[0]!);
+  assert.deepEqual([none.open, none.project.versions.length, none.project.topics.length], [false, 0, 0]);
+  // A version whose topics are all there stops the build until it has its English words.
+  const { versions } = englishNames.project;
+  assert.throws(() => englishContents({ ...englishNames, project: { ...englishNames.project, versions: versions.slice(0, 1) } }, { zh, en }), /version 2 of the project/);
   assert.ok(englishPracticeOpen);
 });
 

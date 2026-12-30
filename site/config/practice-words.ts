@@ -106,6 +106,9 @@ const zh = {
     look: '第 1 版大概长这样',
     start: (position: number) => `从第 ${position} 个开始`,
     goOn: (position: number) => `接着做第 ${position} 个`,
+    version: (number: number) => `第 ${number} 版`,
+    facts: (count: number, time: string, uses?: string) => `${count} 个主题，${time}。${uses ? `用到 ${uses}。` : ''}`,
+    firstAddress: (count: number) => `做完前 ${count} 个，就有一个能发给别人的网址。`,
     route: (version: number) => `第 ${version} 版怎么走`,
     skip: (known: number) => (known ? `会了 ${known} 个。` : '') + '会的在右边打勾，跳过就行。',
     less: '收起',
@@ -347,11 +350,14 @@ const en: PracticeWords = {
   },
 
   project: {
-    dek: 'Start with a page that opens. Finish with one that takes an enrolment and remembers it.',
+    dek: 'Start with a page that opens, then build on it a version at a time. Stop after any of them and you’ve still got something that works.',
     look: 'Roughly what you’ll have',
     start: position => `Start with topic ${position}`,
     goOn: position => `Go on with topic ${position}`,
-    route: () => 'The way through',
+    version: number => `Version ${number}`,
+    facts: (count, time, uses) => `${topics(count)}, ${time}. ${uses ? `You’ll use ${uses}.` : ''}`,
+    firstAddress: count => `Finish the first ${count} and there’s an address you can send to a friend.`,
+    route: version => `The way through version ${version}`,
     skip: known => known ? `${known} ticked so far. Tick what you know and skip it.` : 'Know one already? Tick it and skip it.',
     less: 'Close',
     chapters: 'Chapters that go with it',
@@ -503,7 +509,7 @@ Would you do another one? Why, or why not:`,
 
 export const practiceWords: Record<Locale, PracticeWords> = { zh, en };
 
-/** What only the English pages say: the front page and the home page while little is open, and the project's page. */
+/** What only the English pages say: the front page and the home page while little is open. */
 export const englishPractice = {
   homeLine: 'Small jobs, done by you, with your own AI to talk you through them.',
   homeDirections: 'Pick a direction, and your own AI takes you through it.',
@@ -517,7 +523,5 @@ export const englishPractice = {
   readChapter: 'Read the chapter',
   chapterPlace: (number: number) => `Volume I · Chapter ${number}`,
   inChinese: 'There are more checklists in Chinese',
-  projectHeading: (count: number) => `${topics(count)}, one page that works`,
-  projectTime: (time: string) => `${capital(time)} in all. Once the first part’s done, there’s an address you can send to a friend.`,
 };
 export type PracticeLocale = Locale;

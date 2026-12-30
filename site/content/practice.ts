@@ -87,23 +87,28 @@ const planned: Pick<PracticeContents, 'lists' | 'paths' | 'project'> = (() => {
   }) } };
 })();
 
-/** Version 1 ends in a page that works, and it is what the front door promises. Later versions go on from there. */
-export function firstVersion(project: PracticeProject): PracticeProject {
-  const [first] = project.versions, stages = first?.stages ?? project.stages;
-  return { ...project, versions: project.versions.slice(0, 1), stages, topics: project.topics.slice(0, stages.at(-1)!.end) };
+/** The project up to one of its written versions, with the topics that lead there. */
+function upToVersion(project: PracticeProject, count: number): PracticeProject {
+  const versions = project.versions.slice(0, count), stages = versions.flatMap(version => version.stages ?? []);
+  return { ...project, versions, stages, topics: project.topics.slice(0, stages.at(-1)?.end ?? 0) };
 }
+/** Version 1 ends in a page that works, and it is what the front door promises. Later versions go on from there. */
+export const firstVersion = (project: PracticeProject) => upToVersion(project, 1);
 
 export type EnglishNames = {
-  fields: Record<string, string>; project: { name: string; stages: { name: string; result: string }[] };
+  fields: Record<string, string>;
+  // The first versions, in order. A version needs its words here before its last topic arrives in English.
+  project: { name: string; versions: { name: string; line: string; uses?: string; note?: string; stages: { name: string; result: string }[] }[] };
   paths: Record<string, { name: string; note: string; waitsFor?: string; overview?: { line: string; stages: string[] } }>;
   lists: Record<string, { name: string; overview?: { line: string; stages: string[] } }>; topics: Record<string, string>;
 };
 
-/** The English edition, cut down to what is open. Its project is version 1; the later versions are in Chinese only. A name that an open page needs and does not have stops the build. */
+/** The English edition, cut down to what is open. Its project holds the versions whose topics are all in English, up to the first that is not. A name that an open page needs and does not have stops the build. */
 export function englishContents(names: EnglishNames, written: { zh: ReadonlySet<string>; en: ReadonlySet<string> }, { lists, paths, project: whole } = planned): PracticeContents {
-  const project = firstVersion(whole);
   const ids = (list: PracticeList) => list.topics.map(topic => topic.id);
-  const open = openInEnglish({ project: ids(project), lists: lists.map(list => ({ slug: list.slug, topics: ids(list) })),
+  const inEnglish = ({ stages }: ProjectVersion) => Boolean(stages) && ids(whole).slice(stages![0]!.start - 1, stages!.at(-1)!.end).every(id => written.en.has(id));
+  const waitingVersion = whole.versions.findIndex(version => !inEnglish(version));
+  const open = openInEnglish({ project: ids(firstVersion(whole)), lists: lists.map(list => ({ slug: list.slug, topics: ids(list) })),
     paths: paths.map(({ slug, lists: slugs }) => ({ slug, lists: slugs, waitsFor: names.paths[slug]?.waitsFor })) }, written);
   const missing: string[] = [];
   const named = (name: string | undefined, what: string) => { if (!name) missing.push(what); return name ?? ''; };
@@ -120,6 +125,15 @@ export function englishContents(names: EnglishNames, written: { zh: ReadonlySet<
       return count ? [{ name: own.stages[index]!, start: first, end: last }] : [];
     }) };
   };
+  const project = upToVersion(whole, waitingVersion < 0 ? whole.versions.length : waitingVersion);
+  const versions = project.versions.map(({ stages = [], uses, note }, index): ProjectVersion => {
+    const own = names.project.versions[index];
+    if (own?.stages.length !== stages.length || Boolean(own.uses) !== Boolean(uses) || Boolean(own.note) !== Boolean(note)) {
+      missing.push(`version ${index + 1} of the project, with ${stages.length} stages and what the Chinese one says`);
+      return { name: '', line: '' };
+    }
+    return { ...own, stages: stages.map((stage, i) => ({ ...stage, ...own.stages[i] })) };
+  });
   const contents: PracticeContents = {
     open: open.project, moreInChinese: open.moreInChinese,
     lists: lists.filter(({ slug }) => open.lists.includes(slug)).map(list => ({
@@ -130,8 +144,8 @@ export function englishContents(names: EnglishNames, written: { zh: ReadonlySet<
       slug: path.slug, name: named(names.paths[path.slug]?.name, 'paths ' + path.slug), note: named(names.paths[path.slug]?.note, 'paths ' + path.slug),
       lists: path.lists.filter(slug => open.lists.includes(slug)), overview: overview(path, names.paths[path.slug]?.overview, index => open.lists.includes(path.lists[index]!)),
     })),
-    project: { slug: project.slug, name: names.project.name, field: '', versions: [], chapters: project.chapters, topics: open.project ? topics(project) : [],
-      stages: project.stages.map((stage, index) => ({ ...stage, ...names.project.stages[index] })) },
+    project: { slug: project.slug, name: names.project.name, field: '', versions, chapters: project.chapters,
+      topics: topics(project), stages: versions.flatMap(({ stages }) => stages ?? []) },
   };
   if (missing.length) throw new Error('practice-names-en.json lacks: ' + [...new Set(missing)].join('; '));
   return contents;

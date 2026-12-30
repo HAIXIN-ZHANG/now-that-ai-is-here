@@ -1,10 +1,13 @@
 import { englishPracticeOpen, shelfOpen } from '../../site/config/published.ts';
 import { hasEdition } from '../../site/config/books.ts';
+import { practiceEditions, practiceProject } from '../../site/content/practice.ts';
 import { sectionAt } from '../../site/config/site-sections.ts';
 import { at, computer, expect, expectReadable, open, pathOf, phone, test } from './reader.ts';
 
 // The guide's English pages are expected from the day the register has that edition.
 const guideInEnglish = hasEdition('guide', 'en');
+// A topic of the project that waits for its English text. There is none once every version is in English.
+const onlyInChinese = practiceProject.topics.find(({ id }) => !practiceEditions.en.topic(id));
 
 const kinds = {
   'Chinese reading pages': [
@@ -124,7 +127,7 @@ test('the language link opens the same page in the other language', { tag: ['@sm
 test('a page without a translation says that its language link opens a home page', async ({ page, allowStatus }) => {
   allowStatus(404);
   for (const [path, home, name] of [
-    ['/zh/practice/course-signup/signup-api-put-it-together/', '/#practice', '英文首页，English home'],
+    ...onlyInChinese ? [[`/zh/practice/course-signup/${onlyInChinese.id}/`, '/#practice', '英文首页，English home']] : [],
     ...guideInEnglish ? [] : [['/zh/books/production-guide/', '/', '英文首页']],
     ['/books/nowhere/', '/zh/', '中文首页'],
   ]) {

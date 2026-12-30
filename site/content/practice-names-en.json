@@ -7,10 +7,10 @@
     "云和交付": "Cloud and delivery",
     "AI 应用": "AI apps"
   },
-  "project": {
-    "name": "An enrolment site",
-    "stages": [{"name": "Get it online", "result": "An address you can send to someone"}, {"name": "Tidy it up", "result": "It looks right on a phone too"}, {"name": "Count the places", "result": "It knows how many are left"}, {"name": "Make it work", "result": "You can enrol, and a refresh doesn’t undo it"}, {"name": "Show it off", "result": "Something you can explain to other people"}]
-  },
+  "project": {"name": "An enrolment site", "versions": [
+    {"name": "It opens", "line": "Look up classes on your phone, see how many places are left and enrol. It’s still there after a refresh.", "stages": [{"name": "Get it online", "result": "An address you can send to someone"}, {"name": "Tidy it up", "result": "It looks right on a phone too"}, {"name": "Count the places", "result": "It knows how many are left"}, {"name": "Make it work", "result": "You can enrol, and a refresh doesn’t undo it"}, {"name": "Show it off", "result": "Something you can explain to other people"}]},
+    {"name": "It remembers", "line": "Switch computers, and the list is still there.", "uses": "TypeScript, React, Node.js and Postgres", "note": "It all runs on your own computer and costs nothing extra. For now, a second browser stands in for the other computer. Putting it online comes later.", "stages": [{"name": "Move the list out of the browser", "result": "A database that can count the places left"}, {"name": "Put someone in charge of the list", "result": "Turn the server off and on, and the list is still there"}, {"name": "Write the page another way", "result": "The same enrolment form, now in React"}, {"name": "Join the two ends", "result": "Two browsers show the same places left"}, {"name": "Change it without worrying", "result": "One command tells you whether you broke it"}]}
+  ]},
   "paths": {
     "full-stack": {"name": "Full stack", "note": "An app of your own", "overview": {"line": "You click “Enrol”. How many places does that one click go through?", "stages": ["Know your tools, write some code", "The half you can see", "The half you can’t", "Show that it works, then send it out"]}},
     "full-stack-with-ai": {"name": "Full stack with AI", "note": "An app of your own", "overview": {"line": "Build an app that’s fine without AI. Then decide where the AI goes.", "stages": ["The basics of writing code", "What people see and click", "An app that’s whole without AI", "Meet another kind of back end", "Put the AI in, then keep an eye on it", "Let it help you write code too"]}},
@@ -82,6 +82,8 @@
     "debugging-find-a-problem-with-console-log": "Tracking down a problem with console.log",
     "browser-and-dom-what-belongs-in-localstorage-and-what-doesnt": "What localStorage can keep, and what it can’t",
     "signup-page-put-it-together": "Put it together: the enrolment page",
+    "signup-api-put-it-together": "Put it together: the enrolment API",
+    "signup-two-browsers-put-it-together": "Put it together: another browser, the same list",
     "git-readme": "A README someone can actually follow",
     "git-05-branches": "Branches: making one and switching",
     "git-08-pull-request": "Open a pull request",

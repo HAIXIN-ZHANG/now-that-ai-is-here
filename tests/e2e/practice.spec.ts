@@ -108,6 +108,21 @@ test('what the reader already knows moves the suggested next topic everywhere', 
   await expect(page).toHaveURL(at('/zh/practice/course-signup/git-07-remote/'));
 });
 
+test('an English reader keeps the place and the ticks from version 1, and goes on to version 2', async ({ page }) => {
+  const { topics, versions } = practiceEditions.en.project, end = versions[0]!.stages!.at(-1)!.end, ids = topics.map(({ id }) => id);
+  await open(page, '/practice/');
+  // Saved when the edition had version 1 only: halfway, then finished.
+  await store(page, { 'vctw.practice.v1': JSON.stringify({ last: 'course-signup/' + ids[4], known: ids.slice(0, 4), checked: [] }) });
+  await open(page, '/practice/course-signup/');
+  await expect(page.getByRole('link', { name: 'Go on with topic 5', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: `Start with topic ${end + 1}`, exact: true })).toBeVisible();
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(4);
+  await store(page, { 'vctw.practice.v1': JSON.stringify({ last: 'course-signup/' + ids[end - 1], known: ids.slice(0, end), checked: [] }) });
+  await open(page, '/practice/');
+  await resume(page).click();
+  await expect(page).toHaveURL(at(`/practice/course-signup/${ids[end]}/`));
+});
+
 test('looking around does not change the place in practice', async ({ page }) => {
   await open(page, first);
   await page.locator('a[rel="next"]').click();

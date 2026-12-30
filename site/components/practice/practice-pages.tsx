@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { englishPractice, practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
+import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import { revisedEnglish } from '../../content/english-edition.ts';
 import { localEntries } from '../../content/local-edition.ts';
 import { chapterNumber, chapterPath } from '../../content/manifest.ts';
@@ -48,9 +48,7 @@ export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale
     <h1>{project.name}</h1>
     <p className="practice-dek">{words.dek}</p>
     {whereAndCost && <p className="practice-note">{whereAndCost}</p>}
-    {/* The English edition has one version and gives it no name. */}
-    {started.length ? started.map((version, index) => <ProjectVersion key={version.name} number={index + 1} version={version} stages={version.stages!} locale={locale} />)
-      : <ProjectVersion number={1} stages={project.stages} locale={locale} />}
+    {started.map((version, index) => <ProjectVersion key={version.name} number={index + 1} version={version} stages={version.stages!} locale={locale} />)}
     <section aria-labelledby="chapters">
       <h2 id="chapters">{words.chapters}</h2>
       <p className="practice-note">{words.chaptersLine}</p>
@@ -69,7 +67,7 @@ export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale
 }
 
 /** One written version: what it makes, where to go on, and its stages. Version 1 also has a picture of its page. */
-function ProjectVersion({ number, version, stages, locale }: { number: number; version?: Version; stages: PracticeProject['stages']; locale: PracticeLocale }) {
+function ProjectVersion({ number, version, stages, locale }: { number: number; version: Version; stages: PracticeProject['stages']; locale: PracticeLocale }) {
   const { project, places, roughTime } = practiceEditions[locale];
   const { project: words, notWritten, topics } = practiceWords[locale];
   const start = stages[0]!.start, end = stages.at(-1)!.end, count = end - start + 1, ids = project.topics.slice(start - 1, end).map(({ id }) => id);
@@ -78,15 +76,10 @@ function ProjectVersion({ number, version, stages, locale }: { number: number; v
   return <>
     <section className="practice-version" aria-labelledby={heading}>
       <div>
-        {version ? <>
-          <p>第 {number} 版</p>
-          <h2 id={heading}>{version.name}</h2>
-          <p>{version.line}</p>
-          <p>{count} 个主题，{time ?? `写好了 ${written.length} 个`}。{version.uses && `用到 ${version.uses}。`}<br />{version.note ?? `做完前 ${stages[0]!.end} 个，就有一个能发给别人的网址。`}</p>
-        </> : <>
-          <h2 id={heading}>{englishPractice.projectHeading(count)}</h2>
-          {time && <p>{englishPractice.projectTime(time)}</p>}
-        </>}
+        <p>{words.version(number)}</p>
+        <h2 id={heading}>{version.name}</h2>
+        <p>{version.line}</p>
+        <p>{words.facts(count, time ?? `写好了 ${written.length} 个`, version.uses)}<br />{version.note ?? words.firstAddress(stages[0]!.end)}</p>
       </div>
       {number === 1 && <div className="practice-version-look"><SignUpPreview locale={locale} /><small aria-hidden="true">{words.look}</small></div>}
       <div className="practice-version-action"><ProjectAction locale={locale} places={written.map(({ topic, ...place }) =>
