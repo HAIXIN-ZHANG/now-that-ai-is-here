@@ -72,10 +72,6 @@ export const routeStatus = defineRecipe({
   base: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px',
     minHeight: touch, marginTop: '26px', font: uiFont('footnote', 1.4, 500), color: 'token(colors.fg.muted)',
-    '& button': {
-      minWidth: '100px', background: 'none', border: 'none', color: 'token(colors.fg.link)',
-      font: 'inherit', cursor: 'pointer', ...textLink,
-    },
     '& + .chapter-opener :is(.chapter-number, .chapter-part-label)': { display: 'none' },
     '& + .chapter-opener h1': { textAlign: 'start' },
   },

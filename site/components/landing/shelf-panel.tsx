@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import { ButtonLink } from 'paperglass';
 import type { Locale } from '../../config/i18n.ts';
 import { shelfLine, shelfName, shelfPath } from '../../config/shelf-section.ts';
 import { shelfList } from '../../content/shelf-books.ts';
 import { rowEdition, sortShelf } from '../../content/shelf-list.ts';
+import { TextLink } from '../ui/text-link.tsx';
 import { homeShelf } from '../../styled-system/recipes/home-shelf.js';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { BookCover } from '../shelf/book-cover.tsx';
 import { coverTitles } from '../shelf/cover-titles.ts';
 import { ShelfTitleFont } from '../shelf/shelf-title-font.tsx';
@@ -29,8 +30,8 @@ export function ShelfPanel({ locale }: { locale: Locale }) {
       </li>)}</ul>
     </div>
     <div className="landing-actions">
-      <Link prefetch={false} className={primaryAction({ size: 'opening' })} href={shelfPath} hrefLang="zh">{zh ? '去书架看看' : 'Open the shelf'}</Link>
-      {zh && <Link prefetch={false} className="landing-more" href={shown[0].edition.home}>{books.length > 1 ? '读最新这本' : '先读这本'} <span aria-hidden="true">›</span></Link>}
+      <ButtonLink as={Link} prefetch={false} size="lg" href={shelfPath} hrefLang="zh">{zh ? '去书架看看' : 'Open the shelf'}</ButtonLink>
+      {zh && <TextLink href={shown[0].edition.home}>{books.length > 1 ? '读最新这本' : '先读这本'} <span aria-hidden="true">›</span></TextLink>}
     </div>
   </LandingPanel>;
 }

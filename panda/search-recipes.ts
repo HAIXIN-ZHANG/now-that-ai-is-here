@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { colourChange, currentTint, elevation, hairline, pointer, radius, reach, ringInside, row, rowGap, searchInput, size, states, textLink, touch, uiFont } from './foundations.ts';
+import { colourChange, currentTint, elevation, hairline, pointer, radius, reach, ringInside, row, rowGap, size, states, touch, uiFont } from './foundations.ts';
 
 const muted = 'token(colors.fg.muted)', link = 'token(colors.fg.link)';
 const reading = 'token(fonts.readingChinese)', readingEnglish = 'token(fonts.readingEnglish)';
@@ -50,25 +50,16 @@ export const searchDialog = defineRecipe({
       [phone]: { gap: '4px', padding: 'calc(10px + env(safe-area-inset-top)) 10px 10px 14px' },
     },
     '& .search-field': {
-      flex: 1, minWidth: 0, position: 'relative',
-      '& .search-trigger-icon': { position: 'absolute', insetBlock: 0, insetInlineStart: '18px', marginBlock: 'auto', width: '20px', height: '20px', pointerEvents: 'none' },
-      '& input': {
-        ...searchInput, padding: '8px 48px', backgroundColor: 'token(colors.bg.canvas)', boxShadow: elevation.field,
-      },
-      '& button': {
-        ...plain, position: 'absolute', insetBlock: 0, insetInlineEnd: '4px', display: 'grid', placeItems: 'center', width: touch, height: touch, marginBlock: 'auto', borderRadius: 'token(radii.full)',
-        '& circle': { fill: muted }, '& path': { fill: 'none', stroke: 'token(colors.bg.surface)', strokeWidth: 1.8, strokeLinecap: 'round' },
-      },
+      flex: 1, minWidth: 0,
     },
     '& .search-scope': { flex: 'none', color: muted, font: uiFont('label', 1.5, 500), [phone]: { display: 'none' } },
-    '& .search-close': { ...plain, flex: 'none', minWidth: touch, minHeight: touch, paddingInline: '10px', color: link, font: '500 1rem/1.5 token(fonts.ui)', [wide]: { display: 'none' } },
+    '& .search-close': { [wide]: { display: 'none' } },
 
     '& :is(.search-ways, .search-notice)': { flex: '0 1 auto', minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain', padding: '14px' },
     '& h3': { margin: '6px 16px', font: `700 1.375rem/1.5 ${reading}`, '&:lang(en)': { font: `700 1.375rem/1.5 ${readingEnglish}` } },
     '& .search-notice': {
       padding: '32px 30px', '& p': { margin: 0, fontSize: '1.0625rem' },
       '& > div': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 24px', marginTop: '16px' },
-      '& a': { display: 'inline-flex', alignItems: 'center', fontWeight: 500, ...textLink },
     },
 
     '& .search-ways > .search-notice': { padding: '8px 16px 16px' },
@@ -110,12 +101,12 @@ export const searchDialog = defineRecipe({
       '& small': { display: 'block', color: muted, font: uiFont('label', 1.5) },
       '& strong': { display: 'block', marginTop: '10px', font: `700 1.25rem/1.5 ${reading}`, '&:lang(en)': { font: `700 1.25rem/1.5 ${readingEnglish}` } },
       '& p': { margin: '14px 0 0' },
-      '& a': { display: 'inline-flex', alignItems: 'center', marginTop: '14px', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
+      '& a': { marginTop: '14px' },
     },
     '& footer': {
       flex: 'none', display: 'flex', alignItems: 'center', gap: '26px', minHeight: '48px', padding: '0 26px', borderTop: hairline, color: muted, font: uiFont('label', 1.5),
       '& span.search-keys': { display: 'inline-flex', gap: '26px' },
-      '& button': { ...plain, minHeight: touch, color: 'inherit', font: 'inherit', whiteSpace: 'pre', [pointer]: { '&:hover': { color: 'token(colors.fg.default)' } } },
+      '& button': { marginInlineStart: '-12px', color: 'inherit', whiteSpace: 'pre' },
       // A screen without a keyboard needs only the way out.
       '@media (hover: none)': { '& .search-keys, & span.search-keys': { display: 'none' } },
       [phone]: { display: 'none' },

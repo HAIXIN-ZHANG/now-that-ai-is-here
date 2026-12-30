@@ -7,10 +7,10 @@ import {
 } from '../../content/practice.ts';
 import { pageColumn } from '../../styled-system/recipes/page-column.js';
 import { practiceTopic as topicRecipe } from '../../styled-system/recipes/practice-topic.js';
-import { textAction } from '../../styled-system/recipes/text-action.js';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { BackLink } from '../ui/back-link.tsx';
+import { TextLink } from '../ui/text-link.tsx';
 import { CopyLine, KnownMark, NextTopic, PracticeMark } from './practice-controls.tsx';
 import { TopicContents, TopicJump, TopicPrompt } from './topic-controls.tsx';
 import { TopicText, withCode } from './topic-text.tsx';
@@ -77,7 +77,7 @@ function Work({ list, topic, locale }: Props) {
     <TopicPrompt topic={topic.id} place={placeId(list, topic.id)} prompt={topic.prompt} preview={promptPreview(topic)} id={topicParts.prompt} parts={topicParts} locale={locale} />
     <p className="topic-paste">{words.paste}</p>
     <p className="topic-settings">{words.settings}</p>
-    {topic.text && <a className={textAction() + ' topic-back'} href={'#' + topicParts.text}>{words.toText} <span aria-hidden="true">↑</span></a>}
+    {topic.text && <TextLink className="topic-back" href={'#' + topicParts.text}>{words.toText} <span aria-hidden="true">↑</span></TextLink>}
   </section>;
 }
 
@@ -148,7 +148,7 @@ export function PracticeTopicPage({ list, topic, locale }: Props) {
         <footer>
           <p>{words.tellMe}</p>
           <CopyLine source={{ text: words.feedback(topic.name, topic.version) }} locale={locale}>{words.copyFeedback}</CopyLine>
-          <a className={textAction()} href={site.issues}>{words.ask} <span aria-hidden="true">↗</span></a>
+          <TextLink href={site.issues}>{words.ask} <span aria-hidden="true">↗</span></TextLink>
         </footer>
       </div>
     </div>

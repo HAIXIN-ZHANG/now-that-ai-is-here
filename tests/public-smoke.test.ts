@@ -50,7 +50,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
     const landing = Object.values(workHome).includes(route);
     const opening = route === workHome.en ? metadata.english[0].route : metadata.chapters[0].route;
     set(route, `<html lang="${lang}"><link rel="stylesheet" href="${pagesBasePath}/style.css"><script src="${pagesBasePath}/app.js"></script>
-      ${landing ? `<a class="primary-action book-start" href="${pagesBasePath}${opening}">Start reading</a>` : ''}
+      ${landing ? `<a class="pg-button pg-button--variant_primary book-start" href="${pagesBasePath}${opening}">Start reading</a>` : ''}
       ${chapter ? `<article data-chapter-id="${chapter.id}" data-source-sha256="${chapter.sha256}"><h2 id="heading">中文</h2></article>${issues('/zh/books/volume-one/')}` : ''}</html>`);
   }
   const directoryLink = ({ route }: { route: string }) => `<a aria-describedby="directory-availability" href="${pagesBasePath}${route}">Chapter</a>`;
@@ -103,7 +103,7 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
       const chapters = additional.filter(row => row.kind === 'chapter' && row.route.startsWith(directory));
       set(route, `<html lang="${messages.lang}"><head><title>${title}</title></head><body>
         ${header}
-        <main><h1>${title}</h1>${link(directory + 'opening/', ' class="primary-action book-start"')}${link(directory)}
+        <main><h1>${title}</h1>${link(directory + 'opening/', ' class="pg-button pg-button--variant_primary book-start"')}${link(directory)}
           <nav id="books" class="other-books">${link(front + '#books')}${cards(route)}</nav>${link(route + 'about/')}${link(route + 'known-issues/')}</main>
         </body></html>`);
       set(directory, `<html lang="${messages.lang}">${chapters.map(row => link(row.route)).join('')}</html>`);

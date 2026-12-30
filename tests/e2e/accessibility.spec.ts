@@ -140,7 +140,7 @@ test.describe('by touch', () => {
 
   test('a panel shows no keyboard ring until the reader uses a key', { tag: '@safari' }, async ({ page }) => {
     await open(page, chapter);
-    const close = page.locator('dialog[open] button', { hasText: /^(完成|关闭)$/ });
+    const close = page.locator('dialog[open]').getByRole('button', { name: /^(完成|关闭)$/ });
     for (const opener of [page.locator('.chapter-language-trigger'), page.locator('.reader-dock .reader-contents .reader-dock-action')]) {
       await opener.tap();
       // Focus still moves into the panel, for screen readers and keyboards.

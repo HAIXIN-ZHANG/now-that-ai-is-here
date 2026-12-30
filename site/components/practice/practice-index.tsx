@@ -8,7 +8,6 @@ import { practiceEditions, practicePair, type PracticeList, type PracticePlace }
 import { projectChapters } from './practice-pages.tsx';
 import { directionLinks, placePictures } from '../../content/practice-directions.ts';
 import { practiceIndex } from '../../styled-system/recipes/practice-index.js';
-import { textAction } from '../../styled-system/recipes/text-action.js';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { TextLink } from '../ui/text-link.tsx';
@@ -63,7 +62,7 @@ function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLoca
         <p>{words.fillGapLine(gaps.some(list => list.slug === 'sql-and-postgres'))}</p>
         {gaps.length > 0 && <ul className="practice-topics">{gaps.map(list =>
           <li key={list.slug}><TextLink href={listPath(list.slug)}>{list.name}</TextLink></li>)}</ul>}
-        <a className={textAction()} href="#fields">{words.pickOne} <span aria-hidden="true">›</span></a>
+        <TextLink href="#fields">{words.pickOne} <span aria-hidden="true">›</span></TextLink>
       </div>
     </div>
     {words.later && <p className="practice-later">{words.later}</p>}

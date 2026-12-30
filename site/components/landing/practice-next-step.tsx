@@ -1,11 +1,11 @@
 'use client';
 
 import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
-import Link from 'next/link';
 import type { PracticePlace } from '../../content/practice.ts';
 import { useResume } from '../practice/practice-controls.tsx';
 import { PrimaryLink } from '../ui/primary-link.tsx';
 import { useHeldStart } from '../ui/use-held-start.ts';
+import { TextLink } from '../ui/text-link.tsx';
 
 const id = 'practice-next';
 
@@ -20,7 +20,7 @@ export function PracticeNextStep({ places, guide, locale = 'zh' }: { locale?: Pr
     </p>}
     <div className="landing-actions">
       <PrimaryLink opening id={id} href={place?.href ?? guide} label={place && words.resumeTopic(place.title)}>{place ? (locale === 'zh' ? '接着来' : 'Carry on') : words.guide}</PrimaryLink>
-      <Link prefetch={false} className="landing-more" href={locale === 'zh' ? '/zh/practice/' : '/practice/'}>{words.all} <span aria-hidden="true">›</span></Link>
+      <TextLink className="landing-more" href={locale === 'zh' ? '/zh/practice/' : '/practice/'}>{words.all} <span aria-hidden="true">›</span></TextLink>
     </div>
   </>;
 }

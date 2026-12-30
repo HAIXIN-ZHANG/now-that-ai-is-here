@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
-import { bookOutline, outlineButton } from './entrance-recipes.ts';
-import { easing, elevation, frameSides, hairline, layer, motion, narrow, openingRow, openingRowPlace, phone, pointer, radius, standingBook, tablet, textLink } from './foundations.ts';
+import { bookOutline } from './entrance-recipes.ts';
+import { easing, elevation, frameSides, hairline, layer, motion, narrow, openingRow, openingRowPlace, phone, pointer, radius, standingBook, tablet } from './foundations.ts';
 
 // The home page in both languages. Its ground and panel colours are landingPalette.
 const serif = 'var(--serif)';
@@ -63,10 +63,7 @@ const panel = {
   '& .landing-actions': {
     display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '8px 28px', marginTop: '28px',
   },
-  '& .landing-actions .primary-action': { display: 'inline-flex' },
-  '& :is(.landing-more, .landing-actions noscript a)': {
-    display: 'inline-flex', alignItems: 'center', gap: '.25em', color: link, font: '500 1.0625rem/1.4 token(fonts.ui)', ...textLink,
-  },
+  '& .landing-actions .side-link': { fontSize: '1.0625rem' },
 } as const;
 
 const books = {
@@ -103,7 +100,6 @@ const books = {
     '& .landing-actions > :is(small, .v4-home-restart)': { flexBasis: '100%' },
     '& .landing-actions > small': { font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)' },
     '& .landing-primary': { [narrow]: { paddingInline: '20px' } },
-    '& .landing-actions button': { ...outlineButton, minWidth: 0, gap: '.25em', font: '500 1.0625rem/1.4 token(fonts.ui)', ...textLink },
     '@media (scripting: none)': { '& .landing-actions button': { display: 'none' } },
   },
   // English titles and sentences are long, so on a phone the words stand beside a small cover.
@@ -123,12 +119,11 @@ const books = {
       '& .landing-book h3 a::after': { insetInlineStart: 0, width: 'min(var(--cover), 30%)' },
       '& .landing-book p': { marginTop: '4px', fontSize: '1.0625rem', lineHeight: 1.42, textWrap: 'pretty' },
       '& .landing-book .landing-actions': { justifyContent: 'flex-start', gap: '4px 8px', paddingTop: '12px' },
-      '& .landing-primary': { paddingInline: '16px', fontSize: '1rem' }, '& .landing-actions button': { fontSize: '1rem' },
+      '& .landing-primary': { paddingInline: '16px', fontSize: '1rem' },
     },
   },
   ...bookOutline,
   '& .shelf-outline small': { font: '400 token(fontSizes.ui.label)/1.5 token(fonts.ui)' },
-  '& .shelf-outline button': outlineButton,
   '& .shelf-outline > div:last-child': {
     ...bookOutline['& .shelf-outline > div:last-child'],
     // About four and a half rows on phones and eight and a half on wide screens. The outline then measures its own rows.

@@ -1,3 +1,4 @@
+import { Checkbox } from 'paperglass';
 import type { ReactNode } from 'react';
 import { checkBox } from '../../styled-system/recipes/check-box.js';
 
@@ -5,8 +6,5 @@ import { checkBox } from '../../styled-system/recipes/check-box.js';
 export function CheckBox({ checked, onChange, label, children }: {
   checked: boolean; onChange: (checked: boolean) => void; label?: string; children?: ReactNode;
 }) {
-  return <label className={checkBox()}>
-    <input type="checkbox" checked={checked} onChange={event => onChange(event.target.checked)} aria-label={label} />
-    {children && <span>{children}</span>}
-  </label>;
+  return <Checkbox className={children ? checkBox() : checkBox({ alone: true })} checked={checked} onCheckedChange={onChange} aria-label={label}>{children}</Checkbox>;
 }

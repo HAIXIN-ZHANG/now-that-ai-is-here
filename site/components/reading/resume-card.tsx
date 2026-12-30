@@ -42,15 +42,10 @@ export type ResumeCardContent = {
   saved: Saved; place: string; /** The chapter's own title when left out. */ title?: string; note?: string | null; picture?: ReactNode;
 };
 
-/**
- * One native link in both states: a capsule button before the first visit, the glass card once a place is saved.
- * Keeping the element lets a reader who focused the button before hydration keep that focus.
- */
-export function ReadingLink({ href, locale, label, className, onClick, card }: {
-  href: string; locale: Locale; label?: string; className?: string;
-  onClick?: (event: SyntheticEvent) => void; card?: ResumeCardContent | false | null;
+/** The glass card that leads back to a saved place. */
+export function ReadingLink({ href, locale, onClick, card }: {
+  href: string; locale: Locale; onClick?: (event: SyntheticEvent) => void; card: ResumeCardContent;
 }) {
-  if (!card) return <a className={className} href={href} hrefLang={locale} onClick={onClick}>{label}</a>;
   const { saved, place, title = saved.chapter.title, note, picture } = card;
   const action = saved.stale ? getMessages(locale).continueReading.restart : locale === 'zh' ? '接着读' : 'Continue';
   return <a className={resumeCard()} href={href} hrefLang={locale} onClick={onClick}>

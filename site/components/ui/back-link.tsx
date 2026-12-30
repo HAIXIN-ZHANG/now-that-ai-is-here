@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react';
 import Link from 'next/link';
+import { TextLink } from 'paperglass';
 
 type BackLinkProps = Omit<ComponentPropsWithRef<'a'>, 'href'> & {
   href: string;
@@ -9,10 +10,10 @@ type BackLinkProps = Omit<ComponentPropsWithRef<'a'>, 'href'> & {
   native?: boolean;
 };
 
-/** The link above a page title that goes up one level. The page column's recipe draws it. */
+/** The link above a page title that goes up one level. The page column's recipe gives it its place. */
 export function BackLink({ href, prefetch = false, native = false, children, ...props }: BackLinkProps) {
   const content = <><span aria-hidden="true">‹</span> {children}</>;
   return native
-    ? <a className="page-back" href={href} {...props}>{content}</a>
-    : <Link className="page-back" prefetch={prefetch} href={href} {...props}>{content}</Link>;
+    ? <TextLink className="page-back" href={href} {...props}>{content}</TextLink>
+    : <TextLink as={Link} className="page-back" prefetch={prefetch} href={href} {...props}>{content}</TextLink>;
 }

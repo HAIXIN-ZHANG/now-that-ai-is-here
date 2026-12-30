@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { colourChange, elevation, frameSides, hairline, phone, pointer, reach, size, textLink, touch, uiFont, wide } from './foundations.ts';
+import { elevation, frameSides, hairline, phone, reach, size, textLink, touch, uiFont, wide } from './foundations.ts';
 
 // Shorthand, so a component also resets any inherited style or stretch.
 const chinese = 'token(fontSizes.reading.chinese)/1.85 token(fonts.readingChinese)';
@@ -38,7 +38,6 @@ export const updateLog = defineRecipe({
   base: {
     width: 'min(token(sizes.size.readerMeasure), 100% - 44px)', margin: '20px auto 46px', font: chinese, overflowWrap: 'anywhere',
     '&:lang(en)': { font: english },
-    '& .page-back': { display: 'inline-flex', alignItems: 'center', gap: '.3em', font: uiFont('subhead', 1.45, 500), ...textLink },
     '& > .page-back + p, & h2': {
       color: 'token(colors.fg.muted)', font: uiFont('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
     },
@@ -50,7 +49,7 @@ export const updateLog = defineRecipe({
     '& section': { marginBottom: '50px' },
     '& h3': { font: 'inherit', fontWeight: 'bold', lineHeight: 1.4, margin: '22px 0 10px' },
     '& section p': { margin: 0 },
-    '& a': { color: 'token(colors.fg.link)', ...textLink },
+    '& a:not(.page-back)': { color: 'token(colors.fg.link)', ...textLink },
     '@media (min-width: 1200px)': { marginTop: '74px', fontSize: '1.1875rem', '& h1': { fontSize: '2.125rem' } },
     // The log has its own 22px reading gutter inside the full-width landing shell.
     'main.shell:has(&)': { margin: 0, padding: 0, maxWidth: 'none', width: '100%' },
@@ -63,11 +62,7 @@ export const updateNotice = defineRecipe({
     position: 'relative', background: 'token(colors.bg.subtle)', padding: '16px 16px 6px', margin: '24px 0',
     borderRadius: 'token(radii.shape.card)', font: uiFont('subhead', 1.5),
     '& p': { margin: '0 56px 8px 0' },
-    '& :is(a, button)': {
-      minWidth: touch, display: 'inline-grid', placeItems: 'center', font: 'inherit',
-      color: 'token(colors.fg.link)', ...textLink,
-    },
-    '& button': { position: 'absolute', top: '5px', right: '8px', border: 0, cursor: 'pointer', background: 'none' },
+    '& button': { position: 'absolute', top: '8px', right: '8px' },
   },
 });
 
@@ -83,39 +78,20 @@ export const queueFigure = defineRecipe({
     },
     '&:lang(en) figcaption': { fontFamily: 'token(fonts.readingEnglish)' },
     '& .queue-assumptions': { marginBottom: '2rem', color: 'token(colors.fg.muted)' },
-    '& :is(.queue-values, .queue-label, legend, .queue-sample)': { font: uiFont('label', 1.65), color: 'token(colors.fg.muted)' },
+    '& :is(.queue-values, .queue-label, .queue-choice > span, .queue-sample)': { font: uiFont('label', 1.65), color: 'token(colors.fg.muted)' },
     '& .queue-values': { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px', justifyContent: 'space-between' },
     '& .queue-values strong': { color: 'token(colors.fg.default)' },
     '& .queue-values > span:first-child': { color: 'token(colors.fg.link)' },
-    '& :is(.queue-label, .queue-row, fieldset)': { marginBottom: '1.5rem' },
+    '& :is(.queue-label, .queue-row, .queue-choice)': { marginBottom: '1.5rem' },
     '& .queue-track': { marginBlock: '12px', background: 'token(colors.bg.subtle)', height: '18px', borderRadius: '4px' },
     '& .queue-track > div': {
       height: '100%', borderRadius: 'inherit', background: 'token(colors.accent.default)',
       '@media (prefers-reduced-motion: no-preference)': { transition: 'width 200ms ease-out' },
       '@media (forced-colors: active)': { background: 'Highlight', forcedColorAdjust: 'none' },
     },
-    '& .queue-return, & .queue-options span': {
-      font: uiFont('subhead', 1.5, 500), background: 'transparent', color: 'token(colors.fg.link)',
-      border: 0, cursor: 'pointer',
-    },
-    '& button': { marginTop: '1.25rem' },
-    '& .queue-return': textLink,
-    '& .queue-try': {
-      '@media (scripting: none)': { display: 'none' },
-    },
-    '& fieldset': { minWidth: 0, border: 0, padding: 0 },
-    '& .queue-options': { display: 'flex', marginTop: '10px', padding: '3px', borderRadius: 'token(radii.full)', background: 'token(colors.panel.groove)', boxShadow: elevation.groove },
-    '& .queue-options label': { flex: 1, ...reach('-3px 0') },
-    '& .queue-options input': { position: 'absolute', inset: 0, width: '100%', height: '100%', margin: 0, opacity: 0, cursor: 'pointer' },
-    '& .queue-options span': { display: 'grid', placeItems: 'center', minHeight: size.choice, borderRadius: 'token(radii.full)', color: 'token(colors.fg.muted)', transition: colourChange },
-    [pointer]: { '& .queue-options label:hover span': { color: 'token(colors.fg.default)' } },
-    '& .queue-options input:focus-visible + span': {
-      outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: '2px',
-    },
-    '& .queue-options input:checked + span': {
-      background: 'token(colors.panel.raised)', color: 'token(colors.fg.default)', boxShadow: elevation.quiet, fontWeight: 600,
-      '@media (forced-colors: active)': { outline: 'token(borderWidths.stroke.focus) solid Highlight' },
-    },
+    '& > button': { marginTop: '1.25rem' },
+    '& .queue-try': { '@media (scripting: none)': { display: 'none' } },
+    '& .queue-choice > div': { display: 'flex', marginTop: '10px' },
     '& :is(.queue-drain, .queue-sample)': { borderTop: hairline, paddingTop: '1.125rem', marginTop: '1.5rem' },
   },
 });
@@ -146,17 +122,9 @@ export const glossaryCard = defineRecipe({
     },
     '& p:lang(en)': { font: `400 ${english}` },
     '& .reader-sheet-body p': { minHeight: 'calc(3lh + 16px)', paddingBottom: '15px' },
-    '& .glossary-destination': {
-      display: 'block', alignContent: 'center', width: '100%', padding: 0, border: 'none',
-      background: 'transparent', color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45), ...textLink,
-      textAlign: 'start', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', cursor: 'pointer',
-    },
-    '& .glossary-close': {
-      position: 'absolute', inset: '5px 8px auto auto', minHeight: touch, paddingInline: '12px', border: 'none',
-      borderRadius: 'token(radii.shape.control)', background: 'token(colors.bg.surface)', color: 'token(colors.fg.link)',
-      font: uiFont('subhead', 1.45),
-      '&:not(:focus-visible)': { clipPath: 'inset(50%)' },
-    },
+    // The words of the place are a sentence, so they start at the edge and may take another line.
+    '& .glossary-destination': { justifyContent: 'flex-start', width: 'calc(100% + 24px)', marginInline: '-12px', textAlign: 'start', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' },
+    '& .glossary-close': { position: 'absolute', inset: '5px 8px auto auto', background: 'token(colors.bg.surface)', '&:not(:focus-visible)': { clipPath: 'inset(50%)' } },
   },
 });
 

@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { elevation, hairline, layer, radius, scrim, textLink, touch, uiFont, colourChange, pointer, size, tinted } from './foundations.ts';
+import { elevation, hairline, layer, radius, scrim, textLink, touch, uiFont, colourChange, pointer, size } from './foundations.ts';
 
 // Things a reader can act on inside a chapter: figures, passage links, reports and recovery notices.
 
@@ -57,13 +57,8 @@ export const chapterFigure = defineRecipe({
     '& .chapter-figure-dialog-actions, & .chapter-figure-dialog[data-figure-drag-art]:not([data-zoomed]) .chapter-figure-dialog-scroll, & .chapter-figure-dialog[data-figure-motion]': { touchAction: 'none' },
     '& .chapter-figure-dialog[data-figure-drag-art]:not([data-zoomed]) .chapter-figure-dialog-scroll': { userSelect: 'none' },
     '& .chapter-figure-dialog-actions': {
-      display: 'flex', flexWrap: 'wrap', gap: '.25rem', justifyContent: 'end',
-      '& > button': {
-        minBlockSize: size.button, paddingInline: '.75rem', color: 'token(colors.fg.link)', background: 'token(colors.bg.subtle)', transition: colourChange,
-        [pointer]: { '&:hover:not(:active)': { background: tinted('hover', 'token(colors.bg.subtle)') } }, '&:active': { color: 'token(colors.fg.default)', background: tinted('pressed', 'token(colors.bg.subtle)') },
-        border: 0, borderRadius: 'token(radii.shape.control)', cursor: 'pointer', font: uiFont('label', 1.4, 550),
-        marginBlockEnd: '.5rem',
-      },
+      display: 'flex', flexWrap: 'wrap', gap: '.5rem', justifyContent: 'end',
+      marginBlockEnd: '.5rem',
     },
     '& .chapter-figure-dialog-scroll': {
       maxBlockSize: 'min(62dvh, 38rem)', overflow: 'auto', overscrollBehavior: 'contain',
@@ -76,7 +71,6 @@ export const chapterFigure = defineRecipe({
       minWidth: 0, padding: '16px', border: '1px dashed token(colors.border.default)',
       borderRadius: 'token(radii.shape.panel)', textAlign: 'center', overflowWrap: 'anywhere',
       '& p': { margin: '4px 0', color: 'token(colors.fg.muted)', fontSize: '.875em' },
-      '& button': { minHeight: touch, color: 'token(colors.fg.link)' },
     },
     '@media print': {
       '& .chapter-figure-art': {
@@ -179,71 +173,22 @@ export const passageMenu = defineRecipe({
   },
 });
 
-export const reportTrigger = defineRecipe({
-  className: 'reader-report-trigger',
-  base: {
-    padding: '4px 0', color: 'token(colors.fg.link)', font: uiFont('label', 1.4, 550),
-    textAlign: 'start', cursor: 'pointer', ...textLink,
-  },
-});
-
-const reportPadding = '14px 18px max(15px, env(safe-area-inset-bottom))';
-
 export const readerReport = defineRecipe({
   className: 'reader-report',
   base: {
-    'html:has(&[open])': { overflow: 'hidden' },
-    position: 'fixed', inset: 'auto 0 0', width: '100%', maxWidth: '100%', maxHeight: 'calc(100dvh - 12px)',
-    margin: 0, padding: 0, border: 0, borderRadius: radius.sheetTop, overflow: 'auto', overscrollBehavior: 'contain',
-    background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)', boxShadow: elevation.sheet,
-    font: uiFont('label', 1.6),
-    '&::backdrop': { background: scrim.bottomSheet },
-    '& .correction-preview': { padding: reportPadding, overflowWrap: 'anywhere' },
-    '& header': { display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between' },
-    '& header h2': { font: '700 1.125rem/1.4 token(fonts.ui)', margin: 0 },
-    '& .reader-report-cancel': {
-      padding: '4px 10px', color: 'token(colors.fg.link)', font: uiFont('label', 1.4, 550),
-      cursor: 'pointer', marginInlineEnd: '-10px', ...textLink,
-    },
-    '& dl': {
-      margin: '12px 0', borderRadius: 'token(radii.shape.card)', padding: '10px 14px', background: 'token(colors.bg.subtle)',
-    },
+    '& .correction-preview': { display: 'grid', gap: '12px', overflowWrap: 'anywhere' },
+    '& dl': { margin: 0, borderRadius: 'token(radii.shape.card)', padding: '10px 14px', background: 'token(colors.bg.subtle)' },
     '& dt': { display: 'inline', marginInlineEnd: '.6em', fontWeight: 650 },
     '& dd': { display: 'inline', margin: 0 },
     '& dl > div + div': { marginBlockStart: '5px' },
     '& dd code': { fontSize: '.8125em' },
     '& blockquote': { margin: 0, whiteSpace: 'pre-wrap' },
-    '& p': { margin: '.3em 0', font: 'inherit' },
+    '& p': { margin: 0 },
     '& .report-sign-in': { textAlign: 'center', color: 'token(colors.fg.muted)' },
     '& .report-location-details': {
-      marginBlock: '4px 10px', color: 'token(colors.fg.muted)',
-      '& summary': { cursor: 'pointer', minHeight: touch, alignContent: 'center' },
+      color: 'token(colors.fg.muted)', '& summary': { cursor: 'pointer', minHeight: touch, alignContent: 'center' },
     },
-    '& .report-include-excerpt': { display: 'flex', alignItems: 'center', gap: '6px', minHeight: touch },
-    '& .reader-copy-location': {
-      display: 'block', marginInline: 'auto', background: 'none', border: 'none',
-      color: 'token(colors.fg.link)', cursor: 'pointer', font: 'inherit', ...textLink,
-    },
-    '& textarea': { width: '100%', color: 'inherit', background: 'token(colors.bg.subtle)' },
-    // The same sheet shows a link that could not be copied automatically.
-    '&.passage-manual': {
-      padding: reportPadding,
-      '& button': {
-        border: 0, color: 'inherit', background: 'transparent', padding: '4px 10px',
-        font: uiFont('label', 1.4), cursor: 'pointer', ...textLink,
-      },
-      '& textarea': { display: 'block', height: '7rem', marginBlock: '12px' },
-    },
-    '@media (min-width: 600px)': { inset: 0, margin: 'auto', width: 'min(480px, calc(100% - 32px))', borderRadius: radius.window, boxShadow: elevation.window },
-  },
-});
-
-export const recoveryNotice = defineRecipe({
-  className: 'reader-recovery-notice',
-  base: {
-    margin: '16px 0 0', padding: '11px 14px', borderRadius: 'token(radii.shape.card)',
-    background: 'token(colors.bg.selected)', color: 'token(colors.fg.default)', font: uiFont('label', 1.55, 500),
-    '&.reader-storage-notice': { margin: 0, background: 'token(colors.bg.subtle)' },
+    '& .reader-copy-location': { justifySelf: 'center' },
   },
 });
 

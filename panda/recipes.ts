@@ -1,44 +1,5 @@
 import { defineRecipe, defineSlotRecipe } from '@pandacss/dev';
-import { colourChange, contentsRow, current, pointer, rowGap, size, states } from './foundations.ts';
-
-// Recipes that draw their own button start from the same size, spacing and focus ring.
-export const actionBase = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'token(spacing.control.gap)',
-  minHeight: size.button, paddingInline: 'token(spacing.control.paddingInline)', paddingBlock: '4px',
-  borderRadius: 'token(radii.shape.control)', borderWidth: 'token(borderWidths.stroke.subtle)', borderStyle: 'solid',
-  font: 'inherit', textStyle: 'ui', textDecoration: 'none', cursor: 'pointer', transition: colourChange,
-  '&:focus-visible': { outline: 'token(borderWidths.stroke.focus) solid token(colors.focus.ring)', outlineOffset: 'token(spacing.focus.inset)' },
-} as const;
-
-export const action = defineRecipe({
-  className: 'action',
-  description: 'Shared native button and icon-button states.',
-  base: actionBase,
-  variants: {
-    visual: {
-      primary: {
-        backgroundColor: 'token(colors.accent.surface)', color: 'token(colors.fg.onAccent)', borderColor: 'token(colors.border.control)',
-        [pointer]: { '&:hover:not(:disabled)': { backgroundColor: 'token(colors.accent.surfaceHover)' } },
-        '&:disabled': { color: 'token(colors.fg.disabled)', backgroundColor: 'token(colors.bg.disabled)', borderColor: 'token(colors.border.default)', cursor: 'not-allowed' },
-      },
-      quiet: {
-        backgroundColor: 'transparent', color: 'token(colors.fg.default)', borderColor: 'token(colors.border.control)',
-        [pointer]: { '&:hover:not(:disabled, :active)': { backgroundColor: 'token(colors.state.hover)' } }, '&:active:not(:disabled)': { backgroundColor: 'token(colors.state.pressed)' },
-        '&:disabled': { color: 'token(colors.fg.disabled)', backgroundColor: 'token(colors.bg.disabled)', borderColor: 'token(colors.border.default)', cursor: 'not-allowed' },
-      },
-      toolbar: {
-        backgroundColor: 'transparent', color: 'token(colors.fg.muted)', borderColor: 'transparent',
-        [pointer]: { '&:hover:not(:disabled, :active)': { backgroundColor: 'token(colors.state.hover)', color: 'token(colors.fg.default)' } },
-        '&:active:not(:disabled)': { backgroundColor: 'token(colors.state.pressed)', color: 'token(colors.fg.default)' },
-        '&:disabled': { color: 'token(colors.fg.disabled)', borderColor: 'transparent', cursor: 'not-allowed' },
-        '@media (forced-colors: active)': { borderColor: 'ButtonText', color: 'ButtonText', '&:focus-visible': { outlineColor: 'Highlight' } },
-      },
-    },
-    icon: { true: { width: size.tool, minHeight: size.tool, padding: '0', flexShrink: 0 } },
-  },
-  defaultVariants: { visual: 'primary' },
-  staticCss: ['*'],
-});
+import { contentsRow, current, rowGap, states } from './foundations.ts';
 
 // A plain recipe, not slots: the rail, the sheet and the dock each lay these rows out again,
 // and slot styles would always win over them.
@@ -111,12 +72,6 @@ export const codeBlock = defineSlotRecipe({
     },
     fallback: {
       display: 'block', marginBlockStart: 'token(spacing.control.gap)',
-      '& textarea': {
-        display: 'block', width: '100%', maxWidth: '100%', minHeight: '6rem',
-        marginTop: 'token(spacing.control.gap)', padding: 'token(spacing.control.gap)',
-        color: 'token(colors.fg.default)', backgroundColor: 'token(colors.bg.surface)',
-        borderColor: 'token(colors.border.control)', textStyle: 'mono',
-      },
     },
   },
 });

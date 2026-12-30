@@ -2,6 +2,7 @@
 
 import { prepareContinue } from './resume-point.ts';
 import { useSyncExternalStore, type SyntheticEvent } from 'react';
+import { TextLink } from 'paperglass';
 import { bookRoot, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
@@ -45,10 +46,10 @@ export function RecoveredSectionLink({ locale, result }: {
   locale: Locale; result: ReturnType<typeof useLastPosition>;
 }) {
   if (!result?.recovered) return null;
-  return <a className={readingRestart()} hrefLang={locale}
+  return <TextLink className={readingRestart()} hrefLang={locale}
     href={withBasePath(result.recovered.href, process.env.NEXT_PUBLIC_BASE_PATH)}>
     {locale === 'zh' ? '回到原小节' : 'Return to the same section'} · {result.recovered.title}
-  </a>;
+  </TextLink>;
 }
 
 export function ContinueReading({ locale, chapters, english, bookId = 'work', compact = false, withdrawn }: ReadingProps & { compact?: boolean; withdrawn?: readonly string[] }) {

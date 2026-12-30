@@ -6,17 +6,17 @@ import { at, computer, expect, expectReadable, open, pathOf, phone, tabKey, test
 
 const all = allUpdates('zh'), of = (id: string) => all.filter(({ section }) => section === id);
 const rows = (page: Page) => page.locator('.updates-day a:visible');
-const option = (page: Page, name: string) => page.getByRole('group', { name: '栏目' }).getByRole('button', { name, exact: true });
+const option = (page: Page, name: string) => page.getByRole('radiogroup', { name: '栏目' }).getByRole('radio', { name, exact: true });
 
 test('a reader chooses a section, opens a row, and comes back to the same choice', { tag: ['@smoke', '@safari'] }, async ({ page }) => {
   await page.setViewportSize(phone);
   await open(page, '/zh/updates/');
-  await expect(page.getByRole('group', { name: '栏目' }).getByRole('button')).toHaveText(['全部', '慢慢读', '动手做', ...shelfOpen ? ['随便写'] : []]);
+  await expect(page.getByRole('radiogroup', { name: '栏目' }).locator('label')).toHaveText(['全部', '慢慢读', '动手做', ...shelfOpen ? ['随便写'] : []]);
   await expect(rows(page)).toHaveCount(all.length);
   await option(page, '动手做').click();
   await expect(page).toHaveURL(at('/zh/updates/?section=practice'));
-  await expect(option(page, '动手做')).toHaveAttribute('aria-pressed', 'true');
-  await expect(option(page, '全部')).toHaveAttribute('aria-pressed', 'false');
+  await expect(option(page, '动手做')).toBeChecked();
+  await expect(option(page, '全部')).not.toBeChecked();
   await expect(rows(page)).toHaveCount(of('practice').length);
   await expect(page.getByRole('status')).toHaveText(`动手做，${of('practice').length} 条`);
   // The choice above says it already.
@@ -25,19 +25,19 @@ test('a reader chooses a section, opens a row, and comes back to the same choice
   await expect(page).toHaveURL(at(of('practice')[0].href));
   await page.goBack();
   await expect(rows(page)).toHaveCount(of('practice').length);
-  await expect(option(page, '动手做')).toHaveAttribute('aria-pressed', 'true');
+  await expect(option(page, '动手做')).toBeChecked();
   await page.goBack();
   await expect(rows(page)).toHaveCount(all.length);
-  await expect(option(page, '全部')).toHaveAttribute('aria-pressed', 'true');
+  await expect(option(page, '全部')).toBeChecked();
 });
 
 test('a shared link opens with its section, and a wrong one shows everything', async ({ page }) => {
   await open(page, '/zh/updates/?section=books');
   await expect(rows(page)).toHaveCount(of('books').length);
-  await expect(option(page, '慢慢读')).toHaveAttribute('aria-pressed', 'true');
+  await expect(option(page, '慢慢读')).toBeChecked();
   await open(page, '/zh/updates/?section=nothing');
   await expect(rows(page)).toHaveCount(all.length);
-  await expect(option(page, '全部')).toHaveAttribute('aria-pressed', 'true');
+  await expect(option(page, '全部')).toBeChecked();
   await open(page, '/zh/practice/');
   await page.getByRole('link', { name: '动手做的全部更新' }).click();
   await expect(rows(page)).toHaveCount(of('practice').length);
@@ -46,12 +46,11 @@ test('a shared link opens with its section, and a wrong one shows everything', a
 test('the table works with the keyboard', async ({ page }) => {
   await open(page, '/zh/updates/');
   await option(page, '全部').focus();
-  await page.keyboard.press(tabKey(page));
-  await expect(option(page, '慢慢读')).toBeFocused();
-  await page.keyboard.press('Space');
+  // An arrow key moves the choice, and Tab leaves it.
+  await page.keyboard.press('ArrowRight');
   await expect(rows(page)).toHaveCount(of('books').length);
   await expect(option(page, '慢慢读')).toBeFocused();
-  for (let i = shelfOpen ? 3 : 2; i--;) await page.keyboard.press(tabKey(page));
+  await page.keyboard.press(tabKey(page));
   await expect(rows(page).first()).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(RegExp.escape(pathOf(of('books')[0].href)!)));

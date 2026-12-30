@@ -8,10 +8,6 @@ export const pageColumn = defineRecipe({
   className: 'page-column',
   base: {
     width: 'min(100% - 44px, 760px)', marginInline: 'auto', paddingBlock: '8px 48px', overflowWrap: 'anywhere',
-    '& .page-back': {
-      display: 'inline-flex', alignItems: 'center', gap: '.3em', color: 'token(colors.fg.link)',
-      font: uiFont('subhead', 1.45, 500), ...textLink,
-    },
     '& h1': { margin: 0, font: '700 2rem/1.375 token(fonts.ui)', letterSpacing: 0, textWrap: 'balance' },
     '@media (min-width: 768px)': { paddingBlock: '28px 64px', '& h1': { fontSize: '2.25rem' } },
   },
@@ -116,10 +112,6 @@ export const notePage = defineRecipe({
     '& .note-actions': {
       display: 'flex', flexWrap: 'wrap', gap: '0 28px', marginTop: '28px', paddingTop: '14px', borderTop: hairline,
       '@media (scripting: none)': { display: 'none' },
-    },
-    '& .note-actions button': {
-      padding: 0, border: 0, background: 'none', color: 'token(colors.fg.link)', cursor: 'pointer',
-      textAlign: 'start', font: uiFont('subhead', 1.45, 500), ...textLink,
     },
     '& .section-copy-status': { margin: 0, font: uiFont('label', 1.5) },
   },

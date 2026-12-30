@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 
+import { Button } from 'paperglass';
+import { BareButton } from '../ui/bare-button.tsx';
 import { contentsHeadingLanded } from './reading-progress.tsx';
-import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
 import { readerSheet } from '../../styled-system/recipes/reader-sheet.js';
 
@@ -160,8 +161,8 @@ export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon
   }
 
   return <div className="reader-v4-sheet-control">
-    <Button visual={null} ref={trigger} className="reader-dock-action" aria-label={triggerName} aria-controls={id} aria-haspopup="dialog"
-      onClick={() => move(true)}>{icon}<span>{triggerLabel}</span></Button>
+    <BareButton ref={trigger} className="reader-dock-action" aria-label={triggerName} aria-controls={id} aria-haspopup="dialog"
+      onClick={() => move(true)}>{icon}<span>{triggerLabel}</span></BareButton>
     <Dialog ref={sheet} id={id} className={readerSheet()} data-sheet={kind} aria-labelledby={id + '-title'}
       onDismiss={() => move(false)}
       onClick={click}
@@ -189,7 +190,7 @@ export function ReaderSheet({ kind, triggerLabel, triggerName, title, done, icon
         <div className="reader-sheet-heading">
           <h2 id={id + '-title'}>{title}</h2>
           <div className="reader-sheet-actions">
-            {actions}<Button visual={null} ref={closeButton} onClick={() => move(false)}>{done}</Button>
+            {actions}<Button variant="plain" ref={closeButton} onClick={() => move(false)}>{done}</Button>
           </div>
         </div>
         <div className="reader-sheet-body">{children}</div>

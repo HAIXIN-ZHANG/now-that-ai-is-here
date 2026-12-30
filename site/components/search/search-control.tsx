@@ -2,12 +2,13 @@
 
 import { useCallback, useId, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { Button } from 'paperglass';
+import { BareButton } from '../ui/bare-button.tsx';
 import { hasEdition, inCatalogue, type BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { chapterRoot } from '../../config/reader-scope.ts';
 import { bookAt, sectionAt } from '../../config/site-sections.ts';
 import { searchDialog } from '../../styled-system/recipes/search-dialog.js';
-import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
 import { searchMessages } from './messages.ts';
@@ -61,16 +62,17 @@ function EditionSearch({ locale, bookId, dock }: Required<SearchProps>) {
     if (document.activeElement === document.body && returnFocus.current?.isConnected &&
         returnFocus.current.getClientRects().length) returnFocus.current.focus({ preventScroll: true });
   }
+  const trigger = {
+    'aria-label': m.name, 'aria-haspopup': 'dialog', 'aria-controls': id,
+    onClick: (event: MouseEvent<HTMLButtonElement>) => {
+      // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
+      event.currentTarget.focus({ preventScroll: true });
+      show();
+    },
+    children: <><MaskIcon name="search" className="search-trigger-icon" /><span className="search-trigger-label">{m.title}</span></>,
+  } as const;
   return <>
-    <Button visual={null} className={dock ? 'search-trigger reader-dock-action' : 'search-trigger'} aria-label={m.name} aria-haspopup="dialog" aria-controls={id}
-      onClick={event => {
-        // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
-        event.currentTarget.focus({ preventScroll: true });
-        show();
-      }}>
-      <MaskIcon name="search" className="search-trigger-icon" />
-      <span className="search-trigger-label">{m.title}</span>
-    </Button>
+    {dock ? <BareButton className="search-trigger reader-dock-action" {...trigger} /> : <Button variant="plain" className="search-trigger" {...trigger} />}
     <Dialog ref={dialog} id={id} className={searchDialog()} aria-labelledby={`${id}-title`} onClose={onClose}>
       {open && <SearchWindow id={id} locale={locale} input={input} section={sectionAt(window.location.pathname)} contents={book && chapterRoot({ bookId: book, locale })}
         parts={parts} query={query} setQuery={setQuery} close={() => dialog.current?.close()} visit={visit} />}

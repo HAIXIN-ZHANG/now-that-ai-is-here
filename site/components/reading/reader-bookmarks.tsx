@@ -1,7 +1,9 @@
 'use client';
 
-import { useMemo, useEffect, useId, useRef, useState } from 'react';
+import { useMemo, useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
+import { Button } from 'paperglass';
+import { BareButton } from '../ui/bare-button.tsx';
 import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { changeBookmark, loadBookmarks, sameBookmark, subscribeBookmarks } from './bookmark-store.ts';
@@ -9,9 +11,7 @@ import type { Bookmark } from './passage-model.ts';
 import { bookmarkPlace, passageUrl } from './passage-model.ts';
 import { ReaderSheet } from './reader-sheet.tsx';
 import { ReaderIcon } from './reader-icon.tsx';
-import { Button } from '../ui/button.tsx';
-import { Dialog } from '../ui/dialog.tsx';
-import { readerBookmarks } from '../../styled-system/recipes/reader-bookmarks.js';
+import { Window } from '../ui/window.tsx';
 import { bookmarkList } from '../../styled-system/recipes/bookmark-list.js';
 
 type Toast = 'added' | 'removed' | 'failed' | 'undone';
@@ -117,18 +117,14 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
   locale: Locale; withdrawn?: readonly string[]; bookmarks: BookmarkApi; continuation: ReactNode; sheet?: boolean;
 }) {
   const zh = locale === 'zh';
-  const id = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const leaving = useRef(false);
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const label = zh ? '书签' : 'Bookmarks';
   function refresh() {
-    leaving.current = false;
     bookmarks.refresh();
     setEditing(false);
   }
-  const edit = Boolean(bookmarks.marks?.length) && <Button visual={null} aria-pressed={editing} onClick={() => setEditing(!editing)}>
+  const edit = Boolean(bookmarks.marks?.length) && <Button variant="plain" aria-pressed={editing} onClick={() => setEditing(!editing)}>
     {editing ? (zh ? '退出编辑' : 'Done editing') : (zh ? '编辑' : 'Edit')}
   </Button>;
   const content = <div className={bookmarkList()}>
@@ -143,31 +139,26 @@ export function ReaderBookmarkList({ locale, bookmarks, continuation, sheet = fa
             <a href={href} hrefLang={locale}>
               <span>{mark.label}</span><small>{mark.title}{original && (zh ? ' · 初版' : ' · First edition')}{withdrawn && (zh ? ' · 本章已撤下' : ' · No longer available')}</small>
             </a>
-            {editing && <Button visual={null} onClick={() => bookmarks.mutate(mark, false)}>{zh ? '移除' : 'Remove'}</Button>}
+            {editing && <Button variant="plain" onClick={() => bookmarks.mutate(mark, false)}>{zh ? '移除' : 'Remove'}</Button>}
           </li>;
         })}</ul>}
-      {bookmarks.undo && <Button visual={null} onClick={bookmarks.undoChange}>{zh ? '撤销上一次书签操作' : 'Undo last bookmark change'}</Button>}
+      {bookmarks.undo && <Button variant="plain" onClick={bookmarks.undoChange}>{zh ? '撤销上一次书签操作' : 'Undo last bookmark change'}</Button>}
       {continuation}
       <p className="reader-bookmarks-caption">{zh ? '书签只保存在这台设备上。清除浏览器数据会移除它们。' : 'Bookmarks are saved on this device. Clearing your browser data removes them.'}</p>
   </div>;
   if (sheet) return <ReaderSheet kind="bookmarks" triggerLabel={label} title={label} done={zh ? '关闭' : 'Close'}
     icon={<ReaderIcon name="bookmarks" />} actions={edit} onOpen={refresh}>{content}</ReaderSheet>;
   return <>
-    <Button visual={null} ref={trigger} className="reader-dock-action" data-reader-hint={zh ? '我的书签' : 'My bookmarks'} aria-haspopup="dialog" aria-controls={id} onClick={() => {
-      refresh(); dialog.current?.showModal();
-    }}><ReaderIcon name="bookmarks" /><span>{label}</span></Button>
-    <Dialog ref={dialog} id={id} className={readerBookmarks()} aria-label={label} onClose={() => { if (!leaving.current) trigger.current?.focus({ preventScroll: true }); }}
-      onClick={event => {
-        if (event.target instanceof Element && event.target.closest('a')) {
-          leaving.current = true; dialog.current?.close();
-        }
-      }}>
-      <div className="reader-bookmarks-heading">
-        <h2>{label}</h2>
-        <div>{edit}<Button visual={null} onClick={() => dialog.current?.close()}>{zh ? '关闭' : 'Close'}</Button></div>
-      </div>
+    <BareButton className="reader-dock-action" data-reader-hint={zh ? '我的书签' : 'My bookmarks'} aria-haspopup="dialog" onClick={event => {
+      // WebKit can leave pointer focus on <main>. Give the window its real return target.
+      event.currentTarget.focus({ preventScroll: true });
+      refresh(); setOpen(true);
+    }}><ReaderIcon name="bookmarks" /><span>{label}</span></BareButton>
+    <Window open={open} onOpenChange={setOpen} title={label} closeLabel={zh ? '关闭' : 'Close'} className="reader-bookmarks"
+      onClick={event => { if (event.target instanceof Element && event.target.closest('a')) setOpen(false); }}>
+      {edit && <div className="reader-bookmarks-edit">{edit}</div>}
       {content}
-    </Dialog>
+    </Window>
   </>;
 }
 

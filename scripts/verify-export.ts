@@ -550,7 +550,7 @@ function verifyEntrance(html: string, page: string, locale: Locale) {
   const start = main.slice(main.indexOf('id="start-reading"'), main.indexOf('id="edition-title"'));
   assert.deepEqual(linked(start).map(link => link.href), [basePath + entry, basePath + bookCatalog.work.editions[locale].entry],
     `${page}: expected the first chapter and the contents of the same edition`);
-  assert.match(linked(start)[0].class, /\bprimary-action\b/, `${page}: the first chapter must be the strong action`);
+  assert.match(linked(start)[0].class, /\bpg-button--variant_primary\b/, `${page}: the first chapter must be the strong action`);
   assert.deepEqual(linked(html.slice(0, html.indexOf('<main'))).concat(linked(main)).filter(link => link['aria-current']).map(link => [link.href, link['aria-current']]),
     [[basePath + localePath(locale) + '#read', 'true']], `${page}: the header must mark the books' section and nothing else`);
   assert.ok(!html.includes('figma.com/api/mcp/asset/'), `${page}: expiring design URL exposed`);

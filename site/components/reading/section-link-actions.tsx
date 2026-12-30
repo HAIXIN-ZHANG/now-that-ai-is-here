@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { Button } from 'paperglass';
 import type { SharingContext } from './sharing.ts';
 import { sectionUrl } from './sharing.ts';
 import { ReportAction } from './report-preview.tsx';
-import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
 import { ManualCopy } from '../ui/manual-copy.tsx';
 
@@ -28,7 +28,7 @@ export function SectionLinkActions({ context, headingId, headingTitle, chapterEn
   return <>
     <div className={chapterEnd?.note ? 'note-actions' : chapterEnd ? 'chapter-work-actions' : 'section-action-controls'}>
       {chapterEnd?.previous}
-      <Button visual={chapterEnd ? null : 'quiet'} className={chapterEnd ? 'chapter-end-share' : undefined} onClick={async () => {
+      <Button variant="plain" className={chapterEnd ? 'chapter-end-share' : undefined} onClick={async () => {
         const url = sectionUrl(window.location.href, headingId);
         setCopy({ url, result: await copyText(url) ? 'copied' : 'manual' });
       }}>{chapterEnd ? (zh ? '分享本节' : 'Share this section') : (zh ? '复制本节链接' : 'Copy section link')}</Button>

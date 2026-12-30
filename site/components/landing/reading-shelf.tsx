@@ -2,6 +2,7 @@
 
 import { Fragment } from 'react';
 import Link from 'next/link';
+import { ButtonLink } from 'paperglass';
 import { bookCatalog, bookScope, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import type { Locale } from '../../config/i18n.ts';
@@ -10,7 +11,6 @@ import { BookOutline, OutlineButton, useBookOutline } from '../reading/book-outl
 import { RecoveredSectionLink } from '../reading/continue-reading.tsx';
 import { PlaceNotices, usePlace, type ShelfItem } from '../reading/shelf-cards.tsx';
 import { useHeldStart } from '../ui/use-held-start.ts';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 
 const hooks: Record<Locale, Record<CatalogueId, readonly string[]>> = {
   zh: {
@@ -34,8 +34,8 @@ function StartReading({ item, title, locale }: { item: ShelfItem; title: string;
   return <>
     <PlaceNotices locale={locale} saved={saved} fallback={held ? null : fallback} />
     <RecoveredSectionLink locale={locale} result={saved} />
-    <a id={id} className={primaryAction({ size: 'opening' }) + ' landing-primary'} href={withBasePath(saved?.href ?? start, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}
-      onClick={saved?.onContinue} aria-label={label + ' · ' + title}>{label}</a>
+    <ButtonLink id={id} size="lg" className="landing-primary" href={withBasePath(saved?.href ?? start, process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang={locale}
+      onClick={saved?.onContinue} aria-label={label + ' · ' + title}>{label}</ButtonLink>
   </>;
 }
 

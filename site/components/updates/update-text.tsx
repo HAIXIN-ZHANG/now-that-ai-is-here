@@ -1,6 +1,6 @@
+import { Badge } from 'paperglass';
 import type { Locale } from '../../config/i18n.ts';
 import type { UpdateRow } from '../../content/all-updates.ts';
-import { changeMark } from '../../styled-system/recipes/change-mark.js';
 
 const parts = (date: string) => date.split('-').map(Number);
 const english = (date: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(Date.parse(date));
@@ -15,7 +15,7 @@ export const monthAndYear = (date: string, locale: Locale) => locale === 'en' ? 
 /** What happened, then the words that show it. */
 export function UpdateChange({ row: { kind, detail, mark } }: { row: Pick<UpdateRow, 'kind' | 'detail' | 'mark'> }) {
   return <>
-    {kind && <span className={mark === 'changed' ? 'update-kind ' + changeMark({ kind: 'changed' }) : 'update-kind'}>{kind}</span>}{' '}
+    {kind && (mark === 'changed' ? <Badge tone="info" className="update-kind change-mark">{kind}</Badge> : <span className="update-kind">{kind}</span>)}{' '}
     {detail && <span className="update-detail">{detail}</span>}
   </>;
 }

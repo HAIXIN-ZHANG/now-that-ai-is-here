@@ -1,15 +1,14 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { Button, ButtonLink, Checkbox } from 'paperglass';
 import { revisedPdfReference } from '../../content/downloads.ts';
-import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
-import { Dialog } from '../ui/dialog.tsx';
 import { ManualCopy } from '../ui/manual-copy.tsx';
+import { Window } from '../ui/window.tsx';
 import { canOpenCorrection, correctionUrl, reportBook, reportLocation, type SharingContext } from './sharing.ts';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { readerReport } from '../../styled-system/recipes/reader-report.js';
-import { reportTrigger } from '../../styled-system/recipes/report-trigger.js';
 
 export type ReportDraft = { heading: string; url: string; excerpt?: string };
 
@@ -39,9 +38,6 @@ const english: typeof chinese = {
 export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   context: SharingContext; draft: ReportDraft; dismiss: () => void; returnFocus: () => void;
 }) {
-  const id = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const cancel = useRef<HTMLButtonElement>(null);
   const [include, setInclude] = useState(false);
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
   const zh = context.locale !== 'en';
@@ -53,18 +49,9 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   const print = zh && issue && (context.bookId ?? 'work') === 'work' ? revisedPdfReference : null;
   const location = [reportBook(context), context.chapterTitle, draft.heading, url,
     ...(print ? ['本站中文修订版印本编号：' + print] : [])].join('\n');
-  useLayoutEffect(() => {
-    dialog.current?.showModal();
-    cancel.current?.focus({ preventScroll: true });
-  }, []);
-
-  return <Dialog ref={dialog} className={readerReport()} aria-labelledby={id}
-    onClose={() => { dismiss(); returnFocus(); }}>
+  return <Window open title={m.title} closeLabel={m.cancel} className={readerReport()}
+    onOpenChange={() => { flushSync(dismiss); returnFocus(); }}>
     <div className="correction-preview">
-      <header>
-        <h2 id={id}>{m.title}</h2>
-        <Button visual={null} ref={cancel} className="reader-report-cancel" onClick={() => dialog.current?.close()}>{m.cancel}</Button>
-      </header>
       <p>{issue ? m.opensGitHub : m.previewOnly}</p>
       <dl>
         <div><dt>{m.book}</dt><dd>{reportBook(context)}</dd></div>
@@ -81,22 +68,17 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
           <div><dt>{m.sourceHash}</dt><dd><code>{context.sourceHash}</code></dd></div>
         </dl>
       </details>
-      {issue && draft.excerpt && <label className="report-include-excerpt">
-        <input type="checkbox" checked={include} onChange={event => setInclude(event.target.checked)} />
-        {m.include}
-      </label>}
+      {issue && draft.excerpt && <Checkbox checked={include} onCheckedChange={setInclude}>{m.include}</Checkbox>}
       {issue && <>
-        <a className={primaryAction()} href={issue} target="_blank" rel="noopener noreferrer">
-          {m.post} ↗
-        </a>
+        <ButtonLink className="report-post" href={issue} target="_blank" rel="noopener noreferrer">{m.post} ↗</ButtonLink>
         <p className="report-sign-in">{m.signIn}</p>
-        <Button visual={null} className="reader-copy-location" onClick={async () => setCopy(await copyText(location) ? 'copied' : 'manual')}>{m.copy}</Button>
+        <Button variant="plain" className="reader-copy-location" onClick={async () => setCopy(await copyText(location) ? 'copied' : 'manual')}>{m.copy}</Button>
         {copy === 'copied' && <p role="status">{m.copied}</p>}
         {copy === 'manual' && <ManualCopy rows={4} aria-label={m.copyManually}
           value={location} />}
       </>}
     </div>
-  </Dialog>;
+  </Window>;
 }
 
 export function ReportAction({ context, create, children, onStart }: {
@@ -105,7 +87,7 @@ export function ReportAction({ context, create, children, onStart }: {
   const [draft, setDraft] = useState<ReportDraft | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   return <>
-    <Button visual={null} ref={trigger} className={reportTrigger()} aria-haspopup="dialog" onClick={event => {
+    <Button variant="plain" ref={trigger} className="reader-report-trigger" aria-haspopup="dialog" onClick={event => {
       // WebKit can leave pointer focus on <main>. Give the native dialog its real return target.
       event.currentTarget.focus({ preventScroll: true });
       onStart?.();

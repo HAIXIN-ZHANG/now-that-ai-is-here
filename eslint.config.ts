@@ -66,8 +66,8 @@ export default defineConfig([
     ignores: ['site/components/ui/**'],
     rules: {
       'no-restricted-syntax': ['error',
-        { selector: "JSXOpeningElement[name.name='button']", message: 'Use Button or IconButton from components/ui.' },
-        { selector: "JSXOpeningElement[name.name='dialog']", message: 'Use Dialog from components/ui.' },
+        { selector: "JSXOpeningElement[name.name='button']", message: 'Use a control from paperglass, or BareButton from components/ui where it has none.' },
+        { selector: "JSXOpeningElement[name.name='dialog']", message: 'Use Window, or Dialog from components/ui where a sheet moves with the finger.' },
       ],
     },
   },
