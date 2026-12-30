@@ -948,7 +948,7 @@
     "ai-coding-tools-check-code-written-by-ai": "steps:dfe676 code:c8ac72 goals:bc6dd0 facts:f71271",
     "ai-coding-tools-think-before-you-give-it-permission": "steps:c24cdf code:959509 goals:2db793 facts:2de38e",
     "signup-page-put-it-together": "steps:137161 code:912127 goals:c909f1 facts:d1bf23",
-    "signup-api-put-it-together": "steps:29bd13 code:954b07 goals:8e9b3e facts:dba122",
+    "signup-api-put-it-together": "steps:29bd13 code:6d779a goals:8e9b3e facts:dba122",
     "signup-two-browsers-put-it-together": "steps:f095f5 code:a4d70e goals:7b99f7 facts:81346d",
     "signup-ask-put-it-together": "steps:fb29ad code:abfd04 goals:ded082 facts:3ee2ce cost:ea199a",
     "signup-rules-put-it-together": "steps:d90746 code:dacb65 goals:934be6 facts:71a275 cost:558635",
