@@ -1690,7 +1690,7 @@
         },
         {
           "id": "node-npm-and-build-tools-different-node-versions-for-different-projects",
-          "title": "不同项目用不同 Node 版本",
+          "title": "nvm：不同项目用不同 Node 版本",
           "level": "beginner",
           "advice": "later"
         },

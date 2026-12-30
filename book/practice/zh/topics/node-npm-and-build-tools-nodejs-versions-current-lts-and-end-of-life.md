@@ -177,4 +177,4 @@ console.log((end - today) / day + ' 天');
 
 ### 下一个主题
 
-不同项目用不同 Node 版本。
+nvm：不同项目用不同 Node 版本。
