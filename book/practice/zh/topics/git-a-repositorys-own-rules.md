@@ -170,7 +170,7 @@ console.log('好了：cd ' + root);
 
 ### 跳过小题
 
-1. （第 1 步）一个文件在 `CODEOWNERS` 里对得上三行，请谁来看？
+1. （第 1 步）`CODEOWNERS` 里，`/docs/ @demo-chen` 在上面，`* @demo-he` 在最下面。改了 `docs/a.md`，请谁来看？
 2. （第 3 步）模板里有一条自己没做，怎么写？
 3. （第 4 步）只有 PR 模板和 `CONTRIBUTING.md`，拦得住有人直接推 `main` 吗？
 
@@ -225,7 +225,7 @@ console.log('好了：cd ' + root);
 - 参考答案：旧测试也过了，可是它守不住这个数。写清楚加了哪一条，看的人才知道。
 
 **第 4 步**
-- 先讲：用自己的练习仓库，不用上面那个。免费的个人账号，要公开的仓库才有受保护的分支；私有的，照官方当天的说明看要什么方案，不用为练习付钱。没有公开仓库的，这一步听我讲一遍，再请他说说看。公开之前，先看一遍里面有没有不该给人看的。
+- 先讲：用自己的练习仓库，不用上面那个。免费的个人账号，要公开的仓库才有受保护的分支；私有的，照官方当天的说明看要什么方案，不用为练习付钱。没有公开仓库的，这一步听我讲一遍，再请他说说看。公开之前，先看一遍里面有没有不该给人看的，以前的提交也会一起公开。
 - 三样都放好：`.github/pull_request_template.md` 四五行就够；`.github/CODEOWNERS` 写 `* @自己的用户名`；推到 `main`。模板要在默认分支上才会生效。
 - 最后加保护，由对方自己点：Settings → Branches → Add classic branch protection rule，名字写 `main`，勾 Require a pull request before merging。只有一个人的，把里面的 Require approvals 去掉，自己不能批准自己的，不去掉就谁也合不了。再勾 Do not allow bypassing the above settings，不然自己是管理员，拦不到自己。菜单和这里不一样，以官方页面为准。
 - 试：改一个字，直接 `git push origin main`，会看到 `protected branch` 之类的字，被拒绝。然后从这次提交开一条分支推上去，开 pull request，看描述框里是不是已经摆好了几栏。
@@ -235,7 +235,7 @@ console.log('好了：cd ' + root);
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. 只请最后对得上的那一行。
+1. 请 `@demo-he`。`*` 什么都对得上，又在最后，上面那行就不算了。
 2. 照实写没做，和为什么。
 3. 拦不住，那两样是给人看的。要给 `main` 加保护。
 
