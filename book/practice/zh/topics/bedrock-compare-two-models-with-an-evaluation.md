@@ -334,4 +334,4 @@ export const prices = { 大号: { input: 2, output: 10 }, 小号: { input: 0.2, 
 
 ### 下一个主题
 
-看日志、算花费、全部清理：离开之前，把灯关好。
+换到 Azure 和 SageMaker，那些名字叫什么：换了一家公司，菜单上的字都不一样。

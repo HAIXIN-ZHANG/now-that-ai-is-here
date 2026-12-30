@@ -3305,7 +3305,7 @@
           {
             "name": "给程序用",
             "start": 4,
-            "end": 5
+            "end": 6
           }
         ]
       },
@@ -3339,6 +3339,12 @@
           "title": "改 prompt 之前，先攒一组测试题",
           "level": "intermediate",
           "advice": "common"
+        },
+        {
+          "id": "prompting-keep-every-version-and-go-back",
+          "title": "prompt 留着每一版，改坏了退得回去",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -3357,12 +3363,12 @@
           {
             "name": "接得稳",
             "start": 4,
-            "end": 6
+            "end": 7
           },
           {
             "name": "对人说清楚",
-            "start": 7,
-            "end": 7
+            "start": 8,
+            "end": 8
           }
         ]
       },
@@ -3403,6 +3409,12 @@
           "advice": "common"
         },
         {
+          "id": "calling-models-easy-questions-to-a-cheaper-model",
+          "title": "容易的给便宜的模型，难的给好的",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
           "id": "calling-models-pay-less-with-caching-and-batches",
           "title": "缓存和批量：同样的活，少花点",
           "paid": "ai",
@@ -3437,12 +3449,12 @@
           {
             "name": "用现成的",
             "start": 6,
-            "end": 10
+            "end": 11
           },
           {
             "name": "收好",
-            "start": 11,
-            "end": 11
+            "start": 12,
+            "end": 12
           }
         ]
       },
@@ -3516,6 +3528,12 @@
           "advice": "later"
         },
         {
+          "id": "bedrock-the-same-ideas-on-azure-and-sagemaker",
+          "title": "换到 Azure 和 SageMaker，那些名字叫什么（只讲概念）",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
           "id": "bedrock-logs-cost-and-clean-up",
           "title": "看日志、算花费、全部清理",
           "paid": "aws",
@@ -3539,17 +3557,17 @@
           {
             "name": "给它资料",
             "start": 4,
-            "end": 10
+            "end": 11
           },
           {
             "name": "让它自己走几步",
-            "start": 11,
-            "end": 13
+            "start": 12,
+            "end": 14
           },
           {
             "name": "防着点",
-            "start": 14,
-            "end": 14
+            "start": 15,
+            "end": 15
           }
         ]
       },
@@ -3585,6 +3603,12 @@
           "title": "从 PDF 里取出文字",
           "level": "intermediate",
           "advice": "later"
+        },
+        {
+          "id": "tools-rag-and-agents-read-scanned-forms-and-ask-a-person",
+          "title": "扫描的单子，拿不准的给人看",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "tools-rag-and-agents-split-documents-into-chunks",
@@ -3660,12 +3684,12 @@
           {
             "name": "出了错能查",
             "start": 4,
-            "end": 4
+            "end": 5
           },
           {
             "name": "改了不变差",
-            "start": 5,
-            "end": 5
+            "start": 6,
+            "end": 6
           }
         ]
       },
@@ -3692,6 +3716,12 @@
         {
           "id": "ai-quality-trace-every-step",
           "title": "记下每一步：调用追踪",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "ai-quality-judge-an-agent-by-its-steps",
+          "title": "答对了还不够：看 agent 是怎么做到的",
           "level": "senior",
           "advice": "common"
         },
@@ -3728,7 +3758,7 @@
           {
             "name": "换得动，守得住",
             "start": 8,
-            "end": 9
+            "end": 10
           }
         ]
       },
@@ -3786,6 +3816,12 @@
           "title": "个人信息不该走到哪里",
           "level": "senior",
           "advice": "first"
+        },
+        {
+          "id": "agents-in-production-records-a-company-needs",
+          "title": "公司用 AI，要留哪些记录",
+          "level": "senior",
+          "advice": "later"
         }
       ]
     },

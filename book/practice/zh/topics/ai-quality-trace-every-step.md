@@ -209,4 +209,4 @@ console.log(reply.text, Date.now() - start, '毫秒');
 
 ### 下一个主题
 
-换模型、改 prompt，怎么知道没变差。
+答对了还不够：看 agent 是怎么做到的。每一步都记下了，那就一步一步看。
