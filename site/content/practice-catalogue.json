@@ -12,7 +12,8 @@
     "aws-practice": "`aws-practice` 文件夹，在 AWS 网页的 CloudShell 里，不在你的电脑上。没有就照起始代码新建",
     "python-practice": "`python-practice` 文件夹，专放 Python 小练习，没有就新建",
     "fastapi-signup": "`fastapi-signup` 文件夹。FastAPI 这一组都用它，没有的，AI 会带你建",
-    "room-desk": "`room-desk` 文件夹，订会议室的小系统。像上班一样做这一组都用它，没有的，AI 会带你造一个"
+    "room-desk": "`room-desk` 文件夹，订会议室的小系统。像上班一样做这一组都用它，没有的，AI 会带你造一个",
+    "docs-assistant": "`docs-assistant` 文件夹，搬家公司的文件助手。这一组都用它，每个主题各造一份，AI 会带你造"
   },
   "project": {
     "slug": "course-signup",
@@ -3785,6 +3786,86 @@
           "title": "个人信息不该走到哪里",
           "level": "senior",
           "advice": "first"
+        }
+      ]
+    },
+    {
+      "slug": "docs-assistant",
+      "name": "用 Python 做一个公司文件助手",
+      "field": "AI 应用",
+      "overview": {
+        "line": "同事问一句公司的规矩，它答得出，也指得出是哪一份文件；不该看的看不到，要动手的事先等人点头。",
+        "stages": [
+          {
+            "name": "先开起来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "答得对，也答得该答的",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "会动手，也给别人用",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "name": "敢上线",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "python-ai-start-the-project",
+          "title": "一个人用的脚本，要给全公司用",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-take-files-in",
+          "title": "文件放进来，改过的只换那一份",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-search-what-you-may-see",
+          "title": "不该他看的，搜都搜不到",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-answer-with-sources",
+          "title": "答得出，也指得出是哪一份",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-agent-that-waits",
+          "title": "要动手的事，先停下来等人点头",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "python-ai-offer-it-through-mcp",
+          "title": "让别的 AI 工具也能来问",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "python-ai-questions-as-a-gate",
+          "title": "改了一句 prompt，先过二十道题",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-after-release",
+          "title": "上线以后看什么，模型停了怎么办",
+          "level": "intermediate",
+          "advice": "later"
         }
       ]
     },
