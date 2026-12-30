@@ -839,7 +839,7 @@ uv run python -m app.ingest
 **第 3 步**
 - 先讲：先写圈子那一段，单独在 `psql` 里跑通，再放进去。
 - 提示：① `WITH visible AS (…)` 放最前面，里面用 `EXISTS` 去查 `document_groups` 和 `memberships`。 ② 两种找法都从 `visible` 里取，最后合起来那次也从它取，别再直接碰 `chunks`。 ③ `person_id` 来自口令，不来自请求里填的东西。
-- 用 `EXISTS`，不直接 `JOIN`：陈姐同时在两组，`JOIN` 会把同一块数两遍，名次就乱了。
+- 用 `EXISTS`，不直接 `JOIN`：陈姐同时在“大家”和“办公室”两组。现在没有哪份文件同时开给这两组，哪天有了，`JOIN` 会把同一块数两遍，名次就乱了。
 - 现查还是写进口令里：现查，每问多查一回，拿出一组立刻生效；写进口令，快，到期之前一直有效。问他工资说明选哪种，价目表选哪种。
 - 以后加索引的事，讲一句就行：先走索引找一批，再筛。pgvector 1.0 以前默认筛完不够也不找了，`SHOW hnsw.iterative_scan;` 看得出现在是哪种。现在才十几块，不加索引，一块不漏。
 - 我们试过：五千块里只有五十块是他的，要三条，关掉接着找，一条也没有；开着，三条都在，多翻了四百多块。
@@ -1174,7 +1174,7 @@ def test_no_token_no_answer(app):
 - 只在按字找那边加了条件，按向量找那边忘了。
 - `person` 从请求的 body 里拿。谁都可以写自己是陈姐。
 - 回答里没有了，日志里 `print(prompt)` 还在。
-- 用 `JOIN memberships` 筛，在两组的人看到重复的。
+- 用 `JOIN memberships` 筛，碰上同时开给两组的文件，两组都在的人看到重复的。
 - 说 `relation "document_groups" does not exist`：新的 migration 写了没跑。
 - 问什么都是“没有找到”：`access.toml` 写好了，还没有再装一次。
 - 说 `port is already allocated`：上一个主题的数据库还开着，到那个文件夹里 `docker compose stop`。

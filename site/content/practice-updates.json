@@ -929,7 +929,7 @@
     "aws-sqs-a-queue-and-the-messages-that-fail": "steps:b9cd97 code:9730bc goals:186508 facts:6f7b7f cost:f5963a",
     "aws-eventbridge-one-event-several-listeners": "steps:3b7cef code:addcff goals:34eaef facts:8d295c cost:102ff2",
     "aws-step-functions-waiting-and-trying-again": "steps:103d15 code:e694ef goals:12a270 facts:db4b10 cost:2b487e",
-    "aws-cognito-check-the-card-not-the-name": "steps:a69de9 code:9bfe47 goals:de49e3 facts:808b5e cost:b418e4",
+    "aws-cognito-check-the-card-not-the-name": "steps:a69de9 code:9bfe47 goals:de49e3 facts:51c055 cost:b418e4",
     "aws-cloudformation-write-down-what-you-built": "steps:22c5b3 code:2e2ff0 goals:7652c9 facts:ce341f cost:a4588c",
     "aws-follow-one-request-to-the-end": "steps:38de39 code:8a3eab goals:d0fb8c facts:47b7eb cost:2b6a11",
     "aws-load-balancing-and-scaling-ideas-only": "steps:d37994 code:56dfe5 goals:56f712 facts:e2e259",
