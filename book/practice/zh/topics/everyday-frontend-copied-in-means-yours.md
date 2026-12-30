@@ -424,7 +424,7 @@ console.log('好了，进去看看：cd ' + root + '，现在在 ' + branch + ' 
 - 走法：Tab 到李先生的“退票”，Enter，窗开了；再按 Tab 三下，看停在哪里；按 Esc。
 - 提示：① 窗开的那一下，键盘停在哪里？ ② 浏览器怎么知道这个 `div` 是一扇窗？ ③ 眼睛看不见的人，听得到窗开了吗？
 - 过关前问：阿杰说再加一段听 Esc 的，票上的几样，能好几样？
-- 参考答案：只好 Esc 那一样。还有键盘进窗、不跑出去、关上回原处、告诉读屏软件这是一扇窗。每样都不难，合起来就不少，还要在各种浏览器里试，这一层适合用别人试过很多遍的。
+- 参考答案：只有 Esc 那一样会好。还有键盘进窗、不跑出去、关上回原处、告诉读屏软件这是一扇窗。每样都不难，合起来就不少，还要在各种浏览器里试，这一层适合用别人试过很多遍的。
 
 **第 2 步**
 - 先讲：两条命令，都会改文件，跑之前先保证没有没提交的改动。
@@ -589,7 +589,7 @@ test('窗里的按钮有 44 高，手指点得准', async () => {
 
 答案要点（只给 AI 看）：
 
-1. 按 Esc 就关，票还在；上面写着是谁的哪张、退多少；一个按钮叫“退掉”，一个叫“先不退”，不会再按反；按钮大了，平板上好点。不说组件也讲得通。
+1. 按 Esc 就关，票还在；上面写着是谁的哪张、退多少；一个按钮叫“退掉”，一个叫“先不退”，不会再按反；按钮大了，平板上容易点中。不说组件也讲得通。
 2. The CLI copies the component source into our repo, so we change it directly instead of overriding a package. The hard parts, like focus and keyboard behaviour, still come from a normal dependency, Base UI. The cost is that upstream fixes don't arrive on their own: I commit the original first, keep our edits small, and check the diff before I pull anything in.
 
 ### 下一个主题
