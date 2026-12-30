@@ -31,7 +31,7 @@
     "html": {"name": "HTML", "overview": {"line": "Say what each thing is first. How it looks comes later.", "stages": ["Put up the frame", "Easy to fill in, easy to follow"]}},
     "css": {"name": "CSS", "overview": {"line": "You aren’t writing how it looks. You’re writing rules, and the browser does the sums.", "stages": ["Who gets the say, and how big the box is", "Where things go", "On any screen", "Easy to change, easy on the eye"]}},
     "browser-and-dom": {"name": "The browser and the DOM", "overview": {"line": "Once a page is open, it lives in memory.", "stages": ["Find it, change it", "Remember a little, mind the boundaries"]}},
-    "typescript": {"name": "TypeScript"},
+    "typescript": {"name": "TypeScript", "overview": {"line": "Mistakes that turn up while you’re still typing.", "stages": ["Say what you mean", "More than one possibility", "Write it once, use it anywhere", "Know where it stops"]}},
     "node-npm-and-build-tools": {"name": "Node versions, npm and build tools"},
     "react": {"name": "React"},
     "react-project-tools": {"name": "Everyday React tools"},
@@ -133,6 +133,19 @@
     "css-positioning-and-stacking": "Positioning, and what goes on top",
     "css-selectors-and-specificity": "Selectors, and which rule wins",
     "css-transitions-animation-and-reduced-motion": "Transitions, animation and reduced motion",
-    "css-units-px-rem-and-the-viewport": "Units: px, rem, % and the viewport"
+    "css-units-px-rem-and-the-viewport": "Units: px, rem, % and the viewport",
+    "typescript-why-types-and-how-to-run-it": "Why types, and how to run them",
+    "typescript-basic-types-and-inference": "Basic types and inference",
+    "typescript-object-types-type-and-interface": "Object types: type and interface",
+    "typescript-optional-null-and-undefined": "Optional, null and undefined",
+    "typescript-union-and-literal-types": "Union and literal types",
+    "typescript-narrowing": "Narrowing",
+    "typescript-typing-functions": "Typing functions",
+    "typescript-a-first-look-at-generics": "A first look at generics",
+    "typescript-pick-omit-partial-and-record": "Pick, Omit, Partial and Record",
+    "typescript-any-unknown-and-never": "any, unknown and never",
+    "typescript-can-you-trust-the-type-of-api-data": "Can you trust the type of API data?",
+    "typescript-read-a-tsconfig-and-what-strict-does": "Read a tsconfig, and what strict does",
+    "typescript-make-sense-of-a-very-long-type-error": "Make sense of a very long type error"
   }
 }
