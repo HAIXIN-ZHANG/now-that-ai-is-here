@@ -304,4 +304,4 @@ def create_signup(signup: SignupIn, after: BackgroundTasks):
 
 ### 下一个主题
 
-这一组到这里就写完了。想接着练的，去“AWS”那一组，把这个接口放到网上；或者回头挑一个跳过的。
+表是会变的，里面又已经有人了。下一个，用 Alembic 改表。

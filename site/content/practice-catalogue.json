@@ -2611,7 +2611,7 @@
           {
             "name": "认得人，也长得大",
             "start": 13,
-            "end": 16
+            "end": 17
           }
         ]
       },
@@ -2712,6 +2712,12 @@
           "title": "后台任务和它的限制",
           "level": "senior",
           "advice": "later"
+        },
+        {
+          "id": "fastapi-change-tables-with-alembic",
+          "title": "用 Alembic 改表",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
