@@ -2,7 +2,7 @@
 name: Two services, or leave it as one?
 line: The garage moved the spray painting out the back, and left the screws where they were.
 need: Being able to write an API in Node.js, and knowing what a transaction is
-time: about 55 min
+time: 55 min
 out: One service you really split out, which saved the whole site, one you tried and put back, and the numbers that decided it
 where: design-lab
 checked: 2026-12-31

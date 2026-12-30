@@ -23,6 +23,7 @@ const zh = {
   /** Beside the title. Readers use their own accounts. */
   paid: { aws: '要 AWS 账户，可能收费', ai: '要 AI API，另外收费' },
   notWritten: '还没写',
+  someWritten: (count: number) => `写好 ${count} 个`,
   known: '会了',
   knownCount: (count: number) => `会了 ${count} 个。`,
   /** What a screen reader hears after the title of a topic to do first. */
@@ -280,6 +281,7 @@ const en: PracticeWords = {
   paid: { aws: 'Needs an AWS account, and may cost money', ai: 'Needs an AI API, which costs extra' },
   // Nothing without a text shows on an English page.
   notWritten: '',
+  someWritten: count => count === 1 ? '1 topic so far' : `${count} topics so far`,
   known: 'You know this',
   knownCount: count => `${count} ticked so far. `,
   ringMark: ' (Do first)',

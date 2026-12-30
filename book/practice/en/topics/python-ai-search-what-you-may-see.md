@@ -1222,7 +1222,7 @@ def test_no_token_no_answer(app):
 - Putting the condition on the search by word only, and forgetting the one by vector.
 - Taking `person` from the body of the request. Anybody can write that they're Lorraine.
 - It's gone from the answer, and `print(prompt)` is still there for the log.
-- Filtering with `JOIN memberships`, so that somebody in two groups sees things twice.
+- Filtering with `JOIN memberships`, so that somebody in two groups sees a file twice when it's open to both.
 - `relation "document_groups" does not exist`: the new migration was written and never run.
 - "Nothing found" whatever you ask: `access.toml` is written, and the files haven't been loaded again.
 - `port is already allocated`: the database from the last topic is still running. Go to that folder and type `docker compose stop`.

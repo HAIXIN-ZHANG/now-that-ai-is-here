@@ -2,7 +2,7 @@
 name: The back of an envelope: is that a lot, or not much?
 line: The man doing the meatballs asked for a wedding card envelope and wrote four lines on it.
 need: Being able to read simple SQL and use a terminal, with Docker on your computer
-time: about 50 min
+time: 50 min
 out: Half a page of sums that says what fills up first and when, and a real table to check them against
 where: design-lab
 checked: 2026-12-31

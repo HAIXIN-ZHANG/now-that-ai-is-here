@@ -2,7 +2,7 @@
 name: More copies of the data, and the one that’s out of date
 line: Bar thirty-two, very soft, said the conductor. The timpani didn’t get that.
 need: Being able to query Postgres from Node.js, with Docker on your computer
-time: about 65 min
+time: 65 min
 out: Two real Postgres databases, one following the other. You’ve measured how late it is and how much goes when the first one dies, and written down who reads from which
 where: design-lab
 checked: 2026-12-31

@@ -2,7 +2,7 @@
 name: Forty minutes to explain a design, and what you gave up
 line: Forty minutes until closing. The guide didn’t walk in. She asked a question first.
 need: Having done the earlier topics in this list, or having drawn a few system diagrams
-time: about 80 min, and you can split it in two
+time: 80 min, and you can split it in two
 out: A timetable that works for you, one real go from start to finish, and three sentences that say what you gave up and what you got for it
 where: design-lab
 checked: 2026-12-31

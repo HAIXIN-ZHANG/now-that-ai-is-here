@@ -2,7 +2,7 @@
 name: Where to cut the words, and who comes first
 line: BATSALEHERE, says the sign. The search engine reads it wrong as well.
 need: Having done “Elasticsearch: write down who’s in which photo”
-time: about 60 min
+time: 60 min
 out: A table of which way of cutting goes wrong on which search, and an order you can give a reason for
 checked: 2026-12-31
 ---

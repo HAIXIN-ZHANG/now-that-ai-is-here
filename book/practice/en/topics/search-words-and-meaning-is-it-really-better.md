@@ -2,7 +2,7 @@
 name: Words and meaning together: is it really better?
 line: Everybody who complained is happy now, and two searches that used to be fine have broken.
 need: Having done “Postgres can search too”
-time: about 50 min
+time: 50 min
 out: A before and after for a change to the search, and six questions you kept back until the very end
 checked: 2026-12-31
 ---

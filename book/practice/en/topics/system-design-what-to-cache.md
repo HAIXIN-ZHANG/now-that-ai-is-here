@@ -2,7 +2,7 @@
 name: What to cache, and what goes wrong when you do
 line: Is the red panda awake? The board says: I looked at five past ten.
 need: Being able to query Postgres from Node.js, with Docker on your computer, and knowing what a cache is
-time: about 60 min
+time: 60 min
 out: One page that goes from no answer to an instant one, one you can explain not caching, and something to say when the database is down
 where: design-lab
 checked: 2026-12-31

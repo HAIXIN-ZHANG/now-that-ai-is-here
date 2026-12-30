@@ -2,7 +2,7 @@
 name: Finding by meaning: compare with everything, or take a shortcut
 line: They added an index. It’s quick now, and the page you wanted has gone.
 need: Having done “Keep the vectors in Postgres”, and being able to read EXPLAIN
-time: about 55 min
+time: 55 min
 out: A table that shows how much the shortcut misses, how much it saves, and whether it’s worth it
 checked: 2026-12-31
 ---

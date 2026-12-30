@@ -735,7 +735,7 @@ def create_server(settings: Settings, engine: Engine) -> MCPServer:
     def search_files(
         question: Annotated[str, Field(min_length=2, max_length=200, description="一句话，用中文，像“五楼加多少钱”")],
     ) -> str:
-        """搜小熊搬家公司的内部文件：价目、改期、退订、发票、师傅手册。最多给三行，每行带文件名和第几行。
+        """搜小熊搬家公司的内部文件：价目、改期、退订、大件和易碎、师傅手册。最多给三行，每行带文件名和第几行。
         只搜得到提问的人能看的。回答客人之前，照抄原文里的数。"""
         hits = search(engine, get_access_token().subject, question)
         if not hits:

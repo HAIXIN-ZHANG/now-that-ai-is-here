@@ -2,7 +2,7 @@
 name: Elasticsearch: write down who’s in which photo
 line: Eight hundred photos and one child, without going through them eight hundred at a time.
 need: Docker installed, and having done “When LIKE isn’t enough”
-time: about 55 min
+time: 55 min
 out: A search engine running on your own computer, and its score on the eleven searches
 checked: 2026-12-31
 ---

@@ -64,6 +64,82 @@
             "result": "One command tells you whether you broke it"
           }
         ]
+      },
+      {
+        "name": "It answers",
+        "line": "Ask it “Any places left on Sunday?” and it can tell you.",
+        "uses": "RAG, a model API, Docker and AWS",
+        "note": "If you don’t want to spend anything, you can do the first four parts with fake answers. Really calling a model costs extra, and so does renting a machine from AWS at the end. You’ll be told before either of them.",
+        "stages": [
+          {
+            "name": "Get it talking",
+            "result": "Your own code gets an answer out of it, and you can work out what one costs"
+          },
+          {
+            "name": "It asks, your code looks",
+            "result": "Any places left on Sunday? Counted while you wait"
+          },
+          {
+            "name": "It knows the rules as well",
+            "result": "Can my brother come in? It can show you where that’s written"
+          },
+          {
+            "name": "No panic when it breaks",
+            "result": "Slow, cut off or wrong, there’s something to say"
+          },
+          {
+            "name": "Into a box, and out for an afternoon",
+            "result": "It opens on your phone too, on the Wi-Fi at home"
+          }
+        ]
+      },
+      {
+        "name": "It holds up",
+        "line": "Two people go for the last place, and only one of them gets it.",
+        "uses": "Transactions, queues, backups and GitHub Actions",
+        "note": "It costs nothing extra. The first three parts are all on your own computer. The last one uses a public GitHub repository, with nothing in it but made-up data.",
+        "stages": [
+          {
+            "name": "There’s only one place",
+            "result": "Two people click at once, and only one is enrolled"
+          },
+          {
+            "name": "The letter gets there too",
+            "result": "The post office is shut, and the letters go when it opens"
+          },
+          {
+            "name": "Gone, and found again",
+            "result": "The whole list is deleted, and it comes back from a backup"
+          },
+          {
+            "name": "Somebody checks your changes",
+            "result": "Every push is checked for you, and a bad one can be undone"
+          }
+        ]
+      },
+      {
+        "name": "It chooses",
+        "line": "Half the budget, or ten times the people. Choose again.",
+        "uses": "EXPLAIN, Redis, caching and official price pages",
+        "note": "There’s no right answer, as long as you can say what you gave up. You can finish it without spending anything. Only one step really calls a model. You’ll be told before you get to it, and you can skip it.",
+        "stages": [
+          {
+            "name": "Have the AI say what it’s planning",
+            "result": "You see what it wants to change before it does, and check it yourself afterwards"
+          },
+          {
+            "name": "Half the money",
+            "result": "You can work out what a month costs, and cut it"
+          },
+          {
+            "name": "Ten times the people",
+            "result": "Measure where it gives way, and only then start work"
+          },
+          {
+            "name": "Make it clear",
+            "result": "One page and five minutes, and people who don’t write code can follow it"
+          }
+        ]
       }
     ]
   },
@@ -852,6 +928,9 @@
     "signup-page-put-it-together": "Put it together: the enrolment page",
     "signup-api-put-it-together": "Put it together: the enrolment API",
     "signup-two-browsers-put-it-together": "Put it together: another browser, the same list",
+    "signup-ask-put-it-together": "Put it together: ask how many places are left",
+    "signup-rules-put-it-together": "Put it together: ask about the rules, and see where it says so",
+    "signup-online-put-it-together": "Put it together: online, for one afternoon",
     "git-readme": "A README someone can actually follow",
     "git-05-branches": "Branches: making one and switching",
     "git-08-pull-request": "Open a pull request",
@@ -1301,6 +1380,16 @@
     "linux-server-keep-it-running-with-systemd": "Keep a program running: somebody to pick it up, and back after a restart",
     "watch-a-system-what-to-measure": "Which numbers to measure: the monitor’s green and customers can’t book",
     "watch-a-system-logs-you-can-search": "Logs you can search: no more “Something went wrong!!!”",
-    "watch-a-system-an-alert-worth-waking-up-for": "An alert worth waking up for: thirty nights, and twenty-nine of them for nothing"
+    "watch-a-system-an-alert-worth-waking-up-for": "An alert worth waking up for: thirty nights, and twenty-nine of them for nothing",
+    "signup-last-seat-put-it-together": "Put it together: the last place",
+    "signup-letters-put-it-together": "Put it together: you’re in, and the letter gets there",
+    "signup-restore-put-it-together": "Put it together: the list is gone, and you get it back",
+    "signup-half-the-money-put-it-together": "Put it together: half the money",
+    "signup-ten-times-put-it-together": "Put it together: ten times the people",
+    "signup-explain-it-put-it-together": "Put it together: explain it to the person who decides",
+    "watch-a-system-the-first-half-hour": "The first half hour: decide who’s leading, then go and look",
+    "watch-a-system-write-it-down-without-blame": "Write it down without looking for who: why it seemed fine at the time",
+    "watch-a-system-prometheus-and-grafana": "Prometheus and Grafana: keep the numbers, then draw the line",
+    "linux-server-the-first-ten-minutes": "The first ten minutes on a new server: keys, doors and patches"
   }
 }

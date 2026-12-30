@@ -2,7 +2,7 @@
 name: One machine first: how long until you need a second?
 line: There’s only one dentist. Now there are two chairs.
 need: Being able to write a simple API in Node.js and use a terminal
-time: about 55 min
+time: 55 min
 out: A bend you measured yourself, and one clear sentence that says when you need a second machine
 where: design-lab
 checked: 2026-12-31

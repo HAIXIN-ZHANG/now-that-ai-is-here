@@ -163,7 +163,7 @@ git switch add-waitlist
 - 必讲：单子里旧的在上面。第一行的 `pick` 改成 `reword`，等会儿它会再问一次说明；“wip”“错字”“再改”改成 `fixup`；电话那一行挪到最后，还是 `pick`。`fixup` 并到它上面那一条，所以挪的次序要紧。
 - 说明写成 `课程满了，可以排候补` 这样的。
 - 提示：① 存盘前数一数，还是五行，一行也没删。删掉一行，那次提交就没有了。 ② 出了别的样子，`git rebase --abort`，或者 `git reset --hard backup` 回到备份，手上没有没提交的东西才这样做。 ③ 理完 `git diff backup`。
-- 编辑器怎么都弄不好，换一个办法：`git reset --soft $(git merge-base main HEAD)`，所有改动都回到挑好的状态，再分两次提交。
+- 编辑器怎么都弄不好，换一个办法：`git reset --soft $(git merge-base main HEAD)`，所有改动都回到挑好的状态。先 `git restore --staged README.md`，把电话那份拿出来，提交候补；再 `git add README.md`，提交电话。
 - 过关前问：`git diff backup` 是空的，说明什么？
 - 参考答案：文件和理之前一模一样，变的只是提交的分法。
 

@@ -69,7 +69,7 @@ export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale
 /** One written version: what it makes, where to go on, and its stages. Version 1 also has a picture of its page. */
 function ProjectVersion({ number, version, stages, locale }: { number: number; version: Version; stages: PracticeProject['stages']; locale: PracticeLocale }) {
   const { project, places, roughTime } = practiceEditions[locale];
-  const { project: words, notWritten, topics } = practiceWords[locale];
+  const { project: words, notWritten, someWritten, topics } = practiceWords[locale];
   const start = stages[0]!.start, end = stages.at(-1)!.end, count = end - start + 1, ids = project.topics.slice(start - 1, end).map(({ id }) => id);
   const written = places(project).filter(({ topic }) => ids.includes(topic));
   const time = roughTime(project, { start, end }), heading = 'version-' + number, route = number === 1 ? 'route' : 'route-' + number;
@@ -79,7 +79,7 @@ function ProjectVersion({ number, version, stages, locale }: { number: number; v
         <p>{words.version(number)}</p>
         <h2 id={heading}>{version.name}</h2>
         <p>{version.line}</p>
-        <p>{words.facts(count, time ?? `写好了 ${written.length} 个`, version.uses)}<br />{version.note ?? words.firstAddress(stages[0]!.end)}</p>
+        <p>{words.facts(count, time ?? someWritten(written.length), version.uses)}<br />{version.note ?? words.firstAddress(stages[0]!.end)}</p>
       </div>
       {number === 1 && <div className="practice-version-look"><SignUpPreview locale={locale} /><small aria-hidden="true">{words.look}</small></div>}
       <div className="practice-version-action"><ProjectAction locale={locale} places={written.map(({ topic, ...place }) =>
@@ -93,7 +93,7 @@ function ProjectVersion({ number, version, stages, locale }: { number: number; v
         const ready = written.filter(({ topic }) => project.topics.slice(stage.start - 1, stage.end).some(item => item.id === topic)).length;
         const estimate = roughTime(project, stage);
         return <FoldRow key={stage.name} rows title={stage.name} note={stage.result + (estimate ? ' · ' + estimate : '')} open={index === 0}
-          more={ready === total ? topics(total) : ready ? `写好 ${ready} 个` : notWritten} empty={!ready} less={words.less}>
+          more={ready === total ? topics(total) : ready ? someWritten(ready) : notWritten} empty={!ready} less={words.less}>
           <TopicRows list={project} start={stage.start} end={stage.end} locale={locale} />
         </FoldRow>;
       })}</RowList>
@@ -131,7 +131,7 @@ function TopicRows({ list, start, end, marks, tags, locale }: {
 
 export function PracticePathPage({ path, locale = 'zh' }: { path: PracticePath; locale?: PracticeLocale }) {
   const { root, listPath, list: practiceList, overviewPrompt, places, writtenTopics } = practiceEditions[locale];
-  const { path: words, section, notWritten } = practiceWords[locale];
+  const { path: words, section, notWritten, someWritten } = practiceWords[locale];
   const prompt = locale === 'zh' && path.overview ? chineseOverview(path) : overviewPrompt(path);
   const lists = path.lists.map(practiceList);
   const ids = lists.flatMap(list => list.topics.map(topic => topic.id));
@@ -152,7 +152,7 @@ export function PracticePathPage({ path, locale = 'zh' }: { path: PracticePath; 
         const written = writtenTopics(list);
         return <Row key={list.slug} number={stage.start + index} title={list.name} href={listPath(list.slug)}
           meta={written === list.topics.length ? <>{words.listTopics(written)}<KnownCount inline ids={list.topics.map(topic => topic.id)} locale={locale} /></>
-            : written ? `写好 ${written} 个` : notWritten} />;
+            : written ? someWritten(written) : notWritten} />;
       })}</RowList>
     </section>)}
   </PracticeFrame>;
