@@ -326,8 +326,8 @@ npm run deploy                            只跑还没跑过的迁移，不起�
 
 ### 跳过小题
 
-1. （第 2 步）`migrate dev` 和 `migrate deploy`，线上用哪一句？为什么？
-2. （第 3 步）改了 `schema.prisma`，代码里的类型什么时候跟着变？
+1. （第 2 步）有人在线上手敲过一句 `ALTER TABLE`。跑 `migrate deploy`，它会叫你清空重来吗？
+2. （第 3 步）只跑了 `prisma generate`，没有跑迁移。新的那一格，代码里写得出来，跑起来呢？
 3. （第 4 步）把一格从 `phone` 改名叫 `mobile`，它起草的 SQL 会是什么？
 
 ### 学完能做到
@@ -408,8 +408,8 @@ npm run deploy                            只跑还没跑过的迁移，不起�
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. `migrate deploy`。它只跑还没跑过的文件；`migrate dev` 会比较、会起草，对不上时要清空重来。
-2. 再跑一次 `prisma generate` 以后。只改 schema，代码和数据库都没有变。
+1. 不会，它不比较，只跑还没跑过的文件。那处不一样还在，要自己去对。
+2. `tsc` 不红，一查，数据库说没有这一列。两样都要做。
 3. 扔掉 `phone`，再加一列空的 `mobile`。要自己换成 `RENAME COLUMN`。
 
 ### 做完的样子（只给 AI 看）
