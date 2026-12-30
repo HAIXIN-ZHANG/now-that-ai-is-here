@@ -66,7 +66,7 @@ test('put the shoes on the balcony', async ({ page }) => {
 });
 ```
 
-Simply say “click ’Put them here’” and it won’t. There are three, so it stops, gives an error, and lists all three for you. It doesn’t guess, and it doesn’t make do with the first one. Putting them in the wrong place and saying it passed is far more trouble than an error.
+Simply say “click ‘Put them here’” and it won’t. There are three, so it stops, gives an error, and lists all three for you. It doesn’t guess, and it doesn’t make do with the first one. Putting them in the wrong place and saying it passed is far more trouble than an error.
 
 So say which row first, and then which button in the row. When you give somebody directions over the phone, that’s how you do it too.
 

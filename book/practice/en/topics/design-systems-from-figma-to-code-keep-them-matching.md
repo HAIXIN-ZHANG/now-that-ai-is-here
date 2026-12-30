@@ -77,7 +77,7 @@ In a design the curtains have always just been ironed, and the sun’s coming in
 
 Hang them up for real, and there’s more to it. The fabric’s called “Belgian linen blend, stone-washed, faded finish”, the screen’s only as wide as a phone, and this one has sold out. Not being in the design doesn’t mean it won’t happen. Mostly it means nobody’s thought of it yet.
 
-When you come across one, don’t settle it quietly by yourself, and don’t just toss over “this isn’t drawn”. Think of a way first, and send it along with the question. “For the ones that have sold out, I’m planning to make the colour paler and write ’Out of stock’. Is that all right?” They only have to answer “yes”, and you don’t have to sit there waiting.
+When you come across one, don’t settle it quietly by yourself, and don’t just toss over “this isn’t drawn”. Think of a way first, and send it along with the question. “For the ones that have sold out, I’m planning to make the colour paler and write ‘Out of stock’. Is that all right?” They only have to answer “yes”, and you don’t have to sit there waiting.
 
 ### Whose tape measure counts?
 
