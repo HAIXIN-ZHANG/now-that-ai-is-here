@@ -56,7 +56,7 @@ function EnglishPractice() {
   return <LandingPanel id="practice" title={sectionName('practice', 'en')} line="No English edition yet">
     <div className="landing-pictures" data-arrive="" aria-hidden="true">{['web-page', 'layers', 'laptop'].map(model => <PracticePicture key={model} model={model} />)}</div>
     <div className="landing-actions">
-      <TextLink className="landing-more" href={published.sections.practice.home.zh} hrefLang="zh">Open in Chinese <span aria-hidden="true">›</span></TextLink>
+      <TextLink href={published.sections.practice.home.zh} hrefLang="zh">Open in Chinese <span aria-hidden="true">›</span></TextLink>
     </div>
   </LandingPanel>;
 }

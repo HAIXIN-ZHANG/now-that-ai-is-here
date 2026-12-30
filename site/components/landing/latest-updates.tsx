@@ -37,6 +37,6 @@ export function LatestUpdates({ locale }: { locale: Locale }) {
         <svg className="landing-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </Link></li>)}</ul>
     </li>)}</ol>
-    <div className="landing-actions"><TextLink className="landing-more" href={updatesPath(locale)}>{updatesName[locale]} <span aria-hidden="true">›</span></TextLink></div>
+    <div className="landing-actions"><TextLink href={updatesPath(locale)}>{updatesName[locale]} <span aria-hidden="true">›</span></TextLink></div>
   </>;
 }
