@@ -58,7 +58,7 @@ spelling $0.0028
 contract $0.0908
 ```
 
-Not quite ten cents for a contract. That doesn’t sound like much, and fixing some spelling’s hardly worth mentioning.
+Not quite ten cents for a contract. That doesn’t sound like much, and fixing some spelling is hardly worth mentioning.
 
 Before you relax, see where the money goes. In the spelling line it reads and writes about the same amount, yet most of the money goes on the writing. In the contract line it’s the other way about. Not much gets written, and the money goes on reading those eighteen thousand. So if you want to save, you’d work in different places. For the first, have it hand back only the few spots it changed, and not copy out the whole text. For the second, don’t send the whole contract every time, only the clauses that matter.
 

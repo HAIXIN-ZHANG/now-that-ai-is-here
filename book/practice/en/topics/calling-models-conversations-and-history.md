@@ -113,7 +113,7 @@ Mind where the cut lands, too. This one leaves a message from the `assistant` at
 
 ### Take out the few that matter
 
-The cure’s to write the things that mustn’t get lost as a short note. It goes at the front every time and takes no part in the cutting:
+The cure is to write the things that mustn’t get lost as a short note. It goes at the front every time and takes no part in the cutting:
 
 ```text
 This parent is Mrs Nguyen. Her son’s in Year 3 and allergic to peanuts.
