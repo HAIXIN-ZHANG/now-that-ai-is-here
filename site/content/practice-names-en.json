@@ -5,59 +5,661 @@
     "后端": "Back end",
     "数据库": "Databases",
     "云和交付": "Cloud and delivery",
-    "AI 应用": "AI apps"
+    "AI 应用": "AI apps",
+    "数据": "Data"
   },
-  "project": {"name": "An enrolment site", "versions": [
-    {"name": "It opens", "line": "Look up classes on your phone, see how many places are left and enrol. It’s still there after a refresh.", "stages": [{"name": "Get it online", "result": "An address you can send to someone"}, {"name": "Tidy it up", "result": "It looks right on a phone too"}, {"name": "Count the places", "result": "It knows how many are left"}, {"name": "Make it work", "result": "You can enrol, and a refresh doesn’t undo it"}, {"name": "Show it off", "result": "Something you can explain to other people"}]},
-    {"name": "It remembers", "line": "Switch computers, and the list is still there.", "uses": "TypeScript, React, Node.js and Postgres", "note": "It all runs on your own computer and costs nothing extra. For now, a second browser stands in for the other computer. Putting it online comes later.", "stages": [{"name": "Move the list out of the browser", "result": "A database that can count the places left"}, {"name": "Put someone in charge of the list", "result": "Turn the server off and on, and the list is still there"}, {"name": "Write the page another way", "result": "The same enrolment form, now in React"}, {"name": "Join the two ends", "result": "Two browsers show the same places left"}, {"name": "Change it without worrying", "result": "One command tells you whether you broke it"}]}
-  ]},
+  "project": {
+    "name": "An enrolment site",
+    "versions": [
+      {
+        "name": "It opens",
+        "line": "Look up classes on your phone, see how many places are left and enrol. It’s still there after a refresh.",
+        "stages": [
+          {
+            "name": "Get it online",
+            "result": "An address you can send to someone"
+          },
+          {
+            "name": "Tidy it up",
+            "result": "It looks right on a phone too"
+          },
+          {
+            "name": "Count the places",
+            "result": "It knows how many are left"
+          },
+          {
+            "name": "Make it work",
+            "result": "You can enrol, and a refresh doesn’t undo it"
+          },
+          {
+            "name": "Show it off",
+            "result": "Something you can explain to other people"
+          }
+        ]
+      },
+      {
+        "name": "It remembers",
+        "line": "Switch computers, and the list is still there.",
+        "uses": "TypeScript, React, Node.js and Postgres",
+        "note": "It all runs on your own computer and costs nothing extra. For now, a second browser stands in for the other computer. Putting it online comes later.",
+        "stages": [
+          {
+            "name": "Move the list out of the browser",
+            "result": "A database that can count the places left"
+          },
+          {
+            "name": "Put someone in charge of the list",
+            "result": "Turn the server off and on, and the list is still there"
+          },
+          {
+            "name": "Write the page another way",
+            "result": "The same enrolment form, now in React"
+          },
+          {
+            "name": "Join the two ends",
+            "result": "Two browsers show the same places left"
+          },
+          {
+            "name": "Change it without worrying",
+            "result": "One command tells you whether you broke it"
+          }
+        ]
+      }
+    ]
+  },
   "paths": {
-    "full-stack": {"name": "Full stack", "note": "An app of your own", "overview": {"line": "You click “Enrol”. How many places does that one click go through?", "stages": ["Know your tools, write some code", "The half you can see", "The half you can’t", "Show that it works, then send it out"]}},
-    "full-stack-with-ai": {"name": "Full stack with AI", "note": "An app of your own", "overview": {"line": "Build an app that’s fine without AI. Then decide where the AI goes.", "stages": ["The basics of writing code", "What people see and click", "An app that’s whole without AI", "Meet another kind of back end", "Put the AI in, then keep an eye on it", "Let it help you write code too"]}},
-    "ai-engineer": {"name": "AI apps", "note": "AI inside a product", "overview": {"line": "First get it to answer. Then get it to answer right. And when it gets something wrong, make sure somebody notices.", "stages": ["Meet the models", "Put one in your code", "Give it material and tools", "Make it reliable", "Let it help you write code too"]}},
-    "frontend": {"name": "Front end", "note": "What people see", "overview": {"line": "The design only shows it one way. All the other ways are up to you.", "stages": ["Writing a little code first", "The three things every page comes with", "When there’s more than one page", "Anyone can use it, and you’re not afraid to change it"]}},
-    "backend-node": {"name": "Back end with Node.js", "note": "Data and systems", "overview": {"line": "Nobody sees it, but everything they do see came from it.", "stages": ["The language, and the tools to hand", "Open the door and wait to be asked", "What to answer, where to keep it, who can change it", "Send it out, and keep watch"]}},
-    "backend-python": {"name": "Back end with Python", "note": "Data and systems", "waitsFor": "python", "overview": {"line": "What people hand you is always a bit of a mess. Look at it properly, then take it in.", "stages": ["Lay the groundwork", "Catch a request with Python", "Where the data goes, and who gets to see it", "Make it run somewhere else"]}},
-    "coding-with-ai": {"name": "Coding with AI", "note": "Know a bit, want more", "overview": {"line": "You asked for one fix and it touched six files. Do you keep it?", "stages": ["Ask well, then check", "Always have a way back", "Agree what finished means", "Let it get on with it"]}}
+    "full-stack": {
+      "name": "Full stack",
+      "note": "An app of your own",
+      "overview": {
+        "line": "You click “Enrol”. How many places does that one click go through?",
+        "stages": [
+          "Know your tools, write some code",
+          "The half you can see",
+          "The half you can’t",
+          "Show that it works, then send it out"
+        ]
+      }
+    },
+    "full-stack-with-ai": {
+      "name": "Full stack with AI",
+      "note": "An app of your own",
+      "overview": {
+        "line": "Build an app that’s fine without AI. Then decide where the AI goes.",
+        "stages": [
+          "The basics of writing code",
+          "What people see and click",
+          "An app that’s whole without AI",
+          "Meet another kind of back end",
+          "Put the AI in, then keep an eye on it",
+          "Let it help you write code too"
+        ]
+      }
+    },
+    "ai-engineer": {
+      "name": "AI apps",
+      "note": "AI inside a product",
+      "overview": {
+        "line": "First get it to answer. Then get it to answer right. And when it gets something wrong, make sure somebody notices.",
+        "stages": [
+          "Meet the models",
+          "Put one in your code",
+          "Give it material and tools",
+          "Make it reliable",
+          "Let it help you write code too"
+        ]
+      }
+    },
+    "frontend": {
+      "name": "Front end",
+      "note": "What people see",
+      "overview": {
+        "line": "The design only shows it one way. All the other ways are up to you.",
+        "stages": [
+          "Writing a little code first",
+          "The three things every page comes with",
+          "When there’s more than one page",
+          "Anyone can use it, and you’re not afraid to change it"
+        ]
+      }
+    },
+    "backend-node": {
+      "name": "Back end with Node.js",
+      "note": "Data and systems",
+      "overview": {
+        "line": "Nobody sees it, but everything they do see came from it.",
+        "stages": [
+          "The language, and the tools to hand",
+          "Open the door and wait to be asked",
+          "What to answer, where to keep it, who can change it",
+          "Send it out, and keep watch"
+        ]
+      }
+    },
+    "backend-python": {
+      "name": "Back end with Python",
+      "note": "Data and systems",
+      "waitsFor": "python",
+      "overview": {
+        "line": "What people hand you is always a bit of a mess. Look at it properly, then take it in.",
+        "stages": [
+          "Lay the groundwork",
+          "Catch a request with Python",
+          "Where the data goes, and who gets to see it",
+          "Make it run somewhere else"
+        ]
+      }
+    },
+    "coding-with-ai": {
+      "name": "Coding with AI",
+      "note": "Know a bit, want more",
+      "overview": {
+        "line": "You asked for one fix and it touched six files. Do you keep it?",
+        "stages": [
+          "Ask well, then check",
+          "Always have a way back",
+          "Agree what finished means",
+          "Let it get on with it"
+        ]
+      }
+    }
   },
   "lists": {
-    "command-line": {"name": "Command line and setup", "overview": {"line": "You type a line of text. How does the computer know who to call?", "stages": ["Know your way around", "Find the program", "Things you’ll meet most days"]}},
-    "learning-with-ai": {"name": "Learning with AI", "overview": {"line": "It has an answer for everything. So what’s left for you to learn?", "stages": ["Ask clearly, check properly", "Hold on to what’s yours"]}},
-    "javascript": {"name": "JavaScript", "overview": {"line": "A program remembers a few things, then changes them by the rules.", "stages": ["Remember things", "Write down the rules", "Keep things apart, catch what goes wrong", "Learn to wait", "Put it together"]}},
-    "debugging": {"name": "Debugging", "overview": {"line": "You don’t need sharp eyes. You need to rule out half of it at a time.", "stages": ["It tells you where it hurts", "You go in and look", "It doesn’t say a word"]}},
-    "git-and-github": {"name": "Git and GitHub", "overview": {"line": "Take half an hour to see the whole of it, then learn the commands one at a time.", "stages": ["Save a snapshot", "Change things without worrying", "Change things with other people", "When something’s gone wrong"]}},
-    "web-and-http": {"name": "The web and HTTP", "overview": {"line": "A browser asks and a server answers. That’s what they’ve been doing all this time.", "stages": ["Question and answer", "What they’ve agreed on", "See for yourself, then stay safe"]}},
-    "ways-of-working": {"name": "Ways of working", "overview": {"line": "The code’s finished. The job isn’t.", "stages": ["Get it clear before you start", "Changing things with other people"]}},
-    "html": {"name": "HTML", "overview": {"line": "Say what each thing is first. How it looks comes later.", "stages": ["Put up the frame", "Easy to fill in, easy to follow"]}},
-    "css": {"name": "CSS", "overview": {"line": "You aren’t writing how it looks. You’re writing rules, and the browser does the sums.", "stages": ["Who gets the say, and how big the box is", "Where things go", "On any screen", "Easy to change, easy on the eye"]}},
-    "browser-and-dom": {"name": "The browser and the DOM", "overview": {"line": "Once a page is open, it lives in memory.", "stages": ["Find it, change it", "Remember a little, mind the boundaries", "When there’s no signal"]}},
-    "typescript": {"name": "TypeScript", "overview": {"line": "Mistakes that turn up while you’re still typing.", "stages": ["Say what you mean", "More than one possibility", "Write it once, use it anywhere", "Know where it stops"]}},
-    "node-npm-and-build-tools": {"name": "Node versions, npm and build tools", "overview": {"line": "Why does it run on their computer and not on yours?", "stages": ["The same Node", "The same packages", "What the tools are up to"]}},
-    "react": {"name": "React", "overview": {"line": "You say what the page should look like, and React does the changing.", "stages": ["Taking the page apart into components", "Making it respond", "Putting state in the right place", "Dealing with the outside", "Writing something bigger"]}},
-    "react-project-tools": {"name": "Everyday React tools", "overview": {"line": "React only does the drawing. The rest of the road is yours to lay.", "stages": ["Getting from page to page", "Sending data out and getting it back"]}},
-    "design-systems": {"name": "Design systems", "overview": {"line": "It’s the tenth button. Why does it look different again?", "stages": ["Agreeing on the words first", "Making things you can use again and again", "Helping other people use them properly"]}},
-    "accessibility": {"name": "Accessibility", "overview": {"line": "Could you enrol on your own page without a mouse?", "stages": ["Getting through it", "Heard and seen clearly"]}},
-    "frontend-testing": {"name": "Front-end testing", "overview": {"line": "Would you dare change this code on a Friday afternoon?", "stages": ["What you’re trying to prove", "Small and quick", "All the way through"]}},
-    "python": {"name": "Python", "overview": {"line": "It all looks familiar until you start typing. Somebody’s changed the rules.", "stages": ["Get it running", "Remember things, then pick", "Break it into small pieces", "Use it with an easy mind", "Unlearn old habits"]}},
-    "fastapi": {"name": "FastAPI", "overview": {"line": "Write a few more words on the function, and there’s somebody checking at the door.", "stages": ["Open up, and the docs are there", "Take things in clearly, answer honestly", "Don’t block the door while you wait", "Write the shared jobs once", "Know who’s there, and have room to grow"]}},
-    "node-and-express": {"name": "Node.js and Express", "overview": {"line": "Close a web page and it’s gone. This one has to stay up, and answer whoever comes.", "stages": ["How it stays alive", "Understanding whoever comes", "Getting the rules in order", "Safe to leave open every day"]}},
-    "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
-    "database-from-code": {"name": "Database from code", "overview": {"line": "The code’s over here and the data’s over there. It’s the road between them that goes wrong.", "stages": ["Ask, and keep on being able to ask", "Let the tools help", "Ask less, and test it properly"]}},
-    "ci-cd": {"name": "CI/CD", "overview": {"line": "Write down everything that happens after the push, and let a machine do it, one thing at a time.", "stages": ["Check it first", "Then put it live", "Look after the keys"]}},
-    "mongodb-and-redis": {"name": "MongoDB and Redis", "overview": {"line": "Before you ask another database in, ask one thing first. Do we need it?", "stages": ["Ask whether you need it", "Try each of them once"]}},
-    "docker": {"name": "Docker", "overview": {"line": "There’s a new version of the app. It had better be the same old list.", "stages": ["Pack one up", "Connect it to the outside", "Start several together"]}},
-    "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
-    "api-design": {"name": "API design", "overview": {"line": "Whoever writes the page has never seen your code. These few addresses are all they can see.", "stages": ["Easy to guess, and a full answer", "When there’s a lot, and when it goes wrong", "Write it down and keep it true"]}},
-    "sign-in-and-permissions": {"name": "Sign-in and permissions", "overview": {"line": "Knowing who they are isn’t the same as letting them do everything.", "stages": ["Know the person, keep no password", "Next time they come, still know them", "Look after what’s inside"]}},
-    "aws": {"name": "AWS", "overview": {"line": "The handful of things you need to go live. Meet them once, and learn how to turn them off.", "stages": ["Find your feet", "Machines and the network", "Web pages", "The back end", "Data and secrets", "Keep an eye on it"]}},
-    "model-basics": {"name": "Model basics", "overview": {"line": "It guesses one small piece at a time. It just happens to guess very well.", "stages": ["How it comes up with an answer", "Choosing one and improving it"]}},
-    "prompting": {"name": "Prompting", "overview": {"line": "Say it clearly, show an example, then test it.", "stages": ["Make yourself clear", "When a program’s reading it"]}},
-    "calling-models": {"name": "Calling a model from code", "overview": {"line": "It meets you for the first time, every time. It also gets busy, breaks off and sends a bill.", "stages": ["Getting through", "Keeping it steady", "Being straight with people"]}},
-    "bedrock": {"name": "Amazon Bedrock", "overview": {"line": "The models are the same ones. It’s just another door, another bill and another set of permissions.", "stages": ["Get connected", "Put it online", "Use what’s ready-made", "Tidy up"]}},
-    "tools-rag-and-agents": {"name": "Tools, RAG and a first agent", "overview": {"line": "It can’t see your material and it can’t lift a finger. Both of those have to come from you.", "stages": ["Give it tools", "Give it your material", "Let it take a few steps itself", "Keep it out of trouble"]}},
-    "ai-quality": {"name": "Checking what AI gets right", "overview": {"line": "Looking right isn’t the same as being right.", "stages": ["Is the answer right?", "Finding what went wrong", "Changing it without making it worse"]}},
-    "agents-in-production": {"name": "Putting an agent into a product", "overview": {"line": "It runs on your own computer. Before other people can rely on it every day, there are a few more stops.", "stages": ["See the whole road first", "Pick up where it broke off", "Know who it is, share the work", "Easy to change, hard to leak"]}},
-    "ai-coding-tools": {"name": "AI coding tools", "overview": {"line": "It’s fast at writing. You still have to know what you want.", "stages": ["Pick the right place", "Write the rules down", "Before and after a change", "Decide what it may do"]}}
+    "command-line": {
+      "name": "Command line and setup",
+      "overview": {
+        "line": "You type a line of text. How does the computer know who to call?",
+        "stages": [
+          "Know your way around",
+          "Find the program",
+          "Things you’ll meet most days"
+        ]
+      }
+    },
+    "learning-with-ai": {
+      "name": "Learning with AI",
+      "overview": {
+        "line": "It has an answer for everything. So what’s left for you to learn?",
+        "stages": [
+          "Ask clearly, check properly",
+          "Hold on to what’s yours"
+        ]
+      }
+    },
+    "javascript": {
+      "name": "JavaScript",
+      "overview": {
+        "line": "A program remembers a few things, then changes them by the rules.",
+        "stages": [
+          "Remember things",
+          "Write down the rules",
+          "Keep things apart, catch what goes wrong",
+          "Learn to wait",
+          "Put it together"
+        ]
+      }
+    },
+    "debugging": {
+      "name": "Debugging",
+      "overview": {
+        "line": "You don’t need sharp eyes. You need to rule out half of it at a time.",
+        "stages": [
+          "It tells you where it hurts",
+          "You go in and look",
+          "It doesn’t say a word"
+        ]
+      }
+    },
+    "git-and-github": {
+      "name": "Git and GitHub",
+      "overview": {
+        "line": "Take half an hour to see the whole of it, then learn the commands one at a time.",
+        "stages": [
+          "Save a snapshot",
+          "Change things without worrying",
+          "Change things with other people",
+          "When something’s gone wrong"
+        ]
+      }
+    },
+    "web-and-http": {
+      "name": "The web and HTTP",
+      "overview": {
+        "line": "A browser asks and a server answers. That’s what they’ve been doing all this time.",
+        "stages": [
+          "Question and answer",
+          "What they’ve agreed on",
+          "See for yourself, then stay safe"
+        ]
+      }
+    },
+    "ways-of-working": {
+      "name": "Ways of working",
+      "overview": {
+        "line": "The code’s finished. The job isn’t.",
+        "stages": [
+          "Get it clear before you start",
+          "Changing things with other people"
+        ]
+      }
+    },
+    "html": {
+      "name": "HTML",
+      "overview": {
+        "line": "Say what each thing is first. How it looks comes later.",
+        "stages": [
+          "Put up the frame",
+          "Easy to fill in, easy to follow"
+        ]
+      }
+    },
+    "css": {
+      "name": "CSS",
+      "overview": {
+        "line": "You aren’t writing how it looks. You’re writing rules, and the browser does the sums.",
+        "stages": [
+          "Who gets the say, and how big the box is",
+          "Where things go",
+          "On any screen",
+          "Easy to change, easy on the eye"
+        ]
+      }
+    },
+    "browser-and-dom": {
+      "name": "The browser and the DOM",
+      "overview": {
+        "line": "Once a page is open, it lives in memory.",
+        "stages": [
+          "Find it, change it",
+          "Remember a little, mind the boundaries",
+          "When there’s no signal"
+        ]
+      }
+    },
+    "typescript": {
+      "name": "TypeScript",
+      "overview": {
+        "line": "Mistakes that turn up while you’re still typing.",
+        "stages": [
+          "Say what you mean",
+          "More than one possibility",
+          "Write it once, use it anywhere",
+          "Know where it stops"
+        ]
+      }
+    },
+    "node-npm-and-build-tools": {
+      "name": "Node versions, npm and build tools",
+      "overview": {
+        "line": "Why does it run on their computer and not on yours?",
+        "stages": [
+          "The same Node",
+          "The same packages",
+          "What the tools are up to"
+        ]
+      }
+    },
+    "react": {
+      "name": "React",
+      "overview": {
+        "line": "You say what the page should look like, and React does the changing.",
+        "stages": [
+          "Taking the page apart into components",
+          "Making it respond",
+          "Putting state in the right place",
+          "Dealing with the outside",
+          "Writing something bigger"
+        ]
+      }
+    },
+    "react-project-tools": {
+      "name": "Everyday React tools",
+      "overview": {
+        "line": "React only does the drawing. The rest of the road is yours to lay.",
+        "stages": [
+          "Getting from page to page",
+          "Sending data out and getting it back"
+        ]
+      }
+    },
+    "design-systems": {
+      "name": "Design systems",
+      "overview": {
+        "line": "It’s the tenth button. Why does it look different again?",
+        "stages": [
+          "Agreeing on the words first",
+          "Making things you can use again and again",
+          "Helping other people use them properly"
+        ]
+      }
+    },
+    "accessibility": {
+      "name": "Accessibility",
+      "overview": {
+        "line": "Could you enrol on your own page without a mouse?",
+        "stages": [
+          "Getting through it",
+          "Heard and seen clearly"
+        ]
+      }
+    },
+    "frontend-testing": {
+      "name": "Front-end testing",
+      "overview": {
+        "line": "Would you dare change this code on a Friday afternoon?",
+        "stages": [
+          "What you’re trying to prove",
+          "Small and quick",
+          "All the way through"
+        ]
+      }
+    },
+    "python": {
+      "name": "Python",
+      "overview": {
+        "line": "It all looks familiar until you start typing. Somebody’s changed the rules.",
+        "stages": [
+          "Get it running",
+          "Remember things, then pick",
+          "Break it into small pieces",
+          "Use it with an easy mind",
+          "Unlearn old habits"
+        ]
+      }
+    },
+    "fastapi": {
+      "name": "FastAPI",
+      "overview": {
+        "line": "Write a few more words on the function, and there’s somebody checking at the door.",
+        "stages": [
+          "Open up, and the docs are there",
+          "Take things in clearly, answer honestly",
+          "Don’t block the door while you wait",
+          "Write the shared jobs once",
+          "Know who’s there, and have room to grow"
+        ]
+      }
+    },
+    "node-and-express": {
+      "name": "Node.js and Express",
+      "overview": {
+        "line": "Close a web page and it’s gone. This one has to stay up, and answer whoever comes.",
+        "stages": [
+          "How it stays alive",
+          "Understanding whoever comes",
+          "Getting the rules in order",
+          "Safe to leave open every day"
+        ]
+      }
+    },
+    "table-design": {
+      "name": "Table design",
+      "overview": {
+        "line": "A whole family turns up to enrol, and one row won’t hold them.",
+        "stages": [
+          "Hear how many tables there are",
+          "Easy to change, easy to delete"
+        ]
+      }
+    },
+    "database-from-code": {
+      "name": "Database from code",
+      "overview": {
+        "line": "The code’s over here and the data’s over there. It’s the road between them that goes wrong.",
+        "stages": [
+          "Ask, and keep on being able to ask",
+          "Let the tools help",
+          "Ask less, and test it properly"
+        ]
+      }
+    },
+    "ci-cd": {
+      "name": "CI/CD",
+      "overview": {
+        "line": "Write down everything that happens after the push, and let a machine do it, one thing at a time.",
+        "stages": [
+          "Check it first",
+          "Then put it live",
+          "Look after the keys"
+        ]
+      }
+    },
+    "mongodb-and-redis": {
+      "name": "MongoDB and Redis",
+      "overview": {
+        "line": "Before you ask another database in, ask one thing first. Do we need it?",
+        "stages": [
+          "Ask whether you need it",
+          "Try each of them once"
+        ]
+      }
+    },
+    "docker": {
+      "name": "Docker",
+      "overview": {
+        "line": "There’s a new version of the app. It had better be the same old list.",
+        "stages": [
+          "Pack one up",
+          "Connect it to the outside",
+          "Start several together"
+        ]
+      }
+    },
+    "sql-and-postgres": {
+      "name": "SQL and Postgres",
+      "overview": {
+        "line": "Ask it the wrong thing and you’ll still get an answer.",
+        "stages": [
+          "Get in and put something there",
+          "Ask the right question",
+          "Keep it in order",
+          "Make it quick",
+          "Say whose ten o’clock"
+        ]
+      }
+    },
+    "api-design": {
+      "name": "API design",
+      "overview": {
+        "line": "Whoever writes the page has never seen your code. These few addresses are all they can see.",
+        "stages": [
+          "Easy to guess, and a full answer",
+          "When there’s a lot, and when it goes wrong",
+          "Write it down and keep it true"
+        ]
+      }
+    },
+    "sign-in-and-permissions": {
+      "name": "Sign-in and permissions",
+      "overview": {
+        "line": "Knowing who they are isn’t the same as letting them do everything.",
+        "stages": [
+          "Know the person, keep no password",
+          "Next time they come, still know them",
+          "Look after what’s inside"
+        ]
+      }
+    },
+    "aws": {
+      "name": "AWS",
+      "overview": {
+        "line": "The handful of things you need to go live. Meet them once, and learn how to turn them off.",
+        "stages": [
+          "Find your feet",
+          "Machines and the network",
+          "Web pages",
+          "The back end",
+          "Data and secrets",
+          "Keep an eye on it"
+        ]
+      }
+    },
+    "model-basics": {
+      "name": "Model basics",
+      "overview": {
+        "line": "It guesses one small piece at a time. It just happens to guess very well.",
+        "stages": [
+          "How it comes up with an answer",
+          "Choosing one and improving it"
+        ]
+      }
+    },
+    "prompting": {
+      "name": "Prompting",
+      "overview": {
+        "line": "Say it clearly, show an example, then test it.",
+        "stages": [
+          "Make yourself clear",
+          "When a program’s reading it"
+        ]
+      }
+    },
+    "calling-models": {
+      "name": "Calling a model from code",
+      "overview": {
+        "line": "It meets you for the first time, every time. It also gets busy, breaks off and sends a bill.",
+        "stages": [
+          "Getting through",
+          "Keeping it steady",
+          "Being straight with people"
+        ]
+      }
+    },
+    "bedrock": {
+      "name": "Amazon Bedrock",
+      "overview": {
+        "line": "The models are the same ones. It’s just another door, another bill and another set of permissions.",
+        "stages": [
+          "Get connected",
+          "Put it online",
+          "Use what’s ready-made",
+          "Tidy up"
+        ]
+      }
+    },
+    "tools-rag-and-agents": {
+      "name": "Tools, RAG and a first agent",
+      "overview": {
+        "line": "It can’t see your material and it can’t lift a finger. Both of those have to come from you.",
+        "stages": [
+          "Give it tools",
+          "Give it your material",
+          "Let it take a few steps itself",
+          "Keep it out of trouble"
+        ]
+      }
+    },
+    "ai-quality": {
+      "name": "Checking what AI gets right",
+      "overview": {
+        "line": "Looking right isn’t the same as being right.",
+        "stages": [
+          "Is the answer right?",
+          "Finding what went wrong",
+          "Changing it without making it worse"
+        ]
+      }
+    },
+    "agents-in-production": {
+      "name": "Putting an agent into a product",
+      "overview": {
+        "line": "It runs on your own computer. Before other people can rely on it every day, there are a few more stops.",
+        "stages": [
+          "See the whole road first",
+          "Pick up where it broke off",
+          "Know who it is, share the work",
+          "Easy to change, hard to leak"
+        ]
+      }
+    },
+    "ai-coding-tools": {
+      "name": "AI coding tools",
+      "overview": {
+        "line": "It’s fast at writing. You still have to know what you want.",
+        "stages": [
+          "Pick the right place",
+          "Write the rules down",
+          "Before and after a change",
+          "Decide what it may do"
+        ]
+      }
+    },
+    "work-tickets": {
+      "name": "Like a day at work",
+      "overview": {
+        "line": "Every ticket leaves something out. It’s usually the bit you need.",
+        "stages": [
+          "Your first few days",
+          "Write it, then say why",
+          "When it breaks, and when you move on"
+        ]
+      }
+    },
+    "real-sites": {
+      "name": "What real websites run into",
+      "overview": {
+        "line": "You don’t know who’s coming, and the line can drop at any moment.",
+        "stages": [
+          "Take in the right thing, and the right money",
+          "What you see is how it is now",
+          "It’s live, and somebody has to watch it"
+        ]
+      }
+    },
+    "pandas": {
+      "name": "Tidy up files with pandas",
+      "overview": {
+        "line": "It didn’t give an error. It just made a few guesses for you.",
+        "stages": [
+          "Tidy up first",
+          "Join it up, add it up",
+          "Into the database"
+        ]
+      }
+    },
+    "cron": {
+      "name": "On a timer, with nobody watching",
+      "overview": {
+        "line": "It didn’t run, and it didn’t give an error, because nobody was there to give one.",
+        "stages": [
+          "Let it run by itself",
+          "Missed, or broken"
+        ]
+      }
+    },
+    "warehouse": {
+      "name": "Data warehouse: a report you can trust",
+      "overview": {
+        "line": "Every payment’s real. Add them up, and it’s wrong.",
+        "stages": [
+          "What one row is",
+          "Days go by, and the numbers still have to be right",
+          "Everybody means the same number"
+        ]
+      }
+    },
+    "everyday-frontend": {
+      "name": "Everyday front-end tools",
+      "overview": {
+        "line": "Tailwind CSS, shadcn/ui, several projects in one place, and finding out why a page is slow. Front-end work keeps coming back to these four.",
+        "stages": [
+          "Several projects together",
+          "Styles and components",
+          "Speed"
+        ]
+      }
+    },
+    "nextjs": {
+      "name": "Next.js",
+      "overview": {
+        "line": "Some of a page runs on the server, and some of it runs in the visitor’s hands.",
+        "stages": [
+          "Which part runs where",
+          "Strangers will use it",
+          "When it breaks, and when it moves"
+        ]
+      }
+    }
   },
   "topics": {
     "command-line-what-a-terminal-is-and-moving-between-folders": "The terminal, and finding your way around folders",
@@ -385,6 +987,50 @@
     "agents-in-production-what-to-remember-and-when": "What to remember, and when to bring it up",
     "agents-in-production-hand-over-or-share-the-work": "Hand over, or share the work",
     "agents-in-production-change-model-provider": "Change the model provider without touching the rest",
-    "agents-in-production-where-personal-details-must-not-go": "Where personal details mustn’t go"
+    "agents-in-production-where-personal-details-must-not-go": "Where personal details mustn’t go",
+    "work-tickets-run-a-project-youve-never-seen": "Day one: run a project you’ve never seen",
+    "work-tickets-a-bug-with-one-line-of-log": "A bug, and one line of log",
+    "work-tickets-a-small-feature-from-a-vague-ticket": "Turn a one-line ticket into a small feature",
+    "work-tickets-a-confident-review-comment-that-is-wrong": "A review comment that’s sure of itself, and wrong",
+    "work-tickets-a-release-broke-go-back-first": "A release broke: go back first, explain later",
+    "work-tickets-hand-your-work-over": "Hand your work to the next person",
+    "real-sites-take-in-a-photo-and-nothing-else": "Take in a photo, and nothing else",
+    "real-sites-one-payment-charged-once": "One payment, charged once",
+    "real-sites-someone-says-the-money-arrived": "Somebody says the money’s in. Don’t believe it yet",
+    "real-sites-live-updates-without-missing-one": "No refreshing. The news comes to you",
+    "real-sites-graphql-and-when-not-to": "GraphQL: everything in one go, and when not to",
+    "real-sites-three-panels-three-numbers": "Three panels, three numbers: lift it up first, then ask about Redux",
+    "real-sites-know-about-errors-before-customers-call": "When it breaks, don’t wait for the phone to ring",
+    "real-sites-one-update-and-one-leaked-key": "Update one package, change one key, one thing at a time",
+    "real-sites-ship-it-now-switch-it-on-later": "The code goes up now, and gets turned on later: feature switches",
+    "fastapi-change-tables-with-alembic": "Change tables with Alembic",
+    "fastapi-run-in-docker-with-postgres": "Into Docker: change the tables, then open the doors",
+    "fastapi-a-ticket-through-every-layer": "Take a ticket from the table to the tests",
+    "pandas-read-a-messy-file-without-guessing": "A messy file: read it as it is first",
+    "pandas-the-same-person-three-spellings": "One person, three spellings",
+    "pandas-join-two-tables-and-count-again": "Join two tables, then count again",
+    "pandas-a-number-for-every-month": "A number for every month, and the month without one",
+    "pandas-load-the-files-into-postgres-twice": "Load the files into Postgres: run it twice, still one copy",
+    "cron-the-first-nightly-job": "Two in the morning, and nobody types it: your first cron",
+    "cron-missed-nights-one-day-at-a-time": "Three nights missed: make them up one day at a time",
+    "cron-who-notices-when-it-did-not-run": "No news: it didn’t run, and who would know?",
+    "warehouse-what-one-row-means": "What does one row mean?",
+    "warehouse-facts-and-the-tables-around-them": "What happened, and who it was",
+    "warehouse-remember-what-it-used-to-be": "Remember what it used to be",
+    "warehouse-numbers-that-arrive-late": "Numbers that arrive late",
+    "warehouse-one-word-three-numbers": "One word, three numbers",
+    "warehouse-the-report-is-wrong-find-where": "Put it together: the report’s wrong, so where do you look?",
+    "dbt-the-first-model-and-ref": "Wash, dry, fold: your first dbt model",
+    "dbt-register-the-raw-tables-and-check-them": "Look it over before you take it: sources and tests",
+    "everyday-frontend-one-rule-written-once": "pnpm workspaces: keep projects together and write each rule once",
+    "everyday-frontend-class-names-written-in-full": "Tailwind CSS: write class names in full and set a colour once",
+    "everyday-frontend-copied-in-means-yours": "shadcn/ui: copy the code in and it’s yours",
+    "everyday-frontend-where-the-seconds-go": "Where the seconds go: measure a slow page before you fix it",
+    "nextjs-what-the-page-sends-out": "What the page sends out: which code runs on the server",
+    "nextjs-what-can-be-old-and-what-cannot": "Keep what can be old, ask for what can’t: two kinds of thing on one page",
+    "nextjs-do-not-trust-the-form": "Forms and server actions: don’t trust what comes in",
+    "nextjs-who-guards-the-page": "Signing in, and pages only for you: where the guard stands",
+    "nextjs-slow-broken-and-missing": "Slow, broken or missing: three kinds of trouble, three things to say",
+    "nextjs-pack-once-run-anywhere": "Build once, run anywhere: Docker, and whether you need a separate back end"
   }
 }

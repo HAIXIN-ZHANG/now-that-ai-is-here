@@ -30,7 +30,13 @@
     "courts-prometheus": "`courts-prometheus` 文件夹，只有这一个主题用，没有就新建",
     "courts-alerts": "`courts-alerts` 文件夹，只有这一个主题用，没有就新建",
     "courts-incident": "`courts-incident` 文件夹，只有这一个主题用，没有就新建",
-    "courts-after": "`courts-after` 文件夹，只有这一个主题用，没有就新建"
+    "courts-after": "`courts-after` 文件夹，只有这一个主题用，没有就新建",
+    "courts-k8s": "`courts-k8s` 文件夹。Kubernetes 这一组都用它，每个主题在里面新建一个小文件夹。没有的，AI 会带你建",
+    "courts-terraform": "`courts-terraform` 文件夹，只有这一个主题用，没有就新建",
+    "courts-state": "`courts-state` 文件夹，只有这一个主题用，没有就新建",
+    "courts-halls": "`courts-halls` 文件夹，只有这一个主题用，没有就新建",
+    "courts-hand": "`courts-hand` 文件夹，只有这一个主题用，没有就新建",
+    "courts-check": "`courts-check` 文件夹，只有这一个主题用，没有就新建"
   },
   "project": {
     "slug": "course-signup",
@@ -678,6 +684,8 @@
         "aws",
         "aws-together",
         "watch-a-system",
+        "terraform",
+        "kubernetes",
         "system-design",
         "work-tickets"
       ],
@@ -702,7 +710,7 @@
           {
             "name": "送出去，看得住",
             "start": 19,
-            "end": 26
+            "end": 28
           }
         ]
       }
@@ -733,6 +741,8 @@
         "aws",
         "aws-together",
         "watch-a-system",
+        "terraform",
+        "kubernetes",
         "system-design"
       ],
       "overview": {
@@ -756,7 +766,7 @@
           {
             "name": "换个地方也能跑",
             "start": 16,
-            "end": 22
+            "end": 24
           }
         ]
       }
@@ -4375,6 +4385,143 @@
           "title": "事后写下来，不找是谁：为什么那时候看着没问题",
           "level": "intermediate",
           "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "terraform",
+      "name": "Terraform：先念一遍，再动手",
+      "field": "云和交付",
+      "overview": {
+        "line": "点头以前，先听它念一遍要拆什么。",
+        "stages": [
+          {
+            "name": "写下来，先看再做",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "一样的只写一份",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "name": "有人改过，有人要改",
+            "start": 4,
+            "end": 5
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "terraform-the-first-plan-and-apply",
+          "title": "先说要做什么，点了头再动手：第一次 plan 和 apply",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "terraform-the-state-file",
+          "title": "那本册子叫 state：丢了它，东西还在，它不认得了",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "terraform-variables-and-modules",
+          "title": "变量和模块：去掉一家馆，为什么三家都要拆",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "terraform-changed-by-hand",
+          "title": "有人拿手改过了：听它的，还是听单子的",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "terraform-check-a-plan-in-ci",
+          "title": "先让机器看一遍 plan：它停得住什么，停不住什么",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "kubernetes",
+      "name": "Kubernetes：很多份程序，一直有人看着",
+      "field": "云和交付",
+      "overview": {
+        "line": "台上写着要四个兵。倒了一个，谁去补？",
+        "stages": [
+          {
+            "name": "它替你看着什么",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "找得到，也改得动",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "换新的，客人不知道",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "name": "写一份，用两回；坏了怎么查",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "kubernetes-what-it-takes-over-from-compose",
+          "title": "从 Compose 到 Kubernetes：它替你接过去哪几样",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "kubernetes-pods-and-deployments",
+          "title": "Pod 和 Deployment：台上永远要有四个兵",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "kubernetes-service-and-ingress",
+          "title": "总机和大门：Service 和 Ingress",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "kubernetes-settings-and-secrets",
+          "title": "设定和密码放哪儿：改了一个字，为什么没有变",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "kubernetes-ready-alive-and-limits",
+          "title": "活着，好了，还有上限：数据库歇一会儿，网站为什么全倒了",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "kubernetes-roll-out-and-roll-back",
+          "title": "换一版，退一版：价钱多了一个零，四十六位客人看见了",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "kubernetes-helm-one-pattern-two-halls",
+          "title": "Helm：一份纸样，两家球馆",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "kubernetes-why-wont-it-start",
+          "title": "为什么起不来：五家分馆，五种样子",
+          "level": "intermediate",
+          "advice": "first"
         }
       ]
     },
