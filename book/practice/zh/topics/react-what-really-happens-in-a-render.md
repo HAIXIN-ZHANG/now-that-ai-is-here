@@ -7,6 +7,106 @@ out: 一条从点击到页面变化的时间线
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+裤子长了三公分，拿去给裁缝。
+
+他没有重做一条。你穿上，他拿软尺量一遍，用粉笔画条线，和现在的裤脚比一比，咔嚓，剪掉多的。口袋、腰头、拉链，碰都没碰。
+
+页面上变一个数字，React 走的也是这几步。
+
+### 有人提，量一遍，才动剪子
+
+1. **有人提出来**，叫触发。第一次打开页面算一次，后来每次叫 `set某某` 也算。
+2. **量一遍**，叫渲染（render）。React 去叫你的组件函数，得到一份“应该是什么样”。
+3. **动剪子**，叫提交（commit）。新旧两份一比，只改页面上不同的地方。
+
+容易误会的是第二步。平时说“渲染”，像是在往屏幕上画，React 说的渲染，只是在**算**。这时候页面还一点没动，剪刀还在桌上。
+
+全部剪完，浏览器再把结果画到屏幕上，那是它的事了。
+
+### 比一比，再下手
+
+“量一遍”交出来的就是一份普通的数据，比较起来不难。做一个最小的，存成 `tailor.mjs`，敲 `node tailor.mjs`：
+
+```js
+function measure(length) {
+  return { 腰头: 78, 口袋: '斜插', 裤长: length };
+}
+
+const before = measure(105);
+const after = measure(102);
+
+for (const part of Object.keys(after)) {
+  if (after[part] === before[part]) continue;
+  console.log('剪', part, before[part], '→', after[part]);
+}
+```
+
+打印出来：
+
+```text
+剪 裤长 105 → 102
+```
+
+三样都量了，只剪了一样。React 比的是一棵标签树，里面讲究多得多，道理还是这个。
+
+### 在真的页面上看
+
+```jsx
+import { useState } from 'react';
+
+export default function Trousers() {
+  const [length, setLength] = useState(105);
+  console.log('量一遍，裤长', length);
+
+  function cut() {
+    setLength(length - 1);
+    const shown = document.querySelector('p').textContent;
+    console.log('这时候页面上写着', shown);
+  }
+
+  return (
+    <main>
+      <h1>一条裤子</h1>
+      <p>裤长 {length}</p>
+      <button onClick={cut}>剪一公分</button>
+    </main>
+  );
+}
+```
+
+存成 `react-signup` 里的 `src/Trousers.jsx`，`main.jsx` 里的 `./App.jsx` 换成 `./Trousers.jsx`，看完换回来。还没有这个项目，练习开头会建。
+
+点一次，Console 新添三句：
+
+```text
+这时候页面上写着 裤长 105
+量一遍，裤长 104
+量一遍，裤长 104
+```
+
+先看第一句。`setLength` 已经叫过了，页面上还是 105。它只是提出来，裁缝得等你把话说完才开始量。
+
+后两句是量。开发时 `StrictMode` 故意多量一回，看两回对不对得上，当成一次就好。
+
+再点开“检查”，盯着 `<p>` 点一下，只有里面那个数字闪了一闪。标题没动，按钮也没动。你要是在标题上选中了几个字，点完还选着。
+
+### 量得勤，不等于剪得勤
+
+看到自己的组件一遍遍地跑，新手会着急，觉得页面在一遍遍地重画。量十次，每次都一样，剪刀一下也不会动。
+
+那谁会跟着一起量？这条裤子只有一个组件，看不出来。练习里有两张卡片，动一张，猜猜另一张。
+
+### 分得清是哪一步的毛病
+
+| 看到的 | 去看哪一步 |
+|---|---|
+| 点了，连“量一遍”都没打印 | 没有人提。看看 `set某某` 到底叫到了没有。 |
+| 量了，页面没变 | 量出来的和上次一样。看看 `return` 里到底有没有用到那个状态。 |
+| 点完马上去读页面，读到旧的 | 还没剪。要等画完再做的事，放进 Effect。 |
+| 一打开就不停地量，直到报错 | 量的过程里又提了一次。`set某某` 写在了组件里、点击函数外。 |
+
 ## 主题 · 渲染到底发生了什么
 
 ### 开始前问

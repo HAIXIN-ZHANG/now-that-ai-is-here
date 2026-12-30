@@ -7,6 +7,121 @@ out: 一个读坏数据也不崩的函数，和一个漏了状态就报的函数
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+朋友从山上带回来一袋蘑菇。
+
+你问，这是什么蘑菇。他说，好吃的蘑菇。
+
+### 直接下锅
+
+存成 `mushroom.ts`，放在 `ts-notes` 里，也就是《为什么要类型，怎么跑起来》开头建的那个：
+
+```ts
+function cook(label: string) {
+  const bag = JSON.parse(label);
+  return bag.kind.trim() + '，下锅';
+}
+
+console.log(cook('{"kind":"香菇"}'));
+console.log(cook('{"knid":"看不清"}'));
+```
+
+```text
+$ npx tsc --noEmit mushroom.ts
+$ node mushroom.ts
+香菇，下锅
+TypeError: Cannot read properties of undefined (reading 'trim')
+```
+
+第二袋的标签写坏了，里面没有 `kind`。检查员一声没吭，程序倒了。
+
+鼠标停在 `bag` 上，看到的是 `any`。你没写过这个词。`JSON.parse` 是把一段文字读成数据，读之前谁也不知道里面是什么，它就给回一个 `any`，意思是：随便用，别查了。
+
+`any` 还会沾。从它里面取出来的 `kind` 也是 `any`，`kind` 再 `trim()` 一下，还是 `any`。一朵没认清的蘑菇，煮了一锅认不清的汤。
+
+### 先认，再吃
+
+说老实话的那个词，叫 `unknown`。把第 2 行换成：
+
+```ts
+  const bag: unknown = JSON.parse(label);
+```
+
+```text
+$ npx tsc --noEmit mushroom.ts
+mushroom.ts:3:10 - error TS18046: 'bag' is of type 'unknown'.
+```
+
+两个词都肯收任何东西，差别在拿出来的时候。`any` 说，好吃的蘑菇，吃吧。`unknown` 说，不认得，查清楚之前，别往锅里放。
+
+怎么查，就是平常的 `if`。先拿一样简单的练手。新建 `smell.ts`：
+
+```ts
+function smell(thing: unknown) {
+  if (typeof thing === 'string') return thing.trim();
+  return '不认得，放一边';
+}
+
+console.log(smell('  香菇 '));
+console.log(smell(3));
+console.log(smell(null));
+```
+
+打印出来：
+
+```text
+香菇
+不认得，放一边
+不认得，放一边
+```
+
+问过了它是文字，下面才肯让你 `trim()`。要是里面该是个对象，得多问几句：是不是对象，是不是 `null`，有没有那一项，那一项又是哪一种。啰唆，可采蘑菇的人就是这么啰唆的。
+
+有个地方你会天天碰见它。`try` 后面 `catch (error)`，这个 `error` 就是 `unknown`，因为 JavaScript 里什么都能往外抛，不一定是个正经的错误。先问一句 `error instanceof Error`，再去取 `error.message`。
+
+### 篮子底下不该有东西
+
+还有一个词，看着最怪，叫 `never`，不可能有。
+
+把认得的都拣走，篮子就该空了。`never` 就是贴在篮子底下的一张条：走到这儿，应该什么都没有。新建 `basket2.ts`：
+
+```ts
+type Mushroom = 'shiitake' | 'oyster';
+
+function minutes(kind: Mushroom) {
+  if (kind === 'shiitake') return 10;
+  if (kind === 'oyster') return 5;
+  const left: never = kind;
+  throw new Error(`没见过：${left}`);
+}
+
+console.log(minutes('oyster'));
+```
+
+两种都拣走了，剩下的那个 `kind` 真的什么也不可能是，检查员没意见。过了几个月，菜单上添了金针菇。把第 1 行换成：
+
+```ts
+type Mushroom = 'shiitake' | 'oyster' | 'enoki';
+```
+
+```text
+$ npx tsc --noEmit basket2.ts
+basket2.ts:6:9 - error TS2322: Type '"enoki"' is not assignable to type 'never'.
+```
+
+篮子底下摸到东西了。你只改了菜单，没想起来还有个算时间的函数，它替你想起来了。
+
+后面那句 `throw` 也别省。类型只管你写的代码，真跑起来，从外面还是可能混进一朵谁都没听说过的。那时候停下来，比胡乱煮五分钟强。
+
+### 自己写下的 any
+
+`JSON.parse` 给的 `any`，好歹是别人塞过来的。更多的时候，是自己写的。有条红线怎么也消不掉，天又晚了，冒号后面敲三个字母，世界安静了。
+
+红线没了，蘑菇还在锅里。
+
+真不知道是什么，就写 `unknown`。它也收，也不用当场说清楚，只是等你伸手去拿的时候，会再问一遍。那时候天大概已经亮了。
+
 ## 主题 · any、unknown 和 never
 
 ### 开始前问

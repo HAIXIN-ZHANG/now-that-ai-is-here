@@ -7,6 +7,119 @@ out: 一个从三个 Effect 减到零个、还不会重复发邮件的组件
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+他俩面对面坐着吃饭。他要盐。
+
+他拿起手机，给坐在旁边的你发了一条：“跟她说，把盐递我一下。”
+
+你跟她说了。她伸手，把盐往前推了十厘米。
+
+### 你就是那个 Effect
+
+刚学会 `useEffect` 的时候，看什么都像该用它。一样东西变了，要让另一样跟着动，就写一个 Effect 在中间传话。
+
+屋外有人的时候，这话是得传，浏览器、服务器听不懂 React。可两边要是都坐在桌上，都是自己的状态和 props，中间这个人就只会添乱：
+
+```jsx
+import { useEffect, useState } from 'react';
+
+function Salt({ onPass }) {
+  const [asked, setAsked] = useState(false);
+  console.log('盐这边', asked);
+
+  useEffect(() => {
+    if (asked) onPass();
+  }, [asked, onPass]);
+
+  return (
+    <button onClick={() => setAsked(true)}>要盐</button>
+  );
+}
+
+export default function Table() {
+  const [salt, setSalt] = useState('在她那边');
+  console.log('桌上，盐', salt);
+
+  return (
+    <main>
+      <p>盐{salt}</p>
+      <Salt onPass={() => setSalt('在他手边')} />
+    </main>
+  );
+}
+```
+
+存成 `react-signup` 里的 `src/Table.jsx`，`main.jsx` 里的 `./App.jsx` 换成它，清空 Console，点一下“要盐”。看完换回来，项目没建的，练习开头有。
+
+开发时每句会连着印两遍，那是 `StrictMode`，两句当一句看，就是这样：
+
+```text
+盐这边 true
+桌上，盐 在他手边
+盐这边 true
+桌上，盐 在他手边
+```
+
+第一句的时候，他已经开口了，桌上还没有动静。页面照这个对不上的样子画好了一遍，Effect 才跑，去跟外面说，桌上重来，盐这边也陪着重来。
+
+最后那句更冤。`onPass` 是桌上每次重来时现造的函数，Effect 看见名单上的东西换了，又去传了一遍话。盐早就在他手边了。
+
+### 直接开口
+
+盐为什么要动？因为他按了按钮。那就在按的那一下，把该做的一起做了：
+
+```jsx
+function Salt({ onPass }) {
+  const [asked, setAsked] = useState(false);
+  console.log('盐这边', asked);
+
+  function ask() {
+    setAsked(true);
+    onPass();
+  }
+
+  return <button onClick={ask}>要盐</button>;
+}
+```
+
+用它换掉上面的 `Salt`，再点：
+
+```text
+桌上，盐 在他手边
+盐这边 true
+```
+
+两件事在同一次点击里说完，React 等你说完了才画，每人只跑一趟，没有对不上的时候。代码也短了，读的人从 `ask` 往下看，就知道按了会怎样，不用满屋子去找谁在偷听 `asked`。
+
+### 问的是“为什么”，不是“什么时候”
+
+拿不准的时候，把这件事的原因说出来：
+
+| 它发生，是因为…… | 写在哪里 |
+|---|---|
+| 要显示的东西，本来就能从手里的数据得到 | 直接算，写在 `return` 上面 |
+| 有人点了、交了、拖了 | 那个事件的函数里 |
+| 整个应用打开时，只该做一次 | 写在组件外面，文件的最上面 |
+| 组件显示着，就得和屋外的什么保持一致 | 这才是 Effect |
+
+“状态变了”不能算原因。状态是谁改的、为什么改，才是。
+
+### 一个 Effect 叫醒另一个
+
+传话的人多了，最难受的是排成一串：改了甲，一个 Effect 去改乙，乙变了，另一个 Effect 去改丙。每一环都画一遍页面，页面上的东西一样接一样地蹦。过几个月有人想从中间改一处，后面整串都跟着响。
+
+碰到这样的一串，先找最前头那次点击，看看能不能在那里把甲、乙、丙一次算完。
+
+练习里有一个组件，用了三个 Effect，做完以后，一个也不剩。
+
+### 听得出来的征兆
+
+- 数字先闪一下旧的，再变成对的。
+- 刷新页面，明明没有人点，那件事又做了一遍。
+- 一次点击，组件跑了好几趟。
+- 想删掉一个 Effect，却说不出它在跟谁传话。
+
 ## 主题 · 什么时候不需要 useEffect
 
 ### 开始前问

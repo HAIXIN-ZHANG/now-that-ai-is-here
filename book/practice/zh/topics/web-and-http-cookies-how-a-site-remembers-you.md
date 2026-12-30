@@ -6,6 +6,106 @@ time: 约 30 分钟
 out: 一个认得出回头客的小服务器
 checked: 2026-12-25
 ---
+## 讲解
+
+今天来的是代课老师，全班四十个人，他一个也不认识。
+
+不要紧，每个孩子书包里都有一本联系本。他翻开一本：上周数学 58 分，坐第三排，看不清黑板。看完，他在后面添一行，合上，让孩子带回去。
+
+明天换了另一位代课老师，孩子把本子递上来，他也认得。
+
+### 服务器见谁都是头一回
+
+HTTP 的每个请求都是单独的一趟。你刚说过自己是谁，下一次点击，服务器那边又是一张白纸，除非有人把本子递过去。
+
+这个本子就是 Cookie。服务器写，浏览器收着，下次去同一个网站，浏览器自己递上。
+
+下面的小服务器当老师。Node.js 里的 `fetch` 不替你收本子，正好，每一步都得亲手做，看得清楚。存成 `book.mjs`，敲 `node book.mjs`：
+
+```js
+import http from 'node:http';
+
+const server = http.createServer((req, res) => {
+  const book = req.headers.cookie;
+  if (!book) {
+    res.setHeader('Set-Cookie', 'math=58');
+  }
+  res.end(book ? `本子上写着 ${book}` : '第一次来');
+});
+await new Promise((ok) => {
+  server.listen(0, '127.0.0.1', ok);
+});
+const { port } = server.address();
+const url = `http://127.0.0.1:${port}`;
+
+const first = await fetch(url);
+console.log(await first.text());
+
+const book = first.headers.get('set-cookie');
+console.log(book);
+
+const second = await fetch(url, {
+  headers: { Cookie: book },
+});
+console.log(await second.text());
+server.close();
+```
+
+打印出来：
+
+```text
+第一次来
+math=58
+本子上写着 math=58
+```
+
+一来一回，就两行头。服务器写的时候，放在响应头 `Set-Cookie` 里。带回来的时候，放在请求头 `Cookie` 里。中间“收好”和“递上”那两下，平常是浏览器替你做的，你一行代码也不用写。
+
+### 写的时候，可以顺便交代几句
+
+`Set-Cookie` 后面用分号隔开，能添几个词，说的都是这个本子该怎么保管：
+
+| 写上 | 意思是 |
+|---|---|
+| `Max-Age=3600` | 留一个小时，过了就扔。不写的话，按规矩是关掉浏览器就没了，可有的浏览器会“恢复上次的页面”，连它一起恢复。 |
+| `HttpOnly` | 页面里的 JavaScript 看不见它，只在请求里带。万一页面里混进一段坏代码，它抄不走。 |
+| `Secure` | 只在 HTTPS 的路上带。 |
+| `SameSite=Lax` | 从别的网站那边发过来的请求，大多不带。只有你点链接过来这种，才带。 |
+| `Path=/math` | 只有去这个路径底下，才带。 |
+
+这几句是服务器对浏览器的嘱咐。浏览器照办，也只是浏览器照办。
+
+### 本子在孩子手里
+
+联系本要在书包里过一夜。上面写着 58，用同一种颜色的笔，添上两道弯，就成了 88。家长签了字，还夸了两句。
+
+Cookie 也归浏览器前面的人管。打开“检查”，切到 Application，左边找到 Cookies，双击那一格就能改，回车，刷新，服务器收到的就是你改过的。`HttpOnly` 也拦不住，它防的是页面里的代码，不防坐在电脑前的人。
+
+所以凡是拿来做决定的事，不能只看本子上怎么说。常见的办法有两种：
+
+- **本子上只写一个号。** 号很长，猜不着。这个号是谁、能做什么，记在服务器自己的柜子里。
+- **写上内容，再盖个章。** 章是用只有服务器知道的钥匙算出来的，改一个字，章就对不上。
+
+登录用的，多半是第一种。
+
+### 每一趟都背着，所以要轻
+
+浏览器带 Cookie，不看你这趟用不用得上。去要一张图，也带；要一个小图标，也带。
+
+算一笔。本子里写了 3 KB，打开一页要跑 40 趟，要是趟趟都带着它，就得往外寄 120 KB，寄的全是同样的字。这是按没压缩算的，新一点的 HTTP 会把重复的头压小，真寄出去的可能少一些。家里的网，往外寄常常比往回收慢。再说一个 Cookie 大约只能放 4 KB，多了浏览器干脆不收。
+
+主题颜色、上次看到哪儿，这种只有页面自己用得着的，放 `localStorage`，它不跟着出门。密码哪边都别放。
+
+### 递不上去的几种情形
+
+| 看到的 | 多半是 |
+|---|---|
+| 响应里有 `Set-Cookie`，下一次请求却没带 | 先看 Application 里存上了没有。没存上，常常是写了 `Secure`，却走的 `http`；存上了没带，看看 `Path` 和域名对不对。 |
+| Console 里敲 `document.cookie`，是空的 | 可能本来就有 `HttpOnly`，去 Application 里看。 |
+| 前端在 5173，接口在 8000，`fetch` 过去不带 Cookie | 跨了来源，默认不带。要写 `credentials: 'include'`，接口那边也得点头。 |
+| 这个练习里，冒出了上一个练习的 Cookie | 都是 `localhost`。Cookie 认主机名，不认端口。 |
+| 退出登录了，有人拿旧的那串号照样进得来 | 只让浏览器扔了本子，服务器柜子里那一页没撕。 |
+
 ## 主题 · Cookie：网站怎么记住你
 
 ### 开始前问
@@ -31,7 +131,7 @@ const server = createServer((request, response) => {
   response.end('<h1>你好，第一次来吧</h1>');
 });
 
-server.listen(3000, () => console.log('开了：http://localhost:3000'));
+server.listen(3000, '127.0.0.1', () => console.log('开了：http://localhost:3000'));
 ```
 
 运行：`node server.mjs`，用浏览器打开 `http://localhost:3000`。改了代码要停掉再运行。

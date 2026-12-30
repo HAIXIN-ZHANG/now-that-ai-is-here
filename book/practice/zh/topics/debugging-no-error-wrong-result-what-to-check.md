@@ -6,6 +6,125 @@ time: 约 35 分钟
 out: 一套能反复用的查法，和一个守着它的小检查
 checked: 2026-12-25
 ---
+## 讲解
+
+蛋糕出炉，个子长得很好，颜色也漂亮。切一块，咸的。
+
+烤箱一声没吭。一百八十度，四十分钟，它该做的全做了，问它也没用。得往回想，是在哪一步，糖变成了盐。
+
+### 先用笔算一遍
+
+停车场收费，一小时 4 块，不满一小时按一小时算。每张小票写着车号和停了几分钟。存成 `park.mjs`，运行 `node park.mjs`：
+
+```js
+const slips = `A12,45
+B07,80
+C31,120
+D05,10`;
+
+const read = (text) => text.split('\n').map((line) => {
+  const [car, minutes] = line.split(',');
+  return { car, minutes: Number(minutes) };
+});
+const toHours = (cars) => cars.map((c) => ({ ...c, hours: Math.round(c.minutes / 60) }));
+const toFee = (cars) => cars.map((c) => ({ ...c, fee: c.hours * 4 }));
+const total = (cars) => cars.reduce((sum, c) => sum + c.fee, 0);
+
+console.log(total(toFee(toHours(read(slips)))));
+```
+
+打印出来：
+
+```text
+16
+```
+
+16 块，看着很像那么回事。先别看代码，拿笔照着规矩算：45 分钟按 1 小时，80 分钟按 2，120 分钟是 2，10 分钟按 1，一共 6 小时，24 块。
+
+写下来：应该 24，实际 16。没有红字，线索就只有这一行。顺序也要紧，先算好再去读代码，不然读着读着，会觉得它说得也有道理。
+
+### 四张票，留一张
+
+十几行里藏着一个毛病，看得人眼花。先把数据变少，一次只留一张票，再运行：
+
+| 只留 | 应该 | 实际 |
+|---|---|---|
+| `A12,45` | 4 | 4 |
+| `C31,120` | 8 | 8 |
+| `D05,10` | 4 | 0 |
+
+停了十分钟，一分钱没收。这下好找多了，只有一行数据，每一步都能在心里跑一遍。
+
+头两张票也在提醒一件事：有毛病的程序，照样算得对一部分。要是只拿它们来试，你会以为它是好的。挑例子，专挑靠边的，停了几分钟的，刚过一小时的，正好整点的。
+
+### 从中间尝一口
+
+程序有四步：读小票，换成小时，算钱，加起来。蛋糕要是能重来，你会在进烤箱之前尝一口面糊。这里也一样，不用从头看到尾，先看中间。小票还是只留 `D05,10`，把最后一行换成：
+
+```js not-run
+console.log(toHours(read(slips)));
+```
+
+它说：
+
+```text
+[ { car: 'D05', minutes: 10, hours: 0 } ]
+```
+
+分钟是对的，小时已经错了。读小票那一步没事，后面两步还没轮到，也没事。看了一眼，四步里只剩一步。
+
+中间要是对的，就往后半段去找。每看一眼扔掉一半，十六步的程序，看四眼就剩一步。从头一行一行往下打印，也找得到，就是得有耐心。
+
+再看那一步，`Math.round` 是四舍五入。10 分钟是 0.17 小时，被它舍成了 0。80 分钟是 1.33，被舍成了 1。45 分钟碰巧进到 1，所以一直没露馅。
+
+### 在它变坏的地方修
+
+有个省事的修法：最后总价不够，补上 8 块。今天的四张票就对了，明天来了第五张，又不对。
+
+小时是在 `toHours` 里算坏的，就在那里改，`Math.round` 换成 `Math.ceil`，有零头就往上进。后面要是还有谁用到小时，也跟着对了。
+
+一次只改一处，改完就跑。没用，就先退回去，再试下一个念头。同时改三处，结果对了，你也不知道该谢谁。
+
+### 留个人在这儿看着
+
+修好了，把刚才那张十分钟的票留下来，请它以后每次都算一遍：
+
+```js
+import assert from 'node:assert/strict';
+
+const read = (text) => text.split('\n').map((line) => {
+  const [car, minutes] = line.split(',');
+  return { car, minutes: Number(minutes) };
+});
+const toHours = (cars) => cars.map((c) => ({ ...c, hours: Math.ceil(c.minutes / 60) }));
+const toFee = (cars) => cars.map((c) => ({ ...c, fee: c.hours * 4 }));
+const total = (cars) => cars.reduce((sum, c) => sum + c.fee, 0);
+const pay = (slips) => total(toFee(toHours(read(slips))));
+
+assert.equal(pay('D05,10'), 4);
+assert.equal(pay('E09,60'), 4);
+assert.equal(pay('E09,61'), 8);
+console.log(pay('A12,45\nB07,80\nC31,120\nD05,10'));
+```
+
+打印出来：
+
+```text
+24
+```
+
+`assert.equal` 比左右两边，一样就不出声，不一样就停下来报错。把 `ceil` 改回 `round` 试试，它马上说：
+
+```text
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 4
+```
+
+原来不吭声的毛病，这回有红字了。
+
+右边那个数，要照着规矩自己算。从程序的输出里抄一个过来，它就永远点头。
+
 ## 主题 · 不报错但结果不对，怎么查
 
 ### 开始前问

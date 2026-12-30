@@ -6,6 +6,142 @@ time: 约 35 分钟
 out: 一个没用 --force 就解决的冲突，和一份看懂了的安全报告
 checked: 2026-12-25
 ---
+## 讲解
+
+办公室换了新空调。旧遥控器还躺在抽屉里，有人拿起来，对着它按了半天。
+
+空调是好的，遥控器也是好的。就是谁也不理谁。
+
+### 有一种包，只认一种搭档
+
+空调不是遥控器的零件，遥控器不会自己带一台来。它只在说明书上写一句：“配第一代空调使用。”
+
+包也有这样的，叫同伴依赖（peer dependency）。它不替你装，只说清楚，要跟谁、哪一版一起用。
+
+拿几个本地文件夹演一遍。先找一块空地：
+
+```text
+$ cd ~
+$ mkdir cooling && cd cooling
+$ pwd
+/Users/lin/cooling
+```
+
+末尾是 `cooling` 再往下，说 `File exists` 的换个名字重来：
+
+```text
+$ mkdir office aircon remote
+```
+
+四个小文件。空调已经是第二代，`aircon/package.json`：
+
+```json
+{
+  "name": "aircon",
+  "version": "2.0.0",
+  "type": "module",
+  "exports": "./index.js"
+}
+```
+
+`aircon/index.js`，第二代把调温度的那个函数改了名，以前叫 `set`：
+
+```js not-run
+export const setTemp = (t) => t + ' 度';
+```
+
+遥控器还是老的，`remote/package.json`：
+
+```json
+{
+  "name": "remote",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./index.js",
+  "peerDependencies": { "aircon": "^1.0.0" }
+}
+```
+
+`remote/index.js`：
+
+```js not-run
+import * as aircon from 'aircon';
+export const press = () => aircon.set(24);
+```
+
+### 红字里只有三行要看
+
+先装空调，再装遥控器。`.npmrc` 那一行，是让 npm 把本地文件夹当正式的包来装：
+
+```text
+$ cd office
+$ npm init -y
+$ npm pkg set type=module
+$ echo 'install-links=true' > .npmrc
+$ npm install ../aircon
+$ npm install ../remote
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: office@1.0.0
+npm error Found: aircon@undefined
+npm error node_modules/aircon
+npm error   aircon@"file:../aircon" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer aircon@"^1.0.0" from remote@1.0.0
+```
+
+一片红，看着吓人。挑三处读：
+
+- **`Found`**：屋里现在有谁。平常这里写着版本号，本地文件夹它没报出来，成了 `undefined`，咱们知道是 2.0.0。
+- **`peer`**：有人点名要谁，要哪一版。
+- **`from`**：是谁在点名。
+
+连起来念：`remote` 要第一代的 `aircon`，屋里是第二代。
+
+### 把红字盖住，会怎样
+
+再往下它会建议，加上 `--force` 或者 `--legacy-peer-deps` 再试。照做：
+
+```text
+$ npm install --legacy-peer-deps ../remote
+added 1 package in 96ms
+```
+
+红字没了。存一个 `office/cool.js`，真的按一下：
+
+```js not-run
+import { press } from 'remote';
+console.log(press());
+```
+
+```text
+$ node cool.js
+TypeError: aircon.set is not a function
+```
+
+那个参数没有让它们合得来，只是叫 npm 别说话。毛病从装的时候，挪到了用的时候。装的时候只有你看见，用的时候，是客人看见。
+
+真要解决，总得有一边动。先去查查，遥控器有没有出新的，或者空调能不能换回上一代。都不行，再想要不要换一家。
+
+### 物业贴的通知
+
+空调装好了，大堂里又贴出一张纸：“某批次滤网有问题，请核对机身编号。”
+
+`npm audit` 就是这张通知。它拿你装着的名单，去跟公开的漏洞记录对一对。读的时候跟读通知一样：
+
+| 看哪儿 | 问什么 |
+|---|---|
+| 包的名字和版本范围 | 是我这一批吗？ |
+| 谁带进来的 | 自己装的，还是别人捎来的？用 `npm explain 名字` 往上找。 |
+| 毛病是什么 | 外人碰得到它吗？还是只在我写代码的时候用？ |
+| 有没有修好的版本 | 有，是小修小补，还是要换一代？ |
+
+严重两个字，说的是这个毛病本身有多厉害，没说它在你家是不是够得着。最怕的是两样都占，那今天就办。
+
+它也会递给你一个 `npm audit fix --force`，意思是，换一代也在所不惜。上面刚看过，换一代会怎样。
+
 ## 主题 · 依赖冲突和安全提醒怎么处理
 
 ### 开始前问

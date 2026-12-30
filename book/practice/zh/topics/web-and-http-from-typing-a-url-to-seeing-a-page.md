@@ -6,6 +6,127 @@ time: 约 25 分钟
 out: 一张自己画的过程图
 checked: 2026-12-25
 ---
+## 讲解
+
+朋友说起一家书店，叫“灯塔”，值得去。你没问门牌，他也没提，说了也记不住。
+
+出门前打开地图，敲两个字，地图告诉你，哪条街，几号。你按着门牌走过去，推门，说要一本什么书。
+
+在地址栏里敲一个网址，按下回车，走的也是这么一趟，只是不到一秒。
+
+### 一行网址，好几样东西
+
+先把网址拆开看。JavaScript 自带一把拆它的刀，存成 `parts.mjs`，运行 `node parts.mjs`：
+
+```js
+const url = new URL(
+  'https://shop.example.com/tea?size=small#notes'
+);
+console.log(url.protocol);
+console.log(url.hostname);
+console.log(url.pathname);
+console.log(url.search);
+console.log(url.hash);
+```
+
+打印出来：
+
+```text
+https:
+shop.example.com
+/tea
+?size=small
+#notes
+```
+
+- **`https:`** 是协议，说好用哪种方式说话。
+- **`shop.example.com`** 是域名，要找哪一家。
+- **`/tea`** 是路径，到了那一家，要哪一份。
+- **`?size=small`** 是查询参数，附带几句条件。
+- **`#notes`** 是片段，拿到页面以后翻到哪一段。它是浏览器写给自己的便条，不寄出去。
+
+有时域名后面还有一截 `:3000`，那是端口，同一台机器上的几号窗口。平时看不见，因为 `https` 默认走 443，不用写。
+
+### 名字换成门牌
+
+机器之间认的是 IP 地址，一串数字。把域名换成 IP 地址的这张地图，叫 DNS。你也可以自己去查一次。这是 2026 年 12 月 30 日查到的，你查的时候，数字多半不一样：
+
+```text
+$ nslookup example.com
+Server:		192.168.0.1
+Address:	192.168.0.1#53
+
+Non-authoritative answer:
+Name:	example.com
+Address: 172.66.147.243
+Name:	example.com
+Address: 104.20.23.154
+```
+
+上面那两行说的是谁替你查的，这里是家里的路由器。下面才是查到的，一个名字底下留了两个门牌，去哪个都行。
+
+查过的会先记一阵子，不用每次都问。所以有人给网站搬了家，改完登记，自己这边已经是新的，朋友那边还去敲旧的门，得等他记的那份过了期。
+
+### 进了门，才开始说话
+
+拿到地址，浏览器去连那台机器。用 `https` 的，还要先对一对身份，约好怎么加密。都妥了，才说出第一句正经话，也就是请求：`shop.example.com` 的 `/tea`，小份的，给我一份。
+
+服务器回一个响应：先说成没成，再把东西递过来。递过来的头一样，是一份 HTML。
+
+### 第一趟拿回来的，更像一张清单
+
+HTML 里写着字，也写着“这里有张图，在 `/cup.png`”。图本身不在里面，得再跑一趟。
+
+想亲眼看它跑几趟，就开个小服务器，来一次记一笔：
+
+```js not-run
+import http from 'node:http';
+
+const page = `<!doctype html>
+<link rel="stylesheet" href="/tea.css">
+<h1>绿茶</h1>
+<img src="/cup.png" alt="一杯茶">`;
+
+http.createServer((req, res) => {
+  console.log(req.url);
+  const type = 'text/html; charset=utf-8';
+  res.setHeader('Content-Type', type);
+  res.end(req.url === '/' ? page : '');
+}).listen(3000, '127.0.0.1');
+```
+
+存成 `tea.mjs`，运行起来，用浏览器打开 `http://127.0.0.1:3000`。要是一运行就报 `EADDRINUSE`，是 3000 这个端口已经有人在用，把它换成 3001，网址跟着换，别去关不认识的程序。
+
+只开了一个网址，这一次终端里却有四行：
+
+```text
+/
+/tea.css
+/cup.png
+/favicon.ico
+```
+
+第一行是网页本身。中间两行，是浏览器读着读着发现还缺，自己又去要的，两样一起出发，谁先到不一定。最后那个是标签页上的小图标，没人写它，浏览器照例问一声；有的浏览器问过就不再问了，你那边可能只有三行。
+
+页面上那张图是破的，不用修。这个小服务器只管记账，来要样式和图的，它都递回去一张白纸。看完按 Ctrl + C 停掉。
+
+真的网站上，后面跟着的不是三样，常常是几十上百样，还不一定都在同一家，每换一个域名，又要从查地址开始。
+
+东西陆续到齐，浏览器把结构和样式合在一起，算好每一块多大、放哪儿，再一笔一笔画出来。你看见的是最后一步。
+
+### 停在哪一步，话就不一样
+
+打不开的时候，Chrome 会在页面底下写一行大写字母。它说的正好是走到哪一步停的：
+
+| 写着 | 停在 |
+|---|---|
+| `DNS_PROBE_FINISHED_NXDOMAIN` | 查地址。地图上没有这个名字，先看有没有敲错。 |
+| `ERR_CONNECTION_REFUSED` | 敲门。楼在，这个窗口没有人。自己电脑上碰到，多半是服务器没开。 |
+| `ERR_CONNECTION_TIMED_OUT` | 敲门。敲了半天，没有一点回音。 |
+| `ERR_CERT_DATE_INVALID` | 对身份。证书过期了，或者自己电脑的日期不对。 |
+
+还有一个你一定见过的，404，没有列在上面。它停在哪一步，练习里会问你。
+
 ## 主题 · 从敲网址到看见页面
 
 ### 开始前问

@@ -6,6 +6,124 @@ time: 约 30 分钟
 out: 一个从 require 改成 import 的小项目
 checked: 2026-12-25
 ---
+## 讲解
+
+落地珀斯，租了一辆车。出停车场要右转，你一拨，雨刷刮了起来。
+
+天上一滴雨都没有。
+
+车没坏，拨杆也没装反。这辆车的转向灯在右手边，你的手还在国内。
+
+### 同一个动作，两套规矩
+
+JavaScript 分文件，也有两套规矩。
+
+Node.js 出来得早，那时候语言自己还没有分文件的写法，它就自己定了一套，叫 CommonJS。过了几年，语言有了正式的一套，叫 ES Modules，浏览器认的也是这一套。旧的已经写了太多，拆不掉，两套就一起用到今天。
+
+| 要做的事 | CommonJS | ES Modules |
+|---|---|---|
+| 交出去 | `module.exports = …` | `export …` |
+| 拿进来 | `require('…')` | `import … from '…'` |
+
+单看都不难。麻烦的是，两种文件都叫 `.js`，光看名字，看不出该靠左还是靠右。
+
+### 路牌立在文件夹里
+
+找一块空地，摆两座城：
+
+```text
+$ cd ~
+$ mkdir roads && cd roads
+$ pwd
+/Users/lin/roads
+```
+
+末尾是 `roads` 再往下，说 `File exists` 的换个名字重来：
+
+```text
+$ mkdir perth shanghai
+```
+
+`perth/package.json`：
+
+```json
+{ "type": "module" }
+```
+
+`shanghai/package.json`：
+
+```json
+{ "type": "commonjs" }
+```
+
+再写一个 `perth/seat.js`，坐进车里，看看手边有什么：
+
+```js not-run
+console.log(typeof require, typeof module);
+```
+
+一个字不改，抄一份到另一座城，两边各跑一次：
+
+```text
+$ cp perth/seat.js shanghai/seat.js
+$ node perth/seat.js
+undefined undefined
+$ node shanghai/seat.js
+function object
+```
+
+同一个文件，换个文件夹，手边的东西就变了。`require` 和 `module` 不是到哪儿都有的，是旧规矩那边的车才配的。
+
+路牌就是 `package.json` 里的 `type`。Node.js 从文件自己待的地方往上找，碰到的第一个 `package.json` 说了算。
+
+### 雨刷刮起来的时候
+
+存一个 `perth/lever.js`，用旧写法：
+
+```js not-run
+module.exports = { light: '转向灯' };
+```
+
+```text
+$ node perth/lever.js
+ReferenceError: module is not defined in ES module scope
+```
+
+它说的是“这边没有 `module`”，不是说你写错了字。下面还跟着一长句，讲它凭什么把这个文件当成新写法，又给了一条出路。平常大家看到头一行就去搜了，这回把那句读完。
+
+反过来，在旧规矩的城里写 `import`，存成 `shanghai/turn.js`：
+
+```js not-run
+import { light } from './lever.js';
+console.log(light);
+```
+
+```text
+$ node shanghai/turn.js
+SyntaxError: Cannot use import statement outside a module
+```
+
+两句报错，说的是同一件事：拨杆在另一边。这时候别急着改代码，先看路牌。
+
+### 还有一处不顺手
+
+`require` 是一个普通的函数，写在 `if` 里、写在半路上，都行，跑到那儿才去拿。
+
+`import` 那几行要写在最外层。文件还没开始跑，要谁、从哪儿拿，就已经查过一遍了。写到 `if` 里，它连第一行都不肯跑。
+
+规矩是严了一点，换来的是，打包的工具光看这几行，就知道哪些代码没人用，可以不带。
+
+两边也不是老死不相往来。新写法的文件，能引旧写法的，旧城里的东西不用一夜搬空。怎么引，练习里动手试。
+
+### 路上常见的几句
+
+| 报错里的字 | 在说什么 |
+|---|---|
+| `require is not defined` | 这个文件照新写法读，你用了旧的拨杆。 |
+| `Cannot use import statement` | 反过来，它被当成旧写法了。去看 `type`。 |
+| `__dirname is not defined` | 也是旧车才有的。新写法里是 `import.meta.dirname`。 |
+| 一个文件里两种都有 | 多半是从两处抄来拼的。挑一种，跟着项目走。 |
+
 ## 主题 · ES Modules 和 CommonJS
 
 ### 开始前问

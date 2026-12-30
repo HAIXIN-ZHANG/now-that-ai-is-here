@@ -28,7 +28,9 @@ const handWritten: Record<Locale, readonly UpdateRow[]> = {
   zh: [{ section: 'books', date: '2026-12-30', href: '/zh/books/everyday-life/read/', name: '省下来的时间，去哪儿了？', place: [], kind: null,
     detail: '第二册添了两篇，《一共一道菜》和《烤箱怎么慢了？》。一个网站只有一道菜，一台烤箱快了七分钟。' }, {
     section: 'practice', date: '2026-12-30', href: '/zh/practice/course-signup/', name: '课程报名系统', place: [], kind: null,
-    detail: '25 个主题都加了讲解，先读几分钟，再动手。' }],
+    detail: '25 个主题都加了讲解，先读几分钟，再动手。' }, {
+    section: 'practice', date: '2026-12-30', href: '/zh/practice/', name: '全部主题', place: [], kind: null,
+    detail: '329 个主题都写完了，每个先讲几分钟，再动手。' }],
   en: [{ section: 'practice', date: '2026-12-30', href: '/practice/course-signup/', name: 'An enrolment site', place: ['Practice'], kind: null,
     detail: 'Practice is now in English. Start with 25 small jobs, each with a short read first.' }],
 };

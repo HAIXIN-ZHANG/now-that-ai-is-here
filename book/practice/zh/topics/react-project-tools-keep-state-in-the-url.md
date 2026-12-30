@@ -7,6 +7,86 @@ out: 一份刷新、返回、发给朋友都不会变的筛选结果
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+夜里一点，你挑中了一张沙发。
+
+布面，深蓝，两人座，木头腿。你把网址发给要一起住的朋友，说，就它了。
+
+朋友回得很快：“米色也行，就是三人座放不下吧？”
+
+### 网址里没说的，对方看不到
+
+朋友打开的是同一个网址，看到的是刚打开时的样子。你点过的深蓝、两人座，都记在你那边页面的状态里，没有跟着网址走。
+
+要让网址自己说清楚，就把选择写在问号后面。这一次，网址是全部，组件什么都不另外记：
+
+```jsx
+const colours = { beige: '米色', navy: '深蓝' };
+
+export default function Sofa() {
+  const query = new URLSearchParams(window.location.search);
+  const colour = colours[query.get('colour')] ?? '米色';
+  const seats = query.get('seats') === '2' ? 2 : 3;
+
+  return (
+    <main>
+      <h1>{colour}，{seats} 人座</h1>
+      <p><a href="?colour=navy&seats=2">深蓝，两人</a></p>
+      <p><a href="?colour=beige&seats=3">米色，三人</a></p>
+    </main>
+  );
+}
+```
+
+在 `react-signup` 里存成 `src/Sofa.jsx`，`main.jsx` 的 `./App.jsx` 换成它。点“深蓝，两人”，网址后面多出 `?colour=navy&seats=2`。复制整个网址，开一个新标签贴进去，还是深蓝，两人座。看完把 `main.jsx` 换回来，网址后面那串也删掉。
+
+用的是普通链接，每点一下都重新打开一次网页，慢一点，好在一眼看得清。练习里用 React Router 的 `useSearchParams`，读法一样，写进去的时候不用重新打开。
+
+### 问号后面，都是字
+
+问号后面是一对一对的，名字、等号、值，中间用 `&` 隔开。读和写都交给 `URLSearchParams`，别自己拼。存成 `sofa.mjs`，敲 `node sofa.mjs`：
+
+```js
+const query = new URLSearchParams({ legs: '木 & 铁', seats: 2 });
+console.log(query.toString());
+
+const back = new URLSearchParams(query.toString());
+console.log(back.get('legs'));
+console.log(typeof back.get('seats'));
+console.log(back.get('colour'));
+```
+
+打印出来：
+
+```text
+legs=%E6%9C%A8+%26+%E9%93%81&seats=2
+木 & 铁
+string
+null
+```
+
+值里面本来就有一个 `&`，它替你换成了 `%26`，读回来还是原样。自己拼字符串，这里就断成两截了。
+
+放进去的是数字 2，拿出来是文字 `'2'`。没写的那一项，拿到 `null`。所以上面的沙发要先认一认：认得的颜色才用，不认得的，当成米色。网址谁都能改，也可能是去年收藏的。
+
+### 不是什么都往网址里放
+
+拿到一样状态，设想两个场面：
+
+- 按了刷新，人会不会希望它还在？
+- 发给朋友，对方该不该看到一样的？
+
+颜色、筛选、排序、在看第几页，两个都是“会”，放进网址。鼠标停在哪张图上，菜单开没开，没有人在乎，留在组件里就好。
+
+还有一问更要紧：**这行字被别人看到，要不要紧？** 网址会留在浏览记录里，会跟着截图出去，服务器的日志里也有。手机号、住址、密码，不管多方便，都不放。
+
+### 一串看不懂的字
+
+网址里冒出 `%E6%9C%A8`，它没有坏，是“木”字换了个写法。嫌长，就像上面那样，用 `navy` 这样的短名，页面上再换成中文。
+
+名字起了，就尽量别改。朋友收藏的那个网址里写着 `navy`，你哪天把它改名叫 `deep-blue`，人家再打开，又是一张米色的。真要改，旧名字也留着认一阵子。
+
 ## 主题 · 把地址栏当状态用
 
 ### 开始前问

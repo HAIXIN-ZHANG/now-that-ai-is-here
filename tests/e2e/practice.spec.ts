@@ -77,13 +77,6 @@ test('on a phone the contents open at the topic the reader is on, and the page s
   expect(await page.evaluate(() => window.scrollY)).toBe(300);
 });
 
-test('a topic without a text goes from its title to the work', async ({ page }) => {
-  await open(page, undo);
-  await expect(page.getByRole('link', { name: '直接动手' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: '回到讲解' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: '换你动手' })).toBeInViewport();
-});
-
 test('the project starts at its first topic and goes on to the next', { tag: '@smoke' }, async ({ page }) => {
   await open(page, '/zh/practice/');
   await page.getByRole('link', { name: '从第 1 版开始' }).click();

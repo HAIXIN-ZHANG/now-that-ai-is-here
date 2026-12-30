@@ -7,6 +7,125 @@ out: 一份能按编号查、能筛出还有位子的课程接口
 where: signup-api
 checked: 2026-12-27
 ---
+## 讲解
+
+花店里一排铁皮桶，桶身上刷着号。
+
+你说：“三号桶。”老板就走到三号那儿。你又说：“要白的，没开全的。”他弯下腰挑。
+
+头一句说的是哪一桶，后一句说的是怎么挑。少了头一句，他不知道往哪儿走。少了后一句，他随手给你抽一把，也行。
+
+### 问号前面，问号后面
+
+网址里也分这么两截：
+
+```text
+/buckets/3?color=白&open=half
+```
+
+`/buckets/3` 叫路径，说的是要哪一个。问号后面叫查询参数，说的是怎么挑，一样一对“名字=内容”，中间用 `&` 隔开。
+
+不靠 Express，先看看这张条子怎么拆。存成 `flowers.mjs`：
+
+```js
+const note = new URL(
+  '/buckets/3?color=白&open=half',
+  'http://127.0.0.1',
+);
+
+const [, , id] = note.pathname.split('/');
+console.log('几号桶：', id);
+console.log('颜色：', note.searchParams.get('color'));
+console.log('要不要包：', note.searchParams.get('wrap'));
+console.log('路上的样子：', note.search);
+```
+
+打印出来：
+
+```text
+几号桶： 3
+颜色： 白
+要不要包： null
+路上的样子： ?color=%E7%99%BD&open=half
+```
+
+没提的那一样，拿到的是空的，不是报错。所以问号后面的东西，永远要想一想，人家没写怎么办。
+
+最后一行里，“白”变成了一串百分号。网址在路上只走英文字母、数字和少数符号，别的先换成这个样子，到了再换回来。浏览器替你换，你在日志里看见，别以为是乱码。
+
+### Express 替你留了个空位
+
+一桶一条路由，写到二十号就疯了。Express 让你在地址里留个空：
+
+```js not-run
+app.get('/buckets/:id', (req, res) => {
+  console.log(req.params.id, req.query.color);
+  res.json({ ok: true });
+});
+```
+
+冒号后面的 `id` 是给空位起的名字。来的人填了什么，就到 `req.params.id` 里去拿。问号后面的，Express 收在 `req.query` 里。
+
+空位不挑人。`/buckets/3` 填得进去，`/buckets/abc` 也填得进去，它不会替你问一句“有这桶吗”。
+
+### 条子上写的，都是字
+
+桶上刷着 3，你脑子里想的是数目。可网址是一张纸条，写在上面的，全是字。
+
+```js
+const id = '3';
+console.log(id + 1);
+console.log(typeof id, typeof Number(id));
+```
+
+打印出来：
+
+```text
+31
+string number
+```
+
+三号桶的下一桶，成了三十一号。
+
+麻烦在于打印出来，字的 3 和数的 3，看着一模一样。拿它去跟你那份名单上的编号对，会碰到什么，练习一上来就是这个。
+
+`true` 和 `false` 也一样，写在条子上，就是四个字母和五个字母。
+
+### 往条子上写，也要当心
+
+反过来，你的代码要拼一个网址去问别人，别拿加号直接接。颜色要是写着“红&白”，那个 `&` 会被当成隔断，后半截就丢了。
+
+存成 `write-note.mjs`：
+
+```js
+const mix = '红&白';
+
+const glued = new URL('http://127.0.0.1/?color=' + mix);
+console.log(glued.searchParams.get('color'));
+
+const safe = new URL('http://127.0.0.1/');
+safe.searchParams.set('color', mix);
+console.log(safe.searchParams.get('color'));
+```
+
+打印出来：
+
+```text
+红
+红&白
+```
+
+用 `searchParams.set` 写进去，它会替你包好。
+
+### 放前面还是放后面
+
+| 拿不准的 | 问自己 |
+|---|---|
+| 编号放哪儿 | 少了它，还知道在问谁吗？不知道，放路径里。 |
+| 排序、筛选、第几页 | 不写也答得出来，放问号后面。 |
+| 密码、验证码 | 哪儿都别放。网址会留在浏览记录里，也会留在服务器的日志里。 |
+| `curl` 一碰到 `&` 就怪怪的 | 终端拿 `&` 另有用处。整条网址用单引号包起来。 |
+
 ## 主题 · Express：路径参数和查询参数
 
 ### 开始前问

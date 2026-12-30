@@ -7,6 +7,100 @@ out: 一张填好才能提交、提交完会清空的报名表
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+老火车站还留着一个人工窗口。
+
+你冲着玻璃上的小孔说：“成都，一张。”里面的人敲了几下键盘，朝外的小屏幕亮起来：承德。
+
+屏幕上写的，从来不是你说了什么，是她敲进去了什么。你再说一遍，她改，屏幕才变成“成都”。
+
+### 话要经过她的手
+
+普通的输入框，字打进去就在里面，浏览器自己管着。React 里常用另一种，中间隔着那位售票员：
+
+```jsx
+import { useState } from 'react';
+
+export default function Window3() {
+  const [train, setTrain] = useState('');
+
+  function hear(event) {
+    setTrain(event.target.value.toUpperCase());
+  }
+
+  return (
+    <main>
+      <label>
+        车次 <input value={train} onChange={hear} />
+      </label>
+      <p>屏幕上：{train || '请说车次'}</p>
+    </main>
+  );
+}
+```
+
+存成 `react-signup` 的 `src/Window3.jsx`，`main.jsx` 里的 `./App.jsx` 换成它，看完换回来。项目没有的，先读着，练习开头会建。
+
+打一个小写的 `g`，框里出来的是大写的 `G`。你按的明明是小写，中间走了一圈：
+
+1. `onChange` 听见你打了什么。
+2. `setTrain` 记下来，顺手改成了大写。
+3. 组件重新跑，`value={train}` 告诉输入框该显示什么。
+
+框里显示的，永远是状态里记的那个。这样的输入框叫受控的（controlled）。少了中间哪一环，它就会很固执，练习第一步先让你碰一次钉子。
+
+### 她能替你理一理
+
+隔着一个人，麻烦一点，换来几样好处。
+
+**顺手整理。** 车次一律大写，前后的空格去掉，都可以在 `hear` 里做。不过中文要小心，用拼音打字的时候，还没选好的字母也会一个个报上来，别急着在这一刻删字、截长度。
+
+**一处改，处处变。** 屏幕上那行字和输入框，读的是同一个 `train`。
+
+**要清空，说一声就行。** `setTrain('')`，框就空了，不用去页面上找那个输入框。
+
+### 要问的多了
+
+车次、日期、姓名、座位，一样一个 `useState`，也行，就是有点长。可以放进一个对象，靠输入框的 `name` 认谁是谁：
+
+```jsx
+import { useState } from 'react';
+
+export default function Window4() {
+  const [form, setForm] = useState({ from: '', to: '' });
+
+  function hear(event) {
+    const { name, value } = event.target;
+    setForm({ ...form, [name]: value });
+  }
+
+  return (
+    <main>
+      <input name="from" value={form.from} onChange={hear} />
+      <input name="to" value={form.to} onChange={hear} />
+      <p>从{form.from}到{form.to}</p>
+    </main>
+  );
+}
+```
+
+`[name]` 外面的方括号，意思是名字要现看，来的是 `to` 就改 `to`。两个框，一个 `hear`。这段存成 `Window4.jsx`，跑法一样。
+
+### 也有自己填单子的窗口
+
+也可以不写 `value`，让浏览器自己管着框里的字，这叫非受控（uncontrolled）。想先填上一个默认的，写 `defaultValue`。几时用得着它，练习最后一步会问到。
+
+挑一种，从头用到尾。同一个框，一会儿有人管，一会儿没人管，React 会在 Console 里抱怨。
+
+### 说不进去，或者说了白说
+
+| 看到的 | 多半是 |
+|---|---|
+| ``value` prop on `input` should not be null`` | 服务器给的那一项是空的，写成 `value={form.to ?? ''}`。 |
+| 两个框一起变 | `name` 写成了一样的，或者读的是同一个状态。 |
+| 在中间插一个字，光标跳到了最后 | 你改过它报上来的内容。要整理，可以等光标离开再做。 |
+
 ## 主题 · 受控表单
 
 ### 开始前问

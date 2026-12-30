@@ -7,6 +7,113 @@ out: 一道检查外来数据的门，坏数据进不来
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+罐头上印着四个字：去核橄榄。
+
+牙医很喜欢这种罐头。
+
+### 标签是你自己贴的
+
+存成 `jar.ts`，放在 `ts-notes` 里，也就是《为什么要类型，怎么跑起来》开头建的那个：
+
+```ts
+type Olive = { pits: number };
+
+const parcel = Response.json({ pit: 1 });
+
+const olive: Olive = await parcel.json();
+console.log(olive.pits > 0 ? '小心，有核' : '放心咬');
+
+export {};
+```
+
+`Response.json` 当场做了一份假的回答，省得真去联网。最后那行 `export {}` 没有内容，写上它，检查员才当这是个模块，肯让 `await` 站在最外层。
+
+```text
+$ npx tsc --noEmit jar.ts
+$ node jar.ts
+放心咬
+```
+
+里面明明写着一颗核。寄来的叫 `pit`，你这边叫 `pits`，差一个字母，取出来是 `undefined`，它不大于 0，于是放心咬。
+
+检查员没拦，因为第 5 行你说了，这是 `Olive`。`parcel.json()` 给回来的是 `any`，它不知道是什么，你在外面贴了张标签，它就按标签办事。
+
+类型是写代码的时候贴的，东西是跑起来以后才到的。罐头到货那天，贴标签的人早下班了。
+
+### 开一罐看看
+
+想知道有没有核，只有一个办法，打开，看一眼。新建 `gate.ts`：
+
+```ts
+type Olive = { pits: number };
+
+function isOlive(thing: unknown): thing is Olive {
+  return typeof thing === 'object'
+    && thing !== null
+    && 'pits' in thing
+    && typeof thing.pits === 'number';
+}
+
+const parcels = ['{"pits":0}', '{"pit":1}', 'null'];
+for (const parcel of parcels) {
+  const thing: unknown = JSON.parse(parcel);
+  if (isOlive(thing)) console.log('收下，核：', thing.pits);
+  else console.log('退回去：', parcel);
+}
+```
+
+打印出来：
+
+```text
+收下，核： 0
+退回去： {"pit":1}
+退回去： null
+```
+
+`isOlive` 里面就是平常的几句问话：是不是对象，是不是空的，有没有 `pits`，`pits` 是不是数字。一句不对，就不收。
+
+新鲜的是小括号后面那半句，`thing is Olive`。普通的函数答一声对或者不对，检查员听不懂你问的是什么。写成这样，等于告诉它：我点头了，你就可以当它是橄榄。所以 `if` 里面，`thing.pits` 能直接用。这种函数叫类型守卫（type guard）。
+
+### 来的也可能不是罐头
+
+还有一种情况，拆开包裹，里面是封道歉信。新建 `sorry.ts`：
+
+```ts
+const letter = Response.json({ note: '卖完了' }, { status: 404 });
+
+console.log(letter.ok, letter.status);
+console.log(await letter.json());
+
+export {};
+```
+
+打印出来：
+
+```text
+false 404
+{ note: '卖完了' }
+```
+
+信也是好好的 JSON，读得出来，一点错都不报。`fetch` 也是这个脾气，对方回了 404 或者 500，它觉得信送到了，活就干完了。只有压根没连上，它才抛出错误。
+
+所以收件的顺序是：先看信封，`response.ok`；再看里面的东西对不对得上。
+
+### 在门口查，只查一次
+
+每次炒菜之前都开一罐检查，也不用。货到的时候在门口看一遍，对的搬进厨房，往后就都是认得的橄榄，谁用谁放心。
+
+哪些算门口？接口是一处，自己人寄的也算。后端是隔壁同事写的，可他们上星期发了新版，你没有。除了接口，你的页面上还开着几扇门，自己走一圈数数，多半比想的多。
+
+看出不对，就大声说出来。悄悄补一个 0，后面的人看见的是“没有核”，那还不如不查。
+
+### 一样一样问，太啰唆
+
+一颗核要问四句，一份有十五项的订单，得问上半天。所以很多项目用现成的，比如 [Zod](https://zod.dev/basics)。写一份“橄榄长什么样”，它既拿去查，又顺手给你一个类型，标签和里面的东西，从此出自同一张纸。
+
+用不用它，门口那一下都省不掉。守卫也是人写的，漏问一句，他照样点头。到时候谁会发现？练习的最后一步，就是去漏一句试试。
+
 ## 主题 · 从接口来的数据，类型信得过吗
 
 ### 开始前问

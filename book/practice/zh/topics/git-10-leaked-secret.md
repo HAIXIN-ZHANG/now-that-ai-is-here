@@ -6,6 +6,104 @@ time: 约 30 分钟
 out: 一张自己的“密钥泄露了怎么办”步骤单
 checked: 2026-12-24
 ---
+## 讲解
+
+搬新家，领到钥匙那天，拍了张照片发出去：有家了！
+
+很快有人留言：“齿都拍清楚了，快删。”
+
+删了。前后三分钟，十一个人看过。照着一张清楚的照片，是配得出钥匙来的。
+
+### 要是你这会儿手里就有一把真的
+
+先别往下读。密钥是在哪个网站领的，就去哪个网站，把旧的作废，再领一把新的。公司的东西，马上告诉管它的人。别把它贴给 AI，问要不要紧。
+
+办完了再回来。后面讲的那些，都不急。
+
+### 你删的是自己这一张
+
+现在用一把假的，看看为什么要这么急。仍旧不连网，用几个文件夹来演。在 `practice` 里：
+
+```text
+$ mkdir new-home && cd new-home
+$ pwd
+/Users/lin/practice/new-home
+```
+
+末尾是 `new-home`，再往下。已经有一个，就换名字。
+
+`web.git` 当作网上那份，`mine` 是你的电脑。密钥是编的，练习里永远只用编的。除了 `empty repository` 那句，`clone` 和 `cd` 有一步报错，就先停下，别接着敲：
+
+```text
+$ git init -q --bare -b main web.git
+$ git clone -q web.git mine
+warning: You appear to have cloned an empty repository.
+$ cd mine
+$ git config user.name "New Home"
+$ git config user.email "home@example.org"
+$ echo "搬家啦" > README.md
+$ echo "fake-front-door-key" > key.txt
+$ git add .
+$ git commit -qm "有家了"
+$ git push -q -u origin main
+$ cd ..
+```
+
+就在这时候，有个路过的人顺手抄了一份：
+
+```text
+$ git clone -q web.git passer-by
+```
+
+三分钟后，你发现了，赶紧删掉，再推一次：
+
+```text
+$ cd mine
+$ git rm -q key.txt
+$ git commit -qm "删掉钥匙"
+$ git push -q
+$ ls
+README.md
+$ cd ..
+```
+
+你这边干干净净，只剩 `README.md`。网页上点开，也看不见钥匙了。去看看路过的那位：
+
+```text
+$ cat passer-by/key.txt
+fake-front-door-key
+```
+
+还在。你推了什么，他不用知道，也不用理。
+
+而且你自己这边，也只是看着干净。删除是新的一次提交，前面那次一个字没动，练习里你会亲手把它翻出来。
+
+### 把历史也改了，行不行
+
+有办法把历史从头改写，让那次提交像没有过一样。很多人忙了一个晚上，忙的就是这个。
+
+可它改得到的，是你手里的，和网上那一份。路过的人的抽屉，你打不开。[GitHub 自己的说明](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)也讲，改写以后，那些提交在别人抄走的副本里、在 fork 里，都可能还在，网站缓存过的页面和 pull request 里，也可能还翻得到。
+
+改写历史还会惊动所有人，大家手里的都跟网上对不上了。这种活，找有经验的人一起做。
+
+换锁就不一样。锁一换，那十一个人手里的照片，就只是一张照片。同一份说明里还写着，密钥作废以后，通常就用不着再去改历史了。
+
+### 换锁以前，想想谁还拿着旧的
+
+有一个人，你多半会忘记，就是你自己。你的网站也在用这把钥匙开门。旧的一作废，它就进不去了。所以新的领到手，要记得给它也送一把。
+
+别的步骤，练习里请你自己排一张单子。真出事的时候，手是抖的，那会儿再想，容易先去擦桌子。
+
+### 有人替你看着门
+
+往公开的仓库推的时候，GitHub 会先看一眼，像是密钥的，就拦下来不收。这叫推送保护，个人账号默认是开着的。
+
+它认得的是有固定样子的那些，很多大网站发的密钥都有特别的开头。你自己编的一串密码，它看不出来。它要是真拦了你，别急着叫它放行，先看看拦下的是什么。
+
+自己能做的，前面有两篇各讲过一样，一样在第一次提交之前，一样在每次提交之前。
+
+锁匠半小时就到了。换完，他把新钥匙放在我手心里，我又拍了一张照片。拍的是门。
+
 ## 主题 · 密钥不小心推上去了，怎么办
 
 ### 开始前问

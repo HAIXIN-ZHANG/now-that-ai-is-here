@@ -7,6 +7,86 @@ out: 一个隔着几层也拿得到的“大字”开关
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+“前方到站，苏州。”
+
+车头里一个人说了一句，十六节车厢都听见了。没有人从第一节走到第十六节，一个座位一个座位地告诉过去。
+
+想下车的人抬了抬头。别的人接着睡。
+
+### 一个一个地传
+
+组件之间，平常是另一种样子。最上面知道的事，要让最里面知道，就写成 props，交给下一层，再交给下一层。
+
+两三层，这样最清楚，顺着代码一看就知道谁给了谁。层数多了，中间那些组件就成了传话的：自己用不着，只是接过来，再递出去。
+
+### 装一只喇叭
+
+```jsx
+import { createContext, useContext, useState } from 'react';
+
+const StopContext = createContext('广播还没开');
+
+function Passenger({ name, to }) {
+  const stop = useContext(StopContext);
+  return <li>{name}：{stop === to ? '该下车了' : '再睡会儿'}</li>;
+}
+
+function Carriage() {
+  return (
+    <ul>
+      <Passenger name="戴帽子的" to="苏州" />
+      <Passenger name="抱西瓜的" to="上海" />
+    </ul>
+  );
+}
+
+export default function Train() {
+  const [stop, setStop] = useState('南京');
+
+  return (
+    <StopContext value={stop}>
+      <button onClick={() => setStop('苏州')}>到苏州</button>
+      <button onClick={() => setStop('上海')}>到上海</button>
+      <Carriage />
+    </StopContext>
+  );
+}
+```
+
+按“到苏州”，戴帽子的该下车了。按“到上海”，轮到抱西瓜的。存成 `react-signup` 里的 `src/Train.jsx`，`main.jsx` 里的 `./App.jsx` 换成 `./Train.jsx`，看完换回来。没有项目的，练习开头会建。
+
+三处合起来，就是一次广播：
+
+- `createContext` 定下一个频道，写在组件外面，大家都够得着。
+- `<StopContext value={stop}>` 是喇叭，套在里面的，不管隔了几层，都听得见。
+- `useContext(StopContext)` 是有人竖起耳朵，听的是这个频道现在的值。
+
+`Carriage` 从头到尾没有提过到站的事。再加一节车厢、再隔一层行李架，也不用改它。
+
+### 让乘客也能按铃
+
+想让最里面的人也能改，没有新招：把改的办法一起广播下去，`value` 里放一个对象，既有现在的值，也有一个函数。
+
+值一变，所有竖着耳朵的组件都会重新跑一遍。报站，一站一次，没关系。要是广播车速，一秒变几回，整列火车就别想睡了。
+
+### 方便，也有代价
+
+`Passenger` 单独拿出来，放到一个没有喇叭的地方，它就听不到站名了。看它的 props，也看不出它还靠着一个频道。用 props 传，啰嗦是啰嗦，什么都摆在明面上。
+
+所以先想想，是不是真有那么多人要听。只有一个人要听，中间隔着三层，可以试试前面用过的 `children`：在上面就把那个人写好，整个递进去，中间几层让个位置就行。
+
+适合上广播的，多半是全车都可能用到、又不常变的，比如页面用哪种语言。手里别的东西该不该上，拿这两条去量一量，练习最后一步有三样等着你。
+
+### 没听见
+
+| 看到的 | 多半是 |
+|---|---|
+| 同一个组件里，又装喇叭又听，听不到自己的 | `useContext` 从自己的上面开始找，不看自己 `return` 的东西。手里本来就有那个值，直接用。 |
+| 值是 `undefined` | 喇叭装了，忘了写 `value`。 |
+| 换了一个文件就听不到 | 两边各写了一次 `createContext`，成了两个频道。只在一处写，别处引入。 |
+
 ## 主题 · Context：不用一层层传
 
 ### 开始前问

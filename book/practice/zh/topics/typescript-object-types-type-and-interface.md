@@ -7,6 +7,119 @@ out: 一个有名字的 Course 类型，和一门多一项的线上课
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+楼道里贴了张寻狗启事。白的，胖，叫馒头，见人就笑。照片拍得很好，它真的在笑。
+
+底下没写电话。
+
+二楼有人见过馒头，站在启事前面看了一会儿，走了。
+
+### 没人说过启事要有什么
+
+存成 `poster.ts`，放在 `ts-notes` 里，就是《为什么要类型，怎么跑起来》开头建的那个文件夹：
+
+```ts
+function read(poster) {
+  return `${poster.pet}，请打 ${poster.phone}`;
+}
+
+const lost = { pet: '馒头', look: '白，胖' };
+console.log(read(lost));
+```
+
+跑一次，再请检查员读一遍：
+
+```text
+$ node poster.ts
+馒头，请打 undefined
+$ npx tsc --noEmit poster.ts
+poster.ts:1:15 - error TS7006: Parameter 'poster' implicitly has an 'any' type.
+```
+
+它没提电话的事。它说的是，你递进来的这张 `poster`，我不知道该长什么样。不知道该有几行，当然看不出少了一行。
+
+### 印一叠空白的启事
+
+那就先印一张空白的，上面留好格子。把 `poster.ts` 整个换成这样：
+
+```ts
+type Poster = {
+  pet: string;
+  look: string;
+  phone: string;
+};
+
+function read(poster: Poster) {
+  return `${poster.pet}，请打 ${poster.phone}`;
+}
+
+const lost: Poster = { pet: '馒头', look: '白，胖' };
+console.log(read(lost));
+```
+
+`type Poster` 只是给这张空表起个名字，不会变出一只狗，也不会在程序跑的时候留下什么。用它的地方，冒号后面写上名字就行。
+
+```text
+$ npx tsc --noEmit poster.ts
+poster.ts:11:7 - error TS2741: Property 'phone' is missing in type '{ pet: string; look: string; }' but required in type 'Poster'.
+```
+
+`missing`，少了；`required`，非有不可。手还没离开墙，就有人在旁边说：电话没写。
+
+名字写错也一样。把第 11 行换成：
+
+```ts
+const lost: Poster = { pet: '馒头', look: '白，胖', phnoe: '0491 570 156' };
+```
+
+```text
+$ npx tsc --noEmit poster.ts
+poster.ts:11:48 - error TS2561: Object literal may only specify known properties, but 'phnoe' does not exist in type 'Poster'. Did you mean to write 'phone'?
+```
+
+它连你想写什么都猜到了。
+
+### 多写一行“必有重谢”
+
+主人着急，加了酬金。这一行，空表上没有。把第 11 行换成：
+
+```ts
+const thanks = { pet: '馒头', look: '白，胖', phone: '0491 570 156', reward: 500 };
+```
+
+最后一行改成 `console.log(read(thanks));`，它不吭声，照收。
+
+`read` 要的三行都在，多出来一行，不碍它的事。TypeScript 比的是上面有哪几行，不看这张纸是谁印的。隔壁贴的寻猫启事，只要也有这三行，照样读得出来。
+
+那刚才的 `phnoe` 也是多出来的一行，怎么就拦下了？
+
+因为那是当场写的。你手里拿着笔，对着一张 `Poster` 空表，写了个表上没有的格子，十有八九是手滑。而 `thanks` 是早就写好的一样东西，它有别的行，大概有它的道理。同样多一行，刚写出来的查得严，拿现成的来查得松。
+
+### 印表的两种机器
+
+看别人的代码，会碰到另一种写法：
+
+```ts
+interface Poster {
+  pet: string;
+  look: string;
+  phone: string;
+}
+```
+
+没有等号，别的都一样，用起来也一样。要在旧表上添一行，两边各有各的说法：
+
+| 想做的事 | `interface` | `type` |
+|---|---|---|
+| 在 `Poster` 上添一行酬金 | `interface Paid extends Poster { reward: number }` | `type Paid = Poster & { reward: number }` |
+| 同一个名字写两遍 | 不报错，两张表悄悄合成一张 | 报错，名字重复了 |
+| 写“这个或者那个” | 写不了 | `type Id = string \| number` |
+
+最要紧的是第二行。隔了三百行，有人又写了一个 `interface Poster`，从此每张启事都多了一格非填不可的，而他只是想印一张演唱会的海报。
+
+两种都有人用，都没有错。项目里原来用哪种，就接着用哪种。
+
 ## 主题 · 对象类型：type 和 interface
 
 ### 开始前问

@@ -12,7 +12,11 @@ const pressable = (page: Page) => page.evaluate(() => {
     .map(control => {
       const box = control.getBoundingClientRect(), after = getComputedStyle(control, '::after');
       const past = (value: string) => after.content !== 'none' && after.position === 'absolute' ? Math.min(0, parseFloat(value) || 0) : 0;
+      // A list that scrolls hides the rows outside its frame, so only what it shows can lie over something else.
+      const frames = [];
+      for (let up = control.parentElement; up; up = up.parentElement) if (/auto|scroll/.test(getComputedStyle(up).overflowY) && up !== document.body && up !== document.documentElement) frames.push(up.getBoundingClientRect());
       return {
+        shownTop: Math.max(...frames.map(({ top }) => top), box.top + past(after.top)), shownBottom: Math.min(...frames.map(({ bottom }) => bottom), box.bottom - past(after.bottom)),
         name: control.textContent.trim().slice(0, 30), left: box.left, right: box.right, top: box.top + past(after.top), bottom: box.bottom - past(after.bottom),
         // A title whose link covers the picture of its book is as tall as that picture.
         covers: after.content !== 'none' && after.aspectRatio !== 'auto', header: !!control.closest('header, .reader-dock'),
@@ -30,7 +34,7 @@ test('on a phone everything that can be pressed is 44px tall, and no two of them
     // What stands still over the page is above its text on purpose.
     const placed = controls.filter(({ header, covers }) => !header && !covers);
     const shared = placed.flatMap((one, i) => placed.slice(i + 1)
-      .filter(other => Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 1.5 && Math.min(one.right, other.right) - Math.max(one.left, other.left) > 1.5)
+      .filter(other => Math.min(one.shownBottom, other.shownBottom) - Math.max(one.shownTop, other.shownTop) > 1.5 && Math.min(one.right, other.right) - Math.max(one.left, other.left) > 1.5)
       .map(other => one.name + ' / ' + other.name));
     expect(shared, where + ': one over another').toEqual([]);
   };
@@ -44,6 +48,8 @@ test('on a phone everything that can be pressed is 44px tall, and no two of them
 
   await open(page, topic);
   await page.locator('.topic-contents summary').tap();
+  // The list scrolls to this topic by itself, a moment after it opens.
+  await expect.poll(() => page.locator('.topic-contents-list').evaluate(list => list.scrollTop)).toBeGreaterThan(0);
   await check('contents of a topic');
 
   await open(page, chapter);

@@ -77,8 +77,15 @@ test('going on skips known topics and starts over before giving up', () => {
   for (const list of practiceLists.filter(list => list.shared)) assert.equal(listState(list), 'written', list.slug);
 });
 
+// Real checklists get finished, so an unfinished one is put together here.
+const [firstOfGit] = practiceList('git-and-github').topics;
+const halfWritten = { ...practiceList('git-and-github'), topics: [firstOfGit, { ...firstOfGit, id: 'not-written-yet' }] };
+
 test('a checklist says whether it can be followed yet', () => {
-  assert.deepEqual(['javascript', 'debugging', 'aws', 'fastapi'].map(slug => listState(practiceList(slug))), ['written', 'written', 'started', 'empty']);
+  // Lists fill up while topics are being written, so only a finished one is named.
+  assert.equal(listState(practiceList('javascript')), 'written');
+  assert.equal(listState({ ...halfWritten, topics: halfWritten.topics.slice(1) }), 'empty');
+  assert.equal(listState(halfWritten), 'started');
 });
 
 test('the first push replaces the made-up email from the first commit', () => {
@@ -179,8 +186,9 @@ test('the text of a topic never reaches its prompt', () => {
   assert.deepEqual(splitTopicText(`## 讲解\n\n${text}\n\n${prompt}`), { text, prompt });
   assert.deepEqual(splitTopicText(prompt), { text: null, prompt });
   assert.throws(() => splitTopicText(prompt + '\n## 讲解\n\n' + text), /must be the first heading/);
-  const written = readdirSync('book/practice/zh/topics').map(file => practiceTopic(file.replace(/\.md$/, ''))!).filter(topic => topic.text);
-  assert.ok(written.length > 0);
+  const written = readdirSync('book/practice/zh/topics').map(file => practiceTopic(file.replace(/\.md$/, ''))!);
+  // Every topic explains itself before the reader starts the work.
+  assert.deepEqual(written.filter(topic => !topic.text).map(topic => topic.id), []);
   for (const { id, prompt } of written) assert.ok(!prompt.includes('## 讲解') && prompt.includes('\n## 主题'), id);
 });
 
@@ -234,8 +242,7 @@ test('overview prompts carry the same route as the page', () => {
 test('stage times add up only when every topic has an estimate', () => {
   const git = practiceList('git-and-github');
   assert.equal(stageTime(git, stagesOf(git)[0]), '约 1 小时 55 分钟');
-  const aws = practiceList('aws');
-  assert.equal(stageTime(aws, stagesOf(aws)[0]), null);
+  assert.equal(stageTime(halfWritten, stagesOf(halfWritten)[0]), null);
 });
 
 test('saved practice tolerates missing, broken and unexpected data', () => {
@@ -266,4 +273,28 @@ test('the landing page directions lead to real paths and count their written top
     assert.equal(count, expected + (name === '后端' ? ' 个基础主题' : ' 个主题'), name);
   }
   assert.throws(() => writtenTopicsOn('no-such-path'), /Unknown practice path/);
+});
+
+test('both S3 exercises condition uploads and deletes on the recorded object', () => {
+  for (const id of ['aws-s3-files-and-static-pages', 'aws-cloudfront-and-domain-names']) {
+    const { prompt } = practiceTopic(id)!;
+    const commands = prompt.match(/aws s3api (?:put|delete)-object [^`\n]+/g) ?? [];
+    assert.ok(commands.some(command => command.includes('put-object ')), id);
+    assert.ok(commands.some(command => command.includes('delete-object ')), id);
+    for (const command of commands) {
+      assert.match(command, command.includes('delete-object ') ? / --if-match / : / --if-(?:none-)?match /, id);
+    }
+    assert.doesNotMatch(prompt, /aws s3 rm |aws s3 rb [^`\n]*--force/, id);
+  }
+});
+
+test('AWS preflight keeps ECS failures visible and checks all alarm types', () => {
+  const ecs = practiceTopic('aws-run-a-backend-in-containers')!.prompt;
+  const lookup = ecs.match(/aws ecs describe-services [^`\n]+/)?.[0];
+  assert.ok(lookup);
+  assert.doesNotMatch(lookup, /--query/);
+  const watch = practiceTopic('aws-cloudwatch-read-logs-and-set-alarms')!.prompt;
+  const beforeWrite = watch.split('aws cloudwatch put-metric-alarm')[0]!;
+  const types = beforeWrite.match(/--alarm-types ([A-Za-z ]+)/)?.[1]?.trim().split(/ +/);
+  assert.deepEqual(types?.sort(), ['CompositeAlarm', 'LogAlarm', 'MetricAlarm']);
 });

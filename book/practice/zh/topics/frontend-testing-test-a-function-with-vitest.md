@@ -7,6 +7,164 @@ out: 一组存一下就自动跑的测试，算钱和算日子都管
 where: react-signup
 checked: 2026-12-26
 ---
+## 讲解
+
+行李转盘上，一只黑箱子慢慢转过来。
+
+大小对，轮子对，把手上也系着红绳。你提起来走到门口，后面有人追上来，说那是他的。
+
+### 一样的，和同一只
+
+存成 `case.mjs`，敲 `node case.mjs`，后面几段也一样，各存各的名字：
+
+```js
+const mine = { colour: 'black', ribbon: 'red' };
+const his = { colour: 'black', ribbon: 'red' };
+const again = mine;
+
+console.log(Object.is(mine, his));
+console.log(Object.is(mine, again));
+```
+
+打印出来：
+
+```text
+false
+true
+```
+
+里面一模一样，还是两只箱子。
+
+写测试时天天要问“对不对得上”，所以得先想好，你问的是哪一种。在 Vitest 里，两种问法各有名字：`toBe` 问的是不是同一只，`toEqual` 打开箱子，一件件比里面的东西。
+
+数字、文字、真假，没有这个麻烦，3 就是 3，用 `toBe`。函数交出来的要是个新做的对象或者数组，那永远是另一只箱子，用 `toEqual`。
+
+### 它替你做的事
+
+Vitest 听着像很大的机器。它最里面那点活，自己写也就十来行：
+
+```js
+function test(name, run) {
+  try {
+    run();
+    console.log('过了：', name);
+  } catch (error) {
+    console.log('没过：', name);
+    console.log('  ', error.message);
+  }
+}
+const expect = (got) => ({
+  toBe(want) {
+    if (Object.is(got, want)) return;
+    throw new Error(`要 ${want}，来的是 ${got}`);
+  },
+});
+
+const fee = (kilos) => (kilos > 23 ? 60 : 0);
+test('23 公斤不收钱', () => expect(fee(23)).toBe(0));
+test('24 公斤收 60', () => expect(fee(24)).toBe(80));
+```
+
+打印出来：
+
+```text
+过了： 23 公斤不收钱
+没过： 24 公斤收 60
+   要 80，来的是 60
+```
+
+给每件事起个名字，跑一遍，出了错接住，说清楚要的是什么，来的是什么，再去跑下一件。第二条是故意写错的，名字说 60，里面写了 80。
+
+真的那个，还会自己找文件，下面这段取名叫 `fee.test.js`，它就认得。你存一次，它就重跑一次。写出来差不多一个样，只是 `test` 和 `expect` 从它那儿拿。这一段要先装好 Vitest 才跑得起来，练习里会装：
+
+```js not-run
+import { expect, test } from 'vitest';
+import { fee } from './fee.js';
+
+test('24 公斤收 60', () => {
+  expect(fee(24)).toBe(60);
+});
+```
+
+没过的时候，先找两个词。`Expected` 是你写的那个“该是”，`Received` 是真的来的那个。看反了，会对着好好的代码改一下午。
+
+### 秤说 6.8999999999999995
+
+三只小包，每只 2.3 公斤：
+
+```js
+console.log(2.3 * 3);
+console.log(2.3 * 3 === 6.9);
+console.log(Math.round(2.3 * 1000) * 3);
+```
+
+打印出来：
+
+```text
+6.8999999999999995
+false
+6900
+```
+
+电脑用二进制记小数，2.3 在里面写不尽，好比三分之一写成 0.333。差得极小，可 `toBe` 是个死心眼，差一点也算不一样。
+
+重量这类本来就是量出来的数，用 `toBeCloseTo(6.9)`，差不多就算对。钱不行，钱没有差不多。先换成最小的那个单位，都用整数算，要给人看的时候再换回来。
+
+### 该拦下来的，也要试
+
+规矩说一件行李最多 32 公斤，再重就不收，函数会抛出错误。想试它真的拦不拦，手一快就写成这样：
+
+```js
+const checkIn = (kilos) => {
+  if (kilos > 32) throw new Error('太重了');
+  return '收下';
+};
+const throwsError = (run) => {
+  try { run(); return false; } catch { return true; }
+};
+
+console.log(throwsError(() => checkIn(40)));
+try {
+  console.log(throwsError(checkIn(40)));
+} catch (error) {
+  console.log('还没开始问，就先炸了：', error.message);
+}
+```
+
+打印出来：
+
+```text
+true
+还没开始问，就先炸了： 太重了
+```
+
+差别在那个 `() =>`。带着它，交过去的是一件还没做的事，对方准备好了再做。不带，箱子当场就砸在你自己脚上，轮不到对方来看。Vitest 里的写法是 `expect(() => checkIn(40)).toThrow('太重了')`，箭头不能省。
+
+### 今天过，明天不过
+
+行李寄存，过了夜要加钱。函数里悄悄看了一眼现在几点，这样的测试，写的时候是绿的，第二天早上来上班，红了，谁也没动过代码。
+
+让看表这件事摆到明面上来，当个参数递进去：
+
+```js
+const nights = (left, now = new Date()) =>
+  Math.floor((now - left) / (24 * 60 * 60 * 1000));
+
+const left = new Date('2026-03-01T09:00:00Z');
+const now = new Date('2026-03-03T10:00:00Z');
+console.log(nights(left, now));
+```
+
+打印出来：
+
+```text
+2
+```
+
+平时不递，它自己看表。测试的时候递一个写死的进去，哪年哪月来跑，都是两晚。
+
+有的函数不归你管，参数加不进去，它还是要自己看表。那怎么办，练习最后一步会问。
+
 ## 主题 · 用 Vitest 测一个函数
 
 ### 开始前问
@@ -88,7 +246,7 @@ export function daysLeft(startsOn) {
     expect(priceFor(1)).toBe({ people: 1, total: 19.9 });
   });
   ```
-- 提示：① 文件叫 `src/price.test.js`，名字里要有 `.test.`。 ② 不过的时候，看它说的 Expected 和 Received。 ③ 看着一模一样却不过，想想两个对象是不是同一个。
+- 提示：① 文件叫 `src/price.test.js`，名字照抄，Vitest 靠它认出这是测试。 ② 不过的时候，看它说的 Expected 和 Received。 ③ 看着一模一样却不过，想想两个对象是不是同一个。
 - 过关前问：那什么时候用 `toBe`？
 - 参考答案：比数字、文字、真假这些的时候。`toBe` 比的是同一个东西，`toEqual` 比的是里面的内容。
 
@@ -123,7 +281,7 @@ export function daysLeft(startsOn) {
 
 ### 常见错误（只给 AI 看）
 
-- 文件名没有 `.test.`，它说找不到测试。
+- 它说找不到测试，先看文件名是不是 `price.test.js`。
 - 不过就把 Expected 改成 Received 的数，错的也变成“对”的了。
 - 一个测试里查十件事，前面一件不过，后面的都看不到。
 

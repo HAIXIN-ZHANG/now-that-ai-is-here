@@ -6,6 +6,98 @@ time: 约 30 分钟
 out: 一个不用鼠标也报得上名的页面
 checked: 2026-12-25
 ---
+## 讲解
+
+停电了。你扶着墙，往厕所走。
+
+摸到一个门框，是卧室。再往前，又一个，是书房。
+
+平时三步就到的地方，这回要一扇一扇地数过去。
+
+### 一扇一扇地数
+
+不用鼠标的人，在网页上就是这么走的。按一下 Tab，到下一样能用的东西。Shift 加 Tab，往回退一样。走到了，回车或者空格，推门。
+
+新建一个空文件夹，存成 `hall.html`，用浏览器打开：
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>走廊</title>
+<style>
+  body { margin: 40px; font-family: system-ui, sans-serif; }
+  .hall { display: flex; gap: 16px; }
+  .hall > * {
+    padding: 40px 16px; border: 2px solid #5a4632;
+    background: #f1e7da; color: #2e2419; font: inherit;
+  }
+  .toilet { order: -1; }
+</style>
+<div class="hall">
+  <button>卧室</button>
+  <div class="painted">储藏室</div>
+  <button>书房</button>
+  <button class="toilet">厕所</button>
+</div>
+<pre>还没开始走</pre>
+<script>
+  const painted = document.querySelector('.painted');
+  painted.onclick = () => alert('进去了');
+  document.addEventListener('focusin', (event) => {
+    document.querySelector('pre').textContent =
+      '摸到：' + event.target.textContent;
+  });
+</script>
+</html>
+```
+
+点一下地址栏，把手从鼠标上拿开，一直按 Tab。下面那行字，会说你摸到了哪一扇。（在 Mac 上用 Chrome 试，Safari 平时会跳过一些东西。）
+
+现在摸到的这一样，叫焦点（focus）。浏览器在它外面画了一圈框，等于是黑地里手指头碰到的那一下凉。
+
+### 有一扇门是画上去的
+
+卧室，书房，厕所。少了一扇，储藏室。
+
+用鼠标点它，好好的，弹出一句“进去了”。用手摸过去，是平的。那不是门，是有人在墙上画了一扇，画得很像。
+
+`<div>` 就是墙。给它涂上颜色，加上边框，再加一个点击，看着和旁边的门没有差别，可 Tab 从它上面滑过去，停都不停。
+
+画的人自己不会发现，因为他一直开着灯。
+
+要一扇真的门，最省事的是别自己画。能推的，就用本来就是门的东西，网页上现成的那扇叫 `<button>`。
+
+### 厕所在左边，手却最后才摸到
+
+还有一件怪事。屏幕上，厕所在最左边，头一个。按 Tab，它最后才来。
+
+样式里那句 `order: -1`，把它挪到了最前面，挪的只是看上去的位置。Tab 不看样子，它照着 HTML 里写的先后走，那里厕所排在末尾。
+
+眼睛说往左，手往右去了。走廊里只有四扇，还能忍。一页上有四十样东西，焦点一会儿跳到这儿，一会儿跳到那儿，人就晕了。
+
+所以想让什么先来，就在 HTML 里把它写在前面，样式不要去插队。
+
+### 把那圈框去掉的人
+
+那圈框，有人嫌不好看，在样式里写一句 `outline: none`，就没了。
+
+门都还在，也推得开，只是手指头麻了，摸到什么都没感觉。你按了七下 Tab，不知道自己在哪一扇前面，也就不敢推。
+
+嫌它丑，换一个好看的框，别拿走。
+
+### 停电的不只你一个
+
+有人手抖，鼠标停不住。有人看不见屏幕上的箭头。有人胳膊吊着石膏，下个月就好了。也有人手快，填表的时候，懒得把手从键盘上挪开。
+
+检查起来也不费事，五分钟，从地址栏开始，一路按到底。每按一下，问自己三句：
+
+- 我现在在哪儿，看得出来吗？
+- 该到的，都到得了吗？
+- 到了，推得开吗？
+
+第三句常常被忘掉。摸到门就走了，没有试过把手。
+
 ## 主题 · 只用键盘走一遍
 
 ### 开始前问

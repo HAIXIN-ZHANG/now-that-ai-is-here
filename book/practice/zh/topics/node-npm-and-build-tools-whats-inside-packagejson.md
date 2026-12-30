@@ -6,6 +6,122 @@ time: 约 25 分钟
 out: 一份每行都说得出用处的 package.json
 checked: 2026-12-25
 ---
+## 讲解
+
+公园里跑来一条狗，身边没有人。你蹲下来，翻过它脖子上的牌子：
+
+“我叫馒头。会坐下。别给巧克力。”
+
+三行字，你就知道怎么跟它相处了。
+
+### 给项目也挂一块
+
+先建一个空文件夹，走进去：
+
+```text
+$ cd ~
+$ mkdir park && cd park
+$ pwd
+/Users/lin/park
+```
+
+末尾是 `park` 再往下走。说 `File exists` 的，换个名字，把这几行再敲一遍，后面的文件都放进你起的那个。
+
+第一个文件叫 `package.json`，名字不能改，npm 只认这个：
+
+```json
+{
+  "name": "mantou",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "hello": "node hello.js",
+    "sit": "node sit.js"
+  }
+}
+```
+
+第二个存成 `hello.js`，只有一行：
+
+```js not-run
+console.log('汪，我叫馒头');
+```
+
+`sit.js` 先不建。
+
+### 牌子上的字，是写给几个人看的
+
+- **`name`**：它叫什么。小写，不留空格。
+- **`private`**：这是我家的狗，不送人。npm 能把一个文件夹发布给全世界用，写上这一句，手滑也发不出去。
+- **`type`**：写给 Node.js。`module` 是说，这里的 `.js` 用 `import` 那一套写法。
+- **`engines`**：它吃什么。这里说的是 22 或者更新的 Node.js。
+- **`scripts`**：它听得懂的口令。左边是口令，右边是真正要做的动作。
+
+以后还会多出一两份名单，写着这个项目靠哪些别人的包，那是装包的时候 npm 替你添的。
+
+### 喊口令
+
+站在这个文件夹里喊一声：
+
+```text
+$ npm run hello
+
+> hello
+> node hello.js
+
+汪，我叫馒头
+```
+
+带尖括号的两行是 npm 在复述，说它听到了什么，打算做什么。最后一行才是程序自己说的。
+
+不知道它会什么，就只喊 `npm run`，后面空着：
+
+```text
+$ npm run
+Scripts available in mantou via `npm run`:
+  hello
+    node hello.js
+  sit
+    node sit.js
+```
+
+接手一个陌生的项目，这是最省事的头一句话。npm 旧一点的话，头一行写的是 `npm run-script`，是同一句。
+
+### 它没动，有两种没动
+
+喊一个它没学过的：
+
+```text
+$ npm run roll
+npm error Missing script: "roll"
+```
+
+再喊一个牌子上明明写着的：
+
+```text
+$ npm run sit
+Error: Cannot find module '/Users/lin/park/sit.js'
+```
+
+第二次的报错长得多，这是中间要紧的那一行。
+
+头一回，它没听过这个口令，去看牌子。第二回，口令听懂了，也照着去做了，可是 `sit.js` 不在，去看文件。两次都是没动，要找的地方不一样。
+
+### 牌子写花了
+
+这个文件是 JSON，比平时写的 JavaScript 讲究。名字和字都得用双引号，不能写注释，多一个逗号也不行。把 `"mantou"` 两边换成单引号试试：
+
+```text
+$ npm run hello
+npm error code EJSONPARSE
+npm error JSON.parse Invalid package.json: JSONParseError: Unexpected token "'" (0x27), ..."  "name": 'mantou',
+```
+
+`EJSONPARSE` 就是说，牌子上的字认不出来。牌子认不出来，什么口令都不灵，不管那个口令写得多对。后面跟着的，是它读到哪儿读不下去的。改回双引号，它又会打招呼了。
+
+还有一种，它说 `Could not read package.json`，后面跟着 `no such file or directory`。那是你站错了地方，面前根本没有狗。先 `pwd`。
+
 ## 主题 · package.json 里有什么
 
 ### 开始前问

@@ -6,6 +6,105 @@ time: 约 25 分钟
 out: 一个自己写的、敲名字就能用的命令
 checked: 2026-12-25
 ---
+## 讲解
+
+酒店客人要一把熨斗。前台手里有张单子，写着熨斗可能在哪几间储物间，他就照着一间一间去翻，翻到第一把就拿上来，后面的不看了。
+
+上个月，地下室新买了三把。没人把“地下室”添到单子上。于是酒店里明明有新熨斗，客人拿到的总是二楼那把漏水的。
+
+### 命令，是躺在某个文件夹里的文件
+
+你在终端里敲的 `git`、`node`、`ls`，大多是一个个文件，有人把它们放在了某个地方。自己也可以做两把。先盖一间空的酒店，走进去，看一眼门牌：
+
+```text
+$ cd ~
+$ mkdir hotel && cd hotel
+$ pwd
+/Users/lin/hotel
+```
+
+最后那行的末尾是 `hotel`，才算进了门。要是说 `File exists`，那是已经有一间同名的了，你还站在街上。先别往下敲，换个名字，把这几行再来一遍，后面看到 `hotel`，都当成你起的那个。
+
+进了门，再放熨斗：
+
+```text
+$ mkdir floor2 basement
+$ printf '#!/bin/sh\necho "old iron, floor 2"\n' > floor2/iron
+$ printf '#!/bin/sh\necho "new iron, basement"\n' > basement/iron
+```
+
+每个 `iron` 里只有两行，第一行说这个文件该交给谁去读，第二行印一句话。敲它的名字：
+
+```text
+$ iron
+zsh: command not found: iron
+```
+
+Git Bash 里写成 `bash: iron: command not found`，一个意思。电脑上现在有两把，它说没听说过。
+
+### 它只翻单子上的
+
+那张单子叫 PATH，里面是一串文件夹，中间用冒号隔开。敲 `echo "$PATH" | tr ':' '\n'`，会一行一个列出来。你敲一个名字，shell 就从头一个文件夹翻起，找到就停；整张单子翻完都没有，才说 `command not found`。它不会去翻别的地方。
+
+`floor2` 和 `basement` 都不在上面。
+
+要是你自己知道东西在哪，就不用劳驾这张单子。名字里只要有一个斜杠，shell 就当它是一条路，直接去那儿拿：
+
+```text
+$ floor2/iron
+zsh: permission denied: floor2/iron
+```
+
+拿是拿到了，又卡住了。文件默认只能看，不能当程序跑，得先准许它，`chmod +x` 就是干这个的。Git Bash 里没有这一关，多半已经直接跑起来了。
+
+```text
+$ chmod +x floor2/iron basement/iron
+$ floor2/iron
+old iron, floor 2
+```
+
+### 添两间，看谁排在前面
+
+把两个文件夹添到单子末尾，再只敲名字：
+
+```text
+$ export PATH="$PATH:$(pwd)/floor2:$(pwd)/basement"
+$ iron
+old iron, floor 2
+$ type -a iron
+iron is /Users/lin/hotel/floor2/iron
+iron is /Users/lin/hotel/basement/iron
+```
+
+`$PATH` 是原来那张单子，`$(pwd)` 是你现在站的地方，合起来就是“原来的照旧，后面再加两间”。现在走到哪个文件夹，`iron` 都能用。
+
+`type -a` 会把单子上每一把都报出来，按翻到的先后排。两把都在，拿到的是二楼那把，因为它在前面。把地下室提到最前面：
+
+```text
+$ PATH="$(pwd)/basement:$PATH"
+$ iron
+new iron, basement
+```
+
+新的那把一直都在，差的只是排队的位置。装了新版本，敲出来还是旧的，也先用 `type -a` 看一眼，是不是有两个。
+
+### 每个窗口，各拿一张
+
+再开一个终端窗口，敲 `iron`，又是 `command not found`。
+
+窗口打开的那一刻，抄走一张单子，往后各改各的。你刚才涂改的，只是手里这一张。关掉窗口，它就没了，电脑别处一点没变。所以这种试法很放心，改坏了，关掉重开。
+
+想每次都有，得写进 shell 启动时会读的那个文件，Mac 上是 `~/.zshrc`，Git Bash 是 `~/.bashrc`。安装软件的时候，安装程序常常已经替你添好了。
+
+### 它说的是哪一句
+
+| 屏幕上看到 | 多半是 |
+|---|---|
+| `command not found: iron` | 单子翻完了，没有。先看名字打对没有，再看它装在哪个文件夹，那个文件夹在不在单子上。 |
+| `no such file or directory: ./iron` | 你写了路径，照那条路走，没有这个文件。跟单子没关系。 |
+| `permission denied` | 文件找到了，还没准许它当程序跑。 |
+| 连 `ls` 都 `command not found` | 改的时候漏了 `$PATH`，整张单子只剩你添的那一间。关掉窗口重开。 |
+
 ## 主题 · PATH：为什么找不到命令
 
 ### 开始前问

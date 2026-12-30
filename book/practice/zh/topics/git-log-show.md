@@ -6,6 +6,115 @@ time: 约 20 分钟
 out: 从历史里找到一次改动和它的原因
 checked: 2026-12-24
 ---
+## 讲解
+
+油漆工明天来。
+
+门框上有一排铅笔线，从腰那么高，一直画到胸口。每条旁边写着小字，那是小满三岁到六岁的个子。刷完漆，就什么也没有了。今晚得抄下来。
+
+### 一条线，交一次
+
+先在 `practice` 里建个空文件夹，走进去，看看门牌：
+
+```text
+$ mkdir doorframe && cd doorframe
+$ pwd
+/Users/lin/practice/doorframe
+```
+
+末尾是 `doorframe`，才往下走。要是它说 `File exists`，那是已经有一间同名的了，换个名字再建，先别接着敲。
+
+数字写进文件，旁边的小字写进说明。一条线，交一次：
+
+```text
+$ git init -q -b main
+$ git config user.name "Door Frame"
+$ git config user.email "door@example.org"
+$ echo "95 厘米" > height.txt
+$ git add height.txt
+$ git commit -qm "三岁生日"
+$ echo "104 厘米" > height.txt
+$ git commit -qam "四岁生日，穿着鞋量的"
+$ echo "108 厘米" > height.txt
+$ git commit -qam "五岁生日"
+$ echo "左边门牙" > teeth.txt
+$ git add teeth.txt
+$ git commit -qm "掉了第一颗牙"
+$ echo "116 厘米" > height.txt
+$ git commit -qam "六岁生日"
+```
+
+`-a` 是把记过的文件里的改动一起挑上，省一趟 `add`。头一回露面的 `teeth.txt` 不算，还得自己请它进来。
+
+### 新的在上头
+
+抄完了，打开 `height.txt`，里面只有一个 116。前面那些在这儿：
+
+```text
+$ git log --oneline
+8ec04f0 (HEAD -> main) 六岁生日
+ddfb737 掉了第一颗牙
+71cfd1e 五岁生日
+95dd596 四岁生日，穿着鞋量的
+b92851f 三岁生日
+```
+
+一行是一次提交，新的在上头，跟门框一样。开头那一串是编号，你的跟这里不同。括号里说的是你现在站在哪儿。
+
+不加 `--oneline`，它会多说几句。`-1` 是只看最近一次：
+
+```text
+$ git log -1
+commit 8ec04f089231b0de1df1a22b1dd266b4a619cdd7 (HEAD -> main)
+Author: Door Frame <door@example.org>
+Date:   Wed Dec 30 18:46:12 2026 +1100
+
+    六岁生日
+```
+
+再往前翻，每一次的日子都是今晚。Git 记的是你几点交的，孩子那年几岁，它不知道。所以“六岁生日”这几个字，得自己写进去。
+
+### 那年怎么只长了四厘米
+
+爷爷看了一遍，放下眼镜。四岁到五岁，才长了四厘米？是不是没好好吃饭？
+
+`log` 告诉你有哪几次，`show` 打开其中一次。把五岁那次的编号抄过来：
+
+```text
+$ git show --format=%s 71cfd1e
+五岁生日
+
+diff --git a/height.txt b/height.txt
+index c7f15de..664eab6 100644
+--- a/height.txt
++++ b/height.txt
+@@ -1 +1 @@
+-104 厘米
++108 厘米
+```
+
+`--format=%s` 让它只念说明，不加也行，会多出作者和日期。减号是原来的，加号是改成的，104 变成 108。算术没错，确实只有四厘米。
+
+再看看前一条的说明，四岁那次，**穿着鞋量的**。
+
+数字怎么变，`show` 说得清清楚楚。为什么这么变，得看当时的人肯不肯多写半句。
+
+### 五行里，只想问那颗牙
+
+这里才五次提交，用眼睛找就行。真的项目，几千行是常事，你想问的往往只是其中一个文件：它哪天来的，谁动过它。
+
+`git log` 肯只说一个文件的事，把名字告诉它就行。怎么告诉，练习里自己拼一次。`log` 和 `show` 都是只看不改，拼错了，它顶多抱怨一句，门框上不会多出一道印子。
+
+抱怨也就那么几种：
+
+| 屏幕上看到 | 多半是 |
+|---|---|
+| `unknown revision or path` | 编号抄错了，或者文件名没写对。回 `log` 里再抄一次。 |
+| `does not have any commits yet` | 这个仓库还一次都没交过，没有历史可翻。 |
+| 停在一个 `:`，敲字没反应 | 内容长，它一页一页给你看。空格往下，`q` 出来。 |
+
+漆干了以后，门框很白。小满走过去站直了，没找到线，自己拿蜡笔画了一道。
+
 ## 主题 · 翻历史：log 和 show
 
 ### 开始前问

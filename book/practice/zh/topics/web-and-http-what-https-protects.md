@@ -6,6 +6,113 @@ time: 约 25 分钟
 out: 一张写着“管什么、不管什么”的表
 checked: 2026-12-25
 ---
+## 讲解
+
+旅行的时候寄过明信片的人都知道，背面那几句话，收信的人常常不是第一个读的。
+
+分拣的人看得见，送信的人看得见，楼下的邻居拿错了信箱，也顺便看了一眼。大家都没有恶意，字就写在外面。
+
+HTTP 寄的就是明信片。你和网站中间，隔着咖啡馆的 Wi-Fi、网络公司，还有好几台谁也说不清归谁管的机器，每一处都读得到，也都改得动。
+
+### 装进一个撕开就看得出来的信封
+
+HTTPS 是同样的 HTTP，外面套了一层 TLS。套上以后，路上多了三样保证：
+
+1. 别人拿到，看不懂。
+2. 别人动过，收的人会发现。
+3. 对面确实是地址栏里写的那个域名。
+
+第二样容易被忘掉，可它和第一样同样要紧。拿一小段加密试试看：先锁上，再装作路上有人动了一下。存成 `seal.mjs`，用 `node seal.mjs` 跑：
+
+```js
+import {
+  createCipheriv, createDecipheriv, randomBytes,
+} from 'node:crypto';
+
+const kind = 'aes-256-gcm';
+const key = randomBytes(32);
+const once = randomBytes(12);
+
+const lock = createCipheriv(kind, key, once);
+const sealed = Buffer.concat([
+  lock.update('周五见', 'utf8'), lock.final(),
+]);
+const seal = lock.getAuthTag();
+
+function open(letter) {
+  const box = createDecipheriv(kind, key, once);
+  box.setAuthTag(seal);
+  const words = box.update(letter);
+  return Buffer.concat([words, box.final()]).toString();
+}
+
+console.log(sealed.length, open(sealed));
+sealed[0] ^= 1;
+try {
+  open(sealed);
+} catch (error) {
+  console.log('拆不开：', error.message);
+}
+```
+
+打印出来：
+
+```text
+9 周五见
+拆不开： Unsupported state or unable to authenticate data
+```
+
+代码不用记，看最后几行就好。`sealed[0] ^= 1` 只拨动了一个比特，收信的人不会读到一句走了样的话，他根本拆不开。TLS 用的常常就是这一类锁，两边每次现配钥匙，用过就换。
+
+没有这一层，路上的人能在网页里塞一条广告，或者把“下载”按钮换成别的东西，你和网站都不会察觉。
+
+### 信封外面还是有字
+
+信封总得写上寄到哪儿，不然送不到。所以送信的人拆不开，也不是什么都不知道。
+
+HTTPS 锁住的是你们说的话，锁不住“有人在说话”这件事。碰到一样东西，就问它是写在信纸上，还是从外面也瞧得出来。练习里有七样，你来分。
+
+### 怎么知道对面是它
+
+锁得再严，寄给了骗子也白搭。所以网站要先亮一张证书。
+
+证书由浏览器信得过的机构来发。发之前，机构会出一道小题：你说这个域名是你的，那就在它上面放一串我指定的字。放得上去，说明归你管，发。下面是 2026 年 12 月 30 日用 `openssl` 看到的一张，只留了四行：
+
+```text
+subject=CN=example.com
+issuer=C=US, O=SSL Corporation, CN=Cloudflare TLS Issuing ECC CA 3
+notBefore=Nov 24 23:48:34 2026 GMT
+notAfter=Feb 22 23:53:08 2027 GMT
+```
+
+发给谁，谁发的，从哪天到哪天。这张管三个月，到期前要换新的，一般由程序自动去换。哪天程序没跑，网站就会在一个早晨突然谁也打不开。
+
+注意机构查的是什么：域名归不归你管。它不查你是不是好人，也不查你卖不卖假货。有人注册一个和银行只差一个字母的域名，照样领得到一张货真价实的证书。所以看见地址栏没有警告，只说明你连上的确实是上面写的那个域名。那个域名对不对，得自己把字母看一遍。
+
+### 出了信封，它就不管了
+
+信送到，拆开，后面的事跟信封没有关系：
+
+- 网站把收到的东西怎么存，存成什么样。
+- 网站的员工能不能翻看。
+- 页面里的代码是谁写的，有没有夹带。
+- 你这台电脑上，有没有别的程序在看着你打字。
+
+碰上“都用 HTTPS 了，怎么还泄露”，多半是这几样里的一样。
+
+### 浏览器拦住你的时候
+
+| 写着 | 意思是 |
+|---|---|
+| `ERR_CERT_DATE_INVALID` | 证书过期了，也可能是你电脑的日期错了。 |
+| `ERR_CERT_COMMON_NAME_INVALID` | 证书是发给另一个域名的。常见于新加了子域名，忘了一起办。 |
+| `ERR_CERT_AUTHORITY_INVALID` | 发证的人浏览器不认识。自己签的证书是这样，有的公司网络会拆开检查，也会这样。 |
+| 页面是 HTTPS，Console 说 `Mixed Content` | 页面里还有东西写着 `http://` 去要。把地址改成 `https://`。 |
+
+这几句出现在别人的网站上，停下来，别点“继续”。出现在自己的网站上，赶紧修，也别教用户去点。
+
+自己电脑上的 `http://localhost` 不会被拦。话没有离开这台机器，浏览器当它是安全的，练习时用不着证书。
+
 ## 主题 · HTTPS 保护了什么
 
 ### 开始前问

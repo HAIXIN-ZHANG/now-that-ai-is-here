@@ -7,6 +7,111 @@ out: 一份每行都写得出意思的 tsconfig
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+有一种小东西，几块钱一个，长得像安全带的插头，只是后面没有带子。
+
+插进卡扣，车就不叫了。
+
+### 不叫了，和系好了
+
+走进 `ts-notes`，就是《为什么要类型，怎么跑起来》开头建的那个，在里面单开一间：
+
+```text
+$ mkdir belt && cd belt
+```
+
+新建 `belt.ts`：
+
+```ts
+function fasten(seat: string) {
+  return seat.trim() + '，系好了';
+}
+
+const seats = ['前排', '后排左'];
+const back = seats.find(seat => seat === '后排中');
+console.log(fasten(back));
+```
+
+再新建 `tsconfig.json`：
+
+```json
+{
+  "compilerOptions": {
+    "strict": false,
+    "noEmit": true
+  },
+  "include": ["*.ts"]
+}
+```
+
+有了这个文件，`npx tsc` 后面就不用再写别的，它自己去读。
+
+```text
+$ npx tsc
+$ node belt.ts
+TypeError: Cannot read properties of undefined (reading 'trim')
+```
+
+车里没有后排中间这个位子，`find` 找不到，给回 `undefined`，一碰就倒。检查员安安静静，因为 `tsconfig.json` 第 3 行写着 `"strict": false`。
+
+把 `false` 改成 `true`：
+
+```text
+$ npx tsc
+belt.ts:7:20 - error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+```
+
+代码一个字没动。刚才也不是没有毛病，是有人插了片。
+
+### strict 是一串，不是一个
+
+`strict` 是个总开关，后面连着好几样检查。最常听见它们开口的，是这两样：
+
+- **`strictNullChecks`**：可能没有的东西，先问过有没有，才能用。上面这句就是它说的。
+- **`noImplicitAny`**：参数没写类型，它又猜不出，要说一声。
+
+总开关开着，也能单独关掉一样，写在下面一行就行，比如 `"noImplicitAny": false`。老项目常常这么一样一样地开，今天修这一类，下个月修那一类。
+
+从 TypeScript 6.0 起，`strict` 不写也是开着的。以前正相反。所以碰到一份没写它的设置，先 `npx tsc -v` 看看是哪一版，别急着下结论。
+
+开着也不是万事大吉。有些明摆着会摔的地方，它就是不说，要另外添一行。练习里你会撞上一处。
+
+### 陌生的设置，先找四件事
+
+打开别人的 `tsconfig.json`，三四十行，一半没见过。不用从头念。它写来写去，说的就是四件事：
+
+1. **查哪些文件。** `include`，还有 `exclude`。
+2. **查多严。** `strict`，和它附近那些 `no…` 开头的。
+3. **代码将来在哪儿跑。** `target` 是能用多新的写法，`module` 是文件之间怎么互相找，`lib` 和 `types` 是那地方有哪些现成的东西，比如网页里才有 `document`。
+4. **要不要生成 `.js`。** `noEmit` 是只看不写。没有它，常常会有个 `outDir`，说写到哪个文件夹。
+
+剩下的，碰到了再查：
+
+| 写着 | 说的是 |
+|---|---|
+| `"jsx": "react-jsx"` | 这里有 React，尖括号按 React 的办法变成 JavaScript。 |
+| `"skipLibCheck": true` | 装来的包，它们自带的类型说明不查。省时间，很多项目都开。 |
+| `"paths": { "@/*": … }` | 给文件夹起了外号。只有检查员知道，打包的工具得另外告诉它。 |
+| `"extends": "…"` | 先照抄那一份，再看这里改了什么。没找到的设置，多半在那边。 |
+
+每一项叫什么、默认是什么，[官方有一页](https://www.typescriptlang.org/tsconfig/)，按名字搜。
+
+### 能抹掉的，和抹不掉的
+
+练习里的那份设置，还有一行名字很长，`erasableSyntaxOnly`，只许写能抹掉的。
+
+Node.js 直接跑 `.ts`，靠的是把类型抹成空白。`seat: string` 抹掉后半截，剩下的还是一句完整的 JavaScript。可 TypeScript 里有几种老写法，不只是贴条子，它们自己就要变出代码来，抹掉了，后面的人就扑了个空。
+
+最常碰见的一种叫 `enum`。开了这一行，检查员在你写的时候就会拦，不用等到跑起来才知道。至于它长什么样，拦的时候说什么，留给练习。
+
+### 改了，它好像没听见
+
+设置存好了，编辑器里的红线还是老样子。它有时候反应慢半拍。以 `npx tsc` 说的为准；在 VS Code 里按 Command + Shift + P（Windows 是 Ctrl + Shift + P），找 Restart TS Server，请它重新读一遍。
+
+还有一种怪事：`npx tsc belt.ts`，后面点了文件的名，它抱怨说这儿有 `tsconfig.json`，但不会读。点名和读设置，二选一。在有设置的文件夹里，只敲 `npx tsc`。
+
 ## 主题 · 看懂 tsconfig 和 strict
 
 ### 开始前问

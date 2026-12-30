@@ -7,6 +7,132 @@ out: 三条敲一句命令就能重跑的测试，满了的那种也看住了
 where: signup-api
 checked: 2026-12-27
 ---
+## 讲解
+
+搬进新家，天花板上有个烟雾报警器，绿灯一闪一闪，看着挺放心。
+
+中间有个小按钮，写着“测试”。你搬了把椅子上去，按住。
+
+它没响。
+
+### 没响过的，不知道会不会响
+
+那盏绿灯只说明有电。它到底管不管用，要有烟的时候才知道，可谁也不想等到那时候。所以才有那个按钮。
+
+给接口写测试，就是给它安一个按钮。改完代码按一下，几秒钟，不用自己一条条去敲 `curl`。
+
+做一个小报警器。先找一块空地：
+
+```text
+$ cd ~
+$ mkdir smoke && cd smoke
+$ pwd
+/Users/lin/smoke
+```
+
+末尾是 `smoke` 再往下，说 `File exists` 的换个名字重来。
+
+报警器，`alarm.mjs`。闻到多少烟，写在网址里，超过上限就响：
+
+```js not-run
+import http from 'node:http';
+
+export function createAlarm(limit) {
+  return http.createServer((req, res) => {
+    const smoke = req.url.slice(1);
+    res.end(smoke > limit ? '响' : '不响');
+  });
+}
+```
+
+它只管做一个报警器出来，不自己开门。谁要用，谁来开，测试就能每次拿一个全新的。
+
+### 替它点一把火
+
+`alarm.test.mjs`，两件事，着火了要响，煎个蛋别响：
+
+```js not-run
+import { equal } from 'node:assert/strict';
+import { once } from 'node:events';
+import test from 'node:test';
+import { createAlarm } from './alarm.mjs';
+
+async function smell(t, smoke) {
+  const alarm = createAlarm('50');
+  alarm.listen(0, '127.0.0.1');
+  await once(alarm, 'listening');
+  t.after(() => alarm.close());
+
+  const { port } = alarm.address();
+  const url = `http://127.0.0.1:${port}/${smoke}`;
+  return (await fetch(url)).text();
+}
+
+test('真着火了，会响', async (t) => {
+  equal(await smell(t, 80), '响');
+});
+
+test('煎个蛋，不响', async (t) => {
+  equal(await smell(t, 9), '不响');
+});
+```
+
+上限写成 `'50'`，带着引号，因为这种数字平常是从环境变量里来的，来的时候就是字。
+
+`node:test` 是 Node.js 自带的，不用装。`listen(0)` 是请电脑挑个空的门牌，`t.after` 里写的，是这一条测完了，把报警器摘下来。
+
+```text
+$ node --test alarm.test.mjs
+✔ 真着火了，会响 (11ms)
+✖ 煎个蛋，不响 (4ms)
+  '响' !== '不响'
+```
+
+中间还有一堆别的，先找这三行。左边是它真的说了什么，右边是你要它说什么。
+
+### 一个煎蛋，查出一只虫
+
+9 比 50 小，怎么响了？
+
+网址里来的 `9` 是字，条子上来的 `50` 也是字。两个都是字，就照字典那样，一个一个字比，`9` 排在 `5` 后面，所以它“大”。
+
+着火那条一直是对的，`80` 按字典比，也排在 `50` 后面。要是只写了那一条，绿勾打着，你会很放心，直到第一个早晨，全楼被一个煎蛋叫醒。
+
+回到 `alarm.mjs`，把 `res.end` 那一行换成这两行，先转成数字再比：
+
+```js not-run
+    const loud = Number(smoke) > Number(limit);
+    res.end(loud ? '响' : '不响');
+```
+
+再跑一次，两个都是绿的：
+
+```text
+$ node --test alarm.test.mjs
+✔ 真着火了，会响 (11ms)
+✔ 煎个蛋，不响 (4ms)
+```
+
+煎蛋那条，你亲眼看它红过，又看它绿了。它是个会响的按钮，这一点你现在有数了。一写出来就是绿的那条呢？你怎么知道它不是坏的？
+
+### 该给谁安按钮
+
+安不了那么多，先挑这几处：
+
+- **平平常常的一次。** 它要是坏了，别的都不用看。
+- **刚好在边上的。** 正好五十，一个不剩，头一个，最后一个。虫爱住在门槛底下。
+- **该拒绝的。** 不该响的时候不响，跟该响的时候响，一样要紧。
+- **上回坏过的。** 修之前先写一条，看它红。
+
+### 按钮自己出毛病
+
+| 看到的 | 多半是 |
+|---|---|
+| 全绿了，命令却不结束 | 有个服务器开着没人关。 |
+| 单跑一条是绿的，一起跑就红 | 两条测试用了同一样东西，前一条动过了。 |
+| 有时绿，有时红，代码没改 | 它在赌时间，或者赌运气。去找 `setTimeout` 和随机数。 |
+| 为了让它变绿，把右边那个值改了 | 等于把报警器的喇叭剪了。先想清楚，谁说得对。 |
+
 ## 主题 · 测一个接口
 
 ### 开始前问

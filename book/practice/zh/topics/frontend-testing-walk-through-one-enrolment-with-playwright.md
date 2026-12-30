@@ -7,6 +7,122 @@ out: 一条自己打开浏览器、从选课走到报上名的测试
 where: react-signup
 checked: 2026-12-26
 ---
+## 讲解
+
+新鞋柜到了。量过，柜子没问题。门是老门，也没问题。
+
+摆好鞋柜，下楼扔纸箱，回来，门开到一半，顶住了。
+
+### 每样都是好的
+
+测过一个个函数，也测过一个个组件，每样都是好的。放到一起，走一遍，有时候还是进不了门。所以最后要有一种测试，不看零件，就从楼下走上来，掏钥匙，开门，进去。
+
+这叫端到端测试（end-to-end test）。Playwright 是干这个的：打开一个真的浏览器，照你写的去点，去填，去看。
+
+先给它一扇门。新建一个空文件夹，存成 `hall.html`，自己先用浏览器打开点一遍：
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>门厅</title>
+<h1>找地方放鞋</h1>
+<ul id="list"></ul>
+<p id="note" role="status"></p>
+<script>
+  const spots = ['门口', '阳台', '床底下'];
+  setTimeout(() => {
+    for (const spot of spots) {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.textContent = '放这儿';
+      button.onclick = () => {
+        note.textContent = '放好了：' + spot;
+      };
+      row.append(spot + ' ', button);
+      list.append(row);
+    }
+  }, 700);
+</script>
+</html>
+```
+
+名单要过 0.7 秒才出来，三个按钮长得一样，都叫“放这儿”。真的网页大多也是这副样子。
+
+### 像人一样指路
+
+下面是走这一趟的话。要先装 Playwright，练习里会带着装，这里只看它怎么说：
+
+```js not-run
+test('把鞋放到阳台', async ({ page }) => {
+  await page.goto('/hall.html');
+
+  const row = page.getByRole('listitem')
+    .filter({ hasText: '阳台' });
+  await row.getByRole('button', { name: '放这儿' }).click();
+
+  await expect(page.getByRole('status'))
+    .toHaveText('放好了：阳台');
+});
+```
+
+直接说“点‘放这儿’”，它不干，因为有三个，它会停下来报错，把三个都列给你。它不猜，也不挑第一个凑合。放错了地方还说通过，比报错麻烦得多。
+
+所以先说哪一行，再说行里的哪个按钮。你在电话里给人指路，也是这么说的。
+
+### 一句“等”也没写
+
+名单 0.7 秒以后才有，上面那段却没有写等多久。
+
+`click()` 自己会等：按钮出来了没有，能不能点，有没有被什么挡着。都好了才点，等得太久才算失败。`expect(…).toHaveText()` 也一样，看一眼，不对，过一会儿再看一眼。
+
+它怎么做的，拿 Node.js 学个样子。存成 `wait.mjs`，敲 `node wait.mjs`：
+
+```js
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function until(look, limit = 2000) {
+  const end = Date.now() + limit;
+  while (Date.now() < end) {
+    if (look()) return '看到了';
+    await pause(20);
+  }
+  return '等了很久，没有';
+}
+
+let door = '关着';
+setTimeout(() => { door = '开了'; }, 300);
+
+console.log(door === '开了' ? '看到了' : '没有');
+console.log(await until(() => door === '开了'));
+console.log(await until(() => door === '拆了', 200));
+```
+
+打印出来：
+
+```text
+没有
+看到了
+等了很久，没有
+```
+
+第一句只看了一眼，走了。第二句隔一会儿看一眼，门一开它就走，不多站一秒。第三句到了时间还没等到，才说没有。
+
+写死“等两秒”，门 0.3 秒就开了，剩下的都是白站。哪天电脑忙，门要两秒半，它又走早了。这种测试时好时坏，过几天大家就学会了：红了，再点一次。
+
+有一处要留神。先 `await` 把个数取出来，再拿去比，比的就是取的那一刻，它不会替你再看第二眼。要让 `expect` 自己去看，就把要看的东西交给它，别先替它看好。
+
+### 摔在哪儿，有录像
+
+它没走通，会说清楚停在哪一步，当时在等什么。报告里还能留下当时的画面，和每一步的前后对照，叫 Trace。先看现场，再翻代码。看到按钮灰着，或者弹出来一个框挡在前面，常常比读半天代码快。
+
+### 只走最要紧的那条路
+
+这样走一趟，要开浏览器，要开网站，比试一个函数慢得多。网慢了会摔，哪儿弹个新窗口也会摔，摔了还得查是谁的事。
+
+所以“没填名字该提醒”“满了不能点”，这些留给前面那几种试法，又快又准。走一趟的，留给坏了就进不了家门的那一两条。
+
+鞋柜能不能放下三十双，量一量就知道。门打不打得开，得有人真的从楼下走上来一次。
+
 ## 主题 · 用 Playwright 走完一次报名
 
 ### 开始前问
