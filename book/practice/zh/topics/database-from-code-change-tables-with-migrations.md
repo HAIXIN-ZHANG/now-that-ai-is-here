@@ -1,7 +1,7 @@
 ---
 name: 用迁移脚本改表
 line: “在我电脑上是好的。”因为那一列，只有他电脑上有。
-need: 会写 ALTER TABLE，知道事务，用 Node.js 连过 Postgres
+need: 知道事务，用 Node.js 连过 Postgres
 time: 约 55 分钟
 out: 一份谁跑都一样的改表记录，和一次不停机的改名
 where: signup-api
@@ -17,7 +17,7 @@ checked: 2026-12-30
 
 ### 手改一下，很快
 
-上线前，你发现会员表少一列邮箱。打开 `psql`，敲一句 `ALTER TABLE`，好了，两秒钟。
+上线前，你发现会员表少一列邮箱。打开 `psql`，敲一句 `ALTER TABLE`，好了，两秒钟。这一句改的是已经有数据的表，比如加一列：原来的行都还在，新的那一格先空着。
 
 第二天，同事拉了你的代码，一跑，`column "email" does not exist`。你说，哦，我加了一列。他也敲了一遍，敲成了 `e_mail`。
 
