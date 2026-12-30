@@ -64,16 +64,16 @@ Before you relax, see where the money goes. In the spelling line it reads and wr
 
 ### Multiply first, then call it cheap
 
-| Feature | Once | Times a day | Thirty days |
+| Feature | One call | How often | Thirty days |
 |---|---|---|---|
-| Spelling | $0.0028 | 5,000 | $422 |
-| Contract | $0.0908 | 40 | $109 |
+| Spelling | $0.0028 each | 5,000 a day | $422 a month |
+| Contract | $0.0908 each | 40 a day | $109 a month |
 
-The thirty-day column was multiplied from the numbers before rounding. Take 0.0028 and you get 420, more than two dollars off.
+The monthly figures were multiplied from the numbers before rounding. Take 0.0028 and you get 420, more than two dollars off.
 
 So over a month the dear one’s the cheap one. You’d never see that from a single call.
 
-The shakiest thing in the table is “times a day”. That’s a guess. So write it down where people can see it, and don’t bury it in the sums. Once you’re live, the real number’s in the book, and you can swap it in.
+The shakiest thing in the table is how many a day. That’s a guess. So write it down where people can see it, and don’t bury it in the sums. Once you’re live, the real number’s in the book, and you can swap it in.
 
 A few costs are easy to miss. With models that think first, the thinking’s usually charged as writing. Then there are the retries. And writing to a cache and reading from one have prices of their own. If your total doesn’t match the one on the provider’s page, look there first, and then see whether your prices are out of date.
 
