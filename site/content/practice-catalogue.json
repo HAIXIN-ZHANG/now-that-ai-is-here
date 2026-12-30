@@ -542,12 +542,12 @@
           {
             "name": "做得稳",
             "start": 6,
-            "end": 7
+            "end": 8
           },
           {
             "name": "也用它写代码",
-            "start": 8,
-            "end": 8
+            "start": 9,
+            "end": 9
           }
         ]
       },
@@ -559,6 +559,7 @@
         "tools-rag-and-agents",
         "ai-quality",
         "agents-in-production",
+        "docs-assistant",
         "ai-coding-tools"
       ]
     },
@@ -3827,10 +3828,10 @@
     },
     {
       "slug": "docs-assistant",
-      "name": "用 Python 做一个公司文件助手",
+      "name": "做一个公司文件助手",
       "field": "AI 应用",
       "overview": {
-        "line": "同事问一句公司的规矩，它答得出，也指得出是哪一份文件；不该看的看不到，要动手的事先等人点头。",
+        "line": "用 Python 做。同事问一句公司的规矩，它答得出，也指得出是哪一份文件；不该看的看不到，要动手的事先等人点头。",
         "stages": [
           {
             "name": "先开起来",
