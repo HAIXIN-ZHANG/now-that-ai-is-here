@@ -9,11 +9,12 @@
     "docker-signup": "`docker-signup` 文件夹。Docker 这一组从写 Dockerfile 开始都用它，每个主题在里面新建一个小文件夹，没有的，AI 会带你建",
     "ci-signup": "`ci-signup` 文件夹，也是 GitHub 上一个公开的练习仓库。CI/CD 这一组都用它，没有的，AI 会带你建好、推上去",
     "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock、第一次调用、Strands 和比模型都用它",
-    "aws-practice": "`aws-practice` 文件夹，在 AWS 网页的 CloudShell 里，不在你的电脑上。没有就照起始代码新建",
+    "aws-practice": "`aws-practice` 文件夹，在 AWS 网页的 CloudShell 里。主题里说可以在自己电脑上做的，就建在电脑上。没有就照起始代码新建",
     "python-practice": "`python-practice` 文件夹，专放 Python 小练习，没有就新建",
     "fastapi-signup": "`fastapi-signup` 文件夹。FastAPI 这一组都用它，没有的，AI 会带你建",
     "room-desk": "`room-desk` 文件夹，订会议室的小系统。像上班一样做这一组都用它，没有的，AI 会带你造一个",
-    "docs-assistant": "`docs-assistant` 文件夹，搬家公司的文件助手。这一组都用它，每个主题各造一份，AI 会带你造"
+    "docs-assistant": "`docs-assistant` 文件夹，搬家公司的文件助手。这一组都用它，每个主题各造一份，AI 会带你造",
+    "repair-shop": "`repair-shop` 文件夹，修理铺的网站。真实网站里常有的这一组都用它，每个主题各造一份，AI 会带你造"
   },
   "project": {
     "slug": "course-signup",
@@ -414,6 +415,7 @@
         "docker",
         "ci-cd",
         "aws",
+        "real-sites",
         "work-tickets"
       ],
       "overview": {
@@ -437,7 +439,7 @@
           {
             "name": "证明它能用，送到网上",
             "start": 21,
-            "end": 25
+            "end": 26
           }
         ]
       }
@@ -636,6 +638,7 @@
         "docker",
         "ci-cd",
         "aws",
+        "aws-together",
         "work-tickets"
       ],
       "overview": {
@@ -659,7 +662,7 @@
           {
             "name": "送出去，看得住",
             "start": 17,
-            "end": 20
+            "end": 21
           }
         ]
       }
@@ -685,7 +688,8 @@
         "mongodb-and-redis",
         "docker",
         "ci-cd",
-        "aws"
+        "aws",
+        "aws-together"
       ],
       "overview": {
         "line": "别人交来的东西总有点乱，先看清，再收下。",
@@ -708,7 +712,7 @@
           {
             "name": "换个地方也能跑",
             "start": 15,
-            "end": 17
+            "end": 18
           }
         ]
       }
@@ -2469,6 +2473,81 @@
       ]
     },
     {
+      "slug": "real-sites",
+      "name": "真实网站里常有的",
+      "field": "后端",
+      "overview": {
+        "line": "来的人你不认识，网也说断就断。",
+        "stages": [
+          {
+            "name": "东西和钱，都收对",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "看到的，是现在的样子",
+            "start": 4,
+            "end": 6
+          },
+          {
+            "name": "上了线，还得有人看着",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "real-sites-take-in-a-photo-and-nothing-else",
+          "title": "收一张照片，别收进别的东西",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "real-sites-one-payment-charged-once",
+          "title": "付一次钱，只收一次",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "real-sites-someone-says-the-money-arrived",
+          "title": "有人来说“钱到了”，先别急着信",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "real-sites-live-updates-without-missing-one",
+          "title": "不用刷新，修到哪儿了自己会来",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "real-sites-graphql-and-when-not-to",
+          "title": "GraphQL：一次拿齐，以及什么时候不用它",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "real-sites-three-panels-three-numbers",
+          "title": "三块看板，三个数：先提上去，再说要不要 Redux",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "real-sites-know-about-errors-before-customers-call",
+          "title": "出了错，别等客人打电话来说",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "real-sites-one-update-and-one-leaked-key",
+          "title": "升一个包，换一把钥匙，都别顺手",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
       "slug": "python",
       "name": "Python",
       "field": "后端",
@@ -3236,6 +3315,100 @@
           "paid": "aws",
           "level": "beginner",
           "advice": "first"
+        }
+      ]
+    },
+    {
+      "slug": "aws-together",
+      "name": "AWS：让几样服务一起干活",
+      "field": "云和交付",
+      "overview": {
+        "line": "寄信的坏了，报名照样报得上。",
+        "stages": [
+          {
+            "name": "进门，记下来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "慢的，放到后面做",
+            "start": 3,
+            "end": 5
+          },
+          {
+            "name": "认得人，也建得出第二份",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "name": "查得到，扛得住",
+            "start": 8,
+            "end": 9
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "aws-api-gateway-a-front-door-for-your-functions",
+          "title": "API Gateway：给函数一扇正门",
+          "level": "intermediate",
+          "advice": "first",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-dynamodb-questions-first-then-the-table",
+          "title": "DynamoDB：先想好怎么查，再建表",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-sqs-a-queue-and-the-messages-that-fail",
+          "title": "队列：慢的放后面，失败的留下来",
+          "level": "intermediate",
+          "advice": "first",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-eventbridge-one-event-several-listeners",
+          "title": "一件事发生了，几处都要知道",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-step-functions-waiting-and-trying-again",
+          "title": "一步一步来：等待和重试",
+          "level": "intermediate",
+          "advice": "later",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-cognito-check-the-card-not-the-name",
+          "title": "Cognito：登录交给别人管，自己只认卡",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-cloudformation-write-down-what-you-built",
+          "title": "把建过的东西写成代码",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-follow-one-request-to-the-end",
+          "title": "跟着一个请求走到底",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-load-balancing-and-scaling-ideas-only",
+          "title": "负载均衡和自动加减（只讲想法）",
+          "level": "senior",
+          "advice": "later"
         }
       ]
     },
