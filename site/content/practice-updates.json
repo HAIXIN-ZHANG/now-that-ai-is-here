@@ -498,7 +498,7 @@
     "typescript-pick-omit-partial-and-record": "steps:2892bd code:859613 goals:506e22 facts:fa50e8",
     "typescript-any-unknown-and-never": "steps:b9c0db code:f7069a goals:21ec48 facts:99e5a6",
     "typescript-can-you-trust-the-type-of-api-data": "steps:91d54f code:ad45d2 goals:847bdc facts:82db2f",
-    "typescript-read-a-tsconfig-and-what-strict-does": "steps:3e0a26 code:051e67 goals:9b2072 facts:8afc2a",
+    "typescript-read-a-tsconfig-and-what-strict-does": "steps:954f62 code:051e67 goals:9b2072 facts:8afc2a",
     "typescript-make-sense-of-a-very-long-type-error": "steps:e4ce6e code:a89333 goals:9b67c3 facts:d0ea96",
     "node-npm-and-build-tools-what-nodejs-does-in-a-frontend-project": "steps:9fa012 code:f420d9 goals:58598f facts:07d98a",
     "node-npm-and-build-tools-nodejs-versions-current-lts-and-end-of-life": "steps:d73bd0 code:75ab68 goals:1077b2 facts:6f4699",
