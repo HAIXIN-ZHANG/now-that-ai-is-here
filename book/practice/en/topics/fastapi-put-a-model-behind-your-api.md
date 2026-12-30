@@ -129,7 +129,7 @@ After every call the receptionist adds a few words of their own. “They say it�
 
 ### Before we start
 
-1. Have you done “A first call, with the key on the back end”? Do you have an API key that works? Just say yes or no, and don't paste it in.
+1. Have you done “Your first call, with the key on the back end”? Do you have an API key that works? Just say yes or no, and don't paste it in.
 2. Do you usually use Claude or ChatGPT?
 3. Are you on Mac or Windows?
 
@@ -139,7 +139,7 @@ Once I've answered “Before we start”, tell me the points below and then go t
 
 - **The first two steps use a fake model and cost nothing.** Step 3 is where real AI calls start, and those two steps can be skipped.
 - Real calls go through the API. That's separate from the monthly fee for Claude or ChatGPT, it's charged by use, and what it costs is mine to pay.
-- The account, the limit and auto top-up were set up in “A first call, with the key on the back end”. If I haven't done that and want the last two steps, I should do it first. **Turn off auto top-up before anything else.**
+- The account, the limit and auto top-up were set up in “Your first call, with the key on the back end”. If I haven't done that and want the last two steps, I should do it first. **Turn off auto top-up before anything else.**
 - Which provider: whichever I normally use. Pick the cheapest model it has now, which is enough for practice. Look the name and the price up on the official pricing page there and then. Don't quote them from memory.
 - If I don't want to spend anything, stop at step 2. Talk me through the last two steps without doing them, and it still counts as finished.
 

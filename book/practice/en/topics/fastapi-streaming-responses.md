@@ -150,7 +150,7 @@ Don’t go to this trouble for short answers. “There are three places left” 
 
 ### Before we start
 
-1. Have you done the topic on streaming in the AI API list, or read an answer piece by piece with `fetch` yourself? It's fine if not. The page is ready-made.
+1. Have you done “Streaming output”, or read an answer piece by piece with `fetch` yourself? It's fine if not. The page is ready-made.
 2. Do you still have the `fastapi-signup` folder? Are you on Mac or Windows?
 
 ### Starting code
@@ -319,7 +319,7 @@ If another server's still running, stop it with Ctrl + C. Then run `uv run fasta
 
 ### Leave out
 
-Putting in a real model (it costs money, see “Put a model behind your API”), how the page reads it, picking up again after a break, and WebSocket.
+Putting in a real model (it costs money, see “Streaming output” and “Put a model behind your API”), how the page reads it, picking up again after a break, and WebSocket.
 
 ### References
 

@@ -210,7 +210,7 @@ You can also try it in `/docs`.
 
 ### Leave out
 
-Sending real email, setting up a queue such as Celery (writing a small one yourself is in the topic on slow jobs in the background), scheduled jobs, and pushing progress to the page.
+Sending real email, setting up a queue such as Celery (writing a small one yourself is in “Put slow jobs in a queue”), scheduled jobs, and pushing progress to the page.
 
 ### References
 
