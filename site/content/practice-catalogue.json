@@ -412,7 +412,8 @@
         "frontend-testing",
         "docker",
         "ci-cd",
-        "aws"
+        "aws",
+        "work-tickets"
       ],
       "overview": {
         "line": "点一下“报名”，这一下要走过多少地方？",
@@ -435,7 +436,7 @@
           {
             "name": "证明它能用，送到网上",
             "start": 21,
-            "end": 24
+            "end": 25
           }
         ]
       }
@@ -632,7 +633,8 @@
         "mongodb-and-redis",
         "docker",
         "ci-cd",
-        "aws"
+        "aws",
+        "work-tickets"
       ],
       "overview": {
         "line": "没人看得见它，可大家看到的都是它说的。",
@@ -655,7 +657,7 @@
           {
             "name": "送出去，看得住",
             "start": 17,
-            "end": 19
+            "end": 20
           }
         ]
       }

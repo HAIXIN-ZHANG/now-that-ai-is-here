@@ -93,6 +93,41 @@ test('English shows each version whose topics are all in English, and never ment
   assert.ok(englishPracticeOpen);
 });
 
+test('an English name opens a list or a direction, and topics that are only in Chinese close neither', () => {
+  const step = (id: string) => ({ id, title: id, level: 'beginner' as const, advice: 'first' as const });
+  const stage = (start: number, end: number) => ({ name: '一段', start, end });
+  const list = (slug: string, ...ids: string[]) => ({ slug, name: slug, field: '通用基础', topics: ids.map(step), overview: { line: '一句', stages: [stage(1, 1), ...(ids.length > 1 ? [stage(2, ids.length)] : [])] } });
+  const project = { ...practiceProject, versions: [{ name: '一', line: '一', stages: [{ ...stage(1, 1), result: '一' }] }], stages: [], topics: [step('door')] };
+  const words = (stages: string[]) => ({ line: 'A line', stages });
+  const names = { fields: { 通用基础: 'Basics' }, project: { name: 'Project', versions: [{ name: 'One', line: 'One', stages: [{ name: 'One', result: 'One' }] }] },
+    topics: { door: 'Door', a1: 'A1', a2: 'A2', a3: 'A3' }, lists: { a: { name: 'A', overview: words(['First', 'Second']) } },
+    paths: { way: { name: 'Way', note: 'A way', overview: words(['Start', 'Go on']) } } };
+  const lists = [list('a', 'a1', 'a2', 'a3'), list('b', 'b1')];
+  const paths = [{ slug: 'way', name: '路', note: '路', lists: ['a', 'b'], overview: { line: '一句', stages: [stage(1, 1), stage(2, 2)] } }];
+  const zh = new Set(['door', 'a1', 'a2', 'a3', 'b1']);
+  const english = (en: string[], own: Parameters<typeof englishContents>[0] = names) => englishContents(own, { zh, en: new Set(en) }, { lists, paths, project });
+  const shown = ({ lists, paths }: ReturnType<typeof englishContents>) => [lists.map(({ slug, topics }) => [slug, ...topics.map(({ id }) => id)]), paths.map(({ slug, lists }) => [slug, ...lists])];
+
+  // One topic of the English list, and a whole list in the English direction, are only in Chinese.
+  const some = english(['door', 'a1', 'a2']);
+  assert.deepEqual(shown(some), [[['a', 'a1', 'a2']], [['way', 'a']]]);
+  assert.deepEqual(some.lists[0]!.overview!.stages, [{ name: 'First', start: 1, end: 1 }, { name: 'Second', start: 2, end: 2 }]);
+  assert.deepEqual(some.paths[0]!.overview!.stages, [{ name: 'Start', start: 1, end: 1 }]);
+  assert.ok(some.moreInChinese);
+  // The next translation goes behind the topics that were there, which keep their place.
+  assert.deepEqual(shown(english(['door', 'a1', 'a2', 'a3']))[0], [['a', 'a1', 'a2', 'a3']]);
+  // A list without an English name stays closed, even when its topics are in English.
+  const unnamed = english(['door', 'a1', 'a2', 'a3', 'b1']);
+  assert.deepEqual([unnamed.lists.map(({ slug }) => slug), unnamed.moreInChinese], [['a'], false]);
+  // So does a named one without any topic in English, and a direction without a name or without the list it waits for.
+  assert.deepEqual(shown(english(['door'])), [[], []]);
+  assert.deepEqual(english(['door', 'a1'], { ...names, paths: {} }).paths, []);
+  assert.deepEqual(english(['door', 'a1'], { ...names, paths: { way: { ...names.paths.way, waitsFor: 'b' } } }).paths, []);
+  // A part that opens needs all its other names.
+  assert.throws(() => english(['door', 'a1'], { ...names, topics: { door: 'Door' } }), /topics a1/);
+  assert.throws(() => english(['door', 'a1'], { ...names, lists: { a: { name: 'A' } } }), /overview of a/);
+});
+
 test('a goal keeps its id wherever it moves', () => {
   for (const { topic } of practiceLists.flatMap(listPlaces)) {
     const { goals } = practiceTopic(topic)!;

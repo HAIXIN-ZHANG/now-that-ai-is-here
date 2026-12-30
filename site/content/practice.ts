@@ -71,7 +71,7 @@ checkTopicTags([...catalogue.lists.flatMap(list => list.topics), ...catalogue.pr
 /** What one edition offers. `open` is false while the English one has nothing to open. */
 export type PracticeContents = {
   open: boolean; lists: PracticeList[]; paths: PracticePath[]; project: PracticeProject;
-  /** The other edition has checklists that this one lacks. */
+  /** The other edition has topics that this one lacks. */
   moreInChinese: boolean;
 };
 
@@ -108,8 +108,8 @@ export function englishContents(names: EnglishNames, written: { zh: ReadonlySet<
   const ids = (list: PracticeList) => list.topics.map(topic => topic.id);
   const inEnglish = ({ stages }: ProjectVersion) => Boolean(stages) && ids(whole).slice(stages![0]!.start - 1, stages!.at(-1)!.end).every(id => written.en.has(id));
   const waitingVersion = whole.versions.findIndex(version => !inEnglish(version));
-  const open = openInEnglish({ project: ids(firstVersion(whole)), lists: lists.map(list => ({ slug: list.slug, topics: ids(list) })),
-    paths: paths.map(({ slug, lists: slugs }) => ({ slug, lists: slugs, waitsFor: names.paths[slug]?.waitsFor })) }, written);
+  const open = openInEnglish({ project: ids(firstVersion(whole)), lists: lists.map(list => ({ slug: list.slug, named: list.slug in names.lists, topics: ids(list) })),
+    paths: paths.map(({ slug, lists: slugs }) => ({ slug, named: slug in names.paths, lists: slugs, waitsFor: names.paths[slug]?.waitsFor })) }, written);
   const missing: string[] = [];
   const named = (name: string | undefined, what: string) => { if (!name) missing.push(what); return name ?? ''; };
   const topics = (list: PracticeList) => list.topics.filter(({ id }) => written.en.has(id)).map(topic => ({ ...topic, title: named(names.topics[topic.id], 'topics ' + topic.id) }));
