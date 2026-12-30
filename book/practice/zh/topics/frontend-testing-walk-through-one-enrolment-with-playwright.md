@@ -237,13 +237,13 @@ export default function App() {
 **第 1 步**
 - 先讲：前面的测试用的是假的页面，这个会打开真的浏览器，像人一样点。
 - 必讲：在 `react-signup` 里运行 `npm init playwright@latest`。它会问几句：语言选 JavaScript，文件夹填 `e2e`，GitHub Actions 选不要，浏览器选要装。浏览器有几百兆，网慢要等一会儿。装好后运行 `npx playwright test`。
-- 提示：① 看 `e2e` 里自带的例子，它去的是 Playwright 自己的网站。 ② `npx playwright show-report` 打开报告，看完在终端按 Ctrl 加 C。 ③ `npx playwright test --ui` 能一步一步看它点。
+- 提示：① 看 `e2e` 里自带的例子，它去的是 Playwright 自己的网站。 ② `npx playwright show-report` 打开报告，看完在终端按 Ctrl + C。 ③ `npx playwright test --ui` 能一步一步看它点。
 - 过关前问：一个例子，为什么跑出来好几条？
 - 参考答案：`playwright.config.js` 的 `projects` 里写了几种浏览器，每种都跑一遍。先只留 `chromium` 那一个，别的删掉，快一些。
 - 网络不好、自带的例子打不开网站，不算没装好，直接做第 2 步。
 
 **第 2 步**
-- 先讲：先告诉它你的网站在哪，再教它点哪里。测试会自己开一份网站，用单独的端口 5199，不会撞上别的项目常用的 5173。动手前，到 `react-signup` 开着 `npm run dev` 的那个终端按 Ctrl 加 C，因为 Vite 不让同一个项目同时开两份。别的项目不用关。
+- 先讲：先告诉它你的网站在哪，再教它点哪里。测试会自己开一份网站，用单独的端口 5199，不会撞上别的项目常用的 5173。动手前，到 `react-signup` 开着 `npm run dev` 的那个终端按 Ctrl + C，因为 Vite 不让同一个项目同时开两份。别的项目不用关。
 - 必讲：在 `playwright.config.js` 里改两处，自带的文件里多半写好了、只是注释着，地址和命令要换成这里的。`use` 里加 `baseURL: 'http://localhost:5199'`；再加 `webServer: { command: 'npm run dev -- --port 5199 --strictPort', url: 'http://localhost:5199', reuseExistingServer: false }`。它会自己开服务器，测完自己关。
 - `reuseExistingServer` 要写 `false`：5199 上已经有网站，它就停下报错，不会糊里糊涂去测别人的。
 - 报错说 `Found another Vite dev process`，是 `react-signup` 自己的 `npm run dev` 还开着，去关掉。报错说 `is already used`，是 5199 被占了，先看是不是自己上次的测试或 `--ui` 窗口没关，是就关掉；不是自己的，别去关它，把三处 5199 换成别的数，比如 5299。

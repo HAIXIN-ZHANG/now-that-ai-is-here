@@ -431,7 +431,7 @@ node scripts/send.mjs 2 samples/li/IMG_0001.jpg IMG_0001.jpg
 - 必讲：`express.raw({ type: () => true, limit: '5mb' })` 放在这个接口前面，边收边数，过了线就不收，也不会留下半个文件。收完的内容在 `req.body` 里，是一段字节。
 - 名字用 `randomUUID()`，后缀由看出来的种类决定，不听对方的。
 - 有一个旧测试会红：它要求回来的名字就是 `umbrella.jpg`，内容还是五个字母 `photo`。它守着的正是要改掉的那件事，所以改测试，不改代码去迁就它。请他说出这句话再动手。
-- 提示：① JPG 开头 `ff d8 ff`，PNG 开头 `89 50 4e 47 0d 0a 1a 0a`。 ② 太大时 Express 会丢出一个错误，`type` 是 `entity.too.large`，在最后面接住，回 413 和一句人话。 ③ 没带内容的请求，`req.body` 是 `undefined`，也要试一次。
+- 提示：① JPG 开头 `ff d8 ff`，PNG 开头 `89 50 4e 47 0d 0a 1a 0a`。 ② 太大时 Express 会抛出一个错误，`type` 是 `entity.too.large`，在最后面接住，回 413 和一句人话。 ③ 没带内容的请求，`req.body` 是 `undefined`，也要试一次。
 - 过关前问：五兆是怎么定的？
 - 参考答案：说得出理由就行，例如手机照片一般几兆。还要写在回给客人的那句话里。店里那台机器要留多少，得问老秦。
 

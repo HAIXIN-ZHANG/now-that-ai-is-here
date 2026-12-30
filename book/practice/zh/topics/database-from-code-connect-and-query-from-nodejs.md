@@ -233,7 +233,7 @@ const result = await db.query('SELECT version()');
 console.log(result.rows);
 ```
 
-运行 `psql -f conn.sql` 建好表，随时可以再跑一次回到开头，它只扔 `lesson_conn` 里的那两张。然后运行 `node conn.js`，看到结果以后它不会自己停，按 Ctrl 加 C。
+运行 `psql -f conn.sql` 建好表，随时可以再跑一次回到开头，它只扔 `lesson_conn` 里的那两张。然后运行 `node conn.js`，看到结果以后它不会自己停，按 Ctrl + C。
 
 ### 跳过小题
 
@@ -259,7 +259,7 @@ console.log(result.rows);
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 运行 `conn.js`，看它停在那里；加上 `try` 和 `finally`，挂断 | 看到版本号，然后自己结束，不用按 Ctrl 加 C |
+| 1 | 运行 `conn.js`，看它停在那里；加上 `try` 和 `finally`，挂断 | 看到版本号，然后自己结束，不用按 Ctrl + C |
 | 2 | 改成查三门课，打印第一门，再用 `typeof` 看五列各是什么；把英语的价钱加 10 | 先看到 `80.0010`，改好以后是 `90`；说得出哪几列回来是文字，`starts_at` 是 `Date` |
 | 3 | 从命令行收一个名字，给英语报名，用 `$1`、`$2`，打印新编号；再查一门没有的课 | `node conn.js 阿雅` 打印出一个编号，用 `psql` 查 `lesson_conn.conn_signups`，看得到这一行；没有的课是空的，程序不崩 |
 | 4 | 一次弄错一样：数据库名写成 `nope`，端口写成 `5999` | 两次的 `code` 是 `3D000` 和 `ECONNREFUSED`，说得出各该查什么；弄错的只在那一句命令里，下一次又好了 |

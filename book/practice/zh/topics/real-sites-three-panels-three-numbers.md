@@ -335,7 +335,7 @@ console.log('好了，进去看看：cd repair-shop，现在在 ' + branch + ' �
 |---|---|---|
 | 1 | 照阿宁说的点一遍，看见 3、2、4。再列一张表：这几个文件里一共有哪几样状态，各归谁 | 说得出名单存了几份；每样状态写着放哪儿 |
 | 2 | 开分支 `fix-33-one-list`，先不用 Redux（它已经装好了，放着），只把名单提到 `App` 里，往下传。提交 | 不管点哪儿，三个数都一样 |
-| 3 | 再开分支 `fix-33-store`，从 `fix-33` 开始，用 Redux Toolkit 写一遍，先写测试 | 三个数一样；测试 4 个全绿；浏览器的控制台没有黄字 |
+| 3 | 再开分支 `fix-33-store`，从 `fix-33` 开始，用 Redux Toolkit 写一遍，先写测试 | 三个数一样；测试 4 个全绿；开发者工具的 Console 里没有黄字 |
 | 4 | 两条分支放在一起比，选一条，写三行理由；再回小禾的评论 | 理由里有票上的话，不是“大家都用” |
 
 ### 每步怎么带（只给 AI 看）
@@ -369,9 +369,9 @@ console.log('好了，进去看看：cd repair-shop，现在在 ' + branch + ' �
 - 先讲：把发生的事列出来，只有两件，收下一台，修好一台。先写空的 reducer，看见测试红，再填。
 - 必讲：
   - `createSlice` 里看着像在直接改 `list.push(...)`，其实它用了 Immer，记下你改了什么，另做一份新的。出了 slice 就别这么写。
-  - 没修好的名单每次 `filter` 都是新数组。`useSelector` 拿到新的就以为变了，控制台会有黄字，说 returned a different result。用 `createSelector` 记住上次的结果，名单没变就还给同一个。
+  - 没修好的名单每次 `filter` 都是新数组。`useSelector` 拿到新的就以为变了，Console 里会有黄字，说 returned a different result。用 `createSelector` 记住上次的结果，名单没变就还给同一个。
   - 测试用 `makeStore()`，一个测试一个新的，互不影响，也不用打开网页。
-- 提示：① `Provider` 包在 `main.tsx`。 ② 先故意写成 `(state) => unfixed(state.repairs)`，去控制台看一眼黄字，再改。 ③ 装了 Redux DevTools 的，打开看看每点一下多了哪一句；没装的，跳过。
+- 提示：① `Provider` 包在 `main.tsx`。 ② 先故意写成 `(state) => unfixed(state.repairs)`，去 Console 看一眼黄字，再改。 ③ 装了 Redux DevTools 的，打开看看每点一下多了哪一句；没装的，跳过。
 - 过关前问：老秦说“查得出是谁动的”，现在查得出吗？
 - 参考答案：查得出是哪一种动作、什么时候、带了什么，查不出是哪个人，因为这里没有登录。刷新以后也没了，真要追究，得由服务器记。
 
@@ -481,7 +481,7 @@ test('名单没变，拿到的还是同一个数组', () => {
 - 没看清有几份，就先装了 Redux，三份名单还在。
 - 每个组件里再把 store 的名单抄进 `useState`。
 - 把个数也写进 store。
-- 看见控制台的黄字，就把检查关掉。
+- 看见 Console 里的黄字，就把检查关掉。
 - 在组件里直接 `state.repairs.push(...)`。
 - 理由写成“大公司都用”。
 

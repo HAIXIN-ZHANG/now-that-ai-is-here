@@ -17,7 +17,20 @@
     "repair-shop": "`repair-shop` 文件夹，修理铺的网站。真实网站里常有的这一组都用它，每个主题各造一份，AI 会带你造",
     "alley-cinema": "`alley-cinema` 文件夹，巷尾电影院的网站。Next.js 这一组都用它，每个主题各造一份，AI 会带你造",
     "alley-together": "`alley-together` 文件夹，巷尾电影院的网站和扫票机，放在同一个仓库里。AI 会带你造",
-    "alley-screens": "`alley-screens` 文件夹，巷尾电影院的几块屏。Tailwind、shadcn/ui 和“页面慢在哪”用它，每个主题各造一份，AI 会带你造"
+    "alley-screens": "`alley-screens` 文件夹，巷尾电影院的几块屏。Tailwind、shadcn/ui 和“页面慢在哪”用它，每个主题各造一份，AI 会带你造",
+    "design-lab": "`design-lab` 文件夹。系统设计这一组都用它，每个主题在里面有自己的一格，AI 会带你建",
+    "courts-server": "`courts-server` 文件夹，只有这一个主题用，没有就新建",
+    "courts-files": "`courts-files` 文件夹，只有这一个主题用，没有就新建",
+    "courts-running": "`courts-running` 文件夹，只有这一个主题用，没有就新建",
+    "courts-full": "`courts-full` 文件夹，只有这一个主题用，没有就新建",
+    "courts-systemd": "`courts-systemd` 文件夹，只有这一个主题用，没有就新建",
+    "courts-door": "`courts-door` 文件夹，只有这一个主题用，没有就新建",
+    "courts-watch": "`courts-watch` 文件夹，只有这一个主题用，没有就新建",
+    "courts-logs": "`courts-logs` 文件夹，只有这一个主题用，没有就新建",
+    "courts-prometheus": "`courts-prometheus` 文件夹，只有这一个主题用，没有就新建",
+    "courts-alerts": "`courts-alerts` 文件夹，只有这一个主题用，没有就新建",
+    "courts-incident": "`courts-incident` 文件夹，只有这一个主题用，没有就新建",
+    "courts-after": "`courts-after` 文件夹，只有这一个主题用，没有就新建"
   },
   "project": {
     "slug": "course-signup",
@@ -415,12 +428,16 @@
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "search",
         "prisma",
         "sign-in-and-permissions",
         "frontend-testing",
         "docker",
+        "linux-server",
         "ci-cd",
         "aws",
+        "watch-a-system",
+        "system-design",
         "real-sites",
         "work-tickets"
       ],
@@ -440,12 +457,12 @@
           {
             "name": "看不见的那一半",
             "start": 17,
-            "end": 23
+            "end": 24
           },
           {
             "name": "证明它能用，送到网上",
-            "start": 24,
-            "end": 29
+            "start": 25,
+            "end": 33
           }
         ]
       }
@@ -476,12 +493,16 @@
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "search",
         "prisma",
         "sign-in-and-permissions",
         "frontend-testing",
         "docker",
+        "linux-server",
         "ci-cd",
         "aws",
+        "watch-a-system",
+        "system-design",
         "python",
         "fastapi",
         "model-basics",
@@ -508,22 +529,22 @@
           {
             "name": "没有 AI 也完整的应用",
             "start": 17,
-            "end": 27
+            "end": 31
           },
           {
             "name": "再认识一种后端",
-            "start": 28,
-            "end": 29
+            "start": 32,
+            "end": 33
           },
           {
             "name": "把 AI 放进去，再看住它",
-            "start": 30,
-            "end": 35
+            "start": 34,
+            "end": 39
           },
           {
             "name": "也让它帮你写",
-            "start": 36,
-            "end": 36
+            "start": 40,
+            "end": 40
           }
         ]
       }
@@ -553,12 +574,12 @@
           {
             "name": "做得稳",
             "start": 6,
-            "end": 8
+            "end": 11
           },
           {
             "name": "也用它写代码",
-            "start": 9,
-            "end": 9
+            "start": 12,
+            "end": 12
           }
         ]
       },
@@ -569,6 +590,9 @@
         "bedrock",
         "tools-rag-and-agents",
         "ai-quality",
+        "local-models",
+        "fine-tuning",
+        "images-and-sound",
         "agents-in-production",
         "docs-assistant",
         "ai-coding-tools"
@@ -644,13 +668,17 @@
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "search",
         "prisma",
         "sign-in-and-permissions",
         "mongodb-and-redis",
         "docker",
+        "linux-server",
         "ci-cd",
         "aws",
         "aws-together",
+        "watch-a-system",
+        "system-design",
         "work-tickets"
       ],
       "overview": {
@@ -669,12 +697,12 @@
           {
             "name": "怎么答，记在哪，谁能改",
             "start": 11,
-            "end": 17
+            "end": 18
           },
           {
             "name": "送出去，看得住",
-            "start": 18,
-            "end": 22
+            "start": 19,
+            "end": 26
           }
         ]
       }
@@ -696,12 +724,16 @@
         "api-design",
         "sql-and-postgres",
         "table-design",
+        "search",
         "sign-in-and-permissions",
         "mongodb-and-redis",
         "docker",
+        "linux-server",
         "ci-cd",
         "aws",
-        "aws-together"
+        "aws-together",
+        "watch-a-system",
+        "system-design"
       ],
       "overview": {
         "line": "别人交来的东西总有点乱，先看清，再收下。",
@@ -719,12 +751,12 @@
           {
             "name": "数据放哪里，给谁看",
             "start": 10,
-            "end": 14
+            "end": 15
           },
           {
             "name": "换个地方也能跑",
-            "start": 15,
-            "end": 18
+            "start": 16,
+            "end": 22
           }
         ]
       }
@@ -881,7 +913,7 @@
         },
         {
           "id": "command-line-ssh-keys",
-          "title": "SSH 钥匙：一把留下，一把交出去",
+          "title": "SSH 密钥：一把留下，一把交出去",
           "level": "intermediate",
           "advice": "common"
         },
@@ -1578,6 +1610,11 @@
             "name": "记一点东西，守住边界",
             "start": 3,
             "end": 4
+          },
+          {
+            "name": "没有信号的时候",
+            "start": 5,
+            "end": 6
           }
         ]
       },
@@ -1605,6 +1642,18 @@
           "title": "同源和 CORS：为什么请求被拦",
           "level": "intermediate",
           "advice": "common"
+        },
+        {
+          "id": "browser-and-dom-a-small-database-in-the-browser",
+          "title": "IndexedDB：浏览器里的小数据库",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "browser-and-dom-write-offline-send-later",
+          "title": "没信号先记，有信号再送，不送两份",
+          "level": "senior",
+          "advice": "later"
         }
       ]
     },
@@ -2795,6 +2844,81 @@
       ]
     },
     {
+      "slug": "system-design",
+      "name": "系统设计",
+      "field": "后端",
+      "overview": {
+        "line": "图谁都会画，难的是说出这个框为什么在这里。",
+        "stages": [
+          {
+            "name": "先问，先算",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "一处一处撑住",
+            "start": 3,
+            "end": 6
+          },
+          {
+            "name": "拆不拆，怎么讲",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "system-design-ask-before-you-draw",
+          "title": "先问，再画：一句话的需求，怎么问成一张图",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "system-design-on-the-back-of-an-envelope",
+          "title": "信封背面算一算：这到底算多，还是算少",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "system-design-one-machine-first",
+          "title": "先用一台机器，撑到什么时候要第二台",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "system-design-what-to-cache",
+          "title": "缓存什么，缓存了会出什么错",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "system-design-put-it-in-a-queue",
+          "title": "放进队列：人先走，活慢慢做",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "system-design-more-copies-of-the-data",
+          "title": "数据多抄几份，和读到旧的那一份",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "system-design-split-a-service-or-not",
+          "title": "拆成两个服务，还是不拆",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "system-design-explain-it-in-forty-minutes",
+          "title": "四十分钟，讲完一个设计，也讲清楚你放弃了什么",
+          "level": "senior",
+          "advice": "common"
+        }
+      ]
+    },
+    {
       "slug": "python",
       "name": "Python",
       "field": "后端",
@@ -3212,6 +3336,86 @@
           "id": "table-design-delete-it-or-mark-it-deleted",
           "title": "真删还是标记删除",
           "level": "senior",
+          "advice": "later"
+        }
+      ]
+    },
+    {
+      "slug": "search",
+      "name": "搜索：让人找得到",
+      "field": "数据库",
+      "overview": {
+        "line": "明明有这本书，他怎么搜不到？",
+        "stages": [
+          {
+            "name": "数据库自己找",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "按意思找，也要量",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "请一个搜索引擎",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "name": "请来了，就要照顾",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "search-when-like-is-not-enough",
+          "title": "LIKE 什么时候不够用",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "search-postgres-word-forms-typos-and-chinese",
+          "title": "Postgres 自己会搜：词形、错字和中文",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "search-vectors-compare-all-or-take-a-shortcut",
+          "title": "按意思找：全比一遍，还是抄近路",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "search-words-and-meaning-is-it-really-better",
+          "title": "按字和按意思合起来，怎么知道真的变好了",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "search-elasticsearch-who-is-in-which-photo",
+          "title": "Elasticsearch：先记下谁在哪一张",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "search-chinese-word-splitting-and-ranking",
+          "title": "中文怎么拆，谁排在前面",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "search-keep-the-index-in-step-with-the-database",
+          "title": "搜索那一份，怎么跟数据库保持一样",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "search-filters-counts-and-paging",
+          "title": "筛、数、翻页",
+          "level": "intermediate",
           "advice": "later"
         }
       ]
@@ -3858,7 +4062,7 @@
       "topics": [
         {
           "id": "aws-01-account",
-          "title": "开账号：免费额度、预算提醒和 MFA",
+          "title": "开账户：免费额度、预算提醒和 MFA",
           "paid": "aws",
           "level": "beginner",
           "advice": "first"
@@ -4045,6 +4249,132 @@
           "title": "负载均衡和自动加减（只讲想法）",
           "level": "senior",
           "advice": "later"
+        }
+      ]
+    },
+    {
+      "slug": "linux-server",
+      "name": "在一台 Linux 服务器上干活",
+      "field": "云和交付",
+      "overview": {
+        "line": "你走了以后，没有人守着的那台机器，明早还开着吗？",
+        "stages": [
+          {
+            "name": "先认清是哪台，谁能碰什么",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "在跑的和堆满的",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "自己站得住，门关得好",
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "linux-server-find-your-way-and-the-logs",
+          "title": "第一次登上一台服务器：先认清是哪台，再找日志",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "linux-server-who-may-touch-which-file",
+          "title": "谁能碰哪个文件：别再敲 777",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "linux-server-what-is-running-and-stopping-it",
+          "title": "什么在跑，怎么好好停掉：同一条短信收到两遍",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "linux-server-when-disk-or-memory-is-full",
+          "title": "硬盘满了，内存满了：先看是谁占着",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "linux-server-keep-it-running-with-systemd",
+          "title": "让程序一直跑着：倒了有人扶，重开也回来",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "linux-server-the-first-ten-minutes",
+          "title": "一台新服务器的头十分钟：钥匙、门、补洞",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "watch-a-system",
+      "name": "看住一个系统，出了事怎么办",
+      "field": "云和交付",
+      "overview": {
+        "line": "灯是绿的，面包却是白的。谁会先告诉你？",
+        "stages": [
+          {
+            "name": "量什么，写什么",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "画成线，叫醒人",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "出事的时候和第二天",
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "watch-a-system-what-to-measure",
+          "title": "该量哪几个数：监控是绿的，客人订不上",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "watch-a-system-logs-you-can-search",
+          "title": "日志写成搜得到的：别再写“出错了！！！”",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "watch-a-system-prometheus-and-grafana",
+          "title": "Prometheus 和 Grafana：把数存起来，画成线",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "watch-a-system-an-alert-worth-waking-up-for",
+          "title": "值得把人叫醒的告警：三十个晚上，白叫了二十九次",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "watch-a-system-the-first-half-hour",
+          "title": "出事的头半个钟头：先分好谁来带，再去查",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "watch-a-system-write-it-down-without-blame",
+          "title": "事后写下来，不找是谁：为什么那时候看着没问题",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -4531,7 +4861,7 @@
         },
         {
           "id": "ai-quality-judge-an-agent-by-its-steps",
-          "title": "答对了还不够：看 agent 是怎么做到的",
+          "title": "答对了还不够：看 Agent 是怎么做到的",
           "level": "senior",
           "advice": "common"
         },
@@ -4540,6 +4870,155 @@
           "title": "换模型、改 prompt，怎么知道没变差",
           "level": "senior",
           "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "local-models",
+      "name": "在自己电脑上跑模型",
+      "field": "AI 应用",
+      "overview": {
+        "line": "装得下，不等于用得上。",
+        "stages": [
+          {
+            "name": "跑起来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "挑大小，算值不值",
+            "start": 3,
+            "end": 4
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "local-models-run-one-and-see-what-fits",
+          "title": "在自己电脑上跑一个，先看装不装得下",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "local-models-one-way-to-call-them-all",
+          "title": "从程序里叫它，和付钱的那家用同一套写法",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "local-models-smaller-numbers",
+          "title": "把数记得粗一点：量化省了什么，丢了什么",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "local-models-is-it-worth-it",
+          "title": "什么时候值得在自己电脑上跑，量过再说",
+          "level": "senior",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "fine-tuning",
+      "name": "微调一个小模型",
+      "field": "AI 应用",
+      "overview": {
+        "line": "先翻开错的那几条，多半用不着它。",
+        "stages": [
+          {
+            "name": "要不要做",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "准备例子和考题",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "name": "试一次，再决定留不留",
+            "start": 4,
+            "end": 5
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "fine-tuning-do-you-need-it-at-all",
+          "title": "要不要微调，先翻开错的那几条",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "fine-tuning-make-and-clean-the-examples",
+          "title": "做例子，洗例子",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "fine-tuning-hold-some-back-and-score-first",
+          "title": "先留一份考题，先考一次",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "fine-tuning-a-small-lora-run",
+          "title": "真的练一次",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "fine-tuning-compare-and-when-to-throw-it-away",
+          "title": "比一比，什么时候该扔",
+          "level": "senior",
+          "advice": "later"
+        }
+      ]
+    },
+    {
+      "slug": "images-and-sound",
+      "name": "图片和声音",
+      "field": "AI 应用",
+      "overview": {
+        "line": "它看得见、画得出、听得见，都要再查一遍。",
+        "stages": [
+          {
+            "name": "看和画",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "听和说",
+            "start": 3,
+            "end": 4
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "images-and-sound-read-a-photo-and-check-it",
+          "title": "看一张照片，再查它看得对不对",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "images-and-sound-a-picture-made-to-order",
+          "title": "请它画一张：说清楚，查一遍，标出来",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "images-and-sound-speech-to-text",
+          "title": "把录音变成字，再听回去",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "images-and-sound-talk-to-it-waiting-and-interrupting",
+          "title": "跟它说话：等一等，让人插嘴",
+          "level": "senior",
+          "advice": "later"
         }
       ]
     },

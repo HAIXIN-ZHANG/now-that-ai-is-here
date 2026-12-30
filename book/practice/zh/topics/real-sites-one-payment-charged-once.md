@@ -448,7 +448,7 @@ console.log('好了，进去看看：cd repair-shop，现在在 ' + branch + ' �
   - 两笔：台灯按“付款”，到了付款页，退回来，再按一次。`c1` 和 `c2` 都是 128 元，两页都付得掉。
   - 付不了：水壶按“付款”，网页说请打电话。看 `npm start` 的终端，收款公司说收到的是 `1989.9999999999998`。
   - 写着付了、钱没到：先 `git restore data`，直接打开 `http://127.0.0.1:4000/paid/2`，台灯变成付了，一分没收。
-  - 一分钱：在网页的控制台里敲 `await fetch('/api/repairs/2/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"price":0.01}' })`，再看 `/checkouts`，金额是 1。
+  - 一分钱：打开开发者工具，在 Console 里敲 `await fetch('/api/repairs/2/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"price":0.01}' })`，再看 `/checkouts`，金额是 1。
 - 提示：① 金额从哪儿来，乘了什么？ ② `/paid` 那几行问过谁？ ③ 两次按下去，收款公司分得出是同一次吗？
 - 过关前问：旧测试是绿的，为什么没拦住这四件事？
 - 参考答案：测试里的价钱是整数，由测试自己老老实实送来，只按了一下，付了才回来。都是顺着走的那条路。

@@ -134,7 +134,7 @@ const server = createServer((request, response) => {
 server.listen(3000, '127.0.0.1', () => console.log('开了：http://localhost:3000'));
 ```
 
-运行：`node server.mjs`。它会一直开着，停下来按 Ctrl 加 C。改了代码，要停掉再运行一次。
+运行：`node server.mjs`。它会一直开着，停下来按 Ctrl + C。改了代码，要停掉再运行一次。
 再开一个终端，敲命令用。
 
 ### 跳过小题

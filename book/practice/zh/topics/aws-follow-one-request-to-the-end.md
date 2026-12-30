@@ -98,7 +98,7 @@ console.log('蓝：' + follow('蓝'));
 
 对方答完“开始前问”以后，先把下面几条讲给他，等他亲口说“知道了，费用我自己承担”，再进第 4 步。
 
-- 用的是对方自己的 AWS 账户，**会产生费用，账单由对方自己负责**。只在专门练习、没有要紧东西的账户里做；公司的，或者和别人一起用的，只看着讲。没有账户、没设过预算提醒的，先去做“开账号：免费额度、预算提醒和 MFA”。
+- 用的是对方自己的 AWS 账户，**会产生费用，账单由对方自己负责**。只在专门练习、没有要紧东西的账户里做；公司的，或者和别人一起用的，只看着讲。没有账户、没设过预算提醒的，先去做“开账户：免费额度、预算提醒和 MFA”。
 - **从哪步起可能收钱：** 第 1 到 3 步不收，都在本机。第 4 步起，函数按次数和时间收，队列按请求次数收，Logs Insights 按翻过多少日志收。2026-12-30 查到的 `us-east-1` 标价：函数每一百万次 0.20 美元，另算运行时间；队列每月头一百万次请求不收，往后每一百万次 0.40 美元；Logs Insights 每翻 1 GB，0.005 美元。这次的日志只有几十行，不含税。
 - **接到函数上以后，没有消息也在花次数。** Lambda 会一直去问队列有没有新的，忘了关，它会一直问下去。
 - **做到一半要走：** 先删接线，它就不问了；再照表删两个函数、队列、日志和角色，最后收回权限。
@@ -244,7 +244,7 @@ for (const record of waiting) await mailer({ Records: [record] });
 
 运行：`node run.mjs`，再 `cat door.log mailer.log`。
 
-第 4 步之前，请对方在一个无痕窗口里登录管理员身份（用“开账号”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步），做三件事。**先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停，弄清来路再开始。
+第 4 步之前，请对方在一个无痕窗口里登录管理员身份（用“开账户”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步），做三件事。**先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停，弄清来路再开始。
 
 第一件，给寄信的建一个角色：IAM → Roles 里先搜这次的名字，没有，再 Create role，AWS service 选 Lambda，权限只选 `AWSLambdaSQSQueueExecutionRole`，名字 `practice-trace-批号-mailer`。
 

@@ -48,7 +48,7 @@ $ pwd
 /Users/lin/cookout
 ```
 
-末尾是 `cookout` 再往下，说 `File exists` 的换个名字重来。存一个 `grill.mjs`：
+看到末尾是 `cookout`，就接着做。说 `File exists` 的，换个名字重来。存一个 `grill.mjs`：
 
 ```js not-run
 const need = ['LIGHTER', 'CHARCOAL'];

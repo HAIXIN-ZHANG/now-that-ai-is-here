@@ -205,12 +205,12 @@ print("改成 2 号：", f"{head}.{forged}.{signature}")
 ### 跳过小题
 
 1. （第 1 步）邮箱不存在和密码打错，为什么要回一样的话？
-2. （第 3 步）别人拿到一条 JWT，不知道钥匙，读得出里面写了什么吗？改得了吗？
+2. （第 3 步）别人拿到一条 JWT，不知道密钥，读得出里面写了什么吗？改得了吗？
 3. （第 4 步）没登录是几？登录了但是不让看是几？
 
 ### 学完能做到
 
-- 用密码换 token，钥匙不写进代码。
+- 用密码换 token，密钥不写进代码。
 - 写一个“现在是谁”的依赖，哪条接口要就挂在哪条上。
 - 分得清 401 和 403，说得出 JWT 管不了什么。
 
@@ -226,9 +226,9 @@ print("改成 2 号：", f"{head}.{forged}.{signature}")
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 把钥匙放进 `.env`；写 `POST /token`，密码对了，发一条 30 分钟的 JWT | 对的拿到一条三段的 token；邮箱不存在和密码打错，都是 401，话一模一样 |
+| 1 | 把密钥放进 `.env`；写 `POST /token`，密码对了，发一条 30 分钟的 JWT | 对的拿到一条三段的 token；邮箱不存在和密码打错，都是 401，话一模一样 |
 | 2 | 写 `current_account` 依赖，`/me` 改用它，不再问邮箱 | `/docs` 里有了 Authorize；登录后 `/me` 是自己，没登录是 401；重开服务器，不用再登录 |
-| 3 | 用 `peek.py` 看一看自己的 token，拿改过的那条去问 `/me`；再把有效时间改成 0.1 分钟 | 不用钥匙就读出了 `sub`；改过的是 401；过了 6 秒，好的那条也是 401 |
+| 3 | 用 `peek.py` 看一看自己的 token，拿改过的那条去问 `/me`；再把有效时间改成 0.1 分钟 | 不用密钥就读出了 `sub`；改过的是 401；过了 6 秒，好的那条也是 401 |
 | 4 | `/me/signups` 只给自己的报名；`/signups` 只有老师能看 | 林同学看 `/signups` 是 403，看自己的只有英语一条；何老师两条都看得见；没登录是 401 |
 
 ### 每步怎么带（只给 AI 看）
@@ -237,7 +237,7 @@ print("改成 2 号：", f"{head}.{forged}.{signature}")
 
 **第 1 步**
 - 先讲：先请他打开 `/me?email=he@example.com`。他没有密码，却当上了老师。
-- 先放钥匙。顺序不要换：先让 Git 不看 `.env`，再往里放。请他在 `fastapi-signup` 里敲：
+- 先放密钥。顺序不要换：先让 Git 不看 `.env`，再往里放。请他在 `fastapi-signup` 里敲：
 
   ```bash
   printf '\n.env\n' >> .gitignore
@@ -245,15 +245,15 @@ print("改成 2 号：", f"{head}.{forged}.{signature}")
   ```
 
 - 打出 `.env`，就是挡住了。说 `not a git repository`，是这里还不是 Git 仓库，看到 `.gitignore` 里有单独一行 `.env` 就可以。什么都没打出来，就先停，照“常见错误”第一条弄好再往下。
-- 挡住了，再放。先敲 `grep -c '^SECRET_KEY=' .env`：是 0，或者说没有这个文件，才跑下面这句；已经有一把，就用那一把；等号后面是空的不算，删掉那一行再放。这把钥匙只有他的电脑知道，不要念出来：
+- 挡住了，再放。先敲 `grep -c '^SECRET_KEY=' .env`：是 0，或者说没有这个文件，才跑下面这句；已经有一把，就用那一把；等号后面是空的不算，删掉那一行再放。这把密钥只有他的电脑知道，不要念出来：
 
   ```bash
   (KEY="$(openssl rand -hex 32)" && printf '\nSECRET_KEY=%s\n' "$KEY" >> .env)
   ```
 
-  钥匙没做出来，它什么也不写。再敲一次上面那句 `grep`，是 1 才算放好了。
+  密钥没做出来，它什么也不写。再敲一次上面那句 `grep`，是 1 才算放好了。
 
-- 从现在起，用 `uv run --env-file .env fastapi dev signin.py` 开。代码里写 `SECRET_KEY = os.environ["SECRET_KEY"]`，没有就当场停下，比用一把空钥匙开门强。
+- 从现在起，用 `uv run --env-file .env fastapi dev signin.py` 开。代码里写 `SECRET_KEY = os.environ["SECRET_KEY"]`，没有就当场停下，比用一把空密钥开门强。
 - 必讲：参数写成 `form: Annotated[OAuth2PasswordRequestForm, Depends()]`，邮箱在 `form.username` 里，标准只有这个名字。
 - 提示：① 对密码用 `hasher.verify(打来的, 存着的)`。 ② `jwt.encode({"sub": …, "exp": …}, SECRET_KEY, algorithm="HS256")`。`exp` 是 `datetime.now(UTC) + timedelta(minutes=MINUTES)`。 ③ `sub` 要是文字，写成 `str(account["id"])`。交回去的两格是 `access_token` 和 `token_type`，后一格写 `"bearer"`。
 - 做完再补一处：邮箱不存在的时候，也对着一个假的哈希算一次，不然答得特别快，一掐表就知道没有这个人。
@@ -268,10 +268,10 @@ print("改成 2 号：", f"{head}.{forged}.{signature}")
 - `accounts` 里有 `password_hash`，`/me` 要写响应模型，不能整条交出去。
 - `/docs` 刷新以后要重新点 Authorize，那是页面自己忘了。要看“重开也认得”，就点完 Authorize 不刷新，存一次盘，再试 `/me`。
 - 过关前问：服务器重开了，什么也没存，它怎么还认得你？
-- 参考答案：是谁、到几点，都写在 token 里，它拿钥匙验一下签名就行。换一把钥匙，所有人就都得重新登录。
+- 参考答案：是谁、到几点，都写在 token 里，它拿密钥验一下签名就行。换一把密钥，所有人就都得重新登录。
 
 **第 3 步**
-- 先讲：先请他猜，`peek.py` 里没有钥匙，读不读得出来。
+- 先讲：先请他猜，`peek.py` 里没有密钥，读不读得出来。
 - token 在 `/docs` 里 `/token` 的回答中，复制引号里的那段。只用练习的。
 - 试改过的那条：
 
@@ -279,7 +279,7 @@ print("改成 2 号：", f"{head}.{forged}.{signature}")
   curl -i -H "Authorization: Bearer 改过的那条" http://127.0.0.1:8000/me
   ```
 
-- 必讲：读得出，改不了。签名是前两段加上钥匙算的，动一个字就对不上。
+- 必讲：读得出，改不了。签名是前两段加上密钥算的，动一个字就对不上。
 - 时间改成 `MINUTES = 0.1`，登录，马上问一次，等 7 秒再问一次。试完改回 30。
 - 过关前问：用户点了“退出”，前端把 token 扔了。先前被人抄走的那份还能用吗？
 - 参考答案：能，到 `exp` 为止。所以时间要短；要做到马上作废，服务器得自己记一份名单。

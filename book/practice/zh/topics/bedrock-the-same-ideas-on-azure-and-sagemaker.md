@@ -1,7 +1,7 @@
 ---
 name: 换到 Azure 和 SageMaker，那些名字叫什么（只讲概念）
 line: 会用 Bedrock 的人，看着 Azure 的菜单，一个字也对不上。
-need: 知道 RAG、agent、护栏各是做什么的
+need: 知道 RAG、Agent、护栏各是做什么的
 time: 约 40 分钟
 out: 一张写着日期的对照表，和三处对不上的地方
 checked: 2026-12-30
@@ -14,7 +14,7 @@ checked: 2026-12-30
 
 ### 菜是同一种菜
 
-做 AI 的那几样东西，各家的云都有。有个地方调用模型，有个地方放资料给它查，有个地方跑 agent，有护栏，有考试，有记录。会了一家，换一家，要重新认的多半是名字。
+做 AI 的那几样东西，各家的云都有。有个地方调用模型，有个地方放资料给它查，有个地方跑 Agent，有护栏，有考试，有记录。会了一家，换一家，要重新认的多半是名字。
 
 所以别去背名字，先用大白话写下自己要什么。“一句话进去，一句话出来。”“照着公司的文件答，看得出出处。”拿着这张单子去找，比拿着“Knowledge Bases”四处问人快。
 
@@ -24,7 +24,7 @@ checked: 2026-12-30
 |---|---|---|
 | 调用各家的模型 | Bedrock | Microsoft Foundry 里的 Foundry Models |
 | 照着资料答 | Bedrock Knowledge Bases | Foundry IQ |
-| 跑 agent | Bedrock AgentCore | Foundry Agent Service |
+| 跑 Agent | Bedrock AgentCore | Foundry Agent Service |
 | 拦不该说的 | Bedrock Guardrails | Foundry 里的 guardrails |
 | 从表格、单据里取字 | Textract | Document Intelligence |
 | 程序不用密钥，用身份 | IAM 角色 | Entra ID 的身份，加上分好的角色 |
@@ -47,7 +47,7 @@ SageMaker 就是一个。2024 年 12 月 3 日以前说的 SageMaker，是训练
 
 一个是去饭馆，一个是租厨房。
 
-Bedrock 上，模型是人家备好的，你点，它上，按用了多少算钱，机器你看不见。大多数公司做问答、做 agent，到这里就够了。
+Bedrock 上，模型是人家备好的，你点，它上，按用了多少算钱，机器你看不见。大多数公司做问答、做 Agent，到这里就够了。
 
 SageMaker AI 给你的是厨房：自己的数据，自己训练，训练好了，自己挑多大的机器放上去，版本自己管。要预测下星期每个仓库来多少箱货，那不是聊天，得有自己的模型，就去那里。代价是灶一直开着，就一直算钱，也要有人会做饭。
 
@@ -132,7 +132,7 @@ Guardrails 拦不该说的，跑在一个有 IAM 角色的 Lambda 里。
 
 **第 2 步**
 - 先讲：一行一行找，找到就写日期。
-- 参考答案，2026 年 12 月 30 日看到的：Foundry Models；Foundry IQ，在新门户的功能清单上还标着预览，它自己的页面说，有几样功能已经是正式的；Foundry 里的 guardrails，用在 agent 上的那部分也还是预览；跑代码的地方，像 Azure Functions，或者把 agent 交给 Foundry Agent Service；Entra ID，加上角色。
+- 参考答案，2026 年 12 月 30 日看到的：Foundry Models；Foundry IQ，在新门户的功能清单上还标着预览，它自己的页面说，有几样功能已经是正式的；Foundry 里的 guardrails，用在 Agent 上的那部分也还是预览；跑代码的地方，像 Azure Functions，或者把 Agent 交给 Foundry Agent Service；Entra ID，加上角色。
 - 三个老名字：Azure AI Search，现在是 Foundry IQ；Azure AI Foundry，现在是 Microsoft Foundry；Azure AI Services，现在是 Foundry Tools。
 - 提示：页面上有没有 preview 的字样？预览的东西，能不能给客户用，要另外问。
 - 过关前问：招聘启事上写“熟悉 Azure AI Search”，你怎么读？

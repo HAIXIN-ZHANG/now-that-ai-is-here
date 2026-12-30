@@ -1,5 +1,5 @@
 ---
-name: SSH 钥匙：一把留下，一把交出去
+name: SSH 密钥：一把留下，一把交出去
 line: 铁门上挂着一串锁，四把。随便开哪一把，门都开。
 need: 把仓库推上过 GitHub，知道 PATH 和当前文件夹
 time: 约 35 分钟
@@ -16,7 +16,7 @@ checked: 2026-12-31
 
 ### 交出去的是锁
 
-往 GitHub 推代码，或者登录一台远处的电脑，常用的也是这种办法，叫 SSH 钥匙。一造就是两个文件：
+往 GitHub 推代码，或者登录一台远处的电脑，常用的也是这种办法，叫 SSH 密钥。一造就是两个文件：
 
 ```text
 $ ssh-keygen -q -t ecdsa -b 384 -C "man-laptop" -N "" -f key
@@ -76,13 +76,13 @@ The authenticity of host '…' can't be established.
 | `UNPROTECTED PRIVATE KEY FILE!` | 私钥这个文件，电脑上别的人也读得到，SSH 不肯用。`chmod 600` 加上文件名，只留给自己。 |
 | `already exists. Overwrite (y/n)?` | 这个名字的钥匙已经有了。敲 `n`。敲了 `y`，旧的那把就没了，靠它开的门都开不了。 |
 
-## 主题 · SSH 钥匙：一把留下，一把交出去
+## 主题 · SSH 密钥：一把留下，一把交出去
 
 ### 开始前问
 
 1. 用的是 Mac 还是 Windows？这台电脑只有自己用吗？
 2. 有没有一个推得上 GitHub 的练习仓库？现在推送是走浏览器登录，还是别的？
-3. 以前造过 SSH 钥匙吗？
+3. 以前造过 SSH 密钥吗？
 
 公司的电脑，或者公司管着的 GitHub 账号，先问公司有没有自己的规矩。
 
@@ -113,17 +113,17 @@ ls ~/.ssh
 
 ### 不讲
 
-用钥匙给提交签名、硬件钥匙、一台电脑上两个 GitHub 账号、自己架 SSH 服务器。
+用密钥给提交签名、硬件密钥、一台电脑上两个 GitHub 账号、自己架 SSH 服务器。
 
 ### 依据
 
-[GitHub：造一对新的 SSH 钥匙](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)、[GitHub：把公钥加到账号上](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)、[GitHub：试一试连不连得上](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)、[GitHub 的 SSH 指纹](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)、[GitHub：22 端口不通的时候](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port)
+[GitHub：造一对新的 SSH 密钥](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)、[GitHub：把公钥加到账号上](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)、[GitHub：试一试连不连得上](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)、[GitHub 的 SSH 指纹](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)、[GitHub：22 端口不通的时候](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port)
 
 ### 步骤
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 看清现在：仓库的地址是哪一种，电脑上有没有旧钥匙 | 说得出地址是 `https://` 还是 `git@` 开头；说得出 `~/.ssh` 里有没有成对的文件 |
+| 1 | 看清现在：仓库的地址是哪一种，电脑上有没有旧密钥 | 说得出地址是 `https://` 还是 `git@` 开头；说得出 `~/.ssh` 里有没有成对的文件 |
 | 2 | 照 GitHub 官方页面造一对，加口令，名字写上是哪台电脑 | 两个文件都在；`ssh-keygen -lf 公钥文件` 打出一行，末尾是自己起的名字 |
 | 3 | 把公钥贴到 GitHub，对过指纹，再连一次 | 看到 `You've successfully authenticated` |
 | 4 | 把练习仓库的地址换成 SSH 的，推一次；再写下换电脑时要做的四件事 | 不用浏览器登录就推上去了；四件事的先后说得出理由 |
@@ -133,11 +133,11 @@ ls ~/.ssh
 **通用**
 - 命令以 GitHub 官方页面当天写的为准，和这里不一样就照官方的，并告诉对方哪里不一样。
 - 他贴来的东西里要是有 `BEGIN OPENSSH PRIVATE KEY`，马上停下：这一把当它已经漏了，不再用，重新造一对，已经贴到 GitHub 的那条公钥删掉。
-- 已经有的钥匙，不改、不删、不覆盖。
+- 已经有的密钥，不改、不删、不覆盖。
 
 **第 1 步**
-- 先讲：`https://` 开头的，靠浏览器或登录工具证明是你；`git@` 开头的，靠 SSH 钥匙。两种都行，不是谁比谁正规。
-- 必讲：先看有没有旧的。成对的文件，一个带 `.pub`，一个不带。`known_hosts` 不是钥匙，是记着去过哪些主机。
+- 先讲：`https://` 开头的，靠浏览器或登录工具证明是你；`git@` 开头的，靠 SSH 密钥。两种都行，不是谁比谁正规。
+- 必讲：先看有没有旧的。成对的文件，一个带 `.pub`，一个不带。`known_hosts` 不是密钥，是记着去过哪些主机。
 - 提示：① `git remote -v` 看地址开头。 ② `ls ~/.ssh` 里找 `.pub`。 ③ 有旧的，用 `ssh-keygen -lf ~/.ssh/名字.pub` 看末尾写着谁。
 - 过关前问：旧的还在用，能不能就用它？
 - 参考答案：是这台电脑自己造的、有口令，就能用，第 2 步只看不造。来路说不清的，另造一对，换一个文件名。
@@ -159,7 +159,7 @@ ls ~/.ssh
 - 参考答案：不是。GitHub 只收代码，本来就不让人登录进去敲命令。
 
 **第 4 步**
-- 先讲：钥匙通了，仓库还记着旧地址，要换一下。
+- 先讲：密钥通了，仓库还记着旧地址，要换一下。
 - 必讲：在仓库页面点 Code，选 SSH，复制 `git@github.com:` 开头的地址，`git remote set-url origin 新地址`。换的是怎么去，仓库还是那个。
 - 提示：① 换完 `git remote -v` 对一遍账号和仓库名。 ② 改一行 README，提交，推送。 ③ 推不上去，换回原来的 `https://` 地址也能接着用，什么都没坏。
 - 换电脑的四件事，先请他自己写，再对：新电脑造一对；公钥加到 GitHub；推一次，确认能用；最后才删旧电脑那一条。

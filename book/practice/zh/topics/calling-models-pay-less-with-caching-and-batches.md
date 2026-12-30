@@ -81,7 +81,7 @@ console.log(sameStart(rules + '今天周一。', rules + '今天周二。'));
 
 算钱的时候留意一处：有的服务商，“输入”里已经包含了从缓存读的，有的不包含。直接相加，前一种会把同一段算两遍。
 
-2026-12-30 查的时候，Anthropic 要你在请求里标出来才留，OpenAI 的新模型默认就留。两家多数模型，写进去是平常价的 1.25 倍，读大约是十分之一，也有更低的。起步线从几百到几千 token 都有，随模型变。这些数过一阵就旧，动手前看它们自己的页面：[Claude 的缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)、[OpenAI 的缓存](https://developers.openai.com/api/docs/guides/prompt-caching)。
+2026 年 12 月 30 日查的时候，Anthropic 要你在请求里标出来才留，OpenAI 的新模型默认就留。两家多数模型，写进去是平常价的 1.25 倍，读大约是十分之一，也有更低的。起步线从几百到几千 token 都有，随模型变。这些数过一阵就旧，动手前看它们自己的页面：[Claude 的缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)、[OpenAI 的缓存](https://developers.openai.com/api/docs/guides/prompt-caching)。
 
 ### 不急的，写信
 
@@ -119,7 +119,7 @@ console.log(sameStart(rules + '今天周一。', rules + '今天周二。'));
 带的时候：
 
 - 循环、重试、批量调用之前，先估一估会调多少次。官方的包失败了自己会再试，那几次也算进去。
-- 不要对方的卡号和 key。key 不小心贴进来了，请他马上去网站作废，换一个。
+- 不要对方的卡号和密钥。密钥不小心贴进来了，请他马上去网站作废，换一个。
 
 ### 起始代码
 

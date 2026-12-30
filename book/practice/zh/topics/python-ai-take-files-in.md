@@ -492,7 +492,7 @@ docker compose up -d --wait
 
 ### 清理
 
-- 停掉服务，敲 `docker compose down`。名单都在文件里，数据库随时装得回来。
+- 停掉服务，敲 `docker compose down`。内容都在文件里，数据库随时装得回来。
 - 整个不要了，在这个文件夹里敲 `docker compose down -v`，它只删这个项目自己的数据库。
 
 ### 每步怎么带（只给 AI 看）

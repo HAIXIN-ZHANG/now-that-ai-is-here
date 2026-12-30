@@ -55,7 +55,7 @@ checked: 2026-12-25
 
 那段里只有三行，把三个名字底下的颜色换了一遍。再往下，`body`、`.late`、`.board`，一条也没有重写。它们只认名字。
 
-想马上看到，不用去改系统。在 Chrome 或 Edge 的“检查”里按 Ctrl 或 Command 加 Shift 加 P，打 `dark`，选那条模拟 `prefers-color-scheme: dark` 的。看完记得关掉。
+想马上看到，不用去改系统。在 Chrome 或 Edge 的“检查”里按 Ctrl 或 Command + Shift + P，打 `dark`，选那条模拟 `prefers-color-scheme: dark` 的。看完记得关掉。
 
 两段的先后不能反。它们一样具体，听后面的，深色那段要是挪到前面，会被浅色的又盖回去，半夜照样亮如白昼。
 
@@ -193,7 +193,7 @@ button { background: #1f5a96; color: #ffffff; border: 0; padding: 12px 20px; }
 **第 2 步**
 - 先讲：用户在系统里选过深色，浏览器知道。用一个媒体查询去问就行。
 - 必讲：深色里只换变量的内容，下面的规矩一条都不重写。`color-scheme: light dark` 写在 `:root` 里，让滚动条和输入框也跟着变。
-- 提示：① 在“检查”里按 Ctrl 或 Command 加 Shift 加 P，打 `dark`，选模拟 `prefers-color-scheme: dark`。 ② `@media (prefers-color-scheme: dark) { :root { … } }`，放在第一个 `:root` 后面。 ③ 先只换底色和字，看清了再换别的。
+- 提示：① 在“检查”里按 Ctrl 或 Command + Shift + P，打 `dark`，选模拟 `prefers-color-scheme: dark`。 ② `@media (prefers-color-scheme: dark) { :root { … } }`，放在第一个 `:root` 后面。 ③ 先只换底色和字，看清了再换别的。
 - 过关前问：要是有一处还是写死的颜色，深色时会怎样？
 - 参考答案：它不变，可能变成深底上的深字，看不见。
 

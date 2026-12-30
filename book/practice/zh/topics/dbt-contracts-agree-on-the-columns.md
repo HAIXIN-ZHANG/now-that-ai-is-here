@@ -279,7 +279,7 @@ exposures:
       - ref('door_board')
 ```
 
-两列一起的那几个礼拜，`models/door/door_board.sql`：
+两列一起的那几个星期，`models/door/door_board.sql`：
 
 ```sql
 {{ config(materialized='table') }}

@@ -58,7 +58,7 @@ const book = await books.findOne({ _id: new ObjectId(idFromUrl) });
 
 带 `$` 的，是它认得的词，不是你的字段。
 
-`findOne` 给你一份，没有就是 `null`。`find` 给的不是数组，是一个指针，还没真去拿。后面接上排序、限制几份，最后一句 `toArray()` 才把东西搬回来：
+`findOne` 给你一份，没有就是 `null`。`find` 给的不是数组，是一个游标（cursor），还没真去拿。后面接上排序、限制几份，最后一句 `toArray()` 才把东西搬回来：
 
 ```js not-run
 const cheap = await books.find({ price: { $lt: 30 } }).sort({ price: 1 }).limit(10).toArray();

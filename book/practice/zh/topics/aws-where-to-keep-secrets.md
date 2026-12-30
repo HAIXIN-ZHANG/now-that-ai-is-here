@@ -123,11 +123,11 @@ for (const env of [monday, tuesday]) {
 
 对方答完“开始前问”以后，先把下面几条讲给他，等他亲口说“知道了，费用我自己承担”，再进第 1 步。
 
-- 用的是对方自己的 AWS 账户，**会产生费用，账单由对方自己负责**。只在专门练习、没有要紧东西的账户里做；公司的，或者和别人一起用的，只看着讲。没有账户、没设过预算提醒的，先去做“开账号：免费额度、预算提醒和 MFA”。
+- 用的是对方自己的 AWS 账户，**会产生费用，账单由对方自己负责**。只在专门练习、没有要紧东西的账户里做；公司的，或者和别人一起用的，只看着讲。没有账户、没设过预算提醒的，先去做“开账户：免费额度、预算提醒和 MFA”。
 - **从哪步起可能收钱：** 第 2 步起会用到 Parameter Store 和 KMS。标准参数、普通吞吐不另外收费，KMS 整个账户每月两万次以内也不收，照步骤做用不完，别处用完了才会收。真的按条收钱，是第 4 步在 Secrets Manager 建密钥起：2026-12-27 查到的 `us-east-1` 标价，一条每月 0.40 美元，按小时折算，读一万次再收 0.05 美元，不含税。当天标成删除，不到 0.01 美元；忘了删，每个月都收。
 - **做到一半要走：** 照表删掉已经存进去的假密码，存了几处删几处，再收回临时加的权限。只做到第 1 步的，什么都不用删。
 - **第二天查：** 账单里 Secrets Manager 那一行还涨不涨；表上那条密钥，是不是还标着要删。
-- 不要自己新建 KMS 的钥匙，那个每把每月 1 美元，这里用不着。
+- 不要自己新建 KMS 的密钥，那个每把每月 1 美元，这里用不着。
 - 价格会变，各地区也不一样。第 4 步之前，请 AI 当场查依据里的官方价格页，不凭记忆报。
 - 免费方案先扣额度，用完账户会关；付费方案用完额度，就真的扣钱。页面说要升级方案才能用的，先停，把这一点讲清楚，升不升级由对方决定。
 - **练完当天就删。** 没删产生的费用，也是对方自己承担。
@@ -187,7 +187,7 @@ console.log(`拿到了密码，${password.length} 个字。不打印它。`);
 EOF
 ```
 
-第 2 步之前，练习身份要临时加一份内联权限，名字叫 `practice-secrets-批号`。请对方在一个无痕窗口里登录管理员身份来加（用“开账号”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步）。**加之前，先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。再看一眼 Parameter Store 的 Settings，吞吐（throughput）要是普通的那种；有人开了高吞吐，每次读写都收钱，先停。下面两处 `批号` 换成自己的：
+第 2 步之前，练习身份要临时加一份内联权限，名字叫 `practice-secrets-批号`。请对方在一个无痕窗口里登录管理员身份来加（用“开账户”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步）。**加之前，先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。再看一眼 Parameter Store 的 Settings，吞吐（throughput）要是普通的那种；有人开了高吞吐，每次读写都收钱，先停。下面两处 `批号` 换成自己的：
 
 ```json
 {
@@ -236,7 +236,7 @@ EOF
 
 ### 不讲
 
-自动换密码怎么配、自己管加密的钥匙、别家的密钥工具。
+自动换密码怎么配、自己管加密的密钥、别家的密钥工具。
 
 ### 依据
 
@@ -295,12 +295,12 @@ EOF
 - 只说要求：写一段权限，给以后的后端用，只能读 `/practice/批号/db-password` 这一格，不能写，不能删。写在纸上或文档里就行，不加到账户上。
 - 提示：① 照着这次加的那份改。 ② `Action` 只留一个。 ③ `Resource` 最后不要星号。
 - 过关前问：这段权限该挂给谁？后端自己要不要存一把 AWS 的密钥，才能来拿密码？
-- 参考答案：说的是没有权限，AWS 不会告诉你它在不在。`Action` 是 `ssm:GetParameter`，`Resource` 是 `arn:aws:ssm:us-east-1:*:parameter/practice/批号/db-password`。挂给后端的角色，例如 EC2 或 Lambda 的角色，凭证由 AWS 自动给、自动换，所以不用另存一把钥匙去开柜子。
+- 参考答案：说的是没有权限，AWS 不会告诉你它在不在。`Action` 是 `ssm:GetParameter`，`Resource` 是 `arn:aws:ssm:us-east-1:*:parameter/practice/批号/db-password`。挂给后端的角色，例如 EC2 或 Lambda 的角色，凭证由 AWS 自动给、自动换，所以不用另存一把密钥。
 
 **第 4 步**
 - 先讲：密码要换。换的那一刻，正在跑的程序知不知道？
 - 建之前请他说一次按什么收费、怎么删，他同意才建。同时当场查一次价格。
-- 把第 2 步查密钥那条再跑一次，没有同名的，再给命令：`SECRET=$(aws secretsmanager create-secret --name "practice/$RUN/db-password" --secret-string old-fake --region us-east-1 --query ARN --output text)`，再 `echo "$SECRET"`。打出一串 `arn:` 就是建成，马上填进表。空的或者 `None`，不重复建。用 `aws secretsmanager describe-secret --secret-id "practice/$RUN/db-password" --region us-east-1 --query ARN --output text` 找完整 ARN。核对本次创建事件、身份、账号、地区和时间，确认后才 `SECRET='核实的完整ARN'`，再 `echo "$SECRET"` 对表。没核清就停，跟进费用；说已经存在，就停，换批号，不去改原来那条。这里故意用看得见的假值，好对比。
+- 把第 2 步查密钥那条再跑一次，没有同名的，再给命令：`SECRET=$(aws secretsmanager create-secret --name "practice/$RUN/db-password" --secret-string old-fake --region us-east-1 --query ARN --output text)`，再 `echo "$SECRET"`。打出一串 `arn:` 就是建成，马上填进表。空的或者 `None`，不重复建。用 `aws secretsmanager describe-secret --secret-id "practice/$RUN/db-password" --region us-east-1 --query ARN --output text` 找完整 ARN。核对本次创建事件、身份、账户、地区和时间，确认后才 `SECRET='核实的完整ARN'`，再 `echo "$SECRET"` 对表。没核清就停，跟进费用；说已经存在，就停，换批号，不去改原来那条。这里故意用看得见的假值，好对比。
 - 只说要求：用 `aws secretsmanager get-secret-value --secret-id "$SECRET" --query SecretString --output text --region us-east-1` 把值放进变量 `NOW`；再用 `put-secret-value` 换成 `new-fake`；先猜，再把 `NOW` 和重新拿的一次都打出来比。
 - 提示：① `put-secret-value` 要的两样是 `--secret-id "$SECRET"` 和 `--secret-string`。 ② `NOW` 是什么时候拿的？ ③ 把 `NOW` 当成一个跑了三天的后端。
 - 必讲：Secrets Manager 多出来的，是能自动换密码、能设删除的等待期，所以收钱。Parameter Store 的标准参数不另外收费，适合地址、开关这类设置；数据库密码这类，官方建议放 Secrets Manager。
