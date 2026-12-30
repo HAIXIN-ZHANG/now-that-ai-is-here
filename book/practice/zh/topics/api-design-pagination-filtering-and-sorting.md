@@ -170,7 +170,7 @@ def recipes(
     return {"limit": limit, "offset": offset, "sort": sort}
 ```
 
-`limit=abc`、`limit=500`、单子上没有的 `sort`，都自动回 422。注意 500 在这里是被退回，不是改成 100。两种做法都有人用，写进说明里就好。
+`limit=abc`、`limit=500`、单子上没有的 `sort`，都自动回 422。注意，写 `limit=500` 在这里是被退回，不是改成 100。两种做法都有人用，写进说明里就好。
 
 ## 主题 · 分页、筛选和排序
 

@@ -3,7 +3,7 @@ name: 升一个包，换一把钥匙，都别顺手
 line: 包都升到最新，测试全绿，台灯只要一块二毛八。
 need: 用过 npm install，写过一两个测试，会开 Git 分支、提交，看得懂提交记录
 time: 约 60 分钟
-out: 两次分开的升级、一把作废了的旧钥匙，和一道提交以前的检查
+out: 两次分开的升级、一把作废了的旧密钥，和一道提交以前的检查
 where: repair-shop
 checked: 2026-12-30
 ---
@@ -84,7 +84,7 @@ console.log(newLabel('苹果', 2.5));
 
 ### 起始代码
 
-`repair-shop` 是半日修理铺的网站，铺子和人都是编的。两个要升的包、短信公司、钥匙，也都是编的，全在这个文件夹里。**你自己真的钥匙，一把也用不着，也不要贴给 AI。** 今天的票：
+`repair-shop` 是半日修理铺的网站，铺子和人都是编的。两个要升的包、短信公司、密钥，也都是编的，全在这个文件夹里。**你自己真的密钥，一把也用不着，也不要贴给 AI。** 今天的票：
 
 ```text
 FIX-39  两件收尾的事
@@ -92,13 +92,13 @@ FIX-39  两件收尾的事
 一、price-tag 1.x 有个安全问题，2.0.0 修好了，要升。shop-hours 也有新版。
    小禾上个礼拜一起升过，价钱全变成一块多，又都退回去了。
 
-二、请来帮忙的小林说，他翻提交记录，看到一把发短信的钥匙。
+二、请来帮忙的小林说，他翻提交记录，看到一把发短信的密钥。
    小禾说早就从代码里删掉了。
 
 做完的样子：
 - 两个包都升了，李先生的台灯还是 128 元
 - 小林看到的那把，已经打不开门了
-- 下次再有人把钥匙写进代码，提交的时候就拦住
+- 下次再有人把密钥写进代码，提交的时候就拦住
 ```
 
 先敲 `node -v`，要 22.18 以上；没有或太旧，从官网装 LTS 版，装好后关掉终端重新打开。Windows 用 PowerShell 或 Git Bash。
@@ -264,13 +264,13 @@ app.get('/', (req, res) => {
 });
 app.listen(4000, '127.0.0.1', () => console.log('开了：http://127.0.0.1:4000'));
 `);
-put('src/sms.ts', `// 发短信用的钥匙，短信公司给的
+put('src/sms.ts', `// 发短信用的密钥，短信公司给的
 export const SMS_KEY = 'jia-de-jia-de-jia';
 `);
 put('scripts/sms.mjs', `// 假的短信公司，只在自己电脑上，一条也不会真的发
-//   npm run sms send        用环境变量 SMS_KEY 里的钥匙发一条
-//   npm run sms new         要一把新钥匙，旧的先还能用
-//   npm run sms stop 钥匙    让一把钥匙作废
+//   npm run sms send        用环境变量 SMS_KEY 里的密钥发一条
+//   npm run sms new         要一把新密钥，旧的先还能用
+//   npm run sms stop 密钥    让一把密钥作废
 import { randomInt } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -278,25 +278,25 @@ const file = 'data/sms-company.json';
 const keys = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : ['jia-de-jia-de-jia'];
 const save = (list) => writeFileSync(file, JSON.stringify(list) + '\\n');
 const [what, key] = process.argv.slice(2);
-if (what === 'send') console.log(keys.includes(process.env.SMS_KEY) ? '发出去了' : '401，这把钥匙不能用');
+if (what === 'send') console.log(keys.includes(process.env.SMS_KEY) ? '发出去了' : '401，这把密钥不能用');
 if (what === 'new') {
   const fresh = 'jia-de-' + randomInt(1000, 10000);
   save([...keys, fresh]);
-  console.log('新钥匙：' + fresh);
+  console.log('新密钥：' + fresh);
 }
 if (what === 'stop') {
   save(keys.filter((k) => k !== key));
-  console.log(keys.includes(key) ? '作废了' : '没有这把钥匙');
+  console.log(keys.includes(key) ? '作废了' : '没有这把密钥');
 }
 `);
 commit('小禾', '2026-11-09', '账单上有价钱和开门的时间，短信先接上');
 
-put('src/sms.ts', `// 发短信用的钥匙，短信公司给的，放在 .env 里
+put('src/sms.ts', `// 发短信用的密钥，短信公司给的，放在 .env 里
 export const SMS_KEY = process.env.SMS_KEY;
 `);
-put('.env.example', '# 短信公司给的钥匙，找小禾要，不要写在这里\nSMS_KEY=\n');
+put('.env.example', '# 短信公司给的密钥，找小禾要，不要写在这里\nSMS_KEY=\n');
 change('package.json', '"sms": "node scripts', '"sms": "node --env-file=.env scripts');
-commit('小禾', '2026-11-12', '钥匙挪到 .env 里');
+commit('小禾', '2026-11-12', '密钥挪到 .env 里');
 
 const before = readFileSync(at('package.json'), 'utf8');
 change('package.json', 'price-tag-1.4.0', 'price-tag-2.0.0');
@@ -311,7 +311,7 @@ console.log('好了，进去看看：cd repair-shop，现在在 ' + branch + ' �
 
 运行 `node make-fix-39.mjs`。没有 `repair-shop`，它就造一个；已经有的，它在里面另起一条分支 `fix-39`，和以前的分支不连着，你上次做的还在原来的分支上。它说“什么都没动”，就照它前面那句话做。上次的服务器还开着，先停掉。
 
-然后 `cd repair-shop`，`npm install`，要联网，不花钱。`npm test` 应该 2 个全绿，`npm start`，用浏览器打开打出来的地址，看得到三张账单。脚本在 `.env` 里放了那把编出来的钥匙。
+然后 `cd repair-shop`，`npm install`，要联网，不花钱。`npm test` 应该 2 个全绿，`npm start`，用浏览器打开打出来的地址，看得到三张账单。脚本在 `.env` 里放了那把编出来的密钥。
 
 要升的新版不用上网拿，已经在 `packages` 里，每个都带着一份更新记录 `CHANGELOG.md`。这样升一个：
 
@@ -322,21 +322,21 @@ npm install ./packages/shop-hours-1.2.0
 发短信用的是假的短信公司，一条也不会真的发，也不花钱：
 
 ```text
-npm run sms send          用 .env 里的钥匙发一条
+npm run sms send          用 .env 里的密钥发一条
 npm run sms new           要一把新的，旧的先还能用
-npm run sms stop 旧钥匙    让这一把作废
+npm run sms stop 旧密钥    让这一把作废
 ```
 
 ### 跳过小题
 
 1. （第 1 步）版本从 1.4.0 到 2.0.0，和从 1.1.0 到 1.2.0，差在哪里？
 2. （第 2 步）价钱变成一块多，测试为什么还是绿的？
-3. （第 3 步）钥匙已经从代码里删掉了，为什么还要换？
+3. （第 3 步）密钥已经从代码里删掉了，为什么还要换？
 
 ### 学完能做到
 
 - 升级以前看更新记录、补测试，一次升一个，各自提交。
-- 钥匙进过提交记录以后，先换新的，再让旧的作废，并且试给自己看。
+- 密钥进过提交记录以后，先换新的，再让旧的作废，并且试给自己看。
 - 加一道提交以前的检查，也说得出它拦不住什么。
 
 ### 不讲
@@ -353,12 +353,12 @@ npm run sms stop 旧钥匙    让这一把作废
 |---|---|---|
 | 1 | 开分支 `fix-39-update`。看小禾 11 月 18 日那两次提交，读两份更新记录，再找出代码里哪几处用到它们 | 说得出哪个能直接升，哪个要改代码，改哪一行 |
 | 2 | 先补两个测试，再一次升一个，各自提交 | 台灯还是 128.00 元；名字里写着网页代码也不怕；测试 3 个全绿 |
-| 3 | 在提交记录里找到那把钥匙，试试它还能不能用。换新的，再让旧的作废 | 新的发得出去，旧的回 401；代码和提交里没有新的那把 |
+| 3 | 在提交记录里找到那把密钥，试试它还能不能用。换新的，再让旧的作废 | 新的发得出去，旧的回 401；代码和提交里没有新的那把 |
 | 4 | 写 `scripts/keys.mjs` 和提交以前的检查，故意写错一次看它拦；最后回小禾的评论 | 测试 5 个全绿；写死的提交不了，从环境变量拿的提交得了 |
 
 ### 每步怎么带（只给 AI 看）
 
-`make-fix-39.mjs` 很长，不要重打一遍，请他从贴给你的这段话里直接复制。全程只用编出来的钥匙。他要是说自己真的也漏过一把，先请他放下练习，去真的后台换掉。
+`make-fix-39.mjs` 很长，不要重打一遍，请他从贴给你的这段话里直接复制。全程只用编出来的密钥。他要是说自己真的也漏过一把，先请他放下练习，去真的后台换掉。
 
 **第 1 步**
 - 先讲：小禾那次一起升、一起退，退的时候写着“不知道是哪一个弄的”。先把这句话解开。
@@ -372,7 +372,7 @@ npm run sms stop 旧钥匙    让这一把作废
 - 必讲：把它改成一整句都要一样，`<b>伞</b> 19.90 元`，在旧版上是绿的，留着守价钱。再加一个，名字写成 `<img src=x>`，旧版上是红的，这就是那个安全问题。
 - 顺序：`shop-hours` 先升，跑测试，开网页看一眼，提交。再升 `price-tag`，这时价钱那个会红，把 `/ 100` 去掉，绿了，再提交。每次把 `package.json` 和 `package-lock.json` 一起提交。
 - 提示：① 升完先别改代码，看它红成什么样。 ② 红的那句里写着 0.20 元，跟小禾看到的是同一件事。 ③ `npm ls --depth 0` 看现在装的是哪一版。
-- 过关前问：升完一个礼拜，才发现 `shop-hours` 有毛病，怎么退？
+- 过关前问：升完一个星期，才发现 `shop-hours` 有毛病，怎么退？
 - 参考答案：它自己一次提交，单独 `git revert` 那一次，再 `npm install`，价签那个不受影响。
 
 **第 3 步**
@@ -382,16 +382,16 @@ npm run sms stop 旧钥匙    让这一把作废
   - 试：`npm run sms send` 发得出去，用的就是这一把。小林拿着，一样发得出去，钱算在铺子头上。
   - 换：`npm run sms new` 要一把新的，写进 `.env`，发一条试试；再 `npm run sms stop jia-de-jia-de-jia`。
   - 证明：把 `.env` 里临时换回旧的，发一条，应该是 401，再换成新的。
-- 提示：① 先停旧的会怎样？中间那一会儿谁也发不出去。 ② `git status` 看看 `.env` 有没有被 Git 看见。 ③ 用这把钥匙的地方有几处？都要换到。
+- 提示：① 先停旧的会怎样？中间那一会儿谁也发不出去。 ② `git status` 看看 `.env` 有没有被 Git 看见。 ③ 用这把密钥的地方有几处？都要换到。
 - 过关前问：换完了，还要告诉谁？
 - 参考答案：告诉小禾和老秦，几点换的，请他们更新自己的 `.env`；再请短信公司查一查这段时间有没有不认得的短信，看看有没有人用过。
 
 **第 4 步**
 - 先讲：靠记性拦不住，靠检查。
-- 必讲：只看这次新加的行，不看整个仓库。找得到就停下，只说在哪个文件，不把钥匙打在屏幕上。`git config core.hooksPath hooks` 让 Git 用仓库里的那个钩子。
-- 测试里也要写一把假钥匙，这个文件自己就会被拦，把名字拆成两半写就行。
+- 必讲：只看这次新加的行，不看整个仓库。找得到就停下，只说在哪个文件，不把密钥打在屏幕上。`git config core.hooksPath hooks` 让 Git 用仓库里的那个钩子。
+- 测试里也要写一把假密钥，这个文件自己就会被拦，把名字拆成两半写就行。
 - 提示：① 三种不该拦：从环境变量拿的，等号后面空着的，正在删掉的。 ② 用 `git diff --cached`。检查把自己的文件也拦下了，看看是不是哪个变量名里带着 key。 ③ 故意写一个 `src/oops.ts`，提交，看它拦，再删掉。
-- 你扮小禾，看完改动留一条：“我 12 号就从代码里删掉了，仓库又是私有的，换钥匙是不是有点小题大做？”
+- 你扮小禾，看完改动留一条：“我 12 号就从代码里删掉了，仓库又是私有的，换密钥是不是有点小题大做？”
 - 必讲：对了一半。挪到 `.env` 是对的，私有也确实少了很多人看见。可是进得来的人都翻得到，小林就是这么看到的；哪天仓库公开了，或者谁的电脑丢了，它还在里面。换一把五分钟。
 - 过关前问：这道检查，什么情形拦不住？
 - 参考答案：名字里没有 key 这类字的；没有设过 `core.hooksPath` 的人；`git commit --no-verify` 跳过去的。所以推上去以后还要再查一遍，用现成的工具更全。
@@ -423,7 +423,7 @@ test('名字里写着网页代码，也只是几个字', () => {
 `scripts/keys.mjs`：
 
 ```js
-// 从一份 git diff 里，找出新加的、像是把钥匙写死了的行
+// 从一份 git diff 里，找出新加的、像是把密钥写死了的行
 const hardCoded = /(?:key|secret|token|password)\w*['"]?\s*[:=]\s*['"]?(?!process\.env)[^\s'"]{8,}/i;
 
 export function findKeys(diff) {
@@ -446,8 +446,8 @@ import { findKeys } from './keys.mjs';
 const diff = execFileSync('git', ['diff', '--cached', '--unified=0', '--no-color', '--no-ext-diff'], { encoding: 'utf8' });
 const found = findKeys(diff);
 if (found.length) {
-  // 只说在哪个文件，不把钥匙打出来
-  console.error('像是有钥匙，先别提交：' + [...new Set(found)].join('，'));
+  // 只说在哪个文件，不把密钥打出来
+  console.error('像是有密钥，先别提交：' + [...new Set(found)].join('，'));
   process.exit(1);
 }
 ```
@@ -470,7 +470,7 @@ import { findKeys } from '../scripts/keys.mjs';
 const name = 'SMS_' + 'KEY';
 const diff = (line: string) => '+++ b/src/sms.ts\n' + line;
 
-test('写死的钥匙，找得出来', () => {
+test('写死的密钥，找得出来', () => {
   assert.deepEqual(findKeys(diff('+export const ' + name + " = 'jia-de-jia-de-jia';")), ['src/sms.ts']);
 });
 
@@ -488,8 +488,8 @@ test('从环境变量拿的、空着的、正在删掉的，不拦', () => {
 - 两个包一起升，一次提交。
 - 先升级，看见红了，把测试改成新的样子。
 - 看见测试绿就算升好了，没有打开网页看一眼价钱。
-- 先忙着改历史，旧钥匙还开着门。
-- 新的钥匙写在回复里、提交说明里，或者贴给 AI。
+- 先忙着改历史，旧密钥还能用。
+- 新的密钥写在回复里、提交说明里，或者贴给 AI。
 - 检查太严，天天误拦，大家都学会了 `--no-verify`。
 
 ### 讲清楚

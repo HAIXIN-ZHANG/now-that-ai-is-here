@@ -127,7 +127,7 @@ npm install express jose
 
 装好后看一眼 `package.json`，`express` 后面要是 5 开头的，`type` 是 `module`。这一组的代码都用 `import`，AI 或老教程给的是 `require`，请它换掉，两种不要混着用。
 
-用 VS Code 打开这个文件夹，再建一个小文件夹 `jwt`，已经有同名的，就换个名字。钥匙和 token 都会写在里面，要一个空的。
+用 VS Code 打开这个文件夹，再建一个小文件夹 `jwt`，已经有同名的，就换个名字。密钥和 token 都会写在里面，要一个空的。
 
 第一个文件先建 `jwt/.gitignore`，写两行：`private-key.json` 和 `lesson-token.txt`。后面会造出这两个文件，先挡住，再造。`cd jwt` 进去，敲 `git check-ignore private-key.json lesson-token.txt`，两个名字都打印出来才算挡住，少一个就先别往下。说 `not a git repository`，是这里还没有归 Git 管，那两行留着就行。
 
@@ -257,7 +257,7 @@ if (what === 'forge') {
 }
 ```
 
-`jwt/make-key.js`，第 2 步造钥匙用：
+`jwt/make-key.js`，第 2 步造密钥用：
 
 ```js
 import { writeFileSync } from 'node:fs';
@@ -279,7 +279,7 @@ console.log('私钥写进 private-key.json 了，别给任何人看');
 
 ### 跳过小题
 
-1. （第 2 步）拿到一封 JWT，没有钥匙，读得出内容吗？改得了吗？
+1. （第 2 步）拿到一封 JWT，没有密钥，读得出内容吗？改得了吗？
 2. （第 3 步）名额服务为什么只要公钥？
 3. （第 5 步）只有一个网站、一个后端，用会话还是 JWT？
 
@@ -291,7 +291,7 @@ console.log('私钥写进 private-key.json 了，别给任何人看');
 
 ### 不讲
 
-refresh token 怎么做、换钥匙、放在浏览器哪里的细节、OAuth（下一个主题）。
+refresh token 怎么做、换密钥、放在浏览器哪里的细节、OAuth（下一个主题）。
 
 ### 依据
 
@@ -302,7 +302,7 @@ refresh token 怎么做、换钥匙、放在浏览器哪里的细节、OAuth（�
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
 | 1 | 登录，加一个名额；停掉登录服务，再加一次；重新开着 | 第一次是 200；停了以后是 500，名额服务一个人也不认得 |
-| 2 | 造一对钥匙；登录服务改成发 JWT：里面有 `sub`、`role`、`iss`、`aud`，10 分钟到期；`node try.js logout` 扔掉第 1 步那份，再登录，`node try.js peek` 看内容 | 登录时说一共 3 段；不用钥匙就读出了 `role` |
+| 2 | 造一对密钥；登录服务改成发 JWT：里面有 `sub`、`role`、`iss`、`aud`，10 分钟到期；`node try.js logout` 扔掉第 1 步那份，再登录，`node try.js peek` 看内容 | 登录时说一共 3 段；不用密钥就读出了 `role` |
 | 3 | 登录服务用 `/keys` 给出公钥；名额服务自己验，不再去问 `/whoami` | 加过一次名额后，停掉登录服务，还能再加；`/keys` 里没有 `d` 那一项 |
 | 4 | 先把登录服务开回来。扔掉旧的，用 `node try.js login lin` 换成学生，再 `node try.js forge` 把自己改成老师；然后扔掉改过的，换何老师登录，先加一次，再把名额服务要的 `audience` 临时改成别的 | 学生是 403，改了是 401；何老师先是 200，换了 `audience` 是 401 |
 | 5 | 把到期时间改成 40 秒；扔掉第 4 步那份，何老师再登录；马上在 `login.js` 里把何老师改成 `student`，看还能不能加名额；再填一张四行的选择表 | 40 秒之内还能加，之后是 401；四种情况各选了一种，说得出理由 |
@@ -319,15 +319,15 @@ refresh token 怎么做、换钥匙、放在浏览器哪里的细节、OAuth（�
 - 参考答案：没有。同一个程序翻自己的账本就行。这正是多数小网站不需要 JWT 的原因。
 
 **第 2 步**
-- 先运行 `node make-key.js` 造钥匙。再跑一次会报 `EEXIST`，那是故意的，不会盖掉旧的。
-- 提示：① 读钥匙：`const jwk = JSON.parse(readFileSync('private-key.json', 'utf8')); const privateKey = await importJWK(jwk);`。 ② 签：`new SignJWT({ role: account.role }).setProtectedHeader({ alg: 'EdDSA', kid: 'key-1' }).setSubject(String(account.id)).setIssuer('http://127.0.0.1:3000').setAudience('seats').setIssuedAt().setExpirationTime('10m').sign(privateKey)`，前面要 `await`，所以路由要是 `async`。
+- 先运行 `node make-key.js` 造密钥。再跑一次会报 `EEXIST`，那是故意的，不会盖掉旧的。
+- 提示：① 读密钥：`const jwk = JSON.parse(readFileSync('private-key.json', 'utf8')); const privateKey = await importJWK(jwk);`。 ② 签：`new SignJWT({ role: account.role }).setProtectedHeader({ alg: 'EdDSA', kid: 'key-1' }).setSubject(String(account.id)).setIssuer('http://127.0.0.1:3000').setAudience('seats').setIssuedAt().setExpirationTime('10m').sign(privateKey)`，前面要 `await`，所以路由要是 `async`。
 - 必讲：签了名，没有加密。读得出，改不了。
 - 这时名额服务还去问 `/whoami`，会是 401，下一步就换掉。
 - 过关前问：为什么这里把 `role` 放进去？有什么坏处？
 - 参考答案：名额服务不用再去查。坏处是角色改了，要等到这封信过期才算。
 
 **第 3 步**
-- 提示：① 公钥是从钥匙文件里挑出能公开的几样：`const { kty, crv, x, kid, alg } = jwk;`，`/keys` 回 `{ keys: [{ kty, crv, x, kid, alg }] }`。挑要的，不是删掉不要的：换成 RSA 的钥匙，私的不止 `d` 一样，只删 `d` 就全漏了。 ② 名额服务：`const keys = createRemoteJWKSet(new URL('http://127.0.0.1:3000/keys'));`，`await jwtVerify(token, keys, { algorithms: ['EdDSA'], issuer: 'http://127.0.0.1:3000', audience: 'seats', requiredClaims: ['sub', 'exp'] })`，要的在 `payload` 里。 ③ 放进 `try`，不对就 `return null`，在终端打印 `error.code`。
+- 提示：① 公钥是从密钥文件里挑出能公开的几样：`const { kty, crv, x, kid, alg } = jwk;`，`/keys` 回 `{ keys: [{ kty, crv, x, kid, alg }] }`。挑要的，不是删掉不要的：换成 RSA 的密钥，私的不止 `d` 一样，只删 `d` 就全漏了。 ② 名额服务：`const keys = createRemoteJWKSet(new URL('http://127.0.0.1:3000/keys'));`，`await jwtVerify(token, keys, { algorithms: ['EdDSA'], issuer: 'http://127.0.0.1:3000', audience: 'seats', requiredClaims: ['sub', 'exp'] })`，要的在 `payload` 里。 ③ 放进 `try`，不对就 `return null`，在终端打印 `error.code`。
 - 顺序很要紧：先加一次，它才取过公钥。没取过就停掉登录服务，当然取不到。`seats.js` 存盘重开后也要先加一次。
 - 必讲：四样都要写：算法、谁写的、写给谁、一定要有到期时间。信上有 `exp`，库会自己看过没过；信上根本没写，它默认放行，那封信就永远有效，所以要写 `requiredClaims`。`d` 是私钥，漏出去，谁都能写信。
 - 过关前问：要是用 `HS256`，两边同一把，名额服务能做什么它不该做的事？
@@ -341,7 +341,7 @@ refresh token 怎么做、换钥匙、放在浏览器哪里的细节、OAuth（�
 - 试完把 `audience` 改回 `seats`。
 
 **第 5 步**
-- 改 `login.js` 存盘，登录服务会重开，钥匙在文件里，没有变，所以旧信还认。
+- 改 `login.js` 存盘，登录服务会重开，密钥在文件里，没有变，所以旧信还认。
 - 表的参考答案：第一种，会话；第二种，JWT，写短一点；第三种，会话，或者 JWT 加上每次查一下还在不在，那也就等于记账了；第四种，常用 JWT 或者 API key，看对方。说得出代价就过。
 - 过关前问：把 JWT 写成 30 天到期，省得老登录，行不行？
 - 参考答案：不好。漏了一封，30 天里收不回来。

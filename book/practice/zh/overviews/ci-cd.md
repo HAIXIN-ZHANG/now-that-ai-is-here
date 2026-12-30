@@ -35,7 +35,7 @@ checked: 2026-12-30
 | 3 | 红了就停，后面的不做。可是灯只管亮，要不要拦住不让合进去，得另外说好 | 检查是红的，同事说“先合了再说”，拦得住吗？ |
 | 4 | 都绿了，才把做好的那一份送上去。绿的意思是写了的检查都过了 | 其实停课的是周日，小周写错了。流水线会发现吗？ |
 | 5 | 错的已经上线了，先让网站回到上一版，再把仓库里的也改对 | 只把网站换回去，没动仓库，下一个人推的时候会怎样？ |
-| 6 | 送上去要钥匙。钥匙另外存，只给要用的那一步。能不给长期的，就临时换一张短的 | 日志会把钥匙盖成星号，是不是就不怕漏了？ |
+| 6 | 送上去要密钥。密钥另外存，只给要用的那一步。能不给长期的，就临时换一张短的 | 日志会把密钥盖成星号，是不是就不怕漏了？ |
 
 ### 答案要点（只给 AI 看）
 
@@ -60,4 +60,4 @@ checked: 2026-12-30
 
 ### 依据
 
-[GitHub Actions 是怎么回事](https://docs.github.com/en/actions/get-started/understand-github-actions)、[必须通过的检查](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)、[密钥](https://docs.github.com/en/actions/concepts/security/secrets)、[不放长期的钥匙：OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect)
+[GitHub Actions 是怎么回事](https://docs.github.com/en/actions/get-started/understand-github-actions)、[必须通过的检查](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)、[密钥](https://docs.github.com/en/actions/concepts/security/secrets)、[不放长期的密钥：OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect)

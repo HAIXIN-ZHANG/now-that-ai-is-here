@@ -30,7 +30,7 @@ $ pwd
 /Users/lin/smoke
 ```
 
-末尾是 `smoke` 再往下，说 `File exists` 的换个名字重来。
+看到末尾是 `smoke`，就接着做。说 `File exists` 的，换个名字重来。
 
 报警器，`alarm.mjs`。闻到多少烟，写在网址里，超过上限就响：
 

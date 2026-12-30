@@ -27,7 +27,7 @@ Git 在你电脑上就能记账。要让另一间售票室也翻得到，可以�
 
 ### 先拿隔壁文件夹试一趟
 
-下面能在断网的电脑上试。接上回**那份练习招领簿** `lost-property`，里面已交过伞和眼镜两次，还没连过远端。请确认它的上一级是自己的临时练习目录，里面没有叫 `desk.git` 的东西。已经连了 GitHub 的项目别照敲这段，我们只借两个文件夹看看传递的过程。
+下面能在断网的电脑上试。接上回**那份练习招领簿** `lost-property`，里面已交过伞和眼镜两次，还没连过远端。请确认它的上一级是自己的练习文件夹，里面没有叫 `desk.git` 的东西。已经连了 GitHub 的项目别照敲这段，我们只借两个文件夹看看传递的过程。
 
 ```text
 $ git init --bare -q -b main ../desk.git
@@ -74,7 +74,7 @@ Return the umbrella
 
 那两个短编号每个人会不同。看最后一行，这回对面也记上了还伞。
 
-轮到自己的项目，地址换成 GitHub 给你的那条，按它的[已有仓库指引](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)在自己的仓库做首次推送。需要验证身份，走官方登录窗口，密码和令牌都留在对话外。若提示拒绝，先核对地址、权限和远端已有的提交，别强行覆盖。送到以后，打开网页，选中刚推的分支，把最近一条说明和文件里的那一行各看一眼。
+轮到自己的项目，地址换成 GitHub 给你的那条，按它的[已有仓库指引](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)在自己的仓库做首次推送。需要验证身份，走官方登录窗口，密码和 token 都不要贴进对话。若提示拒绝，先核对地址、权限和远端已有的提交，别强行覆盖。送到以后，打开网页，选中刚推的分支，把最近一条说明和文件里的那一行各看一眼。
 
 ## 主题 · 连上 GitHub，推上去
 

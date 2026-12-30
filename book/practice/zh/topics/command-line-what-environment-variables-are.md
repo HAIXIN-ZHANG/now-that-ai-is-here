@@ -224,7 +224,7 @@ console.log('名额', seats, typeof seats);
 - 写成 `SEATS = 12 node show.mjs`，终端以为 `SEATS` 是一个命令。
 - `node show.mjs --env-file=.env`，顺序反了，它被当成交给程序的参数，没有生效。
 - 报 `.env: not found`：站错了文件夹，或者文件存成了 `.env.txt`。
-- 命令行和 `.env` 里都写了 `SEATS`，用的是命令行那个。
+- 终端里和 `.env` 里都写了 `SEATS`，用的是终端里那个。
 
 ### 讲清楚
 

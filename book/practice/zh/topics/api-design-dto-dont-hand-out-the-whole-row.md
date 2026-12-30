@@ -555,7 +555,7 @@ test('自己写的“付过了”和备注，不算数', async (t) => {
 
 答案要点（只给 AI 看）：
 
-1. 类型只查该有的有没有，多出来的不报错，跑的时候也不在了。请他打开网络面板看一眼真的寄了什么，再加一个比整个回答的测试。
+1. 类型只查该有的有没有，多出来的不报错，跑的时候也不在了。请他打开开发者工具的 Network 看一眼真的寄了什么，再加一个比整个回答的测试。
 2. The row belongs to us, but the response is a promise to whoever uses the API. If they're the same thing, renaming a column breaks the page, and a private note goes out with it. So I map the row to a small response type.
 
 ### 下一个主题
