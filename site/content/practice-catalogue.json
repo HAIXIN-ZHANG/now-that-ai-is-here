@@ -5,7 +5,7 @@
     "ts-signup": "`ts-signup` 文件夹。TypeScript 这一组都用它，没有的，AI 会带你建",
     "react-signup": "`react-signup` 文件夹。React、React 项目常用的东西、Design System 和前端测试这四组都用它，和 `course-signup` 分开放，没有的，AI 会带你建",
     "signup-api": "`signup-api` 文件夹。Node.js 和 Express 这一组都用它，每个主题新建自己的文件，没有的，AI 会带你建",
-    "signup-db": "`signup-db` 文件夹。SQL 和 Postgres、设计表这两组都用它，放写好的 SQL。没有的，先做“装 Postgres，连上去”，那里会带你建",
+    "signup-db": "`signup-db` 文件夹。SQL 和 Postgres、设计表、数据仓库、dbt 这几组都用它，放写好的 SQL。没有的，先做“装 Postgres，连上去”，那里会带你建",
     "docker-signup": "`docker-signup` 文件夹。Docker 这一组从写 Dockerfile 开始都用它，每个主题在里面新建一个小文件夹，没有的，AI 会带你建",
     "ci-signup": "`ci-signup` 文件夹，也是 GitHub 上一个公开的练习仓库。CI/CD 这一组都用它，没有的，AI 会带你建好、推上去",
     "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock、第一次调用、Strands 和比模型都用它",
@@ -713,6 +713,42 @@
             "name": "换个地方也能跑",
             "start": 15,
             "end": 18
+          }
+        ]
+      }
+    },
+    {
+      "slug": "data",
+      "name": "数据",
+      "note": "想让报表上的数信得过",
+      "lists": [
+        "command-line",
+        "learning-with-ai",
+        "git-and-github",
+        "ways-of-working",
+        "python",
+        "sql-and-postgres",
+        "table-design",
+        "pandas",
+        "warehouse"
+      ],
+      "overview": {
+        "line": "报表上的数，敢不敢拿去跟银行对？",
+        "stages": [
+          {
+            "name": "手边的工具，先拿稳",
+            "start": 1,
+            "end": 4
+          },
+          {
+            "name": "会写，也会问",
+            "start": 5,
+            "end": 7
+          },
+          {
+            "name": "从一堆乱文件，到一张报表",
+            "start": 8,
+            "end": 9
           }
         ]
       }
@@ -3075,6 +3111,126 @@
           "title": "Redis 和缓存：存什么，什么时候过期",
           "level": "senior",
           "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "pandas",
+      "name": "用 pandas 收拾文件",
+      "field": "数据",
+      "overview": {
+        "line": "它没有报错，只是替你猜了几个。",
+        "stages": [
+          {
+            "name": "先收拾干净",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "接起来，加起来",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "放进数据库",
+            "start": 5,
+            "end": 5
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "pandas-read-a-messy-file-without-guessing",
+          "title": "乱糟糟的文件：先原样读进来",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "pandas-the-same-person-three-spellings",
+          "title": "同一个人，三种写法",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "pandas-join-two-tables-and-count-again",
+          "title": "两张表接起来：接完再数一遍",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "pandas-a-number-for-every-month",
+          "title": "每个月一个数：没有数的那个月",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "pandas-load-the-files-into-postgres-twice",
+          "title": "把文件放进 Postgres：跑两遍，也只有一份",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "warehouse",
+      "name": "数据仓库：报表信得过",
+      "field": "数据",
+      "overview": {
+        "line": "每一笔都是真的，加起来却不对。",
+        "stages": [
+          {
+            "name": "一行是什么",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "日子过去了，数还要对",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "大家说的是同一个数",
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "warehouse-what-one-row-means",
+          "title": "一行说的是什么",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "warehouse-facts-and-the-tables-around-them",
+          "title": "发生了什么，和它是谁",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "warehouse-remember-what-it-used-to-be",
+          "title": "记得以前的样子",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "warehouse-numbers-that-arrive-late",
+          "title": "迟到的数",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "warehouse-one-word-three-numbers",
+          "title": "同一个词，三个数",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "warehouse-the-report-is-wrong-find-where",
+          "title": "合起来：报表不对，从哪儿查",
+          "level": "intermediate",
+          "advice": "first"
         }
       ]
     },
