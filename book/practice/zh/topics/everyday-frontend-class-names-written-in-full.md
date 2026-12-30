@@ -392,7 +392,7 @@ Flexbox 和 Grid 本身（看“Flexbox：排成一行”和“Grid：排成网�
 **第 3 步**
 - 先讲：两个测试一起写，都会红。按钮那个比的是算出来的底色，不管类名叫什么。
 - 门厅写的是 `bg-[#2563eb]`，前台写的是 `bg-[#1e4fd6]`。方括号里可以写任何值，救急好用，用多了，每个人都有自己的蓝。
-- `src/app.css` 里写 `@theme`，两样：`--color-brand` 和按下去深一点的 `--color-brand-strong`。然后 `bg-brand`、`hover:bg-brand-strong` 就有了。
+- `src/app.css` 里写 `@theme`，两样：`--color-brand` 和鼠标放上去深一点的 `--color-brand-strong`。然后 `bg-brand`、`hover:bg-brand-strong` 就有了。
 - 按钮两块屏都用，收成 `Button.tsx`。必讲：它不收 `className`，只收 `wide`。要是谁都能从外面塞一个 `bg-red-600` 进来，两个底色都在标签上，赢的是样式表里排在后面的，跟你写的先后没有关系。看过打好的样式表，`bg-red-600` 排在 `bg-brand` 后面，所以两种写法都是红的。
 - 手机：不带前缀的，是什么时候都算数的，`sm:` 的意思是够宽了才算，不是“在小屏上”。所以先写一列，再写 `sm:grid-cols-3`。
 - `outline-none` 拿掉了键盘停在哪里的那一圈。换成 `focus-visible:outline-2` 这一组。
