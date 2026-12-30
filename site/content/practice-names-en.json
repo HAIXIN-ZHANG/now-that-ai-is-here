@@ -55,7 +55,7 @@
     "prompting": {"name": "Prompting", "overview": {"line": "Say it clearly, show an example, then test it.", "stages": ["Make yourself clear", "When a program’s reading it"]}},
     "calling-models": {"name": "Calling a model from code", "overview": {"line": "It meets you for the first time, every time. It also gets busy, breaks off and sends a bill.", "stages": ["Getting through", "Keeping it steady", "Being straight with people"]}},
     "bedrock": {"name": "Amazon Bedrock"},
-    "tools-rag-and-agents": {"name": "Tools, RAG and a first agent"},
+    "tools-rag-and-agents": {"name": "Tools, RAG and a first agent", "overview": {"line": "It can’t see your material and it can’t lift a finger. Both of those have to come from you.", "stages": ["Give it tools", "Give it your material", "Let it take a few steps itself", "Keep it out of trouble"]}},
     "ai-quality": {"name": "Checking what AI gets right", "overview": {"line": "Looking right isn’t the same as being right.", "stages": ["Is the answer right?", "Finding what went wrong", "Changing it without making it worse"]}},
     "agents-in-production": {"name": "Putting an agent into a product"},
     "ai-coding-tools": {"name": "AI coding tools", "overview": {"line": "It’s fast at writing. You still have to know what you want.", "stages": ["Pick the right place", "Write the rules down", "Before and after a change", "Decide what it may do"]}}
@@ -350,6 +350,20 @@
     "ai-quality-is-the-answer-supported": "Is the answer supported?",
     "ai-quality-a-model-as-judge": "Use a model as judge, but test the judge first",
     "ai-quality-trace-every-step": "Trace every step",
-    "ai-quality-change-without-getting-worse": "Change the model or the prompt without getting worse"
+    "ai-quality-change-without-getting-worse": "Change the model or the prompt without getting worse",
+    "tools-rag-and-agents-tool-calls-the-model-asks-your-code-acts": "Tool calls: the model asks, your code acts",
+    "tools-rag-and-agents-what-mcp-is": "What MCP is",
+    "tools-rag-and-agents-write-a-small-mcp-server": "Write a small MCP server",
+    "tools-rag-and-agents-embeddings-and-similarity-search": "Embeddings and similarity search",
+    "tools-rag-and-agents-get-text-out-of-a-pdf": "Get text out of a PDF",
+    "tools-rag-and-agents-split-documents-into-chunks": "Split documents into chunks",
+    "tools-rag-and-agents-build-a-tiny-rag-with-sources": "Build a tiny RAG, with sources",
+    "tools-rag-and-agents-keep-the-vectors-in-postgres": "Keep the vectors in Postgres",
+    "tools-rag-and-agents-search-by-word-and-by-meaning": "Search by word and by meaning, then sort again",
+    "tools-rag-and-agents-what-to-say-when-the-answer-isnt-there": "What to say when the answer isn’t there",
+    "tools-rag-and-agents-what-an-agent-is-and-when-you-dont-need-one": "What an agent is, and when you don’t need one",
+    "tools-rag-and-agents-write-an-agent-loop-by-hand": "Write an agent loop by hand",
+    "tools-rag-and-agents-when-a-framework-helps": "When a framework helps",
+    "tools-rag-and-agents-prompt-injection": "Prompt injection"
   }
 }
