@@ -167,8 +167,8 @@ main { display: flex; gap: 16px; }
 ### Quick checks
 
 1. (Step 1) The corners are 8 in the design and 6 in the code. Which side do you change first?
-2. (Step 2) It's `color/action` in Figma and `--primary` in the code. What's the trouble with that?
-3. (Step 3) The design only shows cards that still have places. What do you do about a full one?
+2. (Step 2) The designer makes `color/action` darker. The code has `--primary` and `--link`, and today they're the same blue. What now?
+3. (Step 3) The heading in the design fits on one line. On a phone the real one takes three. What do you send the designer?
 
 ### Goals
 
@@ -243,6 +243,12 @@ Listen for: You'd have to search for every `6px`, then work out one by one wheth
 **Watch for**
 
 Measuring pixels on a screenshot. It's been scaled, and nothing you measure is right. Pasting in the whole block of styles that's generated for you, which is all fixed numbers. The text is 20 in the design, so the height gets fixed as well, and it's cut off as soon as there are more words.
+
+### Quick check answers (for the AI only)
+
+1. Neither, yet. Ask which one was decided last, then change the other to match.
+2. Ask which one is meant, and don't guess. If the code called it `--color-action`, there'd be nothing to ask.
+3. What it looks like now, together with what you'd do about it. Then a "yes" is all you need back.
 
 ### Explain it back
 

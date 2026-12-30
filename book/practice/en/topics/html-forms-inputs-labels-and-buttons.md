@@ -114,9 +114,9 @@ index.html
 
 ### Quick checks
 
-1. (Step 1) What should a label's for match?
-2. (Step 2) How do the displayed words and the value of an option differ?
-3. (Step 3) Where will the default form submission put these details?
+1. (Step 1) You copy a field and change its words, but both boxes still have id="ticket". You click the second label. Where does the cursor go?
+2. (Step 2) An option says East Station and has no value. What gets sent when somebody chooses it?
+3. (Step 3) A box has an id but no name. You fill it in and submit. What does the address say about it?
 
 ### Goals
 
@@ -167,6 +167,12 @@ Use name="name" and name="course". Default GET places the values after ? and can
 Ask before moving on: Have you taken a place yet?
 
 Listen for: No. The browser sent values but nothing processed them.
+
+### Quick check answers (for the AI only)
+
+1. Into the first box. The browser takes the first one it finds with that id.
+2. The words themselves, East Station. Change the sign, and what's sent changes too.
+3. Nothing. Only boxes with a name get sent.
 
 ### Explain it back
 

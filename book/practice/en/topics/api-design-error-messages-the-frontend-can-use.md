@@ -249,9 +249,9 @@ Don't go on until you see the "Running" line. If it says `EADDRINUSE`, there's a
 
 ### Quick checks
 
-1. (Step 2) Three boxes are wrong. Why say all of it at once?
+1. (Step 2) Three boxes are wrong and the server stops at the first mistake it finds. How many times is the form sent before it goes through?
 2. (Step 3) There aren't enough places. 400 or 409? What can go with it besides a sentence?
-3. (Step 4) Why does the page go by `code`, and not by the sentence for people?
+3. (Step 4) The sentence changes from "Full" to "Sorry, no places left", and the "See other courses" button stops appearing. What was the page going by?
 
 ### Goals
 
@@ -329,6 +329,12 @@ Listen for: No. There may be the database's address in it, or names of tables, o
 **Watch for**
 
 Answering 200 when it went wrong, with `success: false` in the body. `res.ok` is true, and the page treats it as a success. A number for each error, `E1037`, that has to be looked up in a table. Use words people can read. The front end printing the whole of `fields` for the user to see. Saying "No such email" when signing in. That's helping other people find out who has an account.
+
+### Quick check answers (for the AI only)
+
+1. Four. Each of the first three brings back one more mistake. The server could have listed all of them the first time.
+2. 409. It's filled in correctly, but things as they are don't allow it. Send how many places are left, and the page can offer something that will work.
+3. The sentence, and sentences get reworded and translated. It should go by `code`, which stays the same once it's agreed.
 
 ### Explain it back
 

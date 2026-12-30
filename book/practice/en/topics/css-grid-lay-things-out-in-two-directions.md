@@ -138,9 +138,9 @@ article { flex: 1 1 220px; border: 2px solid #ccc; padding: 20px; }
 
 ### Quick checks
 
-1. (Step 1) What does `1fr` mean?
-2. (Step 2) What does `repeat(auto-fill, minmax(220px, 1fr))` ask for?
-3. (Step 3) When do you use Flexbox, and when Grid?
+1. (Step 1) A box is 500 wide, with no gap, and its columns are `100px 1fr 1fr`. How wide is each one?
+2. (Step 2) A box is 700 wide, with no gap. How many columns does `repeat(auto-fill, minmax(220px, 1fr))` make?
+3. (Step 3) A wall of photos has to line up across and down. Three buttons only have to sit in a row. Which do you use for each?
 
 ### Goals
 
@@ -188,6 +188,12 @@ To take up two columns, write `grid-column: span 2;` on the item itself. When on
 Ask before moving on: Would you use Flexbox or Grid for the row of links at the top? And for these cards?
 
 Listen for: The links are one row of different widths, so Flexbox. The cards line up both ways, so Grid. One page can use both.
+
+### Quick check answers (for the AI only)
+
+1. 100, 200 and 200. The 100 comes off first, and `1fr` is one share of what's left.
+2. Three, at a bit over 233 each. A fourth would need 880.
+3. Grid for the photos, because they line up in two directions. Flexbox for the buttons, which only need one.
 
 ### Explain it back
 

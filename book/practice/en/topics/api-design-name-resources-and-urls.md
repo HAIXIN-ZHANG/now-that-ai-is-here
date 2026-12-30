@@ -176,7 +176,7 @@ Don't go on until you see the "Running" line. If it says `EADDRINUSE`, there's a
 
 ### Quick checks
 
-1. (Step 1) Why mustn't `GET` delete anything?
+1. (Step 1) `GET /courses/2/cancel` cancels a course. One morning it's been cancelled and nobody clicked on anything. What could have happened?
 2. (Step 2) `/courses/2` and `/course?id=2`: why do most people choose the first?
 3. (Step 3) Does `/courses/1/signups/3` need to be that long?
 
@@ -258,6 +258,12 @@ Listen for: When they follow it, some programs change `POST` to `GET` and leave 
 **Watch for**
 
 Making a verb address for every action you see, `/updateName`, `/changePhone`, one for each field. Use `PATCH /signups/3` instead. Moving the names of the database tables straight into the addresses. The addresses are for the people who use them, and the tables will change. Putting `.json` or `/api/v1/getAll` in the names. Whether there's an `/api` in front depends on the project, and doesn't affect the rules here. Putting personal information in an address, `/signups?phone=…`. Addresses stay in logs and in the browsing history.
+
+### Quick check answers (for the AI only)
+
+1. Something opened the address by itself, such as a search engine or the preview in a chat app. `GET` is only for looking, so nobody expects it to change anything.
+2. The number says which one it is, so it belongs in the path, and `/courses` and `/courses/2` make a pair. What comes after the question mark is for filtering.
+3. No. A signup has a number of its own, so `/signups/3` finds it.
 
 ### Explain it back
 

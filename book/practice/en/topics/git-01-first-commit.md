@@ -99,8 +99,8 @@ echo "<h1>Course enrolment</h1>" > index.html
 
 ### Quick checks
 
-1. (Step 2) Does Git record a snapshot the moment you save a file?
-2. (Step 3) What do git add and git commit each do?
+1. (Step 2) You save a file five times before lunch and commit once. How many versions can you find in the history?
+2. (Step 3) Two files have changed, and you only want one of them in this commit. How do you do it?
 3. (Step 3) What does a commit record besides the files?
 
 ### Goals
@@ -151,6 +151,12 @@ Show `git add README.md`, check status and explain `git commit -m "message"`. Le
 Ask before moving on: Why not go straight to commit?
 
 Listen for: add selects a snapshot. Neither new file was staged. Saving, committing and uploading are different.
+
+### Quick check answers (for the AI only)
+
+1. One. Git records what you commit, not every time you save.
+2. `git add` with that one's name, then `git commit`. The commit only takes what's been picked.
+3. Who made it and when, the message, and which commit came before it.
 
 ### Explain it back
 

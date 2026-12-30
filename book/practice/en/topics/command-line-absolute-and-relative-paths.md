@@ -148,8 +148,8 @@ pwd
 ### Quick checks
 
 1. (Step 1) Which is absolute, /Users/lin/course-paths or course-paths?
-2. (Step 2) What does .. mean?
-3. (Step 3) A page says src="cat.jpg". Where does the browser start looking?
+2. (Step 2) You're in /Users/lin/shop/images. Which file does cat ../prices.txt open?
+3. (Step 3) pages/about.html needs a picture that's in images, the folder next to pages. What goes in src?
 
 ### Goals
 
@@ -199,6 +199,12 @@ From inside site, write down a prediction for each before running any. The four 
 Ask before moving on: Pages use the same notation. How would site/about/index.html refer to site/style.css?
 
 Listen for: ../style.css. In a page, a relative path starts from where the page is, not where the terminal is.
+
+### Quick check answers (for the AI only)
+
+1. /Users/lin/course-paths. It starts with a slash, so it gives the whole way from the top.
+2. /Users/lin/shop/prices.txt. The two dots go up one level first.
+3. ../images/cat.jpg, if that's its name. The browser starts from the folder the page is in, which is pages.
 
 ### Explain it back
 

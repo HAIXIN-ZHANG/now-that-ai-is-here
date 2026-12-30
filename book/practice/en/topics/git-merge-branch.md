@@ -155,8 +155,8 @@ git switch main
 
 ### Quick checks
 
-1. (Step 1) Which branch should you be on when you merge?
-2. (Step 2) Do you lose commits when you delete a merged branch?
+1. (Step 1) You're on park and you type git merge main. Which of the two branches changes?
+2. (Step 2) You're on park, its work is already in main, and git branch -d park is refused. Why?
 
 ### Goals
 
@@ -205,6 +205,11 @@ Give me the task without the commands. Have me say the five actions in order fir
 Ask before moving on: Which one is easiest to forget?
 
 Listen for: An open question. Often it's switching back to main before the merge.
+
+### Quick check answers (for the AI only)
+
+1. park, because you're standing on it. main stays where it is.
+2. You're standing on it. Switch to main first, then delete it. The commits stay, because main has them.
 
 ### Explain it back
 

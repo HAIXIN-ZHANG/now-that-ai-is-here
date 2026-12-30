@@ -120,7 +120,7 @@ Use the unmerged pull request from Open a pull request. If you don't have one, d
 
 ### Quick checks
 
-1. (Step 1) What should you look at yourself before you ask anyone else?
+1. (Step 1) In your own diff, the line with the opening hours is gone, and your description doesn't mention it. What do you do before you ask anyone to look?
 2. (Step 3) After the merge, does your local main update by itself?
 
 ### Goals
@@ -170,6 +170,11 @@ The online side is tidy, so now my side. The local copy doesn't update by itself
 Ask before moving on: Where should the branch for your next piece of work start?
 
 Listen for: From the main I've just updated. Carrying on with the old branch, or starting from a main I haven't pulled, causes trouble later.
+
+### Quick check answers (for the AI only)
+
+1. Ask yourself whether you meant to. If you did, say so in the description. If you didn't, put it back.
+2. No. Switch to main on your own computer and run git pull.
 
 ### Explain it back
 

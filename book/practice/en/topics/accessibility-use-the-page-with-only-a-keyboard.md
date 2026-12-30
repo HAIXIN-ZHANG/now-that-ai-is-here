@@ -140,8 +140,8 @@ Have me make a new folder called a11y-keyboard, open it in VS Code and copy this
 
 ### Quick checks
 
-1. (Step 1) Which keys take you to a button, and which press it?
-2. (Step 2) A div has a click handler. Why can't you use it from the keyboard?
+1. (Step 1) You're on the third button and you want the second. Which keys take you there, and which press it?
+2. (Step 2) A div has a click handler, and you give it tabindex="0". Can you press it with Enter now?
 3. (Step 3) Why shouldn't you write tabindex="3"?
 
 ### Goals
@@ -194,6 +194,12 @@ Listen for: No. It could be reached, but Enter and Space would do nothing and a 
 Ask before moving on: What happens to an order made with tabindex when you add a field in the middle?
 
 Listen for: Every number after it has to change, and missing one spoils the order. Get the HTML in the right order and there's nothing to maintain.
+
+### Quick check answers (for the AI only)
+
+1. Shift and Tab together to go back one, then Enter or Space to press it.
+2. No. The focus gets there now, but the keys still do nothing. A real button does both by itself.
+3. It jumps ahead of everything that's in the normal order, and it gets into a muddle as soon as the page changes.
 
 ### Explain it back
 

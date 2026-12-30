@@ -123,9 +123,9 @@ git commit -m "Start the project"
 
 ### Quick checks
 
-1. (Step 1) What usually goes in .env, and why keep it out?
+1. (Step 1) A password has been committed and pushed. What comes first, deleting the file or changing the password?
 2. (Step 2) Why not commit node_modules?
-3. (Step 2) How can you be sure a file is really being ignored?
+3. (Step 2) Your list has forty lines, and a file you need is being ignored. How do you find the line that does it?
 
 ### Goals
 
@@ -174,6 +174,12 @@ No commands here, just judgement. dist/ is a folder that a build produces. .env.
 Ask before moving on: How does someone who gets the project know which secrets to prepare?
 
 Listen for: They read the names in .env.example and fill in their own.
+
+### Quick check answers (for the AI only)
+
+1. Changing the password. Somebody may have it already, and the old version stays in the history.
+2. It's big, and anyone can make it again from package.json and the lock file.
+3. git check-ignore -v with the file's name. It prints the line and its number.
 
 ### Explain it back
 

@@ -196,7 +196,7 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #1c2
 
 1. (Step 1) `<Button big small>`. Will it be big or small?
 2. (Step 2) How many combinations can you make with four switches?
-3. (Step 3) You've written `disabled` on your own `Button`. Is it certain it can't be pressed?
+3. (Step 3) Your `Button` takes `size` and hands nothing else on. A colleague writes `onClick` on it. What happens when it's clicked?
 
 ### Goals
 
@@ -268,6 +268,12 @@ During development the sentence turns up twice, or as one line with a 2 beside i
 **Watch for**
 
 Leaving the old props in "to make it easier", so the two ways of writing live side by side for ever. Writing `{...rest}` after `className`, so that when somebody passes a `className` in, the whole look is gone. Adding a prop for every small difference, and ending up with thirty.
+
+### Quick check answers (for the AI only)
+
+1. Whichever rule comes later in the CSS wins, and that's pure luck. One `size` can't say both.
+2. Sixteen, and most of them make no sense.
+3. Nothing, and there's no error either. Pass everything else on to the `<button>` inside.
 
 ### Explain it back
 

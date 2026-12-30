@@ -161,9 +161,9 @@ Open index.html in Chrome or Edge. Cancel Amir first and see it work. Refresh, t
 
 ### Quick checks
 
-1. (Step 1) When you're stopped at a breakpoint, has that line run?
-2. (Step 2) What's the difference between stepping over a function and stepping into it?
-3. (Step 3) How do you make a breakpoint stop only in certain cases?
+1. (Step 1) You're stopped on const total = add(a, b). What's in total?
+2. (Step 2) You're on a line that calls add, and you think the mistake is inside add. Step over or step into?
+3. (Step 3) A loop goes round 500 times and only goes wrong when id is 37. How do you stop just there?
 
 ### Goals
 
@@ -213,6 +213,12 @@ Someone not being on the list will happen, so decide what to do about it. After 
 Ask before moving on: With a thousand names and one that goes wrong, what does a conditional breakpoint save you?
 
 Listen for: Stopping a thousand times. It stops only for the one that matters.
+
+### Quick check answers (for the AI only)
+
+1. Nothing yet. The highlighted line hasn't run. Step once and look again.
+2. Step into, which takes you inside line by line. Stepping over runs the whole function in one go.
+3. With a conditional breakpoint, id === 37.
 
 ### Explain it back
 

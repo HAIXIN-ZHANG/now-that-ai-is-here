@@ -161,8 +161,8 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; }
 ### Quick checks
 
 1. (Step 1) Apart from colour and size, how else might two buttons differ?
-2. (Step 2) A set of components and nothing else. Is that a design system?
-3. (Step 3) In the guidance for a button, what should there be besides how it looks?
+2. (Step 2) The shared button got taller last night, and this morning three pages look wrong. Which of the four things was missing?
+3. (Step 3) The guidance says "Use the red button for deleting" and nothing more. What would you add?
 
 ### Goals
 
@@ -234,6 +234,12 @@ Listen for: When the same thing really has turned up two or three times, wanting
 **Watch for**
 
 Only colour and size in the table, without trying the buttons out. Starting off with a list of thirty components and nobody waiting to use one. Taking "make it look nice" as the goal.
+
+### Quick check answers (for the AI only)
+
+1. Whether the keyboard gets to them, whether there's a focus ring, and how they look under the mouse, while pressed and when disabled.
+2. The agreements. Somebody has to decide who may change it and how everyone gets to hear.
+3. When not to use it, how it works with a keyboard, and why it's red. With a reason, people can decide about cases you never wrote down.
 
 ### Explain it back
 

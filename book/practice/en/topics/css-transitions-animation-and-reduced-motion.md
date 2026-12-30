@@ -142,9 +142,9 @@ button:hover { background: #174572; }
 
 ### Quick checks
 
-1. (Step 1) Does transition go on `button` or on `button:hover`?
-2. (Step 2) Why do animations mostly use transform and opacity, and rarely width and top?
-3. (Step 3) Someone has chosen reduced motion in their system. What should you do?
+1. (Step 1) You write `transition` in `button:hover` only. Which half of the movement do you lose?
+2. (Step 2) A box opens by growing in `height`, and on a full page it stutters. Why? What would you use instead?
+3. (Step 3) A banner slides in from the side. What should somebody who chose reduced motion see?
 
 ### Goals
 
@@ -200,6 +200,12 @@ Large things moving or growing make some people dizzy and sick. They can choose 
 Ask before moving on: You could also write it the other way round, still by default and moving only when nobody has asked for less. What's good about that?
 
 Listen for: A new animation I forgot to deal with won't reach the people it makes unwell.
+
+### Quick check answers (for the AI only)
+
+1. The way back. Put it on `button` and it works in both directions.
+2. The browser works out where everything goes again for every frame. Use transform and opacity, which leave the neighbours alone.
+3. The same banner without the slide. It can fade in, or just be there.
 
 ### Explain it back
 

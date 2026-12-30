@@ -127,9 +127,9 @@ seats is a small program that prints one sentence. chmod +x allows it to run.
 
 ### Quick checks
 
-1. (Step 1) When you type node, where does the computer look?
-2. (Step 2) The file's right in front of you. Why can't it be found by name?
-3. (Step 3) If you change PATH in one window, does another window change?
+1. (Step 1) You type nodee by mistake. Where has the computer looked before it says command not found?
+2. (Step 2) A program called hello is in the folder you're in, and you're allowed to run it. Typing hello doesn't find it. What do you type?
+3. (Step 3) You want a folder on the PATH every time you open a terminal. Is typing the export line once enough?
 
 ### Goals
 
@@ -178,6 +178,12 @@ Add a folder to the list and its programs run by name. `export PATH="$PATH:$(pwd
 Ask before moving on: After installing Node.js, why do you often have to close the terminal and open it again?
 
 Listen for: A window reads the list when it opens. The old window still has the one from before the install.
+
+### Quick check answers (for the AI only)
+
+1. In every folder on the PATH, one after another, and nowhere else.
+2. ./hello. This folder isn't on the PATH. With a slash in it, the name counts as directions.
+3. No, that only changes this window. Put the line in the file your shell reads when it starts, such as ~/.zshrc on a Mac.
 
 ### Explain it back
 

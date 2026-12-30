@@ -288,9 +288,9 @@ Don't go on until you see the "Running" line. If it says `EADDRINUSE`, there's a
 
 ### Quick checks
 
-1. (Step 1) Where does what's on the `/docs` page come from?
-2. (Step 2) What's `$ref` for?
-3. (Step 4) How do you keep the documentation and the code from drifting further and further apart?
+1. (Step 1) You'd like a sentence on the `/docs` page to say something else. Do you change that page?
+2. (Step 2) Four endpoints use the same shape through `$ref`. You add a field to it. In how many places?
+3. (Step 4) The documentation is made from the code. Somebody changes when you get a 409. Does the sentence about it change by itself?
 
 ### Goals
 
@@ -365,6 +365,12 @@ Once it's been tried, 6 can go back to 4.
 **Watch for**
 
 Writing `"swagger": "2.0"` from an old guide, where the parameters are written differently as well. Here it's `"openapi": "3.1.1"`. Writing the documentation in comments, with a long `@swagger` piece above every route. It works, and it's still a second copy written by hand. Putting real passwords or phone numbers in the examples. A lot of people will see the documentation. Writing only what it looks like when it works, and not when it doesn't. Having an AI write the front end from the documentation, without checking first that the documentation's up to date.
+
+### Quick check answers (for the AI only)
+
+1. No. Swagger UI only draws it from `openapi.json`, so change what that file's made from.
+2. One. They all point to the same copy.
+3. No. The shapes come from the code, but the meaning doesn't. Somebody has to rewrite that sentence, or a test has to notice.
 
 ### Explain it back
 

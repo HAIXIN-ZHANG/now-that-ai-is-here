@@ -179,9 +179,9 @@ git commit -am "Raise places to 15"
 
 ### Quick checks
 
-1. (Step 1) What causes a conflict?
-2. (Step 2) What do <<<<<<<, ======= and >>>>>>> separate?
-3. (Step 3) What's left to do once the marks are gone?
+1. (Step 1) One side changes line 2 of a file, and the other side changes line 40. Will Git stop?
+2. (Step 2) There's nothing between ======= and >>>>>>> sister. What did that side do?
+3. (Step 3) You add the file and commit, and one row of ======= is still in it. Does Git stop you?
 
 ### Goals
 
@@ -230,6 +230,12 @@ Resolving a conflict means editing the file until it says what we want, then tel
 Ask before moving on: Does the result always have to be one side or the other?
 
 Listen for: No. It could keep both, or be something new.
+
+### Quick check answers (for the AI only)
+
+1. No. They're different places, so it puts both changes in. Read the result anyway.
+2. It took those lines out, while your side changed them.
+3. No. Adding the file is how you say that it's settled. Search it for the marks before you do.
 
 ### Explain it back
 

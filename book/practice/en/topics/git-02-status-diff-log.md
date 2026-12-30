@@ -182,9 +182,9 @@ git commit -m "Record capacity"
 
 ### Quick checks
 
-1. (Step 1) What does Changes to be committed mean in git status?
+1. (Step 1) You've changed a file, but there's nothing under Changes to be committed. You type git commit. What happens?
 2. (Step 2) You change a line, add it, then write another line in the same file. Which line does git diff print, and which does git diff --staged print?
-3. (Step 2) What do - and + at the start of a diff line mean?
+3. (Step 2) A diff has two lines with a -, none with a +, and a space in front of all the others. What did somebody do?
 
 ### Goals
 
@@ -233,6 +233,12 @@ Give me the task without the commands. These commands only look, so I can't brea
 Ask before moving on: Go through the git diff --staged you read before the commit. Why did each line change?
 
 Listen for: A reason for every plus and minus. A line I can't explain means something unrelated came along.
+
+### Quick check answers (for the AI only)
+
+1. No commit's made. Nothing's been picked, and Git tells you so. git add comes first.
+2. git diff prints the line you added later, because it hasn't been picked. git diff --staged prints the first one, which has been picked and not committed.
+3. They took out two lines and put nothing in. The others are neighbours that haven't changed.
 
 ### Explain it back
 

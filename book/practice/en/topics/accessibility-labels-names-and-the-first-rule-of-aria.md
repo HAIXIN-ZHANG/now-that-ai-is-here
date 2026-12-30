@@ -123,7 +123,7 @@ Have me make a new folder called a11y-names, open it in VS Code and copy this in
 
 ### Quick checks
 
-1. (Step 1) Where does the browser get a button's name?
+1. (Step 1) A button says "Save" and also has title="Save your work". What's its name?
 2. (Step 2) A label element, the text on a button and aria-label. Which do you try first?
 3. (Step 3) Does role="button" let you press a div from the keyboard?
 
@@ -177,6 +177,12 @@ ARIA is a set of extra notes. It tells a screen reader what something is and giv
 Ask before moving on: Someone controls the computer by voice and says “Click Cancel enrolment”. Would the original button respond?
 
 Listen for: Probably not. The software goes by the name, and that was Close. What you see and what you hear should match.
+
+### Quick check answers (for the AI only)
+
+1. "Save". The text on a button is used first, and the title is only an extra note.
+2. The words people can see, which means the text on the button and the label element. aria-label comes last, for when there's no room for words.
+3. No. It only changes what the div is called. You'd have to write the focus and the keys yourself, so use a real button.
 
 ### Explain it back
 

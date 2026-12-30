@@ -178,8 +178,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 
 ### Quick checks
 
-1. (Step 1) The card needs one more button. Why not add another prop?
-2. (Step 3) The button that opens it and the dialog's content are two components. How do they talk to each other?
+1. (Step 1) A card takes `title`, `button` and `secondButton`. Now somebody wants a link between the two buttons. What do you change so that nobody has to ask next time?
+2. (Step 3) There are two dialogs on the page, each with a button that opens it. How does a button know which one is its own?
 3. (Step 4) You put `DialogClose` outside `Dialog`. What should happen?
 
 ### Goals
@@ -253,6 +253,12 @@ Listen for: It's a mistake made while writing code, and you see it as soon as yo
 **Watch for**
 
 `Dialog` drawing a `div` of its own and upsetting the row at the bottom of the card. It only has to provide the context. Writing the `ref` as an ordinary variable, which is lost every time it's worked out again. Splitting everything, so that a little piece used on a single page becomes five components.
+
+### Quick check answers (for the AI only)
+
+1. Let people put what they like inside, with `children`. Then what goes in, and in which order, is up to them.
+2. It asks the `Dialog` it's inside, through context. Each `Dialog` hands its own `ref` to the pieces in it.
+3. An error straight away, saying that it belongs inside a `Dialog`. A button that quietly does nothing takes much longer to find.
 
 ### Explain it back
 

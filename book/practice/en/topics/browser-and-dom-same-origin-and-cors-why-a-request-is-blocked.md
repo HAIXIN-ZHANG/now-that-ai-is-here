@@ -145,9 +145,9 @@ Run node two.mjs. After changing the code, stop it and run it again.
 
 ### Quick checks
 
-1. (Step 1) Do http://localhost:3000 and http://localhost:4000 have the same origin?
-2. (Step 2) Who enforces the CORS rule: the server, the network or the browser?
-3. (Step 3) When is Access-Control-Allow-Origin: * the wrong choice?
+1. (Step 1) Do https://example.com and https://www.example.com have the same origin?
+2. (Step 2) An API doesn't check who's signed in, but its CORS header only allows your own site. Can other people still get the data?
+3. (Step 3) An endpoint returns my own orders, and it sends Access-Control-Allow-Origin: *. What's wrong with that?
 
 ### Goals
 
@@ -198,6 +198,12 @@ Ask before moving on: A colleague says, "Just use a star, it's easier." When is 
 Listen for: Fine for public data anyone may read. Not for anything tied to a sign-in, where you name the origin. Browsers also refuse the star for requests that carry cookies.
 
 Watch for mode: 'no-cors', which hides the error and the content along with it, and for extensions that switch the check off on one computer only. An origin written http://localhost:3000/ won't match because of the slash. A page opened by double-clicking has the origin null and is blocked too. A POST that sends JSON makes the browser send OPTIONS first. Bring that up only if they run into it.
+
+### Quick check answers (for the AI only)
+
+1. No. The hostnames are different. The scheme, the hostname and the port all have to match.
+2. Yes. Only the browser enforces CORS. Anybody who asks with curl or from a server gets the answer.
+3. The answer depends on who's signed in, so it isn't for everyone. Name the one origin that should have it.
 
 ### Explain it back
 

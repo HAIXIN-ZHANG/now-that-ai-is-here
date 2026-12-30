@@ -159,7 +159,7 @@ git commit -am "Raise places to 15"
 
 ### Quick checks
 
-1. (Step 1) You don't want to finish a merge. How do you get back to where you were?
+1. (Step 1) You call off a merge with git merge --abort. Has the other branch lost anything?
 2. (Step 2) How would you create a conflict on purpose?
 
 ### Goals
@@ -208,6 +208,11 @@ Either choice is fine. What matters is the reason. Do I know what each side was 
 Ask before moving on: When should you back out rather than push on?
 
 Listen for: When I don't understand the other change, or I find I've merged the wrong branch.
+
+### Quick check answers (for the AI only)
+
+1. No. It's still there with all its commits. Only your side went back to how it was.
+2. Start two branches from the same commit, change the same line differently on each, and merge.
 
 ### Explain it back
 

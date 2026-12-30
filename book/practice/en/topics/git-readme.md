@@ -90,8 +90,8 @@ git commit -m "Start the project"
 
 ### Quick checks
 
-1. (Step 1) What should someone learn from the first screen of a README?
-2. (Step 2) How could you find out whether you left out a step?
+1. (Step 1) A README starts with how the author came up with the idea. What should a stranger find before that?
+2. (Step 2) A friend makes a copy, follows your README and gets Cannot find module 'express'. Which line did you leave out?
 
 ### Goals
 
@@ -139,6 +139,11 @@ Say who it's for and what they can do. Give each sentence one job. Don't promise
 Ask before moving on: Which claim sounds grander than it is?
 
 Listen for: Find a plain description you can demonstrate.
+
+### Quick check answers (for the AI only)
+
+1. What it is, how to run it, and what they should see when it works.
+2. The one that says to run npm install first. You did it months ago, and node_modules doesn't come with the copy.
 
 ### Explain it back
 

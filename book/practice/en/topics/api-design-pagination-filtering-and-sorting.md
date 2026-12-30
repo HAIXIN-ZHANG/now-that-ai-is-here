@@ -237,9 +237,9 @@ When you change something and save, it runs again by itself, and the list goes b
 
 ### Quick checks
 
-1. (Step 1) Why does `limit` need an upper limit?
-2. (Step 2) They say what to sort by. Why can't you simply take whatever comes?
-3. (Step 3) You're turning pages with `offset`, and one more goes in at the front. What happens to page two?
+1. (Step 1) There's a default of 20 and no upper limit. Somebody asks for `limit=1000000`. What happens?
+2. (Step 2) People can sort by name or by price. `?sort=phone` arrives, and there really is a column called that. What do you answer?
+3. (Step 3) Ten to a page, with `offset`. While you read page one, three more go in at the front. How many on page two have you seen already?
 
 ### Goals
 
@@ -310,6 +310,12 @@ Listen for: `offset`. A cursor only knows the next one. The office's list isn't 
 **Watch for**
 
 The front end fetching everything and then doing the pages in the browser. It looks the same, and the slow half hasn't been solved. Cutting first and filtering after, so there are only two or three on a page, and sometimes none. Answering 404 when there aren't any more. The list's empty, which doesn't mean the address isn't there. Answer 200 and an empty `items`. Counting several million rows every time for the sake of a "how many altogether" that hardly anyone looks at. If counting's slow, you can leave it out.
+
+### Quick check answers (for the AI only)
+
+1. They get the whole table at once, which is what pages were there to prevent. The server and the phone both suffer.
+2. 400, or 422 in FastAPI. It isn't on your list. It may be something nobody outside should see, and whatever they type mustn't go into the SQL.
+3. Three. Everybody moves back three places, so the last three of page one turn up again.
 
 ### Explain it back
 

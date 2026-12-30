@@ -163,9 +163,9 @@ Run it with node show.mjs.
 
 ### Quick checks
 
-1. (Step 1) How does a program read an environment variable? What does it get if nobody set one?
-2. (Step 2) With SEATS=12, does the program receive a number or text?
-3. (Step 3) Should .env go into Git?
+1. (Step 1) process.env.CITY gives you undefined. What does that tell you?
+2. (Step 2) You start the program with SEATS=12. What is process.env.SEATS + 1?
+3. (Step 3) .env stays out of Git. So how does a new colleague know which variables to set?
 
 ### Goals
 
@@ -215,6 +215,12 @@ A long line in front of each command gets tiring, so settings can go in a file, 
 Ask before moving on: With the password in .env, is the code safe now? What if the program prints it in a log?
 
 Listen for: It only means the password doesn't travel with the code. Print it or send it to the browser and it still leaks.
+
+### Quick check answers (for the AI only)
+
+1. The program wasn't given one by that name. Check the spelling, and whether it was set in this window or in front of this command.
+2. '121'. It's text, so the 1 gets joined on. Use Number first.
+3. From .env.example, which does go in. It has every name, with the values left blank or made up.
 
 ### Explain it back
 

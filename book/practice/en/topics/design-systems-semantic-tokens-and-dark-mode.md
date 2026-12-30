@@ -182,7 +182,7 @@ h1 { color: var(--blue-600); }
 ### Quick checks
 
 1. (Step 1) The page background and the words on the button both use `--white`. What goes wrong when you make it dark?
-2. (Step 2) `--blue-600` or `--action`. Which should a component use?
+2. (Step 2) A component uses `--blue-600`, and at night that blue is too dark. Why not give `--blue-600` a lighter value at night?
 3. (Step 4) You've chosen dark, and on a refresh it's white for a moment before it goes black. Why?
 
 ### Goals
@@ -256,6 +256,12 @@ Listen for: React only runs once its code has been downloaded, so the page would
 **Watch for**
 
 Forgetting `color-scheme`, so `light-dark()` is always the light one. One `--grey-600` left in a component, which you can't read in the dark. Offering only light and dark, so that once you've chosen you can never get back to following the system.
+
+### Quick check answers (for the AI only)
+
+1. Both turn dark together, and the words on the button can't be read.
+2. Then the name's no longer true, and everything else that uses it changes too. Have the component use `--action`, and give that another blue at night.
+3. The page is drawn once in light colours, and your choice only goes on when React has started. It has to go on before the first drawing.
 
 ### Explain it back
 

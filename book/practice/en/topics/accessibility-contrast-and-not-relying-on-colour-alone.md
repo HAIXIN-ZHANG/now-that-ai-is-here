@@ -142,9 +142,9 @@ Have me make a new folder called a11y-colour, open it in VS Code and copy this i
 
 ### Quick checks
 
-1. (Step 1) What contrast does ordinary-sized text need against its background, at least?
+1. (Step 1) Large, bold letters come out at 3.6 against their background. Is that enough? What if ordinary text has the same colours?
 2. (Step 2) A red dot and a green dot show whether a course is full. Who can't read that?
-3. (Step 3) What's a quick way to find where a page relies only on colour?
+3. (Step 3) You turn the page black and white, and a link in the middle of a paragraph can't be seen any more. What do you add?
 
 ### Goals
 
@@ -195,6 +195,12 @@ I can test this alone. In Inspect, press Ctrl or Command, Shift and P, type visi
 Ask before moving on: A colleague writes, “Click the green button.” How would you change that?
 
 Listen for: Use the words on it. “Click Enrol.”
+
+### Quick check answers (for the AI only)
+
+1. Enough for the large letters, which need at least 3. Not for ordinary text, which needs at least 4.5.
+2. Anyone who can't tell red from green, anyone with a black and white printout, and anyone who has the page read out to them.
+3. Something besides the colour, such as an underline.
 
 ### Explain it back
 

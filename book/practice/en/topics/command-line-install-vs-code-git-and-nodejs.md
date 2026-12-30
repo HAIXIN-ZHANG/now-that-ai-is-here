@@ -78,7 +78,7 @@ cd course-signup
 ### Quick checks
 
 1. (Step 1) Where does a terminal opened in VS Code normally start?
-2. (Step 3) What would you try first if an old terminal couldn't find a newly installed Node.js?
+2. (Step 3) You've just installed Node.js. A new terminal finds node and the old one doesn't. Do you install it again?
 3. (Step 4) What would you check first if node couldn't find check.js?
 
 ### Goals
@@ -139,6 +139,12 @@ Choose a new name if check.js exists. Save `console.log('Ready');` in check.js a
 Ask before moving on: With Auto Save off, edit the message without saving. Which one runs?
 
 Listen for: The last saved one. Check Auto Save before trying.
+
+### Quick check answers (for the AI only)
+
+1. In the folder that's open in VS Code.
+2. No. The old window still has the old list of places to look. Close it, and if it's inside VS Code, quit VS Code and open it again.
+3. Which folder you're in, with pwd. Then whether the file's there, with ls, and whether the name's exactly right.
 
 ### Explain it back
 

@@ -166,8 +166,8 @@ console.log('all passed');
 ### Quick checks
 
 1. (Step 2) "You can sign up while there are places left." Which numbers most need trying?
-2. (Step 3) How do you know a test is really any use?
-3. (Step 4) All the tests pass. Can you say there are no mistakes in the program?
+2. (Step 3) You change `<=` to `<` in the code, and every test still passes. Which number did nobody try?
+3. (Step 4) All thirty tests pass, and then somebody signs up for minus two places. Did the tests lie?
 
 ### Goals
 
@@ -243,6 +243,12 @@ One way to answer: a function test for the discount, component tests for the mis
 **Watch for**
 
 Writing how it should be while looking at the code, so what's wrong gets written down as right. Changing the answer in the check as soon as it fails. Go back to the rule first, then decide which side to change. Testing only the good cases, and not the ones that should be turned away.
+
+### Quick check answers (for the AI only)
+
+1. The ones on the edge: exactly full, one place left, and more people than there are places left.
+2. The one exactly on the limit. It's the only one where the two give different answers.
+3. No. They only said that what they'd tried was right, and nobody had tried that. Add it.
 
 ### Explain it back
 

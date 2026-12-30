@@ -249,6 +249,12 @@ Add that the button has stopped it, and the server still has to guard against do
 
 `{...rest}` written last, so a `className` passed in covers up its own. Only doing hover. There's no hover on a phone, so people on phones see nothing at all. Words that get longer while it's loading and push the next button along, so a quick hand presses the wrong one. You can leave it enough width.
 
+### Quick check answers (for the AI only)
+
+1. It submits the form, because that's the default. Write `type="button"` if it's only meant to do something on the page.
+2. `outline: none` takes the ring away, and anyone using a keyboard can't see where they are. `:focus-visible` shows it when it's needed, and mostly not on a mouse click.
+3. The button may lose the focus. The ring disappears, and they don't know where on the page they are any more.
+
 ### Explain it back
 
 1. There's only one blue button in the design. What would you go back and ask about?
