@@ -21,12 +21,12 @@
     "coding-with-ai": {"name": "Coding with AI", "note": "Know a bit, want more"}
   },
   "lists": {
-    "command-line": {"name": "Command line and setup"},
+    "command-line": {"name": "Command line and setup", "overview": {"line": "You type a line of text. How does the computer know who to call?", "stages": ["Know your way around", "Find the program"]}},
     "learning-with-ai": {"name": "Learning with AI"},
     "javascript": {"name": "JavaScript", "overview": {"line": "A program remembers a few things, then changes them by the rules.", "stages": ["Remember things", "Write down the rules", "Keep things apart, catch what goes wrong", "Learn to wait", "Put it together"]}},
-    "debugging": {"name": "Debugging"},
+    "debugging": {"name": "Debugging", "overview": {"line": "You don’t need sharp eyes. You need to rule out half of it at a time.", "stages": ["It tells you where it hurts", "You go in and look", "It doesn’t say a word"]}},
     "git-and-github": {"name": "Git and GitHub", "overview": {"line": "Take half an hour to see the whole of it, then learn the commands one at a time.", "stages": ["Save a snapshot", "Change things without worrying", "Change things with other people", "When something’s gone wrong"]}},
-    "web-and-http": {"name": "The web and HTTP"},
+    "web-and-http": {"name": "The web and HTTP", "overview": {"line": "A browser asks and a server answers. That’s what they’ve been doing all this time.", "stages": ["Question and answer", "What they’ve agreed on", "See for yourself, then stay safe"]}},
     "ways-of-working": {"name": "Ways of working"},
     "html": {"name": "HTML", "overview": {"line": "Say what each thing is first. How it looks comes later.", "stages": ["Put up the frame", "Easy to fill in, easy to follow"]}},
     "css": {"name": "CSS"},
@@ -102,6 +102,19 @@
     "javascript-waiting-for-several-things-promise-all": "Waiting for several things at once: Promise.all",
     "javascript-json-between-text-and-objects": "JSON: between text and objects",
     "javascript-fetching-data-with-fetch": "Getting data with fetch",
-    "programming-basics": "Put it together: check places, enrol, cancel"
+    "programming-basics": "Put it together: check places, enrol, cancel",
+    "debugging-pause-and-look-with-breakpoints": "Pause and look around with breakpoints",
+    "debugging-no-error-wrong-result-what-to-check": "No error, wrong answer: what to check",
+    "command-line-absolute-and-relative-paths": "Absolute and relative paths",
+    "command-line-path-why-a-command-isnt-found": "PATH: why a command isn’t found",
+    "command-line-what-environment-variables-are": "What environment variables are",
+    "web-and-http-from-typing-a-url-to-seeing-a-page": "From typing an address to seeing a page",
+    "web-and-http-what-requests-and-responses-look-like": "What requests and responses look like",
+    "web-and-http-get-post-put-patch-delete": "GET, POST, PUT, PATCH, DELETE",
+    "web-and-http-status-codes-200-400-401-403-404-500": "Status codes: 200, 400, 401, 403, 404, 500",
+    "web-and-http-headers-and-content-type": "Headers and Content-Type",
+    "web-and-http-inspect-requests-in-the-network-panel": "Looking at requests in the Network panel",
+    "web-and-http-cookies-how-a-site-remembers-you": "Cookies: how a site remembers you",
+    "web-and-http-what-https-protects": "What HTTPS protects"
   }
 }
