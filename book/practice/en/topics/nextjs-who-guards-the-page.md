@@ -1,6 +1,6 @@
 ---
 name: Signing in, and pages only for you: where the guard stands
-line: The page says “Please sign in first”. Mrs Rossi's phone number is sitting in the page source.
+line: The page says “Please sign in first”. Mrs Rossi’s phone number is sitting in the page source.
 need: Knowing roughly how cookies and signing in work, having written server components, and making branches and commits in Git
 time: 60 min
 out: One file that every ticket has to come through, and four new tests

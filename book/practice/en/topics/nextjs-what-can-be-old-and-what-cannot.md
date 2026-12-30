@@ -1,6 +1,6 @@
 ---
-name: Keep what can be old, ask for what can't: two kinds of thing on one page
-line: The website says there are twelve seats left. At the door they're full.
+name: Keep what can be old, ask for what can’t: two kinds of thing on one page
+line: The website says there are twelve seats left. At the door they’re full.
 need: Having written React components and async functions, knowing roughly what a server component is, and making branches and commits in Git
 time: 60 min
 out: One page where the title is there at once, the seats are right every time, and five new tests keep an eye on both

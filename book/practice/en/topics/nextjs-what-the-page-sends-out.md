@@ -1,6 +1,6 @@
 ---
 name: What the page sends out: which code runs on the server
-line: The distributor's cut was there for any visitor to read in the page source.
+line: The distributor’s cut was there for any visitor to read in the page source.
 need: Having written React components, used useState and props, and made branches and commits in Git
 time: 50 min
 out: A page that only sends what it should, and two tests that go through the parcel for you

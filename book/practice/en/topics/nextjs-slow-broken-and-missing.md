@@ -1,9 +1,9 @@
 ---
 name: Slow, broken or missing: three kinds of trouble, three things to say
-line: The distributor's machine was down all night, and nobody could even see what time our own films start.
+line: The distributor’s machine was down all night, and nobody could even see what time our own films start.
 need: Having written server components and used Suspense, and making branches and commits in Git
 time: 60 min
-out: A film page that still works when somebody else's machine doesn't, and four new tests
+out: A film page that still works when somebody else’s machine doesn’t, and four new tests
 where: alley-cinema
 checked: 2026-12-31
 ---

@@ -1,6 +1,6 @@
 ---
 name: Build once, run anywhere: Docker, and whether you need a separate back end
-line: The setting's been changed and it's been restarted three times. The page still has Jay's extension number.
+line: The setting’s been changed and it’s been restarted three times. The page still has Jay’s extension number.
 need: Having written a Dockerfile, knowing what environment variables are, and making branches and commits in Git
 time: 70 min
 out: An image you can move, three new tests, and a page of decisions about what goes where

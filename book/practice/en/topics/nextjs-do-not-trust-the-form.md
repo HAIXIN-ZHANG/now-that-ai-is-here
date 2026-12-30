@@ -1,9 +1,9 @@
 ---
-name: Forms and server actions: don't trust what comes in
+name: Forms and server actions: don’t trust what comes in
 line: The tickets are $24. Somebody bought eight of them at a dollar each.
 need: Having written React forms, knowing what a server component is, and making branches and commits in Git
 time: 60 min
-out: A ticket form that can't be fooled, and four new tests
+out: A ticket form that can’t be fooled, and four new tests
 where: alley-cinema
 checked: 2026-12-31
 ---
