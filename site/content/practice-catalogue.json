@@ -132,7 +132,34 @@
       {
         "name": "靠得住",
         "line": "两个人抢最后一个位子，也只报上一个。",
-        "uses": "并发、重试、后台任务、备份和恢复"
+        "uses": "事务、队列、备份、GitHub Actions",
+        "stages": [
+          {
+            "name": "只有一个位子",
+            "result": "两个人一起点，只报上一个",
+            "start": 86,
+            "end": 88
+          },
+          {
+            "name": "信也寄得到",
+            "result": "邮局关着门，开了再接着寄",
+            "start": 89,
+            "end": 93
+          },
+          {
+            "name": "丢了找得回",
+            "result": "名单删光了，从备份里找得回来",
+            "start": 94,
+            "end": 96
+          },
+          {
+            "name": "改了有人看着",
+            "result": "推上去先替你查一遍，改坏了退得回去",
+            "start": 97,
+            "end": 101
+          }
+        ],
+        "note": "不另外花钱。前三组都在自己的电脑上做，最后一组用 GitHub 的公开仓库，里面只放编出来的数据。"
       },
       {
         "name": "会取舍",
@@ -258,7 +285,38 @@
         "advice": "first",
         "paid": "aws"
       },
-      "aws-check-the-bill-and-delete-what-you-dont-use"
+      "aws-check-the-bill-and-delete-what-you-dont-use",
+      "sql-and-postgres-transactions-all-of-it-or-none-of-it",
+      "database-from-code-connection-pools",
+      {
+        "id": "signup-last-seat-put-it-together",
+        "title": "合起来做：最后一个位子",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "agents-in-production-put-slow-jobs-in-a-queue",
+      "node-and-express-what-middleware-is",
+      "node-and-express-logging-with-a-request-id",
+      "node-and-express-shut-a-server-down-gracefully",
+      {
+        "id": "signup-letters-put-it-together",
+        "title": "合起来做：报上了，信也寄得到",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "table-design-delete-it-or-mark-it-deleted",
+      "database-from-code-change-tables-with-migrations",
+      {
+        "id": "signup-restore-put-it-together",
+        "title": "合起来做：名单没了，找得回来",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "ci-cd-check-every-push-automatically",
+      "ci-cd-read-a-failed-check",
+      "ci-cd-give-secrets-to-a-pipeline",
+      "git-revert",
+      "ci-cd-deploy-automatically-and-go-back-a-version"
     ],
     "chapters": [
       "G01",

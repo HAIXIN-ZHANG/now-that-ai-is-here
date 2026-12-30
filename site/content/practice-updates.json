@@ -3,6 +3,9 @@
     {
       "date": "2026-12-31",
       "new": [
+        "signup-last-seat-put-it-together",
+        "signup-letters-put-it-together",
+        "signup-restore-put-it-together",
         "signup-online-put-it-together",
         "signup-ask-put-it-together",
         "signup-rules-put-it-together",
@@ -748,6 +751,9 @@
     "signup-two-browsers-put-it-together": "steps:f095f5 code:a4d70e goals:7b99f7 facts:81346d",
     "signup-ask-put-it-together": "steps:fb29ad code:afffb4 goals:ded082 facts:3ee2ce cost:558635",
     "signup-rules-put-it-together": "steps:661f13 code:72e812 goals:7f9ed0 facts:71a275 cost:558635",
-    "signup-online-put-it-together": "steps:438753 code:4b8e3a goals:46f708 facts:e99e1f cost:6a66c7"
+    "signup-online-put-it-together": "steps:438753 code:4b8e3a goals:46f708 facts:e99e1f cost:6a66c7",
+    "signup-last-seat-put-it-together": "steps:cae059 code:452ae0 goals:7314b0 facts:41e950",
+    "signup-letters-put-it-together": "steps:499e3f code:9f86c2 goals:e4fcbf facts:303872 cost:803188",
+    "signup-restore-put-it-together": "steps:7ee1b2 code:78ea4e goals:4e2745 facts:37b3d0 cost:226751"
   }
 }
