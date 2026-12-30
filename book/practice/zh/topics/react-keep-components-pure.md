@@ -82,7 +82,7 @@ export default function Bathroom() {
 
 挂毛巾和幸运数字没有关系，可每点一次，数字都换一个。`Bathroom` 重新跑，`Lucky` 也跟着跑，`Math.random()` 就又掷了一次。`new Date()`、`crypto.randomUUID()` 都是一样的脾气。
 
-只想掷一次，就让前台记住它。`Lucky` 改成这样，再点，它就不动了：
+只想掷一次，就让 React 记住它。`Lucky` 改成这样，再点，它就不动了：
 
 ```jsx
 function Lucky() {
@@ -91,7 +91,7 @@ function Lucky() {
 }
 ```
 
-`useState` 的括号里放一个函数，React 只在最开始叫它一次，后面用记下的那个。
+`useState` 的括号里放一个函数，React 只在最开始叫它，后面用记下的那个。
 
 这段存成 `react-signup` 里的 `src/Bathroom.jsx`，`main.jsx` 里把 `./App.jsx` 换成 `./Bathroom.jsx` 就能看，看完换回来。没有项目的，练习开头会建。
 
