@@ -45,7 +45,8 @@
     "docker": {"name": "Docker", "overview": {"line": "There’s a new version of the app. It had better be the same old list.", "stages": ["Pack one up", "Connect it to the outside", "Start several together"]}},
     "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
     "api-design": {"name": "API design", "overview": {"line": "Whoever writes the page has never seen your code. These few addresses are all they can see.", "stages": ["Easy to guess, and a full answer", "When there’s a lot, and when it goes wrong", "Write it down and keep it true"]}},
-    "sign-in-and-permissions": {"name": "Sign-in and permissions"},
+    "sign-in-and-permissions": {"name": "Sign-in and permissions", "overview": {"line": "Knowing who they are isn’t the same as letting them do everything.", "stages": ["Know the person, keep no password", "Next time they come, still know them", "Look after what’s inside"]}},
+    "sql-and-postgres": {"name": "SQL and Postgres"},
     "aws": {"name": "AWS"},
     "model-basics": {"name": "Model basics"},
     "prompting": {"name": "Prompting"},
@@ -289,6 +290,13 @@
     "api-design-what-create-update-and-delete-should-return": "What create, update and delete should return",
     "api-design-pagination-filtering-and-sorting": "Pagination, filtering and sorting",
     "api-design-error-messages-the-frontend-can-use": "Error messages the front end can use",
-    "api-design-describe-an-api-with-openapi": "Describe an API with OpenAPI"
+    "api-design-describe-an-api-with-openapi": "Describe an API with OpenAPI",
+    "sign-in-and-permissions-authentication-and-authorisation-whats-different": "Authentication and authorisation: what’s different",
+    "sign-in-and-permissions-how-to-store-passwords": "How to store passwords",
+    "sign-in-and-permissions-sessions-and-cookies": "Sessions and cookies",
+    "sign-in-and-permissions-what-a-jwt-is-and-when-to-use-one": "What a JWT is, and when to use one",
+    "sign-in-and-permissions-sign-in-with-google-what-oauth-and-oidc-do": "Sign in with Google: what OAuth and OIDC do",
+    "sign-in-and-permissions-who-may-change-this-record": "Who may change this record",
+    "sign-in-and-permissions-xss-csrf-and-sql-injection": "XSS, CSRF and SQL injection"
   }
 }
