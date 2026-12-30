@@ -98,7 +98,7 @@ Rain：收衣服的
 
 ### 名字有两套
 
-去看官方文档，会碰到两种 event bus。一种用规则和目标，现在叫 Classic；另一种是新的，用 subscriber，订阅者，会把说过的话留一段时间，命令也换成了 `eventsv2`。2026 年 12 月 30 日，[官方建议新做的从新的那种开始](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-what-is.html)，老的照样能用，样子的写法几乎一样。公司里现成的，多半还是规则和目标，这里练的是这一种。
+去看官方文档，会碰到两种 event bus。一种用规则和目标，现在叫 Classic；另一种是新的，用 subscriber，订阅者，会把说过的话留一段时间，命令也换成了 `eventsv2`。2026 年 12 月 30 日，[官方建议新做的从新的那种开始](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html)，老的照样能用，样子的写法几乎一样。公司里现成的，多半还是规则和目标，这里练的是这一种。
 
 外婆又喊了一声。这回是喊外公的名字，全院子都安静了。
 
@@ -306,7 +306,7 @@ export function deliver() {
 
 ### 依据
 
-[AWS：用规则的总线](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html)、[AWS：新的那一种](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-what-is.html)、[AWS：两种有什么不一样](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-migrate.html)、[AWS：样子怎么写](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-pattern.html)、[AWS：送不到会再试](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html)、[AWS：放送不到的](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html)、[AWS：让它往队列里放](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-use-resource-based.html)、价格：[EventBridge](https://aws.amazon.com/eventbridge/pricing/)、[SQS](https://aws.amazon.com/sqs/pricing/)
+[AWS：EventBridge 是什么，新做的选哪种](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html)、[AWS：用规则的总线](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html)、[AWS：新的那一种](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-what-is.html)、[AWS：两种有什么不一样](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-migrate.html)、[AWS：样子怎么写](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-pattern.html)、[AWS：送不到会再试](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html)、[AWS：放送不到的](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html)、[AWS：让它往队列里放](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-use-resource-based.html)、价格：[EventBridge](https://aws.amazon.com/eventbridge/pricing/)、[SQS](https://aws.amazon.com/sqs/pricing/)
 
 ### 步骤
 
