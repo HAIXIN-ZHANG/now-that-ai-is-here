@@ -221,9 +221,9 @@ Run `psql -f orm.sql` to make the tables, and again any time you want to go back
 
 ### Quick checks
 
-1. (Step 1) With nothing inside `select()`, which columns come back?
-2. (Step 3) What can go wrong when you query with an ORM in a loop, and how would you notice?
-3. (Step 4) Is writing `${limit}` in the backticks after `sql` joining strings?
+1. (Step 1) The table has a `room` column that isn't in the description. Does `select()` bring it back?
+2. (Step 3) With the log on, a page of 10 courses prints 11 lines. How many for 50 courses?
+3. (Step 4) In the backticks after `sql` you write `ORDER BY ${column}`, and `column` is the text `price`. Does it sort by price?
 
 ### Goals
 
@@ -308,9 +308,9 @@ Listen for: When it's slow, or the numbers are wrong, what you look at is the SQ
 
 ### Quick check answers (for the AI only)
 
-1. Every one in the description, including the very long ones and the ones people shouldn't see.
-2. It queries once each time round. Turn on the log, and there's a column of the same line.
-3. No. `sql` turns it into a parameter. `sql.raw` is the one that joins.
+1. No. It fetches the columns in the description, all of them, and nothing else.
+2. 51. One for the courses, and one more for each course.
+3. No. It becomes a parameter, which is a value and not a column name.
 
 ### Common mistakes (for the AI only)
 

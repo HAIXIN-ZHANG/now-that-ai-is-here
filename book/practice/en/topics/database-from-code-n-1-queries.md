@@ -241,8 +241,8 @@ Run `psql -f many.sql` to make the tables, then `node list.js`.
 
 ### Quick checks
 
-1. (Step 1) In N+1, what's the 1 and what's the N?
-2. (Step 2) Every query is quick. Why are they slow together?
+1. (Step 1) You fetch 20 books. For each one you look up the author, and then how many are in stock. How many queries is that?
+2. (Step 2) You move the program onto the same machine as the database, and the page gets faster. Is the problem still there?
 3. (Step 4) Each course comes with a string of people who signed up. How do you do that in two queries?
 
 ### Goals
@@ -316,8 +316,8 @@ Listen for: The time's different on every computer, and different when it's busy
 
 ### Quick check answers (for the AI only)
 
-1. The 1 is the query that gets the list. The N is the one for every row in it.
-2. Each one's a trip, and the next doesn't start until it's back.
+1. 41. One for the books, and two for each book.
+2. Yes. Each trip's shorter, but there are just as many, and there'll be more with every book.
 3. Get the courses. Then fetch all their signups in one go with `WHERE course_id = ANY($1)`, and sort them into piles by course in the code.
 
 ### Common mistakes (for the AI only)

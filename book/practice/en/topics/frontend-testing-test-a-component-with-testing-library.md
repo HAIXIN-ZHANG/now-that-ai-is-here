@@ -188,7 +188,7 @@ export function SignUpForm({ onSignUp }) {
 
 1. (Step 1) To find a text box, do you use the class name, or the words beside it?
 2. (Step 3) How do you check that something "isn't there"?
-3. (Step 4) The state `done` is renamed `finished`. Should the test fail?
+3. (Step 4) Somebody puts one more `<div>` around the button. Should the test fail?
 
 ### Goals
 
@@ -268,6 +268,12 @@ Listen for: Change the words in the test too. It's done its job and told you tha
 **Watch for**
 
 Forgetting `await`, so it looks at the result before the typing's finished. `src/test-setup.js` not being connected: it'll say it doesn't know `toBeInTheDocument`, or that it's found several the same, because what the last test drew hasn't been cleared away. Saving the whole page as one big snapshot, so it goes red when a word changes, and people update it without looking.
+
+### Quick check answers (for the AI only)
+
+1. The words beside it, which are its label.
+2. Use `queryBy…`, then say that it isn't on the page.
+3. No. The people using it can't see any difference.
 
 ### Explain it back
 

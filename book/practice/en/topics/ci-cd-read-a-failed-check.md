@@ -183,9 +183,9 @@ Then `npm test`. On a Mac or Windows it should all be green. If you have a `pack
 
 ### Quick checks
 
-1. (Step 1) The log ends with exit code 1. Has it told you what's wrong?
+1. (Step 1) You give an AI the line that says it finished with exit code 1, and it comes back with five things to try. Which do you try first?
 2. (Step 2) It says `import './Names.js'` and the file is called `names.js`. Why's that fine on your own computer?
-3. (Step 3) When is it right to press “run it again”?
+3. (Step 3) The log says the connection dropped while a package was downloading. You also changed two lines of code this time. Do you look at the code first, or run it again first?
 
 ### Goals
 
@@ -270,9 +270,9 @@ Listen for: The lines around the first thing that went wrong, which step it was 
 
 ### Quick check answers (for the AI only)
 
-1. No, only that some command didn't work. Go up and find the first thing that went wrong.
+1. None of them yet. That line doesn't say what went wrong. Go up to the first error, and then ask.
 2. Macs and Windows normally ignore capitals in file names. Linux doesn't.
-3. When it has nothing to do with the code, like the network dropping out or something taking too long. A real mistake is the same the second time.
+3. Run it again. A dropped connection has nothing to do with those two lines. If it's red again, see whether it says the same thing.
 
 ### Common mistakes (for the AI only)
 

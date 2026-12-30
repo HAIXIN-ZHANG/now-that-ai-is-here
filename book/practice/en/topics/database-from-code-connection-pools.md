@@ -211,9 +211,9 @@ Only do this to the database on your own computer. Never point `load.js` at one 
 
 ### Quick checks
 
-1. (Step 1) Why is connecting to the database more trouble than asking it one question?
+1. (Step 1) A little script runs by itself once a night, asks three questions and finishes. Does it need a pool?
 2. (Step 2) With a pool, what happens to the 11th person?
-3. (Step 4) When do you have to borrow a line yourself, and what if you forget to give it back?
+3. (Step 4) `BEGIN`, `UPDATE` and `ROLLBACK` are all sent with `pool.query`. Is the change certain to be undone?
 
 ### Goals
 
@@ -277,9 +277,9 @@ Listen for: As soon as the query fails, it's skipped and the line never goes bac
 
 ### Quick check answers (for the AI only)
 
-1. It has to say hello and check the password, and the database starts a process just for it.
+1. No. Connect once, ask, and hang up. A pool saves all that saying hello for a program that stays open and has a lot of callers.
 2. All 10 are in use, so they queue until somebody gives one back. If their time runs out, it's an error.
-3. For a transaction. Each time you forget there's one fewer, and when they're all gone everybody's stuck.
+3. No. The three may go down three different lines, and then the `UPDATE` has already counted by itself. Borrow one line and use it for all three.
 
 ### Common mistakes (for the AI only)
 

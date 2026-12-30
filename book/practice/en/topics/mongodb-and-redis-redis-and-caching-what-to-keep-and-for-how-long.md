@@ -210,9 +210,9 @@ The code was run against a pretend Redis, not yet against a real one (30 Decembe
 
 ### Quick checks
 
-1. (Step 1) Why not just use a `Map` to remember things?
-2. (Step 3) The places have changed. Apart from waiting for it to run out, what can you do? Which comes first, the database or the cache?
-3. (Step 4) Redis has stopped. What should the page do?
+1. (Step 1) There's only one copy of the back end, and if it forgets everything on a restart it can just work it out again. Will a `Map` do for now?
+2. (Step 3) You change the price of a course and delete `signup-try:course:1`. The list of courses on the home page has the price in it too. Does that change as well?
+3. (Step 4) Redis was down for three days. Every page worked and nobody knew. What's missing from the code?
 
 ### Goals
 
@@ -292,9 +292,9 @@ To tidy up, if the container was made today, it's `docker rm -f -v` and the ID I
 
 ### Quick check answers (for the AI only)
 
-1. It forgets when it restarts, and when there are several copies of the back end each has its own.
-2. Delete that entry after the change. The database first, then the delete.
-3. Get slower, and still work.
+1. Yes. Bring in Redis when you need several copies, or want things kept through a restart.
+2. No, it's stored under another name. Delete that one too, or wait for it to run out.
+3. A line in the log. When it goes round the cache it should make a note, or all anyone notices is that it's slow.
 
 ### Common mistakes (for the AI only)
 

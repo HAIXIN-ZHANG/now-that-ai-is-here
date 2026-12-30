@@ -208,7 +208,7 @@ The three numbers were written by hand again and say, in order, how much each ha
 
 ### Quick checks
 
-1. (Step 2) When you sort by `<=>`, do you add `DESC`? Why?
+1. (Step 2) `<=>` gives two entries a distance of 0.12 and 0.7. Which is more alike, and which end do you sort from?
 2. (Step 3) You only want one branch. Is that a job for the vector or for `WHERE`?
 3. (Step 4) What's the difference for the results between an index on an ordinary column and an HNSW index on vectors?
 
@@ -336,7 +336,7 @@ Ask before moving on: You change to another embedding model later. What about th
 
 Listen for: Everything has to be worked out again, and if the number of numbers changes, the column too. Usually you add another column or a new table, work it out, compare with the questions and then switch over.
 
-Quick checks: 1. No. It's a distance and smaller is nearer, so small to large is right. 2. `WHERE`. The vector only looks after meaning, and the branch is written down in black and white. 3. An ordinary index doesn't change the results. HNSW may miss a few and trades a little accuracy for speed.
+Quick checks: 1. 0.12. Smaller is nearer, so sort from small to large, without `DESC`. 2. `WHERE`. The vector only looks after meaning, and the branch is written down in black and white. 3. An ordinary index doesn't change the results. HNSW may miss a few and trades a little accuracy for speed.
 
 Watch for `db: command not found` in a new terminal, which needs `source ./db.sh` again. Watch for `type "vector" does not exist`, when the extension isn't on in this database or the image is one without pgvector. If docker run says the name vector-pg is taken, find out whose it is first. If there's a container.id in this folder, look up the name and the time by that id. Only if both match my last exercise do I open it with `docker start "$(cat container.id)"`. If not, or if I can't be sure, make a new one under another name, and neither open nor delete the old one. And watch for an index made with vector_l2_ops when the search uses `<=>`, because then it's no use.
 

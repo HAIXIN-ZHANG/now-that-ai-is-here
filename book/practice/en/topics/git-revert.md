@@ -137,7 +137,7 @@ git commit -m "Raise places to 20"
 ### Quick checks
 
 1. (Step 1) How do you see what a particular commit changed?
-2. (Step 2) A commit you've already pushed to other people is wrong. How do you undo it?
+2. (Step 2) The commit that's wrong hasn't been pushed. It's only on your own computer. Can you use `git revert`?
 
 ### Goals
 
@@ -186,6 +186,11 @@ Give me the task without the answer. If I haven't learned the first two rows, le
 Ask before moving on: Which kind of change can't Git help you with?
 
 Listen for: One that was never added or committed.
+
+### Quick check answers (for the AI only)
+
+1. `git show ID`.
+2. Yes, it works anywhere. It only leaves one more entry in the history. For a commit other people already have, it's the one to use.
 
 ### Explain it back
 

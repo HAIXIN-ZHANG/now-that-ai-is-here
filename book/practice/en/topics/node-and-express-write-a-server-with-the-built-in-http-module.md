@@ -157,7 +157,7 @@ Run `node server.js` and leave it running, then open another terminal for `curl`
 ### Quick checks
 
 1. (Step 1) While a request's being handled an error's thrown, and nobody catches it. What happens?
-2. (Step 2) There's no such address. What should the status code be? And if you don't write one?
+2. (Step 2) A monitor asks for `/health` every minute. Your program has nothing at that address and doesn't set a status code either. What does the monitor think?
 3. (Step 3) Does `request.url` include the part after the question mark?
 4. (Step 4) The program itself has gone wrong. How much should you tell the person who came?
 
@@ -236,6 +236,13 @@ One more thing: not stopping doesn't mean it isn't broken. If there's an error i
 **Watch for**
 
 `EADDRINUSE`: someone's already using 3000, most likely the last one you didn't stop. Stop it, or change to another with `PORT=3001 node server.js`. `require is not defined in ES module scope`: a `require` has got in, so change it to `import`. I changed it and nothing happened: it wasn't stopped and run again. When the handler becomes `async` one day, this `try…catch` needs an `await` with it to catch anything.
+
+### Quick check answers (for the AI only)
+
+1. The whole program stops, and nobody can connect.
+2. That all's well, because if you don't set one it's 200. An address you don't know should answer 404.
+3. Yes. You have to split it off yourself.
+4. Only that something went wrong, with a 500. The details stay in your own log.
 
 ### Explain it back
 

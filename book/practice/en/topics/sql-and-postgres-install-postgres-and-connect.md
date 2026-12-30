@@ -188,10 +188,10 @@ Wherever you see `psql -f file.sql`, type `psql < file.sql`. After a restart, `d
 
 ### Quick checks
 
-1. (Step 1) Are `psql` and Postgres the same thing?
+1. (Step 1) A computer has `psql` and no Postgres. Can it connect to a database on another machine?
 2. (Step 2) The error says `database "signup" does not exist`. Is the server running?
 3. (Step 2) You typed a statement, the cursor moved to a new line and nothing happened. What's missing?
-4. (Step 4) Does `Connection refused` mean the password's wrong?
+4. (Step 4) You normally get in. Add `-p 5433` and it says `Connection refused`. Has the server stopped?
 
 ### Goals
 
@@ -275,10 +275,10 @@ Don't delete anything yet, as the rest of the SQL list uses it. Have me write th
 
 ### Quick check answers (for the AI only)
 
-1. No. Postgres is the server that looks after the data. `psql` is a client that asks it things.
+1. Yes, if the other side lets it in. `psql` only carries messages, so give it that machine's address.
 2. Yes. The server is who said so.
 3. A semicolon.
-4. No. Nobody's at that address and port. It never got as far as the password.
+4. No. It's still listening on its usual port. There's nobody at 5433.
 
 ### Common mistakes (for the AI only)
 

@@ -207,7 +207,7 @@ export default function App() {
 ### Quick checks
 
 1. (Step 2) There are three "Sign up" buttons on the page. How do you make it clear that you mean the one for Maths?
-2. (Step 3) The list takes a moment to appear. Should the test say "wait two seconds"?
+2. (Step 3) On your own computer, waiting one second is just enough, so that's what you put in the test. What happens on the machine that runs the checks?
 3. (Step 4) What's wrong with using this kind of test for everything?
 
 ### Goals
@@ -301,6 +301,12 @@ When one passes sometimes and not others, don't just click it again and leave it
 **Watch for**
 
 Forgetting `await`, so it checks before the click's finished, and it passes sometimes and not others. If Vitest's installed, `npm test` suddenly says Playwright's `test()` shouldn't be here: it's taken the files in `e2e` and run those too. In `test` in `vite.config.js`, write `include: ['src/**/*.test.{js,jsx}']`. A test that needs something the one before it left behind, so it fails when it's run alone.
+
+### Quick check answers (for the AI only)
+
+1. Find the row for Maths first, then the button in that row.
+2. It fails whenever that machine's a little slower. Say what you're waiting for, not how long.
+3. They're slow, they fail over things that have nothing to do with it, and it's hard to tell which part is broken.
 
 ### Explain it back
 

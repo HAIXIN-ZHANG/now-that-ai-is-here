@@ -179,9 +179,9 @@ English has 6 places. Lin signs up 1 person and Joe signs up 2, so there are 3 l
 
 ### Quick checks
 
-1. (Step 1) Why is `checkout` the first step? What if you leave it out?
-2. (Step 2) There isn't a single test and the check is green. What does that tell you?
-3. (Step 3) How does the machine know a test failed? Does it read what's on the screen?
+1. (Step 1) Later you split it into two jobs. The first runs `npm ci`, and the second goes straight to `npm test`. Will that work?
+2. (Step 2) Somebody deletes two of the three tests and the check's still green. Could you tell from the light?
+3. (Step 3) One step says `node check.js || true`. `check.js` finds a mistake. Does the step go red?
 
 ### Goals
 
@@ -271,9 +271,9 @@ Listen for: Yes. It's a dozen or so lines and looks after itself. When I come ba
 
 ### Quick check answers (for the AI only)
 
-1. The machine's empty and has no code on it. Without `checkout`, `npm test` says it can't find `package.json`.
-2. Only that the command finished without trouble. With no tests, nothing was checked.
-3. No. It goes by the command's exit code. Anything but `0` counts as failed.
+1. No. Each job gets another empty machine, so it has to fetch the code and install all over again.
+2. No. It just runs the one that's left. You have to look at what the change took out.
+3. No. The part at the end turns the exit code into `0`, and that counts as passed.
 
 ### Common mistakes (for the AI only)
 

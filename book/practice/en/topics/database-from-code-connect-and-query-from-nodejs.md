@@ -237,9 +237,9 @@ Run `psql -f conn.sql` to make the tables. You can run it again whenever you wan
 
 ### Quick checks
 
-1. (Step 1) The program has printed its result. Why doesn't it finish?
-2. (Step 2) What does a `numeric` price turn into in JavaScript, and why?
-3. (Step 4) What would you check for `ECONNREFUSED`, and what for `28P01`?
+1. (Step 1) `const result = db.query(…)`, with the `await` left out. What do you see when you print `result.rows`?
+2. (Step 2) `count(*)` comes back as `'10'`. Compare it with `'9'`. Which is bigger?
+3. (Step 4) You move to another server and the error is `ENOTFOUND`. Will changing the password help?
 
 ### Goals
 
@@ -305,9 +305,9 @@ Listen for: The code's the same and the environment isn't. They have that databa
 
 ### Quick check answers (for the AI only)
 
-1. The connection's still open. It needs `end`.
-2. Text. JavaScript numbers aren't exact for decimals or very big values, so it doesn't take the risk for you.
-3. For the first, whether Postgres is running and the port's right. For the second, the password.
+1. `undefined`. You're still holding the receipt that says “still looking”, and there are no `rows` on it.
+2. `'9'`. They're both text, so they're compared from the first character. Turn them into numbers first.
+3. No, it hasn't even found the computer. See whether `PGHOST` is right.
 
 ### Common mistakes (for the AI only)
 

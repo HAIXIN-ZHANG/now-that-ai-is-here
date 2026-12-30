@@ -123,10 +123,10 @@ Run `psql -f loose.sql`. It only drops the two tables whose names start with `lo
 
 ### Quick checks
 
-1. (Step 2) Can a primary key column be empty? Can it repeat?
+1. (Step 2) The primary key is two columns, `PRIMARY KEY (course_id, student)`. One person signs up for two courses. Is that refused?
 2. (Step 3) Signups still point at a course. What happens by default if you delete it?
-3. (Step 4) The program checks for a duplicate before inserting. Is that enough?
-4. (Step 4) Two rows are empty in a column with a unique constraint. Are they duplicates?
+3. (Step 4) Two servers sign the same person up for English at the same moment. Both use `ON CONFLICT DO NOTHING`, but the table has no unique constraint. How many rows go in?
+4. (Step 4) The phone column has a unique constraint and can be empty. Two people left no number, and the program stored both as empty text, `''`. Does the second one get in?
 
 ### Goals
 
@@ -189,10 +189,10 @@ Listen for: That they're already signed up, and show them that signup. Don't say
 
 ### Quick check answers (for the AI only)
 
-1. No to both.
+1. No. It's only a duplicate if both columns are the same together.
 2. It isn't allowed. You get a foreign key violation.
-3. No. Two can check at the same time, both find nothing and both insert. The table needs a unique constraint.
-4. Not by default. Both are let in.
+3. Two. With no constraint there's nothing to conflict with, so those words do nothing.
+4. No. `''` counts as filled in, and two of them are the same. Store `NULL` when there's no number.
 
 ### Common mistakes (for the AI only)
 

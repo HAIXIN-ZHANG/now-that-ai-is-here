@@ -116,10 +116,10 @@ SELECT id, email FROM big_signups WHERE phone = '0400123456';
 
 ### Quick checks
 
-1. (Step 1) With no index, how many rows does the database look at to find one phone number?
-2. (Step 2) After adding an index, do you rewrite the query? Does the answer change?
+1. (Step 1) The phone number you want happens to be in the very first row. With no index, does it stop there?
+2. (Step 2) The index is made, and then another signup's added. Do you have to build the index again to find it?
 3. (Step 3) There's an index on `email`. Can `WHERE lower(email) = …` use it?
-4. (Step 4) If they're so fast, why not put one on every column?
+4. (Step 4) A table's written to all day and hardly ever searched, and it has four indexes. Should they all stay?
 
 ### Goals
 
@@ -203,10 +203,10 @@ Listen for: There's no set answer, but there should be a reason. If people are o
 
 ### Quick check answers (for the AI only)
 
-1. All of them.
-2. No and no. Only the speed changes.
+1. No. There may be another one further on, so it reads to the end. With `LIMIT 1` it would stop early.
+2. No. The index is kept up to date with every row that's added.
 3. No. It's sorted by the unchanged `email`. It needs one on `lower(email)`.
-4. Each one is another place to change on every insert and update, and it takes up room. One that nobody uses is all cost.
+4. No. Every new row means four more places to change, and they take up room. Keep the ones that come with the primary key and unique constraints, and take out those nobody uses.
 
 ### Common mistakes (for the AI only)
 

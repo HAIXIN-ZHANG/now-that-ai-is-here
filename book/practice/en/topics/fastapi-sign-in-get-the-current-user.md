@@ -252,11 +252,13 @@ git check-ignore .env
 
 If it prints `.env`, it's kept out. If it says `not a git repository`, this isn't a Git repository yet, and it's enough to see a line with only `.env` in `.gitignore`. If it prints nothing at all, stop, follow the first of the “Common mistakes” and only then go on.
 
-Once it's kept out, put the key in. First type `grep -c '^SECRET_KEY=' .env`. Only if that's 0, or it says there's no such file, run the line below. If there's a key already, use that one. Only my computer knows this key, so don't read it out:
+Once it's kept out, put the key in. First type `grep -c '^SECRET_KEY=' .env`. Only if that's 0, or it says there's no such file, run the line below. If there's a key already, use that one. A line with nothing after the equals sign doesn't count, so take that line out and then put a key in. Only my computer knows this key, so don't read it out:
 
 ```bash
-printf '\nSECRET_KEY=%s\n' "$(openssl rand -hex 32)" >> .env
+(KEY="$(openssl rand -hex 32)" && printf '\nSECRET_KEY=%s\n' "$KEY" >> .env)
 ```
+
+If the key couldn't be made, that writes nothing at all. Type the same `grep` again. It's only in place when the answer's 1.
 
 From now on start with `uv run --env-file .env fastapi dev signin.py`. In the code write `SECRET_KEY = os.environ["SECRET_KEY"]`. If it isn't there it stops on the spot, which is better than opening up with an empty key.
 

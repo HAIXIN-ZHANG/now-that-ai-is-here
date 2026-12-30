@@ -208,7 +208,7 @@ CMD ["node", "server.js"]
 
 1. (Step 1) Which one runs while the image is being made, `RUN` or `CMD`?
 2. (Step 2) You only changed one line of code. Why were the packages installed again?
-3. (Step 3) `COPY . .` copied `.env` in, and you add `RUN rm .env` after it. Is the password still in the image?
+3. (Step 3) Building the image means downloading a private package, and that takes a key. Can you `COPY` the key in and delete it after the install?
 4. (Step 4) Why not let the program run as root?
 
 ### Goals
@@ -277,7 +277,7 @@ Listen for: It says permission denied, because the files there belong to root. I
 
 1. `RUN`. `CMD` runs when a container starts.
 2. The code is copied before the install. That line changed, so everything below was done again.
-3. Yes. It can be dug out of the layer underneath.
+3. No, it's still in the layer that copied it. Use `RUN --mount=type=secret`, and only that one step can see it.
 4. If somebody finds a hole in it, they have the most power there is in the container. As an ordinary user they can touch much less.
 
 ### Common mistakes (for the AI only)

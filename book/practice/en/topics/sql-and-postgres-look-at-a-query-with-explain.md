@@ -144,10 +144,10 @@ ORDER BY s.signed_on;
 
 ### Quick checks
 
-1. (Step 1) Is the number after `cost` in milliseconds?
-2. (Step 2) `Rows Removed by Filter` is very big. What does that tell you?
-3. (Step 3) A step says 0.01 milliseconds and `loops=80000`. Do you need to care?
-4. (Step 4) Does `EXPLAIN ANALYZE DELETE …` really delete anything?
+1. (Step 1) There are two routes. The `cost` of one ends at 900 and the other at 300. Can you say the second is three times as fast?
+2. (Step 2) A step runs once, reads 300 rows and throws away 299. Is that the one to fix first?
+3. (Step 3) One step says 40 milliseconds and `loops=1`. Another says 0.5 milliseconds and `loops=200`. Which do you look at first?
+4. (Step 4) `EXPLAIN DELETE …`, without `ANALYZE`. Does it delete anything?
 
 ### Goals
 
@@ -224,10 +224,10 @@ Listen for: Look at the plan without `ANALYZE`. If it really has to be measured,
 
 ### Quick check answers (for the AI only)
 
-1. No, it's in units of its own. You can only compare them with each other.
-2. It read a lot of rows and threw them away. An index may be worth adding.
-3. Yes. Multiplied out, it's 800 milliseconds.
-4. Yes. Put it between `BEGIN` and `ROLLBACK`.
+1. No. It's a guess at the effort, not a time. All it says is that the database thinks the second is less work.
+2. No. It throws away nearly all of them, but there are only three hundred. Find the step that reads the most.
+3. The second. Multiplied out, it's 100 milliseconds.
+4. No. It only writes down the plan and doesn't run it.
 
 ### Common mistakes (for the AI only)
 

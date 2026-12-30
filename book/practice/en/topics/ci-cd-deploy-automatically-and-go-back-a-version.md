@@ -188,9 +188,9 @@ Write one line in `.gitignore`, `dist/`. First run `npm test` and `npm run build
 ### Quick checks
 
 1. (Step 1) What happens if the job that deploys has no `needs`?
-2. (Step 2) The tests are red. What does the page look like?
-3. (Step 3) You run an old run again and the page goes back. Has the code in `main` gone back too?
-4. (Step 4) The new version removed a column from the database. If you put the old code back, is everything fine?
+2. (Step 2) The tests are green. The job that deploys lost its connection and went red. Is the page the new one or the old one?
+3. (Step 3) The last good run was forty days ago. Can you still run it again?
+4. (Step 4) The new version stores prices in cents and not dollars, and has saved a hundred rows. You put the old code back. What happens to those rows?
 
 ### Goals
 
@@ -308,9 +308,9 @@ I can leave the page up. If I don't want it, it can be unpublished in Settings, 
 ### Quick check answers (for the AI only)
 
 1. Both start together. The one that deploys can't find anything to put up, and a failed test wouldn't stop it.
-2. No different. It's still the version that went up last time.
-3. No. The rerun uses that old commit, and `main` is still broken.
-4. No. The old code needs that column, and it's gone.
+2. The old one. The new one never got there. When you see red, look at which job it is.
+3. No, it's past thirty days. Use `git revert` and push again.
+4. They're still in cents. The old code reads them as dollars, a hundred times too much. The data doesn't go back with the code, so it has to be put right separately.
 
 ### Common mistakes (for the AI only)
 

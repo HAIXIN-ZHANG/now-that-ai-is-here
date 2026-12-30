@@ -217,9 +217,9 @@ Only try this on your own database here. Trying it on somebody else's site may b
 
 ### Quick checks
 
-1. (Step 1) Searching for `O'Brien` gives an error. What's that got to do with injection?
-2. (Step 2) With `$1` in place, the value says `DROP TABLE`. Why is that all right?
-3. (Step 3) Why doesn't `ORDER BY $1` work, and what do you do instead?
+1. (Step 1) You take every single quote out of what people type, and then join it on. Can `O'Brien` find their own name?
+2. (Step 2) It's `WHERE name = $1`, and the value is `Lin' OR '1'='1`. Does everybody come up?
+3. (Step 3) Can you write `ORDER BY price $1` and give it `DESC`?
 
 ### Goals
 
@@ -285,9 +285,9 @@ Listen for: The database gives `22P02`. It isn't injection. For a web page, chec
 
 ### Quick check answers (for the AI only)
 
-1. In both, what somebody typed changed the SQL. One did it by accident and the other on purpose.
-2. The SQL was settled beforehand. The value's only compared as a name and never read as a command.
-3. A parameter can only be a value, not a column name. Choose from a list you wrote yourself.
+1. No, they've become `OBrien`. And where there are no quotes in the SQL, around an ID for example, people can still add whatever they like.
+2. No, nobody does. The whole thing's taken as one name, and nobody's called that.
+3. No, it's a syntax error. `DESC` is one of the bones of the sentence too. Choose it from a list you wrote yourself.
 
 ### Common mistakes (for the AI only)
 
