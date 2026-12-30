@@ -11,6 +11,7 @@ export const chapterFigure = defineRecipe({
     '& .chapter-figure-art': {
       '--fig-box': 'token(colors.bg.surface)', '--fig-ink': 'token(colors.fg.default)',
       '--fig-accent': 'token(colors.accent.default)', '--fig-font': 'token(fonts.readingChinese)',
+      '&:lang(en)': { '--fig-font': 'token(fonts.readingEnglish)' },
       boxSizing: 'border-box', padding: 'clamp(.375rem, 1.5vw, 1rem)', borderRadius: 'token(radii.shape.panel)',
       background: 'token(colors.bg.subtle)',
     },
