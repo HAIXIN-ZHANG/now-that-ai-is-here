@@ -182,7 +182,7 @@ SELECT teacher, sum(fee) AS fees FROM {{ ref('money_clean') }} GROUP BY teacher
 
 1. （第 1 步）单子上只说月报。动手以前，还要看哪些表？
 2. （第 3 步）改完，`dbt build` 全绿，能不能说没有碰坏别人？
-3. （第 3 步）`fee` 名字没变，意思变成减过退费的，谁会发现？
+3. （第 3 步）比出来，单子上说的那个月变对了，另有一个月少了 50。先合进去，那 50 以后再查，行不行？
 
 ### 学完能做到
 
@@ -252,7 +252,7 @@ SELECT teacher, sum(fee) AS fees FROM {{ ref('money_clean') }} GROUP BY teacher
 
 1. `money_clean` 后面连着的每一张，它们都拿同一列。
 2. 不能。绿只说明没有哪道检查红，要和旧的比。
-3. 没有人会马上发现，什么都不红。要等用它的人觉得不对。
+3. 不行。说不出为什么变的数，先别往下走。
 
 ### 做完的样子（只给 AI 看）
 

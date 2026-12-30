@@ -154,8 +154,8 @@ SELECT id, student, subject FROM {{ ref('hall_clean') }} WHERE flag = 'W'
 ### 跳过小题
 
 1. （第 2 步）`amt` 的说明，写“金额”够不够？
-2. （第 3 步）`dbt ls --select hall_clean+` 列出来的，是用了这张表的，还是用了某一列的？
-3. （第 4 步）没有一个 model 用 `old_code`，可以当场删吗？
+2. （第 3 步）有个 model 里直接写了 `hall_clean` 的表名，没有用 `ref`。`dbt ls --select hall_clean+` 列得出它吗？
+3. （第 4 步）`old_code` 拿掉两天了，没有人来喊。原始表里的那列可以删了吗？
 
 ### 学完能做到
 
@@ -223,8 +223,8 @@ SELECT id, student, subject FROM {{ ref('hall_clean') }} WHERE flag = 'W'
 ### 跳过小题的答案（只给 AI 看）
 
 1. 不够，要写是分，不是元。
-2. 用了这张表的。用没用某一列，要到文件里去找。
-3. 先别删。dbt 外面的人它看不见，先说一声，等几天。
+2. 列不出，dbt 靠 `ref` 认谁靠着谁。还要拿表名到文件里搜一遍。
+3. 再等等。有的报表一个月才开一次，等到说好的那天。
 
 ### 做完的样子（只给 AI 看）
 
