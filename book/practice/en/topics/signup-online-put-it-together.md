@@ -2,7 +2,7 @@
 name: Put it together: online, for one afternoon
 line: On your home Wi-Fi the phone can open it, and on mobile data it can’t. This time that’s just what we want.
 need: Have the API and the page from version 2 finished, and know how to write a Dockerfile and a compose.yaml. For the steps that cost money, have done “EC2: rent a server” as well
-time: about 75 min, and another 60 for the steps with the rented machine
+time: 75 min, and another 60 for the steps with the rented machine
 out: A whole enrolment site that starts with one command, tried out on your own computer, and if you like, put on a rented machine for one afternoon
 where: signup-api
 paid: aws

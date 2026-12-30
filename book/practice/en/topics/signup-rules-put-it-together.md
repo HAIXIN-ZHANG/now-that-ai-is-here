@@ -2,7 +2,7 @@
 name: Put it together: ask about the rules, and see where it says so
 line: An answer’s no good until it can point to the place.
 need: Having done “Put it together: ask how many places are left”, and knowing that RAG finds the material first and then answers
-time: about 75 min
+time: 75 min
 out: An assistant that answers from the handbook and puts the original words beside it, and ten questions you can run with one command
 where: signup-api
 paid: ai

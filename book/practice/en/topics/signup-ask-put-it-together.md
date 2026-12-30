@@ -2,7 +2,7 @@
 name: Put it together: ask how many places are left
 line: It isn’t allowed to guess. It has them counted first, and then it opens its mouth.
 need: Know that the model only asks and your code acts, and have the enrolment API and page from version 2 finished
-time: about 75 min
+time: 75 min
 out: A box on the enrolment page that answers questions, with the places counted on the spot, and no way for it to get at the list
 where: signup-api
 paid: ai
