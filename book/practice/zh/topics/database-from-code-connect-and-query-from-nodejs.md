@@ -304,7 +304,7 @@ console.log(result.rows);
 
 - 把 `postgres://用户:密码@…` 整串写进代码，还提交了。放环境变量。
 - 忘了 `await`，打印出 `Promise { <pending> }`。
-- 把 `pg` 的 `import` 写成 `import { Client } from 'pg'` 报错的，用 `import pg from 'pg'` 再 `pg.Client`。
+- 写 `import { Client } from 'pg'` 报错的，是装了老版本的 `pg`。换成 `import pg from 'pg'` 再 `pg.Client`，新旧都能用。
 - 在前端代码里连数据库。浏览器里的代码谁都看得见，中间要隔着后端。
 
 ### 讲清楚
