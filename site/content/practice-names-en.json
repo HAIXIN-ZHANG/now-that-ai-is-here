@@ -40,7 +40,7 @@
     "frontend-testing": {"name": "Front-end testing", "overview": {"line": "Would you dare change this code on a Friday afternoon?", "stages": ["What you’re trying to prove", "Small and quick", "All the way through"]}},
     "python": {"name": "Python", "overview": {"line": "It all looks familiar until you start typing. Somebody’s changed the rules.", "stages": ["Get it running", "Remember things, then pick", "Break it into small pieces", "Use it with an easy mind", "Unlearn old habits"]}},
     "fastapi": {"name": "FastAPI", "overview": {"line": "Write a few more words on the function, and there’s somebody checking at the door.", "stages": ["Open up, and the docs are there", "Take things in clearly, answer honestly", "Don’t block the door while you wait", "Write the shared jobs once", "Know who’s there, and have room to grow"]}},
-    "node-and-express": {"name": "Node.js and Express"},
+    "node-and-express": {"name": "Node.js and Express", "overview": {"line": "Close a web page and it’s gone. This one has to stay up, and answer whoever comes.", "stages": ["How it stays alive", "Understanding whoever comes", "Getting the rules in order", "Safe to leave open every day"]}},
     "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
     "docker": {"name": "Docker", "overview": {"line": "There’s a new version of the app. It had better be the same old list.", "stages": ["Pack one up", "Connect it to the outside", "Start several together"]}},
     "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
@@ -267,6 +267,21 @@
     "fastapi-sign-in-get-the-current-user": "Sign in: get the current user",
     "fastapi-cors-and-middleware": "CORS and middleware",
     "fastapi-split-an-app-into-files": "Split an app into files",
-    "fastapi-background-tasks-and-their-limits": "Background tasks and their limits"
+    "fastapi-background-tasks-and-their-limits": "Background tasks and their limits",
+    "node-and-express-nodejs-and-browser-javascript-whats-different": "Node.js and browser JavaScript: what’s different",
+    "node-and-express-the-event-loop-why-one-slow-calculation-blocks-everyone": "The event loop: why one slow calculation blocks everyone",
+    "node-and-express-write-a-server-with-the-built-in-http-module": "Write a server with the built-in http module",
+    "node-and-express-express-your-first-route": "Express: your first route",
+    "node-and-express-express-path-and-query-parameters": "Express: path and query parameters",
+    "node-and-express-read-a-request-body": "Read a request body",
+    "node-and-express-what-middleware-is": "What middleware is",
+    "node-and-express-layers-routes-business-rules-and-data": "Layers: routes, business rules and data",
+    "node-and-express-validate-input-with-zod": "Validate input with Zod",
+    "node-and-express-one-shape-for-every-error-response": "One shape for every error response",
+    "node-and-express-a-backend-in-typescript": "A back end in TypeScript",
+    "node-and-express-configuration-and-environment-variables": "Configuration and environment variables",
+    "node-and-express-logging-with-a-request-id": "Logging with a request ID",
+    "node-and-express-test-an-endpoint": "Test an endpoint",
+    "node-and-express-shut-a-server-down-gracefully": "Shut a server down gracefully"
   }
 }
