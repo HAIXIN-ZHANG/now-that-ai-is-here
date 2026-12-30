@@ -207,7 +207,42 @@
         "tools-rag-and-agents",
         "ai-quality",
         "ai-coding-tools"
-      ]
+      ],
+      "overview": {
+        "line": "先做一个没有 AI 也能用的应用，再决定 AI 站在哪一步。",
+        "stages": [
+          {
+            "name": "写程序的基本功",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "人看到和点到的地方",
+            "start": 8,
+            "end": 14
+          },
+          {
+            "name": "没有 AI 也完整的应用",
+            "start": 15,
+            "end": 24
+          },
+          {
+            "name": "再认识一种后端",
+            "start": 25,
+            "end": 26
+          },
+          {
+            "name": "把 AI 放进去，再看住它",
+            "start": 27,
+            "end": 32
+          },
+          {
+            "name": "也让它帮你写",
+            "start": 33,
+            "end": 33
+          }
+        ]
+      }
     },
     {
       "slug": "ai-engineer",
@@ -276,7 +311,32 @@
         "design-systems",
         "accessibility",
         "frontend-testing"
-      ]
+      ],
+      "overview": {
+        "line": "图上只画了一个样子，剩下的样子都归你。",
+        "stages": [
+          {
+            "name": "先会写一点程序",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "网页本来就有的三样",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "name": "页面多起来以后",
+            "start": 11,
+            "end": 14
+          },
+          {
+            "name": "谁来都能用，改了也不怕",
+            "start": 15,
+            "end": 17
+          }
+        ]
+      }
     },
     {
       "slug": "backend-node",
@@ -302,7 +362,32 @@
         "docker",
         "ci-cd",
         "aws"
-      ]
+      ],
+      "overview": {
+        "line": "没人看得见它，可大家看到的都是它说的。",
+        "stages": [
+          {
+            "name": "语言和手边的工具",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "开着门，等人来问",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "name": "怎么答，记在哪，谁能改",
+            "start": 11,
+            "end": 16
+          },
+          {
+            "name": "送出去，看得住",
+            "start": 17,
+            "end": 19
+          }
+        ]
+      }
     },
     {
       "slug": "backend-python",
@@ -326,7 +411,32 @@
         "docker",
         "ci-cd",
         "aws"
-      ]
+      ],
+      "overview": {
+        "line": "别人交来的东西总有点乱，先看清，再收下。",
+        "stages": [
+          {
+            "name": "把底子打好",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "用 Python 接住一个请求",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "name": "数据放哪里，给谁看",
+            "start": 10,
+            "end": 14
+          },
+          {
+            "name": "换个地方也能跑",
+            "start": 15,
+            "end": 17
+          }
+        ]
+      }
     },
     {
       "slug": "coding-with-ai",
@@ -337,7 +447,32 @@
         "git-and-github",
         "ways-of-working",
         "ai-coding-tools"
-      ]
+      ],
+      "overview": {
+        "line": "只请它修一处，它动了六个文件，收不收？",
+        "stages": [
+          {
+            "name": "问得清，也查得了",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "随时退得回去",
+            "start": 2,
+            "end": 2
+          },
+          {
+            "name": "说好怎样算完",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "name": "放手让它做",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      }
     }
   ],
   "lists": [
