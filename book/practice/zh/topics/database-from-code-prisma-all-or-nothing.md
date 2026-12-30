@@ -85,8 +85,6 @@ const rows = await db.$queryRaw<{ name: string; people: bigint }[]>`
 
 有两件事和平时不一样。尖括号里的类型是你说的，它不查，写错了也不红。还有，Postgres 数出来的数到了这边是 `bigint`，印出来是 `4n`，拿去 `JSON.stringify` 会停在 `Do not know how to serialize a BigInt`。数不会大到哪儿去的，在 SQL 里写 `count(*)::int` 就好。
 
-姑姑后来还是换到了一只杯子，是另一个颜色的。那二十分留在机器里，到年底清零，换了两只塑料袋。
-
 ## 主题 · Prisma：一起成，一起不成
 
 ### 开始前问

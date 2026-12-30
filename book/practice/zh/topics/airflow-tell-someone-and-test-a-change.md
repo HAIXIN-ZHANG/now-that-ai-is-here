@@ -37,7 +37,7 @@ with DAG("fishing", schedule="0 9 * * *", start_date=datetime(2026, 2, 1), catch
 有动静：cast，2026-02-16，Bash command failed. The command returned a non-zero exit code 3.
 ```
 
-`context` 里装着这一趟的事：哪条流程，哪一步，哪天的，为什么。真的用起来，`print` 换成发到群里，或者发给值班的人。
+`context` 里装着这一趟的事：哪条流程，哪一步，哪天的，为什么。真的用起来，`print` 换成发给今天值班的那个人。
 
 写在 `default_args` 里，每一步都有。它只在真的红了才叫，重试的那几次不算。重试也想知道，另有一个 `on_retry_callback`，多半不用，太吵。
 

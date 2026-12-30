@@ -58,7 +58,7 @@ $ readlink /opt/homebrew/bin/git
 
 后面什么都不写，意思就成了：有新的，全换。礼拜五下午五点，手边还有东西要交，先别敲这一句。就算写了名字，跟它互相要用的那几样，也可能一起换。
 
-不要了，`brew uninstall wget`。当初跟着来的那五位还坐在屋里，`brew autoremove` 会请走已经没有人要用的。你自己的设置文件，它不碰，隔了半年装回来，多半还是老样子。
+不要了，`brew uninstall wget`。当初跟着来的那五位，没有别人要用的，会一起请走。连以前剩下的、早就没有人要用的，也一起。想先看看有谁，加上 `--dry-run`，只列名字，不动手。你自己的设置文件，它不碰，隔了半年装回来，多半还是老样子。
 
 ### 已经有人管的，别再请一个
 
@@ -207,11 +207,12 @@ Node.js 是官网安装包装的，也可以照实写，后面再写一句以后
 
 **第 5 步**
 - 先讲：装的时候记着，卸的时候才卸得干净。
-- 必讲：敲之前再看一遍名字，只卸这次装的。`brew uninstall tree`。
+- 必讲：敲之前再看一遍名字，只卸这次装的。先敲 `brew uninstall --dry-run tree`，它列出打算卸哪些。只有 `tree`，再敲 `brew uninstall tree`。
+- 还列了别的，那是他电脑上以前剩下的，这次不动：改敲 `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall tree`，只卸 `tree`。
 - 提示：① 卸完敲 `which tree`。 ② 再敲 `brew list --versions tree`，没有结果就对了。 ③ 用着顺手，想留下，就再装回来，也算过关。
 - Windows：`winget uninstall --id jqlang.jq -e`。
 - 过关前问：装 `jq` 的时候，会带一个叫 `oniguruma` 的来。把 `jq` 卸了，它呢？
-- 参考答案：还在。`brew autoremove` 会清掉已经没有谁要用的；加上 `--dry-run` 可以先看要清哪些。这里只讲，不运行。
+- 参考答案：没有别的东西要用它，就一起卸了，这是默认的。想先看，加 `--dry-run`。这里只讲，不运行。
 
 ### 跳过小题的答案（只给 AI 看）
 
