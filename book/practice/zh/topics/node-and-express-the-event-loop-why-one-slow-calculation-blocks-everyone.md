@@ -201,7 +201,7 @@ server.listen(port, '127.0.0.1', () => console.log('开了：http://localhost:' 
 - 参考答案：全都排着。一个人导报表，所有人都打不开。
 
 **第 2 步**
-- 先讲：等数据库、等别的网站，都是“等”。这里用计时器来装。
+- 先讲：等数据库、等别的网站，都是“等”。这里用计时器来假装。
 - 没用过的，先给他看写法：在最上面加 `import { setTimeout as sleep } from 'node:timers/promises';`，要等 2 秒就写 `await sleep(2000);`。
 - 必讲：碰到 `await`，这件事先放一边，那条线就去接别人；时间到了，再回来接着做。
 - 提示：① 照着 `/health` 加一个 `else if`。 ② 等完了再 `response.end`。 ③ 外面的函数已经写了 `async`，可以直接 `await`。
