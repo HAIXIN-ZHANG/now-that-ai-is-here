@@ -39,6 +39,7 @@
     "accessibility": {"name": "Accessibility", "overview": {"line": "Could you enrol on your own page without a mouse?", "stages": ["Getting through it", "Heard and seen clearly"]}},
     "frontend-testing": {"name": "Front-end testing", "overview": {"line": "Would you dare change this code on a Friday afternoon?", "stages": ["What you’re trying to prove", "Small and quick", "All the way through"]}},
     "python": {"name": "Python", "overview": {"line": "It all looks familiar until you start typing. Somebody’s changed the rules.", "stages": ["Get it running", "Remember things, then pick", "Break it into small pieces", "Use it with an easy mind", "Unlearn old habits"]}},
+    "fastapi": {"name": "FastAPI", "overview": {"line": "Write a few more words on the function, and there’s somebody checking at the door.", "stages": ["Open up, and the docs are there", "Take things in clearly, answer honestly", "Don’t block the door while you wait", "Write the shared jobs once", "Know who’s there, and have room to grow"]}},
     "node-and-express": {"name": "Node.js and Express"},
     "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
     "docker": {"name": "Docker", "overview": {"line": "There’s a new version of the app. It had better be the same old list.", "stages": ["Pack one up", "Connect it to the outside", "Start several together"]}},
@@ -250,6 +251,22 @@
     "frontend-testing-test-a-function-with-vitest": "Test a function with Vitest",
     "frontend-testing-test-a-component-with-testing-library": "Test a component with Testing Library",
     "frontend-testing-fake-an-api-success-failure-and-very-slow": "Fake an API: success, failure and very slow",
-    "frontend-testing-walk-through-one-enrolment-with-playwright": "Walk through one enrolment with Playwright"
+    "frontend-testing-walk-through-one-enrolment-with-playwright": "Walk through one enrolment with Playwright",
+    "fastapi-your-first-endpoint-and-docs-for-free": "Your first endpoint, and docs for free",
+    "fastapi-fastapi-path-and-query-parameters": "FastAPI: path and query parameters",
+    "fastapi-define-a-request-body-with-pydantic": "Define a request body with Pydantic",
+    "fastapi-validation-rules-and-error-messages": "Validation rules and error messages",
+    "fastapi-response-models-dont-send-the-password-back": "Response models: don’t send the password back",
+    "fastapi-status-codes-and-httpexception": "Status codes and HTTPException",
+    "fastapi-put-a-model-behind-your-api": "Put a model behind your API",
+    "fastapi-def-or-async-def": "def or async def",
+    "fastapi-streaming-responses": "Streaming responses",
+    "fastapi-dependency-injection-with-depends": "Dependency injection with Depends",
+    "fastapi-test-your-endpoints": "Test your endpoints",
+    "fastapi-connect-a-database-with-sqlmodel": "Connect a database with SQLModel",
+    "fastapi-sign-in-get-the-current-user": "Sign in: get the current user",
+    "fastapi-cors-and-middleware": "CORS and middleware",
+    "fastapi-split-an-app-into-files": "Split an app into files",
+    "fastapi-background-tasks-and-their-limits": "Background tasks and their limits"
   }
 }
