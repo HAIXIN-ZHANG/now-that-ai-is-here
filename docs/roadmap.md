@@ -67,7 +67,7 @@ The shelf, the update table and the footer follow these rules but were not drawn
 
 1. **动手做, the front door:** the practice page, how to use it, and the first version of the sign-up project (25 topics). All 25 are written and checked in both languages, with three English entry pages, in the local preview of 29 December 2026. The author has decided that they are free. They wait for the author to try them, and nothing is released yet.
 2. **The guide:** the preface and 19 chapters, then the coda. Chapters 18 and 19 and the coda carry the draft label in Chinese, so they come last. It can go ahead at the same time as step 1.
-3. **The rest of 动手做,** one group at a time, finished and released before the next. Which group comes next is the author's choice.
+3. **The rest of 动手做,** one group at a time, finished and released before the next. Which group comes next is the author's choice. The list 像上班一样做 (`work-tickets`) is in no direction yet, because a direction closes in English while one of its lists has no English. Add it to 全栈 when its six topics are translated.
 4. **New chapters** get their English once the Chinese is final.
 
 English pages are entirely in English and adapted, not translated word for word. The author reads a sample of each before the rest is written.
