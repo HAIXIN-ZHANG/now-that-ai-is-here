@@ -279,6 +279,7 @@ services:
 - **收回权限：** 以上都确认了，在管理员窗口里，从练习身份上移除 `AmazonEC2FullAccess`，删掉内联权限 `practice-ec2-批号`。剩下的几条，要和开头抄的一样。
 - **确认真的收回了：** 等几秒，用练习身份打开 CloudShell，运行 `aws ec2 describe-instances --region us-east-1`，应该是没有权限（`UnauthorizedOperation`）。然后退出管理员身份。
 - **账单：** 数据会晚到，隔天看一次，过两三天再看一次，都用管理员身份。免费方案看额度还掉不掉，付费方案看 EC2 和 VPC 那两行。预算提醒留着。
+- **那张表留着：** 每一行后面写上删掉的时间，或者“待查”，不要扔。下一个主题查账单，要拿它来对。
 - **用 Google、GitHub 账号登录的新账户：** 没加过权限，收回和确认收回那两条跳过；别的都用自己的身份做，账单和额度在 AWS Settings 的 Billing 里。
 - **GitHub 上的仓库：** 不收钱，里面只有代码和编的名字，留着，或者改回私有，随他。
 - **自己电脑上的：** `docker compose down` 就够，名单留着，下次再开。真不要了，先敲 `docker compose ls -a --filter name=signup-online`，看路径是自己这个文件夹，再 `docker compose down -v`，名单会一起没；镜像另外用 `docker image rm signup-online` 删。

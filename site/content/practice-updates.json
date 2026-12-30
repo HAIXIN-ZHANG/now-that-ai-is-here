@@ -748,6 +748,6 @@
     "signup-two-browsers-put-it-together": "steps:f095f5 code:a4d70e goals:7b99f7 facts:81346d",
     "signup-ask-put-it-together": "steps:fb29ad code:afffb4 goals:ded082 facts:3ee2ce cost:558635",
     "signup-rules-put-it-together": "steps:661f13 code:72e812 goals:7f9ed0 facts:71a275 cost:558635",
-    "signup-online-put-it-together": "steps:438753 code:4b8e3a goals:46f708 facts:e99e1f cost:51201d"
+    "signup-online-put-it-together": "steps:438753 code:4b8e3a goals:46f708 facts:e99e1f cost:6a66c7"
   }
 }
