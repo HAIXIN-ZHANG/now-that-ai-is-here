@@ -209,7 +209,7 @@ EOF
 
 第一件，给函数建一个角色（role）：先在 IAM → Roles 里搜这次的名字，没有，再 Create role，AWS service 选 Lambda，权限只选 `AWSLambdaBasicExecutionRole`，名字 `practice-lambda-批号`。ARN 马上填表。
 
-第二件，给练习身份临时加两份权限。**加之前，先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
+第二件，给练习身份临时加两份权限。**加之前，先把练习身份 Permissions 里现有的几条抄进表，附加的（Directly）和内联的（Inline）都抄。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
 
 | 临时加的权限 | 为什么要 | 什么时候收回 |
 |---|---|---|
@@ -275,7 +275,7 @@ API Gateway、函数连数据库、用容器做函数、定时触发、几个函
 - **换个地方再查一遍：** 在管理员窗口打开 Lambda 和 CloudWatch 的 Log groups，右上角的地区先看 `us-east-1`，再看自己平时常用的那个，确认没有建错地方。不认识的记下来，不删。Lambda 是分地区看的。
 - **角色：** 在管理员窗口的 IAM → Roles 里，对上表里的 ARN，删掉这次建的那个，还有页面自动配过、你记下来的那个。自动配的那个，删之前先看清没有别的函数在用，再记下它身上类型是“客户管理”的策略；角色删掉以后，打开那份策略，没有别的用户或角色挂着、又是这次建的，也删掉。它们不收钱，可是没人用的权限不该留着。
 - **收回权限：** 以上都确认了，从练习身份上移除 `AWSLambda_FullAccess`，删掉内联权限 `practice-lambda-logs-批号`。剩下的几条，要和开头抄的一样。
-- **确认真的收回了：** 等几秒，在 CloudShell 里再运行一次 `aws lambda list-functions --region us-east-1`，应该是没有权限（`AccessDeniedException`）。然后退出管理员身份。
+- **确认真的收回了：** 等几秒，在 CloudShell 里再运行一次 `aws lambda list-functions --region us-east-1`，应该是没有权限（`AccessDeniedException`）。这只证明看不了函数。再回到管理员窗口，刷新练习身份的 Permissions，附加的和内联的一条条念，跟开头抄的一样，才算收完。然后退出管理员身份。
 - **账单：** 数据会晚到，隔天看一次，过两三天再看一次，都用管理员身份。免费方案看额度还掉不掉，付费方案看 Lambda 和 CloudWatch 那几行。删没删，以列表里看到的为准。
 - **用 Google、GitHub 账号登录的新账户：** 没加过权限，收回和确认收回那两条跳过；别的都用自己的身份做，账单和额度在 AWS Settings 的 Billing 里。
 
