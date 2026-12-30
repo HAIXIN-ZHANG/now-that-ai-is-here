@@ -72,7 +72,9 @@ Then one day a boat goes home and nobody changes the cover. The cover says 0 and
 
 The book stays on their side of the table. All you can do is ask.
 
-“Any room?” “Three places.” That’s plenty. Turn the book round to show somebody, and the whole queue behind them can read whose boat is whose and when it came in. Your list is the same. It has people’s names in it. Anyone can open a web page, so the only thing it should hear is how many places are left, and not one name should go out with it. When you want to see the list yourself, look on your own computer, with `psql`.
+“Any room?” “Three places.” That’s plenty. Turn the book round to show somebody, and the whole queue behind them can read whose boat is whose and when it came in. Your list is the same. It has people’s names in it. Anyone can open a web page, so when it asks about the courses, all it should hear is how many places are left. The names stay behind. When you want to see the list yourself, look on your own computer, with `psql`.
+
+The table still lets a little slip. Name a boat, get told it’s tied up here already, and now you know where it is today. Enrolling’s the same. Send in Lin’s name for English and back comes “Lin is already enrolled in English”. Anyone who can guess a name can find out what that person signed up for. This version leaves the gap open, so only made-up names go on the list. Before real people use it, there has to be a way to sign in, so that nobody hears that line about somebody else.
 
 ### If it’s a no, say why
 
@@ -226,7 +228,7 @@ Open another terminal, go into the same folder and run the `source` line there t
 
 `curl -i -H 'Content-Type: application/json' -d @desk.json http://127.0.0.1:3000/api/signups`
 
-You can run `psql -f desk.sql` again whenever you like. It puts the list back to how it started, and it only throws out these two tables in `practice_desk`. Use made-up names throughout.
+You can run `psql -f desk.sql` again, and the list goes back to how it started. It does that by dropping the tables and building them again. So before every run, type `psql -Atc 'SELECT current_database()'` and make sure you're still on your practice database. It only drops these two tables in `practice_desk`. Use made-up names throughout, and don't try it with a real list.
 
 If `new pg.Pool` is new to you, don't worry. For now treat it as the `pg.Client` you used before, except that you don't connect and hang up yourself. The server stays on all the time, and if a connection drops, the pool makes another.
 
@@ -312,7 +314,7 @@ Listen for: The second is told they're already enrolled. A name isn't a good way
 
 Only write down results I've really seen. For anything I haven't tried, write “not tried”.
 
-Have me run `psql -f desk.sql` first to go back to the start, then try them one at a time:
+Have me check which database I'm on, run `psql -f desk.sql` to go back to the start, then try them one at a time:
 
 1. Look at the courses. All three are there and there isn't a single name.
 2. Hand in three spaces for the name.
@@ -325,6 +327,8 @@ Have me run `psql -f desk.sql` first to go back to the start, then try them one 
 If I'm stuck: for the first, read everything that `curl` brings back, not only what the browser shows. The last one is 9. To see the list, use `psql -c 'SELECT * FROM practice_desk.desk_signups'`.
 
 It only listens on `127.0.0.1`, so nothing but this computer can connect to it. For other people to use it, it has to go online. That's version 3, and it costs extra.
+
+The essential: asking for the courses doesn't send any names, but enrolling gives a little away. The fifth one came back with “Lin is already enrolled in Coding”, and anybody who tries that name hears the same. Leave it as it is in this version, and have me put it on the list of things it can't do yet.
 
 Ask before moving on: The person who runs the courses says, put the list on the web page too, so everyone can get to know each other. What do you say?
 
