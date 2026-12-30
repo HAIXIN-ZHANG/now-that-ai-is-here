@@ -65,7 +65,7 @@ const zh = {
     startProject: '从第 1 版开始',
     fillGapLine: fillGapLineZh,
     pickOne: '挑一样来补',
-    later: '以后写：想做得稳、想练取舍、在找工作。',
+    later: '以后写：在找工作。',
     writtenLists: (count: number) => `写好 ${count} 份`,
     startedLists: startedListsZh,
     updates: '最近更新',

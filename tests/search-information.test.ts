@@ -92,7 +92,7 @@ test('a practice topic says what it is about, using its own data', () => {
 });
 
 test('the project describes the versions that exist, not the ones still to be written', () => {
-  assert.match(projectDescription(), /写好了前 4 版，101 个主题：终端/);
+  assert.match(projectDescription(), /写好了前 5 版，117 个主题：终端/);
   assert.doesNotMatch(projectDescription(), /五版/);
 });
 

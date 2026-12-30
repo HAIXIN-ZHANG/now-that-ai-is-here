@@ -3,6 +3,9 @@
     {
       "date": "2026-12-31",
       "new": [
+        "signup-half-the-money-put-it-together",
+        "signup-ten-times-put-it-together",
+        "signup-explain-it-put-it-together",
         "signup-last-seat-put-it-together",
         "signup-letters-put-it-together",
         "signup-restore-put-it-together",
@@ -754,6 +757,9 @@
     "signup-online-put-it-together": "steps:438753 code:4b8e3a goals:46f708 facts:e99e1f cost:6a66c7",
     "signup-last-seat-put-it-together": "steps:cae059 code:452ae0 goals:7314b0 facts:41e950",
     "signup-letters-put-it-together": "steps:499e3f code:9f86c2 goals:e4fcbf facts:303872 cost:803188",
-    "signup-restore-put-it-together": "steps:7ee1b2 code:78ea4e goals:4e2745 facts:37b3d0 cost:226751"
+    "signup-restore-put-it-together": "steps:7ee1b2 code:78ea4e goals:4e2745 facts:37b3d0 cost:226751",
+    "signup-half-the-money-put-it-together": "steps:95d532 code:7b66ab goals:6d9bf1 facts:de0eeb",
+    "signup-ten-times-put-it-together": "steps:78abbd code:0350a3 goals:6d88d6 facts:f00547 cost:ca2bf0",
+    "signup-explain-it-put-it-together": "steps:f4d850 code:6dbe0b goals:39a446 facts:c3a106"
   }
 }

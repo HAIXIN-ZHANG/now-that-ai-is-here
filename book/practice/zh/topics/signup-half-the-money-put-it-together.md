@@ -21,7 +21,7 @@ checked: 2026-12-30
 
 ```js
 const bill = { 卷纸: 40, 网: 120, 水电: 360, 打扫: 480, 车位: 800, 房租: 4200 };
-const lines = Object.entries(bill).sort((a, b) => b[1] - a[1]);
+const lines = Object.entries(bill).sort(([, a], [, b]) => b - a);
 for (const [what, cost] of lines) console.log(cost, what);
 ```
 

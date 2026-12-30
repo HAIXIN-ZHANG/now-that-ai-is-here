@@ -5,7 +5,7 @@ This repository holds three works by one author, a practice section for people s
 - **Volume I:** 《AI 写完了，能跑，然后呢？》 / *AI Wrote It. It Runs. Then What?*
 - **The production guide:** 《活交给 AI，我去钓会儿鱼》 / *Leave It to the Agents. I'm Going Fishing.*
 - **Volume II, a serial:** 《省下来的时间，去哪儿了？》 / *Where Does the Saved Time Go?*
-- **Practice section:** 动手做, checklists and prompts for the reader's own AI. In Chinese and English. The English edition of the sign-up project has versions 1 and 2; versions 3 and 4 are in Chinese only.
+- **Practice section:** 动手做, checklists and prompts for the reader's own AI. In Chinese and English. The English edition of the sign-up project has versions 1 and 2; versions 3 to 5 are in Chinese only.
 
 Use [the series name](docs/decisions/pdr-007-titles-and-positioning.md#series-identity) for the project and the titles above for individual books. The GitHub repository and Pages base use `now-that-ai-is-here`.
 

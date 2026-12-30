@@ -164,7 +164,34 @@
       {
         "name": "会取舍",
         "line": "预算少一半，或者人多十倍，再选一次。",
-        "uses": "没有标准答案，说得出放弃了什么就行"
+        "uses": "EXPLAIN、Redis、缓存、官方价格页",
+        "stages": [
+          {
+            "name": "让 AI 先说打算",
+            "result": "它要改哪几处，先看过，改完自己再查",
+            "start": 102,
+            "end": 104
+          },
+          {
+            "name": "钱少一半",
+            "result": "一个月花多少，算得出来，也砍得下来",
+            "start": 105,
+            "end": 108
+          },
+          {
+            "name": "人多十倍",
+            "result": "先量出哪里撑不住，再动手",
+            "start": 109,
+            "end": 114
+          },
+          {
+            "name": "讲得明白",
+            "result": "一页纸，五分钟，不写代码的人也听得懂",
+            "start": 115,
+            "end": 117
+          }
+        ],
+        "note": "没有标准答案，说得出放弃了什么就行。不花钱也做得完，只有一步会真的调用模型，做之前会先说，也可以不做。"
       }
     ],
     "topics": [
@@ -316,7 +343,38 @@
       "ci-cd-read-a-failed-check",
       "ci-cd-give-secrets-to-a-pipeline",
       "git-revert",
-      "ci-cd-deploy-automatically-and-go-back-a-version"
+      "ci-cd-deploy-automatically-and-go-back-a-version",
+      "ai-coding-tools-ask-for-a-plan-before-any-changes",
+      "ai-coding-tools-check-code-written-by-ai",
+      "ai-coding-tools-think-before-you-give-it-permission",
+      "model-basics-choose-a-model-quality-speed-and-price",
+      "calling-models-pay-less-with-caching-and-batches",
+      "aws-regions-and-availability-zones",
+      {
+        "id": "signup-half-the-money-put-it-together",
+        "title": "合起来做：预算少一半",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "sql-and-postgres-why-an-index-is-faster",
+      "sql-and-postgres-look-at-a-query-with-explain",
+      "database-from-code-n-1-queries",
+      "api-design-pagination-filtering-and-sorting",
+      "mongodb-and-redis-redis-and-caching-what-to-keep-and-for-how-long",
+      {
+        "id": "signup-ten-times-put-it-together",
+        "title": "合起来做：人多十倍",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "ways-of-working-write-down-what-done-means",
+      "ways-of-working-take-a-review-and-answer-comments",
+      {
+        "id": "signup-explain-it-put-it-together",
+        "title": "合起来做：讲给拍板的人听",
+        "level": "intermediate",
+        "advice": "first"
+      }
     ],
     "chapters": [
       "G01",
