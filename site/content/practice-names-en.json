@@ -12,12 +12,12 @@
     "stages": [{"name": "Get it online", "result": "An address you can send to someone"}, {"name": "Tidy it up", "result": "It looks right on a phone too"}, {"name": "Count the places", "result": "It knows how many are left"}, {"name": "Make it work", "result": "You can enrol, and a refresh doesn’t undo it"}, {"name": "Show it off", "result": "Something you can explain to other people"}]
   },
   "paths": {
-    "full-stack": {"name": "Full stack", "note": "An app of your own"},
-    "full-stack-with-ai": {"name": "Full stack with AI", "note": "An app of your own"},
+    "full-stack": {"name": "Full stack", "note": "An app of your own", "overview": {"line": "You click “Enrol”. How many places does that one click go through?", "stages": ["Know your tools, write some code", "The half you can see", "The half you can’t", "Show that it works, then send it out"]}},
+    "full-stack-with-ai": {"name": "Full stack with AI", "note": "An app of your own", "overview": {"line": "Build an app that’s fine without AI. Then decide where the AI goes.", "stages": ["The basics of writing code", "What people see and click", "An app that’s whole without AI", "Meet another kind of back end", "Put the AI in, then keep an eye on it", "Let it help you write code too"]}},
     "ai-engineer": {"name": "AI apps", "note": "AI inside a product", "overview": {"line": "First get it to answer. Then get it to answer right. And when it gets something wrong, make sure somebody notices.", "stages": ["Meet the models", "Put one in your code", "Give it material and tools", "Make it reliable", "Let it help you write code too"]}},
     "frontend": {"name": "Front end", "note": "What people see", "overview": {"line": "The design only shows it one way. All the other ways are up to you.", "stages": ["Writing a little code first", "The three things every page comes with", "When there’s more than one page", "Anyone can use it, and you’re not afraid to change it"]}},
-    "backend-node": {"name": "Back end with Node.js", "note": "Data and systems"},
-    "backend-python": {"name": "Back end with Python", "note": "Data and systems", "waitsFor": "python"},
+    "backend-node": {"name": "Back end with Node.js", "note": "Data and systems", "overview": {"line": "Nobody sees it, but everything they do see came from it.", "stages": ["The language, and the tools to hand", "Open the door and wait to be asked", "What to answer, where to keep it, who can change it", "Send it out, and keep watch"]}},
+    "backend-python": {"name": "Back end with Python", "note": "Data and systems", "waitsFor": "python", "overview": {"line": "What people hand you is always a bit of a mess. Look at it properly, then take it in.", "stages": ["Lay the groundwork", "Catch a request with Python", "Where the data goes, and who gets to see it", "Make it run somewhere else"]}},
     "coding-with-ai": {"name": "Coding with AI", "note": "Know a bit, want more", "overview": {"line": "You asked for one fix and it touched six files. Do you keep it?", "stages": ["Ask well, then check", "Always have a way back", "Agree what finished means", "Let it get on with it"]}}
   },
   "lists": {
@@ -49,7 +49,6 @@
     "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
     "api-design": {"name": "API design", "overview": {"line": "Whoever writes the page has never seen your code. These few addresses are all they can see.", "stages": ["Easy to guess, and a full answer", "When there’s a lot, and when it goes wrong", "Write it down and keep it true"]}},
     "sign-in-and-permissions": {"name": "Sign-in and permissions", "overview": {"line": "Knowing who they are isn’t the same as letting them do everything.", "stages": ["Know the person, keep no password", "Next time they come, still know them", "Look after what’s inside"]}},
-    "sql-and-postgres": {"name": "SQL and Postgres"},
     "aws": {"name": "AWS", "overview": {"line": "The handful of things you need to go live. Meet them once, and learn how to turn them off.", "stages": ["Find your feet", "Machines and the network", "Web pages", "The back end", "Data and secrets", "Keep an eye on it"]}},
     "model-basics": {"name": "Model basics", "overview": {"line": "It guesses one small piece at a time. It just happens to guess very well.", "stages": ["How it comes up with an answer", "Choosing one and improving it"]}},
     "prompting": {"name": "Prompting", "overview": {"line": "Say it clearly, show an example, then test it.", "stages": ["Make yourself clear", "When a program’s reading it"]}},

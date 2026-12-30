@@ -651,7 +651,7 @@
     "database-from-code-connection-pools": "steps:88581a code:19fd13 goals:df918e facts:aa2d80",
     "database-from-code-what-an-orm-helps-with-and-what-it-hides": "steps:22f785 code:c2277b goals:574692 facts:c89e01",
     "database-from-code-change-tables-with-migrations": "steps:25561c code:7f5378 goals:8f1ecb facts:b61b7b",
-    "database-from-code-n-1-queries": "steps:da790c code:8a206f goals:465b65 facts:c65a4c",
+    "database-from-code-n-1-queries": "steps:3a3ad0 code:8a206f goals:465b65 facts:c65a4c",
     "database-from-code-prepare-test-data": "steps:5841e8 code:ea4ac6 goals:3fab63 facts:8e8cbe",
     "mongodb-and-redis-document-or-relational-how-to-choose": "steps:ece7ba code:b57065 goals:ada754 facts:a75be8",
     "mongodb-and-redis-mongodb-insert-find-update-and-delete": "steps:90983e code:5606be goals:9c8299 facts:3b416f",
