@@ -1,7 +1,7 @@
 {
   "releases": [
     {
-      "date": "2027-01-01",
+      "date": "2026-12-31",
       "new": [
         "delta-merge-history-and-new-columns",
         "lakehouse-from-raw-files-to-a-report",
@@ -46,13 +46,7 @@
         "git-stash",
         "command-line-find-a-line-with-grep-and-jq",
         "command-line-ssh-keys",
-        "command-line-homebrew-and-winget"
-      ],
-      "changed": []
-    },
-    {
-      "date": "2026-12-31",
-      "new": [
+        "command-line-homebrew-and-winget",
         "dbt-the-first-model-and-ref",
         "pandas-read-a-messy-file-without-guessing",
         "pandas-the-same-person-three-spellings",
@@ -115,13 +109,7 @@
         "signup-ask-put-it-together",
         "signup-rules-put-it-together",
         "signup-api-put-it-together",
-        "signup-two-browsers-put-it-together"
-      ],
-      "changed": []
-    },
-    {
-      "date": "2026-12-30",
-      "new": [
+        "signup-two-browsers-put-it-together",
         "api-design-name-resources-and-urls",
         "api-design-what-create-update-and-delete-should-return",
         "api-design-pagination-filtering-and-sorting",
