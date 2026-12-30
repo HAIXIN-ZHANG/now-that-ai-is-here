@@ -52,7 +52,7 @@
     "sql-and-postgres": {"name": "SQL and Postgres"},
     "aws": {"name": "AWS", "overview": {"line": "The handful of things you need to go live. Meet them once, and learn how to turn them off.", "stages": ["Find your feet", "Machines and the network", "Web pages", "The back end", "Data and secrets", "Keep an eye on it"]}},
     "model-basics": {"name": "Model basics", "overview": {"line": "It guesses one small piece at a time. It just happens to guess very well.", "stages": ["How it comes up with an answer", "Choosing one and improving it"]}},
-    "prompting": {"name": "Prompting"},
+    "prompting": {"name": "Prompting", "overview": {"line": "Say it clearly, show an example, then test it.", "stages": ["Make yourself clear", "When a program’s reading it"]}},
     "calling-models": {"name": "Calling a model from code"},
     "bedrock": {"name": "Amazon Bedrock"},
     "tools-rag-and-agents": {"name": "Tools, RAG and a first agent"},
@@ -333,6 +333,11 @@
     "model-basics-why-models-make-things-up": "Why models make things up",
     "model-basics-same-question-different-answers-why": "Same question, different answers. Why?",
     "model-basics-choose-a-model-quality-speed-and-price": "Choosing a model: quality, speed and price",
-    "model-basics-what-fine-tuning-rag-and-prompting-each-solve": "What fine-tuning, RAG and prompting each solve"
+    "model-basics-what-fine-tuning-rag-and-prompting-each-solve": "What fine-tuning, RAG and prompting each solve",
+    "prompting-state-the-task-the-background-and-the-format": "State the task, the background and the format",
+    "prompting-give-examples": "Give examples",
+    "prompting-split-a-complex-job-into-steps": "Split a complex job into steps",
+    "prompting-get-json-you-can-rely-on": "Get JSON you can rely on",
+    "prompting-collect-test-cases-before-changing-a-prompt": "Collect test cases before changing a prompt"
   }
 }
