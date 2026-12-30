@@ -208,7 +208,7 @@ console.log(response);
 **第 2 步**
 - 先讲：先猜：服务器说没有，`fetch` 会不会抛出错误？
 - 必讲：404 和 500 都不会让 `fetch` 抛出错误，要自己看 `response.ok`。
-- 提示：① `response.ok` 在 200 到 299 之间是真。 ② 先判断，再读内容。 ③ `throw new Error(`服务器回了 ${response.status}`)`
+- 提示：① `response.ok` 在 200 到 299 之间是真。 ② 先判断，再读内容。 ③ ``throw new Error(`服务器回了 ${response.status}`)``
 - 过关前问：不判断就去取 `courses[0].name`，用户会看到什么？
 - 参考答案：一句看不懂的 `TypeError`，跟真正的原因没关系。
 
