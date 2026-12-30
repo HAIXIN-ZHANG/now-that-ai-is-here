@@ -39,6 +39,7 @@
     "accessibility": {"name": "Accessibility", "overview": {"line": "Could you enrol on your own page without a mouse?", "stages": ["Getting through it", "Heard and seen clearly"]}},
     "frontend-testing": {"name": "Front-end testing"},
     "node-and-express": {"name": "Node.js and Express"},
+    "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
     "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
     "aws": {"name": "AWS"},
     "model-basics": {"name": "Model basics"},
@@ -201,6 +202,10 @@
     "sql-and-postgres-transactions-all-of-it-or-none-of-it": "Transactions: all of it or none of it",
     "sql-and-postgres-why-an-index-is-faster": "Why an index is faster",
     "sql-and-postgres-look-at-a-query-with-explain": "Look at a query with EXPLAIN",
-    "sql-and-postgres-storing-dates-times-and-time-zones": "Storing dates, times and time zones"
+    "sql-and-postgres-storing-dates-times-and-time-zones": "Storing dates, times and time zones",
+    "table-design-find-the-tables-and-relationships-in-a-request": "Find the tables and relationships in a request",
+    "table-design-one-to-many-and-many-to-many": "One-to-many and many-to-many",
+    "table-design-keep-each-fact-in-one-place": "Keep each fact in one place",
+    "table-design-delete-it-or-mark-it-deleted": "Delete it, or mark it deleted"
   }
 }
