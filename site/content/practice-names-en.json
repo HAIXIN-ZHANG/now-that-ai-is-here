@@ -34,7 +34,7 @@
     "typescript": {"name": "TypeScript", "overview": {"line": "Mistakes that turn up while you’re still typing.", "stages": ["Say what you mean", "More than one possibility", "Write it once, use it anywhere", "Know where it stops"]}},
     "node-npm-and-build-tools": {"name": "Node versions, npm and build tools", "overview": {"line": "Why does it run on their computer and not on yours?", "stages": ["The same Node", "The same packages", "What the tools are up to"]}},
     "react": {"name": "React", "overview": {"line": "You say what the page should look like, and React does the changing.", "stages": ["Taking the page apart into components", "Making it respond", "Putting state in the right place", "Dealing with the outside", "Writing something bigger"]}},
-    "react-project-tools": {"name": "Everyday React tools"},
+    "react-project-tools": {"name": "Everyday React tools", "overview": {"line": "React only does the drawing. The rest of the road is yours to lay.", "stages": ["Getting from page to page", "Sending data out and getting it back"]}},
     "design-systems": {"name": "Design systems"},
     "accessibility": {"name": "Accessibility", "overview": {"line": "Could you enrol on your own page without a mouse?", "stages": ["Getting through it", "Heard and seen clearly"]}},
     "frontend-testing": {"name": "Front-end testing"},
@@ -231,6 +231,11 @@
     "python-type-hints": "Type hints",
     "python-async-and-await": "async and await",
     "python-write-tests-with-pytest": "Writing tests with pytest",
-    "python-what-javascript-developers-get-wrong-first": "What JavaScript developers get wrong first"
+    "python-what-javascript-developers-get-wrong-first": "What JavaScript developers get wrong first",
+    "react-project-tools-routing-more-than-one-page": "Routing: more than one page",
+    "react-project-tools-keep-state-in-the-url": "Keep state in the URL",
+    "react-project-tools-form-validation-and-error-messages": "Form validation and error messages",
+    "react-project-tools-server-data-with-tanstack-query": "Server data with TanStack Query",
+    "react-project-tools-screens-for-submitting-success-and-failure": "Screens for submitting, success and failure"
   }
 }
