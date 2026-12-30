@@ -118,7 +118,7 @@ npm error code EJSONPARSE
 npm error JSON.parse Invalid package.json: JSONParseError: Unexpected token "'" (0x27), ..."  "name": 'mantou',
 ```
 
-`EJSONPARSE` 就是说，牌子上的字认不出来。牌子认不出来，什么口令都不灵，不管那个口令写得多对。后面跟着的，是它读到哪儿读不下去的。改回双引号，它又会打招呼了。
+下面还有几行，这里只抄了头两行。`EJSONPARSE` 就是说，牌子上的字认不出来。牌子认不出来，什么口令都不灵，不管那个口令写得多对。第二行说的，是它读到哪儿读不下去的。改回双引号，它又会打招呼了。
 
 还有一种，它说 `Could not read package.json`，后面跟着 `no such file or directory`。那是你站错了地方，面前根本没有狗。先 `pwd`。
 

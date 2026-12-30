@@ -46,6 +46,7 @@ console.log(badge);
 ```text
 $ npx tsc --noEmit mirror.ts
 mirror.ts:8:27 - error TS2344: Type '"city" | "who"' does not satisfy the constraint 'keyof Person'.
+  Type '"city"' is not assignable to type 'keyof Person'.
 ```
 
 `keyof Person` 是 `Person` 有的那几个名字。你说要照 `city`，可那边已经没有这一项了。手抄的那份碰到同样的事，会一声不响，接着挂在墙上。
