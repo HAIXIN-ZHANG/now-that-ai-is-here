@@ -730,7 +730,8 @@
         "sql-and-postgres",
         "table-design",
         "pandas",
-        "warehouse"
+        "warehouse",
+        "dbt"
       ],
       "overview": {
         "line": "报表上的数，敢不敢拿去跟银行对？",
@@ -749,6 +750,11 @@
             "name": "从一堆乱文件，到一张报表",
             "start": 8,
             "end": 9
+          },
+          {
+            "name": "明天还要对",
+            "start": 10,
+            "end": 10
           }
         ]
       }
@@ -3231,6 +3237,52 @@
           "title": "合起来：报表不对，从哪儿查",
           "level": "intermediate",
           "advice": "first"
+        }
+      ]
+    },
+    {
+      "slug": "dbt",
+      "name": "dbt：每晚照着跑",
+      "field": "数据",
+      "overview": {
+        "line": "次序写在文件里，不用谁记得。",
+        "stages": [
+          {
+            "name": "排好先后",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "跑完还要查",
+            "start": 2,
+            "end": 4
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "dbt-the-first-model-and-ref",
+          "title": "先洗，再晒，再叠：第一个 dbt model",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "dbt-register-the-raw-tables-and-check-them",
+          "title": "收下之前，先看一遍：source 和检查",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-write-your-own-rule-stop-or-warn",
+          "title": "四家加起来，应该是零：自己写一道检查",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-unit-tests-a-few-made-up-rows",
+          "title": "彩排：拿几行假的，先算一遍",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },

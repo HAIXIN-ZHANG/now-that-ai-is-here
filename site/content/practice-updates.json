@@ -3,6 +3,7 @@
     {
       "date": "2026-12-31",
       "new": [
+        "dbt-the-first-model-and-ref",
         "pandas-read-a-messy-file-without-guessing",
         "pandas-the-same-person-three-spellings",
         "pandas-join-two-tables-and-count-again",
@@ -744,6 +745,7 @@
     "warehouse-numbers-that-arrive-late": "steps:330f60 code:8cdfa6 goals:66aed2 facts:b16e1c",
     "warehouse-one-word-three-numbers": "steps:27575c code:4c960a goals:f78a20 facts:a94d0b",
     "warehouse-the-report-is-wrong-find-where": "steps:33c325 code:c77a49 goals:865374 facts:3dd87c",
+    "dbt-the-first-model-and-ref": "steps:d2257f code:7dd1dd goals:4f9dc4 facts:f6350f",
     "docker-images-and-containers": "steps:2fce37 code:2de1d1 goals:f7aeba facts:98a4eb",
     "docker-write-a-dockerfile": "steps:fb89e2 code:a3a575 goals:a29366 facts:4e919c",
     "docker-ports-volumes-and-environment-variables": "steps:2f4840 code:4ecffd goals:a2c8d8 facts:439438",
