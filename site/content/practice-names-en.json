@@ -35,7 +35,7 @@
     "node-npm-and-build-tools": {"name": "Node versions, npm and build tools", "overview": {"line": "Why does it run on their computer and not on yours?", "stages": ["The same Node", "The same packages", "What the tools are up to"]}},
     "react": {"name": "React", "overview": {"line": "You say what the page should look like, and React does the changing.", "stages": ["Taking the page apart into components", "Making it respond", "Putting state in the right place", "Dealing with the outside", "Writing something bigger"]}},
     "react-project-tools": {"name": "Everyday React tools", "overview": {"line": "React only does the drawing. The rest of the road is yours to lay.", "stages": ["Getting from page to page", "Sending data out and getting it back"]}},
-    "design-systems": {"name": "Design systems"},
+    "design-systems": {"name": "Design systems", "overview": {"line": "It’s the tenth button. Why does it look different again?", "stages": ["Agreeing on the words first", "Making things you can use again and again", "Helping other people use them properly"]}},
     "accessibility": {"name": "Accessibility", "overview": {"line": "Could you enrol on your own page without a mouse?", "stages": ["Getting through it", "Heard and seen clearly"]}},
     "frontend-testing": {"name": "Front-end testing"},
     "python": {"name": "Python", "overview": {"line": "It all looks familiar until you start typing. Somebody’s changed the rules.", "stages": ["Get it running", "Remember things, then pick", "Break it into small pieces", "Use it with an easy mind", "Unlearn old habits"]}},
@@ -236,6 +236,15 @@
     "react-project-tools-keep-state-in-the-url": "Keep state in the URL",
     "react-project-tools-form-validation-and-error-messages": "Form validation and error messages",
     "react-project-tools-server-data-with-tanstack-query": "Server data with TanStack Query",
-    "react-project-tools-screens-for-submitting-success-and-failure": "Screens for submitting, success and failure"
+    "react-project-tools-screens-for-submitting-success-and-failure": "Screens for submitting, success and failure",
+    "design-systems-what-a-design-system-is-beyond-a-component-library": "What a design system is, beyond a component library",
+    "design-systems-design-tokens-colour-type-and-spacing": "Design tokens: colour, type and spacing",
+    "design-systems-semantic-tokens-and-dark-mode": "Semantic tokens and dark mode",
+    "design-systems-build-a-button-sizes-variants-and-states": "Build a Button: sizes, variants and states",
+    "design-systems-design-a-components-props": "Design a component’s props",
+    "design-systems-compound-components-card-and-dialog": "Compound components: Card and Dialog",
+    "design-systems-document-components-in-storybook": "Document components in Storybook",
+    "design-systems-use-ready-made-unstyled-components": "Use ready-made unstyled components",
+    "design-systems-from-figma-to-code-keep-them-matching": "From Figma to code: keep them matching"
   }
 }
