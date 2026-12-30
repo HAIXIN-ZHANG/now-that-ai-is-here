@@ -258,4 +258,4 @@ console.log('好了：cd ' + root);
 
 ### 下一个主题
 
-提交之前，先自动查一遍：husky 和 lint-staged。
+写一份照着能跑的 README。

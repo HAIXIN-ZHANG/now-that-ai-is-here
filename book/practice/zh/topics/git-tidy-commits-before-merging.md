@@ -214,4 +214,4 @@ git switch add-waitlist
 
 ### 下一个主题
 
-仓库自己的规矩：PR 模板、CODEOWNERS、受保护的分支。
+仓库自己的规矩：第一次来的人，也知道该怎么做。

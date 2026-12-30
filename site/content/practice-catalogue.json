@@ -1137,12 +1137,12 @@
           {
             "name": "和别人一起改",
             "start": 13,
-            "end": 22
+            "end": 21
           },
           {
             "name": "出事了怎么办",
-            "start": 23,
-            "end": 23
+            "start": 22,
+            "end": 22
           }
         ]
       },
@@ -1264,12 +1264,6 @@
         {
           "id": "git-a-repositorys-own-rules",
           "title": "仓库自己的规矩：PR 模板、CODEOWNERS、受保护的分支",
-          "level": "intermediate",
-          "advice": "common"
-        },
-        {
-          "id": "git-check-before-each-commit",
-          "title": "提交之前，先自动查一遍：husky 和 lint-staged",
           "level": "intermediate",
           "advice": "common"
         },
