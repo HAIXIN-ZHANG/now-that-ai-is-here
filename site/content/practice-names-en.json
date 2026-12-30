@@ -44,6 +44,8 @@
     "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
     "docker": {"name": "Docker", "overview": {"line": "There’s a new version of the app. It had better be the same old list.", "stages": ["Pack one up", "Connect it to the outside", "Start several together"]}},
     "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
+    "api-design": {"name": "API design", "overview": {"line": "Whoever writes the page has never seen your code. These few addresses are all they can see.", "stages": ["Easy to guess, and a full answer", "When there’s a lot, and when it goes wrong", "Write it down and keep it true"]}},
+    "sign-in-and-permissions": {"name": "Sign-in and permissions"},
     "aws": {"name": "AWS"},
     "model-basics": {"name": "Model basics"},
     "prompting": {"name": "Prompting"},
@@ -282,6 +284,11 @@
     "node-and-express-configuration-and-environment-variables": "Configuration and environment variables",
     "node-and-express-logging-with-a-request-id": "Logging with a request ID",
     "node-and-express-test-an-endpoint": "Test an endpoint",
-    "node-and-express-shut-a-server-down-gracefully": "Shut a server down gracefully"
+    "node-and-express-shut-a-server-down-gracefully": "Shut a server down gracefully",
+    "api-design-name-resources-and-urls": "Name resources and URLs",
+    "api-design-what-create-update-and-delete-should-return": "What create, update and delete should return",
+    "api-design-pagination-filtering-and-sorting": "Pagination, filtering and sorting",
+    "api-design-error-messages-the-frontend-can-use": "Error messages the front end can use",
+    "api-design-describe-an-api-with-openapi": "Describe an API with OpenAPI"
   }
 }
