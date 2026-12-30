@@ -50,7 +50,7 @@ def get_locker(number: int):
 
 地址里花括号框出来的 `{number}` 是空位，函数的参数也叫 `number`，两边靠名字对上。后面跟着 `: int`，FastAPI 就先把纸条换成数，再叫你的函数。函数里拿到的已经是整数 7，直接去比。
 
-这两个字还顺便管了门。有人来问 `/lockers/abc`，它换不成数，根本不叫你的函数，自己退回去一个 422，说清楚是哪里、哪一项、要什么、收到的又是什么：
+这一小截还顺便管了门。有人来问 `/lockers/abc`，它换不成数，根本不叫你的函数，自己退回去一个 422，说清楚是哪里、哪一项、要什么、收到的又是什么：
 
 ```text
 {"detail":[{"type":"int_parsing","loc":["path","number"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]}

@@ -227,7 +227,7 @@ because no identity-based policy allows the dynamodb:DeleteItem action
 **第 2 步**
 - 先讲：root 的钥匙已经锁起来了。管理员也能开几乎所有的门，所以平时进出，用只开一扇门的那把。
 - 必讲：练习一律用练习身份。管理员窗口只做三件事：建身份、加权限、收权限。
-- 必讲：不建访问密钥。它是一把长期有效的钥匙，贴进代码或聊天就等于送人。网页登录加 CloudShell，用不着它。
+- 必讲：不建访问密钥。它长期有效，贴进代码或聊天就等于送人。网页登录加 CloudShell，用不着它。
 - Bedrock 那组建过练习身份的，不再建新的：对上是自己当时建的，表里写“以前就有”，把它原来的权限抄下来，没有 `AWSCloudShellFullAccess` 才加这一条。里面有 `AdministratorAccess` 这类很大的，先停，弄清是谁加的、为什么。
 - 提示：① 管理员窗口，IAM → Users → Create user，名字写 `practice`，勾上允许登录控制台。已经有 `practice`、又不是自己以前练习建的，就换成 `practice-批号`，再查一遍。还撞名就再换批号，旧用户一律不动。页面问给谁用，选 I want to create an IAM user，不选 Identity Center；没有这一问就接着往下。 ② 直接附加 `AWSCloudShellFullAccess`，别的都不选，记下登录网址，ARN 马上填进表。勾着“下次登录要换密码”的，控制台会自动多加一条 `IAMUserChangePassword`，只许它改自己的密码，正常，也记进表里。 ③ 退出管理员之前，先到它的 Security credentials 里，替它登记好自己手机上的 MFA，它自己没有权限登记。
 - 然后在练习窗口用那个网址登录，打开 CloudShell，运行 `aws sts get-caller-identity`。这条命令问的是“我是谁”，不用任何权限。新建和沿用都要做。核对账户和用户 ARN，把返回的 `UserId` 也填进表。以后换窗口，先核这三样。

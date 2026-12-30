@@ -52,7 +52,7 @@ uv run size.py
 
 第一句新建 `file-size` 文件夹，里面放一个 `pyproject.toml`，地位和 `package.json` 差不多。`--bare` 是说只要这一个，别的样板文件先别给。
 
-第三句做的事最多：建好 `.venv`，把包装进去，在 `pyproject.toml` 里添一行，再写一份 `uv.lock`。
+第三句做的事最多：建好 `.venv`，把包放进去，在 `pyproject.toml` 里添一行，再写一份 `uv.lock`。
 
 第四句的 `size.py` 是你自己写的文件。前面加上 `uv run`，意思是用这个项目自己的那一间来跑。你不用先走进去，也不用记着走出来。
 
@@ -102,7 +102,7 @@ python -m pip install humanize
 ### 开始前问
 
 1. 用的是 Mac 还是 Windows？敲 `uv --version`，打出什么？
-2. 用过 `npm install` 吗？包装到哪儿去了？
+2. 用过 `npm install` 吗？装的包到哪儿去了？
 
 ### 起始代码
 
@@ -173,7 +173,7 @@ cd python-practice
   ```
 
 - 先讲：`rich` 是让终端里的字有颜色的包。`version("rich")` 说装的是哪一版，`sys.prefix` 说用的是哪一间。
-- 必讲：`uv add` 一次做四件事：没有 `.venv` 就建，把包装进去，写进 `pyproject.toml`，把准确的版本记进 `uv.lock`。
+- 必讲：`uv add` 一次做四件事：没有 `.venv` 就建，把包放进去，写进 `pyproject.toml`，把准确的版本记进 `uv.lock`。
 - 提示：① 第一次报错是应该的，读最后一行。 ② `uv add rich`，再跑一次。 ③ 在 `uv.lock` 里搜 `[[package]]`，数一数。
 - `uv.lock` 里除了 `rich`，还有它要用的几个包，和这个项目自己。数目会随版本变，不用对数字。
 - 过关前问：不写 `uv run`，直接 `python3 show.py`（Windows 是 `python show.py`），会怎样？先猜，再试。

@@ -347,7 +347,7 @@ AWS 的命令他没见过，直接给，一条一条跑，说清每条做什么�
 - 验章的两句直接给：
   - `const key = createPublicKey({ key: jwk, format: "jwk" });`
   - `verify("RSA-SHA256", Buffer.from(head + "." + body), key, Buffer.from(seal, "base64url"))`，对就是 `true`
-- 提示：① 先看 `alg` 是不是 `RS256`，由你说了算，不听卡上的。 ② 按 `kid` 从 `keys` 里找钥匙，找不到就不收。 ③ 章对了，再看 `iss`、`client_id`、`token_use`、`exp`。 ④ 乱写的一串，拆的时候自己会报错，接住就行。
+- 提示：① 先看 `alg` 是不是 `RS256`，由你说了算，不听卡上的。 ② 按 `kid` 从 `keys` 里找公钥，找不到就不收。 ③ 章对了，再看 `iss`、`client_id`、`token_use`、`exp`。 ④ 乱写的一串，拆的时候自己会报错，接住就行。
 - 做完请他一样一样注释掉，每次跑一遍，看哪一行变成不对。注释掉 `alg` 那句，“写着不用盖章的”还是进不来，因为章仍旧按 RSA 去验；说清这一点，那句照样留着，不靠运气。
 - 过关前问：为什么卡不对是 401，不是他的是 403？
 - 参考答案：401 是不知道你是谁，去登录。403 是知道你是谁，这件事你不能做，再登录一次也没用。
@@ -393,7 +393,7 @@ AWS 的命令他没见过，直接给，一条一条跑，说清每条做什么�
 - 审查意见：“`check.mjs` 自己写的，我不放心。要不要换成 `aws-jwt-verify`？”请他回。
 - 提示：① 自己写的，以后谁来补漏洞？ ② 换了，这十一行还能留着吗？
 - 过关前问：十一行都对了，还有什么没有试？
-- 参考答案：换。官方推荐的包有人一直在看，钥匙换了它会自己去拿新的，自己这份没有做。十一行留着，换完再跑一遍。没有试的有：前台换了一把钥匙，几台机器的钟不一样。
+- 参考答案：换。官方推荐的包有人一直在看，密钥换了它会自己去拿新的，自己这份没有做。十一行留着，换完再跑一遍。没有试的有：前台换了一对密钥，几台机器的钟不一样。
 
 **第 6 步**
 - 只说要求：照“清理”一样一样做，每样说出去哪里看、看到什么。
@@ -419,7 +419,7 @@ export function check(token, { issuer, clientId, keys }) {
   const { alg, kid } = read(head);
   if (alg !== "RS256") throw new Error("不是说好的盖法");
   const jwk = keys.find((one) => one.kid === kid);
-  if (!jwk) throw new Error("没有这把钥匙");
+  if (!jwk) throw new Error("没有这把公钥");
   const key = createPublicKey({ key: jwk, format: "jwk" });
   if (!verify("RSA-SHA256", Buffer.from(head + "." + body), key, Buffer.from(seal, "base64url"))) {
     throw new Error("章不对");

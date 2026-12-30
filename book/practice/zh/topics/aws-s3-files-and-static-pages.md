@@ -304,7 +304,7 @@ EOF
 - 每次传之前，核账户、地区和本批桶，再用 `pwd -P` 对实际路径，确认两个文件都不是链接，打开看过，只有这次写的内容。
 - 第一个文件的命令直接给：`aws s3api put-object --bucket "$BUCKET" --key index.html --body index.html --content-type text/html --if-none-match "*"`。最后那段是说：桶里已经有同名的，就不传。把返回的 `ETag` 填进表。它能帮你发现内容变化，不能证明是谁传的。
 - 只说要求：照样把 `style.css` 传上去，再用 `aws s3 ls "s3://$BUCKET/"` 列出来。
-- 提示：① 要改三处：`--key`、`--body`、`--content-type`。 ② 样式文件的类型是 `text/css`。 ③ 说 `PreconditionFailed`，就是桶里已经有同名的：先列出来对表，不去掉最后那段硬传。每次上传前都要核对本批目录和文件。
+- 提示：① 要改三处：`--key`、`--body`、`--content-type`。 ② 样式文件的类型是 `text/css`。 ③ 说 `PreconditionFailed`，就是桶里已经有同名的：先列出来对表，不去掉最后那段硬传。每次上传前都要核对这一批的文件夹和文件。
 - 必讲：也有命令能把整个文件夹一起传。先不用它。真的事故，常常是把 `.env` 或整个项目一起传了上去。
 - 过关前问：你在 CloudShell 里改了 `index.html`，桶里那份会变吗？
 - 参考答案：不会，要再传一次。
