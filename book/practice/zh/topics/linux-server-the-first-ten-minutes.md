@@ -109,7 +109,7 @@ createServer((req, res) => {
 
 ```bash
 # 摆好这台机器，不用读
-mkdir -p /run/sshd
+install -d /run/sshd
 if [ ! -d /home/olduser/.ssh ]; then
   install -d -m 700 -o olduser -g olduser /home/olduser/.ssh
   ssh-keygen -q -t ed25519 -N '' -C 'laowu-laptop' -f /tmp/old

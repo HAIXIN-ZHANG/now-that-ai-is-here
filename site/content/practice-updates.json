@@ -925,7 +925,7 @@
     "linux-server-what-is-running-and-stopping-it": "steps:5965c5 code:9d0ca9 goals:bb0491 facts:d36417 cost:f450c7",
     "linux-server-when-disk-or-memory-is-full": "steps:540fdb code:cd763a goals:ac4b38 facts:e18845 cost:694684",
     "linux-server-keep-it-running-with-systemd": "steps:170613 code:1b781c goals:08f477 facts:d49d93 cost:d0fda3",
-    "linux-server-the-first-ten-minutes": "steps:8e83d7 code:2621e6 goals:c1c450 facts:d230b0 cost:a614ff",
+    "linux-server-the-first-ten-minutes": "steps:8e83d7 code:c3e3f1 goals:c1c450 facts:d230b0 cost:a614ff",
     "watch-a-system-what-to-measure": "steps:c569a4 code:05612c goals:371b67 facts:e02464",
     "watch-a-system-logs-you-can-search": "steps:99c95e code:6d3e3e goals:546183 facts:d8d041 cost:ceaa6c",
     "watch-a-system-prometheus-and-grafana": "steps:e1edef code:62ebc5 goals:54deab facts:dea021 cost:d31393",
