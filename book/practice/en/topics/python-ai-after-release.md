@@ -443,7 +443,7 @@ This is a cut-down copy. The search reads the files directly, and signing in and
 
 ### Leave out
 
-OpenTelemetry and ready-made tracing services (see "Write down every step: tracing"), how to write retries (see "Timeouts, rate limits and retries"), sending alerts to a phone, and looking at several machines together.
+OpenTelemetry and ready-made tracing services (see "Trace every step"), how to write retries (see "Timeouts, rate limits and retries"), sending alerts to a phone, and looking at several machines together.
 
 ### References
 
