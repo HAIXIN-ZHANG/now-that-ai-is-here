@@ -123,6 +123,16 @@
     "ways-of-working-a-project-youve-never-seen-where-to-look-first": "A project you’ve never seen: where to look first",
     "ways-of-working-break-a-request-into-small-tasks": "Break a request into small tasks",
     "ways-of-working-take-a-review-and-answer-comments": "Take a review and answer the comments",
-    "ways-of-working-write-down-what-done-means": "Write down what done means"
+    "ways-of-working-write-down-what-done-means": "Write down what done means",
+    "accessibility-contrast-and-not-relying-on-colour-alone": "Contrast, and not relying on colour alone",
+    "accessibility-labels-names-and-the-first-rule-of-aria": "Labels, names and the first rule of ARIA",
+    "accessibility-use-the-page-with-only-a-keyboard": "Use the page with only a keyboard",
+    "accessibility-where-focus-should-go": "Where focus should go",
+    "css-css-variables-and-dark-mode": "CSS variables and dark mode",
+    "css-grid-lay-things-out-in-two-directions": "Grid: lining things up both ways",
+    "css-positioning-and-stacking": "Positioning, and what goes on top",
+    "css-selectors-and-specificity": "Selectors, and which rule wins",
+    "css-transitions-animation-and-reduced-motion": "Transitions, animation and reduced motion",
+    "css-units-px-rem-and-the-viewport": "Units: px, rem, % and the viewport"
   }
 }
