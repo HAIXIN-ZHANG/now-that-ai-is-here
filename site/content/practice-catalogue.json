@@ -11,7 +11,8 @@
     "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock、第一次调用、Strands 和比模型都用它",
     "aws-practice": "`aws-practice` 文件夹，在 AWS 网页的 CloudShell 里，不在你的电脑上。没有就照起始代码新建",
     "python-practice": "`python-practice` 文件夹，专放 Python 小练习，没有就新建",
-    "fastapi-signup": "`fastapi-signup` 文件夹。FastAPI 这一组都用它，没有的，AI 会带你建"
+    "fastapi-signup": "`fastapi-signup` 文件夹。FastAPI 这一组都用它，没有的，AI 会带你建",
+    "room-desk": "`room-desk` 文件夹，订会议室的小系统。像上班一样做这一组都用它，没有的，AI 会带你造一个"
   },
   "project": {
     "slug": "course-signup",
@@ -2397,6 +2398,69 @@
           "title": "XSS、CSRF 和 SQL 注入",
           "level": "intermediate",
           "advice": "first"
+        }
+      ]
+    },
+    {
+      "slug": "work-tickets",
+      "name": "像上班一样做",
+      "field": "后端",
+      "overview": {
+        "line": "六张票，每一张都少说了一句。",
+        "stages": [
+          {
+            "name": "刚来的头几天",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "写了，还要说得清",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "出了事，也交得出去",
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "work-tickets-run-a-project-youve-never-seen",
+          "title": "第一天：把没见过的项目跑起来",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-a-bug-with-one-line-of-log",
+          "title": "只有一行日志的 bug",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-a-small-feature-from-a-vague-ticket",
+          "title": "一句话的票，做成一个小功能",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-a-confident-review-comment-that-is-wrong",
+          "title": "评审里有一条说得很肯定，可是不对",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-a-release-broke-go-back-first",
+          "title": "发版出事了，先退回去，再说原因",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-hand-your-work-over",
+          "title": "把手上的活交给下一个人",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
