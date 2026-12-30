@@ -6,7 +6,7 @@
     "react-signup": "`react-signup` 文件夹。React、React 项目常用的东西、Design System 和前端测试这四组都用它，和 `course-signup` 分开放，没有的，AI 会带你建",
     "signup-api": "`signup-api` 文件夹。Node.js 和 Express 这一组都用它，每个主题新建自己的文件；设计接口和 Prisma 的几个主题，也在里面各开一个小文件夹。没有的，AI 会带你建",
     "signup-db": "`signup-db` 文件夹。SQL 和 Postgres、设计表、数据仓库、dbt、定时跑这几组都用它，放写好的 SQL。没有的，先做“装 Postgres，连上去”，那里会带你建",
-    "docker-signup": "`docker-signup` 文件夹。Docker 这一组从写 Dockerfile 开始都用它，Airflow 这一组也放在里面，每个主题在里面新建一个小文件夹，没有的，AI 会带你建",
+    "docker-signup": "`docker-signup` 文件夹。Docker 这一组从写 Dockerfile 开始都用它，每个主题在里面新建一个小文件夹；Airflow 的三个主题合用里面的 `airflow`。没有的，AI 会带你建",
     "ci-signup": "`ci-signup` 文件夹，也是 GitHub 上一个公开的练习仓库。CI/CD 这一组都用它，没有的，AI 会带你建好、推上去",
     "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock、第一次调用、Strands 和比模型都用它",
     "aws-practice": "`aws-practice` 文件夹，在 AWS 网页的 CloudShell 里。主题里说可以在自己电脑上做的，就建在电脑上。没有就照起始代码新建",
