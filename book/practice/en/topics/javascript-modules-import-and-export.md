@@ -8,7 +8,7 @@ checked: 2026-12-24
 ---
 ## Explanation
 
-There’s a barbecue shop near the station with roast duck, crispy pork and soy chicken hanging in the window. Point at something and it gets chopped up for you.
+The barbecue shop near the station hangs its roast duck, crispy pork and soy chicken in the window. Point at something and it gets chopped up for you.
 
 Somebody once asked whether they’d sell the master stock. The owner smiled and went on chopping.
 
