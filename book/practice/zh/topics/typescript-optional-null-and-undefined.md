@@ -226,7 +226,7 @@ for (const student of students) console.log(student.name, lastDigits(student));
 - 阿May 留的是空文字，算不算留了电话，要由人来定。类型管不了这件事。
 
 **第 3 步**
-- 先讲：`find` 可能一个都找不到，所以它给回的类型里带着 `undefined`。这一步只说要求。
+- 先讲：`find` 可能一个都找不到，所以它返回的类型里带着 `undefined`。这一步只说要求。
 - 必讲：名字后面加 `!`，是你向它担保“一定有”。它信了，不再检查；真的没有，运行时照样崩。
 - 提示：① 先把找到的存进一个变量。 ② 用 `if` 先看它有没有。 ③ `if (!found) … else …`
 - 过关前问：什么时候可以用 `!`？
