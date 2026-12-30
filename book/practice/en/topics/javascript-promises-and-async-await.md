@@ -169,9 +169,9 @@ loadCourses pretends to ask a server and has its answer after a second. There's 
 
 ### Quick checks
 
-1. (Step 1) What does Promise { <pending> } mean?
-2. (Step 2) Does await pause the whole program?
-3. (Step 3) What you're waiting for fails. How do you catch it?
+1. (Step 1) getSeats is async and returns 3. What does getSeats() + 1 give?
+2. (Step 2) save takes a second. You call save() without await, and the next line prints "Saved". What's wrong with that?
+3. (Step 3) Inside try you write return order(), with no await, and order fails. Does the catch below get the error?
 
 ### Goals
 
@@ -220,6 +220,12 @@ A promise ends in one of two ways, with a result or with news of a failure. When
 Ask before moving on: If you forget the await inside try, does catch still get it?
 
 Listen for: No. The function has already moved on and the failure happens later.
+
+### Quick check answers (for the AI only)
+
+1. The text '[object Promise]1'. You need await in front to get the 3 out.
+2. "Saved" comes first. If the saving fails after that, you've already said it worked.
+3. No. The promise has left before it fails, and the error comes out wherever somebody waits for it. Write return await order().
 
 ### Explain it back
 

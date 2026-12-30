@@ -235,6 +235,12 @@ Listen for: The first one. So when you change the code and "nothing happens", it
 
 `Cannot find package 'express'`: it isn't installed, or this isn't being run in `signup-api`. `require is not defined in ES module scope`: a `require` has got in, so change it to `import`. Writing `app.get('*', …)` from an Express 4 guide, which gives an error as soon as it runs. In 5 the star has to have a name, and the way addresses are written has changed too, so go by the official page.
 
+### Quick check answers (for the AI only)
+
+1. No, and it goes on waiting. Send it with something like `res.json(seats)`.
+2. The one written higher up. It answers, and the other never gets a turn.
+3. Not for certain. Express 5 calls it when starting has failed as well, so look at the `error` it's given.
+
 ### Explain it back
 
 1. You could write this with the built-in `http` as well. Which jobs does Express save you?

@@ -152,8 +152,8 @@ index.html
 ### Quick checks
 
 1. (Step 1) An image won't load. Which two things do you check first?
-2. (Step 2) What do you write in alt for a picture that's only decoration?
-3. (Step 3) What do width and height on an image do for the page?
+2. (Step 2) A little tick stands beside the word "Paid". Should its alt say anything?
+3. (Step 3) An image has width="900" and height="600", with max-width: 100% and height: auto. How high is it in a column 300 wide?
 
 ### Goals
 
@@ -204,6 +204,12 @@ Ask before moving on: Is it all right if the time and place appear only on the p
 Listen for: Not really. Put them on the page as text too, so people can copy, search, translate and enlarge them.
 
 Watch for an absolute path from their own computer, an alt stuffed with keywords, and pictures taken from the web. For a public page they should use their own photos or check the licence.
+
+### Quick check answers (for the AI only)
+
+1. The path, counted from the folder the page is in, and the name, with its capitals and its ending.
+2. No, write alt="". The word beside it says it already, and nobody needs to hear it twice.
+3. 200. The two numbers give the proportions, and the space is kept before the picture arrives.
 
 ### Explain it back
 

@@ -219,8 +219,8 @@ wait pretends to ask a server and gives back a value a little later.
 ### Quick checks
 
 1. (Step 1) Three jobs take a second each and you await them one after another. How long is that?
-2. (Step 2) What does Promise.all give back, and in what order?
-3. (Step 3) What happens if one of them fails?
+2. (Step 2) You hand Promise.all three jobs, and the second one gives nothing back. How long is the array?
+3. (Step 3) Three sign-ups go out in one Promise.all, and the second fails. Are the other two undone?
 
 ### Goals
 
@@ -269,6 +269,12 @@ Sometimes the rest is useless with one missing and sometimes it's fine. Decide w
 Ask before moving on: Taking a payment and checking for places. If one fails, can we shrug it off?
 
 Listen for: No. That has to count as a failure of the whole thing, and the user has to be told.
+
+### Quick check answers (for the AI only)
+
+1. About three seconds. Each one only sets off when the one before is back.
+2. Three, with undefined in second place. Each job keeps the place you gave it.
+3. No. You get the error, but the others carry on and stay signed up.
 
 ### Explain it back
 

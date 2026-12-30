@@ -163,8 +163,8 @@ console.log(text);
 
 ### Quick checks
 
-1. (Step 1) Is JSON an object or a piece of text?
-2. (Step 2) Does JSON allow single quotes, or an extra comma at the end?
+1. (Step 1) What does typeof give for JSON.stringify([1, 2])? And for JSON.parse('[1, 2]')?
+2. (Step 2) { name: "Lin" } is fine in your JavaScript. Can JSON.parse read it?
 3. (Step 3) An entry's value is undefined. Is it still there after you turn the object into JSON?
 
 ### Goals
@@ -216,6 +216,12 @@ Ask before moving on: The capacity hasn't been decided and you want to tell anot
 Listen for: null. It stays in the text, so the other side can see there's no value.
 
 Watch for calling JSON.parse on something that's already an object, which gives "[object Object]" is not valid JSON, and for sending a password along with everything else. Pick out only the fields that are needed.
+
+### Quick check answers (for the AI only)
+
+1. string for the first and object for the second. An array counts as an object here.
+2. No. In JSON the name needs double quotes as well.
+3. No, it's left out, and nothing tells you.
 
 ### Explain it back
 

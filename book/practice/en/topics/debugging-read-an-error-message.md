@@ -90,7 +90,7 @@ console.log(raport(2));
 ### Quick checks
 
 1. (Step 1) The program prints two lines and then stops with an error. Could a missing bracket in that file be the cause?
-2. (Step 2) You see "raport is not defined". Does raport exist and hold nothing, or is there no raport at all?
+2. (Step 2) You see “raport is not defined”. Does raport exist and hold nothing, or is there no raport at all?
 3. (Step 3) The error points to line twelve, which reads price.toFixed(2), and price is undefined. What do you look for next?
 
 ### Goals

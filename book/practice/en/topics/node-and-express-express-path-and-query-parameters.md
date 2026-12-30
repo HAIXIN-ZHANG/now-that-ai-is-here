@@ -183,7 +183,7 @@ Run `node --watch params.js`. When you change something and save, it runs again 
 
 ### Quick checks
 
-1. (Step 1) Is `req.params.id` a number or text?
+1. (Step 1) Course 2 is on the list, but `courses.find((c) => c.id === req.params.id)` never finds it. Why not?
 2. (Step 2) The course can't be found. What should you answer?
 3. (Step 3) With `?open=false`, what happens if you simply write `if (req.query.open)`?
 4. (Step 4) Will `/courses/count` be taken by `/courses/:id`?
@@ -258,6 +258,13 @@ Listen for: Two meanings are after one address, and one of them has to change. U
 **Watch for**
 
 There's an `&` in the address after `curl` with no quotes round it, and the terminal takes the second half for another command. Writing `/courses/:id?` from an Express 4 guide to mean it's optional. 5 doesn't accept the question mark, and it has to be `/courses{/:id}`. Putting passwords or emails in the address, which stays in the browser's history and the server's log.
+
+### Quick check answers (for the AI only)
+
+1. `req.params.id` is the text `'2'`, and the list has the number 2. Use `Number` first.
+2. 404, with a sentence that says so.
+3. It counts as true, the opposite of what was meant. `'false'` is a piece of text with something in it.
+4. Yes, if it's written below. Express takes the first one that fits, and `:id` fits anything.
 
 ### Explain it back
 

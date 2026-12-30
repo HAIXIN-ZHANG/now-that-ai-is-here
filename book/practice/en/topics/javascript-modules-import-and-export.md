@@ -131,9 +131,9 @@ console.log(courses.length);
 
 ### Quick checks
 
-1. (Step 1) Another file wants to use something from this one. What do you write here?
+1. (Step 1) price.mjs has a little function that only price itself uses. Do you put export in front of it?
 2. (Step 2) What happens if you get the name wrong in an import?
-3. (Step 3) Which things belong together in one file?
+3. (Step 3) One file works out the price and also writes the words on the page. Would you split it?
 
 ### Goals
 
@@ -184,6 +184,12 @@ Ask before moving on: Does rules.mjs need to know which courses there are?
 Listen for: No. The course is passed in when the function is called, so the function can be used elsewhere too.
 
 Use .mjs throughout, as .js files behave differently from one setup to another. If two files import each other, one can receive something that isn't ready. See whether it can move to a third file.
+
+### Quick check answers (for the AI only)
+
+1. No. If nobody else can reach it, you can change it whenever you like.
+2. Not one line runs. It says that the file does not provide an export named whatever you wrote.
+3. Yes. The two change for different reasons, and what changes together belongs together.
 
 ### Explain it back
 

@@ -135,7 +135,7 @@ git commit -m "Start the project"
 
 ### Quick checks
 
-1. (Step 1) A message says "Change the timeout from 10 to 30". What's still missing?
+1. (Step 1) A message says “Change the timeout from 10 to 30”. What's still missing?
 2. (Step 2) You've corrected a price and renamed some files, and none of it's committed yet. One commit or two?
 
 ### Goals

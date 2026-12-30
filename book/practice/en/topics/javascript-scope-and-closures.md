@@ -177,9 +177,9 @@ function makeCounter() {
 
 ### Quick checks
 
-1. (Step 1) Can you use a variable made with let inside braces from outside them?
-2. (Step 2) What is a closure?
-3. (Step 3) Call makeCounter() twice. Do the two counters share a number?
+1. (Step 1) let fee = 10 is at the top, and inside an if you write let fee = 5. What's fee after the if?
+2. (Step 2) makeCounter() has finished running. How can the function it gave you still add to count?
+3. (Step 3) You move let count = 0 out of makeCounter to the top of the file, make two counters and press each once. What do they say?
 
 ### Goals
 
@@ -230,6 +230,12 @@ Ask before moving on: Why not keep the number of places at the top of the file?
 Listen for: Anything could change it, and two courses would share one number.
 
 Watch for makeCounter()(), which starts again every time and always gives 1, and for missing brackets, which print [Function (anonymous)].
+
+### Quick check answers (for the AI only)
+
+1. 10. The one inside the braces was a different variable, and it's gone.
+2. A function keeps the variables that were around it where it was written. That's a closure.
+3. 1 and 2, because now they share one number. Inside makeCounter, each call would make its own.
 
 ### Explain it back
 

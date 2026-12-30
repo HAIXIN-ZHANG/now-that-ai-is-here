@@ -112,8 +112,8 @@ console.log(names);
 ### Quick checks
 
 1. (Step 1) How would you read the second item? What about the tenth item in a list of three?
-2. (Step 2) What do you get on each pass through a for…of loop?
-3. (Step 3) Where would you initialise a counter that must survive the whole loop?
+2. (Step 2) After for (const item of box) { ... } you print item on the next line. What do you get?
+3. (Step 3) Five names go through the loop, and the counter says 1 at the end. Where should you look?
 
 ### Goals
 
@@ -162,6 +162,12 @@ Initialise full once before the loop, increase it only at zero, and print it aft
 Ask before moving on: What if you declare full inside the loop block?
 
 Listen for: It starts over and isn't visible outside the block.
+
+### Quick check answers (for the AI only)
+
+1. names[1], if the list is called names, because you count from 0. There's no tenth item, so you get undefined.
+2. An error, item is not defined. It only exists inside the braces, one at a time.
+3. At the line that sets it to 0. If it's inside the loop, the counting starts again on every turn.
 
 ### Explain it back
 
