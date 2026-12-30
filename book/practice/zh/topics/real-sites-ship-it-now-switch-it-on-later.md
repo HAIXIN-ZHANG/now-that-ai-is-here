@@ -216,7 +216,7 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
   let body = '';
   for await (const chunk of req) body += chunk;
-  // 真的网站里，是谁要看登录，不能看网址。这里图方便
+  // 真的网站里，来的是谁，得看登录，不能看网址。这里图方便
   const who = url.searchParams.get('who') ?? '客人';
   const reply = answer({ method: req.method ?? 'GET', path: url.pathname, who, form: new URLSearchParams(body) }, orders);
   res.writeHead(reply.status, { 'content-type': 'text/html; charset=utf-8' });
@@ -249,7 +249,7 @@ console.log('好了，进去看看：cd repair-shop，现在在 ' + branch + ' �
 
 运行 `node make-fix-40.mjs`。没有 `repair-shop`，它就造一个；已经有的，它在里面另起一条分支 `fix-40`，和以前的分支不连着，你上次做的还在原来的分支上。它说“什么都没动”，就照它前面那句话做。上次的服务器还开着，先停掉。
 
-然后 `cd repair-shop`，不用装包。`npm test` 应该 2 个全绿，`npm start`，打开 `http://127.0.0.1:4000`，看得到“上门取件，几点在家”那一栏，这就是现在不该给客人看到的。`http://127.0.0.1:4000/list` 是老秦的单子。网址后面加 `?who=李先生`，就当成李先生来了；真的网站里，是谁要看登录，不能看网址。
+然后 `cd repair-shop`，不用装包。`npm test` 应该 2 个全绿，`npm start`，打开 `http://127.0.0.1:4000`，看得到“上门取件，几点在家”那一栏，这就是现在不该给客人看到的。`http://127.0.0.1:4000/list` 是老秦的单子。网址后面加 `?who=李先生`，就当成李先生来了。真的网站里，来的是谁，得看登录，不能看网址。
 
 ### 跳过小题
 
