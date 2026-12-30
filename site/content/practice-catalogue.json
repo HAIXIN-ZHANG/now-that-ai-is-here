@@ -2008,6 +2008,26 @@
       "slug": "api-design",
       "name": "设计接口",
       "field": "后端",
+      "overview": {
+        "line": "写页面的人没见过你的代码，只看得见这几条地址。",
+        "stages": [
+          {
+            "name": "猜得到，也答得全",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "东西多了，出错了",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "写下来，别走样",
+            "start": 5,
+            "end": 5
+          }
+        ]
+      },
       "topics": [
         {
           "id": "api-design-name-resources-and-urls",
@@ -2045,6 +2065,26 @@
       "slug": "sign-in-and-permissions",
       "name": "登录和权限",
       "field": "后端",
+      "overview": {
+        "line": "知道他是谁，不等于什么都让他做。",
+        "stages": [
+          {
+            "name": "认得人，不留密码",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "下次来，还认得",
+            "start": 3,
+            "end": 5
+          },
+          {
+            "name": "守住里面的东西",
+            "start": 6,
+            "end": 7
+          }
+        ]
+      },
       "topics": [
         {
           "id": "sign-in-and-permissions-authentication-and-authorisation-whats-different",
@@ -2094,6 +2134,36 @@
       "slug": "python",
       "name": "Python",
       "field": "后端",
+      "overview": {
+        "line": "看着都眼熟，写下去才知道规矩换了。",
+        "stages": [
+          {
+            "name": "跑得起来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "记住，再挑",
+            "start": 3,
+            "end": 5
+          },
+          {
+            "name": "拆成小块",
+            "start": 6,
+            "end": 8
+          },
+          {
+            "name": "用得放心",
+            "start": 9,
+            "end": 12
+          },
+          {
+            "name": "改掉老习惯",
+            "start": 13,
+            "end": 13
+          }
+        ]
+      },
       "topics": [
         {
           "id": "python-install-python-and-run-your-first-file",
@@ -2179,6 +2249,36 @@
       "slug": "fastapi",
       "name": "FastAPI",
       "field": "后端",
+      "overview": {
+        "line": "函数上多写几个字，门口就有人查了。",
+        "stages": [
+          {
+            "name": "开门就有说明书",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "收得清楚，答得老实",
+            "start": 3,
+            "end": 6
+          },
+          {
+            "name": "等的时候，别挡着门",
+            "start": 7,
+            "end": 9
+          },
+          {
+            "name": "公共的事，只写一次",
+            "start": 10,
+            "end": 12
+          },
+          {
+            "name": "认得人，也长得大",
+            "start": 13,
+            "end": 16
+          }
+        ]
+      },
       "topics": [
         {
           "id": "fastapi-your-first-endpoint-and-docs-for-free",
