@@ -3,6 +3,7 @@
     {
       "date": "2027-01-01",
       "new": [
+        "everyday-frontend-copied-in-means-yours",
         "git-check-before-each-commit",
         "nextjs-what-the-page-sends-out",
         "nextjs-what-can-be-old-and-what-cannot",
@@ -674,6 +675,7 @@
     "nextjs-pack-once-run-anywhere": "steps:952c6e code:9f8dfb goals:b6a190 facts:71d7b4",
     "everyday-frontend-one-rule-written-once": "steps:c53b53 code:98691a goals:40f0c7 facts:972e63",
     "everyday-frontend-class-names-written-in-full": "steps:3227eb code:448b35 goals:a01687 facts:c80177",
+    "everyday-frontend-copied-in-means-yours": "steps:f69f1a code:77b670 goals:a6f93a facts:8a559b",
     "everyday-frontend-where-the-seconds-go": "steps:8c25d8 code:505b78 goals:20016f facts:3f1d93",
     "design-systems-what-a-design-system-is-beyond-a-component-library": "steps:446425 code:3af540 goals:37f46d facts:c5c8ec",
     "design-systems-design-tokens-colour-type-and-spacing": "steps:067968 code:60e34d goals:aacf23 facts:a1a098",

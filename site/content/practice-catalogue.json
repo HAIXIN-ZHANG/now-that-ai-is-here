@@ -17,7 +17,7 @@
     "repair-shop": "`repair-shop` 文件夹，修理铺的网站。真实网站里常有的这一组都用它，每个主题各造一份，AI 会带你造",
     "alley-cinema": "`alley-cinema` 文件夹，巷尾电影院的网站。Next.js 这一组都用它，每个主题各造一份，AI 会带你造",
     "alley-together": "`alley-together` 文件夹，巷尾电影院的网站和扫票机，放在同一个仓库里。AI 会带你造",
-    "alley-screens": "`alley-screens` 文件夹，巷尾电影院的两块屏。Tailwind 和“页面慢在哪”用它，每个主题各造一份，AI 会带你造"
+    "alley-screens": "`alley-screens` 文件夹，巷尾电影院的几块屏。Tailwind、shadcn/ui 和“页面慢在哪”用它，每个主题各造一份，AI 会带你造"
   },
   "project": {
     "slug": "course-signup",
@@ -2153,7 +2153,7 @@
       "name": "前端天天用的",
       "field": "前端",
       "overview": {
-        "line": "票价写了两份，蓝色有两个，海报要等十几秒。",
+        "line": "Tailwind CSS、shadcn/ui、几个项目放一起、页面慢在哪，四样前端工作里常碰到的。",
         "stages": [
           {
             "name": "几个项目放一起",
@@ -2163,12 +2163,12 @@
           {
             "name": "样式和组件",
             "start": 2,
-            "end": 2
+            "end": 3
           },
           {
             "name": "快慢",
-            "start": 3,
-            "end": 3
+            "start": 4,
+            "end": 4
           }
         ]
       },
@@ -2182,6 +2182,12 @@
         {
           "id": "everyday-frontend-class-names-written-in-full",
           "title": "Tailwind CSS：类名要整个写出来，颜色只定一次",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "everyday-frontend-copied-in-means-yours",
+          "title": "shadcn/ui：抄进来的代码，就是你的",
           "level": "intermediate",
           "advice": "common"
         },
