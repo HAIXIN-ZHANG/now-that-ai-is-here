@@ -62,7 +62,9 @@ print(saw("the one by the window"))
 It prints:
 
 ```text
-X
+the big one on the east side: cut it
+the big one on the east side: left alone, the notebook says cut
+the one by the window: left alone, the notebook says nothing
 ```
 
 Look in the notebook before you do anything. If it says they’ve agreed, and it hasn’t been cut yet, then cut it, and change the entry the moment you’re done. However many calls come in, it only gets cut once. And if nobody’s agreed to one, it doesn’t matter who shouts.

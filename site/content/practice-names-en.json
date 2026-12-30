@@ -747,6 +747,16 @@
           "Write it once, use it twice, and find out what’s wrong"
         ]
       }
+    },
+    "local-models": {
+      "name": "Run a model on your own computer",
+      "overview": {
+        "line": "It fits. That doesn’t mean it’s any use to you.",
+        "stages": [
+          "Get it running",
+          "Choose a size, and see if it’s worth it"
+        ]
+      }
     }
   },
   "topics": {
@@ -1183,6 +1193,8 @@
     "kubernetes-settings-and-secrets": "Where settings and passwords go: you changed a word, so why’s nothing different?",
     "kubernetes-ready-alive-and-limits": "Alive, ready, and a limit: the database had a rest, so why did the whole site go down?",
     "kubernetes-roll-out-and-roll-back": "A new version, and back again: one zero too many, and 45 customers saw it",
-    "kubernetes-helm-one-pattern-two-halls": "Helm: one pattern, two halls"
+    "kubernetes-helm-one-pattern-two-halls": "Helm: one pattern, two halls",
+    "local-models-is-it-worth-it": "When it’s worth running a model yourself: measure, then decide",
+    "kubernetes-why-wont-it-start": "Why won’t it start: five new halls, five ways to fail"
   }
 }

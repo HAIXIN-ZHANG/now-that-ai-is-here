@@ -60,7 +60,7 @@ When you look at the table, don’t only look at the average. Nine people wait f
 
 ### Not here in fifteen minutes? Take the small boat
 
-Walt put a sign up on both banks: If it hasn’t come in fifteen minutes, take the small boat next to it. If that isn’t running either, there’s a bridge two miles upstream.
+Walt put a sign up on both banks: If it hasn’t come in fifteen minutes, take the small boat next to it. If that isn’t running either, there’s a bridge three kilometres upstream.
 
 The small boat’s slow, it rocks, and it takes six at a time. The bridge is the furthest and you have to walk, but it’s there in the fog as well. Each way out is a bit worse than the last, and you have to say plainly what’s worse about it, so that nobody sits in the small boat thinking it’s the ferry.
 
