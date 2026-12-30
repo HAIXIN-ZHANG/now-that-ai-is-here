@@ -39,7 +39,7 @@
     "accessibility": {"name": "Accessibility", "overview": {"line": "Could you enrol on your own page without a mouse?", "stages": ["Getting through it", "Heard and seen clearly"]}},
     "frontend-testing": {"name": "Front-end testing"},
     "node-and-express": {"name": "Node.js and Express"},
-    "sql-and-postgres": {"name": "SQL and Postgres"},
+    "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
     "aws": {"name": "AWS"},
     "model-basics": {"name": "Model basics"},
     "prompting": {"name": "Prompting"},
@@ -189,6 +189,18 @@
     "react-error-boundaries": "Error boundaries",
     "react-components-in-typescript": "Components in TypeScript",
     "react-find-problems-with-react-developer-tools": "Find problems with React Developer Tools",
-    "react-re-renders-memo-and-react-compiler": "Re-renders, memo and React Compiler"
+    "react-re-renders-memo-and-react-compiler": "Re-renders, memo and React Compiler",
+    "sql-and-postgres-install-postgres-and-connect": "Install Postgres and connect",
+    "sql-and-postgres-create-tables-and-choose-data-types": "Create tables and choose data types",
+    "sql-and-postgres-insert-select-update-and-delete": "Insert, select, update and delete",
+    "sql-and-postgres-filtering-sorting-and-the-null-trap": "Filtering, sorting and the NULL trap",
+    "sql-and-postgres-join-bring-two-tables-together": "JOIN: bring two tables together",
+    "sql-and-postgres-grouping-and-counting": "Grouping and counting",
+    "sql-and-postgres-subqueries-and-with": "Subqueries and WITH",
+    "sql-and-postgres-primary-keys-foreign-keys-and-unique-constraints": "Primary keys, foreign keys and unique constraints",
+    "sql-and-postgres-transactions-all-of-it-or-none-of-it": "Transactions: all of it or none of it",
+    "sql-and-postgres-why-an-index-is-faster": "Why an index is faster",
+    "sql-and-postgres-look-at-a-query-with-explain": "Look at a query with EXPLAIN",
+    "sql-and-postgres-storing-dates-times-and-time-zones": "Storing dates, times and time zones"
   }
 }
