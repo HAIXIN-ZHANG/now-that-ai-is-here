@@ -17,7 +17,7 @@ checked: 2026-12-24
 
 ### 同一个问题，换一筐衣服再问
 
-先给烘干费的算法起个名字。每段代码都可以单独存进 `laundry.mjs`，在文件所在的目录运行 `node laundry.mjs`。
+先给烘干费的算法起个名字。每段代码都可以单独存进 `laundry.mjs`，在文件所在的文件夹里运行 `node laundry.mjs`。
 
 ```js
 function dryerFee(order) {

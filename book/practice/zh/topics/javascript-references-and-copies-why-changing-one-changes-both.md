@@ -211,7 +211,7 @@ console.log(course.seats, draft.seats);
 |---|---|---|
 | 1 | 先猜会打印什么，再运行，然后画一张图：两个名字，几个对象 | 见过 `20 20`，图上只有一个对象 |
 | 2 | 用 `{ ...course }` 复制一份再改名额；然后往复制品的 `signed` 里 `push` 一个人 | 名额只变了一边，名单却两边都变了，说得出为什么 |
-| 3 | 自己写 `addStudent(course, name)`：给回一门加了人的新课，原来那门不变 | 调用以后，新课有两个人，原来的还是一个人 |
+| 3 | 自己写 `addStudent(course, name)`：返回一门加了人的新课，原来那门不变 | 调用以后，新课有两个人，原来的还是一个人 |
 
 ### 每步怎么带（只给 AI 看）
 
@@ -232,7 +232,7 @@ console.log(course.seats, draft.seats);
 **第 3 步**
 - 先讲：这一步只说要求。这种写法以后在 React 里天天用。
 - 必讲：改别人交进来的对象，外面的人不会知道，出了错很难找。
-- 提示：① 给回的是一个新对象。 ② 名单也要是新的。 ③ `return { ...course, signed: [...course.signed, name] };`
+- 提示：① 返回的是一个新对象。 ② 名单也要是新的。 ③ `return { ...course, signed: [...course.signed, name] };`
 - 过关前问：里面写 `course.signed.push(name)`，结果看着也对，为什么不好？
 - 参考答案：它改了外面那份，别的地方正在用的名单也跟着变了。
 
