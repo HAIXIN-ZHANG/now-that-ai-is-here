@@ -2,7 +2,7 @@
 name: Put it in a queue: people leave, the work gets done later
 line: The chemist takes your prescription, gives you a number and says, come back at four.
 need: Being able to run files with Node.js, and working out how many come each second and how long one takes
-time: about 55 min
+time: 55 min
 out: A table you measured yourself, with how many workers and how long the last person waits, and an “about three minutes” you’d be willing to say to somebody’s face
 where: design-lab
 checked: 2026-12-31

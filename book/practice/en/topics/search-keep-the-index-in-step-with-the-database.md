@@ -2,7 +2,7 @@
 name: The copy you search, and keeping it the same as the database
 line: The database has the new price. The search still has yesterday’s.
 need: Having done “Where to cut the words, and who comes first”
-time: about 60 min
+time: 60 min
 out: A sync that catches up after a break and can be rebuilt when it’s in a mess, and a way to check the two against each other
 checked: 2026-12-31
 ---

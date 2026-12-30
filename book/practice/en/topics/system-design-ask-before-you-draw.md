@@ -2,7 +2,7 @@
 name: Ask before you draw: turn one sentence into a diagram
 line: The man in the fish tank shop didn’t reach for his tape measure.
 need: Being able to run Node.js from the command line, and having built a small website that can save data
-time: about 50 min
+time: 50 min
 out: A page of answers you got by asking, and a diagram where you can say why every box is there
 where: design-lab
 checked: 2026-12-31

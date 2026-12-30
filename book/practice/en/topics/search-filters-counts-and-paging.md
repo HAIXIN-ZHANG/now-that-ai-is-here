@@ -2,7 +2,7 @@
 name: Filters, counts and paging
 line: You turn to page two, and there’s the same person again.
 need: Having done “Elasticsearch: write down who’s in which photo”
-time: about 50 min
+time: 50 min
 out: A search with filters and with numbers beside them, where the next page doesn’t repeat anybody or skip anybody
 checked: 2026-12-31
 ---

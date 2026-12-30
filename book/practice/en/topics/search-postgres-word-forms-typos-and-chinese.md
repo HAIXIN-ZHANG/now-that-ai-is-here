@@ -2,7 +2,7 @@
 name: Postgres can search too: word forms, typos, and words with no spaces
 line: Switch to full-text search, and it finds two you’d lost, and loses two you had.
 need: Having done “When LIKE isn’t enough”
-time: about 55 min
+time: 55 min
 out: A search that looks for words first and letters second, and asks “did you mean” when somebody mistypes
 checked: 2026-12-31
 ---

@@ -2,7 +2,7 @@
 name: When LIKE isn’t enough
 line: The book’s right there on the shelf, and the search box says there isn’t one.
 need: Being able to write SELECT and WHERE
-time: about 50 min
+time: 50 min
 out: A ruler for measuring search, and a score that went from 2 out of 11 to 7
 checked: 2026-12-31
 ---

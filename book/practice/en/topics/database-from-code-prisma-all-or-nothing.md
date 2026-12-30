@@ -2,7 +2,7 @@
 name: Prisma: all of it or none of it
 line: The move didn’t go through. The course they were leaving got an extra seat anyway.
 need: Having changed data with Prisma, and knowing what a transaction is
-time: about 75 min
+time: 75 min
 out: Moves that either happen completely or not at all, even when several people click at once, and one piece of SQL you wrote yourself
 where: signup-api
 checked: 2026-12-31
