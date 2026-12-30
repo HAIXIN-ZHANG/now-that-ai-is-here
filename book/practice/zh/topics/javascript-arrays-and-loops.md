@@ -15,7 +15,7 @@ checked: 2026-12-24
 
 ### 说“第一个”，手却要去按零
 
-把这一段放进 `move.mjs`，在它所在的目录运行 `node move.mjs`。后面的例子各用各的，跑之前换掉前一段。
+把这一段放进 `move.mjs`，在它所在的文件夹里运行 `node move.mjs`。后面的例子各用各的，跑之前换掉前一段。
 
 ```js
 const box = ['tape', 'scissors', 'pen'];
