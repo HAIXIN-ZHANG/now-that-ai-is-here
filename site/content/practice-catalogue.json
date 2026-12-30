@@ -1126,17 +1126,17 @@
           {
             "name": "放心地改",
             "start": 6,
-            "end": 11
+            "end": 12
           },
           {
             "name": "和别人一起改",
-            "start": 12,
-            "end": 18
+            "start": 13,
+            "end": 19
           },
           {
             "name": "出事了怎么办",
-            "start": 19,
-            "end": 19
+            "start": 20,
+            "end": 20
           }
         ]
       },
@@ -1206,6 +1206,12 @@
           "title": "合到一半，不想合了",
           "level": "beginner",
           "advice": "later"
+        },
+        {
+          "id": "git-stash",
+          "title": "git stash：手上没做完，先去修别的",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "git-07-remote",

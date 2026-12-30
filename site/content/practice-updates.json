@@ -3,6 +3,7 @@
     {
       "date": "2027-01-01",
       "new": [
+        "git-stash",
         "command-line-find-a-line-with-grep-and-jq",
         "command-line-ssh-keys",
         "command-line-homebrew-and-winget"
@@ -531,6 +532,7 @@
     "git-merge-branch": "steps:b632df code:e52ad5 goals:fc7793 facts:ea0c71",
     "git-06-conflicts": "steps:29a657 code:e6d19d goals:22c70a facts:4b2197",
     "git-merge-abort": "steps:cacde8 code:a048a3 goals:27540f facts:b4e6ee",
+    "git-stash": "steps:ef904d code:6db7e1 goals:e48e86 facts:682fa7",
     "git-07-remote": "steps:6fee56 code:2ae19c goals:a2234a facts:8eb15f",
     "git-github-pages": "steps:67a1c1 code:a5c8c4 goals:08008c facts:04bd2b",
     "git-pull": "steps:eb3322 code:f3a5e7 goals:70e5d2 facts:efca2c",
