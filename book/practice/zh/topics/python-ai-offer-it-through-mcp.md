@@ -554,7 +554,7 @@ uv run python -m app.load
 
 第一次要下载几个包和一个数据库镜像，镜像约 700 MB，都不花钱。
 
-这一份是缩小的：只有搜索。`pretend_login.py` 假装是公司的统一登录，`uv run pretend_login.py chen` 会印出一张十分钟的 token；它造的钥匙在 `keys` 里，不进 Git。`try_it.py` 假装是客服组的工具。三个人：`tang` 老唐是师傅，`min` 阿敏在客服，`chen` 陈姐在办公室。
+这一份是缩小的：只有搜索。`pretend_login.py` 假装是公司的统一登录，`uv run pretend_login.py chen` 会印出一张十分钟的 token；它造的密钥在 `keys` 里，不进 Git。`try_it.py` 假装是客服组的工具。三个人：`tang` 老唐是师傅，`min` 阿敏在客服，`chen` 陈姐在办公室。
 
 ### 跳过小题
 
@@ -607,9 +607,9 @@ MCP 从头学（看“自己写一个 MCP server”）、JWT 从头学（看“J
 - 先讲：先不碰 server，只写一个类，一个方法：`async def verify_token(self, token) -> AccessToken | None`，不对就回 `None`。
 - 必讲五样：签名、`iss` 谁签的、`aud` 发给谁、`exp` 到几点、`sub` 是谁。用 `jwt.decode`，前四样它替你查，前提是都交代了。
 - 提示：① `algorithms=["ES256"]` 写死，不照 token 自己写的那种来，它可以写“不用签名”。 ② `options={"require": ["exp", "iss", "aud", "sub"]}`，少一样就不收；不写这句，没有期限的 token 也会过。 ③ 接 `jwt.InvalidTokenError`，记下是哪一种错，不要把 token 记进日志，捡到的人就能用。
-- 同一个章，还是一对钥匙，让他选。同一个章（HS256）少管一样东西，可是我们也签得出来，日志里就说不清是谁签的；一对钥匙（ES256），我们丢了什么都不要紧。登录是别的组管的，用一对。
+- 同一个章，还是一对密钥，让他选。同一个章（HS256）少管一样东西，可是我们也签得出来，日志里就说不清是谁签的；一对密钥（ES256），我们丢了什么都不要紧。登录是别的组管的，用一对。
 - 真的公司，公钥从登录那边的网址去拿，会换，要认得新旧两把。这里放成一个文件，写进 PR 的“没动什么”。
-- 六张怎么来：`uv run pretend_login.py chen`；加 `--minutes -1`；加 `--for http://127.0.0.1:8000/bookings`；换个空文件夹再造一对钥匙来签；`jwt.encode(…, None, algorithm="none")`；乱打几个字母。
+- 六张怎么来：`uv run pretend_login.py chen`；加 `--minutes -1`；加 `--for http://127.0.0.1:8000/bookings`；换个空文件夹再造一对密钥来签；`jwt.encode(…, None, algorithm="none")`；乱打几个字母。
 - 过关前问：回给对方的 401 里，要不要写清楚是过期还是发错了地方？
 - 参考答案：对方只要知道要重新拿一张。细的原因记在我们自己这边，阿敏来问的时候查得到。
 
@@ -836,7 +836,7 @@ def test_a_good_token_gets_past_the_door(keys):
 
 
 def test_everything_else_stops_at_the_door(keys, tmp_path):
-    make_keys(tmp_path)  # 别人自己造的一对钥匙
+    make_keys(tmp_path)  # 别人自己造的一对密钥
     bad = {
         "没带": "",
         "乱写的": "abc",
