@@ -169,7 +169,7 @@ console.log(course.name, '加两个位子以后：', course.seats + 2);
 
 1. （第 1 步）`const course: Course = await response.json()`，这里真的检查了吗？
 2. （第 2 步）返回类型写成 `value is Course`，是什么意思？
-3. （第 3 步）服务器回了 500，`fetch` 会抛出错误吗？
+3. （第 3 步）服务器在维护，回了 503 和一张网页，不看 `ok` 就读 `json()`，会怎样？
 
 ### 学完能做到
 
@@ -227,7 +227,7 @@ console.log(course.name, '加两个位子以后：', course.seats + 2);
 
 1. 没有，只是你自己说它是。
 2. 给回 `true` 的话，TypeScript 就把它当成 `Course`。
-3. 不会。连不上才会抛，500 要自己看 `ok`。
+3. `fetch` 不抛，读的时候才抛，只说 JSON 读不懂，看不出是服务器的事。先看 `ok`。
 
 ### 常见错误（只给 AI 看）
 

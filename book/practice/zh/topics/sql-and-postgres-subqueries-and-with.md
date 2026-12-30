@@ -154,8 +154,8 @@ INSERT INTO signups (course_id, student, people, phone) VALUES
 ### 跳过小题
 
 1. （第 1 步）`WHERE price > avg(price)` 为什么不行？
-2. （第 2 步）`NOT IN` 后面的名单里有一个 `NULL`，会怎样？
-3. （第 3 步）`WITH` 起了名字的那张小表，下一句还能用吗？
+2. （第 2 步）`NOT IN` 后面的名单一行也没有，会查出几行？
+3. （第 3 步）`WITH a AS (…), b AS (…)`，`a` 里面能用 `b` 吗？
 4. （第 4 步）算“每门课收入的平均”，没人报的课要不要算进去？
 
 ### 学完能做到
@@ -242,8 +242,8 @@ INSERT INTO signups (course_id, student, people, phone) VALUES
 ### 跳过小题的答案（只给 AI 看）
 
 1. `WHERE` 一行一行筛的时候，还没有平均。放进子查询里先算好。
-2. 一行也查不到。改用 `NOT EXISTS`。
-3. 不能，只在这一句里有。
+2. 全部。没有一个要躲开的，每一行都算不在里面。
+3. 不能，只有后面的能用前面的。
 4. 看问的是什么，先问清楚。算进去，平均会低一些。
 
 ### 常见错误（只给 AI 看）

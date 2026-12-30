@@ -126,12 +126,12 @@ checked: 2026-12-29
 
 ### 起始代码
 
-这个主题不写代码，在控制台里做，地区选 `us-east-1`。第 1 步之前，练习身份要临时加两份权限。请对方在一个无痕窗口里登录管理员身份来加（用“开账号”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步）。**加之前，先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
+这个主题不写代码，在控制台里做，地区选 `us-east-1`。第 1 步之前，练习身份要临时加两份权限。请对方在一个无痕窗口里登录管理员身份来加（用“开账号”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步）。**加之前，先把练习身份 Permissions 里现有的几条抄进表，附加的（Directly）和内联的（Inline）都抄。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
 
 | 临时加的权限 | 为什么要 | 什么时候收回 |
 |---|---|---|
 | `AmazonEC2FullAccess` | 看和改网络、开机器、删除 | 清理那几样都确认删掉以后 |
-| 内联权限 `practice-network-批号`，内容在下面 | 从网页连进私网的机器；只许开 `t3.micro`；不许建 NAT 网关 | 同上 |
+| 内联权限 `practice-network-批号`，内容在下面 | 从网页连进私网里名字叫 `practice-app-批号` 的那台；只许开 `t3.micro`；不许建 NAT 网关；上面那份带来的几样服务，只许在 `us-east-1` 用 | 同上 |
 
 ```json
 {
@@ -146,7 +146,9 @@ checked: 2026-12-29
       "Effect": "Allow",
       "Action": "ec2-instance-connect:SendSSHPublicKey",
       "Resource": "arn:aws:ec2:us-east-1:*:instance/*",
-      "Condition": { "StringEquals": { "ec2:osuser": "ec2-user" } }
+      "Condition": {
+        "StringEquals": { "ec2:osuser": "ec2-user", "aws:ResourceTag/Name": "practice-app-批号" }
+      }
     },
     {
       "Effect": "Allow",
@@ -164,12 +166,20 @@ checked: 2026-12-29
       "Effect": "Deny",
       "Action": "ec2:CreateNatGateway",
       "Resource": "*"
+    },
+    {
+      "Effect": "Deny",
+      "Action": ["ec2:*", "elasticloadbalancing:*", "autoscaling:*", "cloudwatch:*"],
+      "Resource": "*",
+      "Condition": { "StringNotEquals": { "aws:RequestedRegion": "us-east-1" } }
     }
   ]
 }
 ```
 
-用 Google、GitHub 账号登录的那种新账户，不用加这两份，就用自己的身份，也就没有最后两道保险，按钮多看一眼再点。地区用 AWS 给的那个，`us-east-1` 都换掉。
+里面的 `批号` 也要换掉。照实跟他说：这不是账单上限。开几台、硬盘多大、在这个地区里动别的东西，它都不管，还是要靠那张表和当天删。这份内容照官方文档写的，没有在真的 AWS 上试过；哪一步说没有权限，先停，对一对地区和机器的名字，别为了过去就把限制删掉。
+
+用 Google、GitHub 账号登录的那种新账户，不用加这两份，就用自己的身份，也就没有这几条限制，按钮多看一眼再点。地区用 AWS 给的那个，`us-east-1` 都换掉。
 
 ### 跳过小题
 
@@ -189,7 +199,7 @@ checked: 2026-12-29
 
 ### 依据
 
-[AWS：公网子网和私网子网](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html)、[AWS：默认的 VPC 里有什么](https://docs.aws.amazon.com/vpc/latest/userguide/default-vpc-components.html)、[AWS：安全组的规则](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html)、[AWS：NAT 网关](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html)、[AWS：S3 的网关入口](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)、[AWS：建 Instance Connect 的入口](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-ec2-instance-connect-endpoints.html)、[AWS：用它连机器](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-using-eice.html)、[AWS：它的安全组怎么设](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/eice-security-groups.html)、[AWS：它要哪些权限](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/permissions-for-ec2-instance-connect-endpoint.html)、[AWS：删掉它](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/delete-ec2-instance-connect-endpoint.html)、[AWS：删子网](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-deleting.html)、价格：[EC2](https://aws.amazon.com/ec2/pricing/on-demand/)、[NAT 网关和公网 IPv4](https://aws.amazon.com/vpc/pricing/)、[硬盘](https://aws.amazon.com/ebs/pricing/)
+[AWS：公网子网和私网子网](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html)、[AWS：默认的 VPC 里有什么](https://docs.aws.amazon.com/vpc/latest/userguide/default-vpc-components.html)、[AWS：安全组的规则](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html)、[AWS：连机器的权限能按标签限](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2instanceconnect.html)、[AWS：只许在一个地区](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html)、[AWS：NAT 网关](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html)、[AWS：S3 的网关入口](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)、[AWS：建 Instance Connect 的入口](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-ec2-instance-connect-endpoints.html)、[AWS：用它连机器](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-using-eice.html)、[AWS：它的安全组怎么设](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/eice-security-groups.html)、[AWS：它要哪些权限](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/permissions-for-ec2-instance-connect-endpoint.html)、[AWS：删掉它](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/delete-ec2-instance-connect-endpoint.html)、[AWS：删子网](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-deleting.html)、价格：[EC2](https://aws.amazon.com/ec2/pricing/on-demand/)、[NAT 网关和公网 IPv4](https://aws.amazon.com/vpc/pricing/)、[硬盘](https://aws.amazon.com/ebs/pricing/)
 
 安全复核（2026-12-28）：[查创建记录](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html)、[终止后核盘](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html)。
 
@@ -214,9 +224,9 @@ checked: 2026-12-29
 - **安全组：** 对上 `sg-` 编号，先删 `practice-app-批号`，再删 `practice-door-批号`。前者的规则提到了后者，所以有先后。
 - **子网和路由表：** 对上编号，先删子网 `practice-private-批号`，再删同名的路由表。默认的 VPC、子网和主路由表都不要动，后面的主题还用。
 - **NAT 网关和固定 IP：** VPC → NAT gateways 和 Elastic IPs，这次都没有建过，看一眼就好。里面有东西，也不是这次的，它可能正在收钱，也可能有人在用：记下来，去问，不删。
-- **换个地方再查一遍：** 在管理员窗口搜 AWS Global View，看所有地区的 Instances、Volumes、NAT gateways 和 Elastic IPs，表上的都没有了才算。不认识的记下来，不删。它在 Firefox 的隐私窗口里打不开，换 Chrome、Edge 或 Safari。
+- **换个地方再查一遍：** 在管理员窗口搜 AWS Global View，看所有地区的 Instances、Volumes、NAT gateways 和 Elastic IPs。表上那台写着 Terminated，或者已经不在了；那块硬盘不在了，就算完。不认识的记下来，不删。它在 Firefox 的隐私窗口里打不开，换 Chrome、Edge 或 Safari。
 - **收回权限：** 以上都确认了，在管理员窗口里，从练习身份上移除 `AmazonEC2FullAccess`，删掉内联权限 `practice-network-批号`。剩下的几条，要和开头抄的一样。
-- **确认真的收回了：** 等几秒，在练习窗口的 CloudShell 里运行 `aws ec2 describe-vpcs --region us-east-1`，应该是没有权限（`UnauthorizedOperation`）。然后退出管理员身份。
+- **确认真的收回了：** 等几秒，在练习窗口的 CloudShell 里运行 `aws ec2 describe-vpcs --region us-east-1`，应该是没有权限（`UnauthorizedOperation`）。这只证明看不了网络。再回到管理员窗口，刷新练习身份的 Permissions，附加的和内联的一条条念，跟开头抄的一样，才算收完。然后退出管理员身份。
 - **账单：** 数据会晚到，隔天看一次，过两三天再看一次，都用管理员身份。免费方案看额度还掉不掉，付费方案看 EC2 那几行。删没删，以列表里看到的为准。
 - **用 Google、GitHub 账号登录的新账户：** 没加过权限，收回和确认收回那两条跳过；别的都用自己的身份做，账单和额度在 AWS Settings 的 Billing 里。
 

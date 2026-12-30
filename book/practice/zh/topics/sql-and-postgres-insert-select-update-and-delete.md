@@ -155,10 +155,10 @@ INSERT INTO signups (course_id, student, people, phone) VALUES
 
 ### 跳过小题
 
-1. （第 1 步）添完一行，怎么拿到数据库发给它的编号？
+1. （第 1 步）一句 `INSERT` 添了三行，后面跟着 `RETURNING id`，回来几个编号？
 2. （第 3 步）`UPDATE signups SET people = 1;` 会改几行？
-3. （第 3 步）`UPDATE 0` 是成功还是失败？
-4. （第 4 步）取消“小林”的报名，条件写 `student = '小林'` 行不行？
+3. （第 3 步）人数本来就是 1，又改成 1。回来的是 `UPDATE 0` 还是 `UPDATE 1`？
+4. （第 4 步）一家三口留的是同一个电话，照电话去删其中一个人的报名，会删掉几条？
 
 ### 学完能做到
 
@@ -229,10 +229,10 @@ INSERT INTO signups (course_id, student, people, phone) VALUES
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. `INSERT … RETURNING id`。
+1. 三个，每添一行念一个。
 2. 每一行都改。
-3. 命令成功了，可一行也没改到，要自己判断。
-4. 不行，他有两条，会一起删掉。先查，再用那一条的编号。
+3. `UPDATE 1`。它数的是条件对上了几行，不管值变没变。
+4. 三条，照电话认不出是谁。先查，再用那一条的编号。
 
 ### 常见错误（只给 AI 看）
 

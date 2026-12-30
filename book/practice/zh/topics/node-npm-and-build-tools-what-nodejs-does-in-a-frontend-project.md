@@ -127,7 +127,7 @@ console.log('Node.js 版本：', process.version);
 
 ### 跳过小题
 
-1. （第 1 步）`document` 在 Node.js 里有没有？为什么？
+1. （第 1 步）`alert('好了')` 放进 Node.js 里跑，会怎样？为什么？
 2. （第 2 步）怎样先看一眼有没有某样东西，再去用它？
 3. （第 3 步）TypeScript 检查、打包、装包，这三件事在谁的电脑上做？
 
@@ -177,7 +177,7 @@ console.log('Node.js 版本：', process.version);
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. 没有。Node.js 手里没有网页。
+1. 报 `alert is not defined`。它是浏览器给的，Node.js 里没有。
 2. `typeof 名字 === 'undefined'`。
 3. 写代码的人那里，或者自动检查的服务器上。用户不做。
 

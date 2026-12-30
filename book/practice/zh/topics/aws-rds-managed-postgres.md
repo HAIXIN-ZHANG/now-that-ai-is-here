@@ -125,7 +125,7 @@ checked: 2026-12-29
 
 **先看账户里有没有别的数据库：** 请管理员在 AWS Global View 看所有已启用地区的 DB instances 和 DB clusters。缺权限、加载不全、看不出是否覆盖齐，都按不确定处理，先别动手。有任何一个，就不加权限，这个主题改成看着讲。
 
-一个都没有，再给练习身份临时加两份权限。**加之前，先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
+一个都没有，再给练习身份临时加两份权限。**加之前，先把练习身份 Permissions 里现有的几条抄进表，附加的（Directly）和内联的（Inline）都抄。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
 
 | 临时加的权限 | 为什么要 | 什么时候收回 |
 |---|---|---|
@@ -243,7 +243,7 @@ checked: 2026-12-29
 - **安全组：** 对上 `sg-` 编号，先删数据库用的 `practice-db-批号`，再删 `practice-client-批号`。前者的规则提到了后者，所以有先后。说还被用着，等几分钟再试。
 - **换个地方再查一遍：** 在管理员窗口搜 AWS Global View，看所有地区的 DB instances、DB clusters、Security groups 和 Network interfaces，表上的都没有了。不认识的记下来，不删。它在 Firefox 的隐私窗口里打不开，换 Chrome、Edge 或 Safari。
 - **收回权限：** 以上都确认了，在管理员窗口里，从练习身份上移除 `AmazonRDSFullAccess`，删掉内联权限 `practice-rds-批号`。剩下的几条，要和开头抄的一样。
-- **确认真的收回了：** 等几秒，在普通的 CloudShell 里运行 `aws rds describe-db-instances --region us-east-1`，应该是没有权限（`AccessDenied`）。然后退出管理员身份。
+- **确认真的收回了：** 等几秒，在普通的 CloudShell 里运行 `aws rds describe-db-instances --region us-east-1`，应该是没有权限（`AccessDenied`）。这只证明看不了数据库。再回到管理员窗口，刷新练习身份的 Permissions，附加的和内联的一条条念，跟开头抄的一样，才算收完。然后退出管理员身份。
 - **密码：** 密码管理器里那一条也删掉，它已经打不开任何东西了。
 - **账单：** 数据会晚到，隔天看一次，过两三天再看一次，都用管理员身份。免费方案看额度还掉不掉，付费方案看 Relational Database Service 那几行。删没删，以列表里看到的为准。
 - **用 Google、GitHub 账号登录的新账户：** 没加过权限，收回和确认收回那两条跳过；别的都用自己的身份做，账单和额度在 AWS Settings 的 Billing 里。

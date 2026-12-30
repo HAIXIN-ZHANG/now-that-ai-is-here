@@ -151,7 +151,7 @@ INSERT INTO signups (course_id, student, people, phone) VALUES
 
 1. （第 1 步）物理没人报，用 `JOIN` 接起来，看得到它吗？
 2. （第 2 步）`FROM a LEFT JOIN b`，哪张表的行一个都不会少？
-3. （第 3 步）`LEFT JOIN` 后面，用 `WHERE` 筛右边那张表，会怎样？
+3. （第 3 步）`LEFT JOIN` 后面写 `WHERE courses.price > 100`，课在左边。没人报的课会因为这句丢掉吗？
 4. （第 4 步）一门课有两条报名，接起来以后，这门课占几行？
 
 ### 学完能做到
@@ -214,7 +214,7 @@ INSERT INTO signups (course_id, student, people, phone) VALUES
 
 1. 看不到，两边都有的才留下。
 2. 前面的 `a`。
-3. 右边没对上的那些会被筛掉，等于白用了 `LEFT JOIN`。条件想管“算不算一对”，就写进 `ON`。
+3. 不会因为没人报就丢。筛的是左边自己的价钱，那一格不空，贵过 100 的照样在。
 4. 两行。
 
 ### 常见错误（只给 AI 看）
