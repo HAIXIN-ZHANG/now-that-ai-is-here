@@ -7,10 +7,11 @@ export function ColumnNames({ names, month }: { names: readonly string[]; month:
   const bar = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
-    // One pixel of the bar leaves the watched area exactly while it is held at its place.
+    // One pixel of the bar leaves the watched area exactly while it is held at its place. The bottom of the screen is far
+    // outside that area: a bar cut by it would count as partly seen, and a jump to its place would then go unnoticed.
     const top = Math.ceil(parseFloat(getComputedStyle(bar.current!).top) || 0) + 1;
     const watch = new IntersectionObserver(([entry]) => setStuck(entry.intersectionRatio < 1 && entry.boundingClientRect.top < top),
-      { rootMargin: `-${top}px 0px 0px`, threshold: [0, 1] });
+      { rootMargin: `-${top}px 0px 100000px`, threshold: [0, 1] });
     watch.observe(bar.current!);
     return () => watch.disconnect();
   }, []);
