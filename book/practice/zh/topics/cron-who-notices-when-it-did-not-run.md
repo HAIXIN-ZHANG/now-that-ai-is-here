@@ -297,4 +297,4 @@ echo "UPDATE lesson_watch.job_runs SET finished_at = now(), rows = $rows WHERE i
 
 ### 下一个主题
 
-一件等一件，十几件连在一起，中间断了从哪儿接：把次序和重跑都交给 Airflow。
+这一组先到这里。挑一件你自己每天手工敲的，照这三个主题给它装上：自己跑，补得上，没跑有人知道。

@@ -4,8 +4,8 @@
     "js-practice": "`js-practice` 文件夹，专放小练习，没有就新建。做报名页的也在这里练，别放进 `course-signup`",
     "ts-signup": "`ts-signup` 文件夹。TypeScript 这一组都用它，没有的，AI 会带你建",
     "react-signup": "`react-signup` 文件夹。React、React 项目常用的东西、Design System 和前端测试这四组都用它，和 `course-signup` 分开放，没有的，AI 会带你建",
-    "signup-api": "`signup-api` 文件夹。Node.js 和 Express 这一组都用它，每个主题新建自己的文件，没有的，AI 会带你建",
-    "signup-db": "`signup-db` 文件夹。SQL 和 Postgres、设计表、数据仓库、dbt 这几组都用它，放写好的 SQL。没有的，先做“装 Postgres，连上去”，那里会带你建",
+    "signup-api": "`signup-api` 文件夹。Node.js 和 Express 这一组都用它，每个主题新建自己的文件；设计接口和 Prisma 的几个主题，也在里面各开一个小文件夹。没有的，AI 会带你建",
+    "signup-db": "`signup-db` 文件夹。SQL 和 Postgres、设计表、数据仓库、dbt、定时跑这几组都用它，放写好的 SQL。没有的，先做“装 Postgres，连上去”，那里会带你建",
     "docker-signup": "`docker-signup` 文件夹。Docker 这一组从写 Dockerfile 开始都用它，每个主题在里面新建一个小文件夹，没有的，AI 会带你建",
     "ci-signup": "`ci-signup` 文件夹，也是 GitHub 上一个公开的练习仓库。CI/CD 这一组都用它，没有的，AI 会带你建好、推上去",
     "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock、第一次调用、Strands 和比模型都用它",
@@ -14,7 +14,10 @@
     "fastapi-signup": "`fastapi-signup` 文件夹。FastAPI 这一组都用它，没有的，AI 会带你建",
     "room-desk": "`room-desk` 文件夹，订会议室的小系统。像上班一样做这一组都用它，没有的，AI 会带你造一个",
     "docs-assistant": "`docs-assistant` 文件夹，搬家公司的文件助手。这一组都用它，每个主题各造一份，AI 会带你造",
-    "repair-shop": "`repair-shop` 文件夹，修理铺的网站。真实网站里常有的这一组都用它，每个主题各造一份，AI 会带你造"
+    "repair-shop": "`repair-shop` 文件夹，修理铺的网站。真实网站里常有的这一组都用它，每个主题各造一份，AI 会带你造",
+    "alley-cinema": "`alley-cinema` 文件夹，巷尾电影院的网站。Next.js 这一组都用它，每个主题各造一份，AI 会带你造",
+    "alley-together": "`alley-together` 文件夹，巷尾电影院的网站和扫票机，放在同一个仓库里。AI 会带你造",
+    "alley-screens": "`alley-screens` 文件夹，巷尾电影院的两块屏。Tailwind 和“页面慢在哪”用它，每个主题各造一份，AI 会带你造"
   },
   "project": {
     "slug": "course-signup",
@@ -405,11 +408,14 @@
         "node-npm-and-build-tools",
         "react",
         "react-project-tools",
+        "nextjs",
+        "everyday-frontend",
         "node-and-express",
         "api-design",
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "prisma",
         "sign-in-and-permissions",
         "frontend-testing",
         "docker",
@@ -429,17 +435,17 @@
           {
             "name": "看得见的那一半",
             "start": 8,
-            "end": 14
+            "end": 16
           },
           {
             "name": "看不见的那一半",
-            "start": 15,
-            "end": 20
+            "start": 17,
+            "end": 23
           },
           {
             "name": "证明它能用，送到网上",
-            "start": 21,
-            "end": 26
+            "start": 24,
+            "end": 29
           }
         ]
       }
@@ -463,11 +469,14 @@
         "node-npm-and-build-tools",
         "react",
         "react-project-tools",
+        "nextjs",
+        "everyday-frontend",
         "node-and-express",
         "api-design",
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "prisma",
         "sign-in-and-permissions",
         "frontend-testing",
         "docker",
@@ -494,27 +503,27 @@
           {
             "name": "人看到和点到的地方",
             "start": 8,
-            "end": 14
+            "end": 16
           },
           {
             "name": "没有 AI 也完整的应用",
-            "start": 15,
-            "end": 24
+            "start": 17,
+            "end": 27
           },
           {
             "name": "再认识一种后端",
-            "start": 25,
-            "end": 26
+            "start": 28,
+            "end": 29
           },
           {
             "name": "把 AI 放进去，再看住它",
-            "start": 27,
-            "end": 32
+            "start": 30,
+            "end": 35
           },
           {
             "name": "也让它帮你写",
-            "start": 33,
-            "end": 33
+            "start": 36,
+            "end": 36
           }
         ]
       }
@@ -584,6 +593,8 @@
         "node-npm-and-build-tools",
         "react",
         "react-project-tools",
+        "nextjs",
+        "everyday-frontend",
         "design-systems",
         "accessibility",
         "frontend-testing"
@@ -604,12 +615,12 @@
           {
             "name": "页面多起来以后",
             "start": 11,
-            "end": 14
+            "end": 16
           },
           {
             "name": "谁来都能用，改了也不怕",
-            "start": 15,
-            "end": 17
+            "start": 17,
+            "end": 19
           }
         ]
       }
@@ -633,6 +644,7 @@
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "prisma",
         "sign-in-and-permissions",
         "mongodb-and-redis",
         "docker",
@@ -657,12 +669,12 @@
           {
             "name": "怎么答，记在哪，谁能改",
             "start": 11,
-            "end": 16
+            "end": 17
           },
           {
             "name": "送出去，看得住",
-            "start": 17,
-            "end": 21
+            "start": 18,
+            "end": 22
           }
         ]
       }
@@ -731,7 +743,8 @@
         "table-design",
         "pandas",
         "warehouse",
-        "dbt"
+        "dbt",
+        "cron"
       ],
       "overview": {
         "line": "报表上的数，敢不敢拿去跟银行对？",
@@ -754,7 +767,7 @@
           {
             "name": "明天还要对",
             "start": 10,
-            "end": 10
+            "end": 11
           }
         ]
       }
@@ -1137,12 +1150,12 @@
           {
             "name": "和别人一起改",
             "start": 13,
-            "end": 21
+            "end": 22
           },
           {
             "name": "出事了怎么办",
-            "start": 22,
-            "end": 22
+            "start": 23,
+            "end": 23
           }
         ]
       },
@@ -1264,6 +1277,12 @@
         {
           "id": "git-a-repositorys-own-rules",
           "title": "仓库自己的规矩：PR 模板、CODEOWNERS、受保护的分支",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "git-check-before-each-commit",
+          "title": "出门前照一眼：提交之前自动查一遍",
           "level": "intermediate",
           "advice": "common"
         },
@@ -2067,6 +2086,114 @@
       ]
     },
     {
+      "slug": "nextjs",
+      "name": "Next.js",
+      "field": "前端",
+      "overview": {
+        "line": "一页里，有的在服务器上跑，有的在客人手里跑。",
+        "stages": [
+          {
+            "name": "分清在哪里跑",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "不认识的人来用",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "坏了，搬走了",
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "nextjs-what-the-page-sends-out",
+          "title": "网页送出去了什么：哪些代码在服务器上跑",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "nextjs-what-can-be-old-and-what-cannot",
+          "title": "存着的会旧，不存的会慢：一页里分开放",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "nextjs-do-not-trust-the-form",
+          "title": "表单和服务器动作：客人填什么，都先别信",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "nextjs-who-guards-the-page",
+          "title": "登录和要登录的页面：看门的站在哪里",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "nextjs-slow-broken-and-missing",
+          "title": "慢了、断了、找不到：三种坏法，三种说法",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "nextjs-pack-once-run-anywhere",
+          "title": "打包一次，搬到哪里都能跑：Docker，和要不要单独的后端",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "everyday-frontend",
+      "name": "前端天天用的",
+      "field": "前端",
+      "overview": {
+        "line": "票价写了两份，蓝色有两个，海报要等十几秒。",
+        "stages": [
+          {
+            "name": "几个项目放一起",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "样式和组件",
+            "start": 2,
+            "end": 2
+          },
+          {
+            "name": "快慢",
+            "start": 3,
+            "end": 3
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "everyday-frontend-one-rule-written-once",
+          "title": "几个项目放在一起：pnpm workspaces，同一份规矩只写一处",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "everyday-frontend-class-names-written-in-full",
+          "title": "Tailwind CSS：类名要整个写出来，颜色只定一次",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "everyday-frontend-where-the-seconds-go",
+          "title": "页面慢在哪：先量出是哪一段，再动手",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
       "slug": "design-systems",
       "name": "Design System",
       "field": "前端",
@@ -2392,7 +2519,7 @@
           {
             "name": "写下来，别走样",
             "start": 5,
-            "end": 5
+            "end": 7
           }
         ]
       },
@@ -2422,10 +2549,22 @@
           "advice": "common"
         },
         {
+          "id": "api-design-dto-dont-hand-out-the-whole-row",
+          "title": "DTO：表里有的，不都给出去",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
           "id": "api-design-describe-an-api-with-openapi",
           "title": "用 OpenAPI 写接口说明",
           "level": "intermediate",
           "advice": "later"
+        },
+        {
+          "id": "api-design-one-contract-for-both-sides",
+          "title": "照着同一份说明，改了谁都知道",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -3134,6 +3273,46 @@
       ]
     },
     {
+      "slug": "prisma",
+      "name": "Prisma：表写在一处",
+      "field": "数据库",
+      "overview": {
+        "line": "你写下想要的样子，它去想怎么改，点头的还是你。",
+        "stages": [
+          {
+            "name": "先看它怎么改",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "查得少，改得齐",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "database-from-code-prisma-tables-and-the-first-migration",
+          "title": "Prisma：写下表的样子，看它怎么改",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "database-from-code-prisma-related-tables-and-only-what-you-need",
+          "title": "Prisma：有关系的表，只拿要用的",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "database-from-code-prisma-all-or-nothing",
+          "title": "Prisma：一起成，一起不成",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
       "slug": "mongodb-and-redis",
       "name": "MongoDB 和 Redis",
       "field": "数据库",
@@ -3214,7 +3393,7 @@
           "id": "pandas-join-two-tables-and-count-again",
           "title": "两张表接起来：接完再数一遍",
           "level": "intermediate",
-          "advice": "common"
+          "advice": "first"
         },
         {
           "id": "pandas-a-number-for-every-month",
@@ -3301,14 +3480,24 @@
         "line": "次序写在文件里，不用谁记得。",
         "stages": [
           {
-            "name": "排好先后",
+            "name": "搭起来",
             "start": 1,
-            "end": 1
+            "end": 2
           },
           {
-            "name": "跑完还要查",
-            "start": 2,
+            "name": "信得过",
+            "start": 3,
             "end": 4
+          },
+          {
+            "name": "越来越长以后",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "name": "和别人一起用",
+            "start": 7,
+            "end": 9
           }
         ]
       },
@@ -3336,6 +3525,76 @@
           "title": "彩排：拿几行假的，先算一遍",
           "level": "intermediate",
           "advice": "common"
+        },
+        {
+          "id": "dbt-incremental-only-what-is-new",
+          "title": "只算新来的：表越来越长以后",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-snapshots-keep-the-old-row",
+          "title": "给它拍张照：snapshot 记住以前的样子",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-docs-and-lineage-who-uses-this",
+          "title": "这一列是什么，谁在用：说明和上下游",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-contracts-agree-on-the-columns",
+          "title": "说好的那几列：一份数据合同",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-one-change-from-ticket-to-review",
+          "title": "合起来：改一个数，不惊动别人",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "cron",
+      "name": "定时跑：夜里没有人看着",
+      "field": "数据",
+      "overview": {
+        "line": "它没跑，也没有报错，因为没有人在那儿报。",
+        "stages": [
+          {
+            "name": "让它自己跑",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "漏了，断了",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "cron-the-first-nightly-job",
+          "title": "每晚两点，替你敲一句：第一个 cron",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "cron-missed-nights-one-day-at-a-time",
+          "title": "漏了三晚：一天一天地补",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "cron-who-notices-when-it-did-not-run",
+          "title": "没有消息：它没跑，谁会知道",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -3359,7 +3618,7 @@
           {
             "name": "几个一起开",
             "start": 4,
-            "end": 4
+            "end": 5
           }
         ]
       },
@@ -3385,6 +3644,12 @@
         {
           "id": "docker-run-an-app-and-its-database-with-compose",
           "title": "用 Compose 同时跑应用和数据库",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "docker-put-nginx-in-front-of-the-app",
+          "title": "传达室里的 Nginx：站在应用前面",
           "level": "intermediate",
           "advice": "common"
         }

@@ -253,4 +253,4 @@ export default function App() {
 
 ### 下一个主题
 
-去下一组《Design System》，让这些按钮和提示长得一样。
+去下一组《Next.js》，看看哪些代码在服务器上跑。不用它的，去《Design System》，让这些按钮和提示长得一样。

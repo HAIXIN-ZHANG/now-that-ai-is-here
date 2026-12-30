@@ -331,4 +331,4 @@ form.addEventListener('submit', async (event) => {
 
 ### 下一个主题
 
-用 OpenAPI 写接口说明：地址、回答和错误都定好了，写成一份人和程序都看得懂的单子。
+DTO：错的时候说什么，定好了。对的时候，表里那一整行，要不要都给出去？

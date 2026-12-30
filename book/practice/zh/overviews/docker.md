@@ -1,6 +1,6 @@
 ---
 id: docker
-checked: 2026-12-30
+checked: 2026-12-31
 ---
 ## 全貌 · Docker
 
@@ -26,6 +26,7 @@ checked: 2026-12-30
 - **环境变量：** 开容器的时候交给它的设置，例如数据库在哪里。
 - **数据卷（volume）：** 放在容器外面的一块地方，容器扔了，里面的东西还在。
 - **Compose：** 一个文件，写清要开哪几个容器、它们怎么连。
+- **Nginx：** 站在报名程序前面接客人。网页和图片它自己给，别的往后转。
 
 ### 讲的顺序
 
@@ -37,6 +38,7 @@ checked: 2026-12-30
 | 4 | 同一个镜像，在自己电脑上和在前台，要连的数据库不一样。不同的，开的时候再给 | 数据库的密码能不能写进 Dockerfile？ |
 | 5 | 程序在容器里开好了，外面还是进不来。里面要肯接外面来的，外面也要开一个口 | 浏览器打不开，容器却好好地跑着，先查哪两处？ |
 | 6 | 报名程序和数据库是两个容器。用 Compose 写在一起，按名字互相找，还要等数据库真的能用了再开程序 | 报名程序说连不上 `localhost` 上的数据库，数据库明明开着，为什么？ |
+| 7 | 外面的人先见到 Nginx。它自己也会说话：太大的不收，后面没有人接，它就说 502 | 早上八点，家长看到 502。话是谁说的，先去看哪一边？ |
 
 ### 答案要点（只给 AI 看）
 
@@ -46,6 +48,7 @@ checked: 2026-12-30
 4. 不能。拿到镜像的人能把它翻出来，换一次密码还得重做镜像。
 5. 程序是不是只听容器自己那边；开容器的时候有没有把口接到外面。
 6. 在容器里，`localhost` 是这个容器自己，数据库在另一个容器里。要用 Compose 里写的那个名字去找。
+7. Nginx 说的，意思是它去敲报名程序的门，没有敲开。先看报名程序还在不在，再看 Nginx 敲的地址对不对。
 
 ### 容易误会的地方（只给 AI 看）
 
@@ -61,4 +64,4 @@ checked: 2026-12-30
 
 ### 依据
 
-[Docker：容器是什么](https://docs.docker.com/learn/content/what-is-a-container/)、[数据卷](https://docs.docker.com/engine/storage/volumes/)、[把端口接到外面](https://docs.docker.com/engine/network/port-publishing/)、[Compose：互相怎么找](https://docs.docker.com/compose/how-tos/networking/)、[Compose：谁先开](https://docs.docker.com/compose/how-tos/startup-order/)
+[Docker：容器是什么](https://docs.docker.com/learn/content/what-is-a-container/)、[数据卷](https://docs.docker.com/engine/storage/volumes/)、[把端口接到外面](https://docs.docker.com/engine/network/port-publishing/)、[Compose：互相怎么找](https://docs.docker.com/compose/how-tos/networking/)、[Compose：谁先开](https://docs.docker.com/compose/how-tos/startup-order/)、[Nginx：新手指南](https://nginx.org/en/docs/beginners_guide.html)
