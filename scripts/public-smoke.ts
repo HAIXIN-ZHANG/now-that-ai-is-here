@@ -357,7 +357,7 @@ export async function smokePublicRelease({ url, commit }: { url?: string | URL; 
     const response = await globalThis.fetch(destination, {
       redirect: 'error', cache: 'no-store', signal: globalThis.AbortSignal.any([deadline, globalThis.AbortSignal.timeout(10_000)]),
     });
-    assert.equal(response.status, status, `${route}: unexpected HTTP status`);
+    assert.equal(response.status, status, `${route}: unexpected HTTP status ${response.status}`);
     assert.match(response.headers.get('content-type') || '', type, `${route}: unexpected content type`);
     return response;
   }
