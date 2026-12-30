@@ -1380,6 +1380,15 @@
     "linux-server-keep-it-running-with-systemd": "Keep a program running: somebody to pick it up, and back after a restart",
     "watch-a-system-what-to-measure": "Which numbers to measure: the monitor’s green and customers can’t book",
     "watch-a-system-logs-you-can-search": "Logs you can search: no more “Something went wrong!!!”",
-    "watch-a-system-an-alert-worth-waking-up-for": "An alert worth waking up for: thirty nights, and twenty-nine of them for nothing"
+    "watch-a-system-an-alert-worth-waking-up-for": "An alert worth waking up for: thirty nights, and twenty-nine of them for nothing",
+    "signup-last-seat-put-it-together": "Put it together: the last place",
+    "signup-letters-put-it-together": "Put it together: you’re in, and the letter gets there",
+    "signup-restore-put-it-together": "Put it together: the list is gone, and you get it back",
+    "signup-half-the-money-put-it-together": "Put it together: half the money",
+    "signup-ten-times-put-it-together": "Put it together: ten times the people",
+    "signup-explain-it-put-it-together": "Put it together: explain it to the person who decides",
+    "watch-a-system-the-first-half-hour": "The first half hour: decide who’s leading, then go and look",
+    "watch-a-system-write-it-down-without-blame": "Write it down without looking for who: why it seemed fine at the time",
+    "watch-a-system-prometheus-and-grafana": "Prometheus and Grafana: keep the numbers, then draw the line"
   }
 }
