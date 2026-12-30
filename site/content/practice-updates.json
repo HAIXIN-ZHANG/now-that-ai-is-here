@@ -578,7 +578,7 @@
     "command-line-path-why-a-command-isnt-found": "steps:20d828 code:283693 goals:368663 facts:15664f",
     "command-line-homebrew-and-winget": "steps:99566e code:ef319d goals:45fab3 facts:7aaa57",
     "command-line-what-environment-variables-are": "steps:1ae242 code:460b35 goals:1e893b facts:2f75f3",
-    "command-line-ssh-keys": "steps:5205ff code:f6d2cc goals:38c9aa facts:87bfc5",
+    "command-line-ssh-keys": "steps:9976a0 code:f6d2cc goals:38c9aa facts:87bfc5",
     "command-line-a-port-is-taken": "steps:0e644a code:b27df5 goals:296f7c facts:88cfc8",
     "command-line-find-a-line-with-grep-and-jq": "steps:6da132 code:013c77 goals:060702 facts:acad47",
     "learning-with-ai-ask-a-question-it-can-answer-well": "steps:ede642 code:fecbcc goals:0d9b2e facts:fae1c3",
