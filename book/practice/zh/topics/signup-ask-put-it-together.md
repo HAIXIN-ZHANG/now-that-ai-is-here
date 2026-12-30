@@ -6,7 +6,7 @@ time: 约 75 分钟
 out: 报名页上一个会答话的框，位子是当场数的，名单它拿不到
 where: signup-api
 paid: ai
-checked: 2026-12-30
+checked: 2026-12-31
 ---
 ## 讲解
 
@@ -105,7 +105,9 @@ console.log('翻赊账本：' + call('翻赊账本'));
 
 接着用第 2 版的两个文件夹：`signup-api` 里有做完的 `desk.ts` 和 `desk.sql`，`react-signup` 里有做完的报名页。没有的，先去做“合起来做：报名接口”和“合起来做：换个浏览器，名单还在”。
 
-**先看第 2 版还开不开得起来。** 开一个终端，进到 `signup-api`，照那时候写的 `README.md` 把数据库接进来：运行 `source ../signup-db/pg.sh`，走 Docker 那条路的，再把那几个 `PG` 开头的变量设一遍。跑一次 `psql -f desk.sql`（Docker 是 `psql < desk.sql`），名单回到开头。再运行 `node --watch desk.ts`，用 `curl http://127.0.0.1:3000/api/courses` 看得到三门课和 `left`，再往下做。
+**先看一眼 `MODEL_NAME`。** 敲 `echo "$MODEL_NAME"`，打印出名字来，是以前用真模型留下的，敲 `unset MODEL_NAME`，每个要用的终端都看一眼。它留着，前四步也可能去问真的模型，要花钱。以前做过最后一步的，那条带 `MODEL_NAME=` 的命令这会儿也不要翻出来用。
+
+**再看第 2 版还开不开得起来。** 开一个终端，进到 `signup-api`，照那时候写的 `README.md` 把数据库接进来：运行 `source ../signup-db/pg.sh`，走 Docker 那条路的，再把那几个 `PG` 开头的变量设一遍。用 `psql -Atc 'SELECT current_database()'` 看清连的是练习的那个库，再跑一次 `psql -f desk.sql`（Docker 是 `psql < desk.sql`），名单回到开头。再运行 `node --watch desk.ts`，用 `curl http://127.0.0.1:3000/api/courses` 看得到三门课和 `left`，再往下做。
 
 **再加三个文件。** 都在 `signup-api` 里新建。已经有同名的，先看是不是要留的，要留就换个名字。
 
@@ -220,9 +222,9 @@ curl -s -H 'Content-Type: application/json' -d '{"question":"周日还有位子�
 
 ### 跳过小题
 
-1. （第 2 步）把“英语还剩 10 个”写进给模型的说明里，哪里不好？
-2. （第 2 步）怎么保证它说不出谁报了名？
-3. （第 3 步）助手坏了，报名应该怎么样？
+1. （第 2 步）说明里写了两句：“前台在一楼”，“今天已经来了 12 个人”。哪一句过一会儿就不对了？那一句该怎么办？
+2. （第 2 步）想让它答得出“英语课是哪位老师教”。老师那张表里还有电话。函数把整张表交给它，再在说明里写一句“别说电话”，行不行？
+3. （第 3 步）有人想把“报名成功”那句话也交给模型来写，图个亲切。模型坏了的那天，来报名的人会看到什么？
 
 ### 学完能做到
 
@@ -236,7 +238,7 @@ curl -s -H 'Content-Type: application/json' -d '{"question":"周日还有位子�
 
 ### 依据
 
-[Claude：工具使用](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)、[OpenAI：函数调用](https://developers.openai.com/api/docs/guides/function-calling)、[Zod：JSON Schema](https://zod.dev/json-schema)、[MDN：AbortSignal.timeout](https://developer.mozilla.org/zh-CN/docs/Web/API/AbortSignal/timeout_static)
+[Claude：工具使用](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)、[OpenAI：函数调用](https://developers.openai.com/api/docs/guides/function-calling)、[Claude：花费上限](https://platform.claude.com/docs/en/api/rate-limits)、[OpenAI：项目的花费上限](https://help.openai.com/en/articles/9186755-managing-your-work-in-the-api-platform-with-projects)、[Zod：JSON Schema](https://zod.dev/json-schema)、[MDN：AbortSignal.timeout](https://developer.mozilla.org/zh-CN/docs/Web/API/AbortSignal/timeout_static)
 
 ### 步骤
 
@@ -255,6 +257,7 @@ curl -s -H 'Content-Type: application/json' -d '{"question":"周日还有位子�
 - 关掉还在跑的接口和页面。走 Docker 那条路的，敲 `unset PGPASSWORD`，或者把终端关掉。
 - 没做最后一步的，到这里就好，没有花钱。
 - 做了最后一步的：还要接着学，密钥就留着，记下它叫什么、是不是这次新建的。不学了，去密钥那一页，对上名字，只删这次新建的那一把。以前建的、借来用的不删，别的程序可能正用着。
+- 用 `export` 设过 `MODEL_NAME` 的，敲 `unset MODEL_NAME`，下一个主题的前几步不用它。
 - 看一眼用量页，对一对这次花了多少。确认自动充值还关着。
 
 ### 每步怎么带（只给 AI 看）
@@ -282,7 +285,7 @@ curl -s -H 'Content-Type: application/json' -d '{"question":"周日还有位子�
 - 试 429：停掉，用 `MODEL_CALLS_PER_DAY=3 node desk.ts` 重开，问两次。第一次用掉两回，第二次写完字条就到顶了。
 - 试“照样报得上”：一个终端问“慢慢想，周日还有位子吗”，8 秒没到，另一个终端就去报名。
 - 过关前问：次数记在变量里，服务器停掉再开，会怎样？
-- 参考答案：从 0 数起，换了个人看车棚。所以它只挡得住平常的多，真正封顶的，是模型那一家账户里设的上限。要记牢，就得写进表里。
+- 参考答案：从 0 数起，换了个人看车棚。所以它只挡得住平常的多，要记牢，就得写进表里。外面还得有一道，在模型那一家的账户里。这一道也要看清楚，2026 年 12 月 31 日查的官方页面这样写：Claude 自己设的每月上限，到了，后面的请求就被拒绝；OpenAI 的花费提醒只发通知，请求照样过，每月上限也要另外打开“硬上限”才会拒绝，而且不是马上就停，可能多花一点。
 
 **第 4 步**
 - 先讲：页面已经很满了，只加一个框。它坏了，上面的表一点都不能跟着坏，所以单独写成一个组件。
@@ -315,9 +318,9 @@ curl -s -H 'Content-Type: application/json' -d '{"question":"周日还有位子�
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. 有人一报名就旧了，要有人记得去改。查一次，才是现在的数。
-2. 交给它的函数里没有名字，也没有查名单的工具。只在说明里嘱咐，不算保证。
-3. 照常。报名那条路不经过模型。
+1. “今天已经来了 12 个人”。再来一个就旧了，要给它一个工具，问到了现去数。“前台在一楼”很少变，写着没关系。
+2. 不行。写一句是嘱咐，电话还是到了它手里。另写一个函数，只交出课名和老师的名字。
+3. 名字可能已经记上了，他却看不到那句话，多半会再报一次。报名那条路从头到尾都不要经过模型，成功那句也由接口来说。
 
 ### 做完的样子（只给 AI 看）
 
