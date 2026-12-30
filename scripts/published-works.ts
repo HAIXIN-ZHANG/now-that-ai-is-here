@@ -7,7 +7,9 @@ requireShelf('book/shelf', work);
 clearAbandonedPreview();
 
 const view = publishedView(register);
-const practiceOpen = catalogue.project.topics.every(item =>
+// The English front door needs version 1 of the project and no more, as in practice-opening.ts.
+const firstVersion = catalogue.project.topics.slice(0, catalogue.project.versions[0]!.stages!.at(-1)!.end);
+const practiceOpen = firstVersion.every(item =>
   existsSync('book/practice/en/topics/' + (typeof item === 'string' ? item : item.id) + '.md'));
 
 // Everything in site/public is copied to the site as it is, so a draft's pictures cannot wait there.

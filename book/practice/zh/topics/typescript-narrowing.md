@@ -7,6 +7,124 @@ out: 一个成功和失败都说得对的报名结果
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+晚上九点，门铃响了。你穿着睡衣，先凑到猫眼上看了一眼。
+
+送水的，去把空桶拎过来。楼下邻居，多半是来借东西的。要是没看就隔着门喊“空桶在这儿呢”，邻居手里那根葱，都不知道该不该开口借。
+
+### 没看就喊
+
+存成 `door.ts`，放在 `ts-notes` 里，也就是《为什么要类型，怎么跑起来》开头建的那个：
+
+```ts
+type Visitor =
+  | { who: 'water'; bottles: number }
+  | { who: 'neighbour'; borrow: string };
+
+function answer(visitor: Visitor) {
+  return `空桶 ${visitor.bottles} 个，给你`;
+}
+
+console.log(answer({ who: 'water', bottles: 2 }));
+console.log(answer({ who: 'neighbour', borrow: '葱' }));
+```
+
+```text
+$ node door.ts
+空桶 2 个，给你
+空桶 undefined 个，给你
+$ npx tsc --noEmit door.ts
+door.ts:6:24 - error TS2339: Property 'bottles' does not exist on type 'Visitor'.
+  Property 'bottles' does not exist on type '{ who: "neighbour"; borrow: string; }'.
+```
+
+类型里的竖线，说的是门外两种人里的一种。报错有两行，头一行说不行，缩进去的那行说为什么：邻居那种，没有 `bottles`。
+
+它不知道门外是谁。你也没告诉它，你看过了。
+
+### 猫眼就是一个 if
+
+把第 6 行换成：
+
+```ts
+  if (visitor.who === 'water') return `空桶 ${visitor.bottles} 个，给你`;
+  return `要借${visitor.borrow}？等一下`;
+```
+
+```text
+$ npx tsc --noEmit door.ts
+$ node door.ts
+空桶 2 个，给你
+要借葱？等一下
+```
+
+没有新写法，就是平常的 `if`。你问了一句“是送水的吗”，它在旁边听着。答案是“是”的那一段里，门外只剩送水的，有 `bottles`。送水的已经打发走了，走到下一行的，只能是邻居，有 `borrow`。
+
+把鼠标分别停在这两行的 `visitor` 上，看到的类型不一样。同一个名字，走到不同的地方，可能的人越来越少。这叫收窄（narrowing）。
+
+能这么问，是因为两种人都有 `who` 这一格，而且填的字不一样。像胸牌，人人都别着，一看就知道是谁。自己设计这种类型，记得先发胸牌。
+
+### 没有胸牌的
+
+有的东西身上没地方别牌子。问人家住几楼，有人说 3，有人说 B1。新建 `floor.ts`：
+
+```ts
+function floorName(floor: number | string) {
+  if (typeof floor === 'number') return `${floor} 楼`;
+  return `地下，${floor.toUpperCase()}`;
+}
+
+console.log(floorName(3));
+console.log(floorName('b1'));
+```
+
+打印出来：
+
+```text
+3 楼
+地下，B1
+```
+
+`typeof` 问的是它是哪一种，数字答 `'number'`，文字答 `'string'`。问过了，下面就能放心叫它变大写。
+
+只是这位门卫眼神有限。拿一排东西去问，它说 `'object'`；拿 `null` 去问，它也说 `'object'`。要认一排东西，得换个人问，`Array.isArray(x)`。
+
+### 门缝里塞进来一张白纸
+
+也有时候，门外没人，只是门缝里可能塞了张纸条。新建 `note.ts`：
+
+```ts
+function unfold(note: string | null) {
+  if (note) return `纸条上写着：${note}`;
+  return '没有纸条';
+}
+
+console.log(unfold('葱还你了'));
+console.log(unfold(''));
+console.log(unfold(null));
+```
+
+打印出来：
+
+```text
+纸条上写着：葱还你了
+没有纸条
+没有纸条
+```
+
+第二张，明明有人蹲下来塞了一张纸，只是忘了写字。你回他，没有纸条。
+
+`if (note)` 问的是“这东西算不算数”，空文字在 JavaScript 里不算数，跟没有走了同一边。检查员不会提醒你，两条路上的类型都对，错的是你问的那句话。
+
+想知道有没有纸条，就照直问：`note !== null`。数字里面，也有一张这样的白纸。
+
+### 看过了，再替它说一遍？
+
+有人嫌看猫眼麻烦，写成 `(visitor as { who: 'water'; bottles: number }).bottles`。`as` 是跟检查员说：别看了，就是送水的，我说的。
+
+它信你。门外要真是邻居，又回到了开头，空桶 `undefined` 个。
+
 ## 主题 · 类型收窄
 
 ### 开始前问

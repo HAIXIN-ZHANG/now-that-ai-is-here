@@ -7,6 +7,113 @@ out: 一个不容易用错、用错了会说话的 Button
 where: react-signup
 checked: 2026-12-26
 ---
+## 讲解
+
+第一次在别人家洗澡，先跟水龙头商量五分钟。
+
+一根杆，两个旋钮，墙上还有个按钮。没有一个写着字。
+
+### 两个旋钮，四种拧法
+
+组件写出来，就是请别人来用的龙头。它收的那些 props，就是旋钮。
+
+先不写 React，拿个普通函数看，道理一样。新建一个空文件夹，存成 `shower.mjs`，敲 `node shower.mjs`，后面几段各存各的，也这么跑：
+
+```js
+function shower({ hot, cold }) {
+  let water = '常温';
+  if (hot) water = '热水';
+  if (cold) water = '冷水';
+  return water;
+}
+
+console.log(shower({ hot: true }));
+console.log(shower({ hot: true, cold: true }));
+console.log(shower({ cold: true, hot: true }));
+```
+
+打印出来：
+
+```text
+热水
+冷水
+冷水
+```
+
+又热又冷，是什么水？这里是冷的，因为 `cold` 那句写在后面。换个人来写，也许就是热的。写的人没想过有人会两个都开，用的人也不会去翻里面的代码。
+
+热和冷本来就只能选一个，却给了两个开关，于是有四种拧法，其中一种没有意义，谁都拧得出来。
+
+### 换成一个旋钮
+
+```js
+function shower({ heat = 'warm' } = {}) {
+  const water = { cold: '冷水', warm: '温水', hot: '热水' };
+  return water[heat];
+}
+
+console.log(shower());
+console.log(shower({ heat: 'hot' }));
+console.log(shower({ heat: 'boiling' }));
+```
+
+打印出来：
+
+```text
+温水
+热水
+undefined
+```
+
+一个 `heat`，三个位置，又热又冷这句话，根本说不出来。最好的提醒，是让人拧不错。
+
+什么都不说，就是温水。默认值要挑大多数人要的那个，也挑出了岔子最不疼的那个。拧开就是滚水，谁也不会再来你家洗澡。
+
+真假的开关不是不能用。灯开着，灯没开，就两种，也不跟别的打架，那就很好。
+
+### 拧到没有的位置
+
+最后那个 `boiling`，它没拦，给回一个 `undefined`，一声没吭。用的人只看见没有水，以为停水了。
+
+让它说句话，写明拧了什么、可以拧什么。怎么说，练习里做。用 TypeScript 的项目，能让人写的时候就看见红线，那更早一步。
+
+### 大家已经会拧的
+
+热水往左，冷水往右，走到哪儿都是。你家偏偏反过来，再写张条子贴在边上，人还是会烫着。
+
+HTML 里的按钮，大家已经会用了：点了做什么，叫 `onClick`；用不了，叫 `disabled`。你做一个自己的，最好照旧叫这些，别另起一个 `onPressed`。
+
+还有些属性你没想到，用的人会写。别悄悄扔了：
+
+```js
+function lamp({ colour = '黄', ...rest }) {
+  return { colour, ...rest };
+}
+function deafLamp({ colour = '黄' }) {
+  return { colour };
+}
+
+console.log(lamp({ title: '床头灯', disabled: true }));
+console.log(deafLamp({ title: '床头灯', disabled: true }));
+```
+
+打印出来：
+
+```text
+{ colour: '黄', title: '床头灯', disabled: true }
+{ colour: '黄' }
+```
+
+`...rest` 是“其余的”，没点到名的都在里面。上面那盏原样交下去了。下面那盏把 `disabled` 弄丢了，写的人以为关了，它还亮着，也没人告诉他。
+
+### 再加一个旋钮吧
+
+有人来说，能不能加个 `slightlyWarmer`？下个月又有人来，要 `warmerOnSundays`。每一个听着都不过分。
+
+旋钮装上去容易，拆下来难，因为已经有人天天在拧了。先问他想洗个什么样的澡。常常问着问着，发现已经有的那个就行，或者那是他家的事，在他那边接一小截就好。
+
+三个地方都来要同一样东西，再坐下来商量。到时候也别忘了，新的旋钮，跟旧的打不打架。
+
 ## 主题 · 组件的 props 怎么设计
 
 ### 开始前问

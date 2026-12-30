@@ -40,6 +40,7 @@ import { shelfOpen, revisedSincePrint as publishedSincePrint } from '../site/con
 import { revisedSincePrint } from '../site/content/print-differences.ts';
 import { editionChapters, readerEditions, shelfEdition, shelfEditions, shelfNotices } from '../site/content/shelf-books.ts';
 import { shelfName, shelfPath } from '../site/config/shelf-section.ts';
+import { namesShelf, shelfEntries } from './shelf-entries.ts';
 
 const additional = previewRoutes();
 const output = fileURLToPath(new URL('../site/out/', import.meta.url));
@@ -813,16 +814,21 @@ for (const locale of ['en', 'zh'] as const) {
   }
 }
 
-// A page names the shelf where an element says its name and nothing else, or its name before a dot or a bar, as a title does.
-// Chapters are left out and words inside a sentence do not match, because 随便写 is also an ordinary phrase.
-const shelfNamed = new RegExp(`>\\s*(?:${Object.values(shelfName).map(escapeHtml).join('|')})\\s*(?:<|[·|])`);
-const shelfLinked = new RegExp(`href="[^"]*(?:${shelfPath}|#shelf)`);
+// A closed shelf has no way in: no link leads to it, and no link, button or other label carries its name.
+// Prose is left out of the last rule only, because 随便写 is also an ordinary phrase.
+const shelfAddress = new RegExp(`href="[^"]*(?:${shelfPath}|#shelf)`);
 for (const file of actualPages) {
   const html = (await readFile(path.join(output, file), 'utf8')).replace(/<script\b[\s\S]*?<\/script>/g, '');
-  const names = shelfNamed.test(html.replace(/<article\b[\s\S]*?<\/article>/g, '')), links = shelfLinked.test(html);
-  if (!shelfOpen) assert.ok(!names && !links, `${file}: a page ${names ? 'names' : 'links to'} the closed shelf`);
-  // Both home pages show an open shelf, which proves that the two patterns still find it.
-  else if (file === 'index.html' || file === 'zh/index.html') assert.ok(names && links, `${file}: the open shelf was not found`);
+  const entries = shelfEntries(html, file, basePath);
+  if (!shelfOpen) {
+    assert.deepEqual(entries, [], `${file}: a way into the closed shelf`);
+    assert.doesNotMatch(html, shelfAddress, `${file}: the address of the closed shelf`);
+    const prose = /<article\b[\s\S]*?<\/article>|<div id="text" class="topic-text">[\s\S]*?(?=<section id="work")/g;
+    assert.ok(!namesShelf(html.replace(prose, '')), `${file}: a page names the closed shelf`);
+  } else if (file === 'index.html' || file === 'zh/index.html') {
+    // Both home pages lead to an open shelf, which proves that the rules above still find a real entry.
+    assert.ok(entries.some(entry => entry.leads && entry.named && entry.visible), `${file}: no visible way into the open shelf`);
+  }
 }
 
 // Every public script counts, also one that no page loads.

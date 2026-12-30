@@ -8,7 +8,7 @@ import { volumePartPath, volumeParts } from '../site/config/volume-map-paths.ts'
 import type { Locale } from '../site/config/i18n.ts';
 import { getReaderEnglishProofs, getRevisedBook } from '../site/content/book.ts';
 import { byDay, homeUpdates } from '../site/content/all-updates.ts';
-import { fontCharacters, headingFontFile, subsetBytes } from '../site/content/heading-font.ts';
+import { fontCharacters, headingFontFile, subsetBytes, shelfFont } from '../site/content/heading-font.ts';
 import { chapterNumber, chapterPath } from '../site/content/manifest.ts';
 import { previewEditions } from '../site/content/preview-books.ts';
 import { readingPartTitle } from '../site/content/reading-parts.ts';
@@ -141,7 +141,10 @@ export function collectCharacters(directory: string, pages: ReadonlyMap<string, 
 export async function verifyHeadingFont(directory: string) {
   const font = fontCharacters(readFileSync(path.join(directory, 'fonts', path.basename(headingFontFile))));
   const { pages } = collectCharacters(directory, await headingPages(), font);
-  assertDrawable(landingHeadings(readFileSync(path.join(directory, landingPage), 'utf8')), font, landingPage);
+  // With a book on the shelf, the landing page also loads the font of the shelf's titles.
+  const landing = readFileSync(path.join(directory, landingPage), 'utf8'), shelf = shelfFont();
+  const drawn = shelf && landing.includes(shelf.file) ? new Set([...font, ...fontCharacters(shelf.bytes, Infinity)]) : font;
+  assertDrawable(landingHeadings(landing), drawn, landingPage);
   return { pages: pages + 1, characters: font.size };
 }
 

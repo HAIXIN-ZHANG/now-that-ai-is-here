@@ -7,6 +7,96 @@ out: 一个什么都能装的外框组件
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+“里面是什么？”
+
+“你包就行。”
+
+商场一楼的包装台，姑娘不拆盒子，也不打听。袜子也好，茶杯也好，推过来，裹一层纸，扎一条缎带，递回去。她只问一句：缎带要什么颜色？
+
+### 开口的盒子
+
+```jsx
+function Wrap({ ribbon, children }) {
+  return (
+    <section style={{ border: `4px solid ${ribbon}` }}>
+      {children}
+    </section>
+  );
+}
+
+export default function GiftDesk() {
+  return (
+    <main>
+      <Wrap ribbon="teal">
+        <p>一双毛线袜</p>
+      </Wrap>
+      <Wrap ribbon="orange">
+        <p>一只茶杯</p>
+        <p>易碎，轻放</p>
+      </Wrap>
+    </main>
+  );
+}
+```
+
+页面上是两个框，一个青的，一个橙的，里面各装各的。想看就存成 `react-signup` 里的 `src/Wrap.jsx`，把 `main.jsx` 里的 `./App.jsx` 换成 `./Wrap.jsx`，看完换回来。项目还没建，练习开头有。
+
+以前用自己的组件，写的是 `<Song />`，自己关上。这回它有开头，有结尾，中间能放东西。放在中间的，不管一样还是几样，React 都会用一个固定的名字交给 `Wrap`，叫 `children`。
+
+`children` 也是一个 prop，只不过不写在标签上，写在标签中间。`Wrap` 把它摆在哪儿，它就出现在哪儿。
+
+### 盒子里的事，盒子不知道
+
+`Wrap` 的代码里，没有“袜子”，也没有“茶杯”。它不知道自己包了什么，也就不用为了袜子改一次，再为了茶杯改一次。
+
+那几样东西是谁写的，就归谁管。`GiftDesk` 里要是有一个变量，中间那一块直接就能用，不必先交给 `Wrap`：
+
+```jsx
+export default function GiftDesk() {
+  const wish = '冬天别冻脚';
+
+  return (
+    <Wrap ribbon="teal">
+      <p>一双毛线袜，{wish}</p>
+    </Wrap>
+  );
+}
+```
+
+用这几行换掉原来的 `GiftDesk`，框里是“一双毛线袜，冬天别冻脚”。`wish` 从头到尾没有经过包装台。
+
+这一点到后面很有用。一样数据，外层拿着，最里面要用，中间隔着三个只管样子的框，用这种写法，三个框都不必替它传话。
+
+### 盒子里可以再放盒子
+
+把两层套起来：
+
+```jsx
+export default function GiftDesk() {
+  return (
+    <Wrap ribbon="orange">
+      <Wrap ribbon="teal">
+        <p>打开还有一层</p>
+      </Wrap>
+    </Wrap>
+  );
+}
+```
+
+小组件一层套一层，拼成大的，这叫组合（composition）。弹窗、卡片、带标题的栏目、左右两列的布局，都是同一种东西：样子固定，里面空着。
+
+写这种框的时候，忍住别去打听。包装台要是开始问“是袜子吗？要不要露出脚趾？”，下一位抱着花瓶来的人，就没法招呼了。
+
+缎带底下还想夹一张卡片呢？中间那一块只有一处，卡片要放在另一处。办法很近，你已经用过它的一半了，练习第二步去试。
+
+### 拆开看看，里面是空的
+
+框在，里面什么也没有，也不报错。这时候有两头可以查。一头是用它的地方，是不是手快写成了 `<Wrap ribbon="teal" />`，自己关上了，根本没往里放。另一头在 `Wrap` 里，练习第一步会让你亲手弄出来一次。
+
+要是报的是 `wish is not defined`，看看是谁在用它。中间那几行是 `GiftDesk` 写的，看得见 `GiftDesk` 的变量；`Wrap` 自己看不见，盒子不知道礼物是谁送的。
+
 ## 主题 · children 和组件组合
 
 ### 开始前问

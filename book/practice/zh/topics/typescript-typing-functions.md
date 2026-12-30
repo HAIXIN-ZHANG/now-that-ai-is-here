@@ -7,6 +7,123 @@ out: 一个少给、给错都会报的算价函数，和一个会用回调的通
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+菜场门口配钥匙的师傅，摊子上立着一块牌子：钥匙留下，说几把，十五块一把。
+
+没人问他怎么磨。牌子上写清楚了你给他什么，他还你什么，就够做成一笔生意。
+
+有一回，有人递过去一把雨伞。
+
+### 牌子的前半句
+
+存成 `key.ts`，放在 `ts-notes` 里，也就是《为什么要类型，怎么跑起来》开头建的那个：
+
+```ts
+function copyKey(price: number, count = 1) {
+  return price * count;
+}
+
+console.log(copyKey(15, 2));
+console.log(copyKey(15));
+console.log(copyKey('一把雨伞', 2));
+```
+
+```text
+$ node key.ts
+30
+15
+NaN
+$ npx tsc --noEmit key.ts
+key.ts:7:21 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+```
+
+看报错的位置，第 7 行。师傅没做错什么，错的是递伞的那位。牌子立在摊子上，话说给每一个走过来的人。
+
+`price` 后面的 `: number` 得自己写。师傅站在这儿，客人还没来，检查员没有东西可以猜。`count` 就不用，`= 1` 说的是不讲就配一把，它看见这个 1，知道是数字，也知道这一项可以不给。
+
+可以不给的，都往后放。客人总不能跳过前面那句，直接说第二句。
+
+### 牌子的后半句
+
+师傅也找零钱。新建 `change.ts`：
+
+```ts
+function change(paid: number, price: number): number {
+  if (paid < price) console.log('还差一点');
+  else return paid - price;
+}
+
+console.log(change(50, 30) + 1);
+```
+
+小括号后面那个 `: number`，说的是还给你的是什么。
+
+```text
+$ npx tsc --noEmit change.ts
+change.ts:1:47 - error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+```
+
+意思是，有一条路走到头，什么也没还。钱给少了，师傅说了句“还差一点”，然后就看着你。
+
+把后半句擦掉，`: number` 不写，会怎样？它自己猜出来：还你一个数字，也可能什么都没有。于是错搬了家，搬到第 6 行去了，说 `change(50, 30)` 可能是空的。错在师傅这儿，挨说的是客人。
+
+所以给别人用的函数，后半句值得写。写了，漏掉的就在自己家里报。
+
+### 配好了，打这个电话
+
+人多的时候，把钥匙和电话留下，配好了他打给你。新建 `call.ts`：
+
+```ts
+function leaveKey(who: string, done: (message: string) => void) {
+  done(`${who}，配好了`);
+}
+
+leaveKey('阿禾', message => console.log(message));
+leaveKey('小满', message => console.log(Math.round(message)));
+```
+
+第二个参数说的是“到时候怎么找你”，它自己也是个函数。交进去等别人来叫的函数，叫回调（callback）。
+
+它的类型读起来像一句话：`(message: string) => void`，打过来的时候，我会说一段文字；至于你回什么，我不等。`void` 就是那个“不等”。
+
+```text
+$ npx tsc --noEmit call.ts
+call.ts:6:50 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+```
+
+小满想把来电四舍五入，没成。`message` 你没写类型，它已经知道是文字了。牌子上写着的，接电话的人不用再抄一遍。
+
+### 凭条不是钥匙
+
+有种钥匙当场配不了，师傅撕张凭条给你，过几天来取。新建 `ticket.ts`：
+
+```ts
+async function orderKey(count: number): Promise<number> {
+  return count;
+}
+
+const mine = orderKey(2);
+console.log(mine.toFixed());
+```
+
+函数前面写了 `async`，还给你的就是凭条。`Promise<number>`，尖括号里说的是，凭这张条子，以后能取到什么。
+
+```text
+$ npx tsc --noEmit ticket.ts
+ticket.ts:6:18 - error TS2339: Property 'toFixed' does not exist on type 'Promise<number>'.
+```
+
+拿着凭条往锁眼里插，插不进去。换成 `await orderKey(2)`，等到了，手里的才是数字。
+
+这一条它拦得住，是因为凭条没有 `toFixed`。凭条能做的事，它就不会拦你了。哪些事是凭条也做得了的，练习里会撞见一件。
+
+### 牌子越写越长
+
+再加上材质、急不急、要不要钥匙圈，叫一次就成了 `copyKey(15, 2, true, false, true)`。哪个 `true` 是钥匙圈，得回去数。
+
+超过三样，就改成递一张单子：`copyKey({ price: 15, count: 2, ring: true })`。顺序无所谓，每样都带着自己的名字。这时候牌子上写的，就是那张单子长什么样。
+
 ## 主题 · 给函数写类型
 
 ### 开始前问

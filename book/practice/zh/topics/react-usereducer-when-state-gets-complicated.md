@@ -7,6 +7,106 @@ out: 一个能单独测试的 reducer，和一张不会卡住的报名表
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+乒乓球台边上坐着一位裁判，手边一块翻分牌。
+
+球落了地，两边谁也不去碰那块牌。裁判喊一声，翻一张。喊“左边得分”，他就去看：几比几了，到没到十一分，是不是差两分，这一局完没完。
+
+要是让打球的人自己翻呢？一个人记得加分，忘了看是不是打完了。另一个人在十一比三以后，又给自己加了一分。
+
+### 一件事，牵着好几个数
+
+一个组件里状态多了，也会这样。每个按钮各改几个 `useState`，每处都得记得改全。
+
+不如请一位裁判。所有的规矩写在一个函数里，它收下现在的比分和刚才发生的事，交回新的比分。先不管页面，存成 `referee.mjs`，敲 `node referee.mjs`：
+
+```js
+const start = { left: 0, right: 0, over: false };
+
+function referee(score, action) {
+  if (action.type === 'again') return start;
+  if (action.type !== 'point') {
+    throw new Error(`没听懂：${action.type}`);
+  }
+  if (score.over) return score;
+
+  const next = { ...score };
+  next[action.side] += 1;
+  const { left, right } = next;
+  const enough = Math.max(left, right) >= 11;
+  next.over = enough && Math.abs(left - right) >= 2;
+  return next;
+}
+
+let score = { left: 10, right: 10, over: false };
+for (const side of ['left', 'right', 'left', 'left', 'left']) {
+  score = referee(score, { type: 'point', side });
+  console.log(score.left, score.right, score.over);
+}
+```
+
+打印出来：
+
+```text
+11 10 false
+11 11 false
+12 11 false
+13 11 true
+13 11 true
+```
+
+最后一声“左边得分”，牌没有翻，这一局已经完了。这条规矩只写了一次，不管是谁、从哪颗按钮喊的，都逃不过去。
+
+这样的函数叫 reducer。递给它的那张小条子，`{ type: 'point', side: 'left' }`，叫动作（action）。`type` 是发生了什么，后面想带什么就带什么。
+
+它也是一台老实的秤：同样的比分、同样的动作，永远得到同样的结果，不去改递进来的那一份，也不在里面发请求。
+
+### 请到球台边上来
+
+新建 `src/Match.jsx`，先把上面的 `start` 和 `referee` 贴进去，再接上这段：
+
+```jsx
+import { useReducer } from 'react';
+
+export default function Match() {
+  const [score, dispatch] = useReducer(referee, start);
+  const shout = (side) => dispatch({ type: 'point', side });
+
+  return (
+    <main>
+      <p>{score.left} 比 {score.right}</p>
+      {score.over && <p>这一局打完了</p>}
+      <button onClick={() => shout('left')}>左边得分</button>
+      <button onClick={() => shout('right')}>右边得分</button>
+      <button onClick={() => dispatch({ type: 'again' })}>
+        再来一局
+      </button>
+    </main>
+  );
+}
+```
+
+照旧，在 `react-signup` 里把 `main.jsx` 的 `./App.jsx` 换成 `./Match.jsx`，看完换回来。
+
+`useReducer` 交回两样东西。`score` 是现在的比分。`dispatch` 是喊一声的那张嘴，你喊什么，React 就拿着它和现在的比分去找 `referee`，把交回来的当成新状态，重新画。
+
+按钮那几行不知道什么是十一分，也不知道什么叫差两分。它们只说发生了什么。
+
+### 喊发生了什么，别喊怎么翻
+
+动作的名字，值得想一想。
+
+| 这样喊 | 不如这样喊 |
+|---|---|
+| `set_left`，带上 11 | `point`，带上 `left` |
+| `set_over`，带上 `true` | 不用喊，裁判自己看得出来 |
+| `set_score_and_over` | `again` |
+
+左边那种，球员已经在心里把牌翻好了，裁判只是照着念，那还不如用 `useState`。
+
+喊成右边那样，还有一个好处。哪天比分不对，把喊过的话一句句打印出来，就像看回放，看得见是哪一声以后歪的。
+
 ## 主题 · useReducer：状态变复杂以后
 
 ### 开始前问

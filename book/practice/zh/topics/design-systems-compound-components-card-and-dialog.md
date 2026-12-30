@@ -7,6 +7,108 @@ out: 一套能自由拼的 Card，和一个拼得错会提醒你的 Dialog
 where: react-signup
 checked: 2026-12-26
 ---
+## 讲解
+
+买了本相册，每页四个格子，都是横的。
+
+最喜欢的那张，是竖着拍的。
+
+### 插不进去的那张
+
+很多组件一开始就是这种相册。格子都做好了，你只管往里塞：
+
+```jsx
+<AlbumPage
+  photo="beach.jpg"
+  caption="海边"
+  showDate
+  date="8 月"
+/>
+```
+
+用起来很快，直到有一天，你想放两张照片，中间贴一片叶子。
+
+于是来找做相册的人，加一个 `secondPhoto`。过两天又加 `leaf`，加 `leafPosition`。加到第十五个，做相册的人自己也记不清，`leaf` 和 `showDate` 一起用会怎么样。
+
+还有一种相册，里面是白纸，另外给你一包角贴，几张写字的小条。想放几张，横着竖着，都行：
+
+```jsx
+<AlbumPage>
+  <Photo src="beach.jpg" />
+  <Leaf />
+  <Photo src="grandma.jpg" tall />
+  <Caption>海边，8 月</Caption>
+</AlbumPage>
+```
+
+做相册的人只管纸多大，边留多宽。放什么，放哪儿，是贴照片的人的事。几样小的，拼起来是一件东西，这叫组合式组件（compound components）。这两段是拿来比着看的，不用跑。
+
+### 你早就用过
+
+HTML 里就有这样的。新建一个空文件夹，存成 `album.html`，用浏览器打开：
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>相册</title>
+<details>
+  <summary>海边，8 月</summary>
+  <p>风很大，帽子飞了。</p>
+  <p>后来在礁石后面找到了。</p>
+</details>
+<hr>
+<summary>山上，10 月</summary>
+<p>一直在下雨。</p>
+</html>
+```
+
+`<details>` 和 `<summary>` 是一对。点一下“海边”，下面的字出来；再点，收回去。里面放几段，放不放图片，它都不管。
+
+你没有写过一句“点了 `summary` 就去打开 `details`”，它们自己知道。
+
+横线下面那个 `<summary>`，外面没有 `<details>`。点它，什么也没有，也没有人提醒你少了一层。
+
+### 它们怎么说上话
+
+React 里自己做这样一对，也要让它们互相知道。总不能叫贴照片的人自己去接线。
+
+办法是外面那层拿着一样东西，里面不管隔了几层，伸手就能拿到，这就是 context。相册的底色是黑的，角贴自己就知道该用白的，不用每贴一张都告诉它一遍。
+
+```jsx
+const AlbumContext = createContext(null);
+
+function AlbumPage({ paper = 'white', children }) {
+  return (
+    <AlbumContext value={{ paper }}>
+      <section className={'page page-' + paper}>{children}</section>
+    </AlbumContext>
+  );
+}
+
+function Caption({ children }) {
+  const { paper } = useContext(AlbumContext);
+  const ink = paper === 'black' ? 'white' : 'black';
+  return <p style={{ color: ink }}>{children}</p>;
+}
+```
+
+`<AlbumContext value=…>` 这种短写法，是 React 19 才有的，以前要写成 `<AlbumContext.Provider value=…>`。
+
+### 角贴掉在地上
+
+把 `Caption` 单独拿出来，不放在 `AlbumPage` 里，它伸手一摸，什么也没摸到，拿回来的是 `null`。接着去取 `paper`，就倒了，Console 里一句 `Cannot destructure property 'paper'`，末尾是 `as it is null`。
+
+比刚才那个 `<summary>` 强，至少出了声。可它说的是 `null`，没说少了一层 `AlbumPage`。让它换成人话，是练习的最后一步。
+
+### 白纸也有麻烦
+
+给了白纸，就有人把照片贴倒了，把字写在边上，贴得满满当当。每页都不一样，翻起来累。
+
+所以做这种相册的人，常常在第一页贴好一张样子：照片在上，字在下。懒得想的，照着贴就行。
+
+也不是什么都要做成白纸。一寸证件照的小夹子，永远只放一张，永远是竖的，做成格子最好。里面放的东西每次都不一样，再拿白纸出来。
+
 ## 主题 · 组合式组件：Card 和 Dialog
 
 ### 开始前问

@@ -7,6 +7,103 @@ out: 几条自己写的路由，和一个开不起来会直说的服务器
 where: signup-api
 checked: 2026-12-27
 ---
+## 讲解
+
+去朋友家，站在楼下，对着门禁上的一排按钮。按 302，302 的屋里响，别家听不见。
+
+朋友在屋里喊了一声：“来啦！”
+
+你在楼下，一个字也没听到。他忘了拿起话筒。
+
+### 一排按钮，后面各住着一家
+
+用自带的 `http` 写服务器，所有人按的是同一个铃，来了再一句句问：你找谁？是来送东西还是取东西？地址一多，`if` 就排成了长队。
+
+Express 替你把那排按钮装好。你只管说，谁按了哪个，去叫谁：
+
+```js not-run
+app.get('/302', (req, res) => {
+  res.send('来了');
+});
+```
+
+这叫一条路由。三样东西：怎么按（`get`），按哪个（`/302`），响了以后谁来应（后面那个函数）。
+
+### 拆开门禁看看
+
+里面没有什么神奇的，就是一张名单，从头往下对。拿自带的东西搭一个小的，存成 `bell.mjs`：
+
+```js
+import http from 'node:http';
+
+const bells = [];
+function on(method, path, answer) {
+  bells.push({ method, path, answer });
+}
+
+on('GET', '/302', (req, res) => res.end('来了'));
+on('POST', '/302', (req, res) => res.end('放门口吧'));
+on('GET', '/501', (req, res) => res.end('谁呀？'));
+
+const door = http.createServer((req, res) => {
+  const bell = bells.find(
+    (b) => b.method === req.method && b.path === req.url,
+  );
+  if (bell) return bell.answer(req, res);
+  res.statusCode = 404;
+  res.end('没有这一户');
+});
+await new Promise((ok) => {
+  door.listen(0, '127.0.0.1', ok);
+});
+
+const url = `http://127.0.0.1:${door.address().port}`;
+async function press(method, path) {
+  const reply = await fetch(url + path, { method });
+  console.log(method, path, reply.status, await reply.text());
+}
+await press('GET', '/302');
+await press('POST', '/302');
+await press('GET', '/303');
+door.close();
+```
+
+打印出来：
+
+```text
+GET /302 200 来了
+POST /302 200 放门口吧
+GET /303 404 没有这一户
+```
+
+同一户，来做客的和来送东西的，应的话不一样。地址一样，方法不一样，算两条路由。
+
+`/303` 谁也没登记过，名单对到底都没有，才轮到最后那句 404。用 Express 的时候，这句你不写，它也会替你答。
+
+真的 Express 要周到得多，不过骨架就是这张单子。它有先有后，这一点先记着，练习里会绊你一下。
+
+### 应门，要对着话筒
+
+屋里那个函数拿到两样东西。`req` 是按铃的人说的，`res` 是话筒。
+
+函数被叫到了，只说明铃响了。要对方听见，话得从 `res` 出去：`res.send('…')` 送一段文字，`res.json({ … })` 送一份 JSON，`res.status(404)` 先定个数字，再接着说。
+
+不从话筒走的，你在屋里喊得再响，楼下也还在等。他不会知道你已经听见了。
+
+一趟只能应一次。挂了话筒又拿起来说第二遍，会报错，说回答已经寄出去了。
+
+### 站在楼下的三种遭遇
+
+同样是没进去，情形不一样，该找的人也不一样：
+
+| 在楼下碰到 | 在电脑上看到 | 去查 |
+|---|---|---|
+| 门禁是黑的，没通电 | `Connection refused` | 服务器开了没有，端口对不对。 |
+| 按了，说没有这一户 | 404 | 地址拼对了吗，方法对吗，这条路由写了没有。 |
+| 铃响了，没有人说话 | 一直转圈 | 门牌没错，屋里也有人。去看那个函数，话从哪儿出去的。 |
+
+第三种最磨人。没有报错，终端安安静静，两边都以为自己没问题。
+
 ## 主题 · Express：第一条路由
 
 ### 开始前问

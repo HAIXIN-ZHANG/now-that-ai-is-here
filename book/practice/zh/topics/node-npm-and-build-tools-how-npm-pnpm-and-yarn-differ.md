@@ -6,6 +6,130 @@ time: 约 25 分钟
 out: 一张命令对照表，和一次“没写进名单却能用”的亲眼所见
 checked: 2026-12-25
 ---
+## 讲解
+
+楼道里有个 Wi-Fi，信号很好，你连了一年。
+
+手机记着密码，你早忘了那不是自己家的。直到有天晚上，满屏都在转圈，推门一看，隔壁正往电梯里搬纸箱。
+
+### 没登记，却一直用着
+
+装包也会这样。你装了 `neighbour`，它自己要用 `router`，两个就一起进了你的 `node_modules`。写代码时顺手引一下 `router`，能用。
+
+你的 `package.json` 里没有它，也没有谁来提醒。
+
+这种包有个名字，叫幽灵依赖。它好好的时候，你看不见它。
+
+### 把楼道搭出来
+
+不联网，包自己拿文件夹摆。先找一块空地：
+
+```text
+$ cd ~
+$ mkdir corridor && cd corridor
+$ pwd
+/Users/lin/corridor
+```
+
+末尾是 `corridor` 再往下，说 `File exists` 的换个名字重来：
+
+```text
+$ mkdir -p node_modules/neighbour node_modules/router
+```
+
+隔壁那家，`node_modules/neighbour/package.json`：
+
+```json
+{
+  "name": "neighbour",
+  "type": "module",
+  "exports": "./index.js"
+}
+```
+
+`node_modules/neighbour/index.js`：
+
+```js not-run
+import { wifi } from 'router';
+export const evening = '邻居在看球，' + wifi;
+```
+
+那台路由器，`node_modules/router/package.json`：
+
+```json
+{
+  "name": "router",
+  "type": "module",
+  "exports": "./index.js"
+}
+```
+
+`node_modules/router/index.js`：
+
+```js not-run
+export const wifi = '信号满格';
+```
+
+最后是两个自己的文件，放在 `corridor` 里。`visit.mjs` 去敲邻居的门：
+
+```js not-run
+import { evening } from 'neighbour';
+console.log(evening);
+```
+
+`phone.mjs` 不敲门，直接连：
+
+```js not-run
+import { wifi } from 'router';
+console.log('我在刷视频，' + wifi);
+```
+
+```text
+$ node visit.mjs
+邻居在看球，信号满格
+$ node phone.mjs
+我在刷视频，信号满格
+```
+
+npm 平常就是这么摆的，自己要的、别人捎来的，一起放在楼道里。它图的是省事，两家都用同一台路由器，就不用各买一台。
+
+### 路由器搬进屋
+
+换一种摆法，把路由器放到邻居屋里去：
+
+```text
+$ mkdir node_modules/neighbour/node_modules
+$ mv node_modules/router node_modules/neighbour/node_modules/
+$ node visit.mjs
+邻居在看球，信号满格
+$ node phone.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'router' imported from …
+```
+
+邻居照样看球。Node.js 找包，先看自己屋里的 `node_modules`，没有再到外面一层去找，一层层往外走。它不会反过来，推门进别人屋里翻。
+
+pnpm 要的就是这个结果。你登记过谁，楼道里就只有谁。它真正的摆法比这里绕一点，东西收在 `node_modules/.pnpm` 里，再用链接接过去，要紧的是，没登记的你够不着。
+
+于是同一段代码，用 npm 装完能跑，换了 pnpm 就说找不到。先别怪 pnpm，去看看名单。
+
+### 三个跑腿的，去同一个仓库
+
+npm、pnpm、yarn，都照 `package.json` 去取货，平常去的也是同一个仓库。不一样的有这么几处：
+
+- **记账。** 各写各的锁文件，谁也不看别人那本。
+- **存货。** npm 给每个项目各放一份。pnpm 在电脑上存一份，几个项目都连到那儿去，十个项目用同一个包，也不占十份的地方。
+- **口令。** 差几个字。yarn 还有新旧两代，细处不一样，抄命令之前，先看 `yarn --version`。
+
+到了别人的项目里，用哪个不由你挑，人家已经挑好了。从哪儿看出来，练习里有三个文件夹，你去认。
+
+### 敲错门的时候
+
+| 看到的 | 先看哪儿 |
+|---|---|
+| `Cannot find package`，昨天还好好的 | 名单上有它吗？`npm explain 名字` 会说，它是谁带进来的。 |
+| `command not found`，后面跟着 `pnpm` | 这台电脑没装 pnpm。看项目的 README 叫你怎么装，别顺手换成 npm。 |
+| 装完一次，多出一个没见过的锁文件 | 跑腿的叫错了人。先不提交，拿 `git status` 看看多了什么。 |
+
 ## 主题 · npm、pnpm 和 yarn 有什么不同
 
 ### 开始前问

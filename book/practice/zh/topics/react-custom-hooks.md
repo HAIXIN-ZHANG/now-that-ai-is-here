@@ -7,6 +7,93 @@ out: 两个自己写的 Hook，组件短了一大半
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+有一种结，一拉就开。
+
+小时候有人教过你：绕一圈，留个耳朵，再绕，穿过去，拉紧。后来你用它系鞋带，系垃圾袋，系过一次窗帘。绳子每回都不一样，手上的动作没变过。
+
+教你的那个人，给你的不是一根绳子。
+
+### 把手法单独拿出来
+
+写了几个组件以后，会发现有些地方长得很像。不是界面像，是里面记东西、改东西的那几行像。
+
+界面一样，就做成组件。手法一样，就做成自己的 Hook：
+
+```jsx
+import { useState } from 'react';
+
+function useKnot() {
+  const [loops, setLoops] = useState(0);
+  const tie = () => setLoops((n) => n + 1);
+  const untie = () => setLoops(0);
+
+  let look = '松着';
+  if (loops === 1) look = '活结';
+  if (loops > 1) look = '死结';
+
+  return { look, tie, untie };
+}
+
+function Shoe() {
+  const { look, tie, untie } = useKnot();
+  return (
+    <p>
+      鞋带{look}
+      <button onClick={tie}>系鞋带</button>
+      <button onClick={untie}>脱鞋</button>
+    </p>
+  );
+}
+
+function RubbishBag() {
+  const { look, tie } = useKnot();
+  return <button onClick={tie}>垃圾袋：{look}</button>;
+}
+
+export default function Hallway() {
+  return (
+    <main>
+      <Shoe />
+      <RubbishBag />
+    </main>
+  );
+}
+```
+
+存成 `react-signup` 里的 `src/Hallway.jsx`，`main.jsx` 里把 `./App.jsx` 换成 `./Hallway.jsx`，看完换回来。没建过项目的，练习开头有。
+
+`useKnot` 就是一个普通的函数，没有在哪里登记过。特别的只有一点，它里面叫了 `useState`。
+
+鞋和垃圾袋长得一点不像，一个有两颗按钮，一个自己就是按钮。它们也没有各写一遍“一圈是活结，两圈是死结”。哪天想改成三圈才算死结，只改一行。
+
+### 绳子还是各人的
+
+鞋带系了两道，成了死结，垃圾袋还松着。
+
+`useKnot()` 每叫一次，里面的 `useState` 就重新要了一份记性。它们共用的是做法，记着的东西各是各的。要是真想让两边看见同一个数，得用前面说过的办法，把状态搬到上面去。
+
+### 交回来什么，由你定
+
+`useState` 交回来一个数组，是因为只有两样，名字让用的人自己起。东西多了，就交一个对象，像上面那样，用哪几样，拿哪几样，垃圾袋就没有要 `untie`。
+
+交回来的东西，最好让人不用知道里面。`Shoe` 看到的是“鞋带现在什么样、怎么系、怎么解”，不知道底下记的是圈数。给它一个 `setLoops`，它就得先搞懂几圈算什么。
+
+### 为什么非得叫 use
+
+名字不是装饰。Hook 有两条规矩：只在组件或者别的 Hook 里叫，而且要写在最上面，不放进 `if`、循环和点击函数。React 靠每次叫的次序，来认哪份记性是谁的，次序一乱，就拿错了。
+
+`use` 开头，是在告诉读代码的人和检查工具：这里面有 Hook，照那两条规矩来。
+
+### 搬错了的手法
+
+两个地方长得差不多，先停下来看看，是真的同一件事，还是碰巧像。碰巧像的，硬搬到一起，以后改鞋带，垃圾袋就散了。
+
+还有一种：`useHallway()`，把整个玄关的事都塞进去，交回来十几样东西。那不是手法，只是换个地方放杂物。
+
+搬完要是冒出一句 `Invalid hook call`，去找找是不是在点击函数里，或者组件外面，叫了某个 `use` 开头的。
+
 ## 主题 · 自定义 Hook
 
 ### 开始前问

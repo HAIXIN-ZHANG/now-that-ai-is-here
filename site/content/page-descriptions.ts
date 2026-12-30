@@ -89,9 +89,9 @@ export function listDescription(list: PracticeList): string {
   return line + `${list.name}，${count}：` + listed(list.topics.map(topic => topic.title), 70);
 }
 
-/** Only version one is written, so its topics are the ones to name. */
+/** The versions that are written, and none of the others. */
 export const projectDescription = () =>
-  `从一个能打开的网页，做到出了错也靠得住。第 1 版，${practiceProject.topics.length} 个主题：` + listed(practiceProject.topics.map(topic => topic.title), 70);
+  `从一个能打开的网页，做到出了错也靠得住。写好了前 ${practiceProject.versions.filter(({ stages }) => stages).length} 版，${practiceProject.topics.length} 个主题：` + listed(practiceProject.topics.map(topic => topic.title), 70);
 
 export function pathDescription(path: PracticePath): string {
   const lists = path.lists.map(practiceList);

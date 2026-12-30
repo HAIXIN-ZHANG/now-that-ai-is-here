@@ -7,6 +7,89 @@ out: 一个从八处报错改到零处的页面
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+出国第一晚，手机剩百分之四。
+
+你把充电器往墙上插，插不进去。孔是斜的，插头是直的。换个方向，还是插不进去。
+
+气人，但是安全。它要是随便插得进去，那才麻烦。
+
+### 插不进去，就是在说话
+
+组件也有插孔，就是 props。谁都可以往里递东西，递错了，JavaScript 不拦，要等到页面打开、画到那一行，才看见空白或者 `undefined`。
+
+TypeScript 让你把孔的形状先说好：
+
+```tsx
+type SocketProps = {
+  country: '中国' | '澳大利亚' | '英国';
+  volts?: number;
+};
+
+export function Socket({ country, volts = 230 }: SocketProps) {
+  return <p>{country}插座，{volts} 伏</p>;
+}
+```
+
+`SocketProps` 写了两个孔。
+
+`country` 只收这三个词，别的都不行。比写成 `string` 严得多，写成 `string`，“澳大利呀”也插得进去。
+
+`volts` 后面有个问号，可以不给。不给的时候，等号后面那个 230 顶上。没有问号的，就一定得给。
+
+`.tsx` 是带标签的 TypeScript。练习里会在 `react-signup` 项目装好 TypeScript 和设置，装好以后，把这段存成 `src/Socket.tsx`，和下面那段一起试。
+
+### 插错的时候，它说什么
+
+再写一个用插座的，存成 `src/Hotel.tsx`，故意插错两处：
+
+```tsx
+import { Socket } from './Socket.tsx';
+
+export default function Hotel() {
+  return (
+    <main>
+      <Socket country="澳洲" />
+      <Socket volts={110} />
+    </main>
+  );
+}
+```
+
+运行 `npx tsc`，关于这个文件的，有两句：
+
+```text
+src/Hotel.tsx(6,15): error TS2322: Type '"澳洲"' is not assignable to type '"中国" | "澳大利亚" | "英国"'.
+src/Hotel.tsx(7,8): error TS2741: Property 'country' is missing in type '{ volts: number; }' but required in type 'SocketProps'.
+```
+
+括号里是第几行、第几个字。第一句：“澳洲”塞不进这三个词。第二句：少了 `country`，它是必须的。
+
+报错看着长，从左往右挑着看，先看哪一行，再看 `not assignable`（塞不进）还是 `missing`（少了）。试完把 `Hotel.tsx` 删掉或者改对，不然它会一直出现在后面的检查里。
+
+### 几种常用的孔
+
+| 要收的东西 | 写成 |
+|---|---|
+| 一段文字、一个数、是或不是 | `string`、`number`、`boolean` |
+| 只能是几个词里的一个 | `'小' \| '大'` |
+| 一串同样的东西 | `SocketProps[]`，前面写那种东西的类型 |
+| 一个函数，收一个文字，不用交回什么 | `(name: string) => void` |
+| 可给可不给 | 名字后面加 `?` |
+
+先写 props，别的地方多半不用写。`useState(0)`，它自己猜得出是数字；`courses.map((course) => …)`，它也知道 `course` 是什么。类型不是越多越好，只在它猜不出来，或者你想把话说死的地方写。
+
+### 它只看插头，不看电
+
+两件事，TypeScript 帮不上忙。
+
+它在你写代码的时候看，页面跑起来以后，类型就都没有了。服务器寄来的数据，你说它是 `Course`，它就信你，不会真的拆开看。
+
+还有一种，叫 `any`，等于拿钳子把插头掰弯了硬塞。报错是没了，后面从它手里递出去的，也都没人检查。AI 有时会用 `as any` 让红线消失，看到了，问一句，这里到底可能是什么。
+
+形状对了，也不等于对。两个孔都是数字，宽和高写反了，一样插得进去。灯亮不亮，还得按一下开关。
+
 ## 主题 · 用 TypeScript 写组件
 
 ### 开始前问

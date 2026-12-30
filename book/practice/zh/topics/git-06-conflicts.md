@@ -6,6 +6,150 @@ time: 约 30 分钟
 out: 一次自己解决的冲突
 checked: 2026-12-24
 ---
+## 讲解
+
+蛋糕店打来电话：“你们家这个蛋糕，到底写几岁？”
+
+上午姐姐打过去，说写六十。下午你打过去，说写六十一。谁也没有算错。姐姐按周岁，你按虚岁。
+
+店里的人手里举着裱花袋，等你们商量。
+
+### 两张单子，改了同一行
+
+把这张订单重新开一遍。在 `practice` 里：
+
+```text
+$ mkdir cake && cd cake
+$ pwd
+/Users/lin/practice/cake
+```
+
+末尾是 `cake` 就继续，已经有一个了，就换个名字。
+
+```text
+$ git init -q -b main
+$ git config user.name "Cake Shop"
+$ git config user.email "cake@example.org"
+$ printf '八寸，奶油\n写：生日快乐\n周六上午取\n' > order.txt
+$ git add order.txt
+$ git commit -qm "先订一个"
+$ git switch -q -c sister
+$ printf '八寸，奶油\n写：六十岁生日快乐\n周六上午取\n' > order.txt
+$ git commit -qam "写上岁数，按周岁"
+$ git switch -q main
+$ printf '八寸，奶油\n写：六十一岁生日快乐\n周六上午取\n' > order.txt
+$ git commit -qam "写上岁数，按虚岁"
+```
+
+姐姐在 `sister` 上，你在 `main` 上，从同一张单子出发，各改了中间那一行。现在请她那边进来：
+
+```text
+$ git merge sister
+Auto-merging order.txt
+CONFLICT (content): Merge conflict in order.txt
+Automatic merge failed; fix conflicts and then commit the result.
+$ cat order.txt
+八寸，奶油
+<<<<<<< HEAD
+写：六十一岁生日快乐
+=======
+写：六十岁生日快乐
+>>>>>>> sister
+周六上午取
+```
+
+`CONFLICT`，冲突。这个词听着像要吵架，其实是店员把电话打过来了。
+
+### 它停在哪儿，就问哪儿
+
+尺寸和取货的时间，谁都没动，它一声没问。它只在那一行停下，把两种写法都抄给你，中间用三行记号隔开：
+
+- **`<<<<<<< HEAD`** 往下，是你站的这一边。
+- **`=======`** 是中间那道线。
+- **`>>>>>>> sister`** 往上，是请进来的那一边。
+
+光看这两行字，看不出该听谁的。它们为什么不一样，得去看各自的说明：
+
+```text
+$ git log --oneline --merge
+32f652d (HEAD -> main) 写上岁数，按虚岁
+b977629 (sister) 写上岁数，按周岁
+```
+
+`--merge` 只在合到一半的时候能用，它挑出两边碰过这个文件的提交。周岁，虚岁，原来差在这儿。
+
+这种事 Git 不懂，姐姐和你也不好替人决定。去问妈妈。
+
+### 妈妈说
+
+妈妈说，写六十，能少一岁是一岁。
+
+那就把文件改成最后想要的样子。三行记号不是给店里看的，一行都不留：
+
+```text
+$ printf '八寸，奶油\n写：六十岁生日快乐\n周六上午取\n' > order.txt
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   order.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+文件已经对了，它却还说 `both modified`。改成什么样算好，它看不出来，要等你说一声。怎么说，括号里都写着，`git add` 这个文件，再提交：
+
+```text
+$ git add order.txt
+$ git commit -qm "问过妈妈，写六十"
+$ git log --oneline --graph
+*   1e33ee5 (HEAD -> main) 问过妈妈，写六十
+|\
+| * b977629 (sister) 写上岁数，按周岁
+* | 32f652d 写上岁数，按虚岁
+|/
+* f04e3e6 先订一个
+```
+
+两条线合到了一起。你那次“按虚岁”也还在里头，以后有人问起，查得到当时争过什么。
+
+### 电话没有响的那一种
+
+弟弟早就听说要写六十一，很积极，从你还没问妈妈的那一次开了分支，添了一张配件单。`main~1` 就是 `main` 的前一次：
+
+```text
+$ git switch -q -c brother main~1
+$ echo "数字蜡烛：6 和 1" > candles.txt
+$ git add candles.txt
+$ git commit -qm "买蜡烛"
+$ git switch -q main
+$ git merge --no-edit brother
+Merge made by the 'ort' strategy.
+ candles.txt | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 candles.txt
+```
+
+一路绿灯，没有冲突。因为他动的是另一个文件，谁也没跟谁抢同一行。
+
+可你把两个文件摆在一起念念看：
+
+```text
+$ cat order.txt candles.txt
+八寸，奶油
+写：六十岁生日快乐
+周六上午取
+数字蜡烛：6 和 1
+```
+
+Git 比的是字，不是意思。它不来电话，只说明没有两个人改到同一处。合完以后，把合好的东西整个看一遍，能跑的就跑一遍，这件事它替不了你。
+
+周六那天，蛋糕端上来，奶油上写着六十，上面插着 61。妈妈先把那个 1 吹了。
+
 ## 主题 · 解决一次合并冲突
 
 ### 开始前问

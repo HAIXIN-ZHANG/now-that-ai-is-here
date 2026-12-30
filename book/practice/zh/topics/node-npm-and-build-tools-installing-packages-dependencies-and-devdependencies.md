@@ -6,6 +6,145 @@ time: 约 30 分钟
 out: 一个装了两个包、分得清用处、能重新装好的项目
 checked: 2026-12-25
 ---
+## 讲解
+
+周末刷墙。买回来一桶灰绿色的漆，又借了一根滚筒。
+
+刷完了，漆留在墙上，滚筒洗干净还回去。往后来家里坐的客人，看得见那桶漆，看不见那根滚筒。
+
+### 墙、漆、滚筒
+
+平常装包，是从网上的 npm 仓库下载。这里不下载，用两个本地的小文件夹当包，装的办法一样，也看得清楚里面有什么。
+
+先找一块空地：
+
+```text
+$ cd ~
+$ mkdir painting && cd painting
+$ pwd
+/Users/lin/painting
+```
+
+末尾是 `painting` 再接着敲。说 `File exists` 的，换个名字，从头再来一遍。
+
+```text
+$ mkdir wall paint roller
+```
+
+漆，两个文件。`paint/package.json`：
+
+```json
+{
+  "name": "paint",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./index.js"
+}
+```
+
+`paint/index.js`：
+
+```js not-run
+export const color = '灰绿';
+```
+
+滚筒也是两个。`roller/package.json`，里面的 `bin` 是说，它带来一条命令：
+
+```json
+{
+  "name": "roller",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": "./roll.js"
+}
+```
+
+`roller/roll.js`，第一行不能少，它说这个文件交给 `node` 去跑：
+
+```js not-run
+#!/usr/bin/env node
+console.log('刷完了，洗滚筒');
+```
+
+最后是墙，`wall/wall.js`：
+
+```js not-run
+import { color } from 'paint';
+console.log('这面墙是' + color);
+```
+
+`'paint'` 前面没有 `./`。没有的，就不是找隔壁的文件，是去一个叫 `node_modules` 的文件夹里找包。
+
+### 漆，进第一份名单
+
+```text
+$ cd wall
+$ npm init -y
+$ npm pkg set type=module
+$ npm install ../paint
+$ node wall.js
+这面墙是灰绿
+```
+
+`npm init -y` 会印出一长段，那是它替你写好的 `package.json`。装完以后再打开这个文件，末尾多了一份名单：
+
+```json
+{
+  "dependencies": {
+    "paint": "file:../paint"
+  }
+}
+```
+
+从仓库装来的，右边写的是版本号，例如 `^1.0.0`。这里是从本地来的，就写了一条路。
+
+包住进 `node_modules`，名字记进 `package.json`。旁边还多出一个 `package-lock.json`，记得更细。
+
+### 滚筒，进第二份
+
+```text
+$ npm install --save-dev ../roller
+$ npm exec --no -- roller
+刷完了，洗滚筒
+```
+
+头一句装成了，再敲第二句。
+
+`npm exec` 是运行这个项目里装着的命令，平常多写成短的，`npx roller`。这里写长的，为的是中间那个 `--no`：屋里没有就算了，别去网上买。网上要是也有个叫 `roller` 的，那是别人家的滚筒，沾过什么漆不知道。
+
+再去看 `package.json`，多出来的是另一份名单，叫 `devDependencies`，dev 是 development，开发的时候。
+
+同一间屋子，两份名单。`npm` 分得清：
+
+```text
+$ npm ls
+wall@1.0.0 /Users/lin/painting/wall
+├── paint@1.0.0 -> ./../paint
+└── roller@1.0.0 -> ./../roller
+
+$ npm ls --omit=dev
+wall@1.0.0 /Users/lin/painting/wall
+└── paint@1.0.0 -> ./../paint
+```
+
+`--omit=dev` 就是“滚筒那份不算”。项目搬到服务器上去住的时候，常常只带漆，不带滚筒，装得快，占地方也小。
+
+所以装之前问自己一句，等墙刷好了，客人坐在屋里，这样东西还在不在用？
+
+放错了名单会怎样？先留着，练习里会真的搬一次家。
+
+### `node_modules` 是装出来的
+
+别人交给你一个项目，里面常常没有 `node_modules`。它又大又多，没有人把它放进 Git。照着名单，站在项目里敲一声 `npm install`，它就回来了。
+
+也因为这样，别去改里面的文件。你在漆桶里悄悄调了个颜色，下次重装，又是原来那桶。
+
+| 看到的 | 多半是 |
+|---|---|
+| `Cannot find package 'paint'` | 还没装。或者拿到项目以后，忘了先 `npm install`。 |
+| 桌面上冒出一个 `node_modules` | 站错了文件夹就装了。先 `pwd`，再装。 |
+| `command not found: roller` | 命令装在项目里，不在 PATH 上。先 `pwd`，再 `npm ls roller`，看见它了，用 `npm exec --no -- roller`。 |
+
 ## 主题 · 装包：dependencies 和 devDependencies
 
 ### 开始前问

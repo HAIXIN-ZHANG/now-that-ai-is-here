@@ -7,6 +7,126 @@ out: 一个碰到空的也不会崩的名单
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+体检表上有一栏，过敏史。
+
+有人写了“无”。有人空着。护士抬起头，问空着的那位：是没有，还是没看见这一栏？
+
+### 空着，和写着“无”
+
+存成 `form.ts`，放在 `ts-notes` 里，也就是《为什么要类型，怎么跑起来》开头建的那个：
+
+```ts
+type Form = {
+  who: string;
+  allergy: string | null;
+  coffee?: number;
+};
+
+const forms: Form[] = [
+  { who: '阿禾', allergy: null, coffee: 0 },
+  { who: '小满', allergy: '花生' },
+];
+
+for (const form of forms) {
+  console.log(form.who, form.allergy, form.coffee);
+}
+```
+
+打印出来：
+
+```text
+阿禾 null 0
+小满 花生 undefined
+```
+
+过敏史写的是 `string | null`，竖线念“或者”。这一栏非填不可，要么写上是什么，要么写 `null`，意思是问过了，没有。谁漏了这一栏，检查员当场拦下。
+
+每天几杯咖啡，名字后面有个问号，这一栏可以整个不写。小满没写，去取，取出来的就是 `undefined`。
+
+一个是有人特地写下的“无”，一个是谁也没碰过的空白。医生听见这两句话，接下来做的事可不一样。
+
+### 拿起来就用
+
+现在想把杯数印成一位小数。把最后三行换成：
+
+```ts
+for (const form of forms) {
+  console.log(form.who, form.coffee.toFixed(1));
+}
+```
+
+先别跑，问检查员：
+
+```text
+$ npx tsc --noEmit form.ts
+form.ts:13:25 - error TS18048: 'form.coffee' is possibly 'undefined'.
+```
+
+`possibly`，可能。它说的不是现在坏了，是有这么一种人，会在这一行摔倒。硬要跑，阿禾过去了，小满躺在那儿：
+
+```text
+$ node form.ts
+阿禾 0.0
+TypeError: Cannot read properties of undefined (reading 'toFixed')
+```
+
+这句 `Cannot read properties of undefined`，写过 JavaScript 的人多半都见过，通常是在别人的电脑上。
+
+### 没写的，替他填个数
+
+没写的，先按每天两杯算。常见的写法有两种，都试试。把最后三行换成：
+
+```ts
+for (const form of forms) {
+  const a = form.coffee || 2;
+  const b = form.coffee ?? 2;
+  console.log(form.who, a, b);
+}
+```
+
+```text
+$ node form.ts
+阿禾 2 0
+小满 2 2
+```
+
+小满没填，两种都给了 2，没有问题。看阿禾。他一滴咖啡也不沾，老老实实写了个 0，让 `||` 登记成了每天两杯。
+
+`||` 问的是“前面这个算不算数”，`0`、空文字、`false`，在它眼里都不算。`??` 只问“前面是不是没有”，只有 `null` 和 `undefined` 才换。要替人填空，用两个问号。
+
+还有个长得像的，`?.`，用在往下取东西的时候。`form.allergy?.length`，有过敏史就量量几个字，没有就到此为止，给你 `undefined`，不摔跤。它后面常常再接一个 `??`，把话说完。
+
+### 替他担保
+
+还有一条近路，也是一个符号。把最后五行换成：
+
+```ts
+for (const form of forms) {
+  console.log(form.who, form.coffee!.toFixed(1));
+}
+```
+
+`coffee` 后面多了个感叹号。检查员安静了：
+
+```text
+$ npx tsc --noEmit form.ts
+$ node form.ts
+阿禾 0.0
+TypeError: Cannot read properties of undefined (reading 'toFixed')
+```
+
+程序照样倒在小满那里。感叹号没有做任何检查，它是你在跟检查员说：我担保，这一栏有人填。它信你，就不再问了。
+
+担保这种事，偶尔做一次，说得出凭什么。要是写一个就为了让红线消失，那条红线说的正是小满。
+
+### 每一栏都打个问号？
+
+全打上问号，表是好填了，谁都不会被拦。后面每个用表的人，走到每一栏跟前，都得先停下来看一眼有没有。
+
+填表的人省了一分钟，看表的人天天多花一分钟。一栏该不该打问号，去问那个要用它的人：没有这个，你的活还干得下去吗？
+
 ## 主题 · 可选、null 和 undefined
 
 ### 开始前问

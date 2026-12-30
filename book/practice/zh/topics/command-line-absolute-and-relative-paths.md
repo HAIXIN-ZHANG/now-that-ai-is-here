@@ -6,6 +6,126 @@ time: 约 25 分钟
 out: 一条不管站在哪都写得对的路径
 checked: 2026-12-25
 ---
+## 讲解
+
+“钥匙在右手边第二个花盆底下。”
+
+你翻开看了。有土，有一只不太高兴的蜗牛，没有钥匙。打电话去问，朋友想了想：“你站的是前门，还是后门？”
+
+条子写得很清楚，只漏了一句，从哪儿数起。终端里的路径也有一种是这样写的，碰巧还最常用。
+
+### 一条从最顶上写，一条从半路写
+
+先圈一块空地当院子，走进去，看一眼自己站在哪儿：
+
+```text
+$ cd ~
+$ mkdir shed && cd shed
+$ pwd
+/Users/lin/shed
+```
+
+最后那行的末尾是 `shed`，就是进来了。要是冒出一句 `File exists`，说明早就有一个叫 `shed` 的，里面不知道放着什么，你也还站在外头。先别往下敲，换个名字，把这几行再来一遍。往后凡是写着 `shed` 的地方，都跟着换成你起的那个。
+
+站对了地方，再往里摆东西：
+
+```text
+$ mkdir garden kitchen
+$ echo "back door, second pot" > garden/key.txt
+```
+
+`echo` 本来是把一句话印在屏幕上，加一个 `>`，就改成写进后面那个文件里。条子放好了，用 `cat` 打开看。两种写法都行：
+
+```text
+$ cat garden/key.txt
+back door, second pot
+$ cat /Users/lin/shed/garden/key.txt
+back door, second pot
+```
+
+第二条从最顶上的 `/` 写起，一层一层写到底，叫绝对路径。第一条从半路写起，叫相对路径。怎么分？只看第一个字符是不是 `/`，跟长短没关系。你的用户名不是 lin，照自己的 `pwd` 来，Git Bash 里打头的是 `/c/Users/`，也算写全了。
+
+`~` 开头的也是写全了的。shell 会先把它换成你的用户文件夹，再去找。加了引号，它就不换了，`cat "~/shed/garden/key.txt"` 找的是一个名字真的叫 `~` 的文件夹。
+
+### 条子没动，动的是你
+
+走进厨房，把那两条原样再敲一遍：
+
+```text
+$ cd kitchen
+$ cat garden/key.txt
+cat: garden/key.txt: No such file or directory
+$ cat /Users/lin/shed/garden/key.txt
+back door, second pot
+```
+
+碰到相对路径，电脑只做一件事：把你现在站的地方放在前面，把你写的接在后面，照着去开门。刚才它开的是这一扇：
+
+```text
+/Users/lin/shed/kitchen/garden/key.txt
+```
+
+厨房里没有花园，它就说没有。它不会往隔壁看一眼，更不会把整台电脑翻一遍。所以 `No such file or directory` 的意思是，照你这条路走，那里没有。文件本身多半还好好的，先别急着再建一份。
+
+### 两个点，退一层
+
+从厨房去花园，得先退回院子。两个点就是退一层：
+
+```text
+$ cat ../garden/key.txt
+back door, second pot
+```
+
+念出来是：退到 `shed`，进 `garden`，拿 `key.txt`。要退两层，就写 `../../`。一个点是“就在这儿”，`./key.txt` 和 `key.txt` 找的是同一个。
+
+路长了容易走丢，那就一段一段试。先 `ls ..`，看见里面有 `garden`，再 `ls ../garden`。添到哪一段开始报错，就是哪一段写错了。
+
+### 从谁的脚下算起
+
+在终端里，算的是你站的地方。换个场合，站着的就换了人：
+
+| 写在哪儿 | 从哪儿算起 |
+|---|---|
+| 终端里的命令 | 你现在站的文件夹 |
+| 网页里的 `src` 和 `href` | 这张网页所在的文件夹 |
+| JavaScript 里的 `import './tools.js'` | 写着这一行的那个文件 |
+| 程序里去读一个文件 | 运行它的时候，你站的文件夹 |
+
+最后一行最会骗人。在 `kitchen` 里放一个 `find.mjs`，两行，只管去读那张条子：
+
+```js not-run
+import { readFileSync } from 'node:fs';
+console.log(readFileSync('../garden/key.txt', 'utf8'));
+```
+
+站在 `kitchen` 里敲 `node find.mjs`，读得到。退出来一层，敲 `node kitchen/find.mjs`，报错里有这么一行：
+
+```text
+Error: ENOENT: no such file or directory, open '../garden/key.txt'
+```
+
+程序一个字没改。`ENOENT` 就是刚才那句“没有这个文件”，只是换了个说法。照着老办法接一遍：站在 `shed`，先退一层，再进 `garden`，已经走到院子外面去了。
+
+### 在你这儿对，换一台就不对
+
+绝对路径里常常写着你的用户名。把它写进项目，发给同事，他的电脑上没有叫 lin 的人。项目里的文件互相找，写相对路径，整个文件夹搬到哪儿都走得通。
+
+还有一种更难发现。故意把 `key` 写成 `Key`，在 Mac 上：
+
+```text
+$ cat garden/Key.txt
+back door, second pot
+```
+
+同一个文件夹，放进一个 Linux 里：
+
+```text
+$ cat garden/Key.txt
+cat: garden/Key.txt: No such file or directory
+```
+
+Mac 和 Windows 平常不分大小写，Linux 分，放网站的服务器多半是 Linux。文件名一律用小写，这件事就不用再想了。
+
 ## 主题 · 绝对路径和相对路径
 
 ### 开始前问

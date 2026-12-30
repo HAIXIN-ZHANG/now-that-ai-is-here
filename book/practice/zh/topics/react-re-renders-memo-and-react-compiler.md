@@ -7,6 +7,108 @@ out: 同一页卡顿的三种治法，和自己的选择
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+三楼有人咳嗽了一声。
+
+一楼的灯亮了，二楼的灯亮了，一直到六楼，都亮了。声控灯，灵得过分。三楼那位掏出钥匙，开门，进屋。整栋楼又亮了一会儿，才一层一层灭下去。
+
+物业说，灯没坏。
+
+### 一声咳嗽，往下都亮
+
+React 里，一个组件的状态变了，它自己重新跑一遍，它画出来的那些组件，默认也都跟着跑，不管自己的东西变没变。
+
+这也没坏。跑一遍多半很快，页面上没变的地方也不会去动。大多数时候，灯亮就亮了，不用管。
+
+等到真的有人抱怨，按一个键要顿一下，再来看，哪几层其实不用亮。
+
+### 先看咳嗽的人站在哪儿
+
+```jsx
+import { useState } from 'react';
+
+function Floor({ n }) {
+  console.log(`${n} 楼亮了`);
+  return <p>{n} 楼</p>;
+}
+
+function Stairs({ children }) {
+  const [coughs, setCoughs] = useState(0);
+  return (
+    <section>
+      <button onClick={() => setCoughs(coughs + 1)}>
+        咳了 {coughs} 声
+      </button>
+      <Floor n={3} />
+      {children}
+    </section>
+  );
+}
+
+export default function Block() {
+  return (
+    <Stairs>
+      <Floor n={5} />
+      <Floor n={6} />
+    </Stairs>
+  );
+}
+```
+
+存成 `react-signup` 里的 `src/Block.jsx`，把 `main.jsx` 里的 `./App.jsx` 换成 `./Block.jsx`，清空 Console，咳一声。看完换回来。
+
+只有“3 楼亮了”，开发时照例印两遍。五楼六楼没有动静。
+
+三个 `Floor`，在页面上都在 `Stairs` 里面。差别在谁写的它们。3 楼是 `Stairs` 自己写的，它重新跑，就又写了一遍。5 楼和 6 楼是 `Block` 写好递进来的，`Block` 没有重新跑，递进来的还是原来那两份，React 一看，一模一样，就不往下走了。
+
+所以碰到慢，第一件事不是找工具，是看看状态是不是放得太高了。练习第二步，光靠挪地方就能治好。
+
+### 门口贴张条子
+
+有时候挪不动。那就在门口贴一张条子：“没我的事，别叫我。”这就是 `memo`。包上它，上面重新跑的时候，React 先比一比这次和上次的 props，每一样都相同，就不叫它。
+
+麻烦在“相同”两个字。它比的是不是**同一个**，不是长得像不像。存成 `same.mjs`，敲 `node same.mjs`：
+
+```js
+const floor = () => ({
+  n: 6,
+  lamp: { color: '黄' },
+});
+
+const last = floor();
+const now = floor();
+for (const name of Object.keys(now)) {
+  console.log(name, Object.is(last[name], now[name]));
+}
+```
+
+打印出来：
+
+```text
+n true
+lamp false
+```
+
+两次写得一字不差，数字算相同，那盏灯不算，因为每跑一遍，都新造了一盏。
+
+props 里只要混进这样一个，条子就白贴了，还多花了一趟比较的工夫。除了灯，还有什么也是每跑一遍新造一个的？练习第三步会让你碰上，也会教你怎么留住它。
+
+### 让机器去贴
+
+一张条子牵出三张，漏一张全白费，这种活人做起来很烦。
+
+React Compiler 是官方做的一个工具，在打包的时候读你的代码，自动把没变的部分留着用，等于替你把该贴的都贴了。新项目用上它，手写的 `memo`、`useCallback`、`useMemo` 会少很多。
+
+它信的是你的组件老实：同样的东西进去，同样的界面出来，画的时候不改外面。不老实的，它可能跳过去不管。
+
+### 动手之前
+
+- 先量，确认慢在哪一层。上一篇的 Profiler 就是干这个的。
+- 先挪状态，再试 `children`，还不行，再贴条子。
+- `memo` 只是为了快。去掉它页面就错的，是别的地方有毛病，它碰巧替你遮住了。
+- 贴了没用，就把这次和上次的 props 拿出来，一样一样地比。
+
 ## 主题 · 重复渲染、memo 和 React Compiler
 
 ### 开始前问

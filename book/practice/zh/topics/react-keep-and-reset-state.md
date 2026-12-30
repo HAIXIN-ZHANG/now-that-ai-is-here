@@ -7,6 +7,105 @@ out: 一个不会发错人、收起来也不会丢的留言框
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+推开三号会议室的门，白板上写着“第三季度一定要”，后面没有了。
+
+上一拨人散了会，椅子推回去了，灯也关了，板子没擦。你们是来商量团建的。
+
+React 里的组件，也有板子没擦的时候，也有不该擦却擦了的时候。
+
+### 它认的是哪间屋子
+
+组件的状态，不是装在你写的那行 `<Board />` 里，是 React 替它收着的。下一次画页面，React 拿新旧两份来对：**同一个位置上，还是同一种组件，就当是原来那个**，状态接着用。换了一种，就把旧的整个拆掉，从头搭一个新的。
+
+一间一间地看：
+
+```jsx
+import { useState } from 'react';
+
+function Board() {
+  const [text, setText] = useState('');
+  return (
+    <textarea
+      value={text}
+      onChange={(event) => setText(event.target.value)}
+    />
+  );
+}
+
+export default function Office() {
+  const [big, setBig] = useState(false);
+
+  return (
+    <main>
+      <button onClick={() => setBig(!big)}>换一间</button>
+      {big
+        ? <section><Board /></section>
+        : <div><Board /></div>}
+    </main>
+  );
+}
+```
+
+在板子上写几个字，按“换一间”，字没了。再换回来，还是没了。
+
+两边都是 `<Board />`，可一个住在 `<section>` 里，一个住在 `<div>` 里。React 从外往里对，对到 `<div>` 变成了 `<section>`，屋子不同，里面的不用再看，整间拆掉。
+
+想看就存成 `react-signup` 的 `src/Office.jsx`，`main.jsx` 里的 `./App.jsx` 换成 `./Office.jsx`，看完换回来。项目没建过的，练习开头会建。
+
+### 只刷了墙，板子还在
+
+换成只改样子，不换屋子：
+
+```jsx
+export default function Office() {
+  const [big, setBig] = useState(false);
+
+  return (
+    <main>
+      <button onClick={() => setBig(!big)}>换一间</button>
+      <div style={{ padding: big ? 40 : 8 }}>
+        <Board />
+      </div>
+    </main>
+  );
+}
+```
+
+用它换掉上面那个 `Office`，再写几个字，再按，屋子宽了，字还在。`<div>` 还是那个 `<div>`，变的只是 `padding`。
+
+所以两种样子差得不多的时候，别写成两大块再用问号挑，写一块，把不同的地方挑着变。
+
+### 空椅子也占着位置
+
+那要是在 `Board` 前面，多出一行时有时无的提示呢？
+
+```jsx
+<main>
+  {big && <p>这间有投影仪</p>}
+  <Board />
+</main>
+```
+
+提示出现，提示消失，板子上的字都在。`big` 是 `false` 的时候，那儿什么也没画，可它还占着第一把椅子，`Board` 一直坐在第二把上。
+
+位置是按写在代码里的先后数的，不是按屏幕上看见的数。
+
+### 该擦的时候
+
+反过来的麻烦更常见。同一间屋子，同一块板子，换了一拨人进来，上一拨的字还在，因为 React 觉得什么都没换，只是换了几个 props。
+
+想让它知道“这是另一拨人了”，得给它一张名牌。这张名牌你在列表里见过，练习第二步把它挂到一个不是列表的地方去。
+
+### 进门前看一眼
+
+所以写到“这一块要换”的时候，心里可以过一遍：换了以后，这个位置上还是同一种组件吗？
+
+还是，字就留着。不是，字就没了。想要的和这个相反，就动手：该留的，把字搬到外面，放在一个不会被拿掉的组件里；该擦的，给它名牌。
+
+有一种情形会把人弄糊涂，每打一个字，光标就跳出来，好像有人在你写字的时候不停地换白板。练习最后一步放了一个这样的，去看看是谁在换。
+
 ## 主题 · 保留和重置状态
 
 ### 开始前问

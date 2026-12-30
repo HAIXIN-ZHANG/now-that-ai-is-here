@@ -6,6 +6,132 @@ time: 约 20 分钟
 out: 一次安全退回来的合并
 checked: 2026-12-24
 ---
+## 讲解
+
+火锅店坐满了。服务员说，你们跟那边拼一下桌吧，人少，挤挤热闹。
+
+两张桌子推到一块儿，锅也端过来一半，对面有人探过头来：“你们是小周的同事？”
+
+不是。
+
+### 把桌子推回去
+
+合并分支也有这种时候。合到一半才发现，请错了人。在 `practice` 里摆两桌：
+
+```text
+$ mkdir hotpot && cd hotpot
+$ pwd
+/Users/lin/practice/hotpot
+```
+
+看到 `hotpot` 再点菜。这个名字用过了，就换一个。
+
+```text
+$ git init -q -b main
+$ git config user.name "Table Six"
+$ git config user.email "six@example.org"
+$ echo "锅底：还没定" > order.txt
+$ git add order.txt
+$ git commit -qm "坐下了"
+$ git switch -q -c next-table
+$ echo "锅底：特辣" > order.txt
+$ git commit -qam "对面要特辣"
+$ git switch -q main
+$ echo "锅底：清汤" > order.txt
+$ git commit -qam "我们要清汤"
+$ git merge next-table
+Auto-merging order.txt
+CONFLICT (content): Merge conflict in order.txt
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+锅底只有一个，两边都写了，它停在半路等你拿主意。先别急着打开文件，问问自己现在在哪儿：
+
+```text
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   order.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+第三行往下，两条路都指给你了：改好再提交，或者 `--abort`，退回去。
+
+退回去会丢什么？丢的是**这次合并里做的事**，包括你为了解决冲突已经改的那几行。刚停下来，什么还没改，那就没什么可丢的：
+
+```text
+$ git merge --abort
+$ git status -s
+$ cat order.txt
+锅底：清汤
+```
+
+清汤还是清汤，桌子回到原来的地方。
+
+### 已经商量了一半的
+
+再拼一次。这回你很有耐心，跟对面商量了十分钟，想出一个办法：
+
+```text
+$ git merge next-table
+Auto-merging order.txt
+CONFLICT (content): Merge conflict in order.txt
+Automatic merge failed; fix conflicts and then commit the result.
+$ echo "锅底：鸳鸯，一边清汤一边特辣" > order.txt
+```
+
+写完，那桌的人真的来了，对面站起来走了。你敲了退回去：
+
+```text
+$ git merge --abort
+$ cat order.txt
+锅底：清汤
+```
+
+鸳鸯锅没有了。它还没有提交过，Git 不记得有这么一口锅。要是商量出来的话值得留，退之前先抄到别处，抄在这个文件夹外面最稳当。
+
+### 拼桌之前，先收好自己的
+
+另一种丢东西，跟对面没关系。你手里本来就有写了一半、还没提交的东西，这时候去合并，会怎么样？
+
+```text
+$ echo "锅底：清汤，加两份年糕" > order.txt
+$ git merge next-table
+error: Your local changes to the following files would be overwritten by merge:
+	order.txt
+Please commit your changes or stash them before you merge.
+Aborting
+Merge with strategy ort failed.
+```
+
+这次它拦住了，说你的改动会被盖掉，请先收好。因为两边都要动 `order.txt`。
+
+可要是你改了一半的是别的文件，它就不拦，照样开始合。等到想退的时候，那几个没提交过的改动，[官方的说明](https://git-scm.com/docs/git-merge)里讲得很老实：有些情况下，还原不出来。
+
+所以合并之前先敲一次 `git status`。它没话说，再去推桌子。
+
+### 服务员已经走了
+
+`--abort` 只在停住的那段时间里有用。没有冲突的合并，一口气就办完了，连后悔的空当都没有。这时候再敲：
+
+```text
+$ git restore order.txt
+$ git merge --abort
+fatal: There is no merge to abort (MERGE_HEAD missing).
+```
+
+没有正在合的，自然退不了。已经合完又想反悔的，要用另外的办法，就是另起一笔去冲掉它的那种。冲一次合并，比冲一次普通的提交多一个讲究，真碰上了再查，别凭印象敲。
+
+顺带一句，`git restore order.txt` 把没提交的那两份年糕也盖掉了。这回是故意的，年糕先不加了。
+
+小周后来过来敬了一杯。他们那桌点的锅，端上来是番茄的。
+
 ## 主题 · 合到一半，不想合了
 
 ### 开始前问

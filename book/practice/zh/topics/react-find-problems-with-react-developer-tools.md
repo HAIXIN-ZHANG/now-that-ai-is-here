@@ -7,6 +7,95 @@ out: 不加一句打印就找到的一个错，和一处拖慢页面的组件
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+冰箱门关上以后，里面的灯灭了吗？
+
+开门看，亮着。当然亮着，你开了门。轻轻关上，留一条缝，还是亮着。
+
+有人想了个办法：把手机调到录像，放进去，关门。过几秒，拿出来看。
+
+### 从外面，只看得到结果
+
+页面不对的时候，你也站在门外。浏览器自带的 Elements 里，是最后画出来的标签，`<strong>`、`<p>`，看不出哪一块是哪个组件画的，更看不出它收到了什么、记着什么。
+
+往代码里加 `console.log`，是把门打开一条缝。能看见，但要改代码，要猜在哪里加，看完还得记得删。
+
+React Developer Tools 是 React 官方做的浏览器扩展，像把手机放了进去。它在开发者工具里多加两栏：**Components** 和 **Profiler**。
+
+### Components：里面摆着什么
+
+左边是你写的组件，一层套一层，用的是你起的名字。点一个，右边是它此刻的 props、状态，还有它是被谁画出来的。
+
+看它的办法，是跟着一样东西往上走。页面上有个数不对，先点开画它的那个组件，看它**收到的**是什么：
+
+- 收到的就不对，那不怪它，往上一层看，是谁给的。
+- 收到的是对的，画出来不对，问题就在这个组件里，不用再往上找了。
+
+一次分一半，走几步就到了。比从 `App` 的第一行往下读快得多。
+
+### Profiler：谁在忙，忙了多久
+
+有时候不是错，是慢。按一个键，页面顿一下，谁干的？
+
+Profiler 就是那段录像：按开始，动几下页面，按停，它把这几次更新一次一次摆出来，每个组件算了没有、花了多久。
+
+没装扩展，也能先尝到一点。React 自己带着一个叫 `Profiler` 的组件，套在谁外面，就给谁计时：
+
+```jsx
+import { Profiler, useState } from 'react';
+
+function Shelf({ name, slow }) {
+  const end = performance.now() + (slow ? 40 : 0);
+  while (performance.now() < end);
+  return <p>{name}</p>;
+}
+
+function record(id, phase, ms) {
+  console.log(id, phase, Math.round(ms), '毫秒');
+}
+
+export default function Fridge() {
+  const [opened, setOpened] = useState(0);
+
+  return (
+    <main>
+      <button onClick={() => setOpened(opened + 1)}>
+        开过 {opened} 次门
+      </button>
+      <Profiler id="上层" onRender={record}>
+        <Shelf name="牛奶和鸡蛋" />
+      </Profiler>
+      <Profiler id="下层" onRender={record}>
+        <Shelf name="去年的饺子" slow />
+      </Profiler>
+    </main>
+  );
+}
+```
+
+存成 `react-signup` 的 `src/Fridge.jsx`，`main.jsx` 里的 `./App.jsx` 换成 `./Fridge.jsx`，看完换回来。没有项目的，练习开头会建。
+
+点一下按钮，这一次 Console 里多出来：
+
+```text
+上层 update 0 毫秒
+下层 update 80 毫秒
+```
+
+`update` 是说这次是更新，刚打开那回写的是 `mount`。
+
+顿的那一下，是下层。代码里写的是 40，这里成了 80，因为开发时 `StrictMode` 把它多算了一遍。所以这里的数，拿来比谁快谁慢，别拿它当用户等的时间。
+
+还有一件事也在里面：开门的次数跟饺子没有关系，它也陪着算了。
+
+### 别让手机一直放在里面
+
+- 查完，把 `<Profiler>` 拿掉。它本身也要花一点力气。
+- 拿它去看别人上线的网站，也看得到一层套一层，只是组件的名字多半已经压缩成一两个字母了。
+
+扩展从 React 官方的页面点过去装，别在商店里搜名字随手挑一个。练习的开头写着地址。
+
 ## 主题 · 用 React Developer Tools 查问题
 
 ### 开始前问

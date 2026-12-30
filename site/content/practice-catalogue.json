@@ -4,26 +4,201 @@
     "js-practice": "`js-practice` 文件夹，专放小练习，没有就新建。做报名页的也在这里练，别放进 `course-signup`",
     "ts-signup": "`ts-signup` 文件夹。TypeScript 这一组都用它，没有的，AI 会带你建",
     "react-signup": "`react-signup` 文件夹。React、React 项目常用的东西、Design System 和前端测试这四组都用它，和 `course-signup` 分开放，没有的，AI 会带你建",
-    "signup-api": "`signup-api` 文件夹。Node.js 和 Express 这一组都用它，每个主题新建自己的文件，没有的，AI 会带你建",
-    "signup-db": "`signup-db` 文件夹。SQL 和 Postgres 这一组都用它，放写好的 SQL，没有的，AI 会带你建",
-    "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock 和第一次调用都用它"
+    "signup-api": "`signup-api` 文件夹。Node.js 和 Express 这一组都用它，每个主题新建自己的文件；设计接口和 Prisma 的几个主题，也在里面各开一个小文件夹。没有的，AI 会带你建",
+    "signup-db": "`signup-db` 文件夹。SQL 和 Postgres、设计表、数据仓库、dbt、定时跑这几组都用它，放写好的 SQL。没有的，先做“装 Postgres，连上去”，那里会带你建",
+    "docker-signup": "`docker-signup` 文件夹。Docker 这一组从写 Dockerfile 开始都用它，每个主题在里面新建一个小文件夹；Airflow 的三个主题合用里面的 `airflow`。没有的，AI 会带你建",
+    "ci-signup": "`ci-signup` 文件夹，也是 GitHub 上一个公开的练习仓库。CI/CD 这一组都用它，没有的，AI 会带你建好、推上去",
+    "bedrock-practice": "`bedrock-practice` 文件夹。开通 Bedrock、第一次调用、Strands 和比模型都用它",
+    "aws-practice": "`aws-practice` 文件夹，在 AWS 网页的 CloudShell 里。主题里说可以在自己电脑上做的，就建在电脑上。没有就照起始代码新建",
+    "python-practice": "`python-practice` 文件夹，专放 Python 小练习，Spark 和 Delta 的也放在里面，没有就新建",
+    "fastapi-signup": "`fastapi-signup` 文件夹。FastAPI 这一组都用它，没有的，AI 会带你建",
+    "room-desk": "`room-desk` 文件夹，订会议室的小系统。像上班一样做这一组都用它，没有的，AI 会带你造一个",
+    "docs-assistant": "`docs-assistant` 文件夹，搬家公司的文件助手。这一组都用它，每个主题各造一份，AI 会带你造",
+    "repair-shop": "`repair-shop` 文件夹，修理铺的网站。真实网站里常有的这一组都用它，每个主题各造一份，AI 会带你造",
+    "alley-cinema": "`alley-cinema` 文件夹，巷尾电影院的网站。Next.js 这一组都用它，每个主题各造一份，AI 会带你造",
+    "alley-together": "`alley-together` 文件夹，巷尾电影院的网站和扫票机，放在同一个仓库里。AI 会带你造",
+    "alley-screens": "`alley-screens` 文件夹，巷尾电影院的几块屏。Tailwind、shadcn/ui 和“页面慢在哪”用它，每个主题各造一份，AI 会带你造"
   },
   "project": {
     "slug": "course-signup",
     "name": "课程报名系统",
     "versions": [
-      { "name": "能打开", "line": "手机上看课、查位子、报名，刷新还在。" },
-      { "name": "记得住", "line": "换一台电脑，名单还在。", "uses": "TypeScript、React、Node.js、Postgres" },
-      { "name": "会回答", "line": "问它“周日还有位子吗”，它答得上来。", "uses": "模型 API、RAG、Docker、AWS，要另外花钱" },
-      { "name": "靠得住", "line": "两个人抢最后一个位子，也只报上一个。", "uses": "并发、重试、后台任务、备份和恢复" },
-      { "name": "会取舍", "line": "预算少一半，或者人多十倍，再选一次。", "uses": "没有标准答案，说得出放弃了什么就行" }
-    ],
-    "stages": [
-      { "name": "先上线", "result": "做完有一个能发给别人的网址", "start": 1, "end": 7 },
-      { "name": "排整齐", "result": "手机上也好看", "start": 8, "end": 10 },
-      { "name": "会算名额", "result": "查得出还剩几个位子", "start": 11, "end": 15 },
-      { "name": "点得动", "result": "能报名，刷新以后还在", "start": 16, "end": 21 },
-      { "name": "拿得出手", "result": "一个讲得清楚的作品", "start": 22, "end": 25 }
+      {
+        "name": "能打开",
+        "line": "手机上看课、查位子、报名，刷新还在。",
+        "stages": [
+          {
+            "name": "先上线",
+            "result": "做完有一个能发给别人的网址",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "排整齐",
+            "result": "手机上也好看",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "name": "会算名额",
+            "result": "查得出还剩几个位子",
+            "start": 11,
+            "end": 15
+          },
+          {
+            "name": "点得动",
+            "result": "能报名，刷新以后还在",
+            "start": 16,
+            "end": 21
+          },
+          {
+            "name": "拿得出手",
+            "result": "一个讲得清楚的作品",
+            "start": 22,
+            "end": 25
+          }
+        ]
+      },
+      {
+        "name": "记得住",
+        "line": "换一台电脑，名单还在。",
+        "uses": "TypeScript、React、Node.js、Postgres",
+        "stages": [
+          {
+            "name": "名单搬出浏览器",
+            "result": "在数据库里数得出还剩几个位子",
+            "start": 26,
+            "end": 31
+          },
+          {
+            "name": "有人守着名单",
+            "result": "服务器关了再开，名单还在",
+            "start": 32,
+            "end": 43
+          },
+          {
+            "name": "页面换个写法",
+            "result": "还是那张报名表，换成 React 来写",
+            "start": 44,
+            "end": 50
+          },
+          {
+            "name": "两头接上",
+            "result": "两个浏览器，看到同样的位子",
+            "start": 51,
+            "end": 55
+          },
+          {
+            "name": "改了不怕",
+            "result": "改完敲一句命令，就知道坏没坏",
+            "start": 56,
+            "end": 57
+          }
+        ],
+        "note": "都在自己的电脑上做，不另外花钱。先拿第二个浏览器当另一台电脑，放到网上是第 3 版的事。"
+      },
+      {
+        "name": "会回答",
+        "line": "问它“周日还有位子吗”，它答得上来。",
+        "uses": "RAG、模型 API、Docker、AWS",
+        "stages": [
+          {
+            "name": "它会说话",
+            "result": "自己的代码问得动它，也算得出一次多少钱",
+            "start": 58,
+            "end": 62
+          },
+          {
+            "name": "它去问，代码去查",
+            "result": "周日还有位子吗，当场数给你看",
+            "start": 63,
+            "end": 66
+          },
+          {
+            "name": "规矩也问得到",
+            "result": "能带弟弟来吗，指得出写在哪",
+            "start": 67,
+            "end": 72
+          },
+          {
+            "name": "坏了也不慌",
+            "result": "慢了、断了、说错了，都有话说",
+            "start": 73,
+            "end": 75
+          },
+          {
+            "name": "装进盒子，放一个下午",
+            "result": "手机连着家里的网，也打得开",
+            "start": 76,
+            "end": 85
+          }
+        ],
+        "note": "不想花钱，前四组用假的回答也练得完。真的调用模型，和最后租 AWS 的机器，要另外花钱，做之前会先说。"
+      },
+      {
+        "name": "靠得住",
+        "line": "两个人抢最后一个位子，也只报上一个。",
+        "uses": "事务、队列、备份、GitHub Actions",
+        "stages": [
+          {
+            "name": "只有一个位子",
+            "result": "两个人一起点，只报上一个",
+            "start": 86,
+            "end": 88
+          },
+          {
+            "name": "信也寄得到",
+            "result": "邮局关着门，开了再接着寄",
+            "start": 89,
+            "end": 93
+          },
+          {
+            "name": "丢了找得回",
+            "result": "名单删光了，从备份里找得回来",
+            "start": 94,
+            "end": 96
+          },
+          {
+            "name": "改了有人看着",
+            "result": "推上去先替你查一遍，改坏了退得回去",
+            "start": 97,
+            "end": 101
+          }
+        ],
+        "note": "不另外花钱。前三组都在自己的电脑上做，最后一组用 GitHub 的公开仓库，里面只放编出来的数据。"
+      },
+      {
+        "name": "会取舍",
+        "line": "预算少一半，或者人多十倍，再选一次。",
+        "uses": "EXPLAIN、Redis、缓存、官方价格页",
+        "stages": [
+          {
+            "name": "让 AI 先说打算",
+            "result": "它要改哪几处，先看过，改完自己再查",
+            "start": 102,
+            "end": 104
+          },
+          {
+            "name": "钱少一半",
+            "result": "一个月花多少，算得出来，也砍得下来",
+            "start": 105,
+            "end": 108
+          },
+          {
+            "name": "人多十倍",
+            "result": "先量出哪里撑不住，再动手",
+            "start": 109,
+            "end": 114
+          },
+          {
+            "name": "讲得明白",
+            "result": "一页纸，五分钟，不写代码的人也听得懂",
+            "start": 115,
+            "end": 117
+          }
+        ],
+        "note": "没有标准答案，说得出放弃了什么就行。不花钱也做得完，只有一步会真的调用模型，做之前会先说，也可以不做。"
+      }
     ],
     "topics": [
       "command-line-what-a-terminal-is-and-moving-between-folders",
@@ -47,12 +222,171 @@
       "debugging-read-an-error-message",
       "debugging-find-a-problem-with-console-log",
       "browser-and-dom-what-belongs-in-localstorage-and-what-doesnt",
-      { "id": "signup-page-put-it-together", "title": "合起来做：报名页", "level": "intermediate", "advice": "first" },
+      {
+        "id": "signup-page-put-it-together",
+        "title": "合起来做：报名页",
+        "level": "intermediate",
+        "advice": "first"
+      },
       "git-readme",
       "git-05-branches",
-      "git-08-pull-request"
+      "git-08-pull-request",
+      "sql-and-postgres-install-postgres-and-connect",
+      "sql-and-postgres-create-tables-and-choose-data-types",
+      "sql-and-postgres-insert-select-update-and-delete",
+      "sql-and-postgres-join-bring-two-tables-together",
+      "sql-and-postgres-grouping-and-counting",
+      "sql-and-postgres-primary-keys-foreign-keys-and-unique-constraints",
+      "web-and-http-what-requests-and-responses-look-like",
+      "node-and-express-express-your-first-route",
+      "node-and-express-read-a-request-body",
+      "api-design-name-resources-and-urls",
+      "javascript-promises-and-async-await",
+      "database-from-code-connect-and-query-from-nodejs",
+      "database-from-code-parameterised-queries-keep-injection-out",
+      "node-and-express-validate-input-with-zod",
+      "typescript-why-types-and-how-to-run-it",
+      "typescript-object-types-type-and-interface",
+      "node-and-express-a-backend-in-typescript",
+      {
+        "id": "signup-api-put-it-together",
+        "title": "合起来做：报名接口",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "javascript-map-filter-and-find",
+      "react-your-first-component",
+      "react-pass-data-with-props",
+      "react-lists-and-keys",
+      "react-usestate-a-components-memory",
+      "react-controlled-forms",
+      "react-components-in-typescript",
+      "javascript-fetching-data-with-fetch",
+      "react-useeffect-sync-with-the-outside",
+      "react-fetching-data-loading-errors-empty-results-and-races",
+      "react-project-tools-screens-for-submitting-success-and-failure",
+      {
+        "id": "signup-two-browsers-put-it-together",
+        "title": "合起来做：换个浏览器，名单还在",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "node-and-express-test-an-endpoint",
+      "frontend-testing-walk-through-one-enrolment-with-playwright",
+      "model-basics-tokens-and-the-context-window",
+      "model-basics-why-models-make-things-up",
+      "prompting-state-the-task-the-background-and-the-format",
+      "ai-api-01-first-call",
+      "calling-models-track-usage-and-work-out-the-cost-of-one-call",
+      "tools-rag-and-agents-tool-calls-the-model-asks-your-code-acts",
+      "tools-rag-and-agents-write-an-agent-loop-by-hand",
+      "tools-rag-and-agents-prompt-injection",
+      {
+        "id": "signup-ask-put-it-together",
+        "title": "合起来做：问得到还剩几个位子",
+        "level": "intermediate",
+        "advice": "first",
+        "paid": "ai"
+      },
+      "tools-rag-and-agents-split-documents-into-chunks",
+      "tools-rag-and-agents-embeddings-and-similarity-search",
+      "tools-rag-and-agents-build-a-tiny-rag-with-sources",
+      "tools-rag-and-agents-what-to-say-when-the-answer-isnt-there",
+      "prompting-collect-test-cases-before-changing-a-prompt",
+      {
+        "id": "signup-rules-put-it-together",
+        "title": "合起来做：规矩也问得到，指得出写在哪",
+        "level": "intermediate",
+        "advice": "first",
+        "paid": "ai"
+      },
+      "calling-models-timeouts-rate-limits-and-retries",
+      "calling-models-tell-people-its-written-by-ai-and-may-be-wrong",
+      "ai-quality-is-the-answer-supported",
+      "docker-images-and-containers",
+      "docker-write-a-dockerfile",
+      "docker-ports-volumes-and-environment-variables",
+      "docker-run-an-app-and-its-database-with-compose",
+      "aws-01-account",
+      "aws-iam-who-can-do-what",
+      "aws-ec2-rent-a-server",
+      "aws-where-to-keep-secrets",
+      {
+        "id": "signup-online-put-it-together",
+        "title": "合起来做：放到网上，一个下午",
+        "level": "intermediate",
+        "advice": "first",
+        "paid": "aws"
+      },
+      "aws-check-the-bill-and-delete-what-you-dont-use",
+      "sql-and-postgres-transactions-all-of-it-or-none-of-it",
+      "database-from-code-connection-pools",
+      {
+        "id": "signup-last-seat-put-it-together",
+        "title": "合起来做：最后一个位子",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "agents-in-production-put-slow-jobs-in-a-queue",
+      "node-and-express-what-middleware-is",
+      "node-and-express-logging-with-a-request-id",
+      "node-and-express-shut-a-server-down-gracefully",
+      {
+        "id": "signup-letters-put-it-together",
+        "title": "合起来做：报上了，信也寄得到",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "table-design-delete-it-or-mark-it-deleted",
+      "database-from-code-change-tables-with-migrations",
+      {
+        "id": "signup-restore-put-it-together",
+        "title": "合起来做：名单没了，找得回来",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "ci-cd-check-every-push-automatically",
+      "ci-cd-read-a-failed-check",
+      "ci-cd-give-secrets-to-a-pipeline",
+      "git-revert",
+      "ci-cd-deploy-automatically-and-go-back-a-version",
+      "ai-coding-tools-ask-for-a-plan-before-any-changes",
+      "ai-coding-tools-check-code-written-by-ai",
+      "ai-coding-tools-think-before-you-give-it-permission",
+      "model-basics-choose-a-model-quality-speed-and-price",
+      "calling-models-pay-less-with-caching-and-batches",
+      "aws-regions-and-availability-zones",
+      {
+        "id": "signup-half-the-money-put-it-together",
+        "title": "合起来做：预算少一半",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "sql-and-postgres-why-an-index-is-faster",
+      "sql-and-postgres-look-at-a-query-with-explain",
+      "database-from-code-n-1-queries",
+      "api-design-pagination-filtering-and-sorting",
+      "mongodb-and-redis-redis-and-caching-what-to-keep-and-for-how-long",
+      {
+        "id": "signup-ten-times-put-it-together",
+        "title": "合起来做：人多十倍",
+        "level": "intermediate",
+        "advice": "first"
+      },
+      "ways-of-working-write-down-what-done-means",
+      "ways-of-working-take-a-review-and-answer-comments",
+      {
+        "id": "signup-explain-it-put-it-together",
+        "title": "合起来做：讲给拍板的人听",
+        "level": "intermediate",
+        "advice": "first"
+      }
     ],
-    "chapters": ["G01", "p2-course-card", "p2-form-wait"]
+    "chapters": [
+      "G01",
+      "p2-course-card",
+      "p2-form-wait"
+    ]
   },
   "paths": [
     {
@@ -74,16 +408,21 @@
         "node-npm-and-build-tools",
         "react",
         "react-project-tools",
+        "nextjs",
+        "everyday-frontend",
         "node-and-express",
         "api-design",
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "prisma",
         "sign-in-and-permissions",
         "frontend-testing",
         "docker",
         "ci-cd",
-        "aws"
+        "aws",
+        "real-sites",
+        "work-tickets"
       ],
       "overview": {
         "line": "点一下“报名”，这一下要走过多少地方？",
@@ -96,17 +435,17 @@
           {
             "name": "看得见的那一半",
             "start": 8,
-            "end": 14
+            "end": 16
           },
           {
             "name": "看不见的那一半",
-            "start": 15,
-            "end": 20
+            "start": 17,
+            "end": 23
           },
           {
             "name": "证明它能用，送到网上",
-            "start": 21,
-            "end": 24
+            "start": 24,
+            "end": 29
           }
         ]
       }
@@ -130,11 +469,14 @@
         "node-npm-and-build-tools",
         "react",
         "react-project-tools",
+        "nextjs",
+        "everyday-frontend",
         "node-and-express",
         "api-design",
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "prisma",
         "sign-in-and-permissions",
         "frontend-testing",
         "docker",
@@ -149,14 +491,88 @@
         "tools-rag-and-agents",
         "ai-quality",
         "ai-coding-tools"
-      ]
+      ],
+      "overview": {
+        "line": "先做一个没有 AI 也能用的应用，再决定 AI 站在哪一步。",
+        "stages": [
+          {
+            "name": "写程序的基本功",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "人看到和点到的地方",
+            "start": 8,
+            "end": 16
+          },
+          {
+            "name": "没有 AI 也完整的应用",
+            "start": 17,
+            "end": 27
+          },
+          {
+            "name": "再认识一种后端",
+            "start": 28,
+            "end": 29
+          },
+          {
+            "name": "把 AI 放进去，再看住它",
+            "start": 30,
+            "end": 35
+          },
+          {
+            "name": "也让它帮你写",
+            "start": 36,
+            "end": 36
+          }
+        ]
+      }
     },
     {
       "slug": "ai-engineer",
       "name": "AI Engineer",
       "note": "会写一点代码，想把 AI 做进产品",
-      "overview": {"line": "先让它答得出，再让它答得对，最后让它出了错也有人知道。", "stages": [{"name": "认识模型", "start": 1, "end": 2}, {"name": "放进代码", "start": 3, "end": 4}, {"name": "给它资料和工具", "start": 5, "end": 5}, {"name": "做得稳", "start": 6, "end": 7}, {"name": "也用它写代码", "start": 8, "end": 8}]},
-      "lists": ["model-basics", "prompting", "calling-models", "bedrock", "tools-rag-and-agents", "ai-quality", "agents-in-production", "ai-coding-tools"]
+      "overview": {
+        "line": "先让它答得出，再让它答得对，最后让它出了错也有人知道。",
+        "stages": [
+          {
+            "name": "认识模型",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "放进代码",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "给它资料和工具",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "name": "做得稳",
+            "start": 6,
+            "end": 8
+          },
+          {
+            "name": "也用它写代码",
+            "start": 9,
+            "end": 9
+          }
+        ]
+      },
+      "lists": [
+        "model-basics",
+        "prompting",
+        "calling-models",
+        "bedrock",
+        "tools-rag-and-agents",
+        "ai-quality",
+        "agents-in-production",
+        "docs-assistant",
+        "ai-coding-tools"
+      ]
     },
     {
       "slug": "frontend",
@@ -177,10 +593,37 @@
         "node-npm-and-build-tools",
         "react",
         "react-project-tools",
+        "nextjs",
+        "everyday-frontend",
         "design-systems",
         "accessibility",
         "frontend-testing"
-      ]
+      ],
+      "overview": {
+        "line": "图上只画了一个样子，剩下的样子都归你。",
+        "stages": [
+          {
+            "name": "先会写一点程序",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "网页本来就有的三样",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "name": "页面多起来以后",
+            "start": 11,
+            "end": 16
+          },
+          {
+            "name": "谁来都能用，改了也不怕",
+            "start": 17,
+            "end": 19
+          }
+        ]
+      }
     },
     {
       "slug": "backend-node",
@@ -201,12 +644,40 @@
         "sql-and-postgres",
         "table-design",
         "database-from-code",
+        "prisma",
         "sign-in-and-permissions",
         "mongodb-and-redis",
         "docker",
         "ci-cd",
-        "aws"
-      ]
+        "aws",
+        "aws-together",
+        "work-tickets"
+      ],
+      "overview": {
+        "line": "没人看得见它，可大家看到的都是它说的。",
+        "stages": [
+          {
+            "name": "语言和手边的工具",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "开着门，等人来问",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "name": "怎么答，记在哪，谁能改",
+            "start": 11,
+            "end": 17
+          },
+          {
+            "name": "送出去，看得住",
+            "start": 18,
+            "end": 22
+          }
+        ]
+      }
     },
     {
       "slug": "backend-python",
@@ -229,8 +700,84 @@
         "mongodb-and-redis",
         "docker",
         "ci-cd",
-        "aws"
-      ]
+        "aws",
+        "aws-together"
+      ],
+      "overview": {
+        "line": "别人交来的东西总有点乱，先看清，再收下。",
+        "stages": [
+          {
+            "name": "把底子打好",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "用 Python 接住一个请求",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "name": "数据放哪里，给谁看",
+            "start": 10,
+            "end": 14
+          },
+          {
+            "name": "换个地方也能跑",
+            "start": 15,
+            "end": 18
+          }
+        ]
+      }
+    },
+    {
+      "slug": "data",
+      "name": "数据",
+      "note": "想让报表上的数信得过",
+      "lists": [
+        "command-line",
+        "learning-with-ai",
+        "git-and-github",
+        "ways-of-working",
+        "python",
+        "sql-and-postgres",
+        "table-design",
+        "pandas",
+        "warehouse",
+        "dbt",
+        "cron",
+        "airflow",
+        "spark-and-delta"
+      ],
+      "overview": {
+        "line": "报表上的数，敢不敢拿去跟银行对？",
+        "stages": [
+          {
+            "name": "手边的工具，先拿稳",
+            "start": 1,
+            "end": 4
+          },
+          {
+            "name": "会写，也会问",
+            "start": 5,
+            "end": 7
+          },
+          {
+            "name": "从一堆乱文件，到一张报表",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "name": "明天还要对",
+            "start": 10,
+            "end": 12
+          },
+          {
+            "name": "一台电脑放不下了",
+            "start": 13,
+            "end": 13
+          }
+        ]
+      }
     },
     {
       "slug": "coding-with-ai",
@@ -241,7 +788,32 @@
         "git-and-github",
         "ways-of-working",
         "ai-coding-tools"
-      ]
+      ],
+      "overview": {
+        "line": "只请它修一处，它动了六个文件，收不收？",
+        "stages": [
+          {
+            "name": "问得清，也查得了",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "随时退得回去",
+            "start": 2,
+            "end": 2
+          },
+          {
+            "name": "说好怎样算完",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "name": "放手让它做",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      }
     }
   ],
   "lists": [
@@ -261,7 +833,12 @@
           {
             "name": "找得到程序",
             "start": 4,
-            "end": 5
+            "end": 6
+          },
+          {
+            "name": "天天碰得上",
+            "start": 7,
+            "end": 9
           }
         ]
       },
@@ -291,8 +868,32 @@
           "advice": "later"
         },
         {
+          "id": "command-line-homebrew-and-winget",
+          "title": "Homebrew 和 winget：装、更新、卸掉",
+          "level": "beginner",
+          "advice": "common"
+        },
+        {
           "id": "command-line-what-environment-variables-are",
           "title": "环境变量是什么",
+          "level": "beginner",
+          "advice": "common"
+        },
+        {
+          "id": "command-line-ssh-keys",
+          "title": "SSH 钥匙：一把留下，一把交出去",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "command-line-a-port-is-taken",
+          "title": "端口被占了：先看是谁，再决定关不关",
+          "level": "beginner",
+          "advice": "common"
+        },
+        {
+          "id": "command-line-find-a-line-with-grep-and-jq",
+          "title": "在一堆文件里找一句话：grep、管道和 jq",
           "level": "beginner",
           "advice": "common"
         }
@@ -551,17 +1152,17 @@
           {
             "name": "放心地改",
             "start": 6,
-            "end": 11
+            "end": 12
           },
           {
             "name": "和别人一起改",
-            "start": 12,
-            "end": 18
+            "start": 13,
+            "end": 22
           },
           {
             "name": "出事了怎么办",
-            "start": 19,
-            "end": 19
+            "start": 23,
+            "end": 23
           }
         ]
       },
@@ -633,6 +1234,12 @@
           "advice": "later"
         },
         {
+          "id": "git-stash",
+          "title": "git stash：手上没做完，先去修别的",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
           "id": "git-07-remote",
           "title": "连上 GitHub，推上去",
           "level": "beginner",
@@ -666,6 +1273,24 @@
           "id": "git-09-messages-readme",
           "title": "写清楚提交说明",
           "level": "beginner",
+          "advice": "common"
+        },
+        {
+          "id": "git-tidy-commits-before-merging",
+          "title": "合进去之前，把提交收拾一下：rebase、squash、cherry-pick",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "git-a-repositorys-own-rules",
+          "title": "仓库自己的规矩：PR 模板、CODEOWNERS、受保护的分支",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "git-check-before-each-commit",
+          "title": "出门前照一眼：提交之前自动查一遍",
+          "level": "intermediate",
           "advice": "common"
         },
         {
@@ -1132,7 +1757,7 @@
         },
         {
           "id": "node-npm-and-build-tools-different-node-versions-for-different-projects",
-          "title": "不同项目用不同 Node 版本",
+          "title": "nvm：不同项目用不同 Node 版本",
           "level": "beginner",
           "advice": "later"
         },
@@ -1468,6 +2093,120 @@
       ]
     },
     {
+      "slug": "nextjs",
+      "name": "Next.js",
+      "field": "前端",
+      "overview": {
+        "line": "一页里，有的在服务器上跑，有的在客人手里跑。",
+        "stages": [
+          {
+            "name": "分清在哪里跑",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "不认识的人来用",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "坏了，搬走了",
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "nextjs-what-the-page-sends-out",
+          "title": "网页送出去了什么：哪些代码在服务器上跑",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "nextjs-what-can-be-old-and-what-cannot",
+          "title": "存着的会旧，不存的会慢：一页里分开放",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "nextjs-do-not-trust-the-form",
+          "title": "表单和服务器动作：客人填什么，都先别信",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "nextjs-who-guards-the-page",
+          "title": "登录和要登录的页面：看门的站在哪里",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "nextjs-slow-broken-and-missing",
+          "title": "慢了、断了、找不到：三种坏法，三种说法",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "nextjs-pack-once-run-anywhere",
+          "title": "打包一次，搬到哪里都能跑：Docker，和要不要单独的后端",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "everyday-frontend",
+      "name": "前端天天用的",
+      "field": "前端",
+      "overview": {
+        "line": "Tailwind CSS、shadcn/ui、几个项目放一起、页面慢在哪，四样前端工作里常碰到的。",
+        "stages": [
+          {
+            "name": "几个项目放一起",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "样式和组件",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "name": "快慢",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "everyday-frontend-one-rule-written-once",
+          "title": "几个项目放在一起：pnpm workspaces，同一份规矩只写一处",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "everyday-frontend-class-names-written-in-full",
+          "title": "Tailwind CSS：类名要整个写出来，颜色只定一次",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "everyday-frontend-copied-in-means-yours",
+          "title": "shadcn/ui：抄进来的代码，就是你的",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "everyday-frontend-where-the-seconds-go",
+          "title": "页面慢在哪：先量出是哪一段，再动手",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
       "slug": "design-systems",
       "name": "Design System",
       "field": "前端",
@@ -1777,6 +2516,26 @@
       "slug": "api-design",
       "name": "设计接口",
       "field": "后端",
+      "overview": {
+        "line": "写页面的人没见过你的代码，只看得见这几条地址。",
+        "stages": [
+          {
+            "name": "猜得到，也答得全",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "东西多了，出错了",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "写下来，别走样",
+            "start": 5,
+            "end": 7
+          }
+        ]
+      },
       "topics": [
         {
           "id": "api-design-name-resources-and-urls",
@@ -1803,10 +2562,22 @@
           "advice": "common"
         },
         {
+          "id": "api-design-dto-dont-hand-out-the-whole-row",
+          "title": "DTO：表里有的，不都给出去",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
           "id": "api-design-describe-an-api-with-openapi",
           "title": "用 OpenAPI 写接口说明",
           "level": "intermediate",
           "advice": "later"
+        },
+        {
+          "id": "api-design-one-contract-for-both-sides",
+          "title": "照着同一份说明，改了谁都知道",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -1814,6 +2585,26 @@
       "slug": "sign-in-and-permissions",
       "name": "登录和权限",
       "field": "后端",
+      "overview": {
+        "line": "知道他是谁，不等于什么都让他做。",
+        "stages": [
+          {
+            "name": "认得人，不留密码",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "下次来，还认得",
+            "start": 3,
+            "end": 5
+          },
+          {
+            "name": "守住里面的东西",
+            "start": 6,
+            "end": 7
+          }
+        ]
+      },
       "topics": [
         {
           "id": "sign-in-and-permissions-authentication-and-authorisation-whats-different",
@@ -1860,9 +2651,183 @@
       ]
     },
     {
+      "slug": "work-tickets",
+      "name": "像上班一样做",
+      "field": "后端",
+      "overview": {
+        "line": "六张票，每一张都少说了一句。",
+        "stages": [
+          {
+            "name": "刚来的头几天",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "写了，还要说得清",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "出了事，也交得出去",
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "work-tickets-run-a-project-youve-never-seen",
+          "title": "第一天：把没见过的项目跑起来",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-a-bug-with-one-line-of-log",
+          "title": "只有一行日志的 bug",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-a-small-feature-from-a-vague-ticket",
+          "title": "一句话的票，做成一个小功能",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-a-confident-review-comment-that-is-wrong",
+          "title": "评审里有一条说得很肯定，可是不对",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-a-release-broke-go-back-first",
+          "title": "发版出事了，先退回去，再说原因",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "work-tickets-hand-your-work-over",
+          "title": "把手上的活交给下一个人",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "real-sites",
+      "name": "真实网站里常有的",
+      "field": "后端",
+      "overview": {
+        "line": "来的人你不认识，网也说断就断。",
+        "stages": [
+          {
+            "name": "东西和钱，都收对",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "看到的，是现在的样子",
+            "start": 4,
+            "end": 6
+          },
+          {
+            "name": "上了线，还得有人看着",
+            "start": 7,
+            "end": 9
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "real-sites-take-in-a-photo-and-nothing-else",
+          "title": "收一张照片，别收进别的东西",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "real-sites-one-payment-charged-once",
+          "title": "付一次钱，只收一次",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "real-sites-someone-says-the-money-arrived",
+          "title": "有人来说“钱到了”，先别急着信",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "real-sites-live-updates-without-missing-one",
+          "title": "不用刷新，修到哪儿了自己会来",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "real-sites-graphql-and-when-not-to",
+          "title": "GraphQL：一次拿齐，以及什么时候不用它",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "real-sites-three-panels-three-numbers",
+          "title": "三块看板，三个数：先提上去，再说要不要 Redux",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "real-sites-know-about-errors-before-customers-call",
+          "title": "出了错，别等客人打电话来说",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "real-sites-one-update-and-one-leaked-key",
+          "title": "升一个包，换一把钥匙，都别顺手",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "real-sites-ship-it-now-switch-it-on-later",
+          "title": "代码先上去，晚点再打开：功能开关",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
       "slug": "python",
       "name": "Python",
       "field": "后端",
+      "overview": {
+        "line": "看着都眼熟，写下去才知道规矩换了。",
+        "stages": [
+          {
+            "name": "跑得起来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "记住，再挑",
+            "start": 3,
+            "end": 5
+          },
+          {
+            "name": "拆成小块",
+            "start": 6,
+            "end": 8
+          },
+          {
+            "name": "用得放心",
+            "start": 9,
+            "end": 12
+          },
+          {
+            "name": "改掉老习惯",
+            "start": 13,
+            "end": 13
+          }
+        ]
+      },
       "topics": [
         {
           "id": "python-install-python-and-run-your-first-file",
@@ -1948,6 +2913,36 @@
       "slug": "fastapi",
       "name": "FastAPI",
       "field": "后端",
+      "overview": {
+        "line": "函数上多写几个字，门口就有人查了。",
+        "stages": [
+          {
+            "name": "开门就有说明书",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "收得清楚，答得老实",
+            "start": 3,
+            "end": 6
+          },
+          {
+            "name": "等的时候，别挡着门",
+            "start": 7,
+            "end": 9
+          },
+          {
+            "name": "公共的事，只写一次",
+            "start": 10,
+            "end": 12
+          },
+          {
+            "name": "认得人，也长得大",
+            "start": 13,
+            "end": 19
+          }
+        ]
+      },
       "topics": [
         {
           "id": "fastapi-your-first-endpoint-and-docs-for-free",
@@ -1986,8 +2981,9 @@
           "advice": "common"
         },
         {
-          "id": "fastapi-dependency-injection-with-depends",
-          "title": "依赖注入 Depends",
+          "id": "fastapi-put-a-model-behind-your-api",
+          "title": "把模型接到自己的接口后面",
+          "paid": "ai",
           "level": "intermediate",
           "advice": "common"
         },
@@ -1996,6 +2992,24 @@
           "title": "def 和 async def 怎么选",
           "level": "intermediate",
           "advice": "later"
+        },
+        {
+          "id": "fastapi-streaming-responses",
+          "title": "流式返回",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "fastapi-dependency-injection-with-depends",
+          "title": "依赖注入 Depends",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "fastapi-test-your-endpoints",
+          "title": "测试接口",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "fastapi-connect-a-database-with-sqlmodel",
@@ -2028,16 +3042,22 @@
           "advice": "later"
         },
         {
-          "id": "fastapi-test-your-endpoints",
-          "title": "测试接口",
+          "id": "fastapi-change-tables-with-alembic",
+          "title": "用 Alembic 改表",
           "level": "intermediate",
           "advice": "common"
         },
         {
-          "id": "fastapi-streaming-responses",
-          "title": "流式返回",
+          "id": "fastapi-run-in-docker-with-postgres",
+          "title": "装进 Docker：先改表，再开门",
           "level": "intermediate",
-          "advice": "later"
+          "advice": "common"
+        },
+        {
+          "id": "fastapi-a-ticket-through-every-layer",
+          "title": "接一张票：从表一路改到测试",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -2045,6 +3065,36 @@
       "slug": "sql-and-postgres",
       "name": "SQL 和 Postgres",
       "field": "数据库",
+      "overview": {
+        "line": "问错了，它也会给你一个答案。",
+        "stages": [
+          {
+            "name": "连上去，存进去",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "把问题问对",
+            "start": 4,
+            "end": 7
+          },
+          {
+            "name": "不让它乱",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "name": "让它快起来",
+            "start": 10,
+            "end": 11
+          },
+          {
+            "name": "说清是几点",
+            "start": 12,
+            "end": 12
+          }
+        ]
+      },
       "topics": [
         {
           "id": "sql-and-postgres-install-postgres-and-connect",
@@ -2124,6 +3174,21 @@
       "slug": "table-design",
       "name": "设计表",
       "field": "数据库",
+      "overview": {
+        "line": "一家人来报名，一行写不下了。",
+        "stages": [
+          {
+            "name": "听出有几张表",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "以后好改，也好删",
+            "start": 3,
+            "end": 4
+          }
+        ]
+      },
       "topics": [
         {
           "id": "table-design-find-the-tables-and-relationships-in-a-request",
@@ -2155,6 +3220,26 @@
       "slug": "database-from-code",
       "name": "在代码里用数据库",
       "field": "数据库",
+      "overview": {
+        "line": "代码在这边，数据在那边，最容易出事的是中间那段路。",
+        "stages": [
+          {
+            "name": "问得到，问得稳",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "让工具帮忙",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "name": "问得少，测得准",
+            "start": 6,
+            "end": 7
+          }
+        ]
+      },
       "topics": [
         {
           "id": "database-from-code-connect-and-query-from-nodejs",
@@ -2201,9 +3286,64 @@
       ]
     },
     {
+      "slug": "prisma",
+      "name": "Prisma：表写在一处",
+      "field": "数据库",
+      "overview": {
+        "line": "你写下想要的样子，它去想怎么改，点头的还是你。",
+        "stages": [
+          {
+            "name": "先看它怎么改",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "查得少，改得齐",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "database-from-code-prisma-tables-and-the-first-migration",
+          "title": "Prisma：写下表的样子，看它怎么改",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "database-from-code-prisma-related-tables-and-only-what-you-need",
+          "title": "Prisma：有关系的表，只拿要用的",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "database-from-code-prisma-all-or-nothing",
+          "title": "Prisma：一起成，一起不成",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
       "slug": "mongodb-and-redis",
       "name": "MongoDB 和 Redis",
       "field": "数据库",
+      "overview": {
+        "line": "多请一个数据库来之前，先问一句：用得着吗？",
+        "stages": [
+          {
+            "name": "先问要不要",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "再各试一次",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
       "topics": [
         {
           "id": "mongodb-and-redis-document-or-relational-how-to-choose",
@@ -2226,9 +3366,372 @@
       ]
     },
     {
+      "slug": "pandas",
+      "name": "用 pandas 收拾文件",
+      "field": "数据",
+      "overview": {
+        "line": "它没有报错，只是替你猜了几个。",
+        "stages": [
+          {
+            "name": "先收拾干净",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "接起来，加起来",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "放进数据库",
+            "start": 5,
+            "end": 5
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "pandas-read-a-messy-file-without-guessing",
+          "title": "乱糟糟的文件：先原样读进来",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "pandas-the-same-person-three-spellings",
+          "title": "同一个人，三种写法",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "pandas-join-two-tables-and-count-again",
+          "title": "两张表接起来：接完再数一遍",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "pandas-a-number-for-every-month",
+          "title": "每个月一个数：没有数的那个月",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "pandas-load-the-files-into-postgres-twice",
+          "title": "把文件放进 Postgres：跑两遍，也只有一份",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "warehouse",
+      "name": "数据仓库：报表信得过",
+      "field": "数据",
+      "overview": {
+        "line": "每一笔都是真的，加起来却不对。",
+        "stages": [
+          {
+            "name": "一行是什么",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "日子过去了，数还要对",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "大家说的是同一个数",
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "warehouse-what-one-row-means",
+          "title": "一行说的是什么",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "warehouse-facts-and-the-tables-around-them",
+          "title": "发生了什么，和它是谁",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "warehouse-remember-what-it-used-to-be",
+          "title": "记得以前的样子",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "warehouse-numbers-that-arrive-late",
+          "title": "迟到的数",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "warehouse-one-word-three-numbers",
+          "title": "同一个词，三个数",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "warehouse-the-report-is-wrong-find-where",
+          "title": "合起来：报表不对，从哪儿查",
+          "level": "intermediate",
+          "advice": "first"
+        }
+      ]
+    },
+    {
+      "slug": "dbt",
+      "name": "dbt：每晚照着跑",
+      "field": "数据",
+      "overview": {
+        "line": "次序写在文件里，不用谁记得。",
+        "stages": [
+          {
+            "name": "搭起来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "信得过",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "越来越长以后",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "name": "和别人一起用",
+            "start": 7,
+            "end": 9
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "dbt-the-first-model-and-ref",
+          "title": "先洗，再晒，再叠：第一个 dbt model",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "dbt-register-the-raw-tables-and-check-them",
+          "title": "收下之前，先看一遍：source 和检查",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-write-your-own-rule-stop-or-warn",
+          "title": "四家加起来，应该是零：自己写一道检查",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-unit-tests-a-few-made-up-rows",
+          "title": "彩排：拿几行假的，先算一遍",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-incremental-only-what-is-new",
+          "title": "只算新来的：表越来越长以后",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-snapshots-keep-the-old-row",
+          "title": "给它拍张照：snapshot 记住以前的样子",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-docs-and-lineage-who-uses-this",
+          "title": "这一列是什么，谁在用：说明和上下游",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-contracts-agree-on-the-columns",
+          "title": "说好的那几列：一份数据合同",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dbt-one-change-from-ticket-to-review",
+          "title": "合起来：改一个数，不惊动别人",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "cron",
+      "name": "定时跑：夜里没有人看着",
+      "field": "数据",
+      "overview": {
+        "line": "它没跑，也没有报错，因为没有人在那儿报。",
+        "stages": [
+          {
+            "name": "让它自己跑",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "漏了，断了",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "cron-the-first-nightly-job",
+          "title": "每晚两点，替你敲一句：第一个 cron",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "cron-missed-nights-one-day-at-a-time",
+          "title": "漏了三晚：一天一天地补",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "cron-who-notices-when-it-did-not-run",
+          "title": "没有消息：它没跑，谁会知道",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "airflow",
+      "name": "Airflow：到哪一步了",
+      "field": "数据",
+      "overview": {
+        "line": "有哪几步，谁等谁，断了从哪里接着来。",
+        "stages": [
+          {
+            "name": "看得见断在哪",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "敢重跑，也敢改",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "airflow-the-morning-steps-one-by-one",
+          "title": "饺子到哪一步了：把早上那条流程搬进 Airflow",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "airflow-retries-backfills-and-safe-reruns",
+          "title": "浇过没有：重试、补跑，和重跑不翻倍",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "airflow-tell-someone-and-test-a-change",
+          "title": "鱼竿上的铃铛：出事有人知道，改了先试",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "spark-and-delta",
+      "name": "Spark 和 Delta",
+      "field": "数据",
+      "overview": {
+        "line": "表大了，分给很多台一起算。改错了，也翻得回去。",
+        "stages": [
+          {
+            "name": "分开算",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "改得动，也回得去",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "搬到别处去跑",
+            "start": 5,
+            "end": 5
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "spark-nothing-happens-until-you-ask",
+          "title": "说了三个星期的车库：Spark 和 pandas 差在哪",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "spark-why-is-it-slow",
+          "title": "王字窗口的队：Spark 慢在哪",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "delta-merge-history-and-new-columns",
+          "title": "外公的电话本：Delta 表怎么改，怎么回去",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "lakehouse-from-raw-files-to-a-report",
+          "title": "芹菜里有沙子：从原始文件一层层整理到报表",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "databricks-move-the-tables-off-your-laptop",
+          "title": "借来的大厨房：把这条流程搬上 Databricks",
+          "level": "intermediate",
+          "advice": "common"
+        }
+      ]
+    },
+    {
       "slug": "docker",
       "name": "Docker",
       "field": "云和交付",
+      "overview": {
+        "line": "程序换了新的，名单还得是原来那份。",
+        "stages": [
+          {
+            "name": "装好一个",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "接到外面",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "name": "几个一起开",
+            "start": 4,
+            "end": 5
+          }
+        ]
+      },
       "topics": [
         {
           "id": "docker-images-and-containers",
@@ -2253,6 +3756,12 @@
           "title": "用 Compose 同时跑应用和数据库",
           "level": "intermediate",
           "advice": "common"
+        },
+        {
+          "id": "docker-put-nginx-in-front-of-the-app",
+          "title": "传达室里的 Nginx：站在应用前面",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -2260,6 +3769,26 @@
       "slug": "ci-cd",
       "name": "CI/CD",
       "field": "云和交付",
+      "overview": {
+        "line": "推上去以后的事，写成单子，让机器一件件做。",
+        "stages": [
+          {
+            "name": "先检查",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "再上线",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "name": "管好钥匙",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      },
       "topics": [
         {
           "id": "ci-cd-check-every-push-automatically",
@@ -2291,6 +3820,41 @@
       "slug": "aws",
       "name": "AWS",
       "field": "云和交付",
+      "overview": {
+        "line": "上线要的那几样东西，一次认全，也学会关掉。",
+        "stages": [
+          {
+            "name": "先站稳",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "机器和网络",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "name": "网页",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "name": "后端",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "name": "数据和密钥",
+            "start": 11,
+            "end": 12
+          },
+          {
+            "name": "看着它",
+            "start": 13,
+            "end": 14
+          }
+        ]
+      },
       "topics": [
         {
           "id": "aws-01-account",
@@ -2348,15 +3912,15 @@
           "advice": "common"
         },
         {
-          "id": "aws-run-a-backend-in-containers",
-          "title": "用容器跑后端",
-          "paid": "aws",
+          "id": "aws-what-ecs-and-eks-are-ideas-only",
+          "title": "ECS 和 EKS 各是什么（只讲概念）",
           "level": "senior",
           "advice": "later"
         },
         {
-          "id": "aws-what-ecs-and-eks-are-ideas-only",
-          "title": "ECS 和 EKS 各是什么（只讲概念）",
+          "id": "aws-run-a-backend-in-containers",
+          "title": "用容器跑后端",
+          "paid": "aws",
           "level": "senior",
           "advice": "later"
         },
@@ -2391,10 +3955,118 @@
       ]
     },
     {
+      "slug": "aws-together",
+      "name": "AWS：让几样服务一起干活",
+      "field": "云和交付",
+      "overview": {
+        "line": "寄信的坏了，报名照样报得上。",
+        "stages": [
+          {
+            "name": "进门，记下来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "慢的，放到后面做",
+            "start": 3,
+            "end": 5
+          },
+          {
+            "name": "认得人，也建得出第二份",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "name": "查得到，扛得住",
+            "start": 8,
+            "end": 9
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "aws-api-gateway-a-front-door-for-your-functions",
+          "title": "API Gateway：给函数一扇正门",
+          "level": "intermediate",
+          "advice": "first",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-dynamodb-questions-first-then-the-table",
+          "title": "DynamoDB：先想好怎么查，再建表",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-sqs-a-queue-and-the-messages-that-fail",
+          "title": "队列：慢的放后面，失败的留下来",
+          "level": "intermediate",
+          "advice": "first",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-eventbridge-one-event-several-listeners",
+          "title": "一件事发生了，几处都要知道",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-step-functions-waiting-and-trying-again",
+          "title": "一步一步来：等待和重试",
+          "level": "intermediate",
+          "advice": "later",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-cognito-check-the-card-not-the-name",
+          "title": "Cognito：登录交给别人管，自己只认卡",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-cloudformation-write-down-what-you-built",
+          "title": "把建过的东西写成代码",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-follow-one-request-to-the-end",
+          "title": "跟着一个请求走到底",
+          "level": "intermediate",
+          "advice": "common",
+          "paid": "aws"
+        },
+        {
+          "id": "aws-load-balancing-and-scaling-ideas-only",
+          "title": "负载均衡和自动加减（只讲想法）",
+          "level": "senior",
+          "advice": "later"
+        }
+      ]
+    },
+    {
       "slug": "model-basics",
       "name": "模型基础",
       "field": "AI 应用",
-      "overview": {"line": "它在一小块一小块地猜下去，只是猜得很好。", "stages": [{"name": "它怎么回答", "start": 1, "end": 3}, {"name": "怎么选、怎么改", "start": 4, "end": 5}]},
+      "overview": {
+        "line": "它在一小块一小块地猜下去，只是猜得很好。",
+        "stages": [
+          {
+            "name": "它怎么回答",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "怎么选、怎么改",
+            "start": 4,
+            "end": 5
+          }
+        ]
+      },
       "topics": [
         {
           "id": "model-basics-tokens-and-the-context-window",
@@ -2432,7 +4104,21 @@
       "slug": "prompting",
       "name": "Prompt",
       "field": "AI 应用",
-      "overview": {"line": "说清楚，给例子，再用题目检查。", "stages": [{"name": "说清楚", "start": 1, "end": 3}, {"name": "给程序用", "start": 4, "end": 5}]},
+      "overview": {
+        "line": "说清楚，给例子，再用题目检查。",
+        "stages": [
+          {
+            "name": "说清楚",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "给程序用",
+            "start": 4,
+            "end": 6
+          }
+        ]
+      },
       "topics": [
         {
           "id": "prompting-state-the-task-the-background-and-the-format",
@@ -2463,6 +4149,12 @@
           "title": "改 prompt 之前，先攒一组测试题",
           "level": "intermediate",
           "advice": "common"
+        },
+        {
+          "id": "prompting-keep-every-version-and-go-back",
+          "title": "prompt 留着每一版，改坏了退得回去",
+          "level": "intermediate",
+          "advice": "common"
         }
       ]
     },
@@ -2470,7 +4162,26 @@
       "slug": "calling-models",
       "name": "在代码里调用模型",
       "field": "AI 应用",
-      "overview": {"line": "它每次都不认识你，还会忙、会断、会收钱。", "stages": [{"name": "先接通", "start": 1, "end": 3}, {"name": "接得稳", "start": 4, "end": 5}, {"name": "对人说清楚", "start": 6, "end": 6}]},
+      "overview": {
+        "line": "它每次都不认识你，还会忙、会断、会收钱。",
+        "stages": [
+          {
+            "name": "先接通",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "接得稳",
+            "start": 4,
+            "end": 7
+          },
+          {
+            "name": "对人说清楚",
+            "start": 8,
+            "end": 8
+          }
+        ]
+      },
       "topics": [
         {
           "id": "ai-api-01-first-call",
@@ -2508,6 +4219,19 @@
           "advice": "common"
         },
         {
+          "id": "calling-models-easy-questions-to-a-cheaper-model",
+          "title": "容易的给便宜的模型，难的给好的",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "calling-models-pay-less-with-caching-and-batches",
+          "title": "缓存和批量：同样的活，少花点",
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
           "id": "calling-models-tell-people-its-written-by-ai-and-may-be-wrong",
           "title": "界面怎么说“这是 AI 写的，可能会错”",
           "level": "beginner",
@@ -2519,24 +4243,144 @@
       "slug": "bedrock",
       "name": "Amazon Bedrock",
       "field": "AI 应用",
-      "overview": {"line": "模型还是那些模型，换了一道门、一本账和一套权限。", "stages": [{"name": "接通", "start": 1, "end": 3}, {"name": "放上去", "start": 4, "end": 5}, {"name": "用现成的", "start": 6, "end": 8}, {"name": "收好", "start": 9, "end": 9}]},
+      "overview": {
+        "line": "模型还是那些模型，换了一道门、一本账和一套权限。",
+        "stages": [
+          {
+            "name": "接通",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "放上去",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "name": "用现成的",
+            "start": 6,
+            "end": 11
+          },
+          {
+            "name": "收好",
+            "start": 12,
+            "end": 12
+          }
+        ]
+      },
       "topics": [
-        {"id": "bedrock-what-it-is-and-when-to-use-it", "title": "Bedrock 是什么，和直接调用有什么不同", "level": "beginner", "advice": "common"},
-        {"id": "bedrock-get-access-region-key-and-budget", "title": "开通：选地区、拿短期密钥、设预算", "paid": "aws", "level": "intermediate", "advice": "first"},
-        {"id": "bedrock-first-call-with-converse", "title": "第一次调用：Converse", "paid": "aws", "level": "intermediate", "advice": "common"},
-        {"id": "bedrock-put-it-online-with-lambda-and-a-role", "title": "不用密钥：放到 Lambda 上，让角色去调用", "paid": "aws", "level": "senior", "advice": "later"},
-        {"id": "bedrock-streaming-and-tool-use", "title": "流式和工具调用", "paid": "aws", "level": "intermediate", "advice": "common"},
-        {"id": "bedrock-knowledge-bases-managed-rag", "title": "Knowledge Bases：托管的 RAG", "paid": "aws", "level": "intermediate", "advice": "later"},
-        {"id": "bedrock-guardrails-what-they-catch-and-miss", "title": "Guardrails：拦得住什么，拦不住什么", "paid": "aws", "level": "intermediate", "advice": "later"},
-        {"id": "bedrock-what-agentcore-is-ideas-only", "title": "AgentCore 是什么（只讲概念）", "level": "senior", "advice": "later"},
-        {"id": "bedrock-logs-cost-and-clean-up", "title": "看日志、算花费、全部清理", "paid": "aws", "level": "intermediate", "advice": "first"}
+        {
+          "id": "bedrock-what-it-is-and-when-to-use-it",
+          "title": "Bedrock 是什么，和直接调用有什么不同",
+          "level": "beginner",
+          "advice": "common"
+        },
+        {
+          "id": "bedrock-get-access-region-key-and-budget",
+          "title": "开通：选地区、拿短期密钥、设预算",
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "bedrock-first-call-with-converse",
+          "title": "第一次调用：Converse",
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "bedrock-put-it-online-with-lambda-and-a-role",
+          "title": "不用密钥：放到 Lambda 上，让角色去调用",
+          "paid": "aws",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "bedrock-streaming-and-tool-use",
+          "title": "流式和工具调用",
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "bedrock-knowledge-bases-managed-rag",
+          "title": "Knowledge Bases：托管的 RAG",
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "bedrock-guardrails-what-they-catch-and-miss",
+          "title": "Guardrails：拦得住什么，拦不住什么",
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "bedrock-what-agentcore-is-ideas-only",
+          "title": "AgentCore 是什么（只讲概念）",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "bedrock-write-a-small-agent-with-strands",
+          "title": "用 Strands 写一个小 Agent",
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "bedrock-compare-two-models-with-an-evaluation",
+          "title": "用一组题，比两个模型",
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "bedrock-the-same-ideas-on-azure-and-sagemaker",
+          "title": "换到 Azure 和 SageMaker，那些名字叫什么（只讲概念）",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "bedrock-logs-cost-and-clean-up",
+          "title": "看日志、算花费、全部清理",
+          "paid": "aws",
+          "level": "intermediate",
+          "advice": "first"
+        }
       ]
     },
     {
       "slug": "tools-rag-and-agents",
       "name": "工具、RAG 和 Agent 入门",
       "field": "AI 应用",
-      "overview": {"line": "它看不到资料，也动不了手，这两样都要你来给。", "stages": [{"name": "给它工具", "start": 1, "end": 2}, {"name": "给它资料", "start": 3, "end": 8}, {"name": "让它自己走几步", "start": 9, "end": 11}, {"name": "防着点", "start": 12, "end": 12}]},
+      "overview": {
+        "line": "它看不到资料，也动不了手，这两样都要你来给。",
+        "stages": [
+          {
+            "name": "给它工具",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "给它资料",
+            "start": 4,
+            "end": 11
+          },
+          {
+            "name": "让它自己走几步",
+            "start": 12,
+            "end": 14
+          },
+          {
+            "name": "防着点",
+            "start": 15,
+            "end": 15
+          }
+        ]
+      },
       "topics": [
         {
           "id": "tools-rag-and-agents-tool-calls-the-model-asks-your-code-acts",
@@ -2552,13 +4396,30 @@
           "advice": "common"
         },
         {
+          "id": "tools-rag-and-agents-write-a-small-mcp-server",
+          "title": "自己写一个 MCP server",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
           "id": "tools-rag-and-agents-embeddings-and-similarity-search",
           "title": "Embedding 和相似搜索",
           "paid": "ai",
           "level": "intermediate",
           "advice": "common"
         },
-        {"id": "tools-rag-and-agents-get-text-out-of-a-pdf", "title": "从 PDF 里取出文字", "level": "intermediate", "advice": "later"},
+        {
+          "id": "tools-rag-and-agents-get-text-out-of-a-pdf",
+          "title": "从 PDF 里取出文字",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "tools-rag-and-agents-read-scanned-forms-and-ask-a-person",
+          "title": "扫描的单子，拿不准的给人看",
+          "level": "intermediate",
+          "advice": "common"
+        },
         {
           "id": "tools-rag-and-agents-split-documents-into-chunks",
           "title": "切分文档",
@@ -2572,7 +4433,19 @@
           "level": "intermediate",
           "advice": "common"
         },
-        {"id": "tools-rag-and-agents-search-by-word-and-by-meaning", "title": "按字找，也按意思找，再排一次", "level": "senior", "advice": "later"},
+        {
+          "id": "tools-rag-and-agents-keep-the-vectors-in-postgres",
+          "title": "把向量存进 Postgres",
+          "paid": "ai",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "tools-rag-and-agents-search-by-word-and-by-meaning",
+          "title": "按字找，也按意思找，再排一次",
+          "level": "senior",
+          "advice": "later"
+        },
         {
           "id": "tools-rag-and-agents-what-to-say-when-the-answer-isnt-there",
           "title": "找不到答案时怎么说",
@@ -2586,8 +4459,18 @@
           "level": "intermediate",
           "advice": "common"
         },
-        {"id": "tools-rag-and-agents-write-an-agent-loop-by-hand", "title": "手写一个 Agent 循环", "level": "intermediate", "advice": "common"},
-        {"id": "tools-rag-and-agents-when-a-framework-helps", "title": "什么时候该用框架", "level": "senior", "advice": "later"},
+        {
+          "id": "tools-rag-and-agents-write-an-agent-loop-by-hand",
+          "title": "手写一个 Agent 循环",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "tools-rag-and-agents-when-a-framework-helps",
+          "title": "什么时候该用框架",
+          "level": "senior",
+          "advice": "later"
+        },
         {
           "id": "tools-rag-and-agents-prompt-injection",
           "title": "Prompt 注入",
@@ -2600,37 +4483,267 @@
       "slug": "ai-quality",
       "name": "测评和看护",
       "field": "AI 应用",
-      "overview": {"line": "看着对，不算对。", "stages": [{"name": "答得对不对", "start": 1, "end": 3}, {"name": "出了错能查", "start": 4, "end": 4}, {"name": "改了不变差", "start": 5, "end": 5}]},
+      "overview": {
+        "line": "看着对，不算对。",
+        "stages": [
+          {
+            "name": "答得对不对",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "出了错能查",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "name": "改了不变差",
+            "start": 6,
+            "end": 6
+          }
+        ]
+      },
       "topics": [
-        {"id": "ai-quality-did-retrieval-find-it", "title": "检索找对了吗", "level": "senior", "advice": "common"},
-        {"id": "ai-quality-is-the-answer-supported", "title": "回答有没有依据", "level": "intermediate", "advice": "common"},
-        {"id": "ai-quality-a-model-as-judge", "title": "让模型当评委，先核对评委", "paid": "ai", "level": "senior", "advice": "later"},
-        {"id": "ai-quality-trace-every-step", "title": "记下每一步：调用追踪", "level": "senior", "advice": "common"},
-        {"id": "ai-quality-change-without-getting-worse", "title": "换模型、改 prompt，怎么知道没变差", "level": "senior", "advice": "common"}
+        {
+          "id": "ai-quality-did-retrieval-find-it",
+          "title": "检索找对了吗",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "ai-quality-is-the-answer-supported",
+          "title": "回答有没有依据",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "ai-quality-a-model-as-judge",
+          "title": "让模型当评委，先核对评委",
+          "paid": "ai",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "ai-quality-trace-every-step",
+          "title": "记下每一步：调用追踪",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "ai-quality-judge-an-agent-by-its-steps",
+          "title": "答对了还不够：看 agent 是怎么做到的",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "ai-quality-change-without-getting-worse",
+          "title": "换模型、改 prompt，怎么知道没变差",
+          "level": "senior",
+          "advice": "common"
+        }
       ]
     },
     {
       "slug": "agents-in-production",
       "name": "把 Agent 放进产品",
       "field": "AI 应用",
-      "overview": {"line": "自己电脑上能跑，离别人每天放心用，还差几站。", "stages": [{"name": "先看整条路", "start": 1, "end": 1}, {"name": "断了接得上", "start": 2, "end": 5}, {"name": "认得人，分得了工", "start": 6, "end": 7}, {"name": "换得动，守得住", "start": 8, "end": 9}]},
+      "overview": {
+        "line": "自己电脑上能跑，离别人每天放心用，还差几站。",
+        "stages": [
+          {
+            "name": "先看整条路",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "断了接得上",
+            "start": 2,
+            "end": 5
+          },
+          {
+            "name": "认得人，分得了工",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "name": "换得动，守得住",
+            "start": 8,
+            "end": 10
+          }
+        ]
+      },
       "topics": [
-        {"id": "agents-in-production-follow-one-message-end-to-end", "title": "一条消息从进来到回答，经过哪几站", "level": "intermediate", "advice": "common"},
-        {"id": "agents-in-production-where-to-keep-chats-and-runs", "title": "对话和运行记录存在哪里", "level": "senior", "advice": "common"},
-        {"id": "agents-in-production-show-progress-while-it-works", "title": "边做边告诉用户：做到哪一步了", "level": "intermediate", "advice": "common"},
-        {"id": "agents-in-production-pause-for-a-person-then-carry-on", "title": "停下来等人点头，再接着做", "level": "senior", "advice": "common"},
-        {"id": "agents-in-production-put-slow-jobs-in-a-queue", "title": "慢的事放后台：排队、领取和重来", "level": "senior", "advice": "common"},
-        {"id": "agents-in-production-what-to-remember-and-when", "title": "记忆：记什么，什么时候拿出来", "level": "senior", "advice": "later"},
-        {"id": "agents-in-production-hand-over-or-share-the-work", "title": "一个不够时：转给别人，还是分出去一块", "level": "senior", "advice": "later"},
-        {"id": "agents-in-production-change-model-provider", "title": "换一家模型，别的代码不动", "level": "senior", "advice": "later"},
-        {"id": "agents-in-production-where-personal-details-must-not-go", "title": "个人信息不该走到哪里", "level": "senior", "advice": "first"}
+        {
+          "id": "agents-in-production-follow-one-message-end-to-end",
+          "title": "一条消息从进来到回答，经过哪几站",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "agents-in-production-where-to-keep-chats-and-runs",
+          "title": "对话和运行记录存在哪里",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "agents-in-production-show-progress-while-it-works",
+          "title": "边做边告诉用户：做到哪一步了",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "agents-in-production-pause-for-a-person-then-carry-on",
+          "title": "停下来等人点头，再接着做",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "agents-in-production-put-slow-jobs-in-a-queue",
+          "title": "慢的事放后台：排队、领取和重来",
+          "level": "senior",
+          "advice": "common"
+        },
+        {
+          "id": "agents-in-production-what-to-remember-and-when",
+          "title": "记忆：记什么，什么时候拿出来",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "agents-in-production-hand-over-or-share-the-work",
+          "title": "一个不够时：转给别人，还是分出去一块",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "agents-in-production-change-model-provider",
+          "title": "换一家模型，别的代码不动",
+          "level": "senior",
+          "advice": "later"
+        },
+        {
+          "id": "agents-in-production-where-personal-details-must-not-go",
+          "title": "个人信息不该走到哪里",
+          "level": "senior",
+          "advice": "first"
+        },
+        {
+          "id": "agents-in-production-records-a-company-needs",
+          "title": "公司用 AI，要留哪些记录",
+          "level": "senior",
+          "advice": "later"
+        }
+      ]
+    },
+    {
+      "slug": "docs-assistant",
+      "name": "做一个公司文件助手",
+      "field": "AI 应用",
+      "overview": {
+        "line": "用 Python 做。同事问一句公司的规矩，它答得出，也指得出是哪一份文件；不该看的看不到，要动手的事先等人点头。",
+        "stages": [
+          {
+            "name": "先开起来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "答得对，也答得该答的",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "name": "会动手，也给别人用",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "name": "敢上线",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "python-ai-start-the-project",
+          "title": "一个人用的脚本，要给全公司用",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-take-files-in",
+          "title": "文件放进来，改过的只换那一份",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-search-what-you-may-see",
+          "title": "不该他看的，搜都搜不到",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-answer-with-sources",
+          "title": "答得出，也指得出是哪一份",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-agent-that-waits",
+          "title": "要动手的事，先停下来等人点头",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "python-ai-offer-it-through-mcp",
+          "title": "让别的 AI 工具也能来问",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "python-ai-questions-as-a-gate",
+          "title": "改了一句 prompt，先过二十道题",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "python-ai-after-release",
+          "title": "上线以后看什么，模型停了怎么办",
+          "level": "intermediate",
+          "advice": "later"
+        }
       ]
     },
     {
       "slug": "ai-coding-tools",
       "name": "AI 编程工具",
       "field": "AI 应用",
-      "overview": {"line": "它写得快，你得知道自己要什么。", "stages": [{"name": "选好地方", "start": 1, "end": 1}, {"name": "把规矩写下来", "start": 2, "end": 3}, {"name": "动手前和做完后", "start": 4, "end": 5}, {"name": "守住权限", "start": 6, "end": 6}]},
+      "overview": {
+        "line": "它写得快，你得知道自己要什么。",
+        "stages": [
+          {
+            "name": "选好地方",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "把规矩写下来",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "name": "动手前和做完后",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "name": "守住权限",
+            "start": 6,
+            "end": 6
+          }
+        ]
+      },
       "topics": [
         {
           "id": "ai-coding-tools-chat-editor-or-command-line",

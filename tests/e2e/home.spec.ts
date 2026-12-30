@@ -108,7 +108,7 @@ test('the practice directions open their lists and count what is written', async
   }
   const { count } = directions.find(item => item.name === '后端')!;
   await links.filter({ hasText: '后端' }).click();
-  await expect(page.locator('.practice-note').first()).toContainText(`写好了 ${/\d+/.exec(count)![0]} 个`);
+  await expect(page.locator('.practice-note').first()).toContainText(`${/\d+/.exec(count)![0]} 个`);
 });
 
 test('a book’s outline opens on the home page and closes again', { tag: '@safari' }, async ({ page }) => {

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { englishPractice, practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
+import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import { revisedEnglish } from '../../content/english-edition.ts';
 import { localEntries } from '../../content/local-edition.ts';
 import { chapterNumber, chapterPath } from '../../content/manifest.ts';
 import { checklistChanges, practiceUpdates, type TopicMark as TopicChange } from '../../content/all-updates.ts';
 import {
   levelsIn, overviewPrompt as chineseOverview, practiceEditions, practicePair, ringedTopics, stagesOf, type PracticeList, type PracticePath,
+  type PracticeProject, type ProjectVersion as Version,
 } from '../../content/practice.ts';
 import { writtenTopicsOn } from '../../content/practice-directions.ts';
 import { pageColumn } from '../../styled-system/recipes/page-column.js';
@@ -40,36 +41,54 @@ export function projectChapters(locale: PracticeLocale) {
 }
 
 export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale } = {}) {
-  const { project, root, listPath, places, roughTime } = practiceEditions[locale];
-  const { project: words, whereAndCost, section, notWritten, topics } = practiceWords[locale];
-  const [first, ...later] = project.versions;
-  const count = project.topics.length;
-  const written = places(project);
-  const time = roughTime(project, { start: 1, end: count });
+  const { project, root, listPath } = practiceEditions[locale];
+  const { project: words, whereAndCost, section } = practiceWords[locale];
+  const started = project.versions.filter(({ stages }) => stages), later = project.versions.slice(started.length);
   return <PracticeFrame locale={locale} route={listPath(project.slug)} back={{ href: root, label: section }}>
     <h1>{project.name}</h1>
     <p className="practice-dek">{words.dek}</p>
     {whereAndCost && <p className="practice-note">{whereAndCost}</p>}
-    <section className="practice-version" aria-labelledby="version-1">
-      <div>
-        {locale === 'en' ? <>
-          <h2 id="version-1">{englishPractice.projectHeading(count)}</h2>
-          {time && <p>{englishPractice.projectTime(time)}</p>}
-        </> : <>
-          <p>第 1 版</p>
-          <h2 id="version-1">{first.name}</h2>
-          <p>{first.line}</p>
-          <p>{count} 个主题，{time ?? `写好了 ${written.length} 个`}。<br />做完前 {project.stages[0].end} 个，就有一个能发给别人的网址。</p>
-        </>}
-      </div>
-      <div className="practice-version-look"><SignUpPreview locale={locale} /><small aria-hidden="true">{words.look}</small></div>
-      <div className="practice-version-action"><ProjectAction locale={locale} places={written.map(({ topic, ...place }) =>
-        ({ ...place, position: project.topics.findIndex(item => item.id === topic) + 1 }))} /></div>
+    {started.map((version, index) => <ProjectVersion key={version.name} number={index + 1} version={version} stages={version.stages!} locale={locale} />)}
+    <section aria-labelledby="chapters">
+      <h2 id="chapters">{words.chapters}</h2>
+      <p className="practice-note">{words.chaptersLine}</p>
+      <RowList>{projectChapters(locale).map(({ id, number, title, href }) => <Row key={id} number={number} title={title} href={href}
+        meta={<span aria-hidden="true">›</span>} />)}</RowList>
     </section>
-    <section aria-labelledby="route">
-      <h2 id="route">{words.route}</h2>
-      <p className="practice-note"><KnownCount project ids={project.topics.map(topic => topic.id)} locale={locale} /></p>
-      <RowList>{project.stages.map((stage, index) => {
+    {later.length > 0 && <section aria-labelledby="later">
+      <h2 id="later">后面{'零一两三四'[later.length]}版</h2>
+      <ol className="practice-steps practice-versions" start={started.length + 1} style={{ counterReset: 'step ' + started.length }}>{later.map(version => <li key={version.name}><div>
+        <h3>{version.name}</h3><small>还没写</small>
+        <p>{version.line}</p>
+        <p>{version.uses}</p>
+      </div></li>)}</ol>
+    </section>}
+  </PracticeFrame>;
+}
+
+/** One written version: what it makes, where to go on, and its stages. Version 1 also has a picture of its page. */
+function ProjectVersion({ number, version, stages, locale }: { number: number; version: Version; stages: PracticeProject['stages']; locale: PracticeLocale }) {
+  const { project, places, roughTime } = practiceEditions[locale];
+  const { project: words, notWritten, topics } = practiceWords[locale];
+  const start = stages[0]!.start, end = stages.at(-1)!.end, count = end - start + 1, ids = project.topics.slice(start - 1, end).map(({ id }) => id);
+  const written = places(project).filter(({ topic }) => ids.includes(topic));
+  const time = roughTime(project, { start, end }), heading = 'version-' + number, route = number === 1 ? 'route' : 'route-' + number;
+  return <>
+    <section className="practice-version" aria-labelledby={heading}>
+      <div>
+        <p>{words.version(number)}</p>
+        <h2 id={heading}>{version.name}</h2>
+        <p>{version.line}</p>
+        <p>{words.facts(count, time ?? `写好了 ${written.length} 个`, version.uses)}<br />{version.note ?? words.firstAddress(stages[0]!.end)}</p>
+      </div>
+      {number === 1 && <div className="practice-version-look"><SignUpPreview locale={locale} /><small aria-hidden="true">{words.look}</small></div>}
+      <div className="practice-version-action"><ProjectAction locale={locale} places={written.map(({ topic, ...place }) =>
+        ({ ...place, position: start + ids.indexOf(topic) }))} /></div>
+    </section>
+    <section aria-labelledby={route}>
+      <h2 id={route}>{words.route(number)}</h2>
+      <p className="practice-note"><KnownCount project ids={ids} locale={locale} /></p>
+      <RowList>{stages.map((stage, index) => {
         const total = stage.end - stage.start + 1;
         const ready = written.filter(({ topic }) => project.topics.slice(stage.start - 1, stage.end).some(item => item.id === topic)).length;
         const estimate = roughTime(project, stage);
@@ -79,22 +98,7 @@ export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale
         </FoldRow>;
       })}</RowList>
     </section>
-    <section aria-labelledby="chapters">
-      <h2 id="chapters">{words.chapters}</h2>
-      <p className="practice-note">{words.chaptersLine}</p>
-      <RowList>{projectChapters(locale).map(({ id, number, title, href }) => <Row key={id} number={number} title={title} href={href}
-        meta={<span aria-hidden="true">›</span>} />)}</RowList>
-    </section>
-    {later.length > 0 && <section aria-labelledby="later">
-      <h2 id="later">后面四版</h2>
-      <p className="practice-note">第 1 版有人做完了，再写下一版。</p>
-      <ol className="practice-steps practice-versions" start={2}>{later.map(version => <li key={version.name}><div>
-        <h3>{version.name}</h3><small>还没写</small>
-        <p>{version.line}</p>
-        <p>{version.uses}</p>
-      </div></li>)}</ol>
-    </section>}
-  </PracticeFrame>;
+  </>;
 }
 
 // A mark lasts two weeks from the start of the release day. Every log uses Perth's days, UTC+8 all year.

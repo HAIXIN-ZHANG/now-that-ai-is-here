@@ -4,8 +4,150 @@ line: 拆开看，就是一个会停的循环。
 need: 做过工具调用，会写 `for` 和 `async` 函数
 time: 约 55 分钟
 out: 一个能换时间、会停、留得下记录的小 Agent
-checked: 2026-12-25
+checked: 2026-12-30
 ---
+## 讲解
+
+装好一个 Agent 框架，照着例子抄了十行，真的跑起来了。它查了三样东西，给出一个答案。你很高兴，又问了一句别的，它开始转，查了又查，十分钟没停。
+
+你想叫它停下来，翻遍那十行，找不到哪一行管这个。
+
+框架把循环藏起来了。那个循环其实不长，自己写一遍，就知道手该往哪儿伸。
+
+### 问一次，做一次，再问一次
+
+工具调用走一个来回，是这样的：模型写张字条，说要用哪个工具；你的代码去做；结果交回给它。Agent 就是把这个来回放进一个循环里，它看了结果，可以再写一张字条，直到不写了，给你一句话。
+
+拿找人代班来写。模型是假的，工具也是假的，谁也没有真的收到消息：
+
+```js
+// 假的模型：看一眼最后那条消息，决定下一步。
+function pretendModel(messages) {
+  const last = messages.at(-1);
+  if (last.role === 'user') return { tool: 'whoIsFree', input: { day: '周三' } };
+  if (last.tool === 'whoIsFree') return { tool: 'askTeacher', input: { name: last.result[0] } };
+  if (!last.result.yes) return { tool: 'askTeacher', input: { name: '孙老师' } };
+  return { text: `${last.result.name}可以代周三的班。` };
+}
+
+const tools = {
+  whoIsFree: () => ['何老师', '孙老师'],
+  askTeacher: ({ name }) => ({ name, yes: name === '孙老师' }),
+};
+
+function run(model, maxSteps) {
+  const messages = [{ role: 'user', content: '我周三发烧，找人代一下班' }];
+  for (let step = 1; step <= maxSteps; step++) {
+    const next = model(messages);
+    if (next.text) return next.text;
+    const result = tools[next.tool](next.input);
+    console.log(step, next.tool, JSON.stringify(result));
+    messages.push({ role: 'assistant', content: next }, { role: 'tool', tool: next.tool, result });
+  }
+  return `试了 ${maxSteps} 步，还没找到人，请你自己打个电话。`;
+}
+
+console.log(run(pretendModel, 8));
+```
+
+打印出来：
+
+```text
+1 whoIsFree ["何老师","孙老师"]
+2 askTeacher {"name":"何老师","yes":false}
+3 askTeacher {"name":"孙老师","yes":true}
+孙老师可以代周三的班。
+```
+
+`run` 里没有一行提到何老师不行就去问孙老师。它只管三件事：问模型下一步，去做，把结果放回去。先问谁、后问谁，是模型看着结果定的。
+
+把结果放回 `messages` 那一行，看着最不起眼，少了它，模型每次看到的都还是第一句话，于是第一步走上一辈子。真的模型也一样，它不记事，它的“接着想”，全靠你把前面的事一条条摆给它看。
+
+### 两个出口，少一个都不行
+
+循环里有两个地方能出去。
+
+一个是 `if (next.text)`：它不再要工具，给了一句话，就是办完了。
+
+另一个是 `maxSteps`：步数用光了，没办成。换一个一根筋的模型试试，它只会查谁有空：
+
+```js continues
+const stubborn = () => ({ tool: 'whoIsFree', input: { day: '周三' } });
+console.log(run(stubborn, 3));
+```
+
+打印出来：
+
+```text
+1 whoIsFree ["何老师","孙老师"]
+2 whoIsFree ["何老师","孙老师"]
+3 whoIsFree ["何老师","孙老师"]
+试了 3 步，还没找到人，请你自己打个电话。
+```
+
+写成 `while (true)`，它现在还在查。真的模型每转一圈都要收钱，读的还一圈比一圈长。
+
+从第二个出口出去，也得留句话。什么都不说就结束了，发烧的那位老师会以为事情办好了，安心睡去。
+
+### 它在打转，早一点看出来
+
+三步能拦住，八步也能，可后面那几步是白花的。同一个工具，同样的参数，查出来还是那样，查第三遍不会有新消息。
+
+记一下它做过什么。把工具名和参数拼成一个字符串，当作这一步的指纹，做一次数一次。同一个指纹来得太多，就别做了，直接停。
+
+要连参数一起拼。问何老师，再问孙老师，工具是同一个，可那是在往前走。只看工具名，就把好好干活的也拦下了。
+
+### 出了错，也是一种结果
+
+上面的循环有个软肋：模型要是写了一个不存在的工具名，`tools[next.tool]` 是空的，一执行，整个程序倒下，前面几步全白走。
+
+人叫错了名字，你会说“我们这儿没这个人，有何老师和孙老师”。对它也这样：
+
+```js continues
+function runTool({ tool, input }) {
+  if (!Object.hasOwn(tools, tool)) return { error: `没有 ${tool}，可以用：${Object.keys(tools).join('、')}` };
+  try {
+    return tools[tool](input);
+  } catch {
+    return { error: `${tool} 没做成，换个办法` };
+  }
+}
+
+console.log(runTool({ tool: 'findTeacher', input: {} }));
+console.log(runTool({ tool: 'askTeacher' }));
+```
+
+打印出来：
+
+```text
+{ error: '没有 findTeacher，可以用：whoIsFree、askTeacher' }
+{ error: 'askTeacher 没做成，换个办法' }
+```
+
+把 `run` 里执行的那一行换成 `runTool(next)`，错误就成了一条普通的结果，跟别的一样放回去。它看见了，下一圈多半会换个对的。
+
+交回去的话要短，要有用。整页的报错别塞给它，又长又贵，里头还可能夹着文件路径和别的不该给它看的东西。
+
+### 动手之前，先停一停
+
+`whoIsFree` 只是看看，查一百遍也没人知道。`askTeacher` 不一样，换成真的，何老师的手机会响。
+
+凡是会发出去、改掉、花钱的工具，列成一张单子。循环走到执行之前，先对一眼：在单子上的，就停下来问人，同意了再做。不同意，也别让程序断掉，把“他没同意”当成结果交回去，由模型来收尾，跟人说清楚哪件事没做。
+
+这道检查要写在循环里。指望模型自己想起来问，它多半会记得，忘掉的那一次，偏偏是半夜十二点。
+
+### 留一份流水账
+
+刚才每一步都打印了一行，这不是给人看着玩的。Agent 每次走的路不一样，出了事，光看最后那句话，什么也查不出来。
+
+第几步，用了什么，参数是什么，结果是什么，都记进一个数组。有人问“为什么找的是孙老师”，翻到第二步：先问过何老师，他不行。
+
+### 换成框架，先找三样
+
+换成真的模型，这个循环的骨架不变，改的是怎么把工具单子交过去、怎么认字条、一次来了两张字条怎么办。框架替你做的，也大半是这些，再加上存档、重试、画流程图。
+
+所以用框架之前，先去它的文档里找：最多几步在哪儿设，哪里能拦下来问人，流水账在哪儿看。
+
 ## 主题 · 手写一个 Agent 循环
 
 ### 开始前问
@@ -15,7 +157,7 @@ checked: 2026-12-25
 
 ### 起始代码
 
-请对方新建一个文件夹 `tiny-agent`，用 VS Code 打开，建好两个文件。
+请对方新建一个文件夹 `tiny-agent`，已经有同名的就换个名字，用 VS Code 打开，建好两个文件。
 
 `fake-model.mjs`：
 

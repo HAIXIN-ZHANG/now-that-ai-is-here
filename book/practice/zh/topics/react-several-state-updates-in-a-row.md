@@ -7,6 +7,102 @@ out: 一个怎么快点都不会少算的报名按钮
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+周末去爬山，群里接龙报人数。最后一条写着“现在 4 人”。
+
+三个人差不多同时看见，各自复制下来，把 4 改成 5，发了出去。群里于是有了三条“现在 5 人”。
+
+订车的人看了看最后一条，订了一辆五座的。
+
+### “改成 5”，和“再加一个”
+
+三个人谁也没算错，4 加 1 确实是 5。错在他们说的都是结果，而这个结果，是照着同一条旧消息算的。
+
+要是每个人发的是“在上一条的基础上加一个”，不管谁先谁后，加完都是 7。
+
+React 也听得懂这两种话。把它排队算账的办法写成几行普通的 JavaScript，存成 `queue.mjs`，敲 `node queue.mjs`：
+
+```js
+function settle(start, queue) {
+  let now = start;
+  for (const word of queue) {
+    now = typeof word === 'function' ? word(now) : word;
+  }
+  return now;
+}
+
+const seen = 4;
+console.log(settle(4, [seen + 1, seen + 1, seen + 1]));
+
+const oneMore = (n) => n + 1;
+console.log(settle(4, [oneMore, oneMore, oneMore]));
+```
+
+打印出来：
+
+```text
+5
+7
+```
+
+第一队里排着三个 5。`seen + 1` 在排进去之前就算好了，后面怎么走都是 5。第二队里排的是三个函数，轮到谁，才把那时候的数交给它。
+
+真的 React 里面复杂得多，可“一个个往下算”这一条，就是这么回事。
+
+### 写在组件里
+
+```jsx
+import { useState } from 'react';
+
+export default function Hike() {
+  const [going, setGoing] = useState(4);
+  console.log('画了一次，', going);
+
+  function bringFriend() {
+    setGoing((n) => n + 1);
+    setGoing((n) => n + 1);
+  }
+
+  return (
+    <main>
+      <p>现在 {going} 人</p>
+      <button onClick={bringFriend}>我带一个朋友</button>
+    </main>
+  );
+}
+```
+
+放进 `react-signup` 的 `src/Hike.jsx`，`main.jsx` 里的 `./App.jsx` 换成 `./Hike.jsx`，看完换回来。没有项目的，练习开头会建。
+
+点一下，4 变成 6，自己一个，朋友一个。
+
+`setGoing` 的括号里放了一个函数。`n` 是轮到它的时候的人数，由 React 填进来，你叫它什么都行。这种函数叫更新函数（updater function）。
+
+### 话说完了，才画
+
+点那一下，说了两句话，页面画了几次？看 Console：从“画了一次， 4”直接到了“画了一次， 6”，中间没有 5。
+
+React 等你的函数跑完，把排着的几句一起算好，再画。不然订车的人就会看到数字先跳到 5，再跳到 6，一次点击闪一下。这叫批量更新（batching）。
+
+开发时同样的一句会印两遍，那是 `StrictMode` 故意多画一次，不是多算了一次。
+
+### 什么时候得说“再加一个”
+
+新的数要靠旧的数来算，就用函数，这样说总不会错。数量加减，开关来回切 `setOpen((o) => !o)`，都是。
+
+跟旧的没关系的，直接说结果。清空就是 `setGoing(0)`，前面不管是几，都到 0。写成 `setGoing(() => 0)` 也对，只是多绕一圈。
+
+两种话还能排在同一队里，结果要一句一句推。练习的最后一步有三句混在一起的，推完再点。
+
+### 只管算数，别顺便办事
+
+更新函数里只做一件事，收下旧的，交出新的。别在里面发通知、写文件、打印收据。
+
+开发的时候，`StrictMode` 会把它多跑一遍来试你。只是算数，跑几遍都是同一个答案；要是顺便发了一条消息，群里就会有两条。
+
+写更新函数，手滑最多的是大括号。`(n) => { n + 1 }`，看着没毛病，其实算完了没有交回来，下一个人接到的是 `undefined`，页面上那个数字就空了。再点一次，拿 `undefined` 去加一，变成 `NaN`。去掉大括号，或者写上 `return`，都行。
+
 ## 主题 · 连续更新状态
 
 ### 开始前问

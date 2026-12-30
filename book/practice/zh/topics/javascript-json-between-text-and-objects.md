@@ -6,6 +6,145 @@ time: 约 25 分钟
 out: 一段存得进去、也读得回来的课程数据
 checked: 2026-12-24
 ---
+## 讲解
+
+两位老朋友，一个住哈尔滨，一个住昆明，寄信下棋，下了两年。
+
+棋盘从来没有寄过。信纸上只有一行字：炮二平五。那边照着，在自己的棋盘上挪一步，想两天，回一行字：马8进7。
+
+程序之间也是这么来往的。对象是棋盘，待在各自的内存里，搬不走。走在路上的，只能是字。
+
+### 把棋盘写成字
+
+这几段都可以单独存进 `chess.mjs`，用 `node chess.mjs` 跑：
+
+```js
+const board = { move: '炮二平五', step: 1 };
+const letter = JSON.stringify(board);
+console.log(letter);
+console.log(typeof letter);
+```
+
+打印出来：
+
+```text
+{"move":"炮二平五","step":1}
+string
+```
+
+`letter` 长得很像对象，可它是一段文字，和“你好”是一类东西。它遵守的那套写法，叫 JSON。
+
+起头两个字母是 JavaScript 的意思，因为样子是从那儿来的。现在谁都用它，Python、Java、手机里的 App，都读得懂。存进文件，存进 `localStorage`，寄给服务器，都得先变成这样。
+
+### 照着字，再摆一盘
+
+```js
+const letter = '{"move":"马8进7","step":2}';
+const board = JSON.parse(letter);
+console.log(board.move);
+console.log(board.step + 1);
+```
+
+打印出来：
+
+```text
+马8进7
+3
+```
+
+`JSON.parse` 读一遍字，照着摆出一个真的对象来。这才能用点号去取，`step` 也重新成了数字，加一是 3，不是 21。
+
+看见一段东西，不确定是哪一种，就打印 `typeof`。是 `string`，还没摆；是 `object`，摆好了。
+
+### 写错一笔，整封信都读不了
+
+棋谱有棋谱的规矩，JSON 的比 JavaScript 还严。名字和文字，都要用双引号；最后一项后面，不能多一个逗号；也不能写注释。
+
+它不会挑读得懂的先读。有一处不对，整段都不认。三封坏掉的信，看看它怎么说：
+
+```js
+const letters = [
+  '{"move":"车一平二","step"',
+  '<html>找不到这一页</html>',
+  '',
+];
+for (const letter of letters) {
+  try {
+    JSON.parse(letter);
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+```
+
+打印出来：
+
+```text
+Expected ':' after property name in JSON at position 21 (line 1 column 22)
+Unexpected token '<', "<html>找不到这一页</html>" is not valid JSON
+Unexpected end of JSON input
+```
+
+第一封寄到一半断了，`position` 说的是读到第几个字读不下去。第二封根本不是棋谱，是一张网页，多半是服务器那边报错，回了一页说明。第三封是个空信封。
+
+都不是你写错的，可你的程序会因此停下。所以凡是外面来的字，文件里的，网上的，别人粘贴的，读的时候都放进 `try`，读不了就说读不了。自己刚用 `stringify` 写出来的，倒不用这么小心。
+
+### 有些东西，写不成字
+
+棋谱上没法写“他落子之前叹了口气”。JSON 也一样，它只认六种东西：文字、数字、真假、`null`、数组、对象。别的放进去，它不声张：
+
+```js
+const board = {
+  wait: NaN,
+  taken: new Map([['炮', 2]]),
+  seen: new Set(['车']),
+};
+console.log(JSON.stringify(board));
+```
+
+打印出来：
+
+```text
+{"wait":null,"taken":{},"seen":{}}
+```
+
+`NaN` 成了 `null`。`Map` 和 `Set` 里明明装着东西，寄出去成了两个空盒子。没有一句报错。那边打开信，只会觉得你什么也没吃掉。
+
+还有几样会不见，或者变样，比如日期。练习里先猜，再试。
+
+要寄 `Map`，先自己换成它认得的：`Object.fromEntries(taken)`。要寄 `Set`，`[...seen]`。
+
+### 只写该寄的
+
+`stringify` 很老实，对象里有什么写什么。拿一整个用户去寄，密码、住址也都在信里。先挑，再写：
+
+```js
+const user = { name: '阿禾', city: '昆明', pin: '0000' };
+const { name, city } = user;
+console.log(JSON.stringify({ name, city }, null, 2));
+```
+
+打印出来：
+
+```text
+{
+  "name": "阿禾",
+  "city": "昆明"
+}
+```
+
+后面那个 `2`，是每层往里缩两格，给人看的时候用。寄给程序不用加，它不嫌挤。
+
+### 摆不出来的时候
+
+| 看到的 | 多半是 |
+|---|---|
+| `"[object Object]" is not valid JSON` | 已经是对象了，又 `parse` 了一遍；或者存的时候忘了 `stringify`。 |
+| `localStorage` 里躺着 `[object Object]` | 就是上面说的后一种。里面的内容已经没了，得重新存。 |
+| 取什么都是 `undefined`，又不报错 | 手里还是一段字，忘了 `parse`。 |
+| `Converting circular structure to JSON` | 对象里有一格又指回它自己，写不完。只挑要的几样去写。 |
+| 每个引号前面都有一条反斜杠 | 写了两遍。把一段 JSON 又当成文字 `stringify` 了一次。 |
+
 ## 主题 · JSON：文字和对象互相转换
 
 ### 开始前问

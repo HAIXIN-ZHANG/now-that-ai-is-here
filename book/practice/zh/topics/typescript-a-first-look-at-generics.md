@@ -7,6 +7,104 @@ out: 两个放什么都能用、又不会糊涂的小函数
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+冷冻层最底下有个袋子。白的，硬的，有点分量。
+
+全家没有一个人记得是什么。可放进去的那天，你明明是知道的。
+
+### 放进去是馄饨，拿出来是一袋东西
+
+存成 `freezer.ts`，放在 `ts-notes` 里，也就是《为什么要类型，怎么跑起来》开头建的那个：
+
+```ts
+function freeze(thing: any) {
+  return { thing, day: 3 };
+}
+
+const bag = freeze({ dish: '馄饨', count: 20 });
+console.log(bag.thing.dish, bag.thing.cuont);
+```
+
+```text
+$ npx tsc --noEmit freezer.ts
+$ node freezer.ts
+馄饨 undefined
+```
+
+`count` 拼错了，检查员没说话。
+
+想让冰箱什么都能冻，写成 `any` 最省事。它念“什么都行”，做的事是“别查了”。馄饨放进去，出来就成了一袋什么都行的东西，后面写错什么，都没人管。
+
+### 换成透明的袋子
+
+把第 1 行换成：
+
+```ts
+function freeze<T>(thing: T) {
+```
+
+```text
+$ npx tsc --noEmit freezer.ts
+freezer.ts:6:39 - error TS2551: Property 'cuont' does not exist on type '{ dish: string; count: number; }'. Did you mean 'count'?
+```
+
+还是什么都能冻，这回隔着袋子看得见是馄饨。
+
+`<T>` 是先留一个空位，叫它 T。`thing: T` 说，放进来的是什么，空位就填什么。于是还给你的那袋，里面的 `thing` 也是同一种。没人动手去填，你放馄饨的那一刻，它自己填好了。
+
+留着空位、用的时候才填的写法，叫泛型（generic）。T 只是个名字，写成 `Food` 也行，大家习惯了用一个字母。
+
+其实你早就在用。`string[]` 还有个全名，叫 `Array<string>`，一排东西，尖括号里说是一排什么。`Promise<number>` 也是，等到以后，拿到的是个数字。
+
+它偶尔填不出来。`new Map()` 刚建好，里面空空的，没有馄饨可看，这时候自己把尖括号写上：`new Map<string, number>()`。
+
+### 有的格子只收写了日期的
+
+想做一个函数，两样东西，挑出放得更久的那样。新建 `older.ts`：
+
+```ts
+function older<T>(a: T, b: T) {
+  return a.day < b.day ? a : b;
+}
+
+const soup = { day: 3, dish: '鸡汤', bones: true };
+const cake = { day: 9, dish: '年糕', bones: false };
+console.log(older(soup, cake).dish);
+```
+
+```text
+$ npx tsc --noEmit older.ts
+older.ts:2:12 - error TS2339: Property 'day' does not exist on type 'T'.
+older.ts:2:20 - error TS2339: Property 'day' does not exist on type 'T'.
+```
+
+T 什么都可能是，也可能是一块冰。冰上没写日期，怎么比？
+
+那就在门口说一声：放什么都行，得写了日期。把第 1 行换成：
+
+```ts
+function older<T extends { day: number }>(a: T, b: T) {
+```
+
+```text
+$ npx tsc --noEmit older.ts
+$ node older.ts
+鸡汤
+```
+
+`extends` 在这里念“至少得有”。至少有一个数字的 `day`，另外还有什么，随你。挑出来的鸡汤，还是那碗鸡汤，`dish` 在，`bones` 也在。
+
+谁要是拿块冰来比，`older('冰', '冰')`，报错就落在他那一行。
+
+### 不是每样都得套个袋子
+
+会了这一手，看见函数就想加尖括号。有个简单的看法：数一数 T 出现了几次。
+
+`freeze` 里，放进来一次，拿出去一次，T 替这两头牵着线。要是整个函数只在参数上写了一个 T，后面再没提过它，那条线的另一头什么也没系。写成平常的类型就好，读的人少猜一个字母。
+
+只冻馄饨的冰箱，就写馄饨。哪天真要冻第二样了，再换袋子也来得及。
+
 ## 主题 · 泛型入门
 
 ### 开始前问

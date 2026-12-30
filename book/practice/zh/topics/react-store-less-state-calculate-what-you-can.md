@@ -7,6 +7,107 @@ out: 一个从四份数据减到两份、再也不会对不上的页面
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+手机通讯录里，有一条备注写着：表妹，8 岁。
+
+她今年高考。
+
+写下来的那天，一点没错。错在 8 会过期，写它的人也没打算每年去改。要是当年写的是“2008 年生”，到现在还对。
+
+### 记生日，不记岁数
+
+有的数是源头，有的数是从源头算出来的。存源头，用的时候再算，就不会过期。存成 `cousin.mjs`，敲 `node cousin.mjs`：
+
+```js
+const born = 2008;
+const ageIn = (year) => year - born;
+
+console.log(ageIn(2016));
+console.log(ageIn(2026));
+```
+
+打印出来：
+
+```text
+8
+18
+```
+
+（生日过没过，差一岁，这里不较真。）
+
+组件里也一样。每次画页面，它都从头跑一遍，正好是现算的时候：
+
+```jsx
+import { useState } from 'react';
+
+const born = 2008;
+
+export default function Cousin() {
+  const [year, setYear] = useState(2026);
+  const age = year - born;
+  const adult = age >= 18;
+
+  return (
+    <main>
+      <p>{year} 年，表妹 {age} 岁</p>
+      <p>{adult ? '可以自己签字了' : '得找家长签字'}</p>
+      <button onClick={() => setYear(year - 1)}>
+        往前翻一年
+      </button>
+    </main>
+  );
+}
+```
+
+放进 `react-signup` 的 `src/Cousin.jsx`，`main.jsx` 里的 `./App.jsx` 换成它，看完换回来。没有项目的，练习开头会带你建。
+
+往前翻一年，岁数变成 17，下面那句也换了。三样东西在变，`useState` 只有一个。`age` 和 `adult` 是两个普通的 `const`，写在 `return` 上面，每次都是新算的，没有机会过期。
+
+### 多存一份，就多一个要记得的人
+
+也可以给岁数单独开一个 `useState`。那么每个改年份的地方，都得顺手改岁数。今天一个按钮，记得住；下个月多了“往后翻”“回到今年”，写的人换了一个，漏掉一处，页面上就会有一个 2025 年 18 岁的表妹，和一句“可以自己签字了”。
+
+没有报错。两份数据各自都很正常，只是不是同一年的。
+
+所以给一样东西写 `useState` 之前，先看看它是不是已经藏在别的状态里了。一共几件，选中了几件，能不能提交，搜出来哪几条，多半都藏着。
+
+### 递进来的，也别再抄一份
+
+还有一种多存，不太看得出来：
+
+```jsx
+import { useState } from 'react';
+
+function Badge({ age }) {
+  const [printed] = useState(age);
+  return <p>胸牌上 {printed} 岁，本人 {age} 岁</p>;
+}
+
+export default function Reunion() {
+  const [age, setAge] = useState(18);
+
+  return (
+    <main>
+      <Badge age={age} />
+      <button onClick={() => setAge(age + 1)}>又过一年</button>
+    </main>
+  );
+}
+```
+
+存成 `Badge.jsx` 跑一跑，按一下，是“胸牌上 18 岁，本人 19 岁”。`useState(age)` 只在第一次看了 `age` 一眼，印好胸牌，以后再也不看了。
+
+要显示递进来的东西，直接用 `age` 就好。
+
+### 有的东西，就是要留下当时的样子
+
+也不是什么都现算。买菜的小票上，鸡蛋写着 6 块钱，明天涨到 7 块，昨天那张小票不该跟着变。
+
+小票上的价钱、寄出去的地址、合同上的日期，记的是**那一刻**。它和现在的价钱已经不是一回事了，该单独存。
+
+分得清的办法，是问一句：源头变了，它该不该跟着变？该，就算；不该，就存。
+
 ## 主题 · 少存一份状态：能算出来就别存
 
 ### 开始前问
