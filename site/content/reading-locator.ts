@@ -18,7 +18,7 @@ export function readingLocator(chapter: LoadedChapter): ReadingLocator {
   });
   const { bookId, locale, id, sha256, revision, archived } = chapter.entry;
   const locator = { chapterId: id, title: chapter.title, href: chapterPath(chapter.entry), sourceHash: sha256, headings,
-    ...(inCatalogue(bookId) ? {} : { number: chapterNumber(chapter.entry) ?? null }) };
+    ...(inCatalogue(bookId) && bookId !== 'life' ? {} : { number: chapterNumber(chapter.entry) ?? null }) };
   const previous = baseline[locale + '/' + id];
   if (bookId !== 'work' || revision !== 'revised' || archived || !previous || previous[0] === sha256) return locator;
   const [sourceHash, ...proofs] = previous;

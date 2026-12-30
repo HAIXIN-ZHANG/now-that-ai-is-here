@@ -112,7 +112,8 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
         const previous = i ? link(chapters[i - 1].route, ' rel="prev"') : '';
         const next = chapters[i + 1] ? link(chapters[i + 1].route, ' rel="next"') : '';
         const pair = locale === 'en' ? 'zh' : 'en';
-        const sibling = isLife || hasEdition('guide', pair) ? link(localePath(pair, (isLife ? companionPath : guidePath) + 'read/' + slug + '/'), ' hrefLang="' + pair + '"') : '';
+        const translation = localePath(pair, (isLife ? companionPath : guidePath) + 'read/' + slug + '/');
+        const sibling = additional.some(row => row.route === translation) ? link(translation, ' hrefLang="' + pair + '"') : '';
         const note = !isLife && ['incident', 'fishing', 'closing'].includes(slug)
           ? `<aside class="reader-adaptation-note">${messages.draftNotice}</aside>` : '';
         set(chapter.route, `<html lang="${messages.lang}"><article data-chapter-id="${slug}" data-source-sha256="${chapter.sha256}">
@@ -242,6 +243,10 @@ test('public smoke rejects a release that is wrong, incomplete or out of date', 
       doc.body = doc.body.replace('</article>', '<aside class="reader-adaptation-note">初稿 · 作者修订中</aside></article>');
     }, /unexpected draft notice/],
     ['English page leading to the Chinese guide', docs => { docs.get(enRoute + 'read/')!.body += `<a href="${guide}">Guide</a>`; }, /unexpected link to guide in zh/],
+    ['link to a translation that is not there', docs => {
+      const doc = docs.get(zhRoute + 'read/one-dish/')!;
+      doc.body = doc.body.replace('</html>', `<a hrefLang="en" href="${pagesBasePath}/books/everyday-life/read/one-dish/">English</a></html>`);
+    }, /one-dish\/: wrong link to the same text in the other language/],
     ...hasEdition('guide', 'en') ? [] : [['link to an edition that is not registered', docs => {
       docs.get(guide + 'updates/')!.body += `<a href="${pagesBasePath}/${guidePath}">English</a>`;
     }, /unexpected link to guide in en/] satisfies [string, AlterFixture, RegExp]],

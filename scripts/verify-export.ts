@@ -648,7 +648,7 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
   const [en, zh] = locale === 'en' ? [route, '/zh' + route] : [route.slice(3), route];
   verifyFeedLink(head, page, locale === 'zh');
   const languages = refs.filter(row => row.rel === 'alternate' && row.type !== 'application/rss+xml');
-  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), bookId !== 'series' && inCatalogue(bookId) && !hasEdition(bookId, locale === 'en' ? 'zh' : 'en') || target || kind === 'notice' || kind === 'bookshelf' || shelf && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
+  assert.deepEqual(languages.map(row => [row.hreflang, row.href]), target || kind === 'notice' || kind === 'bookshelf' || bookId !== 'series' && !additionalRoutes.has(locale === 'en' ? zh : en) ? [] : languageLinks(en, zh),
     page + ': incorrect edition alternates');
   if (kind === 'chapter') {
     assert.equal(meta('vctw:chapter'), route.split('/').at(-2), page);
@@ -670,6 +670,10 @@ for (const { route, bookId, locale, title: expected, kind, sha256, canonical: ta
       assert.equal(label, index === downloads.length - 1 ? footerDownload(volumeTwoProofDownload(locale)) : volumeTwoProofLabel(locale), page);
       assert.ok(Object.hasOwn(attrs, 'download'), page + ': missing proof download behavior');
     }
+  }
+  // A text in one language only must not lead to a page that is not there.
+  if (kind === 'chapter' && !additionalRoutes.has(locale === 'en' ? zh : en)) {
+    assert.ok(!links.some(link => link.href === basePath + (locale === 'en' ? zh : en)), page + ': link to a missing translation');
   }
   // An old address says where the reader can go, and holds no text of the book.
   if (kind === 'notice') assert.ok(links.some(link => link.href === basePath + notices.get(route)) && !html.includes('data-source-sha256'), page + ': a notice must only lead on');

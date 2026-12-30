@@ -49,11 +49,11 @@ export const bookCatalog = {
       },
       zh: {
         title: '省下来的时间，去哪儿了？',
-        shortName: '第二册', scope: '第二册 · 试读版 52 篇',
+        shortName: '第二册', scope: '第二册 · 试读版 54 篇',
         description: '当事情做得越来越快，我们想怎样度过省下来的时间？',
         home: '/zh/books/everyday-life/', entry: '/zh/books/everyday-life/read/',
         readerCover: '/covers/volume-two-zh.webp',
-        status: '序、52 篇与尾声 · 试读版', stage: '试读版',
+        status: '序、54 篇与尾声 · 试读版', stage: '试读版',
       },
     },
   },

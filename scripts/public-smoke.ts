@@ -180,8 +180,10 @@ function verifyReadingLinks(page: ExtraPage, links: ReturnType<typeof linksIn>, 
   }
   const paired = locale === 'en' ? 'zh' : 'en';
   if (bookId !== 'series' && inCatalogue(bookId) && hasEdition(bookId, paired)) {
-    const path = pagesBasePath + readingRoot(bookId, paired) + book.chapters[index].id + '/';
-    assert.ok(available.some(({ attrs }) => attrs.hreflang === paired && attrs.href === path), route + ': missing the same text in the other language');
+    const path = readingRoot(bookId, paired) + book.chapters[index].id + '/';
+    // An essay can wait for its translation. Its page then must not lead to one.
+    const translated = books.some(other => other.bookId === bookId && other.locale === paired && other.chapters.some(row => row.route === path));
+    assert.equal(available.some(({ attrs }) => attrs.hreflang === paired && attrs.href === pagesBasePath + path), translated, route + ': wrong link to the same text in the other language');
   }
 }
 
