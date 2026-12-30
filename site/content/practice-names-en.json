@@ -14,7 +14,7 @@
   "paths": {
     "full-stack": {"name": "Full stack", "note": "An app of your own"},
     "full-stack-with-ai": {"name": "Full stack with AI", "note": "An app of your own"},
-    "ai-engineer": {"name": "AI apps", "note": "AI inside a product"},
+    "ai-engineer": {"name": "AI apps", "note": "AI inside a product", "overview": {"line": "First get it to answer. Then get it to answer right. And when it gets something wrong, make sure somebody notices.", "stages": ["Meet the models", "Put one in your code", "Give it material and tools", "Make it reliable", "Let it help you write code too"]}},
     "frontend": {"name": "Front end", "note": "What people see", "overview": {"line": "The design only shows it one way. All the other ways are up to you.", "stages": ["Writing a little code first", "The three things every page comes with", "When there’s more than one page", "Anyone can use it, and you’re not afraid to change it"]}},
     "backend-node": {"name": "Back end with Node.js", "note": "Data and systems"},
     "backend-python": {"name": "Back end with Python", "note": "Data and systems", "waitsFor": "python"},
@@ -57,7 +57,7 @@
     "bedrock": {"name": "Amazon Bedrock", "overview": {"line": "The models are the same ones. It’s just another door, another bill and another set of permissions.", "stages": ["Get connected", "Put it online", "Use what’s ready-made", "Tidy up"]}},
     "tools-rag-and-agents": {"name": "Tools, RAG and a first agent", "overview": {"line": "It can’t see your material and it can’t lift a finger. Both of those have to come from you.", "stages": ["Give it tools", "Give it your material", "Let it take a few steps itself", "Keep it out of trouble"]}},
     "ai-quality": {"name": "Checking what AI gets right", "overview": {"line": "Looking right isn’t the same as being right.", "stages": ["Is the answer right?", "Finding what went wrong", "Changing it without making it worse"]}},
-    "agents-in-production": {"name": "Putting an agent into a product"},
+    "agents-in-production": {"name": "Putting an agent into a product", "overview": {"line": "It runs on your own computer. Before other people can rely on it every day, there are a few more stops.", "stages": ["See the whole road first", "Pick up where it broke off", "Know who it is, share the work", "Easy to change, hard to leak"]}},
     "ai-coding-tools": {"name": "AI coding tools", "overview": {"line": "It’s fast at writing. You still have to know what you want.", "stages": ["Pick the right place", "Write the rules down", "Before and after a change", "Decide what it may do"]}}
   },
   "topics": {
@@ -375,6 +375,15 @@
     "bedrock-what-agentcore-is-ideas-only": "What AgentCore is, ideas only",
     "bedrock-write-a-small-agent-with-strands": "Write a small agent with Strands",
     "bedrock-compare-two-models-with-an-evaluation": "Compare two models with your own questions",
-    "bedrock-logs-cost-and-clean-up": "Logs, cost and cleaning up"
+    "bedrock-logs-cost-and-clean-up": "Logs, cost and cleaning up",
+    "agents-in-production-follow-one-message-end-to-end": "Follow one message from end to end",
+    "agents-in-production-where-to-keep-chats-and-runs": "Where to keep chats and runs",
+    "agents-in-production-show-progress-while-it-works": "Show progress while it works",
+    "agents-in-production-pause-for-a-person-then-carry-on": "Pause for a person, then carry on",
+    "agents-in-production-put-slow-jobs-in-a-queue": "Put slow jobs in a queue",
+    "agents-in-production-what-to-remember-and-when": "What to remember, and when to bring it up",
+    "agents-in-production-hand-over-or-share-the-work": "Hand over, or share the work",
+    "agents-in-production-change-model-provider": "Change the model provider without touching the rest",
+    "agents-in-production-where-personal-details-must-not-go": "Where personal details mustn’t go"
   }
 }
