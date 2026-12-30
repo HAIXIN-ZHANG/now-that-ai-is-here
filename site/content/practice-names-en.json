@@ -1389,6 +1389,7 @@
     "signup-explain-it-put-it-together": "Put it together: explain it to the person who decides",
     "watch-a-system-the-first-half-hour": "The first half hour: decide who’s leading, then go and look",
     "watch-a-system-write-it-down-without-blame": "Write it down without looking for who: why it seemed fine at the time",
-    "watch-a-system-prometheus-and-grafana": "Prometheus and Grafana: keep the numbers, then draw the line"
+    "watch-a-system-prometheus-and-grafana": "Prometheus and Grafana: keep the numbers, then draw the line",
+    "linux-server-the-first-ten-minutes": "The first ten minutes on a new server: keys, doors and patches"
   }
 }
