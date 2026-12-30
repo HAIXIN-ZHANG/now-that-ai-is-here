@@ -94,7 +94,40 @@
       {
         "name": "会回答",
         "line": "问它“周日还有位子吗”，它答得上来。",
-        "uses": "模型 API、RAG、Docker、AWS，要另外花钱"
+        "uses": "模型 API、RAG、Docker、AWS",
+        "stages": [
+          {
+            "name": "它会说话",
+            "result": "自己的代码问得动它，也算得出一次多少钱",
+            "start": 58,
+            "end": 62
+          },
+          {
+            "name": "它去问，代码去查",
+            "result": "周日还有位子吗，当场数给你看",
+            "start": 63,
+            "end": 66
+          },
+          {
+            "name": "规矩也问得到",
+            "result": "能带弟弟来吗，指得出写在哪",
+            "start": 67,
+            "end": 72
+          },
+          {
+            "name": "坏了也不慌",
+            "result": "慢了、断了、说错了，都有话说",
+            "start": 73,
+            "end": 75
+          },
+          {
+            "name": "装进盒子，放一个下午",
+            "result": "手机连着家里的网，也打得开",
+            "start": 76,
+            "end": 85
+          }
+        ],
+        "note": "前四组可以用假的回答练，不花钱。真的调用模型和最后的 AWS 要另外花钱，做之前会先说。"
       },
       {
         "name": "靠得住",
@@ -179,7 +212,53 @@
         "advice": "first"
       },
       "node-and-express-test-an-endpoint",
-      "frontend-testing-walk-through-one-enrolment-with-playwright"
+      "frontend-testing-walk-through-one-enrolment-with-playwright",
+      "model-basics-tokens-and-the-context-window",
+      "model-basics-why-models-make-things-up",
+      "prompting-state-the-task-the-background-and-the-format",
+      "ai-api-01-first-call",
+      "calling-models-track-usage-and-work-out-the-cost-of-one-call",
+      "tools-rag-and-agents-tool-calls-the-model-asks-your-code-acts",
+      "tools-rag-and-agents-write-an-agent-loop-by-hand",
+      "tools-rag-and-agents-prompt-injection",
+      {
+        "id": "signup-ask-put-it-together",
+        "title": "合起来做：问得到还剩几个位子",
+        "level": "intermediate",
+        "advice": "first",
+        "paid": "ai"
+      },
+      "tools-rag-and-agents-split-documents-into-chunks",
+      "tools-rag-and-agents-embeddings-and-similarity-search",
+      "tools-rag-and-agents-build-a-tiny-rag-with-sources",
+      "tools-rag-and-agents-what-to-say-when-the-answer-isnt-there",
+      "prompting-collect-test-cases-before-changing-a-prompt",
+      {
+        "id": "signup-rules-put-it-together",
+        "title": "合起来做：规矩也问得到，指得出写在哪",
+        "level": "intermediate",
+        "advice": "first",
+        "paid": "ai"
+      },
+      "calling-models-timeouts-rate-limits-and-retries",
+      "calling-models-tell-people-its-written-by-ai-and-may-be-wrong",
+      "ai-quality-is-the-answer-supported",
+      "docker-images-and-containers",
+      "docker-write-a-dockerfile",
+      "docker-ports-volumes-and-environment-variables",
+      "docker-run-an-app-and-its-database-with-compose",
+      "aws-01-account",
+      "aws-iam-who-can-do-what",
+      "aws-ec2-rent-a-server",
+      "aws-where-to-keep-secrets",
+      {
+        "id": "signup-online-put-it-together",
+        "title": "合起来做：放到网上，一个下午",
+        "level": "intermediate",
+        "advice": "first",
+        "paid": "aws"
+      },
+      "aws-check-the-bill-and-delete-what-you-dont-use"
     ],
     "chapters": [
       "G01",

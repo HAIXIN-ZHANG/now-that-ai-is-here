@@ -58,7 +58,7 @@ export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale
         meta={<span aria-hidden="true">›</span>} />)}</RowList>
     </section>
     {later.length > 0 && <section aria-labelledby="later">
-      <h2 id="later">后面{'零一二三四'[later.length]}版</h2>
+      <h2 id="later">后面{'零一两三四'[later.length]}版</h2>
       <ol className="practice-steps practice-versions" start={started.length + 1} style={{ counterReset: 'step ' + started.length }}>{later.map(version => <li key={version.name}><div>
         <h3>{version.name}</h3><small>还没写</small>
         <p>{version.line}</p>

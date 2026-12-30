@@ -37,7 +37,8 @@ test('the project borrows topics in its own order without a second public addres
   const ids = practiceProject.topics.map(topic => topic.id);
   assert.equal(new Set(ids).size, ids.length);
   const own = ids.filter(id => !practiceLists.some(list => list.topics.some(topic => topic.id === id)));
-  assert.deepEqual(own, ['signup-page-put-it-together', 'signup-api-put-it-together', 'signup-two-browsers-put-it-together']);
+  assert.deepEqual(own, ['signup-page-put-it-together', 'signup-api-put-it-together', 'signup-two-browsers-put-it-together',
+    'signup-ask-put-it-together', 'signup-rules-put-it-together', 'signup-online-put-it-together']);
   // A version on the page must stay complete, and the first is the page's strongest suggestion.
   assert.ok(ids.every(id => practiceTopic(id)));
   assert.equal(roughTime(practiceProject, practiceProject.stages[0]), '约 3 小时');
@@ -55,7 +56,7 @@ test('the project borrows topics in its own order without a second public addres
 
 test('each written version has its own stages, and a new one leaves the places before it alone', () => {
   const { versions, topics } = practiceProject;
-  assert.deepEqual(versions.map(({ stages }) => stages && [stages[0]!.start, stages.at(-1)!.end]), [[1, 25], [26, 57], undefined, undefined, undefined]);
+  assert.deepEqual(versions.map(({ stages }) => stages && [stages[0]!.start, stages.at(-1)!.end]), [[1, 25], [26, 57], [58, 85], undefined, undefined]);
   // Readers have these saved, by topic and by position.
   assert.deepEqual([topics[0]!.id, topics[21]!.id, topics[24]!.id],
     ['command-line-what-a-terminal-is-and-moving-between-folders', 'signup-page-put-it-together', 'git-08-pull-request']);
