@@ -57,7 +57,7 @@ One reason is permission. Only `hang` gets the key that lets you put things on t
 
 The other is that what you checked is what you hang. Don’t check one copy and then make another just before going live. In those ten minutes some package may have brought out a new version, and what goes up is something nobody’s ever checked.
 
-When two pushes come close together, they’ll also fight over the wall. Add a `concurrency` part so that they queue, and the one that’s being hung gets finished first.
+When two pushes come close together, they’ll also fight over the wall. Add a `concurrency` part so that they queue, and the one that’s being hung gets finished first. Only one can wait, though. If a third push comes along, GitHub by default cancels the one that’s waiting and lets the newest take its place. Here that’s fine, because the newest already has the earlier changes in it.
 
 ### Which one’s on the wall now?
 
@@ -269,7 +269,7 @@ jobs:
         uses: actions/deploy-pages@v5
 ```
 
-The versions were looked up on 30 December 2026. Check the release pages once before we start. `build` puts the finished folder away and `deploy` takes that copy and puts it up, without making it again. `pages: write` and `id-token: write` are only in `deploy`. Hints in order: get `build` green first, then add `deploy`. The address is in the `deploy` box of that run. If the version doesn't match, wait a few minutes, or look again with `?v=2` on the end of the address. The browser or a cache in between may still have the old one. If I've done “Check every push automatically” before, `check.yml` will run at the same time, and that's fine.
+The versions were looked up on 30 December 2026. Check the release pages once before we start. `build` puts the finished folder away and `deploy` takes that copy and puts it up, without making it again. `pages: write` and `id-token: write` are only in `deploy`. Hints in order: get `build` green first, then add `deploy`. The address is in the `deploy` box of that run. If the version doesn't match, wait a few minutes, or look again with `?v=2` on the end of the address. The browser or a cache in between may still have the old one. If I've done “Check every push automatically” before, `check.yml` will run at the same time, and that's fine. If I push three times in a hurry, the middle run may show as cancelled. That's the default for `concurrency`, not a failure.
 
 Ask before moving on: Why write the version on the page?
 

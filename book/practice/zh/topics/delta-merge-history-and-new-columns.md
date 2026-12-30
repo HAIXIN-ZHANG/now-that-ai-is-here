@@ -35,7 +35,7 @@ WHEN MATCHED THEN UPDATE SET phone = s.phone
 WHEN NOT MATCHED THEN INSERT (name, phone) VALUES (s.name, s.phone)
 ```
 
-本子上原来有阿芳和老陈，纸条是阿芳的新号码，和小周：
+本子上原来有阿芳，5521，和老陈，8837。纸条是阿芳的新号码，和小周：
 
 ```text
 +----+-----+

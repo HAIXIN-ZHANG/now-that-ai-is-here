@@ -122,7 +122,7 @@ Several providers now offer something more, called **structured outputs**. You h
 
 While it writes, it’s held to these boxes. The level can only be one of those three, and “not too shabby” isn’t going to turn up. If you can use it, do. It’s a great deal more reliable than pleading in the prompt.
 
-Keep both doors all the same. The Claude and OpenAI documentation, looked up on 30 December 2026, both name exceptions. It can refuse to answer. It can run into the length limit and break off halfway. So look at why it stopped before you read the answer. Not every requirement’s enforced either. Claude’s, for instance, doesn’t enforce how long a text is, and you have to check that yourself.
+You still need both doors. The Claude and OpenAI documentation, looked up on 30 December 2026, both name exceptions. It can refuse to answer. It can run into the length limit and break off halfway. So look at why it stopped before you read the answer. Not every requirement’s enforced either. Claude’s, for instance, doesn’t enforce how long a text is, and you have to check that yourself.
 
 And there’s one thing nobody can enforce. The sheet said 58 and it put down 85. Right box, right type, right range, wrong mark. That’s where checking the shape comes to an end. You need a set of sheets whose answers you know to test it with, or a person who looks at one now and then.
 
