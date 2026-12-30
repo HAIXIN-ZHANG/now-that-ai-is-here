@@ -43,6 +43,7 @@
     "node-and-express": {"name": "Node.js and Express", "overview": {"line": "Close a web page and it’s gone. This one has to stay up, and answer whoever comes.", "stages": ["How it stays alive", "Understanding whoever comes", "Getting the rules in order", "Safe to leave open every day"]}},
     "table-design": {"name": "Table design", "overview": {"line": "A whole family turns up to enrol, and one row won’t hold them.", "stages": ["Hear how many tables there are", "Easy to change, easy to delete"]}},
     "database-from-code": {"name": "Database from code", "overview": {"line": "The code’s over here and the data’s over there. It’s the road between them that goes wrong.", "stages": ["Ask, and keep on being able to ask", "Let the tools help", "Ask less, and test it properly"]}},
+    "ci-cd": {"name": "CI/CD", "overview": {"line": "Write down everything that happens after the push, and let a machine do it, one thing at a time.", "stages": ["Check it first", "Then put it live", "Look after the keys"]}},
     "docker": {"name": "Docker", "overview": {"line": "There’s a new version of the app. It had better be the same old list.", "stages": ["Pack one up", "Connect it to the outside", "Start several together"]}},
     "sql-and-postgres": {"name": "SQL and Postgres", "overview": {"line": "Ask it the wrong thing and you’ll still get an answer.", "stages": ["Get in and put something there", "Ask the right question", "Keep it in order", "Make it quick", "Say whose ten o’clock"]}},
     "api-design": {"name": "API design", "overview": {"line": "Whoever writes the page has never seen your code. These few addresses are all they can see.", "stages": ["Easy to guess, and a full answer", "When there’s a lot, and when it goes wrong", "Write it down and keep it true"]}},
@@ -305,6 +306,10 @@
     "database-from-code-what-an-orm-helps-with-and-what-it-hides": "What an ORM helps with and what it hides",
     "database-from-code-change-tables-with-migrations": "Change tables with migrations",
     "database-from-code-n-1-queries": "N+1 queries",
-    "database-from-code-prepare-test-data": "Prepare test data"
+    "database-from-code-prepare-test-data": "Prepare test data",
+    "ci-cd-check-every-push-automatically": "Check every push automatically",
+    "ci-cd-read-a-failed-check": "Read a failed check",
+    "ci-cd-deploy-automatically-and-go-back-a-version": "Deploy automatically and go back a version",
+    "ci-cd-give-secrets-to-a-pipeline": "Give secrets to a pipeline"
   }
 }
