@@ -110,9 +110,9 @@ It needs the internet, but **you don't install a single package**. You only look
 
 ### Quick checks
 
-1. (Step 1) What do you ask yourself before you go looking for a package?
+1. (Step 1) You want to show 1234.5 as `$1,234.50`. What do you look for first?
 2. (Step 2) It has a huge number of downloads. Is it safe to install?
-3. (Step 3) An AI gives you a package name and you can find it online. Does that make it the right one?
+3. (Step 3) An AI gives you a package name. It's there on npm, and it was first published last week. What do you do?
 
 ### Goals
 
@@ -178,6 +178,12 @@ Listen for: It may be able to. Some packages come with a script that runs when t
 **Watch for**
 
 Installing a very large package for one small feature. Only looking at the number of stars. Installing because the AI said install. Ask it for a link to the official documentation and copy the name from there.
+
+### Quick check answers (for the AI only)
+
+1. Whether it's built in. `Intl.NumberFormat` does it, so there's nothing to install.
+2. Not certain. Something nobody looks after any more can still be downloaded a lot. See when anyone last did anything to it, and whether it says `DEPRECATED`.
+3. Don't install it yet. Somebody may have registered a name that AIs like to make up. Find the official documentation and copy the name from there.
 
 ### Explain it back
 

@@ -154,7 +154,7 @@ export default function App() {
 ### Quick checks
 
 1. (Step 1) Which component really uses `big`?
-2. (Step 2) How does a component get a value from a Context?
+2. (Step 2) There's one Context round the whole page with the value `true`, and the same one again round a single card with `false`. What does a component in that card get?
 3. (Step 3) When nobody above provides one, what do you get?
 
 ### Goals
@@ -224,6 +224,12 @@ Listen for: No, it only delivers. The remembering is still done by state, like t
 **Watch for**
 
 Stuffing all the state into one big Context, so changing one thing works everything out again. Writing `createContext` inside a component, where it's new every time and nobody below receives it. Importing from other files and ending up with two different Contexts.
+
+### Quick check answers (for the AI only)
+
+1. `Price`. The ones in between only take it and pass it on.
+2. `false`. `useContext` looks upwards and takes the nearest one.
+3. The default, the one in the brackets of `createContext`. There's no error, so it's easy not to notice.
 
 ### Explain it back
 

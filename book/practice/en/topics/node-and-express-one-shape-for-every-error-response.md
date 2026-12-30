@@ -188,7 +188,7 @@ Run `node --watch errors.js`. When you change something and save, it runs again 
 
 1. (Step 2) How does Express recognise that a middleware is the one for taking errors?
 2. (Step 2) There's no such address. Does that go to the place that takes errors?
-3. (Step 4) For an error you didn't expect, can you send `error.message` straight back?
+3. (Step 4) Somebody asks for course 99, and there isn't one. Can you tell them that, or do you have to be vague?
 
 ### Goals
 
@@ -279,6 +279,12 @@ Listen for: That line in the route. The one shape only says it politely. The mis
 **Watch for**
 
 Answering 200 when something went wrong, with only `ok: false` in the content. Then `fetch`'s `response.ok` can't show it. Wrapping every route in a `try…catch`, and each one that catches something answers in its own way, which is the same as having no rule. The front end going by the English sentence to tell which error it is. Go by `code`.
+
+### Quick check answers (for the AI only)
+
+1. It has four parameters, with the error first. Leave one out, even one you don't use, and Express takes it for an ordinary one.
+2. No. Nothing went wrong, it's only that no route answered. Write one more below all the routes that answers 404.
+3. Tell them plainly, with a 404. They can put that right themselves. Be vague about the errors you didn't expect, because those may mention your code, files or database.
 
 ### Explain it back
 

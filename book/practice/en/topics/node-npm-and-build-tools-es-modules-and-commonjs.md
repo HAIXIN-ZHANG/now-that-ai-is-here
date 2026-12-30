@@ -166,8 +166,8 @@ console.log('Places left:', seatsLeft({ seats: 10, signed: 3 }));
 
 ### Quick checks
 
-1. (Step 1) How does Node.js know which way to read a `.js` file?
-2. (Step 2) Can `import` bring in a `.cjs` file?
+1. (Step 1) The project's `package.json` says `"type": "module"`. Its `old` folder has a `package.json` of its own that says `commonjs`. Which way is `old/a.js` read?
+2. (Step 2) The project's `type` is `module`. How is a file called `seats.cjs` read, and can you still `import` it?
 3. (Step 3) When you `import` a file of your own, can you leave off the `.js`?
 
 ### Goals
@@ -228,6 +228,12 @@ Listen for: There the bundling tool goes and finds it for you. Node.js doesn't g
 **Watch for**
 
 Code from an AI with both `import` and `require` in one file. Ask it to stick to the one the project uses. After changing to the new way, `__dirname` isn't defined. Use `import.meta.dirname`. With no `type` in `package.json`, a recent Node.js guesses, which sometimes works and sometimes gives a warning. Writing it down is least trouble.
+
+### Quick check answers (for the AI only)
+
+1. The old way. The nearest `package.json` decides, and that's the one in `old`.
+2. The old way, whatever `type` says, because `.cjs` settles it. And yes, `import` can bring it in.
+3. Not in Node.js. It looks for exactly the name you wrote. Some build tools add the ending for you, and that's why you see it left off.
 
 ### Explain it back
 

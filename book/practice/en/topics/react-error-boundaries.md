@@ -183,8 +183,8 @@ export default class ErrorBoundary extends Component {
 
 ### Quick checks
 
-1. (Step 1) A small component goes wrong while it's being drawn and nobody catches it. What happens to the page?
-2. (Step 2) Is it better to wrap a boundary round a lot or a little?
+1. (Step 1) There are twenty courses in a list and one boundary round the whole list. One course goes wrong while it's being drawn. What's left?
+2. (Step 2) You put a boundary round every single button. Is that better?
 3. (Step 3) Can a boundary catch an error in a click function?
 
 ### Goals
@@ -254,6 +254,12 @@ Listen for: Next time it'll be a different error, one you haven't thought of.
 **Watch for**
 
 Catching it and behaving as if nothing happened, without writing it down, so the error's still there and nobody knows. Showing the user the error's own text. Wrapping every small component, until the code's nothing but boundaries.
+
+### Quick check answers (for the AI only)
+
+1. The rest of the page. In place of the list there's the message, and the nineteen good ones have gone with it.
+2. Not really. If a button's missing, what's next to it is often no use either. Put one round the outside and one round each part that can stand by itself.
+3. No. It only looks after errors while drawing. In a click function, catch it with `try` and `catch`, and put the message in the state.
 
 ### Explain it back
 

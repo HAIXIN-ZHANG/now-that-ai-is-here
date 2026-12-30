@@ -161,8 +161,8 @@ console.log('Got scheduler:', Object.keys(scheduler).length > 0);
 ### Quick checks
 
 1. (Step 1) Which file tells you which tool a project uses?
-2. (Step 2) Why can you sometimes `import` a package that isn't in `package.json`?
-3. (Step 3) A project uses pnpm and you install with npm. What happens?
+2. (Step 2) Your code imports `scheduler`, which only came along with `react-dom`. One day you uninstall `react-dom`. What happens?
+3. (Step 3) A project uses pnpm. You install with npm, and there's no error. Have you got the same versions as everybody else?
 
 ### Goals
 
@@ -235,6 +235,12 @@ Listen for: It has you put in what you'd left off now, and you don't have to wai
 **Watch for**
 
 Typing `yarn add` because a tutorial did, then committing the new `yarn.lock`. Thinking pnpm has a registry of its own, when the packages are the same ones. Tutorials saying Node.js comes with Corepack. From 25 it no longer does, and you have to install it yourself.
+
+### Quick check answers (for the AI only)
+
+1. The lock file. `package-lock.json` is npm, `pnpm-lock.yaml` is pnpm and `yarn.lock` is yarn.
+2. `scheduler` goes too, and your `import` can't find it. If you use a package yourself, put it on your own list.
+3. Not necessarily. npm doesn't read pnpm's lock file, and it writes a `package-lock.json` of its own. Don't commit that, and install again with pnpm.
 
 ### Explain it back
 

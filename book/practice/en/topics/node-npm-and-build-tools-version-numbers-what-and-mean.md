@@ -117,8 +117,8 @@ npx semver -r "^1.4.2" 1.4.1 1.4.2 1.4.9 1.5.0 2.0.0
 
 ### Quick checks
 
-1. (Step 1) Of the three numbers in `2.4.1`, which one going up means your old code may need changing?
-2. (Step 2) Will `^1.4.2` install `2.0.0`?
+1. (Step 1) A package goes from `2.4.1` to `2.5.0`, and your code stops working. Did the author keep the promise?
+2. (Step 2) The list says `^1.4.2`, and the shelf has `1.4.9`, `1.12.0` and `2.0.0`. Which one do you get?
 3. (Step 3) Will `^0.4.2` install `0.5.0`?
 
 ### Goals
@@ -179,6 +179,12 @@ Listen for: No, it won't go outside the range you've written. Read its upgrade n
 **Watch for**
 
 Thinking 1.10.0 is smaller than 1.9.0. Compare each part as a whole number. Deciding the wider the range the better and writing `*`, which lets big changes in too. Upgrading everything as soon as there's something new. Do one at a time and run it after each, so you know which one broke it.
+
+### Quick check answers (for the AI only)
+
+1. No. When the middle number goes up, the old ways should still work. It happens all the same, and that's why you run the tests.
+2. `1.12.0`. The first number has to stay 1, and 12 is newer than 4.
+3. No. With 0 in front, only the last number may go up, so `0.4.9` would do.
 
 ### Explain it back
 

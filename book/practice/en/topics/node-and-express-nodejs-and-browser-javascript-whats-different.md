@@ -200,9 +200,9 @@ If you've done "What Node.js does in a front-end project", you know that some th
 
 ### Quick checks
 
-1. (Step 1) There's a `let` outside everything in the server's file. Two people visit. Are there two of it, or one?
+1. (Step 1) There's a `let count = 0` inside the function that handles requests. Two people visit. Do they share it?
 2. (Step 2) Refresh the page. Which side's number goes back to the start? And if you restart the server?
-3. (Step 3) In Node.js you read `'counter.js'`. Which folder does it start looking from?
+3. (Step 3) You run the file from the folder above it. `import './counter.js'` still works, and `readFileSync('counter.js')` can't find it. Why?
 
 ### Goals
 
@@ -264,6 +264,12 @@ Listen for: A browser runs code from other people's sites, and if it could read 
 **Watch for**
 
 I changed `counter.js`, and after a refresh the browser has the new one while the server still has the old one. The server has to be stopped and run again. Trying it by double-clicking a page file. This page has to be sent by the server, so open it at `http://localhost:3000`. Thinking that two windows means two servers.
+
+### Quick check answers (for the AI only)
+
+1. No. A new one's made every time a request comes in. Only what's outside everything is shared.
+2. Refresh, and the browser's starts again. Restart, and the server's does. Each program keeps its own.
+3. `import` starts from where the code file is. `readFileSync` starts from the folder you typed the command in.
 
 ### Explain it back
 

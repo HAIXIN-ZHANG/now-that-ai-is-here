@@ -192,8 +192,8 @@ body { font-family: sans-serif; color: #1f3a5f; }
 
 ### Quick checks
 
-1. (Step 1) Does a browser understand TypeScript?
-2. (Step 2) During development, why do you see a changed line straight away?
+1. (Step 1) After `npm run build`, are there any `.ts` files in `dist`?
+2. (Step 2) You've stopped `npm run dev`, and the page is still open in the browser. You change a line and save. Does the page change?
 3. (Step 3) Why do the file names in `dist` have a string of nonsense in them?
 
 ### Goals
@@ -268,6 +268,12 @@ Listen for: Keep the key on your own server, and have the page ask the server to
 **Watch for**
 
 Putting the whole project folder online and not `dist`. Running `npm run dev` twice for the same project. Recent Vite says `Found another Vite dev process`, and closing the old one fixes it. Older versions give the second one another address, so don't sit there looking at the old one. Thinking the types are right because the build went through.
+
+### Quick check answers (for the AI only)
+
+1. No. The types have been taken off and what's left is JavaScript, because that's what a browser can run.
+2. No. Nobody's watching the files any more, so nobody tells the browser. Start it again.
+3. The string's worked out from the contents. When those change so does the name, and the browser can't go on using the old one it kept.
 
 ### Explain it back
 

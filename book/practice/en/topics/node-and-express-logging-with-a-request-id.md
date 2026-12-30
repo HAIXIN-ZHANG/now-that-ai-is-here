@@ -208,7 +208,7 @@ The `&` at the end of a line means "don't wait for it to finish, go on to the ne
 
 ### Quick checks
 
-1. (Step 1) Why do the logs of two requests get mixed up together?
+1. (Step 1) Two requests come in one after the other, and from the first line to the last the code never waits for anything. Do their logs still get mixed up?
 2. (Step 2) Where should the ID be given out, and how many for each request?
 3. (Step 3) Names, emails and passwords: which of them can go in the log?
 
@@ -290,6 +290,12 @@ Listen for: No, put it in `.gitignore`. It keeps changing, and it may have thing
 **Watch for**
 
 Keeping the ID in a variable at the very outside of the file. The next request changes it, and everyone's carrying somebody else's number. Using a number you add one to yourself as the ID. Run it again and it starts from 1, and doesn't match the old logs. You didn't write any names in the log, and names got in all the same. When the JSON's broken, Express prints the whole error by default, with what was handed in inside it. The way it's done in "One shape for every error response" doesn't print that one, so there's no such trouble. Writing only `error.message` when something goes wrong, and not what it was doing, so you see it and don't know where to begin.
+
+### Quick check answers (for the AI only)
+
+1. No. It finishes the first before it looks at the second. They only get mixed up when one's waiting and the other carries on.
+2. In a middleware right at the top, one for each request. That way even one that's sent back at the very next step can be found.
+3. None of them. The request ID says which time it was. If you need to know who it was, write a user ID that means nothing to outsiders.
 
 ### Explain it back
 

@@ -158,8 +158,8 @@ console.log('Course sign-up has started');
 
 ### Quick checks
 
-1. (Step 1) In JSON, can there be a comma after the last entry?
-2. (Step 2) What does `"private": true` guard against?
+1. (Step 1) There's one entry in `scripts` and you add a second one below it. Where does the comma go?
+2. (Step 2) The code's in a public repository on GitHub. Does `"private": true` stop people from reading it?
 3. (Step 3) Can you make up the names in `scripts` yourself?
 
 ### Goals
@@ -219,6 +219,12 @@ Listen for: `scripts`, or just run `npm run`, which lists every command. Then th
 **Watch for**
 
 Writing `//` comments in `package.json`. Typing `npm start` in another folder, where it says it can't find `package.json`. Start with `pwd`. Putting passwords or keys in here. It's committed along with the code.
+
+### Quick check answers (for the AI only)
+
+1. After the first, between the two. There's none after the last one, or it can't be read as JSON.
+2. No. It only stops npm from publishing it as a package. Who can read the repository is set on GitHub.
+3. Yes. A few names are what everybody expects, such as `start`, `dev`, `build` and `test`, so use those when they fit.
 
 ### Explain it back
 
