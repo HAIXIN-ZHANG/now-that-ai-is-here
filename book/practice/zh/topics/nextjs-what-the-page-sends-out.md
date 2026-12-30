@@ -176,7 +176,10 @@ put('tsconfig.json', JSON.stringify({
 }, null, 2) + '\n');
 put('next.config.ts', `import type { NextConfig } from 'next';
 
-const config: NextConfig = { cacheComponents: true, partialPrefetching: true, agentRules: false };
+const config: NextConfig = {
+  // 用 AI 工具开 npm run dev 的时候，别自己多写一个 AGENTS.md
+  agentRules: false,
+};
 export default config;
 `);
 put('app/layout.tsx', `import type { ReactNode } from 'react';
@@ -290,7 +293,7 @@ console.log('好了，进去看看：cd alley-cinema，现在在 ' + branch + ' 
 
 运行 `node make-cin-04.mjs`。没有 `alley-cinema`，它就造一个；已经有的，它在里面另起一条分支 `cin-04`，和以前的分支不连着，你上次做的还在原来的分支上。它说“什么都没动”，就照它前面那句话做。上次的网站还开着，先停掉。
 
-然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好有三百多 MB。`npm test` 会先把网站打包，再把打好的开起来问，要等十几秒，应该 1 个全绿。
+然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好在 Mac 上量过，是 380 MB 左右。`npm test` 会先把网站打包，再把打好的开起来问，要等十几秒，应该 1 个全绿。
 
 平时改代码用 `npm run dev`，打开 http://localhost:3000 。要看真正寄出去的是什么，先停掉它，用 `npm run build`，再 `npm start`，地址一样。
 

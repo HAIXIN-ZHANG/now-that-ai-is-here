@@ -23,7 +23,7 @@ checked: 2026-12-30
 
 这是两个问题。**你是谁**，登录的时候问一次，以后看 cookie 就知道。**这一样东西是不是你的**，每拿一样，都要问一次。
 
-网址最后写着 `/my/2`，把 2 改成 3，谁都会。登录了，查过了，是住户。然后他看到了别人的票。
+快递寄到了，手机上收到一个链接，最后几位是单号。把末尾那个数改大一个，谁都会。登录了，查过了，是住户。然后他看到了楼上买的是什么。
 
 ### 门帘不是门
 
@@ -192,7 +192,14 @@ put('tsconfig.json', JSON.stringify({
 }, null, 2) + '\n');
 put('next.config.ts', `import type { NextConfig } from 'next';
 
-const config: NextConfig = { cacheComponents: true, partialPrefetching: true, agentRules: false };
+const config: NextConfig = {
+  // 没说要存的，每次现做；要存的，自己写明
+  cacheComponents: true,
+  // 跟上面那一样是一套，不写会一直提醒
+  partialPrefetching: true,
+  // 用 AI 工具开 npm run dev 的时候，别自己多写一个 AGENTS.md
+  agentRules: false,
+};
 export default config;
 `);
 put('app/layout.tsx', `import type { ReactNode } from 'react';
@@ -472,7 +479,7 @@ console.log('好了，进去看看：cd alley-cinema，现在在 ' + branch + ' 
 
 运行 `node make-cin-16.mjs`。没有 `alley-cinema`，它就造一个；已经有的，它在里面另起一条分支 `cin-16`，和以前的分支不连着，你上次做的还在原来的分支上。它说“什么都没动”，就照它前面那句话做。上次的网站还开着，先停掉。
 
-然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好有三百多 MB。`npm test` 会先打包，再把打好的开起来问，要等十几秒，应该 3 个全绿。
+然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好在 Mac 上量过，是 380 MB 左右。`npm test` 会先打包，再把打好的开起来问，要等十几秒，应该 3 个全绿。
 
 先 `npm run build`，再 `npm start` 开着，打开 http://localhost:3000 。两个编出来的人可以登录：李先生，口令 `yusan-yusan`；王阿姨，口令 `huanggua-huanggua`。李先生的票是 1 号和 2 号，王阿姨的是 3 号。都记在 `data/members.json` 里。**别在这里用你自己真的口令。**
 

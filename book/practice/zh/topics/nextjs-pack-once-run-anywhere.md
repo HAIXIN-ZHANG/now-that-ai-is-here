@@ -24,12 +24,12 @@ checked: 2026-12-30
 网站打包，就是装箱。有些话在装箱的时候就写死了：不等人来就先做好的页面，里面读到的环境变量，是装箱那台电脑上的；名字用 `NEXT_PUBLIC_` 开头的，直接印进送给浏览器的脚本里。到了新机器，再怎么改环境变量，印好的字不会变。
 
 ```js
-const env = { DESK: '801' };
+const env = { FIXER: '楼下王师傅' };
 
-const printed = '前台分机 ' + env.DESK;
-const lookItUp = () => '前台分机 ' + env.DESK;
+const printed = '漏水找' + env.FIXER;
+const lookItUp = () => '漏水找' + env.FIXER;
 
-env.DESK = '100';
+env.FIXER = '物业';
 console.log('写死的：', printed);
 console.log('到了再看：', lookItUp());
 ```
@@ -37,8 +37,8 @@ console.log('到了再看：', lookItUp());
 打印出来：
 
 ```text
-写死的： 前台分机 801
-到了再看： 前台分机 100
+写死的： 漏水找楼下王师傅
+到了再看： 漏水找物业
 ```
 
 两行字，差在什么时候去看。
@@ -176,7 +176,14 @@ put('tsconfig.json', JSON.stringify({
 }, null, 2) + '\n');
 put('next.config.ts', `import type { NextConfig } from 'next';
 
-const config: NextConfig = { cacheComponents: true, partialPrefetching: true, agentRules: false };
+const config: NextConfig = {
+  // 没说要存的，每次现做；要存的，自己写明
+  cacheComponents: true,
+  // 跟上面那一样是一套，不写会一直提醒
+  partialPrefetching: true,
+  // 用 AI 工具开 npm run dev 的时候，别自己多写一个 AGENTS.md
+  agentRules: false,
+};
 export default config;
 `);
 put('app/layout.tsx', `import type { ReactNode } from 'react';
@@ -288,7 +295,7 @@ console.log('好了，进去看看：cd alley-cinema，现在在 ' + branch + ' 
 
 运行 `node make-cin-22.mjs`。没有 `alley-cinema`，它就造一个；已经有的，它在里面另起一条分支 `cin-22`，和以前的分支不连着，你上次做的还在原来的分支上。它说“什么都没动”，就照它前面那句话做。上次的网站还开着，先停掉。
 
-然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好有三百多 MB。它会顺手写一个 `package-lock.json`，提交进去，后面做镜像要用。`npm test` 会先打包，再把打好的开起来问，要等十几秒，应该 1 个全绿。
+然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好在 Mac 上量过，是 380 MB 左右。它会顺手写一个 `package-lock.json`，提交进去，后面做镜像要用。`npm test` 会先打包，再把打好的开起来问，要等十几秒，应该 1 个全绿。
 
 开两个终端，都在 `alley-cinema` 里。第一个扮片商，`npm run partner`，开着别关。第二个先 `npm run build`，再 `npm start`，打开 http://localhost:3000 。阿杰电脑上的那几样写在 `.env` 里，这个文件不提交。
 
@@ -447,7 +454,16 @@ export default function Home() {
 ```ts
 import type { NextConfig } from 'next';
 
-const config: NextConfig = { output: 'standalone', cacheComponents: true, partialPrefetching: true, agentRules: false };
+const config: NextConfig = {
+  // 跑起来要用的，单独挑到 .next/standalone
+  output: 'standalone',
+  // 没说要存的，每次现做；要存的，自己写明
+  cacheComponents: true,
+  // 跟上面那一样是一套，不写会一直提醒
+  partialPrefetching: true,
+  // 用 AI 工具开 npm run dev 的时候，别自己多写一个 AGENTS.md
+  agentRules: false,
+};
 export default config;
 ```
 

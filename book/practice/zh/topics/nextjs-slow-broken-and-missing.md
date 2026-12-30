@@ -21,7 +21,7 @@ checked: 2026-12-30
 
 ### 有什么，先端什么
 
-网页也常常这样等着。片名、时间、票价都是自己的，早就有了，偏要等别人那边的介绍来齐，才一起送出去。介绍要五秒，客人就看五秒的白纸。
+网页也常常这样等着。一页菜谱，菜名和做法都是自己的，早就有了，偏要等别人那边的评论来齐，才一起送出去。评论来得慢，肉在锅里，人对着一张白纸。
 
 `<Suspense>` 说的就是“这一样后面来，先摆个空碟子”。碟子上写一句“包子还在蒸”，他就知道不是忘了。
 
@@ -184,7 +184,14 @@ put('tsconfig.json', JSON.stringify({
 }, null, 2) + '\n');
 put('next.config.ts', `import type { NextConfig } from 'next';
 
-const config: NextConfig = { cacheComponents: true, partialPrefetching: true, agentRules: false };
+const config: NextConfig = {
+  // 没说要存的，每次现做；要存的，自己写明
+  cacheComponents: true,
+  // 跟上面那一样是一套，不写会一直提醒
+  partialPrefetching: true,
+  // 用 AI 工具开 npm run dev 的时候，别自己多写一个 AGENTS.md
+  agentRules: false,
+};
 export default config;
 `);
 put('app/layout.tsx', `import type { ReactNode } from 'react';
@@ -345,7 +352,7 @@ console.log('好了，进去看看：cd alley-cinema，现在在 ' + branch + ' 
 
 运行 `node make-cin-19.mjs`。没有 `alley-cinema`，它就造一个；已经有的，它在里面另起一条分支 `cin-19`，和以前的分支不连着，你上次做的还在原来的分支上。它说“什么都没动”，就照它前面那句话做。上次的网站还开着，先停掉。
 
-然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好有三百多 MB。`npm test` 会先打包，再把打好的开起来问，要等十几秒，应该 1 个全绿。
+然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好在 Mac 上量过，是 380 MB 左右。`npm test` 会先打包，再把打好的开起来问，要等十几秒，应该 1 个全绿。
 
 要开三个终端，都在 `alley-cinema` 里。第一个扮片商，开着别关：
 

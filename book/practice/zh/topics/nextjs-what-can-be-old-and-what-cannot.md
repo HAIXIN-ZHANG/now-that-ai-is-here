@@ -196,7 +196,14 @@ put('tsconfig.json', JSON.stringify({
 }, null, 2) + '\n');
 put('next.config.ts', `import type { NextConfig } from 'next';
 
-const config: NextConfig = { cacheComponents: true, partialPrefetching: true, agentRules: false };
+const config: NextConfig = {
+  // 没说要存的，每次现做；要存的，自己写明
+  cacheComponents: true,
+  // 跟上面那一样是一套，不写会一直提醒
+  partialPrefetching: true,
+  // 用 AI 工具开 npm run dev 的时候，别自己多写一个 AGENTS.md
+  agentRules: false,
+};
 export default config;
 `);
 put('app/layout.tsx', `import type { ReactNode } from 'react';
@@ -358,7 +365,7 @@ console.log('好了，进去看看：cd alley-cinema，现在在 ' + branch + ' 
 
 运行 `node make-cin-09.mjs`。没有 `alley-cinema`，它就造一个；已经有的，它在里面另起一条分支 `cin-09`，和以前的分支不连着，你上次做的还在原来的分支上。它说“什么都没动”，就照它前面那句话做。上次的网站还开着，先停掉。
 
-然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好有三百多 MB。`npm test` 会先打包，再把打好的开起来问，要等十几秒，应该 1 个全绿。
+然后 `cd alley-cinema`，`npm install`，要联网，不花钱，装好在 Mac 上量过，是 380 MB 左右。`npm test` 会先打包，再把打好的开起来问，要等十几秒，应该 1 个全绿。
 
 这个主题都在打好的网站上看，`npm run dev` 存东西的样子不一样：先 `npm run build`，再 `npm start` 开着，每次改完代码，停掉，重新来一遍。另开一个终端，也在 `alley-cinema` 里：
 
@@ -427,7 +434,7 @@ npm run booth asked             从上次看到现在，网站来问过几次
 **第 3 步**
 - 先讲：存一个小时，老板改了介绍，最多还要等一个小时。
 - 必讲：`cacheTag('film')` 贴名字，`app/api/film-changed/route.ts` 里喊 `revalidateTag('film', { expire: 0 })`。第二个参数常见的是 `'max'`，意思是旧的再给一次，后台去拿新的，下一位才看到。老板要的是下一位就是新的，所以用 `{ expire: 0 }`。两种都请他试一次，用测试看。
-- 测试里要连着改两次。只改一次，写 `'max'` 也是绿的，试过。
+- 测试里要连着改两次。只改一次，写 `'max'` 不一定红：电脑闲的时候常常是绿的，几个打包一起跑的时候也见过它红。
 - 这个地址谁都敲得到，先对暗号，不对回 401。没有配暗号也要回 401，不能放进来。
 - 提示：① `npm run booth about` 打印出来的那个数就是网站回的状态。 ② 暗号从 `process.env.BOOTH_WORD` 拿。 ③ 不要用 `revalidatePath('/')`，它也行，可是片子要是在三个页面上都有，就要喊三次。
 - 过关前问：没有暗号，有人天天来敲这个地址，会出什么事？
