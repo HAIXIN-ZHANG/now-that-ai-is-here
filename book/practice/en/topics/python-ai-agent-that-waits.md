@@ -527,7 +527,7 @@ This is a cut-down copy, with only the one job of changing a date. The model's a
 
 ### Leave out
 
-What an agent is (see "Write an agent loop by hand"), LangGraph from the beginning (see "When to use a framework"), real sign-in, sending texts, and how many days until a waiting job runs out.
+What an agent is (see "Write an agent loop by hand"), LangGraph from the beginning (see "When a framework helps"), real sign-in, sending texts, and how many days until a waiting job runs out.
 
 ### References
 

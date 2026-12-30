@@ -574,7 +574,7 @@ This is a cut-down copy with only the search. `pretend_login.py` pretends to be 
 
 ### Leave out
 
-MCP from the beginning (see "Write an MCP server of your own"), JWT from the beginning (see "What a JWT is, and when to use one"), a sign-in page, the steps a tool takes to get a token by itself, and opening it outside the company.
+MCP from the beginning (see "Write a small MCP server"), JWT from the beginning (see "What a JWT is, and when to use one"), a sign-in page, the steps a tool takes to get a token by itself, and opening it outside the company.
 
 ### References
 

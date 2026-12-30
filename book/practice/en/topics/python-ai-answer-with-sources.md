@@ -444,7 +444,7 @@ This is a cut-down copy. The search reads the files directly, with no database, 
 
 ### Leave out
 
-How to write a streaming endpoint (see "Streaming a response"), how to search well, how to judge whether the meaning's right (topic 7), and a web page for the front desk.
+How to write a streaming endpoint (see "Streaming responses"), how to search well, how to judge whether the meaning's right (topic 7), and a web page for the front desk.
 
 ### References
 

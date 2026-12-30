@@ -510,7 +510,7 @@ This is a cut-down copy. The search reads the files directly, and there's no end
 
 ### Leave out
 
-Asking another model to be the judge (see "Let a model be the judge, and check the judge first"), comparing speed and price when you change models (see "A new model, a new prompt: how do you know it isn't worse"), and GitHub Actions from the beginning.
+Asking another model to be the judge (see "Use a model as judge, but test the judge first"), comparing speed and price when you change models (see "Change the model or the prompt without getting worse"), and GitHub Actions from the beginning.
 
 ### References
 
