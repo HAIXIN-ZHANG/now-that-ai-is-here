@@ -213,7 +213,7 @@ docker compose exec db psql -U postgres -d school -c 'SELECT * FROM report ORDER
 
 ### 不讲
 
-自动重试和补跑好几天（下一篇）、出事通知人、正式的 Airflow 怎么装、步和步之间传东西。
+自动重试和补跑好几天（下一个主题）、出事通知人、正式的 Airflow 怎么装、步和步之间传东西。
 
 ### 依据
 
@@ -288,7 +288,7 @@ docker compose exec airflow airflow tasks clear morning -s 2026-03-05T06:00:00 -
 - 提示：① 合起来，和 `morning.sh` 差在哪？ ② 那是不是越碎越好？
 - 过关前问：该在哪儿切开？
 - 参考答案：断了以后，你想从那儿接着跑的地方，就切一刀。两句 SQL 一定要一起成、一起不成的，放在一步里。
-- 收拾：做下一篇就留着；不做了，`docker compose down --rmi local`，只收这一套和自己做的镜像。
+- 收拾：做下一个主题就留着；不做了，`docker compose down --rmi local`，只收这一套和自己做的镜像。
 
 ### 跳过小题的答案（只给 AI 看）
 

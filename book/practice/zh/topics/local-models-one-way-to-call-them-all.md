@@ -69,7 +69,7 @@ checked: 2026-12-31
 ### 开始前问
 
 1. 你的程序问过付钱的模型吗？地址和模型的名字写在哪里？
-2. 上一篇的 `vet-notes` 还在吗？敲 `ollama ls`，看得到 `qwen3:1.7b` 吗？
+2. 上一个主题的 `vet-notes` 还在吗？敲 `ollama ls`，看得到 `qwen3:1.7b` 吗？
 
 ### 起始代码
 
@@ -89,7 +89,7 @@ VET-23  白天那个和夜里那个，能不能是同一段程序
 - 说得出这两家哪里不一样
 ```
 
-接着用 `vet-notes`，里面要有上一篇的 `notes.py`，Ollama 开着。没有的，先回[上一篇](local-models-run-one-and-see-what-fits)。
+接着用 `vet-notes`，里面要有上一个主题的 `notes.py`，Ollama 开着。没有的，先回[上一个主题](local-models-run-one-and-see-what-fits)。
 
 真的付钱的那家，这一次不用。新建 `fake_paid.py`，原样贴进去，它是假的，只在这台电脑上：
 
@@ -173,7 +173,7 @@ if __name__ == "__main__":
 
 **第 1 步**
 - 开假的那家：另开一个终端，敲 `python3 fake_paid.py`。密钥是 `fake-key`，也是编的。
-- 问它的时候，临时给：Mac 和 Linux 写 `PAID_KEY=fake-key python3 look.py away`；Windows 先敲 `$env:PAID_KEY = "fake-key"`，用完敲 `Remove-Item Env:PAID_KEY`。真的密钥，这一篇从头到尾用不着，他要贴就拦住。
+- 问它的时候，临时给：Mac 和 Linux 写 `PAID_KEY=fake-key python3 look.py away`；Windows 先敲 `$env:PAID_KEY = "fake-key"`，用完敲 `Remove-Item Env:PAID_KEY`。真的密钥，这个主题从头到尾用不着，他要贴就拦住。
 - 提示：① 送出去的是 `model` 和 `messages`。 ② 回答在 `choices[0].message.content`。 ③ 每一家自己要多写的，放进 `extra`。
 - `reasoning_effort` 写 `"none"`，是请这个模型别先想一大段；不写，它会想，想的那段在 `reasoning` 里。
 - 本地的不看密钥，写什么都行，那就写 `local`，别把真的送过去。

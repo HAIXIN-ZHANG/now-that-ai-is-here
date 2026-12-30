@@ -99,7 +99,7 @@ docker compose up -d
 
 `down` 只收这一套。这一套没有给数据库留地方，收了就回到最开始那几行假数据，正好重来。打开 `http://127.0.0.1:8080`，看得见 `morning`，才往下做。
 
-`dags/morning.py` 和 `sql/report.sql` 用上一篇“做完的样子”，重试也留着。没有做上一篇的，把那两处照抄过来。打开开关：
+`dags/morning.py` 和 `sql/report.sql` 用上一个主题“做完的样子”，重试也留着。没有做上一个主题的，把那两处照抄过来。打开开关：
 
 ```bash
 docker compose exec airflow airflow dags unpause morning

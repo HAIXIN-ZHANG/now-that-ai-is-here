@@ -659,6 +659,49 @@
           "When it breaks, and when it moves"
         ]
       }
+    },
+    "dbt": {
+      "name": "dbt: the same run every night",
+      "overview": {
+        "line": "The order’s written in the files, so nobody has to remember it.",
+        "stages": [
+          "Set it up",
+          "Trust it",
+          "When it keeps getting longer",
+          "Share it with other people"
+        ]
+      }
+    },
+    "airflow": {
+      "name": "Airflow: how far along is it?",
+      "overview": {
+        "line": "Which steps there are, who waits for whom, and where to pick up again when it breaks.",
+        "stages": [
+          "See where it broke",
+          "Dare to run it again, and to change it"
+        ]
+      }
+    },
+    "prisma": {
+      "name": "Prisma: the tables written in one place",
+      "overview": {
+        "line": "You write down how the tables should look, and it works out how to get there. Saying yes is still up to you.",
+        "stages": [
+          "Read the change first",
+          "Fetch less, change it all"
+        ]
+      }
+    },
+    "terraform": {
+      "name": "Terraform: read it out before you do it",
+      "overview": {
+        "line": "Before you nod, have it read you the list of what’s coming down.",
+        "stages": [
+          "Write it down, and look before you do",
+          "Write it once for all that are alike",
+          "Somebody changed it, somebody wants to"
+        ]
+      }
     }
   },
   "topics": {
@@ -1031,6 +1074,37 @@
     "nextjs-do-not-trust-the-form": "Forms and server actions: don’t trust what comes in",
     "nextjs-who-guards-the-page": "Signing in, and pages only for you: where the guard stands",
     "nextjs-slow-broken-and-missing": "Slow, broken or missing: three kinds of trouble, three things to say",
-    "nextjs-pack-once-run-anywhere": "Build once, run anywhere: Docker, and whether you need a separate back end"
+    "nextjs-pack-once-run-anywhere": "Build once, run anywhere: Docker, and whether you need a separate back end",
+    "git-stash": "git stash: half done here, something to fix there",
+    "git-tidy-commits-before-merging": "Tidy your commits before merging: rebase, squash, cherry-pick",
+    "git-a-repositorys-own-rules": "A repository’s own rules: PR template, CODEOWNERS, protected branches",
+    "git-check-before-each-commit": "One look before you leave: check before each commit",
+    "command-line-homebrew-and-winget": "Homebrew and winget: install, update, remove",
+    "command-line-ssh-keys": "SSH keys: one stays home, one gets handed out",
+    "command-line-a-port-is-taken": "The port’s taken: see who it is before you shut anything down",
+    "command-line-find-a-line-with-grep-and-jq": "Find one line in a lot of files: grep, pipes and jq",
+    "api-design-dto-dont-hand-out-the-whole-row": "DTO: don’t hand out the whole row",
+    "api-design-one-contract-for-both-sides": "One description for both sides: when it changes, everybody knows",
+    "prompting-keep-every-version-and-go-back": "Keep every version of a prompt, so you can go back",
+    "dbt-write-your-own-rule-stop-or-warn": "Everybody lost: write a check of your own",
+    "dbt-unit-tests-a-few-made-up-rows": "Fire drill: try it on made-up rows first",
+    "dbt-incremental-only-what-is-new": "Only what’s new: when the table keeps growing",
+    "dbt-snapshots-keep-the-old-row": "Take its picture: snapshots remember how it used to be",
+    "dbt-docs-and-lineage-who-uses-this": "What is this, and who’s using it? Descriptions and lineage",
+    "dbt-contracts-agree-on-the-columns": "The columns we agreed on: a data contract",
+    "dbt-one-change-from-ticket-to-review": "All together: change one number and nobody else’s",
+    "airflow-the-morning-steps-one-by-one": "How far along are the dumplings? Move the morning run into Airflow",
+    "airflow-retries-backfills-and-safe-reruns": "Has anyone watered it? Retries, backfills and safe reruns",
+    "airflow-tell-someone-and-test-a-change": "The bell on the fishing rod: get told, and try a change first",
+    "spark-nothing-happens-until-you-ask": "Three weeks of clearing out the garage: how Spark differs from pandas",
+    "spark-why-is-it-slow": "The queue for the letter N: why your Spark job is slow",
+    "database-from-code-prisma-tables-and-the-first-migration": "Prisma: write how the tables should look, then read the change",
+    "database-from-code-prisma-related-tables-and-only-what-you-need": "Prisma: tables that belong together, and only the part you need",
+    "database-from-code-prisma-all-or-nothing": "Prisma: all of it or none of it",
+    "terraform-the-first-plan-and-apply": "Say it first, then do it: your first plan and apply",
+    "terraform-the-state-file": "A notebook called state: lose it, and nothing’s gone but knowing what’s yours",
+    "terraform-variables-and-modules": "Variables and modules: you drop one hall, so why do all three go?",
+    "terraform-changed-by-hand": "Somebody changed it by hand: do you go by that, or by the list?",
+    "terraform-check-a-plan-in-ci": "Let a machine read the plan first: what it can stop, and what it can’t"
   }
 }

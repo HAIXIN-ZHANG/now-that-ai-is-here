@@ -179,7 +179,7 @@ rows = [dict(zip(("day", "text", "grade"), line.split("|"))) for line in RAW.str
 
 ### 不讲
 
-留考题和打分，是下一篇；真的练一次，是再下一篇。怎样挑几个例子放进说明，看[给几个例子](prompting-give-examples)。
+留考题和打分，是下一个主题；真的练一次，是再下一个主题。怎样挑几个例子放进说明，看[给几个例子](prompting-give-examples)。
 
 ### 依据
 
