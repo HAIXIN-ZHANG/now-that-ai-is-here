@@ -122,7 +122,7 @@ PLOT-31  4 号地的水费
 - 没问题的照常过，别十张都要我看
 ```
 
-先敲 `python3 --version`，要 3.12 或更新；Windows 上写 `python`，下面都一样。没有的，照[官方页面](https://www.python.org/downloads/)装。不装别的包，不联网，不要钥匙：念数的是一个假的 AI，八个回答早就写好了，也是编的。
+先敲 `python3 --version`，要 3.12 或更新；Windows 上写 `python`，下面都一样。没有的，照[官方页面](https://www.python.org/downloads/)装。不装别的包，不联网，不要密钥：念数的是一个假的 AI，八个回答早就写好了，也是编的。
 
 请对方在放练习的地方新建一个文件夹 `ten-plots`，已经有同名的就换个名字。在里面建 `make_photos.py`，原样贴进去，先别细看里面的数：
 

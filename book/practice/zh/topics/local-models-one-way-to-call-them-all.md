@@ -94,7 +94,7 @@ VET-23  白天那个和夜里那个，能不能是同一段程序
 真的付钱的那家，这一次不用。新建 `fake_paid.py`，原样贴进去，它是假的，只在这台电脑上：
 
 ```python
-"""假的付钱服务：只在这台电脑上，不联网，不花钱。钥匙、价钱和回答都是编的。"""
+"""假的付钱服务：只在这台电脑上，不联网，不花钱。密钥、价钱和回答都是编的。"""
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -106,7 +106,7 @@ class Paid(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
         odd = sorted(set(body) - KNOWN)
         if self.headers["authorization"] != "Bearer fake-key":
-            return self.reply(401, {"error": {"message": "钥匙不对"}})
+            return self.reply(401, {"error": {"message": "密钥不对"}})
         if odd:
             return self.reply(400, {"error": {"message": f"不认识的选项：{odd[0]}"}})
         text = body["messages"][-1]["content"]
@@ -172,11 +172,11 @@ if __name__ == "__main__":
 下面的数，是在一台 M4 Pro、24 GB 内存的 Mac 上，用 Ollama 0.40.18 和 `qwen3:1.7b` 跑出来的（2026-12-31）。照他自己看到的带。
 
 **第 1 步**
-- 开假的那家：另开一个终端，敲 `python3 fake_paid.py`。钥匙是 `fake-key`，也是编的。
+- 开假的那家：另开一个终端，敲 `python3 fake_paid.py`。密钥是 `fake-key`，也是编的。
 - 问它的时候，临时给：Mac 和 Linux 写 `PAID_KEY=fake-key python3 look.py away`；Windows 先敲 `$env:PAID_KEY = "fake-key"`，用完敲 `Remove-Item Env:PAID_KEY`。真的密钥，这一篇从头到尾用不着，他要贴就拦住。
 - 提示：① 送出去的是 `model` 和 `messages`。 ② 回答在 `choices[0].message.content`。 ③ 每一家自己要多写的，放进 `extra`。
 - `reasoning_effort` 写 `"none"`，是请这个模型别先想一大段；不写，它会想，想的那段在 `reasoning` 里。
-- 本地的不看钥匙，写什么都行，那就写 `local`，别把真的送过去。
+- 本地的不看密钥，写什么都行，那就写 `local`，别把真的送过去。
 - 过关前问：为什么不写成 `if` 本地 `else` 付钱，一处一处地写？
 - 参考答案：再来第三家，就要改十个地方，漏一个。放在一张表里，看得见哪里不同。
 
