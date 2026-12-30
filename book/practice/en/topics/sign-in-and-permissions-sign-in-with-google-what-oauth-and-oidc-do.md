@@ -324,9 +324,9 @@ To sign in again, delete `practice_google` in the developer tools, refresh the f
 
 Every time `signin.js` is saved, the accounts and sessions are both emptied, and everything goes back to number 1, which doesn't count. Sign in twice without saving in between.
 
-Ask before moving on: Lin changes her email address and signs in again. Is she still number 1?
+Ask before moving on: Lin gets a new email address and signs in again. Still number 1?
 
-Listen for: Yes, because it goes by `sub`. The email can be updated while you're at it. Look first at whether `email_verified` in the letter is `true`. If it isn't, treat it only as something she typed in herself.
+Listen for: Yes, because it goes by `sub`. The email can be updated while you're at it. Look first at whether `email_verified` in the letter is `true`. If it isn't, treat it only as something Lin typed in.
 
 **Step 5**
 

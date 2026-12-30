@@ -97,7 +97,7 @@ It prints:
 SyntaxError
 ```
 
-The booking really was cancelled, and up pops “Something went wrong” on the page. When you see 204, don’t go opening the empty envelope.
+The bike really has been collected, and up pops “Something went wrong” on the page. When you see 204, don’t go opening the empty envelope.
 
 ### Coming to collect a bike that’s already been collected
 
