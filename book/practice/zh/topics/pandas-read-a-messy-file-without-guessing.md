@@ -154,14 +154,16 @@ print(raw[~clear])
 
 ### 起始代码
 
-到平时放练习的地方，进 `python-practice`。没有就 `mkdir python-practice` 再进去。里面还没有 `pyproject.toml` 的，敲一次 `uv init --bare`。
-
-再建一个小文件夹。说已经存在，就换个名字：
+到平时放练习的地方。已经有 `python-practice` 的，直接进去：
 
 ```bash
-mkdir january &&
-cd january
+mkdir python-practice &&
+cd python-practice
 ```
+
+里面还没有 `pyproject.toml` 的，敲一次 `uv init --bare`。
+
+再看有没有撞名的：`ls january.csv february.csv questions.csv total.py clean.py test_clean.py`，六样都说 `No such file` 才好。已经有的，把新的换个名字，后面跟着换。
 
 装两个包，要连网：
 
@@ -269,7 +271,7 @@ pandas 的写法多，他没见过的，直接给那一句，讲清楚，再请�
 **第 4 步**
 - 先讲：测试里自己造一行的小表就够了，不用读文件。
 - 三个测试：`1,200` 算 1200；`待交` 留在要问的里，带原因；两处都错，两个原因都写。造表的小函数可以给他，看“做完的样子”。
-- 运行：`uv run pytest`。然后把 `split` 里去掉逗号的那一截删了，再跑，第一个该变红。改回来。
+- 运行：`uv run pytest test_clean.py`。然后把 `split` 里去掉逗号的那一截删了，再跑，第一个该变红。改回来。
 - 修改说明，三五句：原来的数是多少，现在是多少，为什么差；规矩是怎么定的；还有谁要去问。
 - 再给他这条审查意见，请他回：“写这么长？`errors="coerce"` 一句就行了，空的它自己会跳过，结果又不会报错。”
 - 提示：① 他说的哪一句是真的？ ② 有没有一个数能拿出来给他看？
