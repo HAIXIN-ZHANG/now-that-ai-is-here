@@ -2283,6 +2283,36 @@
       "slug": "sql-and-postgres",
       "name": "SQL 和 Postgres",
       "field": "数据库",
+      "overview": {
+        "line": "问错了，它也会给你一个答案。",
+        "stages": [
+          {
+            "name": "连上去，存进去",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "把问题问对",
+            "start": 4,
+            "end": 7
+          },
+          {
+            "name": "不让它乱",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "name": "让它快起来",
+            "start": 10,
+            "end": 11
+          },
+          {
+            "name": "说清是几点",
+            "start": 12,
+            "end": 12
+          }
+        ]
+      },
       "topics": [
         {
           "id": "sql-and-postgres-install-postgres-and-connect",
@@ -2362,6 +2392,21 @@
       "slug": "table-design",
       "name": "设计表",
       "field": "数据库",
+      "overview": {
+        "line": "一家人来报名，一行写不下了。",
+        "stages": [
+          {
+            "name": "听出有几张表",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "以后好改，也好删",
+            "start": 3,
+            "end": 4
+          }
+        ]
+      },
       "topics": [
         {
           "id": "table-design-find-the-tables-and-relationships-in-a-request",
@@ -2393,6 +2438,26 @@
       "slug": "database-from-code",
       "name": "在代码里用数据库",
       "field": "数据库",
+      "overview": {
+        "line": "代码在这边，数据在那边，最容易出事的是中间那段路。",
+        "stages": [
+          {
+            "name": "问得到，问得稳",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "让工具帮忙",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "name": "问得少，测得准",
+            "start": 6,
+            "end": 7
+          }
+        ]
+      },
       "topics": [
         {
           "id": "database-from-code-connect-and-query-from-nodejs",
@@ -2442,6 +2507,21 @@
       "slug": "mongodb-and-redis",
       "name": "MongoDB 和 Redis",
       "field": "数据库",
+      "overview": {
+        "line": "多请一个数据库来之前，先问一句：用得着吗？",
+        "stages": [
+          {
+            "name": "先问要不要",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "name": "再各试一次",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
       "topics": [
         {
           "id": "mongodb-and-redis-document-or-relational-how-to-choose",
@@ -2467,6 +2547,26 @@
       "slug": "docker",
       "name": "Docker",
       "field": "云和交付",
+      "overview": {
+        "line": "程序换了新的，名单还得是原来那份。",
+        "stages": [
+          {
+            "name": "装好一个",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "接到外面",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "name": "几个一起开",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      },
       "topics": [
         {
           "id": "docker-images-and-containers",
@@ -2498,6 +2598,26 @@
       "slug": "ci-cd",
       "name": "CI/CD",
       "field": "云和交付",
+      "overview": {
+        "line": "推上去以后的事，写成单子，让机器一件件做。",
+        "stages": [
+          {
+            "name": "先检查",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "再上线",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "name": "管好钥匙",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      },
       "topics": [
         {
           "id": "ci-cd-check-every-push-automatically",
