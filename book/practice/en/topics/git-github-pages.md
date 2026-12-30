@@ -3,7 +3,7 @@ name: Put it online with GitHub Pages
 line: Works on your laptop. Your friend gets nowhere.
 need: A pushed repository with index.html
 time: 30 min
-out: A link that opens on someone else's phone
+out: A link that opens on someone else’s phone
 where: course-signup
 checked: 2026-12-24
 ---
