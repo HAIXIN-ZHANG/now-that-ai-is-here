@@ -23,18 +23,18 @@ const snapshot: Snapshot = {
   release: null, items,
   works: [
     { ...work, id: 'project', kind: 'course', title: 'Project', sections: [{ title: 'Start', details: { result: 'It opens' }, items: pick('one') }, { title: 'Locked', details: {}, items: pick('closed') }, { title: 'End', details: {}, items: pick('two') }],
-      details: { project: true, chapters: ['F01'], versions: [{ name: 'V1', line: 'Works', stages: [{ name: 'Start', start: 1, end: 1 }, { name: 'Locked', start: 2, end: 2 }, { name: 'End', start: 3, end: 3 }] }] } },
+      details: { project: true, chapters: ['F01'], versions: [{ number: 1, name: 'V1', line: 'Works', stages: [{ name: 'Start' }, { name: 'Locked' }, { name: 'End' }] }] } },
     { ...work, id: 'list', kind: 'course', title: 'List', overview: 'All of it', details: { field: 'Web', line: 'Why' },
       sections: [{ title: 'Only', details: {}, items: pick('one', 'closed', 'planned') }, { title: null, details: {}, items: pick('earlier') }] },
     { ...work, id: 'plain', kind: 'course', title: 'Plain', details: { field: 'Web' }, sections: [{ title: null, details: {}, items: pick('two') }] },
     { ...work, id: 'empty', kind: 'course', title: 'Empty', details: { field: 'Web' }, sections: [{ title: null, details: {}, items: pick('closed') }] },
-    { ...work, id: 'path', kind: 'path', title: 'Path', details: { note: 'Go', line: 'Far' }, courses: [{ id: 'list', stage: 'First' }, { id: 'empty', stage: 'First' }, { id: 'plain', stage: 'Then' }] },
+    { ...work, id: 'path', kind: 'path', title: 'Path', overview: 'The way', details: { note: 'Go', line: 'Far' }, courses: [{ id: 'list', stage: 'First' }, { id: 'empty', stage: 'First' }, { id: 'plain', stage: 'Then' }] },
     { ...work, id: 'life', kind: 'book', title: 'Life', sections: [{ title: null, details: {}, items: pick('opening', 'essay-01') }] },
   ],
 };
 
 test('动手做 from the backend leaves out what is locked and moves the stages up', () => {
-  const { contents: { lists, paths, project }, topic, overview, folder } = practiceFrom(openSnapshot(snapshot), 'zh');
+  const { contents: { lists, paths, project }, topic, folder } = practiceFrom(openSnapshot(snapshot), 'zh');
   assert.deepEqual(project.topics.map(({ id }) => id), ['one', 'two']);
   const stages = [{ name: 'Start', start: 1, end: 1, result: 'It opens' }, { name: 'End', start: 2, end: 2 }];
   assert.deepEqual(project.stages, stages);
@@ -48,7 +48,15 @@ test('动手做 from the backend leaves out what is locked and moves the stages 
 
   const written = topic('two', () => null);
   assert.deepEqual([written?.name, written?.paid, written?.prompt, written?.noCode, folder('work')], ['About two', 'ai', '# Prompt', true, 'the work folder']);
-  assert.deepEqual([topic('planned', () => null), topic('closed', () => null), overview('list')], [null, null, 'All of it']);
+  assert.deepEqual([topic('planned', () => null), topic('closed', () => null)], [null, null]);
+});
+
+test('an overview prompt goes while it names a topic or a course that is locked', () => {
+  const overviews = (closed: Snapshot) => ['list', 'path'].map(practiceFrom(openSnapshot(closed), 'zh').overview);
+  assert.deepEqual(overviews(snapshot), [null, null]);
+  const opened = items.map(row => row.id === 'closed' ? item('practice', 'closed', { details: facts, body: prompt }) : row) as SnapshotTopic[];
+  const works = snapshot.works.map(row => ({ ...row, sections: row.sections.map(section => ({ ...section, items: section.items.map(({ id }) => opened.find(topic => topic.id === id)!) })) }));
+  assert.deepEqual(overviews({ release: null, works, items: opened }), ['All of it', 'The way']);
 });
 
 test('the build stops without the project, or when a topic arrives incomplete', () => {
@@ -78,9 +86,10 @@ function edition(locale: Locale, lists: Record<string, string[]>, { hidden = [],
     const open = sections.map(({ title, ids }) => ({ title, details: {}, items: ids.filter(topic => !hidden.includes(topic)).map(row) })).filter(({ items: rows }) => rows.length);
     return hidden.includes(id) ? [] : [{ ...work, id, locale, kind: 'course', title: id, details, sections: open }];
   };
-  let end = 0;
-  const versions = [...five.map((stages, v) => ({ name: 'Version ' + (v + 1), line: 'Line', stages: stages.map((ids, i) => ({ name: `S${v + 1}-${i + 1}`, start: end + 1, end: end += ids.length })) })),
-    ...planned ? [{ name: 'Version 6', line: 'Not yet' }] : []];
+  // The API numbers the versions, and then leaves out each stage and each version that has only hidden topics.
+  const versions = [...five.map((stages, v) => ({ number: v + 1, name: 'Version ' + (v + 1), line: 'Line',
+    stages: stages.flatMap((ids, i) => ids.every(id => hidden.includes(id)) ? [] : [{ name: `S${v + 1}-${i + 1}` }]) })).filter(({ stages }) => stages.length),
+    ...planned ? [{ number: 6, name: 'Version 6', line: 'Not yet' }] : []];
   const works = [...course('project', { project: true, versions }, five.flatMap((stages, v) => stages.map((ids, i) => ({ title: `S${v + 1}-${i + 1}`, ids })))),
     ...Object.entries(lists).flatMap(([id, ids]) => course(id, { field: 'Web' }, [{ title: null, ids }]))];
   const rows = new Map(works.flatMap(({ sections }) => sections.flatMap(section => section.items as SnapshotTopic[])).map(topic => [topic.id, topic]));

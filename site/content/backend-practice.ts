@@ -37,13 +37,13 @@ function pathOf({ id, title, details, courses }: SnapshotWork, lists: readonly P
 
 /**
  * A written version names its stages with their places in the whole list. Hidden topics move those places.
- * A version that is written and has no open topic goes away, and the others keep their numbers. One without stages is still to be written.
+ * A version that is written and has no open topic goes away. The backend numbers them before it hides any. One without stages is still to be written.
  */
 function versionsOf(front?: { work: SnapshotWork; stages: Stage[] }): ProjectVersion[] {
   const versions = front?.work.details.versions as ProjectVersion[] | undefined ?? [];
-  return versions.flatMap((version, index) => {
+  return versions.flatMap(version => {
     const stages = version.stages?.flatMap(({ name }) => front!.stages.find(stage => stage.name === name) ?? []);
-    return stages?.length === 0 ? [] : [{ ...version, number: index + 1, ...stages && { stages } }];
+    return stages?.length === 0 ? [] : [{ ...version, ...stages && { stages } }];
   });
 }
 
@@ -65,7 +65,10 @@ export function practiceFrom(content: BackendContent, locale: Locale): GivenPrac
     slug: '', name: '', topics: [], ...front?.list, stages: front?.stages ?? [], field: '', overview: undefined,
     versions: versionsOf(front), chapters: front?.work.details.chapters as string[] | undefined ?? [],
   };
-  const overviews = new Map(works.map(({ id, overview }) => [id, overview]));
+  // An overview is one text that names every topic or course. The site leaves out what is locked, so then the overview goes too.
+  const whole = ({ sections, courses: named }: SnapshotWork) => sections.every(({ items }) => items.every(({ visibility }) => visibility === 'public'))
+    && named.every(({ id }) => lists.some(({ slug }) => slug === id));
+  const overviews = new Map(works.map(work => [work.id, whole(work) ? work.overview : null]));
   const folders = new Map<unknown, unknown>();
   for (const { list } of courses) for (const { id } of list.topics) {
     const { where, folder } = content.item('practice', locale, id)?.details ?? {};
