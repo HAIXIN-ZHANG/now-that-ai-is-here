@@ -41,11 +41,11 @@ export const bookCatalog = {
     editions: {
       en: {
         title: 'Where Does the Saved Time Go?',
-        shortName: 'Volume II', scope: 'Volume II · 52 essays · Beta',
+        shortName: 'Volume II', scope: 'Volume II · 54 essays · Beta',
         description: 'When everyday tasks get faster, what do we want to do with the time we save?',
         home: '/books/everyday-life/', entry: '/books/everyday-life/read/',
         readerCover: '/covers/volume-two-en.webp',
-        status: 'Preface, 52 essays and afterword · Beta', stage: 'Beta',
+        status: 'Preface, 54 essays and afterword · Beta', stage: 'Beta',
       },
       zh: {
         title: '省下来的时间，去哪儿了？',

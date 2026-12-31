@@ -151,7 +151,7 @@ export default function App() {
 ### Quick checks
 
 1. (Step 1) You want a name shown in capitals. Does that need an Effect?
-2. (Step 2) Why does the timer move twice a second?
+2. (Step 2) `StrictMode` is on, and the Effect that starts the timer returns nothing. Why does it move twice a second?
 3. (Step 3) The course is the only thing on the list, and you press a button that changes something else. Does it disconnect and connect again?
 
 ### Goals

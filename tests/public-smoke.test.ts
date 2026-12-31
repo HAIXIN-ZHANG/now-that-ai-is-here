@@ -243,9 +243,9 @@ test('public smoke rejects a release that is wrong, incomplete or out of date', 
       doc.body = doc.body.replace('</article>', '<aside class="reader-adaptation-note">初稿 · 作者修订中</aside></article>');
     }, /unexpected draft notice/],
     ['English page leading to the Chinese guide', docs => { docs.get(enRoute + 'read/')!.body += `<a href="${guide}">Guide</a>`; }, /unexpected link to guide in zh/],
-    ['link to a translation that is not there', docs => {
+    ['no link to the translation of an essay added later', docs => {
       const doc = docs.get(zhRoute + 'read/one-dish/')!;
-      doc.body = doc.body.replace('</html>', `<a hrefLang="en" href="${pagesBasePath}/books/everyday-life/read/one-dish/">English</a></html>`);
+      doc.body = doc.body.replace(' hrefLang="en"', '');
     }, /one-dish\/: wrong link to the same text in the other language/],
     ...hasEdition('guide', 'en') ? [] : [['link to an edition that is not registered', docs => {
       docs.get(guide + 'updates/')!.body += `<a href="${pagesBasePath}/${guidePath}">English</a>`;

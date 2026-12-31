@@ -245,13 +245,20 @@ print("改成 2 号：", f"{head}.{forged}.{signature}")
   ```
 
 - 打出 `.env`，就是挡住了。说 `not a git repository`，是这里还不是 Git 仓库，看到 `.gitignore` 里有单独一行 `.env` 就可以。什么都没打出来，就先停，照“常见错误”第一条弄好再往下。
-- 挡住了，再放。先敲 `grep -c '^SECRET_KEY=' .env`：是 0，或者说没有这个文件，才跑下面这句；已经有一把，就用那一把；等号后面是空的不算，删掉那一行再放。这把密钥只有他的电脑知道，不要念出来：
+- 挡住了，再放。先敲这两句。头一句数有几行写着它，后一句只数等号后面有东西的：
+
+  ```bash
+  grep -c '^SECRET_KEY=' .env
+  grep -cE '^SECRET_KEY=.+' .env
+  ```
+
+  两个都是 1，就是已经有一把，用那一把。头一个是 1、后一个是 0，那一行是空的，先删掉。头一个是 0，或者说没有这个文件，才跑下面这句。这把密钥只有他的电脑知道，不要念出来：
 
   ```bash
   (KEY="$(openssl rand -hex 32)" && printf '\nSECRET_KEY=%s\n' "$KEY" >> .env)
   ```
 
-  密钥没做出来，它什么也不写。再敲一次上面那句 `grep`，是 1 才算放好了。
+  密钥没做出来，它什么也不写。再敲一次上面那两句 `grep`，两个都是 1 才算放好了。
 
 - 从现在起，用 `uv run --env-file .env fastapi dev signin.py` 开。代码里写 `SECRET_KEY = os.environ["SECRET_KEY"]`，没有就当场停下，比用一把空密钥开门强。
 - 必讲：参数写成 `form: Annotated[OAuth2PasswordRequestForm, Depends()]`，邮箱在 `form.username` 里，标准只有这个名字。

@@ -1059,6 +1059,18 @@
       "bookId": "life",
       "locale": "en",
       "kind": "essay",
+      "title": "One Dish, All Told",
+      "slug": "one-dish",
+      "source": "life/en/54.md",
+      "number": null,
+      "part": 6,
+      "partTitle": "Part 6 · AI Moves In",
+      "label": "Added later"
+    },
+    {
+      "bookId": "life",
+      "locale": "en",
+      "kind": "essay",
       "title": "At One in the Morning, at Least It’s There",
       "slug": "essay-30",
       "source": "life/en/30.md",
@@ -1306,6 +1318,18 @@
       "part": 10,
       "partTitle": "Part 10 · An Afternoon of My Own",
       "label": "50"
+    },
+    {
+      "bookId": "life",
+      "locale": "en",
+      "kind": "essay",
+      "title": "Why’s the Oven Running Slow?",
+      "slug": "oven-clock",
+      "source": "life/en/55.md",
+      "number": null,
+      "part": 10,
+      "partTitle": "Part 10 · An Afternoon of My Own",
+      "label": "Added later"
     },
     {
       "bookId": "life",

@@ -18,7 +18,7 @@ The books came first. If you’re only just starting out, though, reading about 
 
 | If you… | Start with |
 | --- | --- |
-| are new to code, or getting ready for a first job<br>刚入门，或者正在找第一份工作 | [Practice](https://haixin-zhang.github.io/now-that-ai-is-here/practice/course-signup/), 25 small jobs · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/), the full set in Chinese |
+| are new to code, or getting ready for a first job<br>刚入门，或者正在找第一份工作 | [Practice](https://haixin-zhang.github.io/now-that-ai-is-here/practice/), small jobs to do with your own AI · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/), the same in Chinese |
 | can build with AI, but can’t say why it works or breaks<br>能用 AI 做出来，说不清它为什么能跑、为什么会坏 | [AI Wrote It. It Runs. Then What?](https://haixin-zhang.github.io/now-that-ai-is-here/read/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/read/) |
 | want to see what handing work to AI agents is really like<br>想看看把活交给 AI 到底是什么样 | [《活交给 AI，我去钓会儿鱼》](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/), in Chinese |
 | would rather not think about code at all<br>今天不想看代码 | [Where Does the Saved Time Go?](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/) |
@@ -43,7 +43,7 @@ The book follows a course sign-up. Here you build one. Each job opens with a few
 
 [Start with the first job](https://haixin-zhang.github.io/now-that-ai-is-here/practice/course-signup/) · [从第一件事开始](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/course-signup/) · [How it works](https://haixin-zhang.github.io/now-that-ai-is-here/practice/how-to-use/) · [怎么用](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/how-to-use/)
 
-The enrolment site is in both languages. The other topics are in Chinese for now, and some are still being written. The prompts are written for a paid Codex or Claude plan. This site has no accounts, grades or certificates.
+All five versions of the enrolment site are in both languages, and so are nearly all the other topics. Five early ones are in Chinese only. The prompts are written for a paid Codex or Claude plan. This site has no accounts, grades or certificates.
 
 ## Where Does the Saved Time Go?
 

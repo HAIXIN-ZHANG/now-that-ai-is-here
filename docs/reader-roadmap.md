@@ -21,7 +21,7 @@ The reader supports search, passage links, adjustable text and bookmarks saved o
 
 **动手做** offers small jobs to do with your own AI, for people who are just starting out. The first seven topics of the course sign-up project lead to a web page with its own address. [Start practising](https://haixin-zhang.github.io/now-that-ai-is-here/practice/course-signup/) · [开始动手](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/)
 
-All 436 topics are written in Chinese, each with a short read before the prompt. English has 326 of them. Versions 1 and 2 of the course sign-up project are in both languages, and versions 3 to 5 are in Chinese for now.
+All 492 topics are written in Chinese, each with a short read before the prompt. English has 487 of them, with all five versions of the course sign-up project. The other five are early pages whose ground newer English topics cover.
 
 ## Downloads
 
@@ -36,7 +36,7 @@ Page 2 of the revised Volume I PDF gives the printing code. A5-R6 corrects the r
 
 ## Live betas
 
-- **Where Does the Saved Time Go? · 《省下来的时间，去哪儿了？》** is a serial about living with AI. Each language edition has a preface, 52 numbered essays in ten parts and an afterword. The Chinese edition also has two newer essays without a number, which are not in English yet. [Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) · [阅读中文版](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/)
+- **Where Does the Saved Time Go? · 《省下来的时间，去哪儿了？》** is a serial about living with AI. Each language edition has a preface, 52 numbered essays in ten parts and an afterword. Two more essays were added later without a number. They are not in the PDFs yet. [Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) · [阅读中文版](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/)
 - **Leave It to the Agents. I'm Going Fishing. · 《活交给 AI，我去钓会儿鱼》** follows how the author worked with AI to make the books, including the handoffs and revisions. The [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) includes a short preface, 19 chapters and a coda. Chapters 18–19 and the coda are marked “初稿 · 作者修订中”. There’s no English edition yet.
 
 Tell us where you lost the thread or what was awkward to use. [Share feedback](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues)
