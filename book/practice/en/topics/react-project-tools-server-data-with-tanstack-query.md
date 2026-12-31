@@ -219,8 +219,8 @@ The `src/main.jsx` that came with the project has `<StrictMode>` in it. During d
 
 ### Quick checks
 
-1. (Step 1) Two components each fetch their own list. What can go wrong?
-2. (Step 2) How does TanStack Query know that two places want the same data?
+1. (Step 1) Two components each fetched their own list. You sign up in one of them and it takes 1 off. What does the other one show?
+2. (Step 2) One place writes `['courses', 'maths']` and another writes `['courses', 'art']`. Do they share one trip?
 3. (Step 4) After a sign-up works, how do you get the list fetched again?
 
 ### Goals
@@ -296,6 +296,12 @@ Listen for: Its name is `['courses', 'c1']`. It starts the same way, so it was t
 **Watch for**
 
 Leaving `id` out of the `queryKey`, so you change courses and it goes on showing the last one. Copying `data` into `useState` as well, after which it doesn't update. With a real `fetch`, not looking at `response.ok`, so a 500 counts as success. You have to throw the error yourself inside `queryFn`. Putting "is the dialog open" and the words in text boxes in there as well. It only looks after the server's data.
+
+### Quick check answers (for the AI only)
+
+1. The old number. It has a copy of its own, and nobody's told it.
+2. No, they make one each. It goes by the whole `queryKey`, and these two aren't the same.
+3. `invalidateQueries`, with the `queryKey` of that list. It counts as old from then on, and if it's on the page it's fetched again straight away.
 
 ### Explain it back
 

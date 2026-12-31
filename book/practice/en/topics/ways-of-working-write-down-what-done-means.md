@@ -82,9 +82,9 @@ No code needed. Practise on this feature. The rules are already set.
 
 ### Quick checks
 
-1. (Step 1) Why can't you check “cancelling works correctly”?
-2. (Step 2) Besides the case where all goes well, which kinds do you need to cover?
-3. (Step 3) How do this feature's acceptance criteria differ from what the team does every time?
+1. (Step 1) Somebody writes, "The search should be fast." How would you put it so that it can be checked?
+2. (Step 2) You've written down what people see when they change their email address and all goes well. What else needs a line?
+3. (Step 3) "It can be used with the keyboard alone" and "The place is free again after cancelling". Which one's for every feature, and which only for this one?
 
 ### Goals
 
@@ -135,6 +135,12 @@ Someone who wasn't involved can see what only makes sense to me. Play the tester
 Ask before moving on: Time's short and one line can't be met. What do you do?
 
 Listen for: Say so early, decide with whoever makes the rules whether to be late or leave it out this time, and write that down. Don't act as if you hadn't seen it.
+
+### Quick check answers (for the AI only)
+
+1. With something two people would both see, such as "With 500 courses on the list, the results are there within a second". Everybody has their own idea of fast.
+2. The times it doesn't go well: the address belongs to somebody else, they aren't allowed to, they press twice, the connection drops halfway. For each, what they see.
+3. The keyboard is for every feature, so it goes in the definition of done. The place is only about cancelling, so it's one of this feature's acceptance criteria.
 
 ### Explain it back
 

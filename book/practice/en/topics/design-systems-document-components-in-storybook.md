@@ -150,9 +150,9 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #1c2
 
 ### Quick checks
 
-1. (Step 1) In Storybook, do you see the whole site, or one component at a time?
+1. (Step 1) A card looks different when the course is full, and today no course is. How do you look at it?
 2. (Step 2) A component looks fine on the page and has no styles in Storybook. What's the most likely reason?
-3. (Step 3) Which sentence can the automatic documentation never write?
+3. (Step 3) The page lists every prop your button has, and a colleague still uses it to go to another page. What should it have said?
 
 ### Goals
 
@@ -240,6 +240,12 @@ With only "×" it doesn't report a thing, because "×" counts as text. Only when
 **Watch for**
 
 Installing `storybook` in some other folder. Type `pwd` and look first. Writing a story for every combination of props, dozens of them, which nobody looks at. Write only the useful ones. Changing the component and not the notes, after which nobody believes them.
+
+### Quick check answers (for the AI only)
+
+1. Write a story and hand the card what it would get on a full day. There's no need to wait for one.
+2. The styles come in through a file that the page imports and the component doesn't. Import that file in Storybook's preview as well.
+3. When not to use it, and why. For going somewhere, use a link.
 
 ### Explain it back
 

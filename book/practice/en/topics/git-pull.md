@@ -184,9 +184,9 @@ Use the repository from Connect to GitHub and push. If you don't have it, create
 
 ### Quick checks
 
-1. (Step 1) How do git fetch and git pull differ?
-2. (Step 2) What does fetch first mean when a push is refused?
-3. (Step 3) What do you do first after a refusal?
+1. (Step 1) You run git fetch, and then the train goes into a tunnel. Can you still merge what came in?
+2. (Step 2) Your push is refused with fetch first. Is your own commit lost?
+3. (Step 3) You pull, join the two, and the push is refused again. What's probably happened?
 
 ### Goals
 
@@ -235,6 +235,12 @@ Bring in what's online, then send the joined result. After a refusal, pull and l
 Ask before moving on: What would a forced push do at this point?
 
 Listen for: The remote commit would vanish from the branch, and someone else's work could be lost.
+
+### Quick check answers (for the AI only)
+
+1. Yes, with git merge origin/main. It's on your computer already, and only the fetching needed a connection.
+2. No, it's still on your computer. Only the sending was refused, because the other end has something you haven't seen.
+3. Somebody else got there first once more. Pull again and push again. It's still no reason to use --force.
 
 ### Explain it back
 

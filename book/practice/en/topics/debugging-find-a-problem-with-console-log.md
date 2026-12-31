@@ -133,7 +133,7 @@ console.log('At least 8 places', bigCourses(courses));
 ### Quick checks
 
 1. (Step 1) Which is more useful, “wrong total” or “10, 6 and 8 should give 24 but I get 1068”?
-2. (Step 2) What can console.log({ total }) tell you that logging total alone might not?
+2. (Step 2) The console prints { total: '24' }. What's odd about it?
 3. (Step 3) What could explain a log inside a loop appearing only once?
 
 ### Goals
@@ -184,6 +184,12 @@ Initially give no solution. If stuck, count course names logged at the top of th
 Ask before moving on: Why clear the tracing output?
 
 Listen for: Stray messages muddle later work and might expose private data.
+
+### Quick check answers (for the AI only)
+
+1. The second. You know what the right answer is, and which numbers to try it with.
+2. The quotes. This total is text and not a number. The name also tells you which value you're looking at.
+3. Something left the loop early, such as a break or a return. Or there was only one item to go through.
 
 ### Explain it back
 

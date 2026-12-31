@@ -127,7 +127,7 @@ My colleague Zhou has left five comments.
 ### Quick checks
 
 1. (Step 1) Which of the five has to be fixed before this can be merged?
-2. (Step 2) You've made the change. Is “OK” a good enough reply?
+2. (Step 2) You reply, "I've changed it so it looks for the name first." What's still missing?
 3. (Step 3) You disagree with a comment. How do you answer?
 
 ### Goals
@@ -179,6 +179,12 @@ Disagreeing is normal. Talk about reasons, not about who's right. Say what I und
 Ask before moving on: You've gone back and forth three times and you still don't agree. Now what?
 
 Listen for: Stop typing. Talk in person or ring. Then write the conclusion under the comment so others can see it.
+
+### Quick check answers (for the AI only)
+
+1. Number 1. It takes the wrong person off the list. The others can be talked about or left to you.
+2. How you tried it. Say what you ran and what you saw, so nobody has to do it again to be sure.
+3. Say what you've understood, then your reason, then what happens next, such as a separate task or five minutes in person. Don't say yes and then leave it.
 
 ### Explain it back
 

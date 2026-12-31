@@ -151,9 +151,9 @@ button { background: #1f5a96; color: #ffffff; border: 0; padding: 12px 20px; }
 
 ### Quick checks
 
-1. (Step 1) Should a variable be called --blue or --accent?
-2. (Step 2) How do you find out that someone's system is set to dark?
-3. (Step 3) Is dark mode simply black and white swapped?
+1. (Step 1) The main colour changes from blue to green. What's the trouble with a variable called `--blue`?
+2. (Step 2) Inside `prefers-color-scheme: dark`, do you have to write the rules for `body` and the buttons again?
+3. (Step 3) Grey text is easy to read on white. You make the background black and leave the grey alone. Is that all right?
 
 ### Goals
 
@@ -210,6 +210,12 @@ Whether it looks nice is a matter of opinion. Whether it's readable has a number
 Ask before moving on: The blue is clear on white. Why might it not be on a dark background?
 
 Listen for: Contrast is the difference between two colours. A new background means working it out again.
+
+### Quick check answers (for the AI only)
+
+1. It'd be green under that name. Name it after what it's for, such as `--accent`.
+2. No. They only know the names. Give the names new values in there, and everything that uses them follows.
+3. You can't tell until you measure it again. The background's changed, so the contrast has too, and both versions have to be readable.
 
 ### Explain it back
 

@@ -174,7 +174,7 @@ showSeats();
 
 1. (Step 1) Is a stored 3 still a number when you read it back?
 2. (Step 2) Why use JSON.stringify for an array of records?
-3. (Step 3) Would you keep a sign-in password in localStorage?
+3. (Step 3) The text size somebody chose, their home address and their password. Which would you keep in localStorage?
 
 ### Goals
 
@@ -224,6 +224,12 @@ Edit just the exercise record in developer tools. Ask about a dark theme, a dism
 Ask before moving on: Can a friend on a different phone see Lin?
 
 Listen for: No. This is local. Preferences and a non-sensitive, expendable draft can fit. Scripts on the origin can read it. Keep credentials and personal details out. A server must decide real availability.
+
+### Quick check answers (for the AI only)
+
+1. No, it's the text '3'. localStorage only stores text.
+2. It can only store text. Without that, each record turns into [object Object] and what was in it is lost.
+3. Only the text size. Any script in the page can read what's there, and a text size is easy to choose again.
 
 ### Explain it back
 

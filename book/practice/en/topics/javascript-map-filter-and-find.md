@@ -170,9 +170,9 @@ const courses = [
 
 ### Quick checks
 
-1. (Step 1) How many items are in the array that map gives back?
-2. (Step 2) What should the function inside filter return?
-3. (Step 3) What does find give you when nothing matches?
+1. (Step 1) Twelve courses go through filter and five are kept. You use map on those. How many come out?
+2. (Step 2) You write courses.filter((c) => c.seats). Which courses are left out?
+3. (Step 3) const c = courses.find(...) and then c.name worked all week. Today the program stops there. Why?
 
 ### Goals
 
@@ -222,6 +222,12 @@ find gives the first match, as the item itself and not in an array. When nothing
 Ask before moving on: The ID in a web address is the text '2'. Will it be found as it is?
 
 Listen for: No. === doesn't convert types. Convert it with Number first.
+
+### Quick check answers (for the AI only)
+
+1. Five. filter decides how many are left, and map gives back one for each.
+2. The ones with 0 seats, because 0 counts as false. Leaving them out may be what you want, but say it with c.seats > 0.
+3. Nothing matched today, so c is undefined. Check before you ask for its name.
 
 ### Explain it back
 

@@ -211,7 +211,7 @@ To run the API it's `node seats.js`, and to run the test it's `node --test seats
 
 ### Quick checks
 
-1. (Step 2) What does the 0 in `listen(0)` mean?
+1. (Step 2) The test always uses port 3000, and you happen to have the site running. What happens?
 2. (Step 3) Two tests use the same set of places. What trouble can that bring?
 3. (Step 4) A test passed as soon as it was written. How do you know it's really any use?
 
@@ -300,6 +300,12 @@ Listen for: No, only that these three things are right. A course that isn't ther
 **Watch for**
 
 Forgetting `await`, so the test's over before the result has come, and it looks like a pass. Copying the API's own sums into the test to compare with, so that both sides are wrong in the same way. Just write what it should be. `fetch failed`: it was asked before the server was open, or the port's fixed.
+
+### Quick check answers (for the AI only)
+
+1. The port's taken, so the test can't start its server. Write `listen(0)` and let the computer pick one that's free.
+2. What one changes, the other one sees. Swap the order and it may go red.
+3. Break the endpoint on purpose, or run the test before you fix it, and see whether it goes red.
 
 ### Explain it back
 

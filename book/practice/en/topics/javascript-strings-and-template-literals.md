@@ -183,7 +183,7 @@ console.log(name + ' has ' + left + ' places left');
 
 1. (Step 1) Rewrite 'Week ' + n + ' of term' as a template literal.
 2. (Step 2) Write const a = ' Lin '; then a.trim(); and print a.length. What do you get, and why?
-3. (Step 3) How do you find out whether a piece of text contains "English"?
+3. (Step 3) The title is 'english for beginners'. Does title.includes('English') find it?
 
 ### Goals
 
@@ -232,6 +232,12 @@ State the task and have them look for the method names on the official page firs
 Ask before moving on: After comparing in lower case, which version of the address would you show the user?
 
 Listen for: The one they typed. toLowerCase() returned new strings for the comparison and the original is still there.
+
+### Quick check answers (for the AI only)
+
+1. `Week ${n} of term`, with a backtick at each end.
+2. 5. trim() hands back a new piece of text, and nobody kept it. a still has both its spaces.
+3. No, it gives false, because capitals count. Put both into lower case first.
 
 ### Explain it back
 

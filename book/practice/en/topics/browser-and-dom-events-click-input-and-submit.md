@@ -171,9 +171,9 @@ showSeats();
 
 ### Quick checks
 
-1. (Step 1) How does passing update as a click handler differ from passing update()?
-2. (Step 2) Which event lets you follow the text as it changes?
-3. (Step 3) What does preventDefault stop on form submission?
+1. (Step 1) You write addEventListener('click', save()). It saves as soon as the page opens, and clicking does nothing. Why?
+2. (Step 2) A counter shows how many letters are left, and it has to be right after a paste as well. Which event do you listen for?
+3. (Step 3) You take preventDefault out. Somebody submits the form, and your message flashes up and is gone. Why?
 
 ### Goals
 
@@ -224,6 +224,12 @@ Listen to submit on #signup. Required checks run first. Try event.preventDefault
 Ask before moving on: Did the number of places fall?
 
 Listen for: No. We haven't changed the data or called showSeats again.
+
+### Quick check answers (for the AI only)
+
+1. The brackets run save straight away, and what's handed over is its result. Hand over save, without brackets.
+2. input. It fires whenever the text changes, however the change was made.
+3. The browser sends the form and opens the page afresh, and your message goes with the old page.
 
 ### Explain it back
 

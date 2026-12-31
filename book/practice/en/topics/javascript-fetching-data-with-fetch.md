@@ -170,7 +170,7 @@ Run node server.mjs. Then open a second terminal and run node get.mjs. server.mj
 ### Quick checks
 
 1. (Step 1) You have a response. How do you get the data out of it?
-2. (Step 2) The server answers 404. Does fetch throw an error?
+2. (Step 2) Your sign-in has run out and the server answers 401. Does the `try…catch` around `fetch` catch it?
 3. (Step 3) When does fetch throw an error?
 
 ### Goals
@@ -220,6 +220,12 @@ State the task only. When there's no connection at all, such as being offline or
 Ask before moving on: Which of these two failures is worth asking the user to try again?
 
 Listen for: No connection might work next time. Here the 404 means the address is wrong, and until that changes, trying again gives the same answer.
+
+### Quick check answers (for the AI only)
+
+1. `await response.json()`. You have to wait for the reading, too.
+2. No, `fetch` didn't throw anything. You have to look at `response.ok` yourself.
+3. When it never got through at all, because the network's down, say, or the server isn't running.
 
 ### Explain it back
 

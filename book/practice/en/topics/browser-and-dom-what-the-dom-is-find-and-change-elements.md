@@ -122,8 +122,8 @@ index.html
 
 ### Quick checks
 
-1. (Step 1) If you change text in the DOM, does the HTML file change too?
-2. (Step 2) What does querySelector return if it finds nothing?
+1. (Step 1) You correct a spelling mistake on the page in Inspect, then refresh. Is it still correct?
+2. (Step 2) document.querySelector('#totl').textContent = '3' gives an error that mentions null. What do you check?
 3. (Step 3) Should a typed name go into textContent or innerHTML?
 
 ### Goals
@@ -175,6 +175,12 @@ Give only the data: const courses = [{id:'english',name:'English',seats:10,signe
 Ask before moving on: Change English capacity to 0 and then 12. How many places in the code need changing?
 
 Listen for: One data value. Restore the original number after checking.
+
+### Quick check answers (for the AI only)
+
+1. No. You changed the tree in memory. The file still has the mistake, and the browser reads it again.
+2. It found nothing. Check the spelling, then whether that element was on the page yet when the script ran.
+3. textContent. It treats the name as words and never as code.
 
 ### Explain it back
 

@@ -160,9 +160,9 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) Why show "none found" and "still looking" differently?
-2. (Step 2) Does the request that's sent first always come back first?
-3. (Step 3) After a failure, what should you give people besides saying so?
+1. (Step 1) The list starts as `[]`, and the page says "None found" for half a second before the results turn up. What's missing?
+2. (Step 2) You type `m`, `ma`, `mat`, and three requests go out. The one for `ma` is the last to come back. What should be on the page?
+3. (Step 3) It failed, and somebody presses "Try again". What should the page say until the answer's back?
 
 ### Goals
 
@@ -232,6 +232,12 @@ Listen for: No, do it the project's way.
 **Watch for**
 
 Writing `useEffect(async () => …)`. It gives back a Promise, and React never gets the cleanup function. Only making the look with results, and leaving the others blank. Showing people the server's own words when it fails. They can't make sense of them, and it may show something it shouldn't.
+
+### Quick check answers (for the AI only)
+
+1. A state that says it's still looking. Until there's an answer, an empty list doesn't mean there aren't any.
+2. The results for `mat`, because that's the last thing that was asked. The answer for `ma` doesn't count any more, however late it comes.
+3. That it's looking, with the old error gone. Otherwise people think it's failed again, and keep pressing.
 
 ### Explain it back
 

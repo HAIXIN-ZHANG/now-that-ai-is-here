@@ -138,7 +138,7 @@ To see which version's installed: `npm ls nanoid`
 
 1. (Step 1) `package.json` says `^5.0.9`. What does the lock file say?
 2. (Step 2) Without a lock file, two people install a few months apart. Do they get the same?
-3. (Step 3) `npm ci` finds that the two files don't match. What does it do?
+3. (Step 3) A colleague changes a version in `package.json` by hand and leaves the lock file alone. Which of the two does `npm ci` install from?
 
 ### Goals
 
@@ -208,6 +208,12 @@ Listen for: No. Sort out the conflict in `package.json` first, then run `npm ins
 **Watch for**
 
 Putting `package-lock.json` in `.gitignore`. Having lock files from npm, pnpm and yarn in one project. Keep one kind only. Seeing thousands of changed lines and neither looking nor asking. At the very least look at what changed in `package.json`.
+
+### Quick check answers (for the AI only)
+
+1. Exactly `5.0.9`.
+2. Not necessarily. Each gets the newest one in the range on that day.
+3. Neither. They don't match, so it stops with an error and changes no files.
 
 ### Explain it back
 

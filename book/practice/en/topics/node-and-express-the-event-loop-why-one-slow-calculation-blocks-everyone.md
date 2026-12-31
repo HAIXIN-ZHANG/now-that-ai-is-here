@@ -165,8 +165,8 @@ To see how many seconds it took, use this line and change the address as you nee
 
 ### Quick checks
 
-1. (Step 1) How many threads does Node.js use to run the JavaScript you write?
-2. (Step 2) Waiting for 5 seconds, or calculating for 5 seconds: which one holds other people up?
+1. (Step 1) Two people ask for the 5-second report at the same moment. How long does the second one wait?
+2. (Step 2) Three people each ask for something that spends 5 seconds waiting for the database. How long until all three have an answer?
 3. (Step 3) If you put a slow calculation in an `async` function, does it stop holding people up?
 
 ### Goals
@@ -263,6 +263,12 @@ Listen for: No. Starting a thread takes effort too. Asking a database or another
 **Watch for**
 
 Testing by asking for the same address in two browser tabs. The browser may queue them itself, so you can't trust it. Use `curl`. Using `readFileSync` or `JSON.parse` on something very big. That's calculating too, and it blocks other people as well. Blaming the database as soon as something's slow. See first whether it's waiting or calculating.
+
+### Quick check answers (for the AI only)
+
+1. About 10 seconds. One thread runs your JavaScript, so the second report can't start until the first is finished.
+2. About 5 seconds, not 15. Its hands are free while it waits, so the three waits run side by side.
+3. No. It's still calculating on the same thread, and `async` doesn't let anybody in until there's something to wait for.
 
 ### Explain it back
 

@@ -174,8 +174,8 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) Why are you back at the full list after a refresh?
-2. (Step 2) What's the difference between clicking a `<Link>` and an ordinary `<a>`?
+1. (Step 1) The open course is in the address and the filter's in a `useState`. You refresh. Which of the two is still there?
+2. (Step 2) There's a number in the corner, kept in state, that counts your clicks. Which one puts it back to 0, a `<Link>` or an ordinary `<a>`?
 3. (Step 3) The address is `/courses/c2`. How does the component get hold of `c2`?
 
 ### Goals
@@ -248,6 +248,12 @@ Listen for: After building there's only one `index.html`. The server has to be s
 **Watch for**
 
 Forgetting to wrap it in `<BrowserRouter>`. The whole page is blank, and the Console says `useRoutes()` may be used only inside a `<Router>`. Writing a `<Route>` outside `<Routes>`, which also gives a blank page, and the Console tells you directly to wrap it in `<Routes>`. Changing the address and storing an `openId` as well, so the two don't match.
+
+### Quick check answers (for the AI only)
+
+1. The course. The address is still there after a refresh, and the state starts again.
+2. The `<a>`. It loads the whole page again, and everything starts from nothing. `<Link>` only changes the address and the content that goes with it.
+3. `const { id } = useParams()`, when the path is written `/courses/:id`. The name is whatever comes after the colon.
 
 ### Explain it back
 

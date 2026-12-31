@@ -94,9 +94,9 @@ Mina knows the following but only says it when I ask.
 
 ### Quick checks
 
-1. (Step 1) A request comes in. Do you write code or ask first? What do you ask?
+1. (Step 1) A colleague writes, "Could you add an export button? Should be easy." What do you ask before you write any code?
 2. (Step 2) What's wrong with splitting it into “the database”, “the API” and “the page”?
-3. (Step 3) How do you decide which piece goes first?
+3. (Step 3) One piece is easy, one is what people want most, and one you don't know how to do at all. Which can wait till last?
 
 ### Goals
 
@@ -146,6 +146,12 @@ Start with the riskiest piece or the most useful one. Leave the riskiest to the 
 Ask before moving on: Halfway through, Mina says, “While you're at it, add an email.” What do you do?
 
 Listen for: Write it down as a separate piece and agree with her when it fits. Don't slip it quietly into this one.
+
+### Quick check answers (for the AI only)
+
+1. What it's for, and who does what with the file. Then what won't do, what's left out this time, and when it's needed. Perhaps they only want one number.
+2. Nobody can use any of the three by itself, and you can't tell whether it's right until they're all done. Cut it so each piece goes from beginning to end.
+3. The easy one, because it tells you nothing new. Start with the most useful or the one you're least sure of, whichever worries you more.
 
 ### Explain it back
 

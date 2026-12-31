@@ -17,7 +17,7 @@ The tables in a database got to where they are one change at a time as well.
 
 ### Changing it by hand is quick
 
-You’re about to go live and you notice the members table has no email column. You open `psql`, type one `ALTER TABLE`, and it’s done. Two seconds.
+You’re about to go live and you notice the members table has no email column. You open `psql`, type one `ALTER TABLE`, and it’s done. Two seconds. That’s the statement for changing a table that already has data in it, to add a column, say. The rows that were there stay, and the new box starts out empty.
 
 The next day a colleague pulls your code and runs it. `column "email" does not exist`. Oh, you say, I added a column. So they type it in too, and type `e_mail`.
 
@@ -246,9 +246,9 @@ Today you only touch these two databases on your own computer. If you want to st
 
 ### Quick checks
 
-1. (Step 1) Why not just change the table in `psql`?
-2. (Step 3) If a migration fails partway, is the table left half done?
-3. (Step 4) Why can't you rename a column with one `RENAME` and be done?
+1. (Step 1) A colleague makes a new, empty database that should match yours. There are three migration files by now. Which one do they start from?
+2. (Step 3) A file has three statements, in one transaction with the note that says it's been run. The third gives an error. Is the note there?
+3. (Step 4) The old data's been copied to `mobile`, and the new program's in place. Why copy once more before you drop `phone`?
 
 ### Goals
 
@@ -325,9 +325,9 @@ To tidy up, have me find the names I wrote down at the start. Only the one I mad
 
 ### Quick check answers (for the AI only)
 
-1. Nobody else knows what changed, and the databases drift further and further apart.
-2. Not if it's in a transaction. Everything goes back.
-3. The old version that's still running at that moment can't find its column. Add the new one, move the data over, and only then remove the old one.
+1. The first, and then all of them in order. The new database has no note of any.
+2. No, it went back with the rest. Once it's fixed, the file runs again from its first statement.
+3. Between the copy and the end of the swap, the old program was still writing only `phone`. Those rows have an empty `mobile`.
 
 ### Common mistakes (for the AI only)
 

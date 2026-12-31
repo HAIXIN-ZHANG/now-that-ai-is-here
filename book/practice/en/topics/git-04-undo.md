@@ -161,8 +161,8 @@ git commit -m "Record capacity"
 
 ### Quick checks
 
-1. (Step 1) You broke a file and haven't run add. How do you get back to the last commit?
-2. (Step 2) You added the wrong file. How do you take it out without losing the change?
+1. (Step 1) Three files have changed, and one of them should go back to how it was. What do you read first, and what do you type?
+2. (Step 2) You added notes.txt and haven't touched it since. You want it out of the next commit, but you type git restore notes.txt and leave out --staged. What's changed?
 
 ### Goals
 
@@ -210,6 +210,11 @@ Give me the task without the answer. Each line must say what gets lost. git rest
 Ask before moving on: You've broken something at midnight. What's the first command you type?
 
 Listen for: git status. Look before doing anything.
+
+### Quick check answers (for the AI only)
+
+1. Read git diff first, because what you cover up can't be got back. Then git restore with that one file's name, not a dot.
+2. Nothing. It copied back what you'd picked, which was the same. The file's still waiting to be committed.
 
 ### Explain it back
 

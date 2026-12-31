@@ -174,8 +174,8 @@ console.log( signUp("Zhou") )
 ### Quick checks
 
 1. (Step 1) What's wrong with `if (a = b)`? Is it an error when it runs?
-2. (Step 2) Will Prettier tell you there's a variable nobody uses?
-3. (Step 3) Will `npx eslint . --fix` put every mistake right?
+2. (Step 2) There's a variable in the file that nobody uses. You run Prettier. Is the variable still there?
+3. (Step 3) Why doesn't `--fix` simply delete a variable that nobody uses?
 
 ### Goals
 
@@ -251,6 +251,12 @@ Listen for: Think first whether it has a point. If it really is an exception, tu
 **Watch for**
 
 Copying a `.eslintrc.json` from the internet. Recent ESLint only looks for `eslint.config.js` and its relations. Having ESLint look after quotes and spaces as well and fight with Prettier. Leave layout to one of them. Taking over an old project and laying out every file again on day one. The change is too big to read, so commit it by itself.
+
+### Quick check answers (for the AI only)
+
+1. It puts `b` into `a` and doesn't compare them. There's no error. It just quietly goes the wrong way.
+2. Yes, neatly laid out, and Prettier won't mention it. It only looks after the layout. ESLint is the one that says so.
+3. Because you may have meant to use it, or spelt it differently further down. `--fix` only makes changes that don't alter the meaning, and leaves the rest to you.
 
 ### Explain it back
 

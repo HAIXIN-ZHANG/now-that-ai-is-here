@@ -115,7 +115,7 @@ console.log(Math.max());
 ### 依据
 
 - OpenAI：[Does ChatGPT tell the truth?](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth)
-- 核对练习用 [MDN](https://developer.mozilla.org/zh-CN/)
+- 核对练习用 [MDN](https://developer.mozilla.org/zh-CN/)，第 2 步查 [Array.prototype.find()](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Array/find)
 
 ### 步骤
 

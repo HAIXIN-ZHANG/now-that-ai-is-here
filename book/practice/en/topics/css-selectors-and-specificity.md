@@ -153,9 +153,9 @@ button { background: navy; }
 
 ### Quick checks
 
-1. (Step 1) How does `.course p` differ from `.course > p`?
-2. (Step 2) Two rules are equally specific. Which one wins?
-3. (Step 3) Why avoid `!important` where you can?
+1. (Step 1) A `p` is inside a `section`, and the `section` is inside `.course`. Does `.course > p` reach it? Does `.course p`?
+2. (Step 2) `.card p` is higher up in the file and a plain `p` comes after it. Both give the same paragraph a colour. Which one wins?
+3. (Step 3) Your rule has no effect and you're about to add `!important`. What do you do first?
 
 ### Goals
 
@@ -207,6 +207,12 @@ There are two ways, make the red rule heavier or the grey one lighter. Keep addi
 Ask before moving on: When is `!important` all right?
 
 Listen for: To override styles I can't edit, such as somebody else's component, after trying other ways, with a comment saying why.
+
+### Quick check answers (for the AI only)
+
+1. The first doesn't, because it only covers the layer directly inside. The second does, however many layers down.
+2. `.card p`. It's more specific, and the order only matters when they're equally specific.
+3. Look in Inspect at which rule is beating it, and make that one simpler or yours as specific. After an `!important`, the next change needs one too.
 
 ### Explain it back
 

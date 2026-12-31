@@ -201,9 +201,9 @@ Build the image in `desk` with `docker build -t desk:1 .`. The code never needs 
 ### Quick checks
 
 1. (Step 1) With `-p 127.0.0.1:8080:8000`, which number do you open in the browser?
-2. (Step 1) The program listens on `127.0.0.1` in the container. Can you open it if you've written `-p`?
-3. (Step 2) You've changed an environment variable. Is `docker restart` enough?
-4. (Step 3) The list is written to `/data` and the volume is connected at `/app`. What happens?
+2. (Step 1) The program listens on `0.0.0.0`, and you started it with `-p 127.0.0.1:8080:8000`. Can somebody on the same Wi-Fi get in?
+3. (Step 2) You change the file that `--env-file` reads, save it and run `docker restart`. The page is the same as before. Did the file not save?
+4. (Step 3) Two containers are connected to the same volume. Somebody signs up in one. Can the other see it?
 
 ### Goals
 
@@ -268,9 +268,9 @@ Listen for: It removes every volume that isn't connected to a container, includi
 ### Quick check answers (for the AI only)
 
 1. 8080. The one on the left is this computer's.
-2. No. It only answers the container itself. It has to listen on `0.0.0.0`.
-3. No. Remove it and start a new one.
-4. There's no error, but the list is still written inside the container and goes when it goes.
+2. No. `0.0.0.0` is about the inside of the container. The window on the outside only opens for this computer.
+3. It saved. The file's only read when the container is made, so remove that one and make a new one.
+4. Yes. There are two containers, but only one volume.
 
 ### Common mistakes (for the AI only)
 

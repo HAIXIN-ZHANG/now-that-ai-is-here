@@ -143,8 +143,8 @@ git commit -m "Add a note for whoever is on duty"
 
 ### Quick checks
 
-1. (Step 1) How do you see the history with one commit on each line?
-2. (Step 2) How do you see what a particular commit changed?
+1. (Step 1) You want only the three newest commits, one line each. What do you type?
+2. (Step 2) You type git show and leave out the ID. What do you get?
 3. (Step 3) How do you see the history of one file only?
 
 ### Goals
@@ -194,6 +194,12 @@ git log can take a filename and keep only the commits that touched it. Hint firs
 Ask before moving on: Would this still work if the file had since been deleted?
 
 Listen for: Yes, it's still in the history. In that case the two dashes are required.
+
+### Quick check answers (for the AI only)
+
+1. git log --oneline -3.
+2. The commit you're standing on, which is usually the latest one.
+3. git log -- and the file's name.
 
 ### Explain it back
 

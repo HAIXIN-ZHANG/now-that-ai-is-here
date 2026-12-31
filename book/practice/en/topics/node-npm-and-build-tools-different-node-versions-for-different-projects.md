@@ -134,8 +134,8 @@ console.log(page.exec('https://example.com/courses/c1').pathname.groups.id);
 
 ### Quick checks
 
-1. (Step 2) What problem does a version manager solve?
-2. (Step 3) What goes in `.nvmrc`?
+1. (Step 2) You switch from 24 to 22, and in the afternoon back to 24. Does 24 have to be downloaded again?
+2. (Step 3) `.nvmrc` says 24. You `cd` into the folder and type nothing else. Which version are you on?
 3. (Step 4) `package.json` has `engines` and the version is wrong. Does `npm install` stop?
 
 ### Goals
@@ -215,6 +215,12 @@ Listen for: It's easy to miss, and a few days later you meet a strange error. To
 **Watch for**
 
 Switching with nvm or fnm and finding another terminal window still on the old version, because each window has its own. nvm-windows is the other way round, and `nvm use` changes the default for the whole computer. Changing major version and keeping the old `node_modules`, when some packages have to be reinstalled. Finishing here and forgetting to switch back to the version you normally use.
+
+### Quick check answers (for the AI only)
+
+1. No. Both stay on the computer, each in its own folder. Switching only changes which one's found first.
+2. Whichever you were on before. nvm only reads the file when you type `nvm use`, unless you've set it up to do that by itself.
+3. Not by default. It only warns you. It stops if `engine-strict` has been turned on.
 
 ### Explain it back
 

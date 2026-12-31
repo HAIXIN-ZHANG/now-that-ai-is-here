@@ -238,6 +238,12 @@ Listen for: It has to open what's been sent first, so the routes below can use i
 
 Writing `app.use(checkOpen())`. That calls it first and hands in the result, and `checkOpen` gets no `req`. Making middleware out of rules like whether there are enough places. That depends on which course it is, and it's clearer in the place that handles the sign-up. More and more middleware, with every request going through all of it. If only one route needs it, put it only on that route.
 
+### Quick check answers (for the AI only)
+
+1. If it hasn't answered either, the other side waits and waits, and nothing further along gets a turn.
+2. No. If you call it, the next one answers as well, and one request can only be answered once.
+3. When no route above it has answered, for example because there's no such address. That's a good place for the 404.
+
 ### Explain it back
 
 1. A workmate says, "The whole API's stuck, and there's no error." Where do you look first?

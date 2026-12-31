@@ -128,9 +128,9 @@ git commit -m "Start the project"
 
 ### Quick checks
 
-1. (Step 1) You find that a key has leaked. What's the first thing you do?
+1. (Step 1) The key never went into Git. It showed up in a screen recording, and that's already in the group chat. Do you need a new key?
 2. (Step 1) The repository is private. Do you still need a new key?
-3. (Step 2) Is it enough to delete the file and commit again?
+3. (Step 2) You notice before you push, so the commit is only on your own computer. How is that different from having pushed it?
 
 ### Goals
 
@@ -180,6 +180,12 @@ People panic when it happens, so write this down now. Cleaning up the repository
 Ask before moving on: Who would you tell first? If you're afraid of getting into trouble, would you keep it to yourself for a while?
 
 Listen for: Tell the person responsible. Hiding it only gives others more time to use the key.
+
+### Quick check answers (for the AI only)
+
+1. Yes. Anyone who's seen it may have kept a copy. It's leaked, just as if you'd pushed it.
+2. Yes. Anyone who can see the repository may have it, and so may any tool or person that has a copy.
+3. Nobody else has it yet. Don't push. Take it out of that commit first, and if you aren't sure, change the key.
 
 ### Explain it back
 

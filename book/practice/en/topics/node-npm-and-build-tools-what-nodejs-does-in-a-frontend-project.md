@@ -127,7 +127,7 @@ Two ways to run it: `node where.js` in the terminal, or double-click `index.html
 
 ### Quick checks
 
-1. (Step 1) Is there a `document` in Node.js? Why?
+1. (Step 1) You run `alert('Done')` in Node.js. What happens, and why?
 2. (Step 2) How do you look whether something's there before you use it?
 3. (Step 3) Checking TypeScript, bundling and installing packages: whose computer does those?
 
@@ -188,6 +188,12 @@ Listen for: A third place, the server. Node.js has to be installed there too, an
 **Watch for**
 
 Copying code with `document.querySelector` from the internet and running it with `node`. Thinking Node.js is a language, or a framework. Trying to read a file on the computer from browser code. The browser won't let you on purpose, otherwise any page could go through your files.
+
+### Quick check answers (for the AI only)
+
+1. It says `alert is not defined`. The browser provides that one, and Node.js doesn't have it.
+2. `typeof name === 'undefined'`.
+3. The computer of whoever's writing the code, or the server that runs the checks. Never the user's.
 
 ### Explain it back
 

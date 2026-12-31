@@ -171,8 +171,8 @@ h1 { margin: 0 0 18px; font-size: 27px; }
 
 ### Quick checks
 
-1. (Step 1) Two spacings are one pixel apart. What's the harm in keeping both?
-2. (Step 2) There are only four steps for spacing. What do you do when they aren't enough?
+1. (Step 1) You find `15px`, `16px` and `17px` on the same page. What do you do with them?
+2. (Step 2) The steps are 4, 8, 16 and 32, and somebody asks for 20 between two buttons. What do you suggest?
 3. (Step 4) How do you make sure no numbers have been missed on the page?
 
 ### Goals
@@ -245,6 +245,12 @@ Listen for: A risk as well. Before you change it you have to know where it's use
 **Watch for**
 
 A name like `--space-16px`, which turns into a lie as soon as the value changes. A misspelled name such as `--sapce-2`, where that line quietly has no effect. In Inspect the spacing will be 0. All the type sizes in `px`, so that when a user makes the browser's text bigger, the page doesn't move.
+
+### Quick check answers (for the AI only)
+
+1. Make them one, most likely 16. Nobody can see the difference, and three of them only make the next person wonder.
+2. Try 16 first, and then 32. If neither works in several places, talk about adding a step. Don't write a 20 just here.
+3. Search the files for `#` and `px`. Eyes miss things.
 
 ### Explain it back
 

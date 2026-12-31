@@ -162,7 +162,7 @@ export default function App() {
 ### Quick checks
 
 1. (Step 1) On the line after `setLeft(left - 1)`, what's `left`?
-2. (Step 2) A function runs five seconds later. The values it sees are from which moment?
+2. (Step 2) You click when `left` is 3, and again when it's 2. Each click prints `left` five seconds later. What gets printed?
 3. (Step 3) You want to use the new number straight after the change. How do you write it?
 
 ### Goals
@@ -221,6 +221,12 @@ Listen for: Then the number would change halfway through a function, and the pag
 **Watch for**
 
 Thinking `setLeft` is slow, and adding a `setTimeout` to wait for it. Putting `await` in front of `setLeft`, which has nothing to wait for. Moving it outside the component just to read the new number.
+
+### Quick check answers (for the AI only)
+
+1. Still the old one. `setLeft` asks for a new drawing, and this one keeps the value it started with.
+2. 3, and then 2. Each function keeps the value from the moment it was made, however late it runs.
+3. Work it out first and put it in a variable, such as `const next = left - 1`, and use `next` in both places.
 
 ### Explain it back
 

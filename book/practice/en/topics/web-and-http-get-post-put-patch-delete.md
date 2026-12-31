@@ -162,9 +162,9 @@ Run node server.mjs, leave it open and use a second terminal for commands. The d
 
 ### Quick checks
 
-1. (Step 1) Which method shouldn't change any data?
-2. (Step 2) What's the difference between PUT and PATCH?
-3. (Step 3) What happens if the same POST is sent twice? What about DELETE?
+1. (Step 1) Opening a message marks it as read. Somebody wants to do the marking with a `GET` to `/messages/7/read`. Is that a good idea?
+2. (Step 2) A profile has a name, a phone number and a city. You send only a new city. What's left after a `PUT`, and after a `PATCH`?
+3. (Step 3) The same `POST` that adds a song arrives twice, and so does the same `PUT`. What does the data look like?
 
 ### Goals
 
@@ -213,6 +213,12 @@ On a bad connection you can't tell whether the last one worked, so people send a
 Ask before moving on: Enrolling uses POST and someone double-clicks. What could you do? One idea will do.
 
 Listen for: Open answer. Disable the button after a click, or have the server check whether this person is already enrolled. The first isn't enough by itself.
+
+### Quick check answers (for the AI only)
+
+1. No. It changes something, and `GET` should only look. A browser may fetch it early or again, and then it's marked as read and nobody's read it.
+2. After the `PUT`, only the city, because it replaces the lot. After the `PATCH`, all three, with the new city.
+3. The `POST` may have added the song twice. The `PUT` leaves it as it would be after one, because it's the same whole version both times. `DELETE` is like that as well.
 
 ### Explain it back
 

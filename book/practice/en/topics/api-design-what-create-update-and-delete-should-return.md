@@ -254,7 +254,7 @@ Before you ask again each time, stop the server in the first terminal and start 
 
 1. (Step 1) You added one, and all it answers is `{ "ok": true }`. What's the front end missing?
 2. (Step 2) What's the difference between 201 and 200? What goes in `Location`?
-3. (Step 4) Deleting worked and answered 204, and the front end calls `await res.json()` all the same. What happens?
+3. (Step 4) The endpoint for changing a name now answers 204 too. The page still swaps the old one for whatever `await res.json()` gives it. What happens?
 
 ### Goals
 
@@ -328,6 +328,12 @@ Listen for: When it can't be deleted, with a 404 for example, there's an error m
 **Watch for**
 
 Answering 200 whether it worked or not, with `ok: false` in the body. The front end, the logs and the monitoring all look at the status code, and they'll think everything's fine. Sending off all of the data just as it is, with things in it that shouldn't be given out, such as private notes or the hash of a password. Choose what to give. Writing nothing after `res.status(204)`. It needs `.end()`, or the other side keeps waiting.
+
+### Quick check answers (for the AI only)
+
+1. The number, the state and anything the server changed. It has to ask again to find out.
+2. 201 says something new was made. `Location` holds the address of the new thing.
+3. There's nothing to read, so it throws a `SyntaxError`, though the name really was changed. Look at the status code first, and don't read a 204.
 
 ### Explain it back
 

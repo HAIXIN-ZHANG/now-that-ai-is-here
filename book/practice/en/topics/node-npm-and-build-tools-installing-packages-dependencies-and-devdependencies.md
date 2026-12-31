@@ -176,9 +176,9 @@ console.log('Sign-up number:', nanoid(8));
 
 ### Quick checks
 
-1. (Step 1) Which things does `npm install nanoid` change?
-2. (Step 2) Does a layout tool belong in `dependencies` or `devDependencies`?
-3. (Step 3) You've deleted `node_modules`. How do you get it back?
+1. (Step 1) You run `npm install nanoid`. Of the things it changes, which do you commit?
+2. (Step 2) You put `prettier` in `dependencies` by mistake. Does the site still work?
+3. (Step 3) A package is in `node_modules`, but it's on neither list and nothing else needs it. You delete `node_modules` and run `npm install`. Is it back?
 
 ### Goals
 
@@ -249,6 +249,12 @@ Listen for: Install from the lists, then run it.
 **Watch for**
 
 Installing in the wrong folder, so a `node_modules` appears on the desktop. `pwd` first. Adding `sudo` as soon as there's a permission error. Check whether you're in the wrong place or have a stray `-g`. Editing code in `node_modules`, which is gone the next time you install.
+
+### Quick check answers (for the AI only)
+
+1. `package.json` and `package-lock.json`. Not `node_modules`, because that can be made again from them.
+2. Yes. The server just installs something it never uses. The other way round is worse. Something the site needs is on the `devDependencies` list, and the server leaves it out.
+3. No. Only what's on the lists comes back, and whatever those packages need themselves.
 
 ### Explain it back
 

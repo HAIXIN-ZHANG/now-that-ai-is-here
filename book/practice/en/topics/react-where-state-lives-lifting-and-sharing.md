@@ -152,8 +152,8 @@ export default function App() {
 ### Quick checks
 
 1. (Step 1) Can `App` read the `signed` in a card directly?
-2. (Step 2) Once the state has moved up, how does a card ask for it to be changed?
-3. (Step 3) Does "is it open?" have to move up as well?
+2. (Step 2) There are three cards, and each calls `onToggle()` with nothing in the brackets. How does `App` know which one it was?
+3. (Step 3) The top of the page now has to say how many cards are open. Where does "is it open?" go?
 
 ### Goals
 
@@ -211,6 +211,12 @@ Listen for: Yes. Every card has to know which one's open now, so `App` keeps the
 **Watch for**
 
 Copying a prop into state of its own, `useState(props.signed)`, so when the one above changes it doesn't follow. Putting all the state at the very top from the start, so one letter typed works out the whole page again. Passing it as `onToggle={toggle(course.id)}`, which runs while it's being drawn.
+
+### Quick check answers (for the AI only)
+
+1. No. That state belongs to the card. If `App` needs it, it has to live in `App`.
+2. `App` gave each card a function of its own with the `id` already in it, `() => toggle(course.id)`. The card only has to call it.
+3. Up to `App`, because somebody other than the card needs to know now. While only the card cared, it could stay there.
 
 ### Explain it back
 

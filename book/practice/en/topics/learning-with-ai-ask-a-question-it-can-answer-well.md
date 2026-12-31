@@ -109,8 +109,8 @@ The facts behind it: Lin is on a Mac, running seats.mjs with Node.js to print ho
 
 ### Quick checks
 
-1. (Step 1) What does a question need so that nobody has to ask back?
-2. (Step 2) Why cut code down before pasting it?
+1. (Step 1) “On my Mac, with Node.js 24, I ran node app.js and got this error.” The whole error is there. What's still missing?
+2. (Step 2) You cut ten lines at once, and now there's a different error. What do you do?
 3. (Step 3) How do you ask an AI when you want to learn, not just get the answer?
 
 ### Goals
@@ -160,6 +160,12 @@ Listen for: That piece is involved. Put it back and start looking there.
 Ask before moving on: Which would you use the night before an interview, and which for everyday practice?
 
 Listen for: Any choice with a reason. In an interview I have to explain it myself, so a pasted answer won't help much.
+
+### Quick check answers (for the AI only)
+
+1. What you're trying to do, and what you thought would happen.
+2. Put them back and cut fewer. The new error may come from the cutting.
+3. Say so. No code yet, one hint at a time, and let me try after each.
 
 ### Explain it back
 

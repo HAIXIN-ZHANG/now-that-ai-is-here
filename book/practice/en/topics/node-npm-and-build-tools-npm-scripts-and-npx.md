@@ -181,9 +181,9 @@ if (text.includes('seats: 0')) {
 
 ### Quick checks
 
-1. (Step 1) `npm start` and `npm run check`. Why does one have `run` and the other not?
-2. (Step 2) How does a program tell the outside world it failed?
-3. (Step 3) Where does `npx prettier` look for `prettier` first?
+1. (Step 1) You add a script and call it `list`. Does `npm list` run it?
+2. (Step 2) A check prints "Failed" in big letters and finishes with 0. You type `npm run check && npm run build`. Does the build run?
+3. (Step 3) You type `npx prettier` and it asks whether it's all right to install something. What does that tell you?
 
 ### Goals
 
@@ -245,6 +245,12 @@ Listen for: Whether the name's typed correctly. It runs as soon as it's download
 **Watch for**
 
 Double quotes inside double quotes, not written as `\"`, so the JSON can't be read. Putting commands only a Mac has into `scripts`, which a colleague on Windows can't run. Installing tools globally, so everybody has a different version.
+
+### Quick check answers (for the AI only)
+
+1. No. `npm list` is one of npm's own commands, and shows which packages are installed. Yours is `npm run list`.
+2. Yes. `&&` looks at the number and not at the words. The check has to finish with something other than 0.
+3. It didn't find `prettier` in this project and is about to fetch one. See whether you're in the right folder, and read the name, before you say yes.
 
 ### Explain it back
 

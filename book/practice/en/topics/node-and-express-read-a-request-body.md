@@ -266,6 +266,12 @@ Listen for: It's still accepted, and the list has one more with no name. Being r
 
 `curl` says it can't open `lin.json`: it wasn't typed in `signup-api`. Trying all three mistakes together, so you can't tell which one did it. Putting a body in a `GET`. When you're looking something up, the conditions go in the address.
 
+### Quick check answers (for the AI only)
+
+1. `undefined`. Old guides for Express 4 often show `{}`, so yours may look different.
+2. Above. It goes from top to bottom, and a route that comes first finds nothing in `req.body` yet.
+3. `express.json()` leaves it alone, and `req.body` is `undefined`. It goes by the header, and doesn't guess from the content.
+
 ### Explain it back
 
 1. The front end says, "I definitely sent it." The back end says, "I didn't get it." What do you ask each of them to look at first?

@@ -547,7 +547,7 @@ console.log('好了，进去看看：cd alley-cinema，现在在 ' + branch + ' 
 
 **第 4 步**
 - 先讲：阿杰说：“那就写一个 `proxy.ts`，没有登录的一律请去登录，一处搞定，不用每个函数都问。”先别回，照他说的试一次。
-- 怎么试：先提交好自己的，再 `git switch -c try-proxy`，用 `git restore --source fix-16 app lib` 把 `app` 和 `lib` 换回原来的，加上 `proxy.ts`，跑测试。试完提交或者扔掉都行，回到 `fix-16`。Next.js 16 里它叫 `proxy.ts`，以前叫 `middleware.ts`。
+- 怎么试：先提交好自己的，再 `git switch -c try-proxy`，用 `git restore --source cin-16 app lib` 把 `app` 和 `lib` 换回原来的，加上 `proxy.ts`，跑测试。试完提交或者扔掉都行，回到 `fix-16`。Next.js 16 里它叫 `proxy.ts`，以前叫 `middleware.ts`。
 - 结果：没登录的两个绿了，改号码的两个还是红的。它只看有没有 cookie，不知道箱子是谁的。
 - 必讲：对了一半。一处拦住没登录的，这很好，走得也快，可以加在外面。可是它连 cookie 是真是假都没有问，随便写一个就过去了。真正算数的，还是拿数据的那一句。
 - 过关前问：回小棠的时候，除了修好了，还要说什么？

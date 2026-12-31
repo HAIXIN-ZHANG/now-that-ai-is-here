@@ -166,7 +166,7 @@ During development, anything printed inside a component appears twice each time,
 ### Quick checks
 
 1. (Step 1) You click to sign up for English. Is the Maths card worked out again?
-2. (Step 2) It's been worked out again. Does that always change something on the page?
+2. (Step 2) A card has a picture, a name and a number. It's been worked out again, and only the number's different. What does React touch on the page?
 3. (Step 3) What happens if you set the state to the value it already has?
 
 ### Goals
@@ -225,6 +225,12 @@ Listen for: The `render(...)` in `main.jsx`. That time there's nothing old to co
 **Watch for**
 
 Hearing "re-render", thinking "slow", and rushing off to optimise. Thinking a component isn't worked out again if its props haven't changed. By default it is. Taking the double printing for a mistake. It's `StrictMode`.
+
+### Quick check answers (for the AI only)
+
+1. Yes. The state is in `App`, which is above both cards, and everything below it gets worked out along with it.
+2. Only the number. The whole card was worked out, but nothing's changed on the page where it came out the same.
+3. Nothing on the page changes. React sees it's the same and doesn't carry on to the components below.
 
 ### Explain it back
 

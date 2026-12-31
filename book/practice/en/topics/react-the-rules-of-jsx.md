@@ -150,7 +150,7 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) Why can't you put two tags side by side in a `return`?
+1. (Step 1) Can you write `const cells = <td>Laces</td><td>$4</td>;`?
 2. (Step 2) What goes after the equals sign of `style` in JSX?
 3. (Step 3) What do `class` and `for` become in JSX?
 
@@ -211,6 +211,12 @@ Listen for: You can use the editor or a converter, or ask an AI. Afterwards you 
 **Watch for**
 
 Wrapping everything in `<div>`s, so the page has lots of layers it doesn't need. Use `<>`. Writing `style={color: 'teal'}` with one pair of brackets missing. Looking only at the page and never at the Console, while the warnings pile up.
+
+### Quick check answers (for the AI only)
+
+1. No. A variable holds one thing, just as `return` hands over one. Wrap the two in `<>` and `</>`.
+2. A JavaScript object, so there are two pairs of brackets: `style={{ color: 'green' }}`.
+3. `className` and `htmlFor`. `class` and `for` are already words in JavaScript.
 
 ### Explain it back
 

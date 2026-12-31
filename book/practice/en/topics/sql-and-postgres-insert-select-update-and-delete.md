@@ -157,10 +157,10 @@ Run `psql -f seed.sql`. It throws away the old `signups` and `courses` first and
 
 ### Quick checks
 
-1. (Step 1) You've added a row. How do you get the number the database gave it?
+1. (Step 1) One `INSERT` adds three rows and ends with `RETURNING id`. How many numbers come back?
 2. (Step 3) How many rows does `UPDATE signups SET people = 1;` change?
-3. (Step 3) Is `UPDATE 0` a success or a failure?
-4. (Step 4) You're cancelling one of Lin's bookings. Will `student = 'Lin'` do as the condition?
+3. (Step 3) The number of people is already 1 and you set it to 1. Is the answer `UPDATE 0` or `UPDATE 1`?
+4. (Step 4) A family of three all left the same phone number. You use it to delete one person's signup. How many go?
 
 ### Goals
 
@@ -234,10 +234,10 @@ Listen for: No. The second time the row's gone and it deletes 0. That's another 
 
 ### Quick check answers (for the AI only)
 
-1. `INSERT … RETURNING id`.
+1. Three, one for each row it adds.
 2. All of them.
-3. The command worked, but it changed nothing. You have to decide what that means.
-4. No. Lin has two and both would go. Look first, then use that one's number.
+3. `UPDATE 1`. It counts the rows that matched the condition, whether or not the value changed.
+4. All three. The phone number can't tell them apart. Look first, then use that one's number.
 
 ### Common mistakes (for the AI only)
 

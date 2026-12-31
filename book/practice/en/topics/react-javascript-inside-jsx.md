@@ -225,6 +225,12 @@ Listen for: No, that's an object too. Turn it into text first.
 
 Writing `"{course.name}"`, so the brackets really appear on the page. Putting an object on the page just to have a look at it. Use `console.log` or `JSON.stringify(course)`. Stuffing a long calculation into the brackets where nobody can read it.
 
+### Quick check answers (for the AI only)
+
+1. No. An `if` doesn't come to a value. Use `? :`, or do it above the `return` and put only the result in the brackets.
+2. No. `"false"` is a piece of text with something in it, so it counts as true. Write `disabled={false}`.
+3. There's an error, `Objects are not valid as a React child`, and the whole page goes blank. Choose one entry from it, such as `course.name`.
+
 ### Explain it back
 
 1. What's the difference between `{ }` and `{{ }}`?

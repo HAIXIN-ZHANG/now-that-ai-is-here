@@ -200,9 +200,9 @@ There are two commands. `node typed.ts` really runs it, and when you change some
 
 ### Quick checks
 
-1. (Step 1) Does `node typed.ts` check the types?
+1. (Step 1) `node typed.ts` runs through without a word. Does that tell you the types are right?
 2. (Step 2) What's in `@types/express`, and is it used when the program runs?
-3. (Step 3) You wrote `const signup: Signup = req.body`. Is what's handed in certain to look like that?
+3. (Step 3) Somebody sends `"seats": "two"`. Your type says it's a number, and `tsc` found nothing wrong. Who should have caught it?
 
 ### Goals
 
@@ -289,6 +289,12 @@ Listen for: No, only that the types match. That it goes on taking people when th
 **Watch for**
 
 When you import a `.ts` file of your own, `.ts` has to be written too, with a line `"allowImportingTsExtensions": true` added in `tsconfig.json`. Using `enum`, or writing `private` on a class's parameters: Node.js can't rub those out, and it won't run. `erasableSyntaxOnly` has `npx tsc` say so first. When you're only importing a type, it has to be `import type { Request } from 'express'`. Having `node --watch` running and thinking it checks the types as well. All it does is run it again.
+
+### Quick check answers (for the AI only)
+
+1. No. It rubs them out and runs the rest. `tsc` is the one that checks.
+2. A description of Express's types, for `tsc` and your editor. Nothing in it is used when the program runs.
+3. Something that looks while the program's running, such as Zod. `tsc` was finished before anybody sent anything.
 
 ### Explain it back
 

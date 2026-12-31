@@ -138,9 +138,9 @@ Run it with node server.mjs. It stays open until you press Ctrl and C. After a c
 
 ### Quick checks
 
-1. (Step 1) Which two important things are in the first line of a request?
-2. (Step 2) What does the first line of a response tell you?
-3. (Step 3) How does a server know which page you want?
+1. (Step 1) A request starts with `DELETE /orders/7 HTTP/1.1`. What is it asking for?
+2. (Step 2) A response starts with `HTTP/1.1 404 Not Found`. Which part does a program go by, and what does it say?
+3. (Step 3) Two sites live on one machine, and both have an `/about`. How does the server know which one you want?
 
 ### Goals
 
@@ -190,6 +190,12 @@ request in the function is what we've just been reading. response is what you wr
 Ask before moving on: The browser opened one address. Why might there be a line for /favicon.ico?
 
 Listen for: The browser asks for the site's small icon by itself. Nobody clicked it, but it's a request all the same. Some browsers remember it and don't ask each time.
+
+### Quick check answers (for the AI only)
+
+1. To delete order number 7. The method says what to do, and the path says to what.
+2. The 404. It says there's nothing at that path. The words after it are for people.
+3. The path says `/about`, and the `Host` header says which of the two sites.
 
 ### Explain it back
 

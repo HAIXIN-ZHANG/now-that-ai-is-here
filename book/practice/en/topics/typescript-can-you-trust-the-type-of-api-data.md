@@ -169,7 +169,7 @@ console.log(course.name, 'after adding two places:', course.seats + 2);
 
 1. (Step 1) `const course: Course = await response.json()`. Has anything really been checked here?
 2. (Step 2) What does a return type of `value is Course` mean?
-3. (Step 3) The server answers 500. Does `fetch` throw an error?
+3. (Step 3) The server's down for maintenance and sends a 503 with a web page. You go straight to `json()` without looking at `ok`. What happens?
 
 ### Goals
 
@@ -241,6 +241,12 @@ Listen for: No. Many projects use a library such as Zod. You write the shape onc
 **Watch for**
 
 Checking everywhere the data is used. Once, where it comes in, is enough. Checking that an entry is there but not what kind it is. Deciding there's no need because you wrote the back end too. The two sides aren't released at the same moment, so they can still disagree.
+
+### Quick check answers (for the AI only)
+
+1. No. You've only said that it is one.
+2. If it returns `true`, TypeScript treats the value as a `Course`.
+3. `fetch` doesn't throw. The reading does, and all it says is that the JSON makes no sense, not that the server's in trouble. Look at `ok` first.
 
 ### Explain it back
 

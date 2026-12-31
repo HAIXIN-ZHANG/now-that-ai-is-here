@@ -103,9 +103,9 @@ index.html
 
 ### Quick checks
 
-1. (Step 1) Which goes inside the border, padding or margin?
+1. (Step 1) A card has a coloured background, and its words touch the edge. Do you add padding or margin?
 2. (Step 2) How wide is an article with width 300px, padding 20px and a 2px border by default?
-3. (Step 3) How would you centre a column and limit its width?
+3. (Step 3) A column has max-width: 600px and margin: 0 auto. How much is left on each side in a window 800 wide? And in one 500 wide?
 
 ### Goals
 
@@ -155,6 +155,12 @@ Try max-width of 640px on main and margin: 0 auto to share spare space. Space ca
 Ask before moving on: Why not fix the column at 640px?
 
 Listen for: A narrow phone would need sideways scrolling.
+
+### Quick check answers (for the AI only)
+
+1. Padding. It's inside the border, so the colour fills it too. Margin is outside, between the card and its neighbours.
+2. 344 pixels. That's 300, plus 40 for the padding on both sides and 4 for the two borders.
+3. 100 on each side at 800. At 500 there's nothing, because the column takes up the whole width.
 
 ### Explain it back
 

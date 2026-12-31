@@ -174,7 +174,7 @@ export default function App() {
 ### Quick checks
 
 1. (Step 1) Four pieces of state kept separately. Why do combinations that make no sense turn up so easily?
-2. (Step 2) What does a reducer receive, and what does it return?
+2. (Step 2) A reducer writes `state.step = 'sent'` and returns `state`. Why doesn't the page change?
 3. (Step 4) A component has only one switch in it. Does it need `useReducer`?
 
 ### Goals
@@ -245,6 +245,12 @@ Listen for: When there isn't much state and it changes in simple ways. Use a red
 **Watch for**
 
 Writing `state.name = …` in the reducer. Calling the actions `setName` and `setError`, which is only `useState` in different clothes. Write what happened, not what to change. Sending requests in the reducer.
+
+### Quick check answers (for the AI only)
+
+1. Each of them changes by itself, so any mixture is possible. Forget one, and it's sending and failed at the same time.
+2. It handed back the same object, so React thinks nothing's happened. Return a new one, `{ ...state, step: 'sent' }`.
+3. No, `useState` will do. A reducer earns its keep when one thing that happens has to change several values.
 
 ### Explain it back
 

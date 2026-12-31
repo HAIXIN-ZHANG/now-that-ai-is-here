@@ -219,6 +219,12 @@ Listen for: Not necessarily. You can leave it alone and read it all at once on s
 
 Writing `setName(event.value)` in `onChange`, with `target` missing. Using placeholder text instead of a label, so once you've typed something nobody knows what the box is for. Thinking that checking it on the page is enough. The server has to check it again.
 
+### Quick check answers (for the AI only)
+
+1. The box always shows what's in the state, and nothing's changing the state. It needs an `onChange` that does.
+2. No, by `checked`. In `onChange` you read `event.target.checked`.
+3. No. Work it out from what's been filled in. Store it as well, and one day the two won't agree.
+
 ### Explain it back
 
 1. "Controlled". Who controls what?

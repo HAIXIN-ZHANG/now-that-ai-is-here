@@ -134,9 +134,9 @@ The first line says throw it out if it's there, so you can run this file as ofte
 ### Quick checks
 
 1. (Step 1) Seats are stored as text. Sorted from high to low, does 12 or 6 come first?
-2. (Step 2) What's wrong with storing a price as `double precision`?
-3. (Step 3) When you add a row, do you write the number for a `GENERATED ALWAYS AS IDENTITY` column yourself?
-4. (Step 4) The table has three rows. What happens if you add a `NOT NULL` column with no default?
+2. (Step 2) The price column is `numeric(8, 2)` and you write in 99.995. What gets stored?
+3. (Step 3) The table already has rows 1, 2 and 3. You add a course, forget the name and it's refused. You put the name in and try again. What number does it get?
+4. (Step 4) The table hasn't got a single row. Can you add a `NOT NULL` column with no default?
 
 ### Goals
 
@@ -202,9 +202,9 @@ Listen for: No. The table and its data would be gone with no second question. Re
 ### Quick check answers (for the AI only)
 
 1. 6. Text is compared from the first character, and `6` is greater than `1`.
-2. It stores an approximation, and enough of them add up to a visible difference. Use `numeric`, or whole cents as an integer.
-3. No, the database does. It gives an error if you write one in.
-4. The whole statement fails, saying the column contains null values. Give it a default, or allow empty first, fill it in and add the rule after.
+2. 100.00. It keeps two places and rounds the rest, without an error.
+3. 5. The one that was refused had already taken 4, and a number that's been given out isn't taken back.
+4. Yes. There are no old rows that need something put in.
 
 ### Common mistakes (for the AI only)
 

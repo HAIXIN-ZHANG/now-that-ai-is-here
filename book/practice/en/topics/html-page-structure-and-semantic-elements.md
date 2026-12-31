@@ -76,9 +76,9 @@ Use your own empty course-signup folder or create one in a fresh location.
 
 ### Quick checks
 
-1. (Step 1) Do the contents of head appear in the body?
+1. (Step 1) The heading on the page is right, but the browser tab still says Untitled. What do you change?
 2. (Step 2) If divs look just the same, why use main and header?
-3. (Step 3) What belongs inside an article?
+3. (Step 3) A page has three courses and a line that says "Closed on Mondays". What goes in an article?
 
 ### Goals
 
@@ -142,6 +142,12 @@ Put an article in main with four paragraphs. Use English, Sunday at 10, upstairs
 Ask before moving on: Where would another course go?
 
 Listen for: In a separate article.
+
+### Quick check answers (for the AI only)
+
+1. The title, which is in head. The h1 is in body, and the two don't know about each other.
+2. They look the same but don't mean the same. A screen reader can go straight to main, and whoever changes the code can see which part is which.
+3. Each course, in one of its own, because it makes sense by itself. The line about Mondays belongs to the whole page.
 
 ### Explain it back
 

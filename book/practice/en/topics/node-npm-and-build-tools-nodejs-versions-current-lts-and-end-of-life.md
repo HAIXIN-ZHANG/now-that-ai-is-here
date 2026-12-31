@@ -104,8 +104,8 @@ Three projects:
 
 ### Quick checks
 
-1. (Step 1) What does LTS mean?
-2. (Step 2) When a version reaches end of life, does the program stop working at once?
+1. (Step 1) A version has gone from LTS into Maintenance. If a security hole turns up in it, does it still get mended?
+2. (Step 2) A version reached its end of life in April. In June somebody finds a hole that's in every version. Who gets the patch?
 3. (Step 3) How do you find out how new a Node.js a tool needs?
 
 ### Goals
@@ -168,6 +168,12 @@ Listen for: Perhaps a warning when you install, perhaps a syntax error you can't
 **Watch for**
 
 An AI saying from memory what the newest LTS is. Ask it for the link to the official page and check the date yourself. Choosing Current or Alpha for a live project in order to have the newest. Saying "it's running fine, leave it alone" about a version past its end of life.
+
+### Quick check answers (for the AI only)
+
+1. Yes, until its end of life. Only the faults that matter are mended by then, so it's time to choose a day for moving.
+2. Only the versions that are still being looked after. The old one runs on as if nothing had happened, with the hole still in it.
+3. Look at its `engines`, for example with `npm view vite engines`.
 
 ### Explain it back
 

@@ -176,9 +176,9 @@ console.log(sendReceipt(order, options));
 
 ### Quick checks
 
-1. (Step 1) In a very long error, do you start with the first line or the last?
-2. (Step 2) You fix one and a new one turns up. Have you broken something?
-3. (Step 3) How do you get the error to point straight at the line that's wrong?
+1. (Step 1) An error ends with `The types of 'course.teacher' are incompatible between these types.` and then `Property 'email' is missing in type …`. Say what's wrong in one sentence.
+2. (Step 2) There were two errors. You fix one, and now there are three. Is it worse than before?
+3. (Step 3) The error points at `save(order)`, and `order` was made forty lines further up. What do you add, and where?
 
 ### Goals
 
@@ -236,6 +236,12 @@ Listen for: No. That asks it to trust you. It checks far less and the mistakes m
 **Watch for**
 
 Pasting the whole long error to an AI and changing whatever it says. Asking is fine, but fill in the sentence first and compare it with the answer. Covering it with `as any`. Panicking at No overload matches this call. It means the function has several ways to be called and none of them fitted. Start with the one it describes after that, and read it the same way.
+
+### Quick check answers (for the AI only)
+
+1. The `teacher` inside `course` should have an `email`, and it hasn't. The last line says what, and the one above says where.
+2. Not necessarily. It often stops at the first mismatch, so others were waiting behind it. See whether the one you fixed has gone and the new ones are somewhere else.
+3. The type, on the line where `order` is made: `const order: Order = …`. Then the error lands on the entry that's wrong.
 
 ### Explain it back
 

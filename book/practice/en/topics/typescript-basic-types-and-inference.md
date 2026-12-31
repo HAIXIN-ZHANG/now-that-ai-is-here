@@ -163,8 +163,8 @@ console.log(title, seats + 1, open, tags, waiting);
 ### Quick checks
 
 1. (Step 1) `let seats = 10;` has no type written. Does it know what `seats` is?
-2. (Step 2) A variable starts out holding a number. Can it hold text later?
-3. (Step 3) Why is it a good idea to write the type of an empty array?
+2. (Step 2) After `let seats = 10;` you write `seats = '10';`. Does that fit?
+3. (Step 3) You write `const waiting: string[] = [];` and later push a 2. Which line gets the error?
 
 ### Goals
 
@@ -225,6 +225,12 @@ Listen for: It does no harm but it's spare, since it can work that out. Worth wr
 **Watch for**
 
 `String` and `Number` with capitals. Use lower case. Writing `any` to make an error go away, which tells it to stop checking and gets its own topic later. A type on every line, so the code reads like a form.
+
+### Quick check answers (for the AI only)
+
+1. Yes, it's a `number`. It worked that out from the 10.
+2. No. In quotes it's text, however much it looks like a number, and `seats` was noted down as a `number`.
+3. The one with the push. Without the type, the array would have taken the 2 and nobody would have said a word.
 
 ### Explain it back
 

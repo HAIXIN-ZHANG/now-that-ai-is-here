@@ -199,7 +199,7 @@ Run it with `node agent.mjs`.
 ### Quick checks
 
 1. (Step 2) How does the loop know the job is done?
-2. (Step 3) The model asks for a tool that doesn't exist. Should the program stop?
+2. (Step 3) A tool wants a date and the model fills in “next week”. Should the program stop?
 3. (Step 4) Is it enough to limit the number of steps?
 
 ### Goals
@@ -268,7 +268,7 @@ Ask before moving on: What questions can you answer with this trace?
 
 Listen for: Which steps it took, why it moved the booking to Sunday afternoon and at which step it stopped.
 
-Quick checks: 1. The model sends back text and doesn't ask for another tool. 2. No, hand the error back and let it put that right. 3. No. Look at the money, the time and whether it's going round in circles too.
+Quick checks: 1. The model sends back text and doesn't ask for another tool. 2. No, hand back what was wrong and let it put that right. 3. No. Look at the money, the time and whether it's going round in circles too.
 
 Watch for not putting the result back into messages, so it starts from the beginning each time, for asking a person only after it's been done, and for ending quietly at the limit, so the user sees nothing.
 

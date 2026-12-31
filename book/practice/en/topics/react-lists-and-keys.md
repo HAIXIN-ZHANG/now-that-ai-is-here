@@ -136,9 +136,9 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) How do you turn an array into a row of `<li>`s?
+1. (Step 1) `map` goes through five entries, and for two of them you hand back `null`. How many lines are on the page?
 2. (Step 2) When does using the array index as the `key` go wrong?
-3. (Step 3) Where should a `key` come from?
+3. (Step 3) You write `key={Math.random()}`. No two are ever the same, so what's wrong with it?
 
 ### Goals
 
@@ -196,6 +196,12 @@ Listen for: No. It's a new tag every time, so React takes everything apart and s
 **Watch for**
 
 Putting the `key` on an element further in and not on the outer one. Trying to read `props.key` in the component, which you can't. If you need it, pass an `id` as well. Data with no number, so one's made up while drawing. Give it one when the data's made.
+
+### Quick check answers (for the AI only)
+
+1. Three. You still get five things back, but React doesn't draw `null`.
+2. When entries are added at the front or in the middle, deleted or put in another order, and each row has something of its own, such as typed words. The words stay with the position and end up beside somebody else.
+3. It's different every time it's drawn, so React takes every row for a new one and builds it again. Anything typed in a row is gone.
 
 ### Explain it back
 

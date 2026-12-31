@@ -211,8 +211,8 @@ export function CourseList() {
 ### Quick checks
 
 1. (Step 1) The data takes a moment to arrive. Will `getByText` find it?
-2. (Step 2) The server answers 500. Does `fetch` go into `catch`?
-3. (Step 3) You want to see the "Getting the courses" state. Does the test really have to wait five seconds?
+2. (Step 2) The test for a dropped connection passes. Does that prove what the page says when the server answers 503?
+3. (Step 3) "Saving…" is only there for a blink. How can a test be sure to see it?
 
 ### Goals
 
@@ -296,6 +296,12 @@ When there are more APIs to fake, writing it out in every test gets tiresome. Th
 **Watch for**
 
 Calling `render` first and faking it afterwards, when the real `fetch` has already gone out. A `Response` can only be read once. If the component fetches twice, it needs a new one each time: `.mockImplementation(async () => Response.json([…]))`. Forgetting to put it back, so whether this test passes depends on which ran before it.
+
+### Quick check answers (for the AI only)
+
+1. No, it's still waiting at that point. Use `findByText`, which waits.
+2. No. A dropped connection goes into `catch` and a 503 doesn't. It needs a test of its own.
+3. Give it a Promise that you hold the switch to. Look first, and then let it through.
 
 ### Explain it back
 

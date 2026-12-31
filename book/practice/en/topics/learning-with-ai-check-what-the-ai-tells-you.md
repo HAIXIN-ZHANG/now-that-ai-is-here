@@ -105,9 +105,9 @@ If I don't write code, skip step one and use my own example in steps two and thr
 
 ### Quick checks
 
-1. (Step 1) An AI tells you what a piece of code prints. What's the quickest check?
-2. (Step 2) It gave you a link. Why open it?
-3. (Step 3) Does “Are you sure?” count as checking?
+1. (Step 1) An AI says that a command deletes a folder for good. Do you find out by running it?
+2. (Step 2) The link opens, and the page is about the right thing. What do you still look for?
+3. (Step 3) You say, “I think it's 0,” and the AI says you're right. What's that worth?
 
 ### Goals
 
@@ -157,6 +157,12 @@ Not every sentence needs checking. Start with what it costs to be wrong. The six
 Ask before moving on: Which of the six could you leave unchecked?
 
 Listen for: Any choice with a reason why being wrong would do no harm.
+
+### Quick check answers (for the AI only)
+
+1. Not on a folder you need. Read the official documentation, or try it on an empty one you've made for the purpose.
+2. The sentence itself, how sure it sounds, and which year it's from.
+3. Not much. It may only be agreeing with you, and nobody's run the line. Run it.
 
 ### Explain it back
 

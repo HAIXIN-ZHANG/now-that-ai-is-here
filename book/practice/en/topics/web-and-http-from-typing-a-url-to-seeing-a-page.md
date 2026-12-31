@@ -139,9 +139,9 @@ No code needed. Keep a browser and a terminal open. We'll practise on https://de
 
 ### Quick checks
 
-1. (Step 1) In an address, what's the part after ? for, and the part after #?
-2. (Step 2) What does DNS do?
-3. (Step 3) Does opening one page send just one request?
+1. (Step 1) In `https://shop.example.com/search?q=mint#page2`, which part does the server never get to see?
+2. (Step 2) You type an IP address into the address bar, and not a name. Is DNS needed?
+3. (Step 3) The HTML mentions one stylesheet and three pictures. How many requests is that at least, the first time you open it?
 
 ### Goals
 
@@ -190,6 +190,12 @@ The browser gets the HTML first, finds it also needs styles, pictures and script
 Ask before moving on: If a picture is very slow, can the text appear first? Why?
 
 Listen for: Usually. The HTML arrived first, and the picture was asked for separately afterwards.
+
+### Quick check answers (for the AI only)
+
+1. `#page2`. That's the browser's own note about where on the page to go. `?q=mint` is sent along, as a condition for the server.
+2. No. DNS turns a name into the machine's address, and you've already got that.
+3. Five: the page, the stylesheet and the three pictures. Often there's one more, for the icon on the tab.
 
 ### Explain it back
 

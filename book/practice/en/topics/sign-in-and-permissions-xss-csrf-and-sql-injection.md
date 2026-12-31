@@ -226,7 +226,7 @@ Only try these things on this file. Trying them on other people's sites may be a
 
 ### Quick checks
 
-1. (Step 1) Why can't you stop SQL injection by deleting quote marks?
+1. (Step 1) You look up a flower by its number with `'… where id = ' + id`. There isn't a quote mark in it. Can it still be injected?
 2. (Step 2) In whose browser does the XSS code run?
 3. (Step 3) The villain never got the cookie. Why does CSRF work all the same?
 
@@ -312,6 +312,12 @@ Listen for: Going into the database, going into a page, and on getting a request
 **Watch for**
 
 Deleting every `<` as it comes in. An ordinary person who writes `3 < 5` loses theirs too, and it'll still leak somewhere else. Using parameters, but joining in the name of a table or of the field to sort by. Those can't be parameters, and have to be chosen from your own list. Thinking there's no XSS because the front end uses React, when `javascript:` in an `href` and `dangerouslySetInnerHTML` can still go wrong. Opening CORS to everybody, with cookies as well, to make the front end "work".
+
+### Quick check answers (for the AI only)
+
+1. Yes. Type `1 or 1=1` for the number and the whole table comes out. Use a parameter.
+2. In the browser of everyone who opens that page, signed in as themselves.
+3. The request comes from the user's own browser, and that sends the cookie along by itself.
 
 ### Explain it back
 

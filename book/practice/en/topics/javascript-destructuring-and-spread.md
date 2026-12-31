@@ -164,9 +164,9 @@ console.log(name, seats);
 
 ### Quick checks
 
-1. (Step 1) What does const { name, seats } = course do?
-2. (Step 2) Can you destructure right in a function's parameters?
-3. (Step 3) What's the capacity in { ...course, seats: 20 }?
+1. (Step 1) You write const { name, seats } = course, and later course.seats becomes 5. Does your seats change too?
+2. (Step 2) The function is show({ name, seats }), and somebody calls show('English', 12). What's in seats?
+3. (Step 3) course has 12 seats. What's the capacity in { seats: 20, ...course }?
 
 ### Goals
 
@@ -215,6 +215,12 @@ The same three dots on the right-hand side are spread. State the task only. When
 Ask before moving on: Write { seats: 20, ...course } instead. What's the capacity?
 
 Listen for: 10. The spread comes later and covers the 20 again.
+
+### Quick check answers (for the AI only)
+
+1. No. You took the number out, and yours stays as it was.
+2. undefined, and there's no error. It wants one object, so write show({ name: 'English', seats: 12 }).
+3. 12. Whatever's written later covers what came before, and this time that's the old course.
 
 ### Explain it back
 

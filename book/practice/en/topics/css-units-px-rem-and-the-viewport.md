@@ -131,9 +131,9 @@ article { height: 120px; border: 2px solid #ccc; padding: 16px; }
 
 ### Quick checks
 
-1. (Step 1) How big is `1rem`? Who decides?
-2. (Step 2) `width: 50%` is half of what?
-3. (Step 3) How high is `100vh`?
+1. (Step 1) Somebody sets their browser's font size to 20. How big is `1.5rem`? And `18px`?
+2. (Step 2) A card with `width: 50%` is in a column 400 wide, on a screen 1200 wide. How wide is the card?
+3. (Step 3) Something with `height: 50vh` is inside a box 300 high, in a window 800 high. How high is it?
 
 ### Goals
 
@@ -181,6 +181,12 @@ When the text grows, a fixed height can't hold it and the text runs out of the b
 Ask before moving on: Should the 2px border become rem too?
 
 Listen for: No need. A border's thickness doesn't affect reading, so px suits it. No unit is superior. It depends on what should change with what.
+
+### Quick check answers (for the AI only)
+
+1. 30, because `rem` goes by the font size of the root, which is 20 here. `18px` stays at 18.
+2. 200. It's half of the layer outside it, not half of the screen.
+3. 400. `vh` goes by the window, whatever's around it.
 
 ### Explain it back
 

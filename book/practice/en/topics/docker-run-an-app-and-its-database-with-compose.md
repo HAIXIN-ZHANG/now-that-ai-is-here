@@ -303,10 +303,10 @@ Add a `.dockerignore` with three lines, `.env`, `.venv` and `node_modules`. In b
 
 ### Quick checks
 
-1. (Step 1) The app connects to `localhost` from inside a container. Who does it reach?
-2. (Step 2) You've written `depends_on: [db]`. Is the database certain to accept connections when the app starts?
-3. (Step 3) Does `docker compose down` delete volumes that have a name? What about with `-v`?
-4. (Step 4) Which line in `docker system df` can't you get back once it's deleted?
+1. (Step 1) The app runs straight on your computer and the database is in Compose. The app calls `db`. Will it find it?
+2. (Step 2) The database has a `healthcheck`, and the app only says `depends_on: [db]`. Does it wait for the check to pass?
+3. (Step 3) You've changed `init.sql` and want it to run again, but you want to keep the data. Will `down -v` do?
+4. (Step 4) The disk's full, and the biggest volume is one you don't recognise. Do you delete it first?
 
 ### Goals
 
@@ -402,10 +402,10 @@ Listen for: Volumes. Images and the cache can be made again. What's in a volume 
 
 ### Quick check answers (for the AI only)
 
-1. The app's own container, and there's no database in there.
-2. No. It only guarantees it's started first. It needs a health check too.
-3. No. With `-v` it does, and doesn't ask.
-4. The one for volumes.
+1. No. That name only means something on Compose's own little network, and the app isn't on it.
+2. No. It goes on as soon as the database's container has started. It needs `condition: service_healthy` as well.
+3. No, the data would go too. Make the change in the database itself.
+4. Not yet. Find out whose it is. Start with the images and the cache, because those you can get back.
 
 ### Common mistakes (for the AI only)
 
@@ -424,4 +424,4 @@ For the AI only: A `compose.yaml`, a `.env.example` with no values, and `docker 
 
 ### Next
 
-Stop here for now. That's all of the Docker list. Once you've built an image, who's going to check it and publish it for you every time? Go to “Check every push automatically”, the first topic in CI/CD.
+Nginx at the front desk. Both containers are open, so who do people from outside meet first?

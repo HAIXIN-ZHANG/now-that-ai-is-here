@@ -160,9 +160,9 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) You can't write `if` in JSX's curly brackets. What do you use to choose one of two?
+1. (Step 1) You write `{open ? 'Open' : null}`, and `open` is false. What's on the page?
 2. (Step 2) What does `{waiting && <p>…</p>}` show when `waiting` is 0?
-3. (Step 3) When the whole card is different, where's the clearest place to decide?
+3. (Step 3) The component starts with `if (cancelled) return …`. Does the code below that still have to think about cancelled ones?
 
 ### Goals
 
@@ -220,6 +220,12 @@ Listen for: Deciding outside is usually clearer, because you can see in `App` wh
 **Watch for**
 
 Using `courses.length && …`, which gives a 0 when the list is empty. Three layers of `? :`. Hiding the button and thinking nobody can sign up now. The server has to check as well.
+
+### Quick check answers (for the AI only)
+
+1. Nothing. React doesn't draw `null`. If it's something or nothing, `&&` is shorter.
+2. A 0. The left side doesn't hold, so `&&` hands over the 0 itself, and React draws numbers. Write `waiting > 0 && …`.
+3. No. A cancelled one has already gone back by then, so what comes after only deals with the others.
 
 ### Explain it back
 

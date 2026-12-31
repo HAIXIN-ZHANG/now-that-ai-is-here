@@ -221,9 +221,9 @@ Run `cd seed`, then `psql -f seed.sql` to make the tables, then `node --test`.
 
 ### Quick checks
 
-1. (Step 1) The tests go red the second time. Is the program broken?
-2. (Step 2) When you wipe up with a transaction, why does it end in `ROLLBACK`?
-3. (Step 4) Why should tests have a different database?
+1. (Step 1) You drop the tables and build them again before every run. Can two tests in the same run still get in each other's way?
+2. (Step 2) You roll back, then save another row. Does it get the ID that was just given up?
+3. (Step 4) The check says “let it through if the name ends in `test`”. The database is called `contest`. Does it get through?
 
 ### Goals
 
@@ -299,9 +299,9 @@ To tidy up, I can keep the test database for next time. If I don't want it, chec
 
 ### Quick check answers (for the AI only)
 
-1. No. The data from last time is still there and it clashed.
-2. So nothing's left. Take it back, and the database is as if the test had never run.
-3. Tests add and delete all over the place. They mustn't touch the one for development, let alone the live one.
+1. Yes. What the first one saves, the second one sees. Each test has to wipe up after itself.
+2. No. Once a number's been handed out it isn't taken back. That's why a test never has an ID typed into it.
+3. Yes, it really does end in those four letters. Check for the underscore in front as well, `_test`.
 
 ### Common mistakes (for the AI only)
 
@@ -318,4 +318,4 @@ For the AI only: It's telling us either that the data isn't looked after, or tha
 
 ### Next
 
-Document or relational, how to choose. You can store things without tables, too.
+Prisma. How the tables should look goes in one file, and it drafts the changes for you to read.

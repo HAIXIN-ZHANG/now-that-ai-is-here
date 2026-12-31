@@ -138,8 +138,8 @@ Run node server.mjs and open http://localhost:3000 in a browser. After a change,
 
 ### Quick checks
 
-1. (Step 1) Who issues a cookie, who keeps it and who brings it back?
-2. (Step 2) What does HttpOnly protect against?
+1. (Step 1) A small program signs in with `fetch` in Node.js, and on its next request the server doesn't know it. What would a browser have done?
+2. (Step 2) Bad code gets into a page, and the sign-in cookie has `HttpOnly`. What can't it do, and what can it still do?
 3. (Step 3) Could you put role=teacher in a cookie and use that to decide who's a teacher?
 
 ### Goals
@@ -190,6 +190,12 @@ We're making an unsafe one on purpose to watch it be fooled. The user holds the 
 Ask before moving on: Nobody can guess the ID, but someone copies it. What then?
 
 Listen for: They can act as you. That's why it needs HttpOnly, Secure and an expiry time, and why signing out must cancel it on the server too.
+
+### Quick check answers (for the AI only)
+
+1. Kept the cookie from `Set-Cookie` and brought it back by itself. In Node.js nobody does that for you.
+2. It can't read the cookie and carry it off. But it can still send requests from that page, and the cookie goes along with them.
+3. No. Whoever's at the browser can change it. Put in only a number nobody can guess, and keep who it belongs to on the server.
 
 ### Explain it back
 

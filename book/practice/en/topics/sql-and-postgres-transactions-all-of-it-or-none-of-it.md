@@ -143,9 +143,9 @@ UPDATE tx_signups SET course_id = 2 WHERE id = 1;
 ### Quick checks
 
 1. (Step 1) Three statements run separately and the middle one fails. Is the first one's change still there?
-2. (Step 2) There's been an error in a transaction and you type `COMMIT`. Do the statements that worked get committed?
-3. (Step 3) Can you see a change somebody else hasn't committed?
-4. (Step 4) You look up how many are left, then take one off, with `BEGIN` and `COMMIT` around it. Can two people at once oversell it?
+2. (Step 2) Three statements are tied together, and the middle one answers `UPDATE 0`. You type `COMMIT`. Do the other two count?
+3. (Step 3) You've changed the row for English and haven't committed. A colleague wants to change the row for Maths. Do they have to wait for you?
+4. (Step 4) The statement only takes one off. It doesn't say “if there's a place left”, and the table has no `CHECK`. Two people go for the last place at once. What's left?
 
 ### Goals
 
@@ -226,9 +226,9 @@ Listen for: This table has a `CHECK`, so going below zero is an error and it can
 ### Quick check answers (for the AI only)
 
 1. Yes. It had already counted.
-2. No. It answers `ROLLBACK` and undoes them all.
-3. No. You see what was last committed.
-4. Yes. By default both can see the number from before either took one off. Put the check and the subtraction in one statement, or lock the row first.
+2. Yes. Touching no rows isn't an error, so nothing's undone for you. You have to notice it and `ROLLBACK` yourself.
+3. No. The lock is only on the row you changed.
+4. Minus one. The two queue up, one takes one off and then so does the other, and nobody asks whether there's enough.
 
 ### Common mistakes (for the AI only)
 

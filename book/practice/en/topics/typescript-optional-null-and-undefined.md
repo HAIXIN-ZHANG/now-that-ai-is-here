@@ -183,9 +183,9 @@ for (const student of students) console.log(student.name, lastDigits(student));
 
 ### Quick checks
 
-1. (Step 1) How do `phone?: string` and `cancelledAt: string | null` differ?
-2. (Step 2) Do `??` and `||` give the same result for empty text, `''`?
-3. (Step 3) Does adding `!` after a name make it check once more?
+1. (Step 1) You make an object and don't mention `cancelledAt` at all. Is that reported if the type says `cancelledAt: string | null`? And if it says `cancelledAt?: string`?
+2. (Step 2) `const label = note ?? 'No note'`, and `note` is `''`. What's in `label`?
+3. (Step 3) You write `seats.find(…)!.price`, and there's no such seat. Who notices, the inspector or the program?
 
 ### Goals
 
@@ -247,6 +247,12 @@ Listen for: When you really are certain and can write down why. Usually an `if` 
 **Watch for**
 
 Adding `!` the moment it says possibly undefined. Putting a question mark on every entry to save effort, which means checking at every use. Testing with `if (student.phone)`, which shuts out empty text as well without anyone noticing.
+
+### Quick check answers (for the AI only)
+
+1. Yes with the first, because it has to be there, even if it's only `null`. No with the second, because the question mark says it can be left out.
+2. The empty text. `??` only steps in for `null` and `undefined`. With `||` you'd have got `'No note'`.
+3. The program, by falling over. The `!` checks nothing. It only tells the inspector not to ask.
 
 ### Explain it back
 

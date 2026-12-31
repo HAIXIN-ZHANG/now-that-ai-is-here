@@ -143,9 +143,9 @@ A real site finds out who you are when you sign in. For practice, whoever is nam
 
 ### Quick checks
 
-1. (Step 1) Roughly whose problem is a code starting with 4, and one starting with 5?
-2. (Step 2) Which code is for not signed in, and which for signed in but not allowed?
-3. (Step 3) If the code itself fails, should the user see the original error?
+1. (Step 1) You've never met `422` or `502`. Roughly whose problem is each of them?
+2. (Step 2) Somebody from sales signs in and opens the page with everyone's pay. Which code do they get? And if they hadn't signed in?
+3. (Step 3) The page shows `connect ECONNREFUSED 10.0.0.5:5432`. What should it say, and where does that line belong?
 
 ### Goals
 
@@ -193,6 +193,12 @@ Open /courses/2 as teacher and look at the server's terminal. An error nobody ca
 Ask before moving on: Should a Maths course without a teacher give a 500?
 
 Listen for: No. That's a normal situation and “teacher to be confirmed” covers it. Keep 500 for errors you really didn't expect.
+
+### Quick check answers (for the AI only)
+
+1. `422` starts with 4, so look at what was sent. `502` starts with 5, so it's on the server's side.
+2. 403, because it knows who they are and this isn't theirs to see. Without signing in, 401.
+3. Something like "Something went wrong on our side". The line belongs in your own logs, because it tells strangers what you run and where.
 
 ### Explain it back
 

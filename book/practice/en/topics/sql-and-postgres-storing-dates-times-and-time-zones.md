@@ -126,10 +126,10 @@ Run `psql -f time.sql`. The school is in Melbourne, which is on daylight saving 
 
 ### Quick checks
 
-1. (Step 1) Does `timestamptz` store the time zone you were in?
-2. (Step 2) Do you write the zone as `+11` or `Australia/Melbourne`? Why?
+1. (Step 1) On the same day, one row stores `10:00+10` and another `08:00+08`, both as `timestamptz`. Are they equal if you compare them with `=`?
+2. (Step 2) A session at 10 in the morning in Melbourne on 10 July was stored as `2027-07-10 10:00+11`. What time does somebody in Melbourne see?
 3. (Step 3) For “signups on 6 February”, what's wrong with `BETWEEN` midnight on the 6th `AND` midnight on the 7th?
-4. (Step 4) There's a session every Saturday at ten. Is the next one this one plus 168 hours?
+4. (Step 4) Perth doesn't change its clocks. For a session there every Saturday at ten, will adding 168 hours go wrong?
 
 ### Goals
 
@@ -199,10 +199,10 @@ Listen for: Daylight saving rules change. With the day, the clock time and the c
 
 ### Quick check answers (for the AI only)
 
-1. No. It keeps the moment in UTC and converts when it shows it.
-2. The city. `+11` is only right during daylight saving. The city's name brings the rules for both halves of the year.
+1. Yes, they're the same instant. It doesn't keep which zone you wrote.
+2. 9. Melbourne is `+10` in July, so the number that was typed in is an hour out.
 3. It includes the far end, so a signup at exactly midnight on the 7th is counted on two days.
-4. Not in a week when the clocks change. Add to the date and leave the clock time alone.
+4. Not as things are. But people make the rules, and if Perth ever changes its clocks it will. Store the date, the clock time and the city all the same.
 
 ### Common mistakes (for the AI only)
 

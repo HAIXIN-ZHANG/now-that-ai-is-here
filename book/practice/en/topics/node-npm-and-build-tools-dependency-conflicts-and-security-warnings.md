@@ -174,7 +174,7 @@ It doesn't matter if I don't know React. `react` and `react-dom` are two package
 ### Quick checks
 
 1. (Step 1) The error says `peer react@"^18.3.1"`. Who wants whom?
-2. (Step 2) It installed with `--legacy-peer-deps`. Is the problem solved?
+2. (Step 2) A colleague puts `legacy-peer-deps=true` in `.npmrc`, and from then on nothing complains when you install. Is that all right?
 3. (Step 4) `npm audit` says there's a critical vulnerability. Does it have to be fixed tonight?
 
 ### Goals
@@ -249,6 +249,12 @@ What comes first: something users can reach and that's serious gets fixed first.
 **Watch for**
 
 Pasting the whole red block to an AI and adding `--force` when it says so. Seeing "0 vulnerabilities" and calling the program safe. It only knows about published problems in packages, and can't see holes you wrote yourself. Seeing a long list and ignoring the lot. Look at the serious ones at the very least.
+
+### Quick check answers (for the AI only)
+
+1. The `react-dom` being installed wants `react` to be version 18.
+2. No. What didn't fit still doesn't fit. It's just stopped telling you.
+3. Not always. See whether you use that part and whether anyone outside can reach it, and then decide what comes first.
 
 ### Explain it back
 

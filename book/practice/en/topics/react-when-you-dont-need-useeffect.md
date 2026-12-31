@@ -204,8 +204,8 @@ During development, anything printed inside a component appears twice each time,
 
 ### Quick checks
 
-1. (Step 1) What's bad about using an Effect to store a value that can be worked out?
-2. (Step 2) "Click to sign up and an email goes out." Where do you write that?
+1. (Step 1) An Effect watches the list and the search box, and stores what matches in state. How would you do it without the Effect?
+2. (Step 2) An Effect sends the email whenever `signed` is true. After a refresh, `signed` is read back in as true. What happens?
 3. (Step 4) Does fetching data from a server count as syncing with the outside?
 
 ### Goals
@@ -277,6 +277,12 @@ Listen for: Filtering is worked out directly. Offline is an Effect. "Deleted" go
 **Watch for**
 
 A relay of Effects, where the first sets off the second and the second changes the third, and nobody can say in what order. When state changes, using an Effect to tell the component above. That should be done together in the click. AI is very fond of writing `useEffect`. Every time you see one, ask who it's syncing with.
+
+### Quick check answers (for the AI only)
+
+1. Work out what matches above the `return`. The page gets drawn once less, and the old matches don't flash up first.
+2. Another email goes out, and nobody clicked. It should be sent from the click function, because the click is the reason for it.
+3. Yes, the server's outside. But you have to see to answers that come back in the wrong order, and to ones that fail.
 
 ### Explain it back
 

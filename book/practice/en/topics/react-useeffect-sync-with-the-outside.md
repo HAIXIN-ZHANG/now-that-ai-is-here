@@ -150,9 +150,9 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) What sort of thing needs to go in an Effect?
+1. (Step 1) You want a name shown in capitals. Does that need an Effect?
 2. (Step 2) Why does the timer move twice a second?
-3. (Step 3) Going from English to Maths, does it disconnect first or connect first?
+3. (Step 3) The course is the only thing on the list, and you press a button that changes something else. Does it disconnect and connect again?
 
 ### Goals
 
@@ -211,6 +211,12 @@ Listen for: Together, every sign-up changes `left`, and it would disconnect and 
 **Watch for**
 
 Leaving one out of the dependencies, so it goes on using the old value. `npm run lint` warns you. Find out why first and then fix it, and don't just switch the warning off. Treating an Effect as "what to do after a click". What comes from a click goes in the click. Changing state in an Effect that has the same state in its dependencies, so it goes round and round.
+
+### Quick check answers (for the AI only)
+
+1. No, there's nobody outside. Work it out while drawing, with `name.toUpperCase()`. An Effect is for keeping something outside React in step.
+2. During development it's put in, taken out and put in again. Nobody stopped the first timer, so there are two.
+3. No. The component's drawn again, but nothing on the list has changed, so the Effect's left alone.
 
 ### Explain it back
 

@@ -145,7 +145,7 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) Where does a component get what's written between its opening and closing tags?
+1. (Step 1) You write `<Card title="Maths" />`, and it closes itself. What's `children` inside `Card`?
 2. (Step 2) A frame has two places for different contents. What do you do?
 3. (Step 3) A component has ten props that switch things on and off. What does that tell you?
 
@@ -207,6 +207,12 @@ Listen for: When there are only a few fixed choices, such as large and small, or
 **Watch for**
 
 Writing `<Panel children={...} />`. It works, but it's easier to read in the middle. Making a component out of a `div` for the sake of one heading. Writing text into the frame that only suits one course.
+
+### Quick check answers (for the AI only)
+
+1. `undefined`, because there was nothing in between. React draws nothing there, and there's no error.
+2. Add another prop and hand it a piece of JSX. `children` only looks after one of the places.
+3. It's looking after too much. Leave a gap, and let whoever uses it put the contents in.
 
 ### Explain it back
 

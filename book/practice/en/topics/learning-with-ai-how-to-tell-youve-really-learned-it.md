@@ -74,9 +74,9 @@ Use the topic I finished most recently. Nothing new. Have me open an empty file 
 
 ### Quick checks
 
-1. (Step 1) Why isn't following something the same as being able to do it?
-2. (Step 2) What does redoing it with one thing changed show?
-3. (Step 3) When's the best time to try again, straight away or in a few days?
+1. (Step 1) You close the answer and write it yourself. You know you want small letters, but not how toLowerCase is spelt. Do you go back to the beginning?
+2. (Step 2) You can write a loop that adds up prices. Which small change would show whether you understood it?
+3. (Step 3) On Monday it took you five minutes, and on Thursday it took eight. Have you got worse?
 
 ### Goals
 
@@ -124,6 +124,12 @@ The sentence I can't finish is the part I haven't thought through. Play someone 
 Ask before moving on: If you get stuck in the same place next time, what will you do differently?
 
 Listen for: Any workable change, such as a smaller piece, another example, a person to ask or the topic before it.
+
+### Quick check answers (for the AI only)
+
+1. No, look up the spelling. You go back when you don't know what's supposed to happen next.
+2. Adding up only the ones over ten dollars, for example. If you know which line to change and why, you've understood it.
+3. No. On Thursday you had to dig it out of your memory, and that's what makes it stay.
 
 ### Explain it back
 

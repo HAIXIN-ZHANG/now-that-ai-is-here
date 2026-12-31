@@ -191,7 +191,7 @@ Run `node --watch validate.js`. When you change something and save, it runs agai
 
 ### Quick checks
 
-1. (Step 1) The web page has checked it already. Why does the server have to check it again?
+1. (Step 1) The box on the page only takes whole numbers from 1 to 5. Can the server still be sent a `-3`?
 2. (Step 2) What do `parse` and `safeParse` each do when something's wrong?
 3. (Step 4) An extra `paid` was handed in. What does `z.object` do with it by default?
 
@@ -277,6 +277,12 @@ Listen for: Use `z.strictObject`.
 **Watch for**
 
 Putting "are there enough places?" in the schema as well. That depends on how many are left now. It's a business rule, and comes after the check on the shape. Using `z.coerce.number()` on every bit of text you see. In JSON, text and numbers can be told apart, so if it's handed in wrong, send it back. What comes from an address is what needs converting. Writing `z.string().email()` from an old guide. In Zod 4 the advice is to write `z.email()`.
+
+### Quick check answers (for the AI only)
+
+1. Yes. Somebody can send a request without ever opening the page. The check on the page is there to help people, and the one on the server is the one that counts.
+2. `parse` throws an error. `safeParse` doesn't. It gives you a result, and you look at `success` yourself.
+3. It leaves it out of the checked one, `result.data`, and doesn't complain. The one that was handed in still has it.
 
 ### Explain it back
 

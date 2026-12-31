@@ -99,8 +99,8 @@ index.html
 ### Quick checks
 
 1. (Step 1) Should you use h2 just to make text larger?
-2. (Step 2) When would you use ol rather than ul?
-3. (Step 3) Where does href="#english" take you?
+2. (Step 2) A recipe has a list of things to buy and a list of what to do. Which gets ul and which gets ol?
+3. (Step 3) A link says href="www.w3.org", without the https:// at the front. Where does it go?
 
 ### Goals
 
@@ -151,6 +151,12 @@ Try `id="english"` on the article and `<a href="#english">English</a>` in the li
 Ask before moving on: What happens with href="www.example.com"?
 
 Listen for: It's a relative path. Use the full https:// address.
+
+### Quick check answers (for the AI only)
+
+1. No. The number says how far in a heading belongs. Make text bigger with CSS.
+2. The shopping gets ul, because any order will do. The steps get ol, because they have to be done in turn.
+3. To a file called www.w3.org next to your own page, and there isn't one. Without https:// the browser starts from where the page is.
 
 ### Explain it back
 

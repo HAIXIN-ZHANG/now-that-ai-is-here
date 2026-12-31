@@ -134,9 +134,9 @@ if (left > 0) {
 
 ### Quick checks
 
-1. (Step 1) How does an if, else if, else chain decide where to stop?
+1. (Step 1) The first test is if (seats > 0), and the next is else if (seats > 10). When does the second branch run?
 2. (Step 2) Compare '0' == 0 with '0' === 0. What do they return?
-3. (Step 3) Which values act like false in a condition?
+3. (Step 3) Does the text '0' count as true or false in an if? And the text 'false'?
 
 ### Goals
 
@@ -187,6 +187,12 @@ Zero and an empty string are falsy. Compare with undefined explicitly instead of
 Ask before moving on: What goes wrong with seats or ten using the logical OR operator?
 
 Listen for: A full course gains ten imaginary places.
+
+### Quick check answers (for the AI only)
+
+1. Never. Anything over 10 is over 0 as well, so the first branch takes it. Put the narrower test first.
+2. The first is true and the second is false. === doesn't change either side before it compares.
+3. Both count as true. Any text with something in it does. Only the empty string counts as false.
 
 ### Explain it back
 

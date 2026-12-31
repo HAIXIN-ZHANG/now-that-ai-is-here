@@ -143,10 +143,10 @@ jobs:
 
 ### Quick checks
 
-1. (Step 1) You delete a secret from the workflow file and commit again. Is it safe now?
-2. (Step 2) The log swaps a secret for `***`. So is it fine to print it?
-3. (Step 3) A colleague can push branches to the repository. Can they get at its Secrets?
-4. (Step 4) A secret's got out. Do you delete the log first or change the key first?
+1. (Step 1) A key was only ever pushed on one branch. It never got into `main`, and the branch has been deleted. Has it leaked?
+2. (Step 2) To track something down, you print just the first four characters of the key. Do they turn into `***`?
+3. (Step 3) Only `main` can use the `production` environment. Somebody merges a change into `main` that prints the key. Does the environment stop it?
+4. (Step 4) The new key's in and the log that showed the old one is gone. The old one hasn't been cancelled. What's missing?
 
 ### Goals
 
@@ -234,10 +234,10 @@ Last, delete the fake key in `production` and the `side-door` branch. `secret.ym
 
 ### Quick check answers (for the AI only)
 
-1. No, it's still in Git's history. Cancel it and get a new one.
-2. No. It only covers up that exact string. Change its shape and it doesn't.
-3. Yes, because they can change the workflow. Use an environment limited by branch to stop that.
-4. Change the key.
+1. Yes. It was pushed, so somebody may have it. Cancel it and get a new one.
+2. No, it looks for the whole string. Four characters out is still a leak.
+3. No. That's why somebody should read a change before it goes into `main`.
+4. The step that matters most. The old key still works, so whoever has it can still get in.
 
 ### Common mistakes (for the AI only)
 

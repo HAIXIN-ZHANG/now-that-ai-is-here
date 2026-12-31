@@ -203,9 +203,9 @@ console.log('Enrolled', course.signed);
 
 ### Quick checks
 
-1. (Step 1) After throw, do the next few lines still run?
-2. (Step 2) After catch has dealt with an error, does the program carry on?
-3. (Step 3) What's wrong with leaving catch empty?
+1. (Step 1) When the course is full, a function throws. The next line adds the name to the list. The course is full. Is the name on the list?
+2. (Step 2) The line that prints "Signed up" comes after the whole try...catch. Signing up fails and is caught. What gets printed?
+3. (Step 3) Your catch says "The course is full" for every error. Then you misspell a variable inside the try. What do people see?
 
 ### Goals
 
@@ -256,6 +256,12 @@ There are two kinds of failure. One is expected, such as a full course. The othe
 Ask before moving on: Why not just check whether error.message says Full?
 
 Listen for: The wording may change or be translated. The mark won't.
+
+### Quick check answers (for the AI only)
+
+1. No. The function ended at throw and never got to that line.
+2. "Signed up", all the same. Once it's caught, the program carries on below. Put that line inside the try.
+3. "The course is full", which isn't true, and nobody goes looking for the mistake. Throw on any error you don't know.
 
 ### Explain it back
 

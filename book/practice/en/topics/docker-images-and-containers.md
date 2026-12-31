@@ -103,8 +103,8 @@ Then start a list of the containers you make. `docker run -d` prints a long stri
 
 1. (Step 1) Why is the same `docker run` so much faster the second time?
 2. (Step 2) You make a file in one container. Can another container from the same image see it?
-3. (Step 3) Are the files inside still there after `docker stop`? And after `docker rm`?
-4. (Step 3) `docker run -d` worked, but it isn't in `docker ps`. What's going on?
+3. (Step 3) You start a container with `docker run --rm`, write a list inside it, and then `docker stop` it. Can you `docker start` it again to get the list?
+4. (Step 3) A container's main process is `sleep 60`. Two minutes later, is it still in `docker ps`?
 
 ### Goals
 
@@ -171,8 +171,8 @@ Listen for: Yes, it just downloads again. What's really gone is anything you did
 
 1. The image is on the computer already and doesn't need downloading.
 2. No. Each has its own files.
-3. After stopping, yes. After removing, no.
-4. Its main process has finished or failed. Look with `docker ps -a` and `docker logs`.
+3. No. With `--rm` it's cleared away as soon as it stops, and the list goes with it.
+4. No. It finished what it had to do, so the container stopped. Without `--rm` you can still see it in `docker ps -a`.
 
 ### Common mistakes (for the AI only)
 

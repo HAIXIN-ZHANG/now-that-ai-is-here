@@ -154,8 +154,8 @@ Run `psql -f seed.sql`. It throws away the old `signups` and `courses` first and
 ### Quick checks
 
 1. (Step 1) Why won't `WHERE price > avg(price)` work?
-2. (Step 2) The list after `NOT IN` has a `NULL` in it. What happens?
-3. (Step 3) You named a small table with `WITH`. Can the next statement use it?
+2. (Step 2) The list after `NOT IN` hasn't got a single row in it. How many rows do you get?
+3. (Step 3) In `WITH a AS (…), b AS (…)`, can `a` use `b`?
 4. (Step 4) For “average income per course”, do you count a course nobody's in?
 
 ### Goals
@@ -242,8 +242,8 @@ Listen for: It depends on the question. For every course on offer, Physics count
 ### Quick check answers (for the AI only)
 
 1. While `WHERE` is going through the rows there's no average yet. Work it out first in a subquery.
-2. You get no rows at all. Use `NOT EXISTS`.
-3. No, it only exists in this one.
+2. All of them. There's nothing to keep out, so every row counts as not on the list.
+3. No. Only a later one can use an earlier one.
 4. It depends what's being asked, so find out. Counting it brings the average down.
 
 ### Common mistakes (for the AI only)

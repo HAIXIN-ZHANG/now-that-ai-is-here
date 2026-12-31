@@ -151,7 +151,7 @@ Run `psql -f seed.sql`. It throws away the old `signups` and `courses` first and
 
 1. (Step 1) Nobody's in Physics. Do you see it after a `JOIN`?
 2. (Step 2) In `FROM a LEFT JOIN b`, which table keeps every one of its rows?
-3. (Step 3) What happens if you filter the right-hand table with `WHERE` after a `LEFT JOIN`?
+3. (Step 3) `courses` is on the left of a `LEFT JOIN`, and after it comes `WHERE courses.price > 100`. Does that line drop a course because nobody's in it?
 4. (Step 4) A course has two signups. After joining, how many rows does it take up?
 
 ### Goals
@@ -216,7 +216,7 @@ Listen for: No. There's no error and it isn't a silly number. So look at the num
 
 1. No. Only what's in both stays.
 2. `a`, the one in front.
-3. Rows with no match on the right are dropped, so you might as well not have used `LEFT JOIN`. If the condition is about what makes a pair, put it in `ON`.
+3. No. It looks at the course's own price, and that isn't empty. Anything over 100 stays, with or without signups.
 4. Two.
 
 ### Common mistakes (for the AI only)

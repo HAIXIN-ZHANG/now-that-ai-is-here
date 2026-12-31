@@ -78,9 +78,9 @@ Nothing to prepare. We'll start with an empty terminal.
 
 ### Quick checks
 
-1. (Step 1) How do you find your current folder?
-2. (Step 2) How do you move up one level?
-3. (Step 3) Does mkdir take you into the new folder?
+1. (Step 1) ls shows none of the files you expected. How do you find out whether you're in the right folder?
+2. (Step 2) You're in practice/Film Club/tickets and you want to be in practice. What do you type?
+3. (Step 3) You type mkdir photos and then mkdir june. Is june inside photos?
 
 ### Goals
 
@@ -130,6 +130,12 @@ Start with `cd ~` and check. Try `mkdir course-signup`. If it exists inspect it 
 Ask before moving on: How will you get back tomorrow?
 
 Listen for: `cd ~/course-signup`, then `pwd`.
+
+### Quick check answers (for the AI only)
+
+1. Type pwd. It gives the whole address of the folder you're in.
+2. cd .. twice, or cd ../.. once.
+3. No, they're side by side. mkdir doesn't take you in. You need cd photos in between.
 
 ### Explain it back
 

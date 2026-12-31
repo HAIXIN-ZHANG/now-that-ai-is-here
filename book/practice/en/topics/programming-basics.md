@@ -135,7 +135,7 @@ import { courses } from './courses.mjs';
 ### Quick checks
 
 1. (Step 1) Should the number of places left be stored as a field of its own?
-2. (Step 2) An enrolment fails. Do you print something or throw?
+2. (Step 2) `signUp` finds that it's full, prints "Full" and returns as usual. The next line sends a confirmation. What does the person get?
 3. (Step 3) You cancel someone who never enrolled, using splice(indexOf(name), 1). What happens?
 
 ### Goals
@@ -187,6 +187,12 @@ State the task and don't say how. Hold the hints back until they've been stuck f
 Ask before moving on: Run it now. Cancel someone who never enrolled. Did the list change?
 
 Listen for: It shouldn't. With splice(indexOf(...), 1) and no check, indexOf gives -1 and the last person is removed by mistake. This case has to be tried. One successful run doesn't mean it's finished.
+
+### Quick check answers (for the AI only)
+
+1. No. Take the number of people enrolled away from the number of places. If you store it as well, one day the two won't agree.
+2. A confirmation, for a place they haven't got. If it had used `throw`, whoever called it would have known, and the next line wouldn't have run.
+3. `indexOf` gives `-1`, and `splice(-1, 1)` takes out the last person on the list. Check for `-1` first.
 
 ### Explain it back
 

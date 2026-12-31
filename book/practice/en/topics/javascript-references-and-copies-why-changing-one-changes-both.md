@@ -184,9 +184,9 @@ console.log(course.seats, draft.seats);
 
 ### Quick checks
 
-1. (Step 1) Does const draft = course make a copy?
-2. (Step 2) Does { ...course } copy the array inside as well?
-3. (Step 3) How do you add someone without touching the original list?
+1. (Step 1) You write const draft = course and then draft.seats = 5. Does const stop you? What happens to course?
+2. (Step 2) const copy = { ...course }, then copy.name = 'Art' and copy.signed.push('Lin'). What's different in course?
+3. (Step 3) How do you take Lin off the list without touching the original?
 
 ### Goals
 
@@ -237,6 +237,12 @@ Ask before moving on: Using course.signed.push(name) inside seems to give the ri
 Listen for: It changes the caller's object, so the list changes everywhere else it's being used.
 
 Watch for the belief that a const object can't change inside, when const only fixes what the name points at, and for comparing two lookalike objects with ===, which gives false because they aren't the same one.
+
+### Quick check answers (for the AI only)
+
+1. It doesn't stop you, and course has 5 seats as well. There's one object with two names.
+2. Lin is on its list, and its name is as it was. The copy has a name of its own and shares the array.
+3. signed.filter((name) => name !== 'Lin'). It gives you a new array with everyone else in it.
 
 ### Explain it back
 

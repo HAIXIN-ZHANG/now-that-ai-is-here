@@ -205,9 +205,9 @@ test('never below zero', () => {
 
 ### Quick checks
 
-1. (Step 1) How do you find out which command runs a project you don't know?
-2. (Step 2) You want to understand one feature. Where do you start following it?
-3. (Step 3) How do you know your change hasn't broken something else?
+1. (Step 1) The README says `npm run serve`, and npm tells you there's no such script. Where do you look?
+2. (Step 2) The page says "3 places left", and you want to know where the 3 comes from. What do you do first?
+3. (Step 3) Two tests fail after your change. How do you know whether you did that?
 
 ### Goals
 
@@ -256,6 +256,12 @@ The smaller the first change, the better. The point is to go once round changing
 Ask before moving on: How would you ask a colleague about the question you still have?
 
 Listen for: Where I looked, what I think and what I want to confirm. For example, “rules.js keeps one seat for the teacher's guest. Should the page mention it?”
+
+### Quick check answers (for the AI only)
+
+1. At `scripts` in `package.json`. The names there are the ones that work. Put the README right while you're at it.
+2. Search the project for "places left". That's where it shows, and from there you ask who gave it the number, one step at a time.
+3. Compare with the run you did before you touched anything. If the same two failed then, it wasn't you.
 
 ### Explain it back
 

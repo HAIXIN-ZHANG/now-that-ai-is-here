@@ -171,9 +171,9 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) In the browser's own Elements, can you see the name `Badge`?
+1. (Step 1) In Elements you've found a `<strong>` with the wrong words in it. Where do you go to see which component drew it?
 2. (Step 2) Without changing the code, how do you see what a component looks like in another state?
-3. (Step 3) How do you know which one takes the most time when you type a letter?
+3. (Step 3) You record one key press. The text box took 1 ms and the list took 60. Which one do you look at first?
 
 ### Goals
 
@@ -233,6 +233,12 @@ During development it's slower than on the live site, and everything's worked ou
 **Watch for**
 
 The two tabs aren't there. The page isn't made with React, or it wasn't opened again after installing. On somebody else's live site the component names are mostly a letter or two, squashed down when it was built. The screen doesn't look the way it's described here. Go by what you see, and check the official page.
+
+### Quick check answers (for the AI only)
+
+1. Components. It has the components under their own names, with what each was given and who drew it. Elements only has the finished tags.
+2. Change its state or props straight in Components. The page changes at once, and a refresh puts it all back.
+3. The list. That's where nearly all the time went. If you made the text box twice as quick, nobody would notice.
 
 ### Explain it back
 

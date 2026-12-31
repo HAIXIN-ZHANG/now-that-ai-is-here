@@ -160,7 +160,7 @@ export default function App() {
 
 1. (Step 1) What's the difference between `left="3"` and `left={3}`?
 2. (Step 2) `left` wasn't passed. How do you give it a default?
-3. (Step 3) Can a component change the props it's been given?
+3. (Step 3) A card's been given `left={3}`, and somebody signs up. How does the 3 on the card turn into a 2?
 
 ### Goals
 
@@ -218,6 +218,12 @@ Listen for: Whichever side changes, kept in state, which comes later. Props only
 **Watch for**
 
 Writing the argument as `(name, left)` without the curly brackets, so `name` is the whole props object. Passing it as `seatsLeft` and receiving it as `left`, so there's a gap on the page and no error. When a prop is an object, changing an entry inside it. That gives no error, and it's even harder to find.
+
+### Quick check answers (for the AI only)
+
+1. The first is text and the second is a number. Add one, and you get `31` from the first and `4` from the second.
+2. In the round brackets, where the props are taken apart: `{ name, left = 0 }`.
+3. The one above changes its own number and hands the new one down. The card only looks at what it's given and never changes it.
 
 ### Explain it back
 

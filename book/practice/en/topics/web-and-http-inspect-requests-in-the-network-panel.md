@@ -165,9 +165,9 @@ Run node server.mjs and open http://localhost:3000 in Chrome or Edge.
 
 ### Quick checks
 
-1. (Step 1) Can you see requests that were sent before you opened the panel?
-2. (Step 2) Which tab shows what you sent, and which shows what came back?
-3. (Step 3) A request is slow. How do you see where the time went?
+1. (Step 1) A colleague opens the panel on a page that's finished loading and says, "It's empty, so the page isn't asking for anything." What have they missed?
+2. (Step 2) The list on the page is wrong. Which tab tells you whether it arrived wrong or was drawn wrong?
+3. (Step 3) Timing says 40 ms waiting for the server and 3 seconds of Content Download. Where do you look first?
 
 ### Goals
 
@@ -216,6 +216,12 @@ After “the API's broken” a colleague still has five questions. Answer them a
 Ask before moving on: You copy a row as cURL for a colleague. What should you watch for?
 
 Listen for: It may contain your cookie and credentials. Whoever has them can act as you.
+
+### Quick check answers (for the AI only)
+
+1. It only records from the moment it's opened. Refresh with the panel open, and the requests turn up.
+2. Response. If it's already wrong there, it's the server's side, and if it's right, the page drew it wrong. Payload is for what you sent.
+3. At how much is coming back, and whether you could ask for less. The server itself answered quickly.
 
 ### Explain it back
 

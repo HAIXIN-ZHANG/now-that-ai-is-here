@@ -180,8 +180,8 @@ To see what it's like offline, go to Network in the developer tools and change N
 
 ### Quick checks
 
-1. (Step 1) What's the rule for naming a custom Hook?
-2. (Step 2) Two components use the same Hook. Do they share the same state?
+1. (Step 1) A function has `useState` in it, and you call it `getKnot`. What's the harm?
+2. (Step 2) One component calls `useKnot()` twice, once for each shoe. Is there one count or two?
 3. (Step 3) What sort of function shouldn't be named like a Hook?
 
 ### Goals
@@ -244,6 +244,12 @@ Listen for: There's no hurry. Move it when it stops you seeing what the componen
 **Watch for**
 
 Using a custom Hook to share data. That needs lifting state up, or Context. Making a `useEverything` that returns a dozen things. Wrapping a single line of `useState`, which is one more turn in the road and saves nothing.
+
+### Quick check answers (for the AI only)
+
+1. Nobody can tell from the name that the two rules apply, so sooner or later someone calls it in an `if`. It should be `use` and then a capital letter, `useKnot`.
+2. Two. Every call gets a memory of its own, even in the same component.
+3. One with no other Hook in it, for example one that only works out a price. With an ordinary name, it can be called anywhere.
 
 ### Explain it back
 

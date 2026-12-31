@@ -123,9 +123,9 @@ git commit -m "Start the project"
 
 ### Quick checks
 
-1. (Step 1) A file is already committed. Does adding it to .gitignore keep it out?
+1. (Step 1) `.gitignore` already says `*.log`. After that, `run.log` turns up for the first time. Does `git add .` pick it up?
 2. (Step 2) How do you get Git to stop tracking it without deleting it from your disk?
-3. (Step 3) After that, is it still in the history?
+3. (Step 3) You've stopped tracking the file and pushed. A new colleague clones the repository. Is the file in their folder?
 
 ### Goals
 
@@ -174,6 +174,12 @@ Stopping only affects what comes later. The old snapshots are still there. Use `
 Ask before moving on: Would making the repository private be enough?
 
 Listen for: No. Anyone who already took a copy still has it. Revoke first.
+
+### Quick check answers (for the AI only)
+
+1. No. Git has never tracked it, so `.gitignore` works on it.
+2. `git rm --cached filename`, then commit.
+3. No, the latest version doesn't have it any more. It's still there if they go back to an earlier commit.
 
 ### Explain it back
 

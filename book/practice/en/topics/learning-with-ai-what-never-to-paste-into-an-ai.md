@@ -112,9 +112,9 @@ Remind me to use only made-up material here, and never to paste a real password 
 
 ### Quick checks
 
-1. (Step 1) You can paste your own practice code. Why not your company's?
+1. (Step 1) A friend sends you some code from their own project and asks for help. Can you paste it into an AI?
 2. (Step 2) There's a password in the error. Is it enough to delete that?
-3. (Step 3) You've already pasted it. What's the first thing to do?
+3. (Step 3) You use the password you've just pasted on another site as well. What do you change?
 
 ### Goals
 
@@ -168,6 +168,12 @@ The rules differ between companies and between personal and work accounts, and t
 Ask before moving on: You pasted a company password and you're afraid of getting into trouble. Could you just change it quietly?
 
 Listen for: No. Other people may be using it, and someone has to check whether it was misused. The earlier I say so, the easier it is to deal with.
+
+### Quick check answers (for the AI only)
+
+1. Ask first. It's theirs, so it isn't only up to you.
+2. No. Look for names, addresses, phone numbers, tokens and file paths too. Read it from the top.
+3. The password, in both places, before you do anything else. Deleting the chat doesn't make it useless.
 
 ### Explain it back
 

@@ -189,9 +189,9 @@ Open another terminal and ask with these. `lin` is a student and `helen` is a te
 
 ### Quick checks
 
-1. (Step 1) Which question does authentication answer, and which does authorisation?
-2. (Step 2) What should the front end do when it sees a 401, and what for a 403?
-3. (Step 4) Why "locked by default, then opened one at a time"?
+1. (Step 1) Somebody's typed the right password, and then the accounts page won't let them in. Which of the two stopped them?
+2. (Step 2) Somebody's been signed in all morning, and suddenly every request comes back 401. What's probably happened, and what should the page do?
+3. (Step 4) Every door's open unless somebody adds a check, and a colleague forgets one. How do you find out?
 
 ### Goals
 
@@ -275,6 +275,12 @@ Listen for: Only the one in `signedIn` that works out who it is. `only` and the 
 **Watch for**
 
 Answering 403 when they haven't signed in, so the front end doesn't know to take them to sign in. Believing a role sent by the front end, `{"role":"teacher"}`. The server has to look the role up itself. Leaving a pretend badge like `X-User` in what goes online. It's only for this exercise.
+
+### Quick check answers (for the AI only)
+
+1. Authorisation, which asks what they can do. Authentication asks who they are, and that went through.
+2. Their sign-in has run out, so the server doesn't know who they are any more. Take them to sign in again. For a 403 that wouldn't help, so you'd say they haven't got permission.
+3. Perhaps you don't, because nothing looks wrong. If it's locked by default, somebody who can't get in comes and asks.
 
 ### Explain it back
 

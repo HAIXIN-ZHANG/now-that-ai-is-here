@@ -168,9 +168,9 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) The `course` changed. Why are the words in `Note` still there?
+1. (Step 1) You write `{first ? <Note course="English" /> : <Note course="Maths" />}`, type a few words and switch. Are the words still there?
 2. (Step 2) How do you tell React "this is another one, start again"?
-3. (Step 3) A component is taken off the page. Is its state still there?
+3. (Step 3) You hide a `Note` with CSS and don't take it off the page. When it's shown again, are the words still there?
 
 ### Goals
 
@@ -255,6 +255,12 @@ Listen for: Move `Note` outside and pass what it needs as props.
 **Watch for**
 
 Using `useEffect` to watch `course` and clear it when it changes. The old words flash up first, so a `key` is better. Using a `key` to force a refresh and cover up some other mistake. Thinking `{show && <Note />}` only hides it. It's really taken away.
+
+### Quick check answers (for the AI only)
+
+1. Yes. Whichever side it is, it's the same kind of component in the same position, so React takes it for the one from before.
+2. Give it a `key` that changes, such as the course's `id`. A new `key` means a new one, and it starts from nothing.
+3. Yes. It never left the page, so its state was there all along. If it's taken off, the state goes with it.
 
 ### Explain it back
 

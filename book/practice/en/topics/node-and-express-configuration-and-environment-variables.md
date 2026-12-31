@@ -177,8 +177,8 @@ If I haven't heard of environment variables, take a few sentences to tell me fir
 
 ### Quick checks
 
-1. (Step 1) What do you get when you read an environment variable that was never set? Set one to `1`: is it a number when you read it?
-2. (Step 2) A required setting is missing. When should it say so?
+1. (Step 1) `.env` has a line that says `PORT=` and nothing more. What does `process.env.PORT ?? 3000` give?
+2. (Step 2) The database's address is missing online, and the code quietly uses `localhost`. What's wrong with that?
 3. (Step 3) `.env` and `.env.example`: which one gets committed?
 
 ### Goals
@@ -256,6 +256,12 @@ Listen for: No. Whatever gets used on the page ends up being sent to the browser
 **Watch for**
 
 Writing `process.env.DEBUG === true`. What you read is the text `'true'`, so they're never equal. And `'false'` in an `if` counts as true. Writing `process.env.SOMETHING ?? 'default'` all over the code, so the same item has two defaults in two places. Changing `.env` and nothing happens. It's only read at the start, so stop it and run it again.
+
+### Quick check answers (for the AI only)
+
+1. An empty piece of text, not 3000. It's been written, so `??` leaves it alone.
+2. It opens as if all was well, and goes wrong when the first person needs it. It should say what's missing and not start.
+3. `.env.example`, with the names and no real values. `.env` has the keys in it, so it stays with you.
 
 ### Explain it back
 

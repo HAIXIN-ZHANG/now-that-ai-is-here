@@ -177,7 +177,7 @@ Type the three special names in small letters, just as they're written.
 
 1. (Step 2) After a click there's a wait of a second and a half. What should the button look like?
 2. (Step 3) "No places left". Should there be a "Try again"?
-3. (Step 4) No answer came back from the server. Does that mean you're not signed up?
+3. (Step 4) No answer came back, so they press it again. How does the server know it isn't a second sign-up?
 
 ### Goals
 
@@ -250,6 +250,12 @@ Add that an ID by itself is no use. The server has to check it. The `api.js` her
 **Watch for**
 
 Forgetting to change `status` back after a failure, so the button stays grey. Showing only a spinner, with no words. A success message that pops up for two seconds and goes, so that anyone who missed it doesn't know whether they're signed up.
+
+### Quick check answers (for the AI only)
+
+1. Turned off, with words on it that say it's signing you up. Then nobody has to wonder whether the click counted.
+2. No. Pressing again won't make a place. Offer another way, such as another time or a waiting list.
+3. Both times carry the same ID. The server's seen it before, so it doesn't write it down twice.
 
 ### Explain it back
 

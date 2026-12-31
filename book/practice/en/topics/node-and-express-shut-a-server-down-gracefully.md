@@ -168,7 +168,7 @@ On Windows, do it in the terminal in VS Code, and see whether it gets a chance t
 
 ### Quick checks
 
-1. (Step 1) You press Ctrl and C. What happens to a request that's half done?
+1. (Step 1) You listen for `SIGINT`, and all your function does is print "closing". You press Ctrl and C. Does the server stop?
 2. (Step 2) Does `server.close()` interrupt the requests that are being handled?
 3. (Step 3) One request can never be finished. Can the server still be closed?
 
@@ -235,6 +235,12 @@ Listen for: 0 means it finished normally. This time it left something unfinished
 **Watch for**
 
 Starting it with `npm run`. The signal goes to npm first, and what you see may be different. Try it by running it directly with `node` first. Windows doesn't support other programs sending `SIGTERM`, and stops it at once. Ctrl and C in the terminal does work. If I don't see "Got it", write what's on the screen in the progress card, and don't count it against me. Thinking nothing can go wrong now. With a power cut, or no memory left, it'll still be cut off halfway. For the places and the list to succeed together or fail together, you need a database transaction.
+
+### Quick check answers (for the AI only)
+
+1. No. Once you're listening, it's all left to you. It prints the word and carries on, so you have to do the closing yourself.
+2. No. It stops taking new ones, and the ones already there get finished.
+3. Not if you only wait. Set a time limit, and when it's up, write down what wasn't finished and exit.
 
 ### Explain it back
 

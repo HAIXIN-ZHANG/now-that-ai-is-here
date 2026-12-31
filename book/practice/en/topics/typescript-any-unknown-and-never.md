@@ -172,9 +172,9 @@ console.log(readSeats('{"seat":10}'));
 
 ### Quick checks
 
-1. (Step 1) What type does `JSON.parse` return?
-2. (Step 2) Can you go straight to a property of an `unknown` value?
-3. (Step 3) You put a value in a variable of type `never`. When is that not reported?
+1. (Step 1) You write `const n = JSON.parse('3')` and rest the mouse on `n`. Does it say `number`?
+2. (Step 2) `thing` is `unknown`, and you've asked whether `typeof thing === 'object'`. Can you reach for `thing.name` now?
+3. (Step 3) A function deals with two kinds and ends with a plain `return 5`, with no `never` anywhere. A third kind's added. What does the inspector say?
 
 ### Goals
 
@@ -234,6 +234,12 @@ Listen for: Real data may come from outside with a value the type doesn't have. 
 **Watch for**
 
 Turning `unknown` straight back with `data as Course`, which jumps over every check. Checking for an object and forgetting `null`. Writing `default: return ''` in the `switch`, after which nobody will ever know a case was missed.
+
+### Quick check answers (for the AI only)
+
+1. No, it says `any`. The text isn't read until the program runs, so nobody knows yet what's in it.
+2. Not yet. `null` answers `'object'` too, and there may not be a `name` in it. Ask about both first.
+3. Nothing, and the third kind quietly gets 5. If what's left goes into a `never`, it's only quiet when every kind's been dealt with.
 
 ### Explain it back
 

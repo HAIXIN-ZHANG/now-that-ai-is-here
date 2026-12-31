@@ -181,7 +181,7 @@ export default function App() {
 ### Quick checks
 
 1. (Step 1) Everything else is filled in, and the number of people is 0. What happens now?
-2. (Step 3) Is it a good idea to show all three red messages as soon as the page opens?
+2. (Step 3) Somebody's left the email box and there are red words under it. They go back and put it right. When should the words go?
 3. (Step 4) The page has checked it. Does the server still have to check?
 
 ### Goals
@@ -261,6 +261,12 @@ Add that in real projects, once there are more boxes, people often use React Hoo
 **Watch for**
 
 Writing the rules as placeholder text, which disappears as soon as you type. Clearing everything that was filled in when submitting fails. Using only red to show a mistake, with no words.
+
+### Quick check answers (for the AI only)
+
+1. It says "You're signed up". It only stops numbers over 4, and 0 isn't over 4.
+2. As soon as it's right, while they're still typing. Before they've left a box you keep quiet. After that, you keep up with every change.
+3. Yes. Somebody can send a request without ever opening the page. And some things only the server knows, such as whether the email's been used.
 
 ### Explain it back
 

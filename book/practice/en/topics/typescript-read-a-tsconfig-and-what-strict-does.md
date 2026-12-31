@@ -162,8 +162,8 @@ console.log(greet(found));
 
 ### Quick checks
 
-1. (Step 1) What does `noEmit` mean?
-2. (Step 2) Which two checks do you lose first when `strict` is off?
+1. (Step 1) You run `npx tsc`, and now there's a `.js` beside every `.ts`. Which line isn't in the config?
+2. (Step 2) `strict` is off. Nobody objects to `function add(a, b)`, or to using something that `find` may not have found. Which two checks are missing?
 3. (Step 3) With `strict` on, does it warn you that `names[5]` might not be there?
 
 ### Goals
@@ -239,6 +239,12 @@ Listen for: No. That project has a bundling or compiling step that produces the 
 **Watch for**
 
 Copying a fifty-line config from the internet without being able to explain a line of it. Changing the tsconfig while the editor still reports the old errors. Restart the TypeScript server in VS Code, or go by `npx tsc`. Covering errors up line by line with `// @ts-ignore`.
+
+### Quick check answers (for the AI only)
+
+1. `"noEmit": true`. It means only check, and don't write any files.
+2. `noImplicitAny` for the parameters without a type, and `strictNullChecks` for what might not be there.
+3. No. That takes a line of its own, `noUncheckedIndexedAccess`.
 
 ### Explain it back
 

@@ -215,9 +215,9 @@ Cookies take no notice of ports. Whatever other projects have put on localhost c
 
 ### Quick checks
 
-1. (Step 1) What's wrong with putting the account number straight in the cookie?
+1. (Step 1) The cookie says `plan=free`, and the server goes by that to decide who sees the paid pages. Is that all right?
 2. (Step 3) Who does `HttpOnly` keep out?
-3. (Step 4) When signing out, is it enough to have the browser delete the cookie?
+3. (Step 4) A laptop's been lost and nobody signed out on it. How do you make sure it isn't signed in any more?
 
 ### Goals
 
@@ -307,6 +307,12 @@ To finish: press Ctrl + C to stop the server, and delete `practice_sid` and `pra
 **Watch for**
 
 Putting the `sid` in the address. Addresses go into logs and into the browsing history, and get passed on to other people. Keeping the `sid` in `localStorage`, where any script in the page can read it. The front end not being able to sign in when it uses `fetch` to go to another domain: `credentials: 'include'` is missing, or `SameSite` won't let it be brought. Answering before the session's been saved, because the `await` was forgotten. With a `Map` here it doesn't matter. With a database, signing in would fail now and then.
+
+### Quick check answers (for the AI only)
+
+1. No. The cookie's in the user's hands, and they can write whatever they like in it.
+2. JavaScript in the page, above all the sort that somebody else has slipped in.
+3. Delete that session on the server. You can't reach the cookie on the laptop, and you don't need to.
 
 ### Explain it back
 

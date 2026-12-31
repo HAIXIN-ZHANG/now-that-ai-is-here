@@ -158,8 +158,8 @@ Have me make a new folder called a11y-focus, open it in VS Code and copy this in
 
 ### Quick checks
 
-1. (Step 1) Where should the focus go when a dialog opens?
-2. (Step 2) Where should it go when the dialog closes?
+1. (Step 1) A dialog is open. You press Tab a few times and end up on a link in the page behind it. What's wrong?
+2. (Step 2) The fourth Edit button on a list opens a dialog, and you close it with Esc. Where should the focus be?
 3. (Step 3) The button that was pressed has been deleted. What about the focus?
 
 ### Goals
@@ -210,6 +210,12 @@ After a successful cancellation the row and its button are gone, so there's noth
 Ask before moving on: Why not put it on the message “Maths cancelled”?
 
 Listen for: That has role="status", so a screen reader announces it anyway. The focus is more use where the person will act next.
+
+### Quick check answers (for the AI only)
+
+1. The focus has got out. While the dialog's open it should stay inside. Open a dialog element with showModal() and the browser sees to that.
+2. On that fourth Edit button, so that the next Tab carries on from there.
+3. Put it somewhere close by that makes sense, such as the button in the next row, or the heading of that part if there are no rows left.
 
 ### Explain it back
 

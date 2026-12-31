@@ -219,8 +219,8 @@ There are four people: `lin` and `zhou` are students, `helen` teaches English, a
 ### Quick checks
 
 1. (Step 1) The endpoint already checks for signing in. Why does it still leak?
-2. (Step 2) For other people's records, why's the answer often 404 and not 403?
-3. (Step 3) If the number's changed to a long random string, do you still have to check whose it is?
+2. (Step 2) Somebody opens another patient's file, and the endpoint says "You aren't allowed to see number 305". What has it given away?
+3. (Step 3) The download address for a contract is a long random string. Somebody forwards it to a group chat. Should anyone who clicks on it get the contract?
 
 ### Goals
 
@@ -298,6 +298,12 @@ Listen for: Take it from `findFor` too, and don't go looking in `signups` direct
 **Watch for**
 
 Only hiding other people's on the page, while the endpoint still gives them out. Checking the endpoint for seeing, and forgetting the ones for changing and deleting, or checking a single one, and forgetting exports and lists. Believing the `studentId` in the request, and taking it as "who I am". Using a list of what can't be changed, and missing a field that was added.
+
+### Quick check answers (for the AI only)
+
+1. Signing in only says who they are. Nothing checked whether this record is theirs.
+2. That there really is a number 305. With a 404 they can't tell whether it isn't there or isn't theirs.
+3. No. It still has to check who's asking and whether they may see it. Hard to guess isn't locked.
 
 ### Explain it back
 

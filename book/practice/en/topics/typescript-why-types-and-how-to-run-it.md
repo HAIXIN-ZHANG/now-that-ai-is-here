@@ -170,9 +170,9 @@ console.log(course.name, 'places left:', seatsLeft(course.seats, course.signd));
 
 ### Quick checks
 
-1. (Step 1) Does JavaScript raise an error when you read a property that isn't there?
-2. (Step 2) What does `npx tsc` do, and what does `node first.ts` do?
-3. (Step 3) Can a program still run if it fails the type check?
+1. (Step 1) `pot` has no `size`, and you write `pot.size.toFixed(1)`. Does JavaScript raise an error, and at which point?
+2. (Step 2) You've changed `first.ts`, and `npx tsc` prints nothing. What do you know now, and what don't you?
+3. (Step 3) `node first.ts` runs without an error. Does that mean the types are right?
 
 ### Goals
 
@@ -232,6 +232,12 @@ Listen for: `'103'`. The text is joined on the end. The subtraction only came ou
 **Watch for**
 
 Taking a clean `node` run to mean there are no type errors. Running `npx tsc` in another folder, where it prints a page of help or offers to install a package called `tsc`. That package isn't TypeScript, so don't install it. Run `pwd` first. Typing plain `tsc` and getting command not found. It's installed in this folder, so it needs `npx tsc`.
+
+### Quick check answers (for the AI only)
+
+1. Yes, but not for the missing property. That only gives `undefined`. It fails at the next step, because `undefined` has no `toFixed`.
+2. That it found nothing in the wrong slot. It only reads, so you don't know yet whether the answer's right. For that you run `node first.ts`.
+3. No. Node.js treats the types as blank space and never checks them. Only `npx tsc` does.
 
 ### Explain it back
 

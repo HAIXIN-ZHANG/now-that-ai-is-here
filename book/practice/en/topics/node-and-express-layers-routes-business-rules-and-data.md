@@ -291,6 +291,12 @@ Listen for: No. Wait until the same rule's needed in a second place, or one file
 
 Leaving out `./` or `.js` when importing your own files, which gives `Cannot find module` or `Cannot find package`. There are three files now, and the rule's been written out once more in the route all the same. The service gives back a sentence like "Sorry, it's full", and the route decides by the sentence. Change a word and they don't match any more, so use a fixed word.
 
+### Quick check answers (for the AI only)
+
+1. No. Those belong to the front. Hand the rules plain values and let them give back a result, and any way in can use them.
+2. The one that looks after the data. The others only ask it questions, and don't know where the list is kept.
+3. Yes. Call the function that has the rule, with a full course, and look at what it gives back.
+
 ### Explain it back
 
 1. "You can't sign up after the closing date." Where does this new rule go, and how many places have to change?

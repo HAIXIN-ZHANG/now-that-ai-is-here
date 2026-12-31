@@ -186,7 +186,7 @@ Seats are numbered from 0.
 
 ### Quick checks
 
-1. (Step 1) A value may be one of two kinds. Can you go straight to an entry only one of them has?
+1. (Step 1) A pet is `{ kind: 'dog'; tricks: number }` or `{ kind: 'fish'; tank: string }`. Which can you use without asking first, `pet.kind` or `pet.tricks`?
 2. (Step 2) Inside `if (result.ok)`, what does TypeScript know?
 3. (Step 3) What does `if (seat)` do with seat `0`?
 
@@ -258,6 +258,12 @@ Listen for: `0` is a number, so the type is right. It doesn't know your seats st
 **Watch for**
 
 `{ ok: boolean; seat?: number; reason?: string }`, which leaves you guessing every time and allows a result with both or neither. Using `as` to claim it's the successful kind and skipping the check. Using an entry outside the `if` when only the kind inside it has that entry.
+
+### Quick check answers (for the AI only)
+
+1. `pet.kind`, because both sorts have it. For `tricks` you have to find out first that it's a dog.
+2. That it's the one that worked. So there's a `seat`, and there isn't a `reason`.
+3. It takes it for no seat, because 0 counts as false, and goes the other way. Ask what you want to know, `seat !== null`.
 
 ### Explain it back
 

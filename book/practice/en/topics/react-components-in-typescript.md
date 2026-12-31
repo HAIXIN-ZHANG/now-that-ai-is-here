@@ -186,7 +186,7 @@ The page is empty now. Leave that for the moment. Check the types with `npx tsc`
 
 ### Quick checks
 
-1. (Step 1) What's the ending of a TypeScript file with JSX in it?
+1. (Step 1) A file has only two functions in it that work out prices. Does it have to end in `.tsx`?
 2. (Step 2) What's the type of `children`?
 3. (Step 3) `useState(null)`, and later a course goes in. How do you write the type?
 
@@ -259,6 +259,12 @@ Afterwards, remind me to change that line in `main.jsx` back to `./App.jsx`, bec
 **Watch for**
 
 Writing `any` at the first red line. Writing `as Course` straight on data from a server. The type is only what you say, and nothing really checks it. Writing a type for every `useState`. With `useState('')` it can guess.
+
+### Quick check answers (for the AI only)
+
+1. No, `.ts` will do. `.tsx` is for files with JSX in them.
+2. `ReactNode`. It covers whatever React can draw: tags, text, several things at once, or nothing at all.
+3. `useState<Course | null>(null)`. From `null` by itself it can't guess that a course is coming.
 
 ### Explain it back
 

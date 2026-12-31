@@ -171,8 +171,8 @@ During development, anything printed inside a component appears twice each time,
 
 ### Quick checks
 
-1. (Step 1) You type a letter. Why's the list worked out again too?
-2. (Step 2) Without any new tool, how do you stop the list from being worked out along with it?
+1. (Step 1) A component halfway down the page changes its state. Does the one above it get worked out again?
+2. (Step 2) The state has to stay where it is, and the list is written in that same component. What can you still do without a new tool?
 3. (Step 3) It's wrapped in `memo` and still gets worked out again. What's the most likely reason?
 
 ### Goals
@@ -257,6 +257,12 @@ Listen for: Yes. What it saves is the `memo` you'd write by hand. If a component
 **Watch for**
 
 Wrapping every component in `memo` before measuring anything. Leaving something out of the dependencies of `useCallback`, so the function goes on using an old value. Using `memo` to guarantee something's only worked out once. It's only for speed, and React can work it out again whenever it likes.
+
+### Quick check answers (for the AI only)
+
+1. No. It starts with the one that changed and goes downwards. What's above it or beside it is left alone.
+2. Let the one above write the list and hand it in as `children`. What's handed in is still the very same one, so React goes no further.
+3. One of its props is made new every time, usually a function or an object. It looks the same, but it isn't the very same one.
 
 ### Explain it back
 

@@ -206,9 +206,9 @@ export function daysLeft(startsOn) {
 
 ### Quick checks
 
-1. (Step 1) To compare two objects, do you use `toBe` or `toEqual`?
+1. (Step 1) A function hands back `[1, 2]`, and `expect(list).toBe([1, 2])` still fails. Why?
 2. (Step 2) In JavaScript, is `17.9 * 3` equal to 53.7?
-3. (Step 4) The function uses "today". Will the test still pass tomorrow?
+3. (Step 4) The function looks at the clock by itself, and you can't change it. How do you test it?
 
 ### Goals
 
@@ -294,6 +294,12 @@ One more thing: this function uses today in Coordinated Universal Time. In Austr
 **Watch for**
 
 It says it can't find any tests. Look first at whether the file's called `price.test.js`. Changing Expected to whatever Received says when it fails, so what's wrong becomes "right". Checking ten things in one test, so that when an early one fails you can't see the rest.
+
+### Quick check answers (for the AI only)
+
+1. It's another list with the same things in it, and `toBe` wants the very same one. Use `toEqual`.
+2. No, it comes to 53.699999999999996. Do money in whole cents.
+3. Stop the clock in the test, set it to a time you choose, and start it again afterwards.
 
 ### Explain it back
 

@@ -163,8 +163,8 @@ for (const signup of signups) console.log(signup.name, label(signup.status));
 
 ### Quick checks
 
-1. (Step 1) The status is a `string`. Will a spelling mistake be reported?
-2. (Step 2) What does `type Status = 'paid' | 'waiting'` mean?
+1. (Step 1) You write `if (status === 'piad')`. Is that reported when `status` is a `string`? And when it's `'paid' | 'waiting'`?
+2. (Step 2) The type's `'sat' | 'sun'`, and somebody hands over `'Sat'`. Does that fit?
 3. (Step 3) In `const next = { status: 'paid' }`, is `status` the type `'paid'` or `string`?
 
 ### Goals
@@ -225,6 +225,12 @@ Listen for: Usually `const next: Signup`, since that catches mistakes in the oth
 **Watch for**
 
 `status: string | 'paid'`, which is still any text at all. Silencing the error with `as Status`, which asks it to trust you, so a spelling mistake goes unmentioned too. Expecting types to stop bad data sent by someone else. They only check the code you write.
+
+### Quick check answers (for the AI only)
+
+1. Not with `string`, because any text will do. With the two words it is, because it can never be `'piad'`.
+2. No. It has to be one of those two exactly as written, and a capital makes it a different word.
+3. `string`. You can't swap the object, but what's in it can still be changed, so it doesn't note the exact word.
 
 ### Explain it back
 

@@ -89,9 +89,9 @@ console.log(raport(2));
 
 ### Quick checks
 
-1. (Step 1) Did any lines run if the file failed to parse?
-2. (Step 2) What are two likely explanations for “raport is not defined”?
-3. (Step 3) If the error points to line twelve, did the mistake necessarily happen there?
+1. (Step 1) The program prints two lines and then stops with an error. Could a missing bracket in that file be the cause?
+2. (Step 2) You see “raport is not defined”. Does raport exist and hold nothing, or is there no raport at all?
+3. (Step 3) The error points to line twelve, which reads price.toFixed(2), and price is undefined. What do you look for next?
 
 ### Goals
 
@@ -140,6 +140,12 @@ The TypeError points to reading name, but trace course back through the call sta
 Ask before moving on: Would optional chaining alone fix this?
 
 Listen for: No. It would conceal a symptom and the lookup would still select the wrong course.
+
+### Quick check answers (for the AI only)
+
+1. No. With a bracket missing the file can't be read, so not one line would have run.
+2. There's no such name where you used it. Look for a spelling mistake, or something you forgot to declare or import.
+3. The place that gave price its value or handed it over. Line twelve is only where it was noticed.
 
 ### Explain it back
 

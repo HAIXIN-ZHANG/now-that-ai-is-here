@@ -117,6 +117,12 @@ Ask before moving on: Is a reply in this chat enough for the next person?
 
 Listen for: No. The next person can see the description, not our conversation.
 
+### Quick check answers (for the AI only)
+
+1. No. main only changes when the branch is merged.
+2. No. Sites like GitHub offer it, so that people can look and talk before anything's merged.
+3. What changed, why, and how you checked it.
+
 ### Explain it back
 
 What goes into a pull request description?

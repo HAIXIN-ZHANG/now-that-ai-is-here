@@ -147,9 +147,9 @@ article { border: 2px solid #ccc; padding: 20px; margin-bottom: 16px; min-height
 
 ### Quick checks
 
-1. (Step 1) What is `position: absolute` measured from?
-2. (Step 2) How do sticky and fixed differ?
-3. (Step 3) The z-index is huge. Why can it still be covered?
+1. (Step 1) A label with `position: absolute` is inside a card, and the card is inside a box with `position: relative`. The card has no `position`. Whose corner does `top: 0; right: 0` mean?
+2. (Step 2) You change a heading at the top from `sticky` to `fixed`, and the first lines under it can't be seen. Why?
+3. (Step 3) A menu with `z-index: 9999` is inside a positioned box with `z-index: 1`. The box beside it has `z-index: 2`, and they overlap. Which is on top?
 
 ### Goals
 
@@ -199,6 +199,12 @@ Watch the Coding card while scrolling. When both are positioned and neither give
 Ask before moving on: Something covers your dialog. Do you raise its number first, or look at something else?
 
 Listen for: Look for an outer layer that forms a group of its own. The number isn't too small. It can't get out.
+
+### Quick check answers (for the AI only)
+
+1. The box's. It looks outwards for the nearest layer that's been positioned, and the card hasn't.
+2. `fixed` doesn't keep its place, so what comes after moves up underneath it. `sticky` does keep its place.
+3. The box with 2. The menu's number only counts inside its own box, and that box has already lost.
 
 ### Explain it back
 

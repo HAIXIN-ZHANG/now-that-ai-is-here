@@ -159,9 +159,9 @@ export default function App() {
 
 ### Quick checks
 
-1. (Step 1) `setLeft(left - 1)` three times. Why does only one go?
-2. (Step 2) In `setLeft((now) => now - 1)`, who provides `now`?
-3. (Step 3) When does it have to be a function?
+1. (Step 1) The button says `setLeft(left - 1)`. You click, wait a second, and click again. How many go?
+2. (Step 2) `left` is 5, and there are three `setLeft((now) => now - 1)` in a row. What's `now` in the third one?
+3. (Step 3) Every letter typed calls `setName(event.target.value)`. Does that need to be a function?
 
 ### Goals
 
@@ -232,6 +232,12 @@ Listen for: First it's made 5, then 9, then 1 comes off, which gives 8. The seco
 **Watch for**
 
 Writing `setLeft((now) => { now - 1 })` with curly brackets and no `return`, so the state becomes `undefined`. Doing something else in this function, such as sending a request. It has to stay pure too, and it runs one extra time during development. Writing functions everywhere. If it has nothing to do with the old value, just give the new one.
+
+### Quick check answers (for the AI only)
+
+1. Two. The page was drawn again in between, so the second click saw the new number. It only goes wrong when they've all seen the same one.
+2. 3. React fills it in with whatever the number is when its turn comes, and two have gone by then.
+3. No. The new value comes from what was typed and not from the old one. You need a function when the new one is worked out from the old.
 
 ### Explain it back
 

@@ -135,8 +135,8 @@ git commit -m "Start the project"
 
 ### Quick checks
 
-1. (Step 1) What's missing from the message Update code?
-2. (Step 2) How much belongs in one commit?
+1. (Step 1) A message says “Change the timeout from 10 to 30”. What's still missing?
+2. (Step 2) You've corrected a price and renamed some files, and none of it's committed yet. One commit or two?
 
 ### Goals
 
@@ -184,6 +184,11 @@ Rewrite it on paper and leave the history alone. List the messages with `git log
 Ask before moving on: Should you go back and change an old message that's already pushed?
 
 Listen for: No. Rewriting history affects other people. Write better ones from now on.
+
+### Quick check answers (for the AI only)
+
+1. Why. The numbers are in the diff, but not that the big file takes twenty seconds to export.
+2. Two. If the new names have to go back one day, the price can stay.
 
 ### Explain it back
 

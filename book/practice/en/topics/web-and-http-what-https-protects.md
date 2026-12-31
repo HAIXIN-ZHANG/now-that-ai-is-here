@@ -125,9 +125,9 @@ No code needed. Keep a browser and a terminal open.
 
 ### Quick checks
 
-1. (Step 1) What does a certificate prove?
+1. (Step 1) A shop's domain is sold, and the new owner gets a certificate for it. There's no warning. Does the certificate tell you anything's changed?
 2. (Step 2) With HTTPS, what can someone on the same Wi-Fi still see?
-3. (Step 3) Can a fake site have HTTPS too?
+3. (Step 3) A link in an email opens a page that looks like your bank's, and there's no warning. What do you still have to check?
 
 ### Goals
 
@@ -176,6 +176,12 @@ It looks after the journey. What happens at either end is beyond it. The four ar
 Ask before moving on: Then why should a course page with no sign-in and no passwords use HTTPS?
 
 Listen for: Without encryption, someone along the way can change it and add ads or a fake enrolment form.
+
+### Quick check answers (for the AI only)
+
+1. No. It proves that whoever's there controls the domain. It doesn't say what they're like, or whether they were there last year.
+2. Mostly the domain you're connected to, when, and roughly how much was sent. Not the page, what you type, or what comes after the domain in the address.
+3. The domain, letter by letter. A fake site can have a perfectly genuine certificate for a domain of its own.
 
 ### Explain it back
 

@@ -171,9 +171,9 @@ Run it with node report.mjs.
 
 ### Quick checks
 
-1. (Step 1) Why shrink the failing example first?
-2. (Step 2) With four steps in a row, whose result is the cheapest to look at first?
-3. (Step 3) Where do you make a fix so that it goes to the root?
+1. (Step 1) A report with 300 rows has the wrong total. What do you do before you read the code?
+2. (Step 2) There are eight steps, and the result after step four is right. Where do you look next?
+3. (Step 3) The total is wrong because the first step read a price as text. Do you fix it where the total's added up?
 
 ### Goals
 
@@ -229,6 +229,12 @@ It says nothing when both sides match and throws when they don't. Hints in order
 Ask before moving on: Why was the step that works out what's left right all along?
 
 Listen for: Minus turns text into numbers first, which hid the fault. Greater-than doesn't when both sides are text.
+
+### Quick check answers (for the AI only)
+
+1. Cut it down to a row or two that still go wrong, and work out the right answer by hand. Then you can try each idea in seconds.
+2. After step six, in the middle of what's left. Each look rules out half.
+3. No, where the price is read. That's where it first goes wrong, and anything else that uses the price will be right too.
 
 ### Explain it back
 

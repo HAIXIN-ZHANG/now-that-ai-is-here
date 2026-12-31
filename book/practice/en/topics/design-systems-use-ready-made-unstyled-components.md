@@ -163,7 +163,7 @@ body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background:
 
 1. (Step 1) The menu's open. What should happen when you press Esc, click somewhere else, or press an arrow key?
 2. (Step 3) In "unstyled component", what does "unstyled" mean?
-3. (Step 4) You only need to choose one of five cities. Should you install a component library?
+3. (Step 4) You only need a paragraph that opens when somebody clicks on it. Should you install a component library?
 
 ### Goals
 
@@ -240,6 +240,12 @@ The four can be answered like this. A `<select>` for the city, a `<dialog>` for 
 **Watch for**
 
 Not testing any more once there's a library. If the styles are wrong you still can't tell where the keyboard's got to. Installing a whole set for the sake of one menu. Following a guide for another version, where the names don't match. Go by the documentation for the version you installed.
+
+### Quick check answers (for the AI only)
+
+1. Esc closes it and the focus goes back to the button. Clicking somewhere else closes it too. The arrow keys move up and down.
+2. It brings the behaviour and the keyboard, and leaves the colours and spacing to you.
+3. No. `<details>` comes with the browser and does the job, and it works from the keyboard.
 
 ### Explain it back
 

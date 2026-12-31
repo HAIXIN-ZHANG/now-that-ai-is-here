@@ -152,7 +152,7 @@ export default function App() {
 ### Quick checks
 
 1. (Step 1) Which file does drawing the page start from?
-2. (Step 2) What does the first letter of a component's name have to be? Why?
+2. (Step 2) The function's called `CourseCard`, and you write `<courseCard />`. What does React take it for?
 3. (Step 3) A component is in another file. Which two words do you need before you can use it?
 
 ### Goals
@@ -213,6 +213,12 @@ Listen for: When the same piece turns up several times, or one has grown until y
 **Watch for**
 
 A line break straight after `return` with no bracket, so nothing's returned. Calling it as `CourseCard()`. Write `<CourseCard />` and let React call it. Changing a file, not saving it, and thinking it made no difference.
+
+### Quick check answers (for the AI only)
+
+1. `src/main.jsx`. It draws `App` into the element whose id is `root`.
+2. One of the browser's own tags, because it starts with a small letter. There isn't one by that name, so your card doesn't appear.
+3. `export` in the file it's written in, and `import` in the one that uses it.
 
 ### Explain it back
 
