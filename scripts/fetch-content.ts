@@ -8,9 +8,15 @@ const { CONTENT_API } = process.env;
 if (CONTENT_API) {
   rmSync(snapshotFile, { force: true });
   const address = new URL('/api/v1/snapshot', CONTENT_API);
-  const answer = await fetch(address, { signal: AbortSignal.timeout(60_000) }).catch((error: Error) => {
+  const ask = () => fetch(address, { signal: AbortSignal.timeout(60_000) }).catch((error: Error) => {
     throw new Error(`CONTENT_API is set, and ${address} does not answer. Start the backend, or build without CONTENT_API`, { cause: error });
   });
+  let answer = await ask();
+  // The backend makes one snapshot at a time and says when to come back, at most a minute later.
+  for (let tries = 1; tries < 10 && (answer.status === 503 || answer.status === 429); tries += 1) {
+    await new Promise(resolve => setTimeout(resolve, Math.min(Number(answer.headers.get('Retry-After')) || 2, 60) * 1000));
+    answer = await ask();
+  }
   if (!answer.ok) throw new Error(`${address} answered ${answer.status}`);
   const text = await answer.text(), { release, works, items } = JSON.parse(text) as Snapshot;
   if (!works?.length || !items?.length) throw new Error(`${address} has no content. Publish a release there first`);
