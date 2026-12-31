@@ -170,11 +170,19 @@ The first block says which provider to use. The second is the image, and `keep_l
 The names of the volume and the container both start with `courts-test`. First see whether anything in Docker already has these names:
 
 ```bash
-docker ps -a --filter name=courts-test
-docker volume ls --filter name=courts-test
+D=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+case "$D" in
+  unix://*|npipe://*)
+    unset DOCKER_CONTEXT; export DOCKER_HOST="$D"
+    docker ps -a --filter name=courts-test
+    docker volume ls --filter name=courts-test ;;
+  *) echo "Stop. Docker is not on this computer: $D" ;;
+esac
 ```
 
-Only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-test` to another word in everything below, such as `courts-test2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+Docker can be connected to some other computer. This first makes sure it's yours, and then has Terraform use the same one, so that you don't check in one place and destroy in another. If it says “Stop”, don't go on until you know whose it is. Run it again in every new terminal, and before you destroy things at the end. By then you should see only what was made this time.
+
+The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-test` to another word in everything below, such as `courts-test2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
 
 Run `terraform init` in this folder.
 
@@ -214,7 +222,7 @@ The state file that remembers what it built, variables and modules, several peop
 
 ### Clean-up
 
-It costs nothing, but the container's still running. In `courts-terraform`, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. If `prevent_destroy` is in there you'll get an error, so take those lines out first. The image stays on the computer. Afterwards look for `courts-test` in `docker ps -a` and `docker volume ls`. It's done when there's nothing left. The folder can stay. It's something to look back at.
+It costs nothing, but the container's still running. In `courts-terraform`, run the Docker check from the beginning again. If it doesn't say “Stop”, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. If `prevent_destroy` is in there you'll get an error, so take those lines out first. The image stays on the computer. Afterwards look for `courts-test` in `docker ps -a` and `docker volume ls`. It's done when there's nothing left. The folder can stay. It's something to look back at.
 
 ### Tutor notes and answer key (for the AI only)
 
@@ -233,7 +241,7 @@ Always do `terraform plan` before `terraform apply`. The first time should be `2
 
 I should see `No changes` from the next plan, and `courts-test-bookings` in `docker volume ls`.
 
-Hints in order: a block is `resource "kind" "name on the list" { what it's like }`. If it says it can't connect to Docker, check that Docker's open. If it's open on a Mac and still won't connect, run `docker context inspect --format '{{.Endpoints.docker.Host}}'`, put what it prints in the environment variable `DOCKER_HOST` and try again. `terraform fmt` lines up the spaces.
+Hints in order: a block is `resource "kind" "name on the list" { what it's like }`. If it says it can't connect to Docker, check that Docker's open. If it's open and still won't connect, run the Docker check from the beginning again. Every new terminal needs it. `terraform fmt` lines up the spaces.
 
 Ask before moving on: What if I swap the two blocks round?
 

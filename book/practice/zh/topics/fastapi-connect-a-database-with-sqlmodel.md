@@ -310,10 +310,10 @@ SQL 本身（另有一组主题）、`Relationship` 和连表、改已经有数�
 - 库名是刚建的那个，里面 0 张表，才往下走。连不上、名字不对，或者已经有表，就先停：电脑上可能不止一个 Postgres，`createdb` 进的是一个，Python 连的是另一个。都对了，在同一个终端里开：
 
   ```bash
-  DATABASE_URL=postgresql+psycopg:// uv run fastapi dev school.py
+  SIGNUPS_DB=postgresql+psycopg:// uv run fastapi dev school.py
   ```
 
-- 必讲：地址里什么都没写，`psycopg` 就去看 `PGHOST`、`PGDATABASE`、`PGPASSWORD` 这几个环境变量。代码里要改的只有一句：`create_engine(os.environ.get("DATABASE_URL", "sqlite:///signups.db"), echo=True)`。
+- 必讲：地址里什么都没写，`psycopg` 就去看 `PGHOST`、`PGDATABASE`、`PGPASSWORD` 这几个环境变量。代码里要改的只有一句：`create_engine(os.environ.get("SIGNUPS_DB", "sqlite:///signups.db"), echo=True)`。
 - 必讲：查名单的地方要有 `order_by`。Postgres 里不写，改过的那一行常常跑到后面去，SQLite 里看不出来。
 - 抢之前先停掉原来那个服务器，两个都要 8000。
 - 过关前问：在 SQLite 上测试全过了，能不能直接放心上 Postgres？

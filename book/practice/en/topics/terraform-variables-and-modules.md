@@ -228,11 +228,19 @@ output "urls" {
 First see whether anything in Docker already has these names:
 
 ```bash
-docker ps -a --filter name=courts-east --filter name=courts-west --filter name=courts-north
-docker volume ls --filter name=courts-east --filter name=courts-west --filter name=courts-north
+D=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+case "$D" in
+  unix://*|npipe://*)
+    unset DOCKER_CONTEXT; export DOCKER_HOST="$D"
+    docker ps -a --filter name=courts-east --filter name=courts-west --filter name=courts-north
+    docker volume ls --filter name=courts-east --filter name=courts-west --filter name=courts-north ;;
+  *) echo "Stop. Docker is not on this computer: $D" ;;
+esac
 ```
 
-Only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change the `courts` in both `courts-$` names in `hall/main.tf` to another word, such as `courts2`, and in the names you look for below, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+Docker can be connected to some other computer. This first makes sure it's yours, and then has Terraform use the same one, so that you don't check in one place and destroy in another. If it says “Stop”, don't go on until you know whose it is. Run it again in every new terminal, and before you destroy things at the end. By then you should see only what was made this time.
+
+The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change the `courts` in both `courts-$` names in `hall/main.tf` to another word, such as `courts2`, and in the names you look for below, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
 
 Then run `terraform init` and `terraform apply`.
 
@@ -270,7 +278,7 @@ Modules other people have written and put online (before using one, look at what
 
 ### Clean-up
 
-It costs nothing, but the containers are still running. In `courts-halls`, run `terraform destroy`, check that it lists only what was made this time, and then type `yes`. It's done when there's no `courts-east`, `courts-west` or `courts-north` in `docker ps -a` or `docker volume ls`.
+It costs nothing, but the containers are still running. In `courts-halls`, run the Docker check from the beginning again. If it doesn't say “Stop”, run `terraform destroy`, check that it lists only what was made this time, and then type `yes`. It's done when there's no `courts-east`, `courts-west` or `courts-north` in `docker ps -a` or `docker volume ls`.
 
 ### Tutor notes and answer key (for the AI only)
 
