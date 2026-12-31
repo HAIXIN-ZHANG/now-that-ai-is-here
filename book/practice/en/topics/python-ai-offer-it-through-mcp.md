@@ -376,7 +376,7 @@ put("app/load.py", r'''
 import tomllib
 from pathlib import Path
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Connection, Engine, text
 
 from app.db import make_engine
 from app.settings import load_settings
@@ -389,7 +389,9 @@ PEOPLE = {
     "lorraine": ("Lorraine", ["everyone", "office"]),
 }
 
-TABLES = """
+# Left on the people table, so the next run can tell the database is ours
+MARK = "Bear Removals practice, load may clear it"
+TABLES = f"""
     CREATE EXTENSION IF NOT EXISTS vector;
     DROP TABLE IF EXISTS document_groups, chunks, documents, memberships, people;
     CREATE TABLE people (id text PRIMARY KEY, name text NOT NULL);
@@ -404,12 +406,26 @@ TABLES = """
     CREATE TABLE document_groups (
         document_id integer REFERENCES documents (id), group_name text, PRIMARY KEY (document_id, group_name)
     );
+    COMMENT ON TABLE people IS '{MARK}';
 """
+
+
+def check_it_is_ours(db: Connection) -> None:
+    """The tables get dropped next. If there are tables here without the mark we leave, touch nothing."""
+    tables = db.scalar(text("SELECT count(*) FROM pg_tables WHERE schemaname = ANY (current_schemas(false))"))
+    mark = db.scalar(text("SELECT obj_description(to_regclass('people'), 'pg_class')"))
+    if tables and mark != MARK:
+        raise SystemExit(
+            f"Nothing was touched. {db.engine.url} already has tables, and nothing says this practice made them.\n"
+            "Check where DATABASE_URL points: one set in the terminal wins over .env.\n"
+            "If they really are left over from this practice, type docker compose down -v in this folder and start again."
+        )
 
 
 def load(engine: Engine, root: Path) -> None:
     access = tomllib.loads((root / "access.toml").read_text(encoding="utf-8"))
     with engine.begin() as db:
+        check_it_is_ours(db)
         for statement in TABLES.split(";"):
             if statement.strip():
                 db.execute(text(statement))
@@ -676,7 +692,7 @@ There's no `tests` folder yet, so I make one.
 
 At least six: the good one gets in. All the bad ones are a 401. Everybody sees their own. Adding `person` does nothing. Somebody the sign-in knows and we don't finds nothing. Taken out of a group, and the old token doesn't help.
 
-If I'm stuck: give `create_server(…).streamable_http_app()` to `uvicorn.Server`, and run it in a thread. Sign the tokens on the spot with `pretend_login.sign_in`, where `minutes=-1` is one that's run out. The tests need another database, with a name that ends in `_test`.
+If I'm stuck: give `create_server(…).streamable_http_app()` to `uvicorn.Server`, and run it in a thread. Sign the tokens on the spot with `pretend_login.sign_in`, where `minutes=-1` is one that's run out. The tests need another database: make a new one with a random name every time, stop if that fails, and delete only that one afterwards.
 
 Break it once: take out "who it's for" in both places, and see which one slips in.
 
@@ -801,6 +817,7 @@ if __name__ == "__main__":
 ```python
 import asyncio
 import os
+import secrets
 import threading
 import time
 from pathlib import Path
@@ -820,9 +837,15 @@ from pretend_login import ISSUER, make_keys, sign_in
 
 PORT = 8765
 HERE = f"http://127.0.0.1:{PORT}/mcp"
-DATABASE = make_url(
-    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_test")
+# Only used to connect. Each run makes a new database with a random name, and leaves every other one alone
+SERVER = make_url(
+    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
 )
+
+
+def on_server(words: str) -> None:
+    with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
+        db.execute(text(words))
 
 
 @pytest.fixture(scope="module")
@@ -834,13 +857,14 @@ def keys(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def engine():
-    assert DATABASE.database.endswith("_test"), "tests only touch a database whose name ends in _test"
-    with create_engine(DATABASE.set(database="postgres"), isolation_level="AUTOCOMMIT").connect() as db:
-        db.execute(text(f'DROP DATABASE IF EXISTS "{DATABASE.database}" WITH (FORCE)'))
-        db.execute(text(f'CREATE DATABASE "{DATABASE.database}"'))
-    engine = create_engine(DATABASE)
-    load(engine, Path(__file__).parent.parent)
-    return engine
+    url = SERVER.set(database=f"docs_test_{secrets.token_hex(4)}")
+    on_server(f"CREATE DATABASE {url.database}")  # if this fails, stop here, before the delete below
+    try:
+        engine = create_engine(url)
+        load(engine, Path(__file__).parent.parent)
+        yield engine
+    finally:
+        on_server(f"DROP DATABASE {url.database} WITH (FORCE)")  # only the one this run made
 
 
 @pytest.fixture(scope="module", autouse=True)

@@ -173,7 +173,7 @@ The front desk says a sentence. The assistant finds the booking, asks the team l
 5. uv run uvicorn --factory app.main:create_app --reload
 
 This is a cut-down copy with only the one job of changing a date. The half that looks things up in files is left out for now.
-Tests: uv run pytest. It makes a docs_test database of its own.
+Tests: uv run pytest. Each run makes a new database of its own, and deletes it afterwards.
 ''')
 put("pyproject.toml", r'''
 [project]
@@ -355,6 +355,7 @@ def decide(messages: list[dict]) -> dict:
 ''')
 put("tests/conftest.py", r'''
 import os
+import secrets
 from pathlib import Path
 
 import pytest
@@ -363,20 +364,28 @@ from alembic.config import Config
 from sqlalchemy import create_engine, make_url, text
 
 
-URL = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_test"))
+# Only used to connect. Each run makes a new database with a random name, and leaves every other one alone
+SERVER = make_url(
+    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
+)
+
+
+def on_server(words: str) -> None:
+    with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
+        db.execute(text(words))
 
 
 @pytest.fixture(scope="session")
 def database():
-    # This deletes the whole database and makes it again, so refuse if the name is wrong
-    assert URL.database.endswith("_test"), "tests only touch a database whose name ends in _test"
-    with create_engine(URL.set(database="postgres"), isolation_level="AUTOCOMMIT").connect() as db:
-        db.execute(text(f'DROP DATABASE IF EXISTS "{URL.database}" WITH (FORCE)'))
-        db.execute(text(f'CREATE DATABASE "{URL.database}"'))
-    config = Config(Path(__file__).parent.parent / "alembic.ini")
-    config.attributes["url"] = URL
-    command.upgrade(config, "head")
-    return create_engine(URL)
+    url = SERVER.set(database=f"docs_test_{secrets.token_hex(4)}")
+    on_server(f"CREATE DATABASE {url.database}")  # if this fails, stop here, before the delete below
+    try:
+        config = Config(Path(__file__).parent.parent / "alembic.ini")
+        config.attributes["url"] = url
+        command.upgrade(config, "head")
+        yield create_engine(url)
+    finally:
+        on_server(f"DROP DATABASE {url.database} WITH (FORCE)")  # only the one this run made
 
 
 @pytest.fixture

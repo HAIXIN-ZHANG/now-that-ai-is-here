@@ -171,7 +171,7 @@ put("README.md", r'''
 5. uv run uvicorn --factory app.main:create_app --reload
 
 这一份是缩小的：只有改期这一件事，查文件的那半先拿掉了。
-测试：uv run pytest。它会自己建一个 docs_test 数据库。
+测试：uv run pytest。它每次自己新建一个数据库，跑完就删掉。
 ''')
 put("pyproject.toml", r'''
 [project]
@@ -353,6 +353,7 @@ def decide(messages: list[dict]) -> dict:
 ''')
 put("tests/conftest.py", r'''
 import os
+import secrets
 from pathlib import Path
 
 import pytest
@@ -361,20 +362,28 @@ from alembic.config import Config
 from sqlalchemy import create_engine, make_url, text
 
 
-URL = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_test"))
+# 只借这个地址连上去。库每次新建一个，名字随机，原来有的一个也不碰
+SERVER = make_url(
+    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
+)
+
+
+def on_server(words: str) -> None:
+    with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
+        db.execute(text(words))
 
 
 @pytest.fixture(scope="session")
 def database():
-    # 下面会整个删掉重建，所以名字不对就不肯动
-    assert URL.database.endswith("_test"), "测试只碰名字以 _test 结尾的数据库"
-    with create_engine(URL.set(database="postgres"), isolation_level="AUTOCOMMIT").connect() as db:
-        db.execute(text(f'DROP DATABASE IF EXISTS "{URL.database}" WITH (FORCE)'))
-        db.execute(text(f'CREATE DATABASE "{URL.database}"'))
-    config = Config(Path(__file__).parent.parent / "alembic.ini")
-    config.attributes["url"] = URL
-    command.upgrade(config, "head")
-    return create_engine(URL)
+    url = SERVER.set(database=f"docs_test_{secrets.token_hex(4)}")
+    on_server(f"CREATE DATABASE {url.database}")  # 建不成就停在这里，后面的删也轮不到
+    try:
+        config = Config(Path(__file__).parent.parent / "alembic.ini")
+        config.attributes["url"] = url
+        command.upgrade(config, "head")
+        yield create_engine(url)
+    finally:
+        on_server(f"DROP DATABASE {url.database} WITH (FORCE)")  # 只删这一次刚建成的
 
 
 @pytest.fixture

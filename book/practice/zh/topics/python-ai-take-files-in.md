@@ -412,6 +412,7 @@ def downgrade() -> None:
 put("migrations/versions/.gitkeep", "")
 put("tests/conftest.py", r'''
 import os
+import secrets
 from pathlib import Path
 
 import pytest
@@ -419,20 +420,28 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, make_url, text
 
-URL = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_test"))
+# 只借这个地址连上去。库每次新建一个，名字随机，原来有的一个也不碰
+SERVER = make_url(
+    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
+)
+
+
+def on_server(words: str) -> None:
+    with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
+        db.execute(text(words))
 
 
 @pytest.fixture(scope="session")
 def database():
-    # 下面会整个删掉重建，所以名字不对就不肯动
-    assert URL.database.endswith("_test"), "测试只碰名字以 _test 结尾的数据库"
-    with create_engine(URL.set(database="postgres"), isolation_level="AUTOCOMMIT").connect() as db:
-        db.execute(text(f'DROP DATABASE IF EXISTS "{URL.database}" WITH (FORCE)'))
-        db.execute(text(f'CREATE DATABASE "{URL.database}"'))
-    config = Config(Path(__file__).parent.parent / "alembic.ini")
-    config.attributes["url"] = URL
-    command.upgrade(config, "head")
-    return create_engine(URL)
+    url = SERVER.set(database=f"docs_test_{secrets.token_hex(4)}")
+    on_server(f"CREATE DATABASE {url.database}")  # 建不成就停在这里，后面的删也轮不到
+    try:
+        config = Config(Path(__file__).parent.parent / "alembic.ini")
+        config.attributes["url"] = url
+        command.upgrade(config, "head")
+        yield create_engine(url)
+    finally:
+        on_server(f"DROP DATABASE {url.database} WITH (FORCE)")  # 只删这一次刚建成的
 
 
 @pytest.fixture
@@ -535,7 +544,7 @@ docker compose up -d --wait
 - 参考答案：是随手定的，没有哪个数最对。这里“超过一半”才停，两份里拿走一份正好一半，不停。换成一百份，少四十份它也不吭声，要是这样不放心，就把线划低一点，代价是多几次误停。
 
 **第 5 步**
-- 先讲：`tests/conftest.py` 是现成的，请他先读：它会把 `docs_test` 整个删掉重建，所以名字不是 `_test` 结尾就不肯动。为什么不用 SQLite 代替？因为 `ON CONFLICT` 之外，下个主题还要用 Postgres 才有的东西，替身会放过真的错。
+- 先讲：`tests/conftest.py` 是现成的，请他先读：它每次新建一个名字随机的库，跑完只删这一个，原来有的都不碰。为什么不用 SQLite 代替？因为 `ON CONFLICT` 之外，下个主题还要用 Postgres 才有的东西，替身会放过真的错。
 - 至少六件：跑两次一样；改了的不留旧的；拿走的不见了；少了一大半什么都不动；坏的那份留着旧的，别的换了；换到一半抛错，旧的一块不少。
 - 提示：① 最后那件，直接叫 `replace`，给它一块 `None`，数据库会不答应。 ② 用 `tmp_path` 自己写两份小文件，不碰 `files`。 ③ 弄坏一次：去掉 `DELETE FROM chunks` 那句，看哪几个红。
 - 旧的 `load.py` 删掉，README 换成新的命令。PR 描述四句：为什么、改了什么、怎么试的、没动什么。
