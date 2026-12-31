@@ -176,8 +176,8 @@ How HNSW is wired up inside, how to tune `m` and `ef_construction`, databases th
 | Step | What to do | Evidence |
 |---|---|---|
 | 1 | Run `make.sql`, then both sets of right answers. Put a line `\timing on` at the very top of `recall.sql` and run it once | Fifty thousand pages and fifty questions. It finds 100%. You've written down the time |
-| 2 | Make the HNSW index and run `recall.sql` again | You can say what percentage it finds and how many questions had a miss, and `EXPLAIN` shows it really used `pages_near` |
-| 3 | Set `hnsw.ef_search` to 10, 100, 200 and 400, measure each one, and put them in a table | You can see that wider finds more and takes longer. You've ringed the one you'd choose, and can say how much time it saves compared with step 1 |
+| 2 | Make the HNSW index and run `recall.sql` twice | You've written down what you got on this computer: what percentage it finds, how many questions had a miss, and how long it took. And `EXPLAIN` shows it really used `pages_near` |
+| 3 | Set `hnsw.ef_search` to 10, 100, 200 and 400, measure each one twice, and put them in a table | You can see that wider finds more and takes longer. You've ringed the one you'd choose, and can say how much time it saves compared with step 1 |
 | 4 | Look only among the rare books. Measure once with HNSW. Then take it away, put an ordinary index on `shelf`, and measure again | The second way finds 100% and is quicker, and you can say why |
 | 5 | Write back to the person who added it: for these fifty thousand pages, does the index stay? When do we look at it again? | There are two numbers, one suggestion and one condition for looking again. The four practice tables are deleted |
 
@@ -214,7 +214,7 @@ Be sure to cover: `vector_cosine_ops` has to go with the `<=>` that's used in th
 
 If I'm stuck: don't change the query, just run `recall.sql` again. Use `EXPLAIN` on one search: `EXPLAIN SELECT id FROM pages ORDER BY embedding <=> (SELECT embedding FROM probes WHERE n = 1) LIMIT 10;`. `questions_with_a_miss` is how many of the fifty missed at least one.
 
-The answer: it was built twice when this was written. At the default of 40 it found 63% and 68%, and 47 or 48 of the fifty questions had a miss. The index was 27 MB, and the table's only 15 MB. It comes out a little different each time it's built, so a few points either way is normal.
+The answer: it was built twice when this was written. At the default of 40 it found 63% and 68%, and 47 or 48 of the fifty questions had a miss. The index was 27 MB, and the table's only 15 MB. It comes out a little different each time it's built. Those are the numbers from that computer and not a pass mark. If mine are higher or lower, that isn't wrong. Have me write down my own.
 
 Be sure to cover: these numbers are made up and very spread out, which makes them harder to find than real ones. With real embeddings it'll probably be better, but how much better you'd have to measure. Don't take this number and say HNSW is no good.
 
@@ -226,7 +226,7 @@ Listen for: No. You only know by comparing with the right answers.
 
 If I'm stuck: put `SET hnsw.ef_search = 100;` at the very top of `recall.sql`. Run each number twice and go by the second. The table needs three columns: how wide, how much it found, how long.
 
-The answer, from the two times it was built. The time is for all fifty questions together:
+What came out the two times it was built, with the time for all fifty questions together. It's only here to show that wider finds more and takes longer, not to mark mine against:
 
 | `ef_search` | Found | Time |
 |---|---|---|

@@ -190,7 +190,11 @@ docker run -d --init --name courts-door --hostname courts-new --cap-add NET_ADMI
 **通用**
 - 你不要看 `key` 里面，也不要请他贴出来。`key.pub` 可以看。
 - 每次改设定以前，先问：要是写错了，你从哪儿进？
-- 在真的服务器上，`docker exec` 换成云上网页里的控制台，`kill -HUP` 换成 `sudo systemctl reload ssh`，别的一样。
+- 下面这些命令只用在这个练习容器里。对方要拿去真的服务器上做，先停下来，照这个次序，前三样都亲眼看见了，才关旧的：
+  1. 云上网页里的控制台，真的登进去一次。
+  2. 新用户的钥匙放好，旧窗口不关，另开窗口登得进。
+  3. 在新窗口里敲 `sudo whoami`，打出来的是 `root`。
+  4. 再关 root 和密码，重新载入用 `sudo systemctl reload ssh`。`AllowUsers` 只写一个人，别的人和自动部署也进不来了，先问清还有谁要进。
 
 **第 1 步**
 - 先讲：只看，记下来。
@@ -210,8 +214,8 @@ docker run -d --init --name courts-door --hostname courts-new --cap-add NET_ADMI
   - `install -d -m 700 -o ayuan -g ayuan /home/ayuan/.ssh`
   - 在自己电脑上，`docker cp key.pub courts-door:/home/ayuan/.ssh/authorized_keys`
 - 登一次：`ssh -F ssh.conf new`。头一回会问指纹，在控制台里敲 `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`，对得上再答 `yes`。
-- 他多半会被拒绝，写着 `Permission denied`。先别讲。请他在自己电脑上看 `docker logs --tail 3 courts-door`，写着 `bad ownership or modes`。文件不是 `ayuan` 的，`sshd` 就不认。补上 `chown ayuan:ayuan` 和 `chmod 600`，再登。
-- 给 `sudo`：没有密码的用户用不了，写一行 `ayuan ALL=(ALL) NOPASSWD: ALL` 到 `/etc/sudoers.d/ayuan`，`chmod 440`，`visudo -c` 查一遍。说清楚换来的是什么：拿到这把钥匙的人，就等于 root。
+- 登得进和被拒绝都有可能，要看拷进去的文件算谁的，每台电脑不一样。先请他在控制台里看 `ls -ln /home/ayuan/.ssh`，说出是谁的、谁能改，再在自己电脑上看 `docker logs --tail 3 courts-door`。写着 `bad ownership or modes` 的，是文件算在一个不认得的用户头上，`sshd` 不认；算在 root 头上的，它认。没被拒绝也对，不用去弄坏它。两种都补上 `chown ayuan:ayuan` 和 `chmod 600`，再登一次。
+- 给 `sudo`：没有密码的用户用不了，练习里图快，写一行 `ayuan ALL=(ALL) NOPASSWD: ALL` 到 `/etc/sudoers.d/ayuan`，`chmod 440`，`visudo -c` 查一遍。说清楚换来的是什么：拿到这把钥匙的人，就等于 root。真的服务器上别照抄这一行，用 `passwd` 给新用户设一个密码，`sudo` 的时候再打。
 - 关旧的：在自己电脑上写 `50-mine.conf`，三行，`PermitRootLogin no`、`PasswordAuthentication no`、`AllowUsers ayuan`，`docker cp` 到 `/etc/ssh/sshd_config.d/`。
 - 载入以前先查：`sshd -t` 没有话说，就是没有写错字。再 `sshd -T | grep -E '^(permitrootlogin|passwordauthentication|allowusers) '`。`permitrootlogin` 还是 `yes`！请他自己找，`10-old.conf` 排在前面。改名叫 `00-mine.conf`，再查，三样都对。
 - 载入：`kill -HUP $(cat /run/sshd.pid)`。控制台不关，另开窗口 `ssh -F ssh.conf new` 登一次。
@@ -238,7 +242,7 @@ docker run -d --init --name courts-door --hostname courts-new --cap-add NET_ADMI
   ```text
   1. 找到控制台那扇门，进得去再往下
   2. 数门：ss -ltnp；数人：谁登得进来，谁的钥匙挂着
-  3. 建自己的用户，放公钥，另开窗口登一次
+  3. 建自己的用户，放公钥，另开窗口登一次，sudo 试一次
   4. 关密码、关 root，sshd -t，再看 sshd -T
   5. 旧窗口不关，新窗口再登一次
   6. 前一个人：停用，收走钥匙，东西先留着

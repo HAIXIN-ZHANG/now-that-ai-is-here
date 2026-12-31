@@ -124,7 +124,7 @@ GET /book → 没有这条路，函数没被叫醒
 对方答完“开始前问”以后，先把下面几条讲给他，等他亲口说“知道了，费用我自己承担”，再进第 2 步。
 
 - 用的是对方自己的 AWS 账户，**会产生费用，账单由对方自己负责**。只在专门练习、没有要紧东西的账户里做；公司的，或者和别人一起用的，只看着讲。没有账户、没设过预算提醒的，先去做“开账户：免费额度、预算提醒和 MFA”。
-- **从哪步起可能收钱：** 第 1 步不收。第 3 步第一次敲门起，API Gateway 和函数都按次数收，日志按量收，没人来就不收。2026-12-30 查到的 `us-east-1` 标价，HTTP API 每一百万次 1.00 美元，函数每一百万次 0.20 美元，另算运行时间。照步骤做只有几十次，不到一分钱，不含税。
+- **从哪步起可能收钱：** 第 1 步不收。第 3 步第一次敲门起，API Gateway 和函数都按次数收，没人来就不收。日志按量收，写进去收一次，存着的也收，没人来也一样，所以最后要删。每个月有一份免费的量，这次用不完。2026-12-30 查到的 `us-east-1` 标价，HTTP API 每一百万次 1.00 美元，函数每一百万次 0.20 美元，另算运行时间。照步骤做只有几十次，不到一分钱，不含税。
 - **会花钱的情况是网址被人不停地调。** 所以一开门就带着限次，当天做完当天拆。
 - **做到一半要走：** 先删 API，网址就没了；再照表删函数、日志和角色，最后收回权限。
 - **第二天查：** 账单里 API Gateway、Lambda 和 CloudWatch 那几行还涨不涨；表上的 API、函数和日志组，是不是真的没了。
@@ -323,7 +323,7 @@ node gate.mjs > gate.log 2>&1 &
 }
 ```
 
-第五段管得到这个地区里所有的 HTTP API，没法事先只圈这一个，因为编号还没有。所以里面有别人的 API，这次就只看着讲。最后一段，是第一次建 API 时，AWS 会给自己建一个叫 `AWSServiceRoleForAPIGateway` 的角色。它整个账户共用，不收钱，**不是这次的，不删**。
+第五段管得到这个地区里所有的 HTTP API，没法事先只圈这一个，因为编号还没有。所以里面有别人的 API，这次就只看着讲。第 2 步编号一有，就把范围缩到它。最后一段，是第一次建 API 时，AWS 会给自己建一个叫 `AWSServiceRoleForAPIGateway` 的角色。它整个账户共用，不收钱，**不是这次的，不删**。
 
 用 Google、GitHub 账号登录的那种新账户，角色照建，权限不用加，就用自己的身份。地区用 AWS 给的那个，`us-east-1` 都换掉。
 
@@ -401,6 +401,7 @@ AWS 的命令他没见过，直接给，一条一条跑，说清每条做什么�
   - `FUNCTION="arn:aws:lambda:us-east-1:$ACCOUNT:function:practice-gate-$RUN"`
 - 建门，每条都会打出编号，没有回音就先用上面查同名的那条查，不重复建：
   - `API=$(aws apigatewayv2 create-api --name "practice-gate-$RUN" --protocol-type HTTP --query ApiId --output text --region us-east-1); echo "$API"`，**马上填表**
+  - 请他回管理员窗口，把 `practice-gate-批号` 第五段里的 `/apis/*` 换成两条：`/apis/编号` 和 `/apis/编号/*`，前面照旧，`/apis` 那条留着，存好。这样别的 API 就动不了了。没加过权限的跳过
   - `LINE=$(aws apigatewayv2 create-integration --api-id "$API" --integration-type AWS_PROXY --integration-uri "$FUNCTION" --payload-format-version 2.0 --query IntegrationId --output text --region us-east-1); echo "$LINE"`
   - `aws apigatewayv2 create-route --api-id "$API" --route-key 'GET /slots' --target "integrations/$LINE" --region us-east-1`
   - 第二条路请他自己改着写。

@@ -244,7 +244,7 @@ for (const [name, [wanted, card]] of Object.entries(cards)) {
 
 第 4 步之前，请对方在一个无痕窗口里登录管理员身份（用“开账户”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步），做一件事。**先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停，弄清来路再开始。
 
-给练习身份临时加一份内联权限，名字叫 `practice-people-批号`，下面的两处 `批号` 换成自己的。用户池的编号要建好才知道，所以这里认的是标签：没有贴着这个批号的，它动不了。
+给练习身份临时加一份内联权限，名字叫 `practice-people-批号`，下面的两处 `批号` 换成自己的。用户池的编号要建好才知道，所以这里认的是标签：没有贴着这个批号的，它删不了。可是第一段也能把这个标签贴到老的池子上，贴上就删得动了。所以第 4 步池子一建好，就把第一段拿掉。
 
 ```json
 {
@@ -357,11 +357,13 @@ AWS 的命令他没见过，直接给，一条一条跑，说清每条做什么�
 - 一条一条来：
   - `N="practice-people-$RUN"`
   - `POOL=$(aws cognito-idp create-user-pool --pool-name "$N" --user-pool-tier LITE --user-pool-tags "practice=$RUN" --admin-create-user-config AllowAdminCreateUserOnly=true --query UserPool.Id --output text --region us-east-1); echo "$POOL"`，马上填表。最后那个设定，是不让外面的人自己注册
+  - 请他回管理员窗口，把 `practice-people-批号` 里的第一段（`CreateUserPool` 和 `TagResource`）整段删掉，存好。后面用不上了。没加过权限的跳过
   - `CLIENT=$(aws cognito-idp create-user-pool-client --user-pool-id "$POOL" --client-name web --explicit-auth-flows ALLOW_USER_PASSWORD_AUTH ALLOW_REFRESH_TOKEN_AUTH --query UserPoolClient.ClientId --output text --region us-east-1); echo "$CLIENT"`
   - `aws cognito-idp admin-create-user --user-pool-id "$POOL" --username xiaolin --message-action SUPPRESS --region us-east-1`，不发通知
 - 密码请他自己来，AI 不看：`read -rs PW`，敲一个只在这里用的，八位以上，大小写字母、数字、符号都要有，符号用 `!` 或者 `-`，不用逗号和引号。屏幕上不动是正常的，敲完按回车。
   - `aws cognito-idp admin-set-user-password --user-pool-id "$POOL" --username xiaolin --password "$PW" --permanent --region us-east-1`
-  - `aws cognito-idp initiate-auth --auth-flow USER_PASSWORD_AUTH --client-id "$CLIENT" --auth-parameters "USERNAME=xiaolin,PASSWORD=$PW" --region us-east-1 > card.json; unset PW`
+  - `(umask 077; aws cognito-idp initiate-auth --auth-flow USER_PASSWORD_AUTH --client-id "$CLIENT" --auth-parameters "USERNAME=xiaolin,PASSWORD=$PW" --region us-east-1 > card.json); unset PW`。`umask 077` 是让 `card.json` 只有自己读得到
+  - 必讲：屏幕上没有显示，不等于没有露出来。命令跑着的时候，密码就写在它后面，同一台机器上列得出进程的人看得到。这里是编的人、当天就删的池子，才这样传；真的密码不这样
 - 新建 `real.mjs`，公钥从用户池公开的网址拿：
 
   ```js not-run

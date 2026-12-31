@@ -197,7 +197,11 @@ It costs nothing, but the container's still running. On your own computer run `d
 
 - Don't look inside `key`, and don't ask me to paste it. You may look at `key.pub`.
 - Before every change to the settings, ask me: if this is wrong, where do you get in?
-- On a real server, `docker exec` becomes the console on the cloud's web page, and `kill -HUP` becomes `sudo systemctl reload ssh`. The rest's the same.
+- The commands below are only for this practice container. If I want to do this on a real server, stop me and go in this order, and don't shut the old ways until I've seen the first three with my own eyes:
+  1. Really log in once through the console on the cloud's web page.
+  2. Put the new user's key there, leave the old window open, and get in from another one.
+  3. In the new window, `sudo whoami` prints `root`.
+  4. Then shut root and passwords, and load it with `sudo systemctl reload ssh`. With only one name in `AllowUsers`, other people and automatic deployments can't get in either, so find out first who else needs to.
 
 **Step 1**
 
@@ -231,9 +235,9 @@ Make a user, in the console:
 
 Log in once: `ssh -F ssh.conf new`. The first time it asks about a fingerprint. In the console, type `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`, and only answer `yes` if they match.
 
-I'll most likely be refused, with `Permission denied`. Don't tell me why yet. Have me look at `docker logs --tail 3 courts-door` on my own computer, which says `bad ownership or modes`. The file doesn't belong to `robin`, so `sshd` won't accept it. Add `chown robin:robin` and `chmod 600`, and log in again.
+I may get in or I may be refused. It depends on who the copied file belongs to, and that's different from one computer to another. First have me run `ls -ln /home/robin/.ssh` in the console and say whose it is and who can change it, then look at `docker logs --tail 3 courts-door` on my own computer. If it says `bad ownership or modes`, the file belongs to a user it doesn't know, and `sshd` won't accept it. If it belongs to root, it will. Not being refused is fine too, and there's no need to break it. Either way add `chown robin:robin` and `chmod 600`, and log in once more.
 
-Giving it `sudo`: a user with no password can't use it, so write the line `robin ALL=(ALL) NOPASSWD: ALL` in `/etc/sudoers.d/robin`, `chmod 440`, and check it with `visudo -c`. Be clear about what that costs: whoever has this key is as good as root.
+Giving it `sudo`: a user with no password can't use it, so to keep the practice quick, write the line `robin ALL=(ALL) NOPASSWD: ALL` in `/etc/sudoers.d/robin`, `chmod 440`, and check it with `visudo -c`. Be clear about what that costs: whoever has this key is as good as root. Don't copy this line to a real server. Give the new user a password with `passwd`, and type it when you use `sudo`.
 
 Shut the old ways: on my own computer write `50-mine.conf` with three lines, `PermitRootLogin no`, `PasswordAuthentication no` and `AllowUsers robin`, and `docker cp` it to `/etc/ssh/sshd_config.d/`.
 
@@ -278,7 +282,7 @@ What the list can look like:
 ```text
 1. Find the console door, and get in through it before going on
 2. Count doors: ss -ltnp. Count people: who can log in, whose key's there
-3. Make my own user, put in my public key, log in from another window
+3. Make my own user, add my key, log in from another window, try sudo
 4. Turn off passwords and root, sshd -t, then look at sshd -T
 5. Keep the old window open, and log in once more from a new one
 6. The last person: shut off the account, take the key, keep the files

@@ -244,7 +244,7 @@ To run it: `node try.mjs`.
 
 Before step 4, I sign in as the administrator in a private browser window (the one from step 4 of "Open an account", not root. If I haven't got one, I go back and do that step first) and do one thing. **First, copy what's already under the practice identity's Permissions into the table.** Normally that's just `AWSCloudShellFullAccess`. If I've done the Bedrock list there's `AmazonBedrockFullAccess` too, and there may be an `IAMUserChangePassword`. If there's anything else, stop and find out where it came from before we start.
 
-Give the practice identity an inline policy for a while, called `practice-people-CODE`. Change the two places that say `CODE` to your own. The user pool only gets its ID once it's made, so this goes by the tag instead. Anything without this run code on it can't be touched.
+Give the practice identity an inline policy for a while, called `practice-people-CODE`. Change the two places that say `CODE` to your own. The user pool only gets its ID once it's made, so this goes by the tag instead. A pool without this run code on it can't be deleted. But the first part could also put that tag on an older pool, and then that one could be deleted too. So the first part goes as soon as the pool's made in step 4.
 
 ```json
 {
@@ -393,13 +393,16 @@ One at a time:
 
 - `N="practice-people-$RUN"`
 - `POOL=$(aws cognito-idp create-user-pool --pool-name "$N" --user-pool-tier LITE --user-pool-tags "practice=$RUN" --admin-create-user-config AllowAdminCreateUserOnly=true --query UserPool.Id --output text --region us-east-1); echo "$POOL"`, and it goes in the table straight away. The last setting keeps people outside from signing themselves up
+- Back in the administrator window, I delete the whole first part of `practice-people-CODE` (`CreateUserPool` and `TagResource`) and save it. Nothing after this needs it. Skip this if no permissions were added
 - `CLIENT=$(aws cognito-idp create-user-pool-client --user-pool-id "$POOL" --client-name web --explicit-auth-flows ALLOW_USER_PASSWORD_AUTH ALLOW_REFRESH_TOKEN_AUTH --query UserPoolClient.ClientId --output text --region us-east-1); echo "$CLIENT"`
 - `aws cognito-idp admin-create-user --user-pool-id "$POOL" --username mia --message-action SUPPRESS --region us-east-1`, which sends no message
 
 The password's up to me, and the AI doesn't see it: `read -rs PW`, and I type one that's only used here. At least eight long, with small and capital letters, a number and a symbol. For the symbol use `!` or `-`, and no commas or quotation marks. It's normal that nothing moves on the screen. Press Enter at the end.
 
 - `aws cognito-idp admin-set-user-password --user-pool-id "$POOL" --username mia --password "$PW" --permanent --region us-east-1`
-- `aws cognito-idp initiate-auth --auth-flow USER_PASSWORD_AUTH --client-id "$CLIENT" --auth-parameters "USERNAME=mia,PASSWORD=$PW" --region us-east-1 > card.json; unset PW`
+- `(umask 077; aws cognito-idp initiate-auth --auth-flow USER_PASSWORD_AUTH --client-id "$CLIENT" --auth-parameters "USERNAME=mia,PASSWORD=$PW" --region us-east-1 > card.json); unset PW`. `umask 077` means only I can read `card.json`
+
+This has to come up: not being on the screen isn't the same as not showing. While the command runs, the password's right there after it, and anyone on the same machine who can list what's running can read it. That's all right for a made-up person in a pool that goes the same day. Don't pass a real password this way.
 
 Make `real.mjs`, which gets the public keys from the user pool's public address:
 

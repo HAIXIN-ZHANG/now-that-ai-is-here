@@ -483,6 +483,8 @@ Coming back is only a sign. The job has a `checkout` saved on it, so go and ask 
 
 If the status is `paid` and the amount matches, change the job to paid. If it's `canceled`, clear both the number and `checkout`, so that a new payment can be opened next time. If it's still `open`, leave everything alone.
 
+Asking takes a moment, and the job can change while you wait. Say two windows both ask about `c1`, which was canceled. The first answer clears it, and the customer opens `c2`. Then the second answer comes in and clears again. `c2` is lost, and the next click opens yet another payment. So when an answer arrives, look at the job again first, and only change it if it's still the payment you asked about and not paid yet. There's no `await` between looking and changing. With a database, make it one update with that condition in it. It's the same at the end where a payment gets opened: if that answer is late, only write it down if the number still matches.
+
 If I'm stuck: which address do you ask? If the number isn't cleared, which page do you get when you click pay again after "Not now"? At the end, go through it all in the browser: click pay, pay, come back, and see "paid".
 
 Ask before moving on: The customer hasn't paid yet, and Gus changes the price from $128 to $150. What happens when they click pay again?
@@ -542,7 +544,8 @@ The three prices in `data/repairs.json` are 6000, 12800 and 1990. This is `src/a
       console.error('The payment company refused: ' + checkout.error);
       return res.status(502).json({ error: 'You cannot pay just now. Please ring us' });
     }
-    store.update(repair.id, { checkout: checkout.id });
+    // If this answer is late, the job may have a new number by now. Then don't write it down
+    if (store.find(repair.id)?.payKey === payKey) store.update(repair.id, { checkout: checkout.id });
     res.status(201).json({ url: checkout.url });
   });
 
@@ -551,8 +554,12 @@ The three prices in `data/repairs.json` are 6000, 12800 and 1990. This is `src/a
     const repair = store.find(Number(req.params.id));
     if (repair?.checkout && !repair.paid) {
       const checkout = await (await fetch(pay + '/checkouts/' + repair.checkout)).json();
-      if (checkout.status === 'paid' && checkout.amount === repair.price) store.update(repair.id, { paid: true });
-      if (checkout.status === 'canceled') store.update(repair.id, { payKey: null, checkout: null });
+      // While we waited, the job may have moved on to a new payment. Only change it if it's still the one we asked about, and not paid
+      const now = store.find(repair.id);
+      if (now?.checkout === repair.checkout && !now.paid) {
+        if (checkout.status === 'paid' && checkout.amount === now.price) store.update(repair.id, { paid: true });
+        if (checkout.status === 'canceled') store.update(repair.id, { payKey: null, checkout: null });
+      }
     }
     res.redirect('/');
   });
@@ -614,6 +621,7 @@ To Hana: "I'll add the grey button. It's reassuring to see that the click counte
 - Saving the number after the charge.
 - Checking in `/paid` only that there's a `checkout`, and not asking for its status.
 - Not clearing the number when the customer decides not to pay, so they can never pay again.
+- Changing the job on a late answer without checking whether it's moved on, which wipes out the new payment.
 - Writing a real key into the code, or trying it with your own card.
 
 ### Explain it back

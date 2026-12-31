@@ -81,13 +81,13 @@ console.log(sameStart(rules + '今天周一。', rules + '今天周二。'));
 
 算钱的时候留意一处：有的服务商，“输入”里已经包含了从缓存读的，有的不包含。直接相加，前一种会把同一段算两遍。
 
-2026 年 12 月 30 日查的时候，Anthropic 要你在请求里标出来才留，OpenAI 的新模型默认就留。两家多数模型，写进去是平常价的 1.25 倍，读大约是十分之一，也有更低的。起步线从几百到几千 token 都有，随模型变。这些数过一阵就旧，动手前看它们自己的页面：[Claude 的缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)、[OpenAI 的缓存](https://developers.openai.com/api/docs/guides/prompt-caching)。
+2026 年 12 月 30 日查的时候，Anthropic 要你在请求里标出来才留，OpenAI 的新模型默认就留。价钱要看哪家、留多久，12 月 31 日查到的是这样：Claude 留 5 分钟的，写进去是平常价的 1.25 倍，留一小时的 2 倍；OpenAI 从 GPT-5.6 起，留 30 分钟的 1.25 倍，留 12 小时的 2.5 倍，更早的写进去不另收。读，Claude 是十分之一，新的几个更低；OpenAI 多半也是十分之一或者更低，GPT-4 那几个老的要贵些。起步线从几百到几千 token 都有，随模型变。这些数过一阵就旧，动手前看它们自己的页面：[Claude 的缓存](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)、[OpenAI 的缓存](https://developers.openai.com/api/docs/guides/prompt-caching)。
 
 ### 不急的，写信
 
 另一种活没有人在等。夜里要给三百条家长留言贴标签，明早看就行。一条条打电话过去，每条都按加急的价付。
 
-批量（batch）就是写信：把三百条装成一包交过去，说好一天之内给我。同一天查的，Anthropic 和 OpenAI 都是半价，时限都是 24 小时，常常早很多就好了。
+批量（batch）就是写信：把三百条装成一包交过去，说好一天之内给我。12 月 30 日查的，Anthropic 和 OpenAI 都是半价，时限都是 24 小时，常常早很多就好了。
 
 信有信的规矩。回信的顺序不一定和寄出去的一样，所以每条都要写个编号，回来照编号对。也可能有几条到时间没做完，或者做错了，要挑出来再寄一次。别只看见一个大大的“已完成”就收工，它说的是这一包结束了，不是每条都成了。
 

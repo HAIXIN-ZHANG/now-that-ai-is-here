@@ -156,12 +156,14 @@ Listen for: It isn't used here. If you want it, look at the official page first.
 
 First ask in SQL, `SELECT current_catalog()`, and change the first part of `HOME` to what it says.
 
-Then make the schema and the place for the files, with your own names in it:
+Then make the schema and the place for the files, with your own names in it. Run them one at a time:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS workspace.signup;
-CREATE VOLUME IF NOT EXISTS workspace.signup.raw;
+CREATE SCHEMA workspace.signup;
+CREATE VOLUME workspace.signup.raw;
 ```
+
+If it says the schema's already there and you remember making it yourself in this topic, carry on with it. If you don't, choose another name, and change `HOME` as well. The code writes over whole tables, and that mustn't be somebody else's `bronze`.
 
 Upload the files into that volume from the web page. Make three notebooks and paste one file into each. Fill in `day` as `2026-03-01`, run them in order, and then do the other two days.
 

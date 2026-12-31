@@ -141,13 +141,14 @@ checked: 2026-12-31
 
 **第 3 步**
 - 先在 SQL 里问 `SELECT current_catalog()`，把 `HOME` 的头一段换成它说的那个。
-- 再建库和放文件的地方，名字照自己的换：
+- 再建库和放文件的地方，名字照自己的换，一句一句跑：
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS workspace.signup;
-CREATE VOLUME IF NOT EXISTS workspace.signup.raw;
+CREATE SCHEMA workspace.signup;
+CREATE VOLUME workspace.signup.raw;
 ```
 
+- 说库已经有了，记得是自己做这个主题时建的，就接着用；不记得，就换个名字，`HOME` 也跟着换。后面写表是整张盖掉，不能盖到别人的 `bronze` 上。
 - 文件从网页上传进这个 volume。三个 notebook，各贴一个文件进去，`day` 填 `2026-03-01`，照次序跑，再换后面两天。
 - 数不一样，先看 bronze 是不是 8 行，再看是不是哪一天漏了。
 - 列名写错，在自己电脑上写到那行就报，那边可能要等到动手才报，官方页面说了，那边把这件事往后放了。

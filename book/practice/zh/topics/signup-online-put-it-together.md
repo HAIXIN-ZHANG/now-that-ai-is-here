@@ -172,8 +172,10 @@ app.listen(port, host, (error) => {
 `.env`，密码让电脑编，谁也不用看，更不用发给 AI。已经有 `.env` 的先停，别盖掉：
 
 ```bash
-printf 'DESK_PASSWORD=%s\n' "$(openssl rand -hex 16)" > .env
+PW=$(openssl rand -hex 16) && [ ! -e .env ] && printf 'DESK_PASSWORD=%s\n' "$PW" > .env && echo 写好了; unset PW
 ```
+
+没有看到“写好了”，就是密码没编出来，或者已经有 `.env`，旧的没有动。先看是哪一样，再往下。
 
 `compose.yaml`，它缺了四样，是故意的：应用该听哪个地址、到哪里找数据库、等数据库能用了再开、名单放在哪里才留得住。
 
@@ -207,7 +209,7 @@ services:
 
 **第 4 步才用的权限。** 练习身份要临时加两份。请对方在一个无痕窗口里登录管理员身份来加，不用 root。**加之前，先把练习身份 Permissions 里现有的几条抄进表，附加的（Directly）和内联的（Inline）都抄。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停：可能是上次没收完，也可能别处在用，弄清再开始。
 
-- `AmazonEC2FullAccess`：开机器、设安全组、查看、删除。
+- `AmazonEC2FullAccess`：开机器、设安全组、查看、删除。它管的是账户里所有的 EC2，不只这一台，所以改和删以前，都要对名字和编号。
 - 内联权限 `practice-ec2-批号`，内容在下面，里面的 `批号` 也换掉。三条：只能从网页连上名字叫 `practice-web-批号` 的那台；机器只许开 `t3.micro`；上面那份带来的几样服务，只许在 `us-east-1` 用。
 
 ```json
@@ -388,7 +390,7 @@ services:
   ```bash
   git clone https://github.com/你的用户名/signup-online.git &&
   cd signup-online &&
-  (umask 077; printf 'DESK_PASSWORD=%s\nSHOW_ON=0.0.0.0\n' "$(openssl rand -hex 16)" > .env) &&
+  (umask 077; PW=$(openssl rand -hex 16) && printf 'DESK_PASSWORD=%s\nSHOW_ON=0.0.0.0\n' "$PW" > .env) &&
   sudo docker build -t signup-online . &&
   sudo docker compose up -d --no-build
   ```

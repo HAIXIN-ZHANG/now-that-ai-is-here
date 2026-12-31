@@ -426,11 +426,12 @@ Listen for: Stripe signs it afresh every time it sends, so the time's new. For a
 
 **Step 3**
 
-Before answering, do one thing: save it. Once it's saved the rest can take as long as it likes, and nothing gets lost.
+Before answering, do one thing: save it. Once it's saved the message can't get lost, and the rest can take as long as it likes. Whether the receipt went out is another matter.
 
 - The order: check the signature, save, answer 200, then do the work.
 - There are two sorts of repeats. The number's the same, or the number's different but the type and the payment number are the same. Stripe's documentation mentions both.
 - When doing the work, first change the job to paid, then send the receipt. If the receipt can't be sent, write a line in the log, and ask Ruby to get a phone number.
+- If a payment went through and no job goes with it, don't just cross it off. Mark it in `events.json` and write a line in the log, so that somebody looks into it.
 - One thing at a time. Otherwise three requests arrive together and each sends a receipt.
 
 If I'm stuck: where do I write down that something's done? Three identical messages arrive at the same moment. When the second one gets there, has the first been saved? How can a test tell that the answer came first? Make a receipt take half a second, and count the receipts as soon as the answer arrives.
@@ -443,7 +444,7 @@ Listen for: When the server stops, the array's gone. We've already said "ok", an
 
 `npm run tell c1`. Once it shows 200, stop the server within three seconds, then `npm start`, wait three seconds and look at `data/receipts.log`. When it starts, it has to remember to carry on with whatever wasn't finished.
 
-If it stops exactly when the receipt has gone out and hasn't been crossed off yet, one more goes out after the restart. What we can promise here is that none are missed, and now and then there's one too many. For things that really mustn't happen twice, the other side has to recognise a number as well, the way it did with payments.
+If it stops exactly when the receipt has gone out and hasn't been crossed off yet, one more goes out after the restart. What we can promise here is that no saved message is lost, and a receipt that was cut off gets sent again, so now and then there's one too many. A receipt that failed with an error, like the one with no phone number, only leaves a line in the log, and a person has to follow it up. For things that really mustn't happen twice, the other side has to recognise a number as well, the way it did with payments.
 
 Play Hana: "You don't need to keep numbers at all, do you? Look at the job first. If it's already paid, just answer. One line would do it."
 
@@ -495,7 +496,7 @@ import { sendReceipt } from './receipt.ts';
 import { signed } from './signature.ts';
 import { openList, type Repair } from './store.ts';
 
-type Event = { id: string; type: string; data: { checkout: string }; done?: boolean };
+type Event = { id: string; type: string; data: { checkout: string }; done?: boolean; unmatched?: boolean }; // unmatched means paid, but no job goes with it. Somebody has to look
 
 // folder has to have data in it. secret is the word agreed with the payment company. seconds is how long one receipt takes
 export function createApp(folder: string, { secret, seconds }: { secret: string; seconds?: number }) {
@@ -516,7 +517,9 @@ export function createApp(folder: string, { secret, seconds }: { secret: string;
         repairs.save(repairs.all().map((r) => (r.id === repair.id ? { ...r, paid: true } : r)));
         await sendReceipt(repair, receipts, seconds).catch((error) => console.error('Receipt not sent: ' + error.message));
       }
-      events.save(events.all().map((e) => (e.id === id ? { ...e, done: true } : e)));
+      const unmatched = type === 'checkout.paid' && !repair;
+      if (unmatched) console.error('Paid, but no job matches. Please look into ' + data.checkout);
+      events.save(events.all().map((e) => (e.id === id ? { ...e, done: true, unmatched } : e)));
     }
     busy = false;
   }

@@ -81,13 +81,13 @@ You can’t tell from the screen whether the cache was used, because the answer�
 
 Watch one thing when you do the sums. With some providers “input” already includes what was read from the cache, and with others it doesn’t. If it’s the first sort and you simply add them, you’ve counted the same part twice.
 
-As of 30 December 2026, Anthropic keeps your beginning only if you mark it in the request, while OpenAI’s newer models do it by default. For most models at both, writing costs 1.25 times the normal price and reading about a tenth, or less. The minimum is anything from a few hundred to a few thousand tokens, depending on the model. These numbers go stale, so look at the providers’ own pages before you start: [caching with Claude](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and [caching with OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching).
+As of 30 December 2026, Anthropic keeps your beginning only if you mark it in the request, while OpenAI’s newer models do it by default. The price depends on whose it is and how long it’s kept. On 31 December it was this. With Claude, writing costs 1.25 times the normal price for 5 minutes, and twice for an hour. With OpenAI from GPT-5.6 on, it’s 1.25 times for 30 minutes and 2.5 times for 12 hours, and the models before that charge nothing extra for writing. Reading is a tenth with Claude, and less on some of the newest. With OpenAI it’s mostly a tenth or less too, and more on the old GPT-4 ones. The minimum is anything from a few hundred to a few thousand tokens, depending on the model. These numbers go stale, so look at the providers’ own pages before you start: [caching with Claude](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and [caching with OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching).
 
 ### No hurry? Write a letter
 
 With the other sort of job, nobody’s waiting. Overnight you want labels on three hundred messages from parents, and tomorrow morning’s soon enough. Ring up for each of them, and you pay the express price three hundred times.
 
-A batch is the letter. You put all three hundred in one parcel, hand it over, and agree to have it back within a day. Looked up on the same date, both Anthropic and OpenAI charge half price and allow 24 hours. It’s often done well before that.
+A batch is the letter. You put all three hundred in one parcel, hand it over, and agree to have it back within a day. Looked up on 30 December, both Anthropic and OpenAI charge half price and allow 24 hours. It’s often done well before that.
 
 Letters have rules of their own. The replies don’t have to come in the order you sent them, so each needs a number of its own to match them up by. A few may have run out of time or gone wrong, and those you pick out and send again. Don’t see one big “completed” and call it a day. It means that this parcel’s finished. It doesn’t say every letter in it was answered.
 

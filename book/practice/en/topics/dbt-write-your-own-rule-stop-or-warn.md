@@ -109,6 +109,8 @@ uv run dbt debug
 
 When you see `All checks passed!`, type `psql -Atc 'SELECT current_database()'`. Go on only if both of them name the same database.
 
+Today's file drops tables before it makes them, so look at what's in `lesson_raw` as well: `psql -c '\dt lesson_raw.*'`. Go on if there's no `camp_signups`, `camp_refunds` or `camp_teachers`. If there is, and you remember making it yourself in this topic, carry on with it. If you don't, stop and choose another name, and change it below too.
+
 The camp has a place of its own, and the models you made before don't change. See whether any names are taken first: `ls models/camp tests`. If there's something in `tests` already, that doesn't matter, as long as the names are different.
 
 `by_hand/camp.sql`. Copy it as it is, and **don't tell me yet what's wrong with it**:
