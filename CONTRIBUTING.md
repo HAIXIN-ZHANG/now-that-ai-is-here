@@ -20,7 +20,7 @@ Write explanations, examples and diagrams in your own words and design. Do not c
 
 Write chapters, captions, figure descriptions and navigation in the language of the edition. For a translated chapter, preserve what the original claims, including its uncertainty, and adapt the examples and humour where a literal translation would lose the point. Keep code identifiers, API names and product names in their original form.
 
-Use English for shared contributor and developer instructions, release procedures, filenames and design-layer names. Add a short English note to a Chinese design specimen when someone inspecting the source needs to understand the interaction. A Chinese editorial outline, author reading note or localized reader guide can stay in Chinese. Link to the document that owns each decision so there is only one set of instructions to maintain.
+Use English for shared contributor and developer instructions, release procedures, filenames and design-layer names. Add a short English note to a Chinese design specimen when someone inspecting the source needs to understand the interaction. A Chinese editorial outline, author reading note or localized reader guide can stay in Chinese. Link to existing instructions instead of repeating them.
 
 ## Run the website locally
 
@@ -55,9 +55,9 @@ In a pull request, describe the problem, the change and the checks actually perf
 
 ## Release and recovery
 
-A pull request, review, merge and public deployment are separate steps. Merging does not automatically publish the website. Maintainers use the manual [Pages release workflow](.github/workflows/pages.yml); the [release and recovery runbook](docs/release.md) explains exact-revision checks, dispatch, public verification and recovery from an observed known-good release. Follow that runbook for release operations rather than treating a local build as publication.
+A pull request, review, merge and public deployment are separate steps. Merging does not automatically publish the website. Maintainers use the manual [Pages release workflow](.github/workflows/pages.yml); the [release and recovery runbook](docs/release.md) explains exact-revision checks, dispatch, public verification and recovery from an observed known-good release.
 
-## Licensing status
+## Licensing
 
 Project source code and original programming samples are offered under the [MIT License](LICENSE). Original book prose and teaching diagrams are offered under CC BY-SA 4.0 to the extent the rights holders can grant those rights. Check the [content licence](LICENSE-CONTENT.md) for scope, attribution and exceptions. Before contributing, make sure you have the rights to submit the material under the applicable licence. Identify any third-party material and discuss exceptions with a maintainer. Submitting a contribution does not transfer ownership of your work or override third-party rights.
 

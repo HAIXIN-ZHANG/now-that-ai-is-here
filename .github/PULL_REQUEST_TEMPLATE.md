@@ -1,24 +1,20 @@
 ## Problem and result
 
-Describe the concrete change and why it is needed.
+Describe the change and why it is needed.
 
-## Scope and review
+## Scope
 
-- Task, outcome and any legacy reference
-- Public handoff summary only. Omit private paths, links and materials.
-- Full head SHA and Tech Lead review
-- Final Reviewer verdict (Pass, Pass with follow-ups, or Fix and recheck), or pending stage for routine work
-- Files or behavior outside this change
+List anything a reviewer might expect to find here that is not included.
 
 ## Verification
 
-List checks actually run, their results, and material checks not performed.
+List the checks you ran and their results, and any relevant check you did not run.
 
 ## Before merge
 
-- [ ] The main session read the whole change, and the reviewer’s blocking findings are fixed. If nobody else reviewed it, say so here.
-- [ ] Required checks pass on this head. Changes after review were rechecked.
+- [ ] The whole change has been read, and blocking findings are fixed. If nobody else reviewed it, this is stated above.
+- [ ] Required checks pass on the latest commit.
 - [ ] No credentials, private notes, generated output or unrelated changes are included.
-- [ ] The author approved this exact head for squash merge into `main`.
+- [ ] The maintainer has approved this commit for merging.
 
-Review, CI, merge and release are separate facts. Merging, releasing, installing and changing access each need the author’s approval. See the [working rules](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/main/AGENTS.md).
+See [CONTRIBUTING.md](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/main/CONTRIBUTING.md) for the checks to run.
