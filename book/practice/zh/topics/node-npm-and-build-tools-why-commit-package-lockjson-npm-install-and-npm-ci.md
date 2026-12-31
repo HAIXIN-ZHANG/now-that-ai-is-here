@@ -6,6 +6,113 @@ time: 约 30 分钟
 out: 一次亲手做出来的“你我装的不一样”，和防住它的办法
 checked: 2026-12-25
 ---
+## 讲解
+
+毛衣织到第二只袖子，线不够了。你回店里，报出色号，灰蓝，店员递过来一团。
+
+织完摊开一看，两只袖子不是一个颜色。色号没错。店员翻过标签给你看，下面还有一行小字，缸号。每一缸染出来的，都差那么一点点。
+
+### 色号和缸号
+
+`package.json` 里写的是色号。`^2.1.0`，这个范围里的都行。三月去店里，最新的是一团；五月再去，范围没变，架上添了新的。
+
+`package-lock.json` 记的是缸号。上一次到底拿了哪一团，写得死死的。
+
+存成 `yarn-shop.mjs` 跑一下，里面的“店员”总是拿架上最新的，除非你手里有标签：
+
+```js
+function buy(shelf, tag) {
+  return tag ?? shelf.at(-1);
+}
+
+const march = ['0417'];
+const may = ['0417', '0502'];
+
+console.log('只报色号', buy(march), buy(may));
+
+const tag = '0417';
+console.log('带着标签', buy(march, tag), buy(may, tag));
+```
+
+打印出来：
+
+```text
+只报色号 0417 0502
+带着标签 0417 0417
+```
+
+头一行，两次去说的话一样，拿到的不一样。把三月换成你，五月换成新来的同事，就是那句“我这儿是好的”。
+
+### 标签上写了什么
+
+真的锁文件动不动几千行，拆开看，都是一条一条这样的。这是从一个真项目里抄来的，指纹太长，截了一段：
+
+```json
+{
+  "node_modules/ms": {
+    "version": "2.1.3",
+    "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+    "integrity": "sha512-6FlzubTLZG3J2a…"
+  }
+}
+```
+
+装的是哪一版，从哪儿拿的，还有一串指纹。没有“大概”，也没有小尖角。
+
+它之所以长，是因为不光记你自己要的几样。你要的包，自己也要别的包，那些包还要别的，一根线牵出一大串，全在上面。这种东西别用手改，npm 会写。
+
+提交代码的时候，`package.json` 和它一起交。只交前一个，等于告诉同事色号，把标签扔了。
+
+### 一个会改标签，一个只照着拿
+
+装的命令有两条，脾气不一样。
+
+`npm install` 是来买线的。手里有标签，它照标签拿。你要添一样新的，或者改了范围，它就去挑，挑完把标签重新写好。
+
+`npm ci` 是照着标签取货的，一个字都不改。它先把 `node_modules` 整个清掉，再从头拿一遍。标签上没有的，它不会自己做主。
+
+用两个本地文件夹当线团和纽扣，看看它的脾气。先找一块空地：
+
+```text
+$ cd ~
+$ mkdir sweater && cd sweater
+$ pwd
+/Users/lin/sweater
+```
+
+末尾是 `sweater` 再接着敲，说 `File exists` 的换个名字重来：
+
+```text
+$ mkdir sleeve wool button
+$ echo '{"name":"wool","version":"1.0.0"}' > wool/package.json
+$ echo '{"name":"button","version":"1.0.0"}' > button/package.json
+$ cd sleeve
+$ npm init -y
+$ npm install ../wool
+$ npm ci
+```
+
+到这里都顺顺当当。现在假装有人手动在 `package.json` 里添了纽扣，忘了更新标签：
+
+```text
+$ npm pkg set dependencies.button=file:../button
+$ npm ci
+npm error code EUSAGE
+npm error Missing: button@1.0.0 from lock file
+```
+
+中间还有一长串说明，要紧的是这两行。单子上要纽扣，标签上没有纽扣，它就停在这儿。
+
+敲一次 `npm install`，标签补上了，再 `npm ci` 就通了。它宁可停在那儿，也不替你拿主意。
+
+### 袖子颜色不对的时候
+
+| 碰到的 | 先这样 |
+|---|---|
+| 同事能跑，你不能 | 看看两边的锁文件一样不一样，是不是忘了拉最新的。再只删 `node_modules`，重装。 |
+| `npm ci` 说没有 `package-lock.json` | 这个项目用的可能不是 npm，或者锁文件没提交。 |
+| 只改了一行，锁文件变了几百行 | 看 `package.json` 改了什么，对不对得上。那几百行不用一行行读。 |
+
 ## 主题 · package-lock.json 为什么要提交，npm install 和 npm ci
 
 ### 开始前问
@@ -31,7 +138,7 @@ npm install nanoid@5.0.9
 
 1. （第 1 步）`package.json` 写着 `^5.0.9`，锁文件里写着什么？
 2. （第 2 步）没有锁文件，两个人隔几个月各装一次，会一样吗？
-3. （第 3 步）`npm ci` 发现两个文件对不上，会怎么做？
+3. （第 3 步）同事手改了 `package.json` 里的版本，锁文件没动，`npm ci` 会照哪一份装？
 
 ### 学完能做到
 
@@ -89,7 +196,7 @@ npm install nanoid@5.0.9
 
 1. 准确的 `5.0.9`。
 2. 不一定，会装到范围里当时最新的。
-3. 报错停下，不改任何文件。
+3. 哪一份都不装。对不上就报错停下，不改任何文件。
 
 ### 常见错误（只给 AI 看）
 

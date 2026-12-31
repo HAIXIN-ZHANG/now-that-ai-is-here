@@ -7,6 +7,118 @@ out: 三个各管一件事的文件，名额的规矩只写一遍
 where: signup-api
 checked: 2026-12-27
 ---
+## 讲解
+
+小区的羽毛球场，一户一周只能订一次。
+
+打电话找物业订，阿姨记得这条。后来又开了微信群，群里是她侄子在管，没人跟他说过。
+
+周六早上，302 在场上连着打了四个小时。
+
+### 规矩抄两份，早晚不一样
+
+阿姨没错，侄子也没错。错在规矩记在阿姨的脑子里，侄子那儿要另抄一份，抄漏了。
+
+代码里常这样。网页上能订，后台也能订，两处各写一遍“订过没有”。哪天改成一周两次，改了一处，忘了另一处。
+
+办法是把规矩拿出来，单放一个地方，谁来都问它。
+
+### 三个人，各管一样
+
+先找一块空地：
+
+```text
+$ cd ~
+$ mkdir court && cd court
+$ pwd
+/Users/lin/court
+```
+
+看到末尾是 `court`，就接着做。说 `File exists` 的，换个名字重来。
+
+管本子的，`book.mjs`。谁订了，记在哪儿，只有它知道：
+
+```js not-run
+const lines = [];
+export const count = (home) =>
+  lines.filter((line) => line === home).length;
+export const write = (home) => lines.push(home);
+```
+
+管规矩的，`rules.mjs`。它不碰本子怎么记，只问“订过几次”：
+
+```js not-run
+import { count, write } from './book.mjs';
+
+export function reserve(home) {
+  if (count(home) >= 1) return { done: false, why: 'again' };
+  write(home);
+  return { done: true };
+}
+```
+
+在门口接话的，`desk.mjs`。阿姨和侄子都在这儿，两个人说话不一样，问的是同一条规矩：
+
+```js not-run
+import { reserve } from './rules.mjs';
+
+function phone(home) {
+  const { done } = reserve(home);
+  console.log(done ? '好的，给您记上了。' : '您家这周订过啦。');
+}
+function wechat(home) {
+  const { done } = reserve(home);
+  console.log(done ? '👌' : '下周再来～');
+}
+
+phone('302');
+wechat('302');
+wechat('501');
+```
+
+```text
+$ node desk.mjs
+好的，给您记上了。
+下周再来～
+👌
+```
+
+302 先打了电话，再去群里问，也订不着了。
+
+### 谁认识谁
+
+在写服务器的时候，这三个人有名字：
+
+| 这里 | 常见的叫法 | 管什么 |
+|---|---|---|
+| `desk.mjs` | 路由 | 听懂来的人要什么，用他听得懂的话回他 |
+| `rules.mjs` | 业务，service | 能不能、该不该 |
+| `book.mjs` | 数据 | 东西存在哪儿，怎么存，怎么取 |
+
+往里走，门口认识规矩，规矩认识本子。反过来不认识。
+
+本子不知道世上有“一周一次”这回事。规矩也不知道来的人是打电话还是发微信，它只给一个结果，`{ done: false, why: 'again' }`，拿去说成什么话，是门口的事。
+
+要是规矩自己开口说“您家这周订过啦”，侄子那边就没法用了。
+
+名字各家叫得不一样，有的还分得更细。Express 不管你怎么分，它没有这方面的规定。
+
+### 换一样，动一处
+
+拿几件会发生的事试试它：
+
+- 一周一次改成两次，只动 `rules.mjs`。
+- 物业又装了一台自助机，在门口多加一个，规矩和本子都不用动。
+- 本子写满了，要换成数据库。动哪个，你来说。
+
+### 分得不对的样子
+
+| 看到的 | 在说什么 |
+|---|---|
+| 规矩那个文件里，写着给人看的整句话 | 它在替门口说话。换一个入口，这句就用不上了。 |
+| 同一句 `if` 在两个文件里各有一份 | 又抄了一遍。挑一个地方留下。 |
+| 改一条规矩要动五个文件 | 分得太细，或者没沿着“谁管什么”来分。 |
+
 ## 主题 · 分层：路由、业务和数据
 
 ### 开始前问
@@ -139,8 +251,8 @@ app.listen(port, '127.0.0.1', (error) => {
 **第 2 步**
 - 先讲：先分清每一行在操心什么：有的在收发，有的在守规矩。规矩抽出来，叫业务（service）。
 - 必讲：`service.js` 不知道有网站这回事，只收下课程编号和名字，把结果说出来。几个状态码、什么句子，是路由的事。
-- 没想好结果怎么说的，先给他看一种：成了给回 `{ left: 2 }`，不成给回 `{ problem: 'full' }`。
-- 提示：① 先写 `export function signUp(courseId, name)`。 ② 里面三种结局，各给回什么？ ③ 路由看 `result.problem`，决定回 404、409 还是 201。
+- 没想好结果怎么说的，先给他看一种：成了返回 `{ left: 2 }`，不成返回 `{ problem: 'full' }`。
+- 提示：① 先写 `export function signUp(courseId, name)`。 ② 里面三种结局，各返回什么？ ③ 路由看 `result.problem`，决定回 404、409 还是 201。
 - 核对用的样子：两条路由如果长得一样了，可以共用一个处理函数，不强求。`/courses` 也要拿课程，先从 `service.js` 引入，下一步再搬。
 - 过关前问：为什么不让 `signUp` 直接 `res.status(409)`？
 - 参考答案：那样它就只能给网站用。写测试、半夜自动跑的程序，手里都没有 `res`。

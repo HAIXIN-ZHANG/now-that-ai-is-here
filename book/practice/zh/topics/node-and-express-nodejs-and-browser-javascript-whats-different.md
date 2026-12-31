@@ -7,6 +7,110 @@ out: 一页两个按钮，看得出一个数到底记在哪
 where: signup-api
 checked: 2026-12-27
 ---
+## 讲解
+
+家里那台跑步机，你昨天调到几档，今天踩上去还是几档。
+
+健身房的不一样。你踩上去，差点被甩到墙上。前一个人刚走，速度还停在 12。
+
+### 语言一样，换了个屋子
+
+浏览器里的 JavaScript 和 Node.js 里的，是同一种语言。`if`、数组、`async`，写法一个字不差。变的是待在哪间屋子里，手边有什么。
+
+存成 `room.mjs`，看看 Node.js 这间：
+
+```js
+console.log('document：', typeof document);
+console.log('process：', typeof process);
+console.log('fetch：', typeof fetch);
+```
+
+打印出来：
+
+```text
+document： undefined
+process： object
+fetch： function
+```
+
+没有 `document`，因为这里没有页面，也没有人在看。把同样三行贴到浏览器的 Console 里，头两行多半会倒过来。
+
+| | 浏览器 | Node.js |
+|---|---|---|
+| 只有这边有 | `document`、`localStorage` | `process`、`node:fs`、`node:http` |
+| 能不能随便读电脑里的文件 | 不能，要人自己选给它 | 能，跟启动它的人权限一样大 |
+| 两边都有 | `console`、`fetch`、`URL`、`setTimeout` | 同左 |
+
+第二行多看一眼。网页是陌生人递来的代码，浏览器把它关在小屋里。Node.js 跑的是你自己请进门的代码，它不拦。
+
+### 家里一台，健身房一台
+
+最容易摔跤的不是缺了什么，是同一行代码，意思变了。
+
+文件最上面写 `let speed = 4`。在网页里，每个打开页面的人都各自拿到一份，你调你的，我调我的。搬到服务器上，程序只有一个，所有人连的都是它。
+
+存成 `treadmill.mjs`：
+
+```js
+import http from 'node:http';
+
+let speed = 4;
+
+const gym = http.createServer((req, res) => {
+  if (req.url === '/faster') speed += 4;
+  res.end(`${speed} 档`);
+});
+await new Promise((ok) => {
+  gym.listen(0, '127.0.0.1', ok);
+});
+
+const url = `http://127.0.0.1:${gym.address().port}`;
+async function step(who, path) {
+  const reply = await fetch(url + path);
+  console.log(who, await reply.text());
+}
+
+await step('小林', '/faster');
+await step('小林', '/faster');
+await step('阿May', '/');
+gym.close();
+```
+
+打印出来：
+
+```text
+小林 8 档
+小林 12 档
+阿May 12 档
+```
+
+阿May 一个按钮都没碰，踩上去就是 12。
+
+这一段里，服务器和来的人写在同一个文件，是为了跑起来省事，平常是两台电脑。`listen(0)` 是请电脑挑一个空着的门牌号，`127.0.0.1` 是只有这台电脑自己进得来。
+
+这样的变量不是不能用。放一份大家都一样的东西，比如课程表，正合适。放只属于某一个人的东西，就轮到下一位像阿May 那样，一脚踩在别人的档上。
+
+### 什么时候归零
+
+网页刷新一下，从头来过，变量回到最开始那一行。
+
+服务器上的呢？你在浏览器里刷新十次，它也不动。那什么能让它回到 4？练习里猜一次，再试。
+
+### 你站在哪儿喊它
+
+还有一样不同，是找文件。网页里写 `./cat.png`，是从当前网址算起。
+
+Node.js 里写 `./cat.txt`，是从你敲命令时站的那个文件夹算起，不是从代码文件待的地方。站在别处喊它，同一行代码，就找到别的地方去了。
+
+### 踩空的时候
+
+| 报错或怪事 | 多半是 |
+|---|---|
+| `document is not defined` | 网页的代码，在服务器这边跑了。 |
+| `process is not defined` | 反过来，服务器的代码进了网页。 |
+| 一个人试都对，两个人一起用就串了 | 去文件最上面找 `let`，看看谁把自己的东西放在了公用的跑步机上。 |
+| 换个文件夹运行，就说找不到文件 | 它在按你站的地方找。 |
+
 ## 主题 · Node.js 和浏览器里的 JavaScript 有什么不同
 
 ### 开始前问

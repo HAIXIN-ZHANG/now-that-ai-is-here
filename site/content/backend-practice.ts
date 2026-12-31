@@ -1,6 +1,6 @@
 import type { Locale } from '../config/i18n.ts';
 import { backendContent, type BackendContent, type SnapshotWork } from './backend-content.ts';
-import type { CatalogueTopic, PaidService, PracticeContents, PracticeList, PracticePath, PracticeProject, PracticeTopic, Stage } from './practice.ts';
+import type { CatalogueTopic, PaidService, PracticeContents, PracticeList, PracticePath, PracticeProject, PracticeTopic, ProjectVersion, Stage } from './practice.ts';
 import type { TopicText } from './topic-text.ts';
 
 // 动手做 as the backend gives it. What is hidden there is not in its answer, so a list is simply shorter here.
@@ -35,10 +35,9 @@ function pathOf({ id, title, details, courses }: SnapshotWork, lists: readonly P
   return { slug: id, name: title, note: text(details, 'note') ?? '', lists: known.map(course => course.id), overview: line === undefined ? undefined : { line, stages } };
 }
 
-type Version = PracticeProject['versions'][number] & { stages?: Stage[] };
 /** A written version names its stages with their places in the whole list. Hidden topics move those places. */
-function versionsOf(front?: { work: SnapshotWork; stages: Stage[] }): Version[] {
-  const versions = front?.work.details.versions as Version[] | undefined ?? [];
+function versionsOf(front?: { work: SnapshotWork; stages: Stage[] }): ProjectVersion[] {
+  const versions = front?.work.details.versions as ProjectVersion[] | undefined ?? [];
   return versions.map(version => !version.stages ? version
     : { ...version, stages: version.stages.flatMap(({ name }) => front!.stages.find(stage => stage.name === name) ?? []) });
 }

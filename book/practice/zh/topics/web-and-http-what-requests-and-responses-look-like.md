@@ -6,6 +6,111 @@ time: 约 25 分钟
 out: 一来一回，每一行都看得懂
 checked: 2026-12-25
 ---
+## 讲解
+
+公交车上有人打电话。
+
+“对。”“不是那个。”“三个。”“明天？行吧。”
+
+你坐在他后面，听了四站路，也不知道他究竟要买什么。
+
+网页不听话的时候，我们听到的也只有半边：页面上冷冰冰一句“出错了”。另外半边，浏览器说了什么，服务器怎么答的，其实都是明明白白的字，只是没有放给你听。
+
+### 亲手打一通
+
+不用浏览器，也不用 `fetch`，就把字一行一行写过去，看那边回什么。存成 `call.mjs`，运行 `node call.mjs`：
+
+```js
+import http from 'node:http';
+import net from 'node:net';
+
+const server = http.createServer((req, res) => {
+  res.sendDate = false;
+  res.setHeader('Content-Type', 'text/plain');
+  res.end('3 lemons left');
+});
+await new Promise((ok) => {
+  server.listen(0, '127.0.0.1', ok);
+});
+
+const { port } = server.address();
+const line = net.connect(port, '127.0.0.1');
+line.setEncoding('utf8');
+line.write('GET /lemons HTTP/1.1\r\n');
+line.write('Host: localhost\r\n');
+line.write('Connection: close\r\n');
+line.write('\r\n');
+
+let heard = '';
+for await (const part of line) heard += part;
+console.log(heard.replaceAll('\r', ''));
+server.close();
+```
+
+打印出来：
+
+```text
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Connection: close
+Content-Length: 13
+
+3 lemons left
+```
+
+上半段开了一家只会报柠檬数的店。下半段的四个 `write`，就是打过去的全部内容。`\r\n` 是换行，HTTP 规定行尾要这么写；打印的时候去掉 `\r`，免得终端里乱跳。
+
+没有什么暗号。一头写了几行字，另一头也写了几行字，HTTP 就是说好了这几行怎么写。
+
+### 问的那半边
+
+- **第一行**：`GET /lemons HTTP/1.1`。想做什么，要哪一份，说的是哪一版的话。前两样叫方法和路径，几乎所有问题都先看它俩。
+- **下面几行是请求头**：一行一个，冒号前面是名字，后面是值。`Host` 说找的是哪一家，因为一台机器上可能住着好几家网站。`Connection: close` 是说，答完就挂。
+- **空一行**。
+- **有时还有内容**。交表单、发数据的时候才有，像这样：
+
+```text
+POST /orders HTTP/1.1
+Host: localhost
+Content-Type: application/json
+Content-Length: 12
+
+{"lemons":3}
+```
+
+### 答的那半边
+
+也是这个架子，只有第一行换了说法：`HTTP/1.1 200 OK`。`200` 是状态码，成没成，看这三个数字。`OK` 是给人看的，程序不理它。
+
+下面是响应头。回头看代码，自己写的只有 `Content-Type` 一行，内容有多长，是 Node.js 替你数好填上的。它平时还会写上几点几分，上面那句 `sendDate = false` 把它省了，不然你每次跑出来都和这里不一样。
+
+然后空一行，再是内容。
+
+### 那个空行，是“我说完了”
+
+头有几行，事先谁也不知道。空一行，就是告诉对方：头说完了，后面是正事。
+
+把代码里单独的那句 `line.write('\r\n')` 删掉再跑，程序就停在那儿，什么也不打印。没有坏。店里的人还举着听筒，等你往下说呢。真陪它等下去，大约过一分半钟，那边会回一句 `408 Request Timeout`，挂了。不想等就按 Ctrl + C，把那一行补回去。
+
+`Content-Length` 也是干这个的。内容有多长先讲好，收够了十三个字节，就知道没有了。英文正好一个字母一个字节，空格也算；汉字用 UTF-8 写，通常一个占三个。
+
+### 新一点的版本，换了件衣服
+
+现在的网站大多走 HTTP/2 或 HTTP/3。路上传的已经不是这样一行行的字，压得很紧，拿眼睛读不了。里面装的还是这几样：方法，路径，状态码，头，内容。浏览器的 Network 面板和 `curl -v` 会替你摊开成看得懂的样子，所以照着这个架子去读就好。
+
+### 只听到一半的时候
+
+把两边都放出来听，最省事的是 `curl -v 网址`。大于号开头的是你说的，小于号开头的是对面答的。要是连小于号都没等到，看它最后那句：
+
+| `curl` 说 | 是哪一边的事 |
+|---|---|
+| `Could not resolve host` | 还没打出去，名字就没查到。 |
+| `Failed to connect` | 打过去了，那个端口上没有人。看看服务器开了没有。 |
+| `Empty reply from server` | 接了，一个字没说就挂了。多半是服务器那边半路出错，去看它的终端。 |
+| 一直不动 | 接了，也听见了，就是没回话。代码里可能有一条路忘了写 `end`。 |
+
+这四种都没有状态码。状态码写在回答的第一行里，没有回答，自然也就没有它。
+
 ## 主题 · 请求和响应长什么样
 
 ### 开始前问
@@ -26,10 +131,10 @@ const server = createServer((request, response) => {
   response.end('还剩 3 个位子\n');
 });
 
-server.listen(3000, () => console.log('开了：http://localhost:3000'));
+server.listen(3000, '127.0.0.1', () => console.log('开了：http://localhost:3000'));
 ```
 
-运行：`node server.mjs`。它会一直开着，停下来按 Ctrl 加 C。改了代码，要停掉再运行一次。
+运行：`node server.mjs`。它会一直开着，停下来按 Ctrl + C。改了代码，要停掉再运行一次。
 再开一个终端，敲命令用。
 
 ### 跳过小题

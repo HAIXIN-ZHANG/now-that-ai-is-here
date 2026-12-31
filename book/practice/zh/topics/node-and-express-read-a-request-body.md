@@ -7,6 +7,118 @@ out: 一个收得下报名、收不懂时会说清楚的接口
 where: signup-api
 checked: 2026-12-27
 ---
+## 讲解
+
+奶奶发语音，从来不一次说完。
+
+“明天来吃饭啊。”叮。“要下雨，带把——”叮。“——伞。鱼已经买了。”
+
+听到第二条就出门的人，不知道要带把什么。
+
+### 东西是一段一段到的
+
+别人用 `POST` 交东西过来，内容放在请求的后半截，叫请求体（body）。前面那几行，方法、地址、说明，一下子就到了。请求体可能很长，它是一段一段来的，服务器要有人守着，把它接齐。
+
+存成 `granny.mjs`。后半段装成奶奶，说一句，停一停，再说一句：
+
+```js
+import http from 'node:http';
+import { setTimeout as pause } from 'node:timers/promises';
+
+const phone = http.createServer(async (req, res) => {
+  const parts = [];
+  for await (const part of req) {
+    console.log('叮，来了', part.length, '个字节');
+    parts.push(part);
+  }
+  console.log(Buffer.concat(parts).toString());
+  res.end('听完了');
+});
+await new Promise((ok) => {
+  phone.listen(0, '127.0.0.1', ok);
+});
+
+const { port } = phone.address();
+const call = http.request({ port, host: '127.0.0.1', method: 'POST' });
+call.write('明天来吃饭，');
+await pause(100);
+call.write('带把伞，');
+await pause(100);
+call.end('鱼买了。');
+call.on('response', (reply) => {
+  reply.resume();
+  phone.close();
+});
+```
+
+打印出来：
+
+```text
+叮，来了 18 个字节
+叮，来了 12 个字节
+叮，来了 12 个字节
+明天来吃饭，带把伞，鱼买了。
+```
+
+`for await` 就是守在那儿，来一段接一段，接到她说完为止。
+
+这里分三段，是因为故意停了两下。平常分几段、在哪儿断，看路上的情况，你说了不算。东西短，常常一段就到了，于是很多人写代码的时候，根本没想过它会断。
+
+### 断在一个字中间
+
+为什么要先攒起来，最后才变成文字？因为它断的时候，不管一个字说完了没有。存成 `cut.mjs`：
+
+```js
+const whole = Buffer.from('带把伞');
+const first = whole.subarray(0, 4);
+const second = whole.subarray(4);
+
+console.log(first.toString() + second.toString());
+console.log(Buffer.concat([first, second]).toString());
+```
+
+打印出来：
+
+```text
+带���伞
+带把伞
+```
+
+一个汉字占三个字节，这一刀正好切在“把”的头一个字节后面。两截各念各的，都念不出来。先接上，再念，就好了。
+
+中文网站上偶尔冒出一两个问号方块，多半就是哪里切断了没接好。
+
+### 接齐了，还只是一串字
+
+奶奶的话听完了，你脑子里会理出来：几点，带什么，吃什么。电脑也得有这一步。
+
+接齐的请求体，哪怕写着 `{ "umbrella": 1 }`，也只是一串长得像对象的文字。要用 `JSON.parse` 理一遍，才能写 `.umbrella` 去拿。
+
+那它怎么知道该当 JSON 来理，不是当图片、当表格？看说明，请求头里的 `Content-Type`。说明是寄的人写的，写错了，或者忘了写，收的人就不知道该怎么拆。
+
+### Express 自带一个听语音的
+
+守着、攒齐、看说明、理成对象，每条路由都写一遍，太累。Express 有现成的：
+
+```js not-run
+app.use(express.json());
+```
+
+有了它，理好的东西就在 `req.body` 里等你。
+
+它自己不会来，要你请。它也有它的脾气，说明不对的不碰，太长的不听，讲得颠三倒四的当场退回去。这三种在外面看起来各是什么样子，练习里会让你一样惹一次。
+
+没有上限会怎么样？想想奶奶要是能一口气说八个小时，你的手机存不存得下。
+
+### 听完了，不等于听对了
+
+| 看到的 | 先看哪儿 |
+|---|---|
+| `req.body` 是空的，对方明明说交了 | 用 `curl -v` 再交一次，看它带的 `Content-Type` 写着什么。 |
+| 英文都好，中文有时变方块 | 有人一段一段地念。找那句写在接收循环里的 `toString()`。 |
+| `SyntaxError`，话里带着 `JSON` | 接齐了，理不出来。多一个逗号、用了单引号，都算。 |
+| 什么都没报错，存进去却缺一样 | 理得成对象，不等于里面的东西都对。查内容是另一件事。 |
+
 ## 主题 · 读请求体
 
 ### 开始前问

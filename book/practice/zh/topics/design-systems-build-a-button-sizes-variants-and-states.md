@@ -7,6 +7,91 @@ out: 一个有三种样式、两种大小，状态齐全的 Button
 where: react-signup
 checked: 2026-12-26
 ---
+## 讲解
+
+到了朋友家门口，按门铃。
+
+没听见响。是坏了，还是里面响了我听不见？再按一次，会不会太急？
+
+你站在那儿，手举着。
+
+### 按钮要回话
+
+新建一个空文件夹，存成 `bell.html`，用浏览器打开：
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>门铃</title>
+<style>
+  body { margin: 40px; font-family: system-ui, sans-serif; }
+  .bell {
+    min-height: 44px; padding: 0 24px; font: inherit;
+    border: 2px solid #2f5d50; border-radius: 8px;
+    background: #2f5d50; color: #ffffff;
+  }
+</style>
+<button class="bell">按铃</button>
+<button class="bell" disabled>按铃</button>
+</html>
+```
+
+第一个，点一下，纹丝不动。第二个写了 `disabled`，根本按不了，可它和第一个长得一样。
+
+设计图上画的，往往就是这么一个，平平静静，还没人碰过。真的按钮，一天里有好几副样子。
+
+### 一天里的几副样子
+
+在 `</style>` 前面加上：
+
+```css
+.bell:hover { background: #24493f; }
+.bell:active { background: #17312a; }
+.bell:focus-visible { outline: 3px solid #b5502b; outline-offset: 3px; }
+.bell:disabled {
+  background: #ffffff; color: #5b6770;
+  border-style: dashed; border-color: #5b6770;
+}
+```
+
+挨个试：
+
+- **鼠标移上去**，深一点。它说，对，就是我。这是 `:hover`。
+- **按住不放**，再深一点。它说，按到了。这是 `:active`。
+- **按 Tab 键走过来**，外面多一圈。它说，你现在站在我门口。这是 `:focus-visible`。
+- **第二个**，虚线，白底。它说，今天不行。这是 `:disabled`。
+
+这几条的先后有讲究。按住的时候，鼠标也在上面，两条都算数，写在后面的赢。把 `:active` 挪到 `:hover` 上面，按下去就没有变化了。
+
+手机上没有鼠标移上去这回事，手指一来就是按。所以要紧的话，别只写在 `:hover` 里。
+
+### 还有一副，图上最常漏
+
+里面已经在响了，人正从沙发上站起来。这段时间，门铃该是什么样？
+
+交表单，下载，付钱，都有这么一段。这时候最怕没有动静，没动静，人就再按一次。所以要有一个“正在办”的样子，换几个字也行：正在叫人……
+
+难的在后面：这时候再按，不该再响第二遍；用键盘的人，不能因为它换了样子，就不知道自己站在哪儿了。顺手写个 `disabled`，好像两样都解决了。是不是真的，练习里去看。
+
+### 有的门铃要响一点
+
+一扇门上，可能不止一个按钮。按铃，留言，报火警。三个长得一样，紧张的时候就会按错。
+
+于是要分几种样子，代码里常叫 `variant`。它分的不是颜色，是分量：
+
+- 最想让人按的，实心的，一块地方有一个就够。
+- 也可以按的，只有一圈边。
+- 按了收不回来的，用另一种颜色，字也要写明白。
+
+要是图上出现第四种蓝，先问一句：它比哪个重，比哪个轻？答不上来，就是还没想好它是哪一种。
+
+### 手指头有多大
+
+大小也别随手定，给两三种，起个名字，`medium`、`small`。小的可以小，不能小到按不准。无障碍的标准里有一条，[至少 24 乘 24 像素](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)，周围够空的时候有些例外。常按的，大家多半做到 44 左右。
+
+写 `min-height`，别写 `height`。“按铃”两个字刚刚好，哪天换成“请按这里呼叫管理员”，再把浏览器的字调大一号，写死的那种，字就从门铃里漫出来了。
+
 ## 主题 · 做一个 Button：大小、样式和状态
 
 ### 开始前问

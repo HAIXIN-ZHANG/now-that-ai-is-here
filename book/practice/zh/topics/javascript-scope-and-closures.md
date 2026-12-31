@@ -6,6 +6,155 @@ time: 约 30 分钟
 out: 两个各记各的计数器
 checked: 2026-12-24
 ---
+## 讲解
+
+有一种老式的存钱罐，陶的，顶上一道缝。钱塞得进去，看不见里面。想知道攒了多少，只好拿起来摇一摇，要么就得砸了它。
+
+写程序的人很羡慕这种罐子。他们的数字常常放在桌面上，谁走过都能改一下。
+
+### 大括号是一堵墙
+
+存成 `jar.mjs`，敲 `node jar.mjs`，后面每段各跑各的，只有一段要接着前面：
+
+```js
+const rate = 2;
+if (rate > 1) {
+  const coin = 5;
+  console.log(coin * rate);
+}
+try {
+  console.log(coin);
+} catch (error) {
+  console.log(error.message);
+}
+```
+
+打印出来：
+
+```text
+10
+coin is not defined
+```
+
+用 `const` 和 `let` 建的变量，只在它所在的那对大括号里，还有更里面的地方能用。这块地方叫作用域（scope）。
+
+里面看得见外面，所以墙里能用 `rate`。外面看不见里面，所以出了大括号，`coin` 就像从来没有过。
+
+找一个名字的时候，程序先看自己这一层，没有，再往外走一层，一直走到文件最外面。最近的那个先用上。于是有一种错特别安静：
+
+```js
+let total = 0;
+for (const coin of [5, 2]) {
+  let total = 0;
+  total = total + coin;
+}
+console.log(total);
+```
+
+打印出来：
+
+```text
+0
+```
+
+循环里顺手多写了一个 `let`，每一轮都新建了一个 `total`，记完就扔。外面那个等了半天，一分钱也没等到。把里面那行 `let total = 0;` 删掉，就是 7。
+
+### 只留一道缝
+
+现在来做罐子。`makeJar` 里面有个数，它交出来的不是这个数，是一个往里塞钱的函数：
+
+```js
+function makeJar(owner) {
+  let total = 0;
+  return (coin) => {
+    total = total + coin;
+    return `${owner}：${total} 元`;
+  };
+}
+
+const mine = makeJar('我');
+mine(5);
+console.log(mine(2));
+console.log(mine.total);
+```
+
+打印出来：
+
+```text
+我：7 元
+undefined
+```
+
+按说 `makeJar` 一跑完，墙里的 `total` 就没用了，该收走。可它交出来的那个函数还要用，那就一直留着。
+
+函数写在哪儿，就背上那儿的变量，走到哪儿都用得着，这叫闭包（closure）。你手里的 `mine` 是一个函数，它随身背着一个 `owner` 和一个 `total`。
+
+外面想直接看 `mine.total`，没有。唯一的路就是那道缝：塞一枚进去，它告诉你现在有多少。没有人能把它悄悄改成一百万。
+
+再做一只给阿禾，塞一块钱进去。接在刚才那段后面，先别运行，猜猜它报几块：
+
+```js continues
+const his = makeJar('阿禾');
+console.log(his(1));
+```
+
+打印出来：
+
+```text
+阿禾：1 元
+```
+
+不是 8 元。`makeJar` 叫了两次，就烧了两只罐子。各有各的 `total`，谁也不碍谁。
+
+### 它背的是罐子，不是照片
+
+闭包记住的是变量本身，不是那一刻的值。后来值变了，它看到的也是新的：
+
+```js
+let price = 10;
+const tag = () => `今天 ${price} 元`;
+price = 12;
+console.log(tag());
+```
+
+打印出来：
+
+```text
+今天 12 元
+```
+
+`tag` 是在十块钱的时候写的，可它没有把 10 抄下来，只记得去哪儿看 `price`。叫它的时候才去看，看到的就是 12。
+
+想留住当时的数，就在当时另存一个不会再改的：`const then = price;`，让函数用 `then`。
+
+循环里用 `const` 或 `let`，每一轮都是新的一个，所以不会串：
+
+```js
+const bells = [];
+for (const day of ['周一', '周二']) {
+  bells.push(() => `${day}到了`);
+}
+console.log(bells[0](), bells[1]());
+```
+
+打印出来：
+
+```text
+周一到了 周二到了
+```
+
+循环早就转完了，两个函数还各记着自己那一天。写好先放着、以后才叫的函数，都靠这个：过三秒再执行的，等数据回来再接着做的。
+
+### 罐子不好使的时候
+
+| 看到的 | 多半是 |
+|---|---|
+| `coin is not defined` | 在墙外面用墙里面的东西。把它建到外面一层去。 |
+| 加来加去，总是头一次的数 | 每次都新做了一只罐子：写成了 `makeJar('我')(5)`。罐子做一次，存进变量，以后只往里塞。 |
+| 两个本该分开的数，一起变 | 那个 `let` 写在了函数外面，大家共用一只。 |
+| 打印出 `[Function (anonymous)]` | 忘了括号，把函数自己印出来了。 |
+| `Cannot access 'total' before initialization` | 这一层的后面有一行 `let total`，在它之前就用了。它已经挡住了外面的同名变量，自己又还没准备好。 |
+
 ## 主题 · 作用域和闭包
 
 ### 开始前问

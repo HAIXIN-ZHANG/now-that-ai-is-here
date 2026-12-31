@@ -7,6 +7,101 @@ out: 会自己跳到输入框、也停得下来的一页
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+外套口袋里有什么？
+
+一把钥匙。一张停车票，皱了。半包纸巾。出门、进门、坐下、站起来，它们都在。没有人看得见，你也不会每摸一次口袋，就跟屋里的人宣布一回。
+
+React 的组件也有口袋，叫 ref。
+
+### 放进去，不用告诉谁
+
+```jsx
+import { useRef, useState } from 'react';
+
+export default function Coat() {
+  const coins = useRef(0);
+  const [shown, setShown] = useState(0);
+
+  return (
+    <main>
+      <p>桌上摆着 {shown} 枚</p>
+      <button onClick={() => { coins.current += 1; }}>
+        塞一枚进口袋
+      </button>
+      <button onClick={() => setShown(coins.current)}>
+        掏出来数数
+      </button>
+    </main>
+  );
+}
+```
+
+`useRef(0)` 交给你一个小盒子，里面只有一格，叫 `current`。
+
+按三下“塞一枚”，页面上还是 0，什么动静也没有。再按“掏出来数数”，变成 3。三枚一直在口袋里，只是没有人知道。
+
+存成 `react-signup` 里的 `src/Coat.jsx`，`main.jsx` 里把 `./App.jsx` 换成 `./Coat.jsx`，看完换回来。没建过项目的，练习开头会建。
+
+放在一起比，就清楚了：
+
+| | 重新画以后还在吗 | 改了它，页面跟着变吗 |
+|---|---|---|
+| 普通变量 | 不在，又从头来 | 不变 |
+| 状态 | 在 | 变 |
+| ref | 在 | 不变 |
+
+要给人看的，放状态。只有自己办事时要用的，放口袋。
+
+### 口袋里放一把钥匙
+
+它最常装的，是页面上一个真的元素。
+
+平时你只说页面该是什么样子，React 去动手，你碰不到真的标签。可有些事说不成样子，只能去找它本人：让光标进到某个框里，滚到某一行，播放一段声音，或者打开一个对话框。
+
+```jsx
+import { useRef } from 'react';
+
+export default function Door() {
+  const box = useRef(null);
+
+  return (
+    <main>
+      <button onClick={() => box.current.showModal()}>
+        翻翻口袋
+      </button>
+      <dialog ref={box}>
+        <p>钥匙、停车票、半包纸巾</p>
+        <button onClick={() => box.current.close()}>
+          放回去
+        </button>
+      </dialog>
+    </main>
+  );
+}
+```
+
+`<dialog>` 是浏览器自带的对话框，`showModal()` 是它自己的本事，得当面叫它。
+
+`ref={box}` 的意思是：画好以后，把这个元素放进 `box` 的那一格。拿掉的时候，React 会再把那一格清空。按下按钮时，`box.current` 就是那个真的 `<dialog>`。这段存成 `Pocket.jsx`，跑法一样。
+
+### 什么时候伸手
+
+页面画好以后，React 才把元素放进口袋。在点击函数里掏，那时候早就画好了，一定有。早一点，组件还在画的时候就去掏，会摸到什么？练习第一步会问。
+
+拿到了真的元素，能做的事很多，忍住点。叫它聚焦、滚动、播放，都没问题。别用它去改字、删掉里面的标签，那一片归 React 管，两个人一起搬同一张桌子，总有一个要摔。
+
+自己写的组件里面那个输入框，外面怎么拿到？钥匙得有人往里递，练习第二步就是这个。
+
+### 摸了个空
+
+`Cannot read properties of null (reading 'showModal')`，这句话迟早会碰到。它是说，`current` 里什么也没有。
+
+先看标签上有没有写 `ref={box}`，忘了写，就没有人往口袋里放东西。写了，再看是什么时候掏的，那个元素这会儿画出来了没有。放在 `&&` 后面、现在不成立的，也算没画出来。
+
+和它长得很像的一句是 `box.showModal is not a function`。这回口袋里有东西，只是你叫的是口袋，不是里面那把钥匙，少写了 `.current`。
+
 ## 主题 · useRef 和操作 DOM
 
 ### 开始前问

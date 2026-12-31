@@ -128,9 +128,9 @@ article { border: 2px solid #ccc; padding: 20px; margin-bottom: 16px; }
 
 ### Quick checks
 
-1. (Step 1) Does display: flex go on the items or their container?
-2. (Step 2) How do you share space equally between three cards?
-3. (Step 3) Do flex items wrap by default?
+1. (Step 1) You put display: flex on each of three cards, and they're still stacked. Why?
+2. (Step 2) Three cards have flex: 1, in a row 620 pixels wide with a gap of 10. How wide is each card?
+3. (Step 3) Six cards, each with min-width: 200px, are in a row 700 pixels wide. You haven't written flex-wrap. What happens?
 
 ### Goals
 
@@ -179,6 +179,12 @@ Enable flex-wrap: wrap on .courses. Change the cards to flex: 1 1 220px. Each st
 Ask before moving on: Why does the last card get a whole row?
 
 Listen for: It's the only one sharing that row's spare space.
+
+### Quick check answers (for the AI only)
+
+1. It goes on the box that holds them. It lines up whatever's directly inside it.
+2. 200. The two gaps take 20, and the three share the 600 that's left.
+3. They stay in one row and stick out on the right. They only start a new row if you write flex-wrap: wrap.
 
 ### Explain it back
 

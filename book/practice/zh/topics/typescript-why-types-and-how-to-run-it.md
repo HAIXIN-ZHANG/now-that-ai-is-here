@@ -7,6 +7,116 @@ out: 一个会替你查错的练习文件夹，后面 12 个主题都用它
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+出门一周，给阳台上的薄荷买了个自动浇水器。几点浇，浇多少，都设好了。回来一看，水箱还是满的，薄荷趴在盆沿上。
+
+原来水量填错了一格。机器没有报错。它每天早上八点准时醒来，很有礼貌地，一滴也没浇。
+
+### 浇了 NaN 毫升
+
+把这台机器写成程序。先找块空地方，走进去，看一眼站对了没有：
+
+```text
+$ cd ~
+$ mkdir ts-notes && cd ts-notes
+$ pwd
+/Users/lin/ts-notes
+```
+
+最后那行的末尾是 `ts-notes`，才往下走。说 `File exists` 的，换个名字再来一遍。然后请一位检查员进门，等会儿用得上：
+
+```bash
+npm init -y &&
+npm pkg set type=module &&
+npm install --save-dev typescript@7.1.2
+```
+
+版本写死，是为了让你看到的字和这里一样。这个文件夹后面几篇接着用，和练习里的 `ts-signup` 分开放。
+
+存成 `pot.ts`：
+
+```ts
+const pot = { plant: '薄荷', ml: 200 };
+
+function water(ml: number, days: number) {
+  return ml * days;
+}
+
+const total = water(pot.mI, 7);
+console.log(`${pot.plant}：${total} 毫升`);
+```
+
+直接用 Node.js 跑，要 22.18 或更新的版本：
+
+```text
+$ node pot.ts
+薄荷：NaN 毫升
+```
+
+`NaN` 的意思是“这不是个数”。没有报错，程序很满意地结束了。
+
+错在第 7 行，`pot.mI`，最后那个是大写的 i。对象里没有这一项，JavaScript 不会叫出来，它给你一个 `undefined`，拿去乘 7，就乘出了这么个东西。人眼看半天也看不出来，换个字体，两个字母长得一模一样。
+
+### 请人先读一遍
+
+刚才请进门的那位，叫 `tsc`。它不浇水，只把说明书读一遍：
+
+```text
+$ npx tsc --noEmit pot.ts
+pot.ts:7:25 - error TS2339: Property 'mI' does not exist on type '{ plant: string; ml: number; }'.
+```
+
+下面还有几行，把那一处抄出来，画了波浪线。先看头一行就够：`pot.ts` 第 7 行，第 25 个字符；没有 `mI` 这一项；你那个对象里有的是 `plant` 和 `ml`。
+
+第 3 行里多出来的 `ml: number`，是写给它看的，说这里要交一个数字。这种说明叫类型（type）。TypeScript 就是 JavaScript，加上可以写这种说明。
+
+`pot` 那一行你什么也没写，它自己看出来了。不是每样东西都得贴条子。
+
+把 `mI` 改成 `ml`，再叫它读一遍。这回它一个字也不说。没话说，就是没找到毛病。
+
+### 它拦不住机器
+
+故意给错一样东西。把第 7 行换成：
+
+```ts
+const total = water('两百', 7);
+```
+
+两边都问问：
+
+```text
+$ npx tsc --noEmit pot.ts
+pot.ts:7:21 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+$ node pot.ts
+薄荷：NaN 毫升
+```
+
+一位说不行，一位照跑不误。
+
+Node.js 碰到 `ml: number` 这样的说明，当成空白，剩下的就是普通 JavaScript。它不检查，也不等人检查。所以这是两件事：`npx tsc` 读，`node` 跑。读出毛病还硬要跑，没有人拦你。
+
+好在平时不用总惦记着敲第一条。VS Code 里那条红色波浪线，就是同一位检查员站在你背后，边看边画的。
+
+### 填对了格子，淹死了花
+
+```ts
+const total = water(2000, 7);
+```
+
+把第 7 行再换成这样，两边都没意见。2000 是个数字，格子也填对了。至于薄荷一天喝不喝得下两升，类型不知道。
+
+它认得出放错格子的东西，认不出写错的分量。后面这种，要靠测试，或者靠一个养过薄荷的人。
+
+### 刚开始容易卡在这儿
+
+| 看到的 | 多半是 |
+|---|---|
+| 问你要不要装一个叫 `tsc` 的包 | 你不在 `ts-notes` 里。答 n，走回来再敲。那个包是另一样东西。 |
+| `command not found: tsc` | 少了前面的 `npx`。它装在这个文件夹里，不在 PATH 上。 |
+| `Unknown file extension ".ts"` | Node.js 太旧，`node -v` 看一眼。 |
+| `node` 跑通了，编辑器里还是红的 | 都没错。一个只管跑，一个只管读。 |
+
 ## 主题 · 为什么要类型，怎么跑起来
 
 ### 开始前问
@@ -94,7 +204,7 @@ console.log(course.name, '还剩', seatsLeft(course.seats, course.signd));
 
 **第 2 步**
 - 先讲：`tsc` 是 TypeScript 自带的检查员。它不运行程序，只读一遍，找对不上的地方。
-- 必讲：报错开头是文件名和位置，`(7,63)` 是第 7 行第 63 个字。它还猜了一句 Did you mean 'signed'?
+- 必讲：先找文件名 `first.ts`，后面两个数是第 7 行、第 63 个字，再看它说的 `signd`。它还猜了一句 Did you mean 'signed'?
 - 提示：① 先看是哪个文件、第几行。 ② 看单引号里的那个名字。 ③ 和第 1 行的名字比一比。
 - 过关前问：VS Code 里那条红线，和 `npx tsc` 说的是同一件事吗？
 - 参考答案：是，编辑器一直在旁边做同样的检查，所以打字的时候就看得到。

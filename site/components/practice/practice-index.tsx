@@ -52,7 +52,7 @@ function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLoca
         <div>
           <h3>{words.fromZero}</h3>
           <p>{words.fromZeroLine}</p>
-          {versions.length > 0 && <ol className="practice-track">{versions.map(({ name }) => <li key={name}>{name}</li>)}</ol>}
+          {locale === 'zh' && <ol className="practice-track">{versions.map(({ name }) => <li key={name}>{name}</li>)}</ol>}
           <OpenProject list={slug} href={listPath(slug)} places={places} locale={locale} />
         </div>
         <SignUpPreview locale={locale} />

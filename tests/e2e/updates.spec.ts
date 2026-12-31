@@ -66,11 +66,13 @@ test('the table works with the keyboard', async ({ page }) => {
 test('on a computer the names of the columns and the day stay in view', async ({ page }) => {
   await page.setViewportSize(computer);
   await open(page, '/zh/updates/');
-  const day = page.locator('.updates-day').filter({ has: page.locator('li:nth-child(20)') }).first();
+  // Each month has its own row of column names.
+  const month = page.locator('.updates-month').filter({ has: page.locator('li:nth-child(20)') }).first();
+  const day = month.locator('.updates-day').filter({ has: page.locator('li:nth-child(20)') }).first();
   await day.locator('li').nth(12).evaluate(row => row.scrollIntoView({ block: 'center' }));
   await expectReadable(day.locator('h3'));
-  await expectReadable(page.locator('.updates-columns').getByText('改了什么'));
-  await expect(page.locator('.updates-columns span').first()).toHaveText(/月$/);
+  await expectReadable(month.locator('.updates-columns').getByText('改了什么'));
+  await expect(month.locator('.updates-columns span').first()).toHaveText(/月$/);
 });
 
 test('the English table has what can be read in English, and leads to the rest', async ({ page }) => {

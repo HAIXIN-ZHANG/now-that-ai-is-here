@@ -230,6 +230,8 @@ const work = {
     '& h2': { ...heading, fontSize: '1.5rem', lineHeight: 1.4167 },
     '& .topic-line': { marginTop: '4px', color: muted, font: `400 1rem/1.625 ${ui}`, '& span': { display: 'inline-block' } },
     ...facts, ...prompt,
+    // With very large text a line here can be narrower than one piece of code, which then has to break.
+    '& :is(.topic-facts dd, .topic-steps li)': { containerType: 'inline-size', '@container (max-width: 11em)': { '& .code-word': { whiteSpace: 'normal' } } },
     '@media (forced-colors: active)': { border: '1px solid CanvasText' },
   },
   // Without a text the panel follows the title.

@@ -7,6 +7,122 @@ out: 五个按钮都管用、不改动旧数据的一页
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+小侄女举着一张画跑过来：“看，新的！”
+
+是昨天那张。昨天有两棵树，今天在角上添了个太阳。大人瞟了一眼那张纸，说，看过了，又低头看手机。
+
+她要是另拿一张纸，把树抄过来，再画上太阳，大人就会抬头。
+
+### 大人只认纸
+
+React 就是那个大人。你把一个对象交给 `setPicture`，它不会一项一项去找哪里不同，只看一眼：是不是上次那张纸？是，就当没有新东西。
+
+“是不是同一张纸”，JavaScript 里用 `===` 就问得出来。存成 `picture.mjs`，敲 `node picture.mjs`：
+
+```js
+const old = { trees: 2, sun: false };
+
+const same = old;
+same.sun = true;
+console.log('在原来那张上添：', same === old);
+
+const fresh = { ...old, sun: true };
+console.log('另拿一张纸：', fresh === old);
+```
+
+打印出来：
+
+```text
+在原来那张上添： true
+另拿一张纸： false
+```
+
+`{ ...old, sun: true }` 读作：另拿一张纸，把原来的都抄过来，再把太阳画上。
+
+### 换一张纸给它看
+
+```jsx
+import { useState } from 'react';
+
+export default function Drawing() {
+  const [picture, setPicture] = useState({
+    trees: 2,
+    sun: false,
+  });
+
+  function addSun() {
+    setPicture({ ...picture, sun: true });
+  }
+
+  function addTree() {
+    setPicture((old) => ({ ...old, trees: old.trees + 1 }));
+  }
+
+  return (
+    <main>
+      <p>{'🌲'.repeat(picture.trees)}</p>
+      <p>{picture.sun ? '☀️' : '阴天'}</p>
+      <button onClick={addSun}>画太阳</button>
+      <button onClick={addTree}>添一棵树</button>
+    </main>
+  );
+}
+```
+
+存成 `react-signup` 的 `src/Drawing.jsx`，`main.jsx` 里的 `./App.jsx` 换成它，看完换回来。项目没建的，先读，练习开头会建。
+
+两个按钮怎么点都行，树在，太阳也在，因为每回都把别的一起抄了过来。只写 `setPicture({ sun: true })`，树就没有了。React 不会替你把旧的合进去，你给什么，它就记什么。
+
+`addTree` 那行，箭头后面有一层圆括号。少了它，大括号就成了函数的身子，什么也没交回来。
+
+### 没动的地方，还是原来那块
+
+抄一张新的，听着很费纸。其实没有那么费，`...` 抄的是最外面一层，里面装着的对象和数组，新旧两张用的还是同一份：
+
+```js
+const old = { sun: false, frame: { color: '木头色' } };
+const fresh = { ...old, sun: true };
+console.log(fresh.frame === old.frame);
+```
+
+打印出来：
+
+```text
+true
+```
+
+没动过的，留着原来那份，正好让 React 一眼看出这一块不用管。可要动的正是里面那一层呢？规矩没有变，动到哪一层，哪一层就得换新纸。怎么写，练习第二步会丢一个电话号码给你找。
+
+### 数组也是一张纸
+
+改数组，挑那些会交回新数组的办法。添一个、去掉一个、换掉其中一个，练习里各做一次。这里说两个容易忘的。
+
+插在中间：
+
+```js
+const trees = ['松', '柳', '桃'];
+const more = [...trees.slice(0, 1), '竹', ...trees.slice(1)];
+console.log(more, trees.length);
+```
+
+打印出来：
+
+```text
+[ '松', '竹', '柳', '桃' ] 3
+```
+
+排个序：`sort` 和 `reverse` 会在原来那张上动手，换成 `toSorted` 和 `toReversed`，它们给新的一份。
+
+### 两张纸，其实是一张
+
+有一种怪事，看页面怎么也想不通：改了第一行，第二行也跟着变。多半是添第二行的时候，把第一行那个对象原样又放了一遍，两行指着同一张纸。
+
+另一种更像闹鬼。点了按钮，没反应；过一会儿点了个不相干的，它忽然变了。其实是你早就在旧纸上画好了太阳，只是没有人抬头。等别的状态一变，页面重画，它才顺带露了出来。
+
+两种的查法一样，看看那一行有没有真的造出新的：有 `...`、`map`、`filter`，还是直接写了 `picture.sun = true`。
+
 ## 主题 · 更新对象和数组
 
 ### 开始前问

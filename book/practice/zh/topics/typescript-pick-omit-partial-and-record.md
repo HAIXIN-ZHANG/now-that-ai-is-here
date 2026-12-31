@@ -7,6 +7,95 @@ out: 一份学生类型，表单和修改用的类型都从它变出来
 where: ts-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+有人在公园请画家画了张像，带回家挂在客厅。画得真像，来的客人都这么说。
+
+后来他把长头发剪了。画里那位没有。
+
+客厅里还有一面镜子，镜子里那位，当天就剪了。
+
+### 手抄的那份不会跟着变
+
+存成 `mirror.ts`，放在 `ts-notes` 里，也就是《为什么要类型，怎么跑起来》开头建的那个：
+
+```ts
+type Person = {
+  who: string;
+  hair: 'long' | 'short';
+  city: string;
+  phone: string;
+};
+
+type Badge = Pick<Person, 'who' | 'city'>;
+
+const badge: Badge = { who: '阿禾', city: '霍巴特' };
+console.log(badge);
+```
+
+开会要戴胸牌，上面只有名字和城市。最顺手的办法，是照着 `Person` 抄两行，再起个名字叫 `Badge`。那就是请画家画了张像，本人以后怎么变，它不知道。
+
+这里用的是 `Pick`，从一份类型里挑出几项，像一面只照得见这两项的镜子。它没有自己的内容，`Person` 里是什么，它就是什么。
+
+试着变一下。把第 4 行换成：
+
+```ts
+  suburb: string;
+```
+
+```text
+$ npx tsc --noEmit mirror.ts
+mirror.ts:8:27 - error TS2344: Type '"city" | "who"' does not satisfy the constraint 'keyof Person'.
+  Type '"city"' is not assignable to type 'keyof Person'.
+```
+
+`keyof Person` 是 `Person` 有的那几个名字。你说要照 `city`，可那边已经没有这一项了。手抄的那份碰到同样的事，会一声不响，接着挂在墙上。
+
+### 四样现成的
+
+TypeScript 自带了好些这样的镜子，最常用的有四样：
+
+| 写法 | 照出来的是 |
+|---|---|
+| `Pick<Person, 'who'>` | 只要名字这一项 |
+| `Omit<Person, 'phone'>` | 除了电话，别的都要 |
+| `Partial<Person>` | 每一项都在，但都可以不给 |
+| `Record<'S' \| 'M', number>` | 一张对照表，S 和 M 各配一个数字 |
+
+它们的结果也是类型，所以能接着照。胸牌上的字想改一改，名字、城市，改哪项给哪项，就写 `Partial<Pick<Person, 'who' | 'city'>>`。套到第三层，读的人会数错尖括号，停下来给中间那层起个名字。
+
+`Record` 和前三样不太像。它不是从谁那儿照出来的，它是印好了格子等你填。格子的名字用联合类型写，有几种就有几格。要是少填了一格，会怎么样？练习里有一张这样的表，正好缺一格。
+
+### 拼错了，有一面不会告诉你
+
+`Pick` 写了个没有的名字，马上报错，刚才看见了。`Omit` 不一样。写成 `Omit<Person, 'phnoe'>`，它一个字也不说，心里想的大概是：除了 `phnoe`，别的都要，好的。电话还在里面。
+
+官方就是这么定的，你可以去掉一项本来就没有的。所以用 `Omit` 的时候，把鼠标停在新名字上，看看该走的那项真的走了没有。
+
+### 镜子照不走真的东西
+
+电话不想给外人看，那就 `Omit` 掉。新建 `phone.ts`：
+
+```ts
+type Contact = { who: string; phone: string };
+
+const me: Contact = { who: '阿禾', phone: '0491 570 157' };
+const shown: Omit<Contact, 'phone'> = me;
+console.log(shown);
+```
+
+```text
+$ npx tsc --noEmit phone.ts
+$ node phone.ts
+{ who: '阿禾', phone: '0491 570 157' }
+```
+
+类型里没有电话了，打印出来，一位数字也不少。
+
+镜子换了个角度，照不见手里拿的那样东西，东西还在手里。类型只管你写代码的时候看见什么，程序跑起来，它们都不在了。真不想让人看到，就得做一样新的，只把能给的放进去：`const shown = { who: me.who };`。
+
+这件事在密码和身份证号上，隔一阵就有人重新发现一次。
+
 ## 主题 · Pick、Omit、Partial、Record
 
 ### 开始前问

@@ -6,6 +6,126 @@ time: 约 40 分钟
 out: 一个能边改边看、也能打包好的小项目
 checked: 2026-12-25
 ---
+## 讲解
+
+六点半，巷口的豆浆摊。你要一杯，老板舀一勺豆子，当场磨。
+
+后面的人要红豆的，她再舀一勺红豆。没人点的黑豆，一早上都在袋子里没动过。
+
+### 有人点了，才磨
+
+浏览器只喝豆浆，不啃豆子。TypeScript 就是豆子，带着类型的那些字，浏览器读不懂。
+
+`npm run dev` 就是在你电脑上支了个摊子。浏览器要哪个文件，Vite 当场把那一个磨好递过去。没人要的，先不动。
+
+用 Node.js 自带的东西，搭一个最小的。存成 `grind.mjs`，要 22.18 以上：
+
+```js
+import http from 'node:http';
+import { stripTypeScriptTypes } from 'node:module';
+
+const beans = {
+  '/yellow.ts': 'const cups: number = 2;',
+  '/black.ts': 'const lid: string = "蓝";',
+};
+
+const stall = http.createServer((req, res) => {
+  console.log('现磨', req.url);
+  res.end(stripTypeScriptTypes(beans[req.url]));
+});
+await new Promise((ok) => {
+  stall.listen(0, '127.0.0.1', ok);
+});
+
+const { port } = stall.address();
+const url = `http://127.0.0.1:${port}`;
+const cup = await fetch(url + '/yellow.ts');
+console.log(await cup.text());
+stall.close();
+```
+
+打印出来：
+
+```text
+现磨 /yellow.ts
+const cups         = 2;
+```
+
+终端里还会冒出一句 `ExperimentalWarning`，说这个函数还在试用，不碍事。
+
+`cups` 后面空出来一截，原来写着 `: number`，擦掉了。Vite 用的是别的工具，擦得更干净，意思一样。
+
+另一个文件从头到尾没被提起过。所以项目长到几百个文件，摊子还是一下就支起来，不用先把豆子全磨完。
+
+### 改了配方，下一杯就变
+
+摊子开着的时候，Vite 一直瞄着你的文件。你一存，它就跟浏览器说，哪一个变了，再来拿一次。
+
+样式这种，它直接给换上，页面不用重来，这叫热更新。你填到一半的表单，还在那儿。
+
+这也是为什么终端一直停在那里，不让你敲下一句。那是摊主还守在那儿，不是卡住了。收摊按 Ctrl + C。
+
+### 要卖到外地，就得装瓶
+
+有人要一千瓶，发到外省。总不能让一千个人都到巷口排队，等你一杯杯磨。
+
+`npm run build` 是装瓶。豆子提前磨好，几十个小文件并成几个，没用到的倒掉，变量名压短，封好盖，码进 `dist`。
+
+| | `npm run dev` | `npm run build` |
+|---|---|---|
+| 给谁 | 你自己 | 来看网站的人 |
+| 什么时候磨 | 有人要了才磨 | 一次全磨好 |
+| 图什么 | 改一行，马上看到 | 文件少，路上快 |
+| 做完以后 | 摊子一直开着 | 命令自己结束 |
+
+### 瓶盖上的批号
+
+`dist` 里的文件，名字都怪怪的，后面拖着一串字母数字。照它的意思做一个，存成 `bottle.mjs`：
+
+```js
+import { createHash } from 'node:crypto';
+
+function bottle(milk) {
+  const mark = createHash('sha256')
+    .update(milk)
+    .digest('hex')
+    .slice(0, 6);
+  return `soy-${mark}.js`;
+}
+
+console.log(bottle('cups=2'));
+console.log(bottle('cups=2'));
+console.log(bottle('cups=3'));
+```
+
+打印出来：
+
+```text
+soy-b0f4d9.js
+soy-b0f4d9.js
+soy-0ef380.js
+```
+
+三瓶豆浆，两个批号。那一串是拿里面的东西算出来的，不是随手编的。
+
+为什么费这个事，干脆都叫 `soy.js` 不行吗？想想外省那位，冰箱里还放着上个月的一瓶。
+
+### 标签和配方
+
+瓶身上的字，谁买走谁看得到。
+
+Vite 也能把 `.env` 里的东西印到瓶身上，条件是名字用 `VITE_` 开头。比如接口的网址、城市的名字，印上去没关系。别的名字，它不印。
+
+要是给密钥也起了个 `VITE_` 开头的名字，就等于把祖传配方印在标签上，发了一千瓶。瓶子可以收回来，看过的人收不回来，只能换配方。
+
+### 收摊前看一眼
+
+| 碰到的 | 多半是 |
+|---|---|
+| `localhost` 的网址发给朋友，他打不开 | 那是他自己电脑的 `localhost`。摊子在你家楼下。 |
+| 代码改了，网上的没变 | 网上放的是上次装的瓶。重新构建，再放上去。 |
+| 改了 `.env`，页面没反应 | 摊子开张时才读它。停掉，重新 `npm run dev`。 |
+
 ## 主题 · Vite 做了什么：开发和构建
 
 ### 开始前问
@@ -103,7 +223,7 @@ React、Vite 的插件和设置文件、怎么放到网上。
 **第 1 步**
 - 先讲：先看两次有什么不同，再说为什么。
 - 必讲：浏览器不认 TypeScript，双击打开的文件也不许这样引别的文件。Vite 开了一个小服务器，浏览器要哪个文件，它就当场把那一个翻译好，再给出去。
-- 提示：① 双击打开时，Console 里说了什么？ ② 用完了按 Ctrl+C 停下服务器。 ③ 在 Network 里点开 `seats.ts`，看它的内容。
+- 提示：① 双击打开时，Console 里说了什么？ ② 用完了按 Ctrl + C 停下服务器。 ③ 在 Network 里点开 `seats.ts`，看它的内容。
 - 过关前问：`npm run dev` 的时候，电脑上多出打包好的文件了吗？
 - 参考答案：没有。它是边要边给，所以启动很快。
 

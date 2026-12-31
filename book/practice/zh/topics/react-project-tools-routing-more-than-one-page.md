@@ -7,6 +7,86 @@ out: 每门课都有自己网址的小网站
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+外公的电视，最怕停电。
+
+他看到十八台，戏唱了一半。灯一黑，再亮起来，电视自己开了，在一台，播广告。他得拿起遥控器，从一往上按，按过头，再按回来。
+
+隔壁那台新的，来了电，还是十八台。
+
+### 看到哪儿了，得记在外面
+
+用一个 `useState` 记着现在开着哪一页，点一下换一页，看上去和换台一样。可刷新就是停电，状态从头来，又回到第一页。
+
+浏览器手里有一样东西，刷新以后还在，就是地址栏里的网址。把“现在看哪一页”写在那里，刷新、收藏、发给别人、按返回，就都有了着落。
+
+网址是什么，就显示什么。这张对照表，叫路由（routing）。
+
+### 自己接一台
+
+真实项目里用现成的路由库，练习里装的是 React Router。先不装，用浏览器自带的几样东西接一台小的，看看里面在做什么：
+
+```jsx
+import { useEffect, useState } from 'react';
+
+const shows = { '/': '广告', '/8': '新闻', '/18': '戏曲' };
+
+function Channel({ to, onGo, children }) {
+  function click(event) {
+    event.preventDefault();
+    window.history.pushState(null, '', to);
+    onGo();
+  }
+  return <a href={to} onClick={click}>{children}</a>;
+}
+
+export default function Television() {
+  const [path, setPath] = useState(window.location.pathname);
+  const look = () => setPath(window.location.pathname);
+
+  useEffect(() => {
+    const back = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
+  return (
+    <main>
+      <h1>{shows[path] ?? '没有这个台'}</h1>
+      <Channel to="/8" onGo={look}>八台</Channel>{' '}
+      <Channel to="/18" onGo={look}>十八台</Channel>
+    </main>
+  );
+}
+```
+
+存成 `react-signup` 里的 `src/Television.jsx`，`main.jsx` 里的 `./App.jsx` 换成 `./Television.jsx`。点“十八台”，网址后面多了 `/18`，页面变成戏曲。刷新，还是戏曲。按浏览器的返回，回到广告。看完把 `main.jsx` 换回来，网址也改回 `/`。
+
+### 拦住，改网址，再换画面
+
+普通的 `<a>`，点了以后浏览器去要一整张新的网页，旧的整个扔掉，页面上打了一半的字也一起没了。`Channel` 拦了一下：
+
+1. `preventDefault()`，先别去要新网页。
+2. `pushState`，只改地址栏，顺便在“返回”的那叠纸上加一张。
+3. 告诉 React 网址变了，照着新的画。
+
+按返回，浏览器自己把网址改回去，然后喊一声 `popstate`，我们听见了，再看一眼网址。
+
+它仍旧是一个 `<a>`，`href` 也是真的，没有换成按钮，这是故意的，练习第二步会问为什么。不过上面这台很简陋，按着 Command 或 Ctrl 去点，本该开一个新标签，它也给拦了。现成的库把这些都想到了，这就是用它的理由。
+
+### 台太多了
+
+一门课一个网址，总不能写两百行对照表。路由库让你在路上留一个空位，写成 `/channels/:number`，冒号后面是空位的名字，网址里填了什么，组件就能拿到什么。
+
+拿到手的是地址栏里的字，谁都能改。填一个没有的台，页面也得有话说。
+
+### 谁在接电话
+
+刷新 `/18`，浏览器是真的去要一个叫 `/18` 的东西。可 `src` 里从来没有过这样一个文件。
+
+本机上，有人替你接了这个电话，把页面交了出来。上线以后，换了一个接电话的，它知不知道该交什么？练习最后一步会问你。
+
 ## 主题 · 路由：多个页面
 
 ### 开始前问
@@ -30,7 +110,7 @@ npm install
 
 装好后运行 `npm run dev`，用浏览器打开它给的地址，开发者工具的 Console 一直开着。
 
-先不装别的。先看 `src/App.jsx`。里面有自己写的、想留的，就抄一份：`npm run dev` 占着一个终端，在 VS Code 里再开一个，敲 `ls src` 看哪些名字用过了，再挑一个没用过的，比如 `cp src/App.jsx src/App-1.jsx`，看到新文件了再换。换了以后页面没变，就看 `src/main.jsx` 里引的是不是 `./App.jsx`。把它整个换成下面这样：
+先不装别的。先看 `src/App.jsx`。里面有自己写的、想留的，就抄一份：`npm run dev` 占着一个终端，在 VS Code 里再开一个，敲 `ls src` 看哪些名字用过了，再挑一个没用过的，比如 `cp src/App.jsx src/App-1.jsx`，看到新文件了再换。换了以后页面没变，就看 `src/main.jsx` 里引的是不是 `./App.jsx`。看好了，把 `src/App.jsx` 整个换成下面这样：
 
 ```jsx
 import { useState } from 'react';

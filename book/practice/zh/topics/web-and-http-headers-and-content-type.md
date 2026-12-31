@@ -6,6 +6,147 @@ time: 约 25 分钟
 out: 一个每种内容都说得清是什么的小服务器
 checked: 2026-12-25
 ---
+## 讲解
+
+早上没睡醒，往咖啡里放了两勺盐。
+
+灶台边并排两只玻璃罐，一样高，一样圆，里面都是白的。买回来那天，你觉得没必要贴字，自己家的东西，还能认错？
+
+### 两只罐子，装着一样的东西
+
+服务器回话的时候，也有这个问题。不管是网页、数据还是照片，走在路上都是一串数字，外表看不出来。所以得在外面贴一张标签，写明里面是什么。标签叫响应头（header），写内容种类的这一张，叫 `Content-Type`。
+
+把这段存成 `salt.mjs`，运行 `node salt.mjs`：
+
+```js not-run
+import http from 'node:http';
+
+http.createServer((req, res) => {
+  const type = req.url === '/a'
+    ? 'text/plain'
+    : 'text/html';
+  res.setHeader('Content-Type', type);
+  res.end('<b>two spoons</b>');
+}).listen(3000, '127.0.0.1');
+```
+
+报 `EADDRINUSE` 的话，是别的程序正用着 3000。别去关不认识的，自己换成 3001，下面的网址也跟着换。
+
+用浏览器打开 `http://127.0.0.1:3000/a`，看到的是：
+
+```text
+<b>two spoons</b>
+```
+
+再打开 `http://127.0.0.1:3000/b`，尖括号没了，剩下加粗的 two spoons。
+
+服务器送出来的字，两次一个也不差。`/a` 贴着“纯文字”，浏览器就照原样摆出来；`/b` 贴着“网页”，它才去认里面的标签。看完按 Ctrl + C 停掉。
+
+### 标签怎么写
+
+斜杠前面是大类，后面是哪一种。常碰到的就这几个：
+
+- **`text/html`**：网页。
+- **`text/plain`**：纯文字，原样显示。
+- **`application/json`**：JSON，给程序读的。
+- **`image/png`、`image/jpeg`**：图片，各写各的格式。
+- **`multipart/form-data`**：表单里带了文件，一格一格分开装。
+
+要是罐子上什么也没贴呢？浏览器会凑近闻一闻，看看开头几个字，猜一个。这件事的正式名字就叫嗅探（sniffing）。它常常猜得对，麻烦也在这儿：在你的电脑上好好的，换个浏览器就不一定了。
+
+### 字没有坏，是字典拿错了
+
+文字类的标签后面，还可以多写半句：`text/html; charset=utf-8`。它说的是，这串数字该用哪本字典翻回成字。
+
+拿一个“糖”字试试，先变成数字，再用两本字典各翻一次。这一段和后面那段，都存成 `.mjs` 用 `node` 跑，跑完自己会停：
+
+```js
+const bytes = new TextEncoder().encode('糖');
+console.log(bytes);
+
+const right = new TextDecoder('utf-8');
+const wrong = new TextDecoder('windows-1252');
+console.log(right.decode(bytes));
+console.log(wrong.decode(bytes));
+```
+
+打印出来：
+
+```text
+Uint8Array(3) [ 231, 179, 150 ]
+糖
+ç³–
+```
+
+三个数字没变过。用 UTF-8 那本翻，三个数合起来是一个字；用旧时候西欧常用的那本翻，一个数翻一个，成了三个怪符号。
+
+所以网页上冒出一串 `ç³–`，先别急着改文章，原文多半好好的。去看标签上有没有写 `charset=utf-8`。这一点 JSON 省事，它说好了就用 UTF-8，不用另外写。
+
+### 你寄出去的，也得贴
+
+请求也能带内容，也有自己的头。下面开一个小服务器，谁来都把对方贴的标签念一遍，然后用两种写法各寄一次：
+
+```js
+import http from 'node:http';
+
+const server = http.createServer((req, res) => {
+  res.end(req.headers['content-type']);
+});
+await new Promise((ok) => {
+  server.listen(0, '127.0.0.1', ok);
+});
+const { port } = server.address();
+const url = `http://127.0.0.1:${port}`;
+
+const body = JSON.stringify({ spoons: 2 });
+const plain = await fetch(url, {
+  method: 'POST',
+  body,
+});
+console.log(await plain.text());
+
+const json = await fetch(url, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body,
+});
+console.log(await json.text());
+server.close();
+```
+
+打印出来：
+
+```text
+text/plain;charset=UTF-8
+application/json
+```
+
+两次寄的都是 `{"spoons":2}`。第一次没写标签，`fetch` 看它是一段字，就替你贴了“纯文字”。很多后端框架只拆贴着 JSON 的，别的放在一边，于是你明明寄了，那边却说什么也没收到。
+
+代码里读的是 `content-type`，全是小写。头的名字不分大小写，Node.js 一律改成小写再给你。
+
+### 别的标签
+
+一次请求往往带着十来个头，大部分是浏览器自己加的，不用你管。认得几个，读起来就不慌：
+
+| 头 | 在说什么 |
+|---|---|
+| `Host` | 我找的是哪个网站。 |
+| `Accept` | 我想收哪几种内容。 |
+| `User-Agent` | 我是什么浏览器，或者什么程序。 |
+| `Authorization` | 这是我的凭证。截图之前记得遮住。 |
+| `Content-Length` | 里面一共多长。 |
+
+### 照着毛病找标签
+
+| 看到的 | 先去看 |
+|---|---|
+| 整页都是尖括号 | 网页贴成了 `text/plain`。 |
+| 中文变成 `ç³–` 这种样子 | 少了 `charset=utf-8`，或者文件本身存成了别的编码。 |
+| 点开链接，没显示，直接下载了 | 贴的是浏览器不会显示的种类，例如 `application/octet-stream`。 |
+| `Unexpected token '<', "<!doctype "... is not valid JSON` | 说好回 JSON，来的却是一张网页，多半是报错页或登录页。 |
+| `Cannot set headers after they are sent to the client` | 内容已经寄走了，才想起来贴标签。`setHeader` 要写在 `end` 前面。 |
+
 ## 主题 · 请求头和 Content-Type
 
 ### 开始前问
@@ -33,7 +174,7 @@ const server = createServer((request, response) => {
   response.end(page);
 });
 
-server.listen(3000, () => console.log('开了：http://localhost:3000'));
+server.listen(3000, '127.0.0.1', () => console.log('开了：http://localhost:3000'));
 ```
 
 运行：`node server.mjs`，让它开着。改了代码要停掉再运行。

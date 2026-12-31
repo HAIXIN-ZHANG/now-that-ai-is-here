@@ -6,6 +6,144 @@ time: 约 30 分钟
 out: 一段等得到结果、也接得住失败的程序
 checked: 2026-12-24
 ---
+## 讲解
+
+在美食广场点了一份排骨饭。收银员递过来一个圆盘，说，好了它会震。
+
+你端着圆盘找了个座位。没有人会拿起筷子去夹它。
+
+程序会。
+
+### 端回来的是圆盘，不是饭
+
+下面的 `order` 假装是后厨，过 0.3 秒才出菜。存成 `lunch.mjs`，敲 `node lunch.mjs`：
+
+```js
+function order(dish) {
+  return new Promise((done) => {
+    setTimeout(() => done(dish), 300);
+  });
+}
+
+const lunch = order('排骨饭');
+console.log(lunch);
+console.log('今天吃' + lunch);
+```
+
+打印出来：
+
+```text
+Promise { <pending> }
+今天吃[object Promise]
+```
+
+问服务器、读文件、查数据库，都得等。JavaScript 不肯站在那儿干等，于是这类函数会马上交给你一样东西，叫 Promise，意思是“以后给你个准信”。
+
+它有三种样子：还没好（pending），好了（fulfilled），做不了（rejected）。打印出来的 `<pending>`，说的就是还没震。`new Promise` 那几行是后厨自己的事，平时多半是别人写好的，你只管端圆盘。
+
+### await，等它震了再动筷子
+
+接着上一段，在最后添两行：
+
+```js continues
+const dinner = await order('牛肉面');
+console.log('晚上吃' + dinner);
+```
+
+打印出来：
+
+```text
+晚上吃牛肉面
+```
+
+`await` 后面跟一个 Promise，它等到有了准信，把里面的东西拿出来给你。`dinner` 里是一段实实在在的文字，能拼，能数，能存。
+
+少写一个 `await`，程序多半不会当场报错，它拿着圆盘接着往下走，走到很后面才露馅。所以看见 `Promise { <pending> }` 或者 `[object Promise]`，就往回找：是哪一步没等。
+
+### 你在等，广场没有停
+
+一个人等饭，别的人照样点单。`await` 停住的，只是它所在的那个函数：
+
+```js
+const cook = (ms) => new Promise((done) => {
+  setTimeout(done, ms);
+});
+
+async function eat(who, ms) {
+  console.log(who, '拿到圆盘');
+  await cook(ms);
+  console.log(who, '吃上了');
+}
+
+eat('小满', 200);
+eat('阿禾', 100);
+console.log('收银员：下一位');
+```
+
+打印出来：
+
+```text
+小满 拿到圆盘
+阿禾 拿到圆盘
+收银员：下一位
+阿禾 吃上了
+小满 吃上了
+```
+
+跟着走一遍。叫 `eat('小满', 200)`，函数当场就跑起来，印出第一行，碰到 `await`，停在这儿，把路让出来。外面接着叫阿禾，也停住。于是收银员说了话。过了 0.1 秒，阿禾的好了，从他停下的地方接着跑；又过了 0.1 秒，轮到小满。
+
+函数里要用 `await`，前面就得写上 `async`。写了 `async` 的函数，不管里面 `return` 什么，外面拿到的都是一个圆盘。
+
+网页上等数据的时候，按钮还能按，页面还能滚，靠的就是这个。
+
+### 后厨说，排骨卖完了
+
+圆盘震了，走过去，拿到的也可能是一句抱歉。这时候 `await` 会当场抛出一个错误，和别的错误一样，用 `try…catch` 接：
+
+```js
+async function order(dish) {
+  if (dish === '排骨饭') {
+    throw new Error('排骨卖完了');
+  }
+  return dish;
+}
+
+async function lunch(dish) {
+  try {
+    const meal = await order(dish);
+    return meal;
+  } catch (error) {
+    return '白粥，因为' + error.message;
+  }
+}
+
+console.log(await lunch('排骨饭'));
+console.log(await lunch('牛肉面'));
+```
+
+打印出来：
+
+```text
+白粥，因为排骨卖完了
+牛肉面
+```
+
+在 `async` 函数里 `throw`，外面拿到的就是一个“做不了”的 Promise。`await` 它，错误就冒出来。`try` 里那个 `await` 别省，省了会怎样，练习里试一次就忘不掉。
+
+一直没有人接，Node.js 会把错误印出来，然后整个程序停下。浏览器里页面还在，Console 多一行 `Uncaught (in promise)`；页面上要是写着“加载中”，就一直加载下去，没有人去改那三个字。
+
+### 没等到的几种样子
+
+| 你看到的 | 多半是 |
+|---|---|
+| `Promise { <pending> }` | 少了 `await`，手里还是圆盘。 |
+| `if (isFull())` 每次都成立 | `isFull` 是 `async` 的，没等。Promise 是个对象，对象在 `if` 里都算真，哪怕里面装的是 `false`。 |
+| `SyntaxError: Unexpected reserved word` | 在普通函数里写了 `await`，前面补上 `async`。 |
+| `forEach` 里明明写了 `await`，后面那行还是先跑了 | `forEach` 不等人。换成 `for…of`。 |
+| `Cannot read properties of undefined`，偶尔才有 | 有一处没等，有时数据恰好先到，有时没有。 |
+
+翻旧一点的代码，会看到 `.then(…)`、`.catch(…)` 一节一节挂在后面。那是同一个圆盘，另一种等法。新写的，用 `await` 就好。
+
 ## 主题 · Promise 和 async/await
 
 ### 开始前问
@@ -73,7 +211,7 @@ console.log(courses);
 - 必讲：`await` 停住的是这个函数，不是整个程序。
 - 提示：① 把等和打印搬进函数里。 ② 调用时先不写 `await`：`show();` ③ 调用的下一行就打印。
 - 过关前问：想让它们按顺序出现，怎么改？
-- 参考答案：写成 `await show();`。`async` 函数自己也会给回一个 Promise。
+- 参考答案：写成 `await show();`。`async` 函数自己也会返回一个 Promise。
 
 **第 3 步**
 - 先讲：Promise 有两种结局：给你结果，或者告诉你失败了。

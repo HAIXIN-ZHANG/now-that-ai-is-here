@@ -7,6 +7,98 @@ out: 一个先查类型、再开门的服务器，进门的内容也真的有人
 where: signup-api
 checked: 2026-12-27
 ---
+## 讲解
+
+开会，桌上一排名牌。“王老师”那张后面，坐着一个二十出头的小伙子，正在剥橘子。
+
+王老师临时来不了，他来占个座。
+
+名牌没写错。只是名牌管不着谁坐下来。
+
+### 名牌是写给排座位的人看的
+
+TypeScript 里的类型，就是这么一排名牌。写代码的时候，它帮你把座位排对。跑起来以后，坐下来的是谁，它不过问。
+
+存成 `meeting.ts`，不用装东西，Node.js 22.18 以上能直接跑：
+
+```ts
+type Guest = { name: string; age: number };
+
+const note = '{ "name": "王老师", "age": "六十" }';
+const guest: Guest = JSON.parse(note);
+
+console.log(guest.name, guest.age + 1);
+console.log(guest.nmae);
+```
+
+```text
+$ node meeting.ts
+王老师 六十1
+undefined
+```
+
+牌子上写着年龄是数字，坐下来的是“六十”两个字，加一，成了“六十1”。最后一行把 `name` 拼错了，也没人吭声。
+
+Node.js 跑 `.ts` 之前，先把类型那些字抹掉，剩下的当普通 JavaScript 跑。名牌在开会之前就收走了。
+
+### 另有一个人，专看名牌
+
+看名牌的是 `tsc`，TypeScript 自带的检查员。练习里会装。拿它查同一个文件，它说：
+
+```text
+meeting.ts(7,19): error TS2339: Property 'nmae' does not exist on type 'Guest'.
+```
+
+第 7 行，第 19 个字，`Guest` 上没有 `nmae` 这一项。拼错的那处，它一眼就看见了。
+
+另一处，它一句话都没有。“六十”是从 `JSON.parse` 里出来的，里面装着什么，不跑起来谁也不知道。你说这是 `Guest`，它就信了。
+
+| | 拼错的 `nmae` | 送来的“六十” |
+|---|---|---|
+| `node` 跑 | 不说，给你 `undefined` | 不说，算出“六十1” |
+| `tsc` 查 | 报错，说没有这一项 | 不说 |
+
+两个人干的不是一份活。`node` 只跑不查，`tsc` 只查不跑。右边那一列，从上到下都是“不说”，后端最要当心的就是它。
+
+### 后端的门特别多
+
+写网页，数据大多是自己家的。写后端，满屋子都是从外面进来的人：
+
+- 别人交来的请求体、网址里的参数；
+- 环境变量，进来全是字；
+- 别的服务给的回话；
+- 从数据库里取出来的行。
+
+这些地方，你在代码里写的类型，都只是一句“应该是吧”。
+
+想真的知道，得在门口有人看一眼脸。Zod 这样的工具干的就是这个，它跑起来的时候也在。名牌和看门的都要有，两样怎么凑到一起，练习里会用上。
+
+### 能抹掉的，才跑得动
+
+Node.js 只会抹，不会替你改写。有几样 TypeScript 的写法，抹掉就什么都不剩了，它就不干。存成 `tea.ts`：
+
+```ts
+enum Tea { Green, Black }
+console.log(Tea.Green);
+```
+
+```text
+$ node tea.ts
+SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript enum is not supported in strip-only mode
+```
+
+`enum` 看着像类型，其实跑起来要有一个真的东西在那儿。换成普通的对象，或者写成 `'green' | 'black'` 这样的类型，就行了。
+
+`tsconfig.json` 里有一项 `erasableSyntaxOnly`，打开它，编辑器会提前告诉你，这种写法抹不掉。
+
+### 名牌和人对不上的时候
+
+| 看到的 | 先想 |
+|---|---|
+| 一点红都没有，跑起来是 `undefined` | 去找东西是从哪扇门进来的，那里有没有人看脸。 |
+| 写了 `as Guest`，红线没了 | 你把检查员支开了，人没有变。 |
+| 找不到 `./guest` | 用 Node.js 直接跑，引自己的文件要写全，`./guest.ts`。 |
+
 ## 主题 · 用 TypeScript 写后端
 
 ### 开始前问

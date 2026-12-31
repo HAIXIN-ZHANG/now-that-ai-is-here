@@ -43,11 +43,11 @@ Black glasses
 
 ### 先看清门口写的是哪一家
 
-下面只说你自己愿意公开、已经查清楚的练习网页。上面那份只有 `found.txt` 的小账本，到这里就用完了。轮到电影社的网页，得把准备给访客看的那一页存成 `index.html`，提交、推到选好的分支。选根目录发布，打开这个分支就该看见它，不必再进一层文件夹。
+下面只说你自己愿意公开、已经查清楚的练习网页。上面那份只有 `found.txt` 的小账本，到这里就用完了。轮到电影社的网页，得把准备给访客看的那一页存成 `index.html`，提交、推到选好的分支。从最外面一层发布，打开这个分支就该看见它，不必再进一层文件夹。
 
 在 GitHub 仓库页再认一遍所有者和仓库名。确认愿意公开，才在 Settings 底下的 Danger Zone 找 [Change visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)，亲自读完提示再决定。拿一个没登录的隐私窗口试开仓库。平常自己的账号两种仓库都能看，当不了陌生人。
 
-接着去 Settings 里的 Pages，按[发布源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)选 Deploy from a branch，选放着网页的分支，比如 `main`，目录选 `/ (root)`，保存。等发布成功，从 [Visit site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) 打开，把这回的地址拿去手机上试。头一回可能迎面一个 `404`。GitHub 说，最多可能要等十分钟，先喝口水再刷新。还是 `404`，就去看文件名是不是全小写的 `index.html`，是不是放在最外面一层。该出现的是招领簿。拿到一串 `file:` 开头的地址，说明你又把自己电脑里的文件递过去了。
+接着去 Settings 里的 Pages，按[发布源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)选 Deploy from a branch，选放着网页的分支，比如 `main`，文件夹选 `/ (root)`，保存。等发布成功，从 [Visit site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) 打开，把这回的地址拿去手机上试。头一回可能迎面一个 `404`。GitHub 说，最多可能要等十分钟，先喝口水再刷新。还是 `404`，就去看文件名是不是全小写的 `index.html`，是不是放在最外面一层。该出现的是招领簿。拿到一串 `file:` 开头的地址，说明你又把自己电脑里的文件递过去了。
 
 ### 朋友说，还是周一
 
@@ -119,7 +119,7 @@ Black glasses
 
 ### 跳过小题
 
-1. （第 1 步）仓库公开以后，别人只看得到最新的文件吗？
+1. （第 1 步）有一条推上去过的旧分支，没有合进 `main`，里面有一张班级合影。仓库公开以后，别人看得到吗？
 2. （第 2 步）GitHub 免费版想用 Pages，仓库可以是私有的吗？
 3. （第 4 步）改了 `index.html`，保存了，网上会变吗？
 
@@ -179,7 +179,7 @@ Black glasses
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. 不止，还有全部历史，和提交上的名字、邮箱。
+1. 看得到。公开的是整个仓库，每条分支和以前的提交都算。
 2. 不行，要公开。
 3. 不会，要提交、推送，再等它发布。
 

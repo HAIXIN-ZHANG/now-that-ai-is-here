@@ -3,7 +3,7 @@ name: Put it online with GitHub Pages
 line: Works on your laptop. Your friend gets nowhere.
 need: A pushed repository with index.html
 time: 30 min
-out: A link that opens on someone else's phone
+out: A link that opens on someone else’s phone
 where: course-signup
 checked: 2026-12-24
 ---
@@ -120,7 +120,7 @@ If we used this page or added a course, finish these before step 1:
 
 ### Quick checks
 
-1. (Step 1) If a repository is public, can people see more than the latest files?
+1. (Step 1) There's an old branch you once pushed and never merged into main. It has a class photo in it. If the repository goes public, can people see it?
 2. (Step 2) Can you use a private repository for this Pages exercise on GitHub Free?
 3. (Step 4) If you edit and save index.html, will the live page change?
 
@@ -183,6 +183,12 @@ Check locally. Save, commit, push and wait for publication. Compare the GitHub f
 Ask before moving on: Where would you look first if a friend sees old wording?
 
 Listen for: Check GitHub. If the file changed there, check deployment and the browser cache.
+
+### Quick check answers (for the AI only)
+
+1. Yes. The whole repository goes public, with every branch and every earlier commit.
+2. No, it has to be public.
+3. No. You have to commit, push and wait for it to be published.
 
 ### Explain it back
 

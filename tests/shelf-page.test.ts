@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type { ShelfId } from '../site/config/books.ts';
+import { namesShelf, shelfEntries } from '../scripts/shelf-entries.ts';
 import { shelfKinds } from '../site/config/shelf-section.ts';
 import { kindsWithBooks, type ShelfBook } from '../site/content/shelf-books.ts';
 import { isOngoing, type RowEdition, type ShelfList, type ShelfRow } from '../site/content/shelf-list.ts';
@@ -51,4 +52,16 @@ test('the footer lists only kinds that have a book, in English one in English', 
   const listed = (...books: ShelfBook[]) => Object.values(kindsWithBooks({ books })).map(kinds => kinds.map(({ name }) => name));
   assert.deepEqual(listed(book('short-stories', 'zh'), book('novels')), [['短篇'], []], 'a withdrawn novel is no novel to open');
   assert.deepEqual(listed(book('short-stories', 'zh'), book('essays', 'en')), [['短篇', '随笔'], ['Essays']]);
+});
+
+test('a way into the shelf is told from the ordinary phrase', () => {
+  const found = (html: string, page = 'zh/index.html') => shelfEntries(html, page, '/base').length;
+  for (const entry of ['<a href="/base/zh/shelf/">去看看</a>', '<a href="/base/zh/shelf">去看看</a>', '<a href="shelf/?category=essays">随笔</a>',
+    '<a hidden="" href="#shelf">去看看</a>', '<a href="/base/"><span>随便写</span></a>', '<button aria-label="随便写">×</button>', '<summary>Fiction &amp; Essays</summary>']) {
+    assert.equal(found(entry), 1, entry);
+  }
+  for (const other of ['<p>每条先随便写一个样式。</p>', '<a href="/base/zh/practice/">随便写一个也行</a>', '<a href="/base/zh/practice/shelf/">练习</a>', '<strong>随便写</strong>']) {
+    assert.equal(found(other), 0, other);
+  }
+  assert.ok(namesShelf('<h2>随便写</h2>') && !namesShelf('<p>可以随便写。</p>'));
 });

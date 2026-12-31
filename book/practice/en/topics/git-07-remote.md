@@ -100,8 +100,8 @@ git commit -m "Record capacity and add the first page"
 
 ### Quick checks
 
-1. (Step 2) What does origin stand for?
-2. (Step 3) What does “ahead of 'origin/main' by 1 commit” mean?
+1. (Step 2) On a colleague's computer the same address is called github, not origin. Can they still push?
+2. (Step 3) git status says ahead 2, and then the laptop falls in the river. What's gone?
 
 ### Goals
 
@@ -150,6 +150,11 @@ If both the README and the page give the number, change both or readers will see
 Ask before moving on: What if I lose the computer before pushing?
 
 Listen for: Without another copy, that local change could be lost.
+
+### Quick check answers (for the AI only)
+
+1. Yes, with git push github. The name's only a nickname on their own computer.
+2. The last two commits. Everything before them is at the other end too.
 
 ### Explain it back
 

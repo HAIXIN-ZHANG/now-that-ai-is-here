@@ -79,9 +79,10 @@ test('an edition opens whole, in its own words, with its drafts labelled', () =>
 test('an essay added later has no number, moves no other address and can wait for its translation', () => {
   const [zh, en] = (['zh', 'en'] as const).map(locale => previewEditions().find(row => row.bookId === 'life' && row.locale === locale)!.entries);
   const added = zh.filter(row => row.kind === 'essay' && row.number === null);
-  assert.deepEqual(added.map(({ slug }) => [slug, en.some(row => row.slug === slug)]), [['one-dish', false], ['oven-clock', false]]);
+  assert.deepEqual(added.map(({ slug }) => [slug, en.some(row => row.slug === slug)]), [['one-dish', true], ['oven-clock', true]]);
   checkEntries(zh, 'life/zh');
   checkEntries(en, 'life/en', [], zh);
+  checkEntries(en.filter(row => row.slug !== 'one-dish').map((row, order) => ({ ...row, order })), 'life/en', [], zh);
   const changed = (slug: string, change: Partial<PreviewEntry>) => zh.map(row => row.slug === slug ? { ...row, ...change } : row);
   for (const rows of [changed('one-dish', { slug: 'essay-53' }), changed('one-dish', { label: '' }), changed('essay-30', { slug: 'essay-31', number: 31 }), zh.filter(row => row.number !== 30)]) {
     assert.throws(() => checkEntries(rows, 'life/zh'));

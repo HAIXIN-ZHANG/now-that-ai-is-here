@@ -124,9 +124,9 @@ console.log(maths.seats - maths.signed.length);
 
 ### Quick checks
 
-1. (Step 1) What's a parameter?
-2. (Step 2) How does return differ from console.log?
-3. (Step 3) Will the next line in the same block run after a return?
+1. (Step 1) function fee(hours) returns hours * 4, and you call fee() with nothing in the brackets. What comes back?
+2. (Step 2) const total = add(2, 3) shows a 5 on the screen, and total + 1 gives NaN. What's missing from add?
+3. (Step 3) A function starts with if (seats === 0) return 'Full', and the next line returns 'Open'. Why doesn't it need an else?
 
 ### Goals
 
@@ -175,6 +175,12 @@ Initially give only the rules. If stuck, ask about seatsLeft, then signed.includ
 Ask before moving on: Can a false result tell someone why they were turned away?
 
 Listen for: No. Later we'll return a reason.
+
+### Quick check answers (for the AI only)
+
+1. NaN. hours is undefined, and that can't be multiplied.
+2. return. It printed the 5 for you to read and handed nothing back, so total is undefined.
+3. When it's full, the function has already ended. Whatever gets to the next line isn't full.
 
 ### Explain it back
 

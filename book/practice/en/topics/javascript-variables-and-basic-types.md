@@ -115,9 +115,9 @@ console.log(name, seats);
 
 ### Quick checks
 
-1. (Step 1) How do const and let differ?
+1. (Step 1) You write const seats = 10; and then seats = seats - 1;. What happens?
 2. (Step 2) What is '10' + 1?
-3. (Step 3) What value does a variable declared with let have before you assign it anything?
+3. (Step 3) You write let total; and then total = total + 5;. What's in total?
 
 ### Goals
 
@@ -166,6 +166,12 @@ Try a boolean and a declared variable without an assignment. Contrast undefined 
 Ask before moving on: Are false and 'false' the same?
 
 Listen for: One is a boolean, the other a string.
+
+### Quick check answers (for the AI only)
+
+1. It stops with an error, because a const can't be given a new value. Use let for something that changes.
+2. '101'. '10' is text, so plus joins the two.
+3. NaN. It was undefined to begin with, and that isn't 0. Start with let total = 0.
 
 ### Explain it back
 

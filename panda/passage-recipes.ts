@@ -11,6 +11,8 @@ export const chapterFigure = defineRecipe({
     '& .chapter-figure-art': {
       '--fig-box': 'token(colors.bg.surface)', '--fig-ink': 'token(colors.fg.default)',
       '--fig-accent': 'token(colors.accent.default)', '--fig-font': 'token(fonts.readingChinese)',
+      // The English reading font without Georgia: the labels have fixed places, and Georgia is wide enough to leave their boxes.
+      '&:lang(en)': { '--fig-font': 'Spectral, "Iowan Old Style", serif' },
       boxSizing: 'border-box', padding: 'clamp(.375rem, 1.5vw, 1rem)', borderRadius: 'token(radii.shape.panel)',
       background: 'token(colors.bg.subtle)',
     },

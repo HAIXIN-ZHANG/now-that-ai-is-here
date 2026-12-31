@@ -123,8 +123,8 @@ console.log(course.name);
 ### Quick checks
 
 1. (Step 1) How do you read a course name and change its capacity?
-2. (Step 2) What does “Cannot read properties of undefined (reading 'name')” tell you?
-3. (Step 3) What do ?. and ?? each do?
+2. (Step 2) course.teacher.name stops with “Cannot read properties of undefined (reading 'name')”. Which one isn't there?
+3. (Step 3) course.teacher is null. What does course.teacher?.name ?? 'To be decided' give?
 
 ### Goals
 
@@ -174,6 +174,12 @@ Use optional chaining at the uncertain boundary and a fallback such as ??. Don't
 Ask before moving on: Should every course name get the same treatment?
 
 Listen for: No. A missing required name can indicate bad data.
+
+### Quick check answers (for the AI only)
+
+1. course.name reads it, and course.seats = 8 changes the capacity.
+2. teacher. Look at what's in front of the last dot, not at name.
+3. 'To be decided'. ?. stops at the null and gives undefined, and then ?? puts in the words.
 
 ### Explain it back
 

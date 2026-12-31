@@ -126,9 +126,9 @@ article { flex: 1 1 220px; border: 2px solid #ccc; padding: 20px; }
 
 ### Quick checks
 
-1. (Step 1) What might you see on a phone without the viewport meta tag?
+1. (Step 1) In a narrow window on your computer the layout's fine. On a phone the words are tiny and the columns sit side by side. What did you probably leave out?
 2. (Step 2) Which layout goes outside the media query in a mobile-first design?
-3. (Step 3) What might cause sideways scrolling on a phone?
+3. (Step 3) The screen is 360 wide and the page slides sideways. One picture has width: 400px. What would you write instead?
 
 ### Goals
 
@@ -179,6 +179,12 @@ Inspect overwide elements, long URLs and images. Try inline-block links with 12p
 Ask before moving on: Is emulation enough?
 
 Listen for: It can't prove how the actual browser, type and finger taps feel.
+
+### Quick check answers (for the AI only)
+
+1. The viewport meta tag. Without it the phone lays the page out as if it were wide, then shrinks the lot.
+2. The one for phones. The wide one goes inside a media query with min-width.
+3. max-width: 100%, so that it's never wider than the box it's in.
 
 ### Explain it back
 

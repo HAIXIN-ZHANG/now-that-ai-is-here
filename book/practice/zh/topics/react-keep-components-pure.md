@@ -7,6 +7,112 @@ out: 两处藏着的错，和改好以后算几遍都一样的组件
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+浴室里的体重秤坏了。
+
+站上去，62。没看清，下来，再站一次，63。第三次，64。你什么也没吃，只是上去了三回。
+
+你决定今天就到这儿。
+
+### 好秤和坏秤
+
+写成代码，差别只有一点点。存成 `scale.mjs`，敲 `node scale.mjs`：
+
+```js
+let times = 0;
+
+function badScale(kg) {
+  times = times + 1;
+  return kg + times - 1;
+}
+
+function goodScale(kg) {
+  return kg;
+}
+
+console.log(badScale(62), badScale(62), badScale(62));
+console.log(goodScale(62), goodScale(62), goodScale(62));
+```
+
+打印出来：
+
+```text
+62 63 64
+62 62 62
+```
+
+坏的那台，每称一次，就偷偷在外面记一笔，下一次的结果受了上一次的影响。好的那台，给它同样的东西，它总说同样的话，也不动别人的东西。
+
+后一种函数，叫纯粹的（pure）。React 要求组件也这样：同样的 props 和状态，画出同样的界面，画的过程里不改外面的东西。
+
+### 为什么偏要这样
+
+因为站上去几次，不由你说了算。
+
+你的组件什么时候跑、跑几遍，是 React 定的。上面一层变了，它可能陪着再跑一遍。开发的时候，`StrictMode` 干脆每次多跑一遍，看两回说的是不是一样。
+
+好秤不怕这个。坏秤在练习里等着你，它会给三个人排出很奇怪的号码。
+
+### 看一眼钟，也不算纯粹
+
+不改外面，只是读一样老在变的东西，也会出事：
+
+```jsx
+import { useState } from 'react';
+
+function Lucky() {
+  return <p>幸运数字：{Math.random()}</p>;
+}
+
+export default function Bathroom() {
+  const [towels, setTowels] = useState(2);
+
+  return (
+    <main>
+      <Lucky />
+      <p>毛巾 {towels} 条</p>
+      <button onClick={() => setTowels(towels + 1)}>
+        挂一条毛巾
+      </button>
+    </main>
+  );
+}
+```
+
+挂毛巾和幸运数字没有关系，可每点一次，数字都换一个。`Bathroom` 重新跑，`Lucky` 也跟着跑，`Math.random()` 就又掷了一次。`new Date()`、`crypto.randomUUID()` 都是一样的脾气。
+
+只想掷一次，就让 React 记住它。`Lucky` 改成这样，再点，它就不动了：
+
+```jsx
+function Lucky() {
+  const [number] = useState(() => Math.random());
+  return <p>幸运数字：{number}</p>;
+}
+```
+
+`useState` 的括号里放一个函数，React 只在最开始叫它，后面用记下的那个。
+
+这段存成 `react-signup` 里的 `src/Bathroom.jsx`，`main.jsx` 里把 `./App.jsx` 换成 `./Bathroom.jsx` 就能看，看完换回来。没有项目的，练习开头会建。
+
+### 事情总要有地方做
+
+发请求、存文件、弹提示、改标题，这些事都动了外面，总不能不做。只是别在画的时候做：
+
+| 想做的事 | 放在哪里 |
+|---|---|
+| 从 props 和状态算出要显示的 | 画的时候，尽管算 |
+| 用户点了，才该发生的 | 点击函数里 |
+| 只要这个组件还在页面上，就得和外面对齐的 | Effect，后面有一篇专门讲 |
+
+点击函数只在有人点的时候跑，跑一次算一次，没有人会替你多点一遍。
+
+### 认出一台坏秤
+
+- 刷新几次，每次显示的都不一样，数据却没变过。
+- 点一个不相干的按钮，别处跟着跳。
+- 同一个组件放两次，props 和状态都一样，显示的却不一样。
+
 ## 主题 · 组件要保持纯粹
 
 ### 开始前问

@@ -6,6 +6,102 @@ time: 约 25 分钟
 out: 一个挡得住密钥和依赖文件夹的 `.gitignore`
 checked: 2026-12-24
 ---
+## 讲解
+
+房子要转租，朋友过来帮忙拍照。客厅拍得真亮堂，窗帘也拉得好看。
+
+照片挂到网上，当天晚上就有人留言：“请问，无线网密码是不是也一起转？”
+
+放大一看，冰箱门上贴着呢。
+
+### 你说都拍上，它就都拍上
+
+搭一间一样的房子。在 `practice` 里：
+
+```text
+$ mkdir flat && cd flat
+$ pwd
+/Users/lin/practice/flat
+```
+
+末尾是 `flat`，再往屋里放东西。名字被占了就换一个，先别往下敲。密码是编的，你也编一个，别拿自己家的来试：
+
+```text
+$ git init -q -b main
+$ git config user.name "Flat"
+$ git config user.email "flat@example.org"
+$ echo "两室一厅，朝北" > listing.txt
+$ echo "not-a-real-password" > wifi.txt
+$ mkdir thumbs
+$ touch thumbs/room.jpg thumbs/bath.jpg
+$ git status -s
+?? listing.txt
+?? thumbs/
+?? wifi.txt
+```
+
+`touch` 建的是空文件，这里假装它们是照片的缩略图，软件自动缩的，删了再缩一遍就有。
+
+平常为了省事，很多人接下来会敲 `git add .`，那个点是“这儿所有的”。朋友就是这么拍的照。密码、缩略图，一样不落，全进去了。
+
+### 递一张单子：这些别拍
+
+先别 `add`。写一张单子，存成 `.gitignore`，最前面有一个点，一行一样：
+
+```text
+$ printf 'wifi.txt\nthumbs/\n' > .gitignore
+$ git status -s
+?? .gitignore
+?? listing.txt
+```
+
+两样不见了，多了单子自己。它们还在屋里，`ls` 一看就有，只是 Git 路过的时候装作没看见。
+
+想知道它对谁装没看见，加一个 `--ignored`：
+
+```text
+$ git status -s --ignored
+?? .gitignore
+?? listing.txt
+!! thumbs/
+!! wifi.txt
+```
+
+两个感叹号的，就是单子上挡住的。看过这一眼，再放心用那个点：
+
+```text
+$ git add .
+$ git status -s
+A  .gitignore
+A  listing.txt
+$ git commit -qm "挂出去"
+```
+
+连单子也一起交了。换个人来拍，也得照着这张单子，不然他一个点下去，密码又进了照片。
+
+### 单子上可以怎么写
+
+| 写法 | 挡住的 |
+|---|---|
+| `wifi.txt` | 哪一层文件夹里叫这个名字的，都挡。 |
+| `/wifi.txt` | 只挡最外面这一层的。 |
+| `thumbs/` | 叫这个名字的文件夹，连同里面所有的。 |
+| `*.log` | 名字以 `.log` 收尾的。 |
+| `!keep.log` | 前面挡了，这个放行。它要是躺在一个整个被挡的文件夹里，就放不出来。 |
+| `# 冰箱上的` | 井号开头是写给人看的，不算数。 |
+
+### 往上写之前，问它一句
+
+该上单子的，大致是两种。
+
+一种，陌生人看见了会坏事。密码，密钥，写代码的人常把它们放进一个叫 `.env` 的文件。这种一次都不能进去。交进去以后再删，前面那一版还在历史里，谁翻都有。
+
+另一种，丢了也不心疼，照着原来的东西能再变出来一份，比如这里的缩略图。交上去不危险，就是又大又吵，每次都跟着变。以后你会天天见到一个叫 `node_modules` 的文件夹，它算哪一种，见了面自己判断。
+
+还有一种人会碰到的：单子写了，那个文件照样冒出来。先看是不是存成了 `.gitignore.txt`，Windows 爱在后面悄悄添几个字。名字没错，那多半是它早就交过了。单子只管还没拍的，已经洗出来的照片，得另外想办法。
+
+密码当天就换了。照片重拍了一回，冰箱上现在贴着一张披萨店的传单。
+
 ## 主题 · .gitignore 和不能提交的东西
 
 ### 开始前问

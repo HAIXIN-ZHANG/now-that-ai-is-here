@@ -7,6 +7,120 @@ out: 会听点击、输入和提交的一页，提交时不再刷新
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+电工来装门铃，接好线，说行了。你走到门外按了一下，叮咚。
+
+隔壁那家装得早，线接错了。每次停电以后，电一来，它自己先响一声，把狗吓一跳。门口一个人也没有。
+
+React 里的按钮，也常常接成隔壁那样。
+
+### 交出去的，是“怎么响”
+
+```jsx
+export default function House() {
+  function ring() {
+    console.log('叮咚');
+  }
+
+  return <button onClick={ring}>门铃</button>;
+}
+```
+
+存成 `react-signup` 里的 `src/Bell.jsx`，`main.jsx` 里把 `./App.jsx` 换成 `./Bell.jsx`，打开 Console，点一下，一声“叮咚”，看完换回来。没有项目的先读着，练习开头会建。
+
+`onClick` 后面放的是 `ring`，一个函数，没有括号。这就像把线接到铃上：现在不响，等有人按。
+
+加不加括号，交出去的是两样东西。存成 `bell.mjs`，敲 `node bell.mjs` 就看得出来：
+
+```js
+const ring = () => '叮咚';
+console.log(typeof ring);
+console.log(typeof ring());
+```
+
+打印出来：
+
+```text
+function
+string
+```
+
+前一个是铃，后一个是已经响完的那一声。画页面的时候，大括号里写了什么就算什么，不会等人来按。隔壁家的线是怎么接的，到这儿大概猜得到了，练习第一步会让你接一次，再改过来。
+
+### 按的人不一定有手指
+
+`<button>` 这个标签自己就懂很多规矩。用键盘按 Tab 走到它上面，敲回车，敲空格，都算按了，`onClick` 一样会响。
+
+换成 `<div onClick={ring}>`，鼠标点得响，键盘却走不到它跟前。所以能点的东西，先用 `<button>`，要去别的页面，用 `<a>`。样子不好看，用 CSS 改，别换标签。
+
+### 铃响了，还想知道更多
+
+React 叫你的函数时，会顺手递进来一样东西，说说刚才是怎么回事。习惯叫它 `event`：
+
+```jsx
+export default function Note() {
+  function heard(event) {
+    console.log(event.type, event.target.value);
+  }
+
+  return <input onChange={heard} onBlur={heard} />;
+}
+```
+
+打一个 `h`，再打一个 `i`，然后点别处，Console 里是：
+
+```text
+change h
+change hi
+blur hi
+```
+
+`event.type` 是哪一种动静，`event.target` 是哪个元素。`change` 每变一个字就来一次，`blur` 是光标离开了。这段存成 `Heard.jsx`，跑法一样。
+
+以前写过原生 JavaScript 的人要改个习惯：那里的 `change`，得等光标离开才来，React 的 `onChange` 不等。
+
+常用的几种，名字都是 `on` 加大写开头：`onClick`、`onChange`、`onSubmit`、`onKeyDown`。
+
+### 门铃可以装在别人家
+
+自己写的组件，也能收函数。名字随你起，习惯上还是 `on` 开头：
+
+```jsx
+function Doorbell({ name, onRing }) {
+  return <button onClick={onRing}>{name}</button>;
+}
+
+export default function House() {
+  return (
+    <main>
+      <Doorbell
+        name="前门"
+        onRing={() => console.log('去开门')}
+      />
+      <Doorbell
+        name="后门"
+        onRing={() => console.log('是送菜的')}
+      />
+    </main>
+  );
+}
+```
+
+`Doorbell` 只管响，响了以后做什么，由装它的人说了算。同一种铃，装在前门和后门，两样反应。存成 `Doorbell.jsx` 可以试。
+
+浏览器只听真正的标签。`onRing` 是你自己起的，得在里面接到一个 `<button>` 的 `onClick` 上，线才算通了。
+
+### 按了不响，或者不按就响
+
+| 看到的 | 多半是 |
+|---|---|
+| 页面一打开就响了 | 名字后面多了一对括号。 |
+| ``Expected `onClick` listener to be a function`` | 同一个毛病。响完那一声交出来的是一段字，它没法拿来按。 |
+| ``Invalid event handler property `onclick` `` | 中间的字母要大写，`onClick`。 |
+| 给自己的组件写了 `onClick`，没反应 | 组件里面没有接。去看它有没有把这个 prop 放到真正的按钮上。 |
+| 点里面的按钮，外面那一层也有反应 | 点击会往外传。怎么拦，练习里有一步专门说它。 |
+
 ## 主题 · 响应点击和输入
 
 ### 开始前问

@@ -99,9 +99,9 @@ git commit -m "Record capacity"
 
 ### Quick checks
 
-1. (Step 1) Is making a branch the same as copying a folder?
-2. (Step 2) What might happen if you switch with uncommitted changes?
-3. (Step 3) Where does a new branch start by default?
+1. (Step 1) A project has three hundred files, and you make a branch. How many files get copied?
+2. (Step 2) Git won't let you switch, because your changes would be overwritten. What's the tidy way out?
+3. (Step 3) You're on late, and the Saturday branch should start from main. What do you type?
 
 ### Goals
 
@@ -150,6 +150,12 @@ Let me try without commands first. If stuck, check the starting branch, stage th
 Ask before moving on: What would change if add-notes started from seats-20 instead?
 
 Listen for: It would inherit the change to twenty.
+
+### Quick check answers (for the AI only)
+
+1. None. A branch is a name stuck to a commit.
+2. Commit them on the branch you're on, then switch. They'll be there when you come back.
+3. git switch main, then git switch -c saturday. A new branch starts from where you're standing.
 
 ### Explain it back
 

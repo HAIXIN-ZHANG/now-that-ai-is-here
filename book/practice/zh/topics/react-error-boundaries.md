@@ -7,6 +7,99 @@ out: 坏了一张卡片，别的还照常能用的一页
 where: react-signup
 checked: 2026-12-25
 ---
+## 讲解
+
+电热水壶、烤箱、电饭锅，一起开。
+
+啪。
+
+厨房黑了。客厅的灯还亮着，电视里的人还在说话，冰箱在另一路上，也没停。
+
+墙上的配电箱里，一排开关，掉下来一个，写着“厨房”。
+
+### 没有配电箱的房子
+
+React 的页面，默认是整间屋子接在一根线上。一个组件在画的时候抛出错误，又没有人接着，React 就把整个页面都拿掉，只剩一片白。好好的客厅，也跟着黑了。
+
+它是故意的。画到一半坏掉的东西，它不知道哪些还能信，宁可什么都不给你看。
+
+想让坏掉的只是厨房，就得自己装开关。这种开关叫错误边界（error boundary）：
+
+```jsx
+import { Component, useState } from 'react';
+
+class Breaker extends Component {
+  state = { off: false };
+
+  static getDerivedStateFromError() {
+    return { off: true };
+  }
+
+  render() {
+    if (!this.state.off) return this.props.children;
+    return (
+      <p>
+        {this.props.room}跳闸了
+        <button onClick={() => this.setState({ off: false })}>
+          推上去
+        </button>
+      </p>
+    );
+  }
+}
+
+function Room({ name }) {
+  const [plugs, setPlugs] = useState(0);
+  if (plugs > 2) throw new Error(`${name}插太多了`);
+  return (
+    <p>
+      {name}，插着 {plugs} 样
+      <button onClick={() => setPlugs(plugs + 1)}>再插一样</button>
+    </p>
+  );
+}
+
+export default function House() {
+  return (
+    <main>
+      <Breaker room="厨房"><Room name="厨房" /></Breaker>
+      <Breaker room="客厅"><Room name="客厅" /></Breaker>
+    </main>
+  );
+}
+```
+
+在 `react-signup` 里存成 `src/House.jsx`，`main.jsx` 的 `./App.jsx` 换成它，看完换回来。没有项目的先读，练习开头会建。
+
+先给客厅插一样。再给厨房连插三样，第三下，厨房那一行变成“厨房跳闸了”，客厅照旧，还插着 1 样。Console 里会有红字，那是真的出了错，React 照样记给你看。
+
+### 这个写法有点老
+
+`class`、`extends`、`this`，和平时写的组件不一样。React 接错误的本事，到现在还只开给类组件，所以一个项目里总会有这么一个，写好以后就不大动它。认两处就行：
+
+- `getDerivedStateFromError`：底下出错了，React 来叫它，它说“那就把状态改成跳闸”。
+- `render`：没跳闸，照常把里面的东西摆出来；跳了，摆别的。
+
+不想自己写，也有现成的包，叫 `react-error-boundary`，做的是同一件事。
+
+### 推上去，不等于修好了
+
+按一下“推上去”，厨房回来了，插着 0 样。
+
+跳闸的时候，坏掉的那个 `Room` 已经被拿走了，推上去是换一个新的，从头开始。要是出错的原因还在，比如服务器给的数据就是坏的，推上去，马上又掉下来。
+
+所以给人一颗“再试一次”，得看是哪种错。一时的，有用。数据坏了的，按一百下也一样。
+
+### 装在哪里
+
+装几个，没有定数，照着房间来想。这一块坏了，别的还有用吗？有用，就给它单独装一个。旁边的推荐列表坏了，不该连累正在填的单子。单子要是少了一半，倒不如整张都说“暂时填不了”。
+
+### 它看不见的地方
+
+配电箱只管画的时候出的错。它自己坏了，也管不了自己，那要靠再上面的一个。
+
+那么，页面早就画好了，人按下一颗按钮，这时候才出的错，算不算“画的时候”？开关会不会掉下来？练习第三步，去按一下。
+
 ## 主题 · 错误边界
 
 ### 开始前问

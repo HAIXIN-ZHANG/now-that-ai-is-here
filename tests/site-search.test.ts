@@ -77,19 +77,45 @@ test('an explanation is found by its words and its code, once for each topic, at
   assert.equal(chinese(practiceTopic('signup-page-put-it-together')!.name, ['practice'])[0].rows.filter(row => row.href.startsWith(put)).length, 1);
 });
 
+// A long line shared with the prompt was copied from it. The index has no Markdown and no indent, so only letters and digits
+// are compared. Two kinds of line are not copied words: one that any example starts with (a whole import, or the opening line
+// of `App`), and an indented line without Chinese inside a code block, which is how the language or the library is written.
+const anyExample = /^(import (.+ from )?(['"])[^'"]+\3;?|from [\w.]+ import [\w, ]+|export default function App\(\) \{)$/;
+const onlyCode = /^\s+[^\p{Script=Han}]+$/u;
+const lettersOf = (line: string) => line.replace(/^\s*(-|\d+\.) /, '').replace(/[^\p{L}\p{N}]+/gu, '');
+function copiedLines(lines: string[], prompt: string) {
+  let fenced = false;
+  const asked = new Set(prompt.split('\n').filter(line => {
+    if (/^\s*```/.test(line)) fenced = !fenced;
+    return line.trim().length > 30 && !anyExample.test(line) && !(fenced && onlyCode.test(line));
+  }).map(lettersOf));
+  return lines.filter(line => !anyExample.test(line) && asked.has(lettersOf(line)));
+}
+
 test('the explanations of every written topic are there once, at the canonical address, without the prompt', () => {
   for (const locale of ['zh', 'en'] as const) {
     const { lists, project, topic, canonicalTopicPath: canonical, open } = practiceEditions[locale], index = buildExplanationIndex(locale);
     const explained = new Map([project, ...lists].flatMap(list => list.topics.flatMap(({ id }) => open && topic(id)?.text ? [[canonical(list, id), topic(id)!] as const] : [])));
     assert.deepEqual(index.topics.map(item => item.href).sort(), [...explained.keys()].sort());
     for (const { href, sections } of index.topics) {
-      const { text, prompt } = explained.get(href)!, asked = new Set(prompt.split('\n').filter(line => line.length > 30));
+      const { text, prompt } = explained.get(href)!;
       assert.deepEqual(sections.filter(({ title }) => title).map(({ id, title }) => ({ id, title })), text!.headings);
-      assert.deepEqual(sections.flatMap(({ lines }) => lines.filter(line => asked.has(line))), [], href + ' has words of its prompt');
+      assert.deepEqual(copiedLines(sections.flatMap(({ lines }) => lines), prompt), [], href + ' has words of its prompt');
     }
     assert.deepEqual(readExplanationIndex(JSON.parse(JSON.stringify(index)), locale), index);
     assert.throws(() => readExplanationIndex(index, locale === 'zh' ? 'en' : 'zh'));
   }
+  // A task, a row of a table and a line of code with its words are found, as the index has them. An import is not.
+  const start = ["import { useState } from 'react';", 'export default function App() {'];
+  const copied = ['先讲：一定先请他写下猜的，再点一次 left 旁边的按钮，看看页面上写的到底是几。', '2 刷新页面，先点五秒后提醒我，马上点两次报名 说得出页面是几，提醒又是几，为什么',
+    '<button onClick={remindLater}>五秒后提醒我</button>'];
+  const asked = ['- 先讲：一定先请他写下猜的，再点一次 `left` 旁边的按钮，看看页面上写的到底是几。', '| 2 | 刷新页面，先点五秒后提醒我，马上点两次报名 | 说得出页面是几，提醒又是几，为什么 |',
+    '      <button onClick={remindLater}>五秒后提醒我</button>', ...start].join('\n');
+  assert.deepEqual(copiedLines([...start, ...copied], asked), copied);
+  // An indented answer in English is copied words. The same indent inside a code block is code.
+  const answer = 'The server sends a cookie and the browser returns it.';
+  assert.deepEqual(copiedLines([answer], '  ' + answer), [answer]);
+  assert.deepEqual(copiedLines([answer], '```js\n  ' + answer + '\n```'), []);
   const index = buildExplanationIndex('zh'), [topic] = index.topics;
   for (const wrong of [null, { ...index, version: 2 }, { ...index, topics: [{ ...topic, href: 'javascript:alert(1)' }] }, { ...index, topics: [{ ...topic, sections: [{ id: 'a', title: 'b' }] }] }]) {
     assert.throws(() => readExplanationIndex(wrong, 'zh'));

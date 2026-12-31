@@ -7,6 +7,113 @@ out: 五个测试，把成功、断网、出错、很慢和空名单都走一遍
 where: react-signup
 checked: 2026-12-26
 ---
+## 讲解
+
+想跟房东商量，房租能不能少一点。不敢直接打电话，先请朋友扮一回房东。
+
+第一遍，朋友说，行啊。第二遍，朋友说，不行。第三遍，他一句话不说，看着你。
+
+第三遍最有用。你发现自己准备的话，全是给“行啊”准备的。
+
+### 请人来扮
+
+页面跟服务器要东西，平时听到的都是“行啊”。对方出错的样子，你可能一次也没见过。总不能为了看一眼，去把真的服务器弄坏。
+
+那就找人扮。存成 `landlord.mjs`，敲 `node landlord.mjs`，后面几段都接着它往下写：
+
+```js
+async function askRent() {
+  const response = await fetch('http://127.0.0.1/rent');
+  const data = await response.json();
+  return `房租 ${data.rent} 元`;
+}
+
+globalThis.fetch = async () => Response.json({ rent: 900 });
+console.log(await askRent());
+```
+
+打印出来：
+
+```text
+房租 900 元
+```
+
+没有服务器，也没有联网。`fetch` 不过是个名字，在全局放着，谁叫它，就找到谁。把它换成你自己写的，`askRent` 毫不知情，还以为真的去问了一趟。
+
+放一个听话的假货在那儿，叫模拟（mock）。Vitest 里写起来短一些，`vi.spyOn(globalThis, 'fetch')`，后面再接一句它该怎么答。道理是一样的。
+
+### 两种“不行”
+
+连不上，和连上了、对方说不行，是两回事。接在后面：
+
+```js continues
+globalThis.fetch = async () => {
+  throw new TypeError('fetch failed');
+};
+console.log(await askRent().catch((e) => '没打通：' + e.message));
+
+globalThis.fetch = async () =>
+  Response.json({ message: '忙着呢' }, { status: 500 });
+console.log(await askRent().catch((e) => '没打通：' + e.message));
+```
+
+打印出来：
+
+```text
+没打通：fetch failed
+房租 undefined 元
+```
+
+第一种，`fetch` 自己会抛出错误，`catch` 接得住。第二种，电话通了，对方回了一句“忙着呢”。`fetch` 觉得这也算有人接，高高兴兴把话带了回来，于是房租是 `undefined` 元。
+
+要不要当成失败，得你自己看一眼 `response.ok`。写页面的人多半都忘过这一下，平时看不出来，因为平时都是“行啊”。
+
+### 他不说话的时候
+
+想看页面等人的样子，“正在问……”，又不想真的等。写一个五秒才答的，每跑一次测试就白坐五秒，一天跑两百次。
+
+办法是把“什么时候开口”攥在自己手里：
+
+```js continues
+let speak;
+globalThis.fetch = () => new Promise((resolve) => { speak = resolve; });
+
+let screen = '正在问……';
+const done = askRent().then((text) => { screen = text; });
+console.log(screen);
+
+speak(Response.json({ rent: 850 }));
+await done;
+console.log(screen);
+```
+
+打印出来：
+
+```text
+正在问……
+房租 850 元
+```
+
+`new Promise` 交给你一个 `resolve`，叫它一声，才算有了结果。平时这个开关藏在里面，这里把它拿出来，存进 `speak`。于是朋友就坐在对面不说话，你想看多久看多久，看够了，点点头，他才开口。
+
+全程没有真的等过一秒。
+
+### 演完了，把人送走
+
+上面每一段，都是直接把 `fetch` 换掉，没有换回来。只跑这一个文件没关系。几十个测试排着队跑，前一位请来的假房东还坐在沙发上，后一位进门，问什么他都说 850。
+
+于是有一种怪事：单独跑，过；一起跑，不过；换个顺序，又过了。碰到这样的，先看看是谁没走。Vitest 里 `vi.restoreAllMocks()` 能把 `vi.spyOn` 换掉的都放回原样，每个测试完了叫一次。
+
+请人也要请在前头。页面都画出来了，电话已经拨给真的那位了，你才把朋友领进门，晚了。
+
+### 朋友不是房东
+
+三遍都练熟了，你能说的是：他要是这么答，我知道怎么接。
+
+他会不会这么答，不知道。这些台词是你写给朋友的。真的房东可能根本不提“房租”，他管那个叫“租金”。那边把 `rent` 改成了 `price`，你的测试照样全过，朋友还在背着老词。
+
+所以排练归排练，电话总得有人真打一次。哪一通值得真打，是下一个主题的事。
+
 ## 主题 · 假装接口：成功、失败和很慢
 
 ### 开始前问
@@ -104,8 +211,8 @@ export function CourseList() {
 ### 跳过小题
 
 1. （第 1 步）数据要等一会儿才来，用 `getByText` 找得到吗？
-2. （第 2 步）服务器回了 500，`fetch` 会进 `catch` 吗？
-3. （第 3 步）想看“正在拿”的样子，测试里真的要等五秒吗？
+2. （第 2 步）断网那条测试通过了，服务器回 503 时页面说什么，它证明了吗？
+3. （第 3 步）“正在保存…”只闪一下就没了，测试怎么稳稳地看到它？
 
 ### 学完能做到
 
@@ -171,8 +278,8 @@ export function CourseList() {
 ### 跳过小题的答案（只给 AI 看）
 
 1. 找不到，那时还在等。用 `findByText`，它会等。
-2. 不会。要自己看 `response.ok`。
-3. 不用。给它一个由你来开关的 Promise。
+2. 没有。断网会进 `catch`，503 不会，要另写一条。
+3. 给它一个由你来开关的 Promise，看过了再放行。
 
 ### 常见错误（只给 AI 看）
 
