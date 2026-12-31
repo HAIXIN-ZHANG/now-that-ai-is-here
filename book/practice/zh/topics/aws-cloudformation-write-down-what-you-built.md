@@ -293,6 +293,7 @@ if (go === "go") {
         "cloudformation:GetTemplateSummary",
         "cloudformation:ValidateTemplate",
         "cloudformation:DescribeStackDriftDetectionStatus",
+        "cloudformation:BatchDescribeTypeConfigurations",
         "sqs:ListQueues"
       ],
       "Resource": "*"
@@ -391,7 +392,7 @@ AWS 的命令他没见过，直接给，一条一条跑，说清每条做什么�
   - `aws cloudformation describe-stack-drift-detection-status --stack-drift-detection-id "$CHECK" --region us-east-1`，等到 `DETECTION_COMPLETE`
   - `aws cloudformation describe-stack-resource-drifts --stack-name "$N-test" --stack-resource-drift-status-filters MODIFIED --query "StackResourceDrifts[].PropertyDifferences" --region us-east-1`
 - 再跑一次 `deploy`，模板没有改，它会说没有要改的，手改的那一格还是 60。请他把那一格也用命令改回 180，再查一次。
-- 提示：① 建到一半失败，状态是 `ROLLBACK_COMPLETE`，这个栈不能再用，看 `describe-stack-events` 里第一个失败的原因，删掉栈重来。 ② 说没有权限，看栈的名字是不是批号开头对得上。
+- 提示：① 建到一半失败，状态是 `ROLLBACK_COMPLETE`，这个栈不能再用，看 `describe-stack-events` 里第一个失败的原因，删掉栈重来。 ② 说没有权限，看栈的名字是不是批号开头对得上。对得上，还是 `AccessDenied`，就看报错里写的是哪一个动作，补那一个，不要把整份放宽。
 - 过关前问：查出来不一样，CloudFormation 为什么不替你改回去？
 - 参考答案：它不知道哪边是对的。也许半夜改的那一格才对，那就该改模板。
 

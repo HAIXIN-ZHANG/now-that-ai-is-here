@@ -293,6 +293,7 @@ Give the practice identity an inline policy for a while, called `practice-paper-
         "cloudformation:GetTemplateSummary",
         "cloudformation:ValidateTemplate",
         "cloudformation:DescribeStackDriftDetectionStatus",
+        "cloudformation:BatchDescribeTypeConfigurations",
         "sqs:ListQueues"
       ],
       "Resource": "*"
@@ -434,7 +435,7 @@ Go and find it:
 
 Run `deploy` again. The template hasn't changed, so it says there's nothing to change, and the one that was changed by hand is still 60. Have me change it back to 180 with a command too, and look once more.
 
-If I'm stuck: if building fails halfway and the status is `ROLLBACK_COMPLETE`, that stack can't be used again. Look in `describe-stack-events` for the first thing that failed and why, delete the stack and start again. If it says there's no permission, see whether the start of the stack's name matches the run code.
+If I'm stuck: if building fails halfway and the status is `ROLLBACK_COMPLETE`, that stack can't be used again. Look in `describe-stack-events` for the first thing that failed and why, delete the stack and start again. If it says there's no permission, see whether the start of the stack's name matches the run code. If it does and it's still `AccessDenied`, read which action the error names and add that one. Don't loosen the whole policy.
 
 Ask before moving on: It found the difference. Why doesn't CloudFormation change it back for you?
 
