@@ -4,7 +4,7 @@ import { englishPractice, practiceWords, type PracticeLocale } from '../../confi
 import { sectionName } from '../../config/site-sections.ts';
 import { updatesName, updatesPath } from '../../config/updates-address.ts';
 import { practiceUpdates } from '../../content/all-updates.ts';
-import { practiceEditions, practicePair, type PracticeList, type PracticePlace } from '../../content/practice.ts';
+import { footerLanguage, practiceEditions, practicePair, type PracticeList, type PracticePlace } from '../../content/practice.ts';
 import { projectChapters } from './practice-pages.tsx';
 import { directionLinks, placePictures } from '../../content/practice-directions.ts';
 import { practiceIndex } from '../../styled-system/recipes/practice-index.js';
@@ -39,7 +39,7 @@ function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLoca
           <h2 id="project">{englishPractice.build}</h2>
           <p>{englishPractice.buildLine}</p>
           {time && <p>{englishPractice.buildTime(time)}</p>}
-          <OpenProject list={slug} href={listPath(slug)} places={places} locale={locale} />
+          <OpenProject list={slug} first={versions[0]!.number} href={listPath(slug)} places={places} locale={locale} />
         </div>
         <SignUpPreview locale={locale} />
       </div>
@@ -52,8 +52,9 @@ function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLoca
         <div>
           <h3>{words.fromZero}</h3>
           <p>{words.fromZeroLine}</p>
-          {locale === 'zh' && <ol className="practice-track">{versions.map(({ name }) => <li key={name}>{name}</li>)}</ol>}
-          <OpenProject list={slug} href={listPath(slug)} places={places} locale={locale} />
+          {locale === 'zh' && <ol className="practice-track">{versions.map(({ name, number }, index) =>
+            <li key={name} style={number === index + 1 ? undefined : { counterReset: 'version ' + (number - 1) }}>{name}</li>)}</ol>}
+          <OpenProject list={slug} first={versions[0]!.number} href={listPath(slug)} places={places} locale={locale} />
         </div>
         <SignUpPreview locale={locale} />
       </div>
@@ -124,7 +125,7 @@ export function PracticeIndex({ locale }: InLocale) {
   const { root, allPlaces, fields, guide, moreInChinese } = practiceEditions[locale];
   const places = allPlaces(), directions = directionLinks(locale);
   const frontDoor = locale === 'en' && !directions.length;
-  return <SeriesPage className={practiceIndex()} locale={locale}>
+  return <SeriesPage className={practiceIndex()} locale={locale} language={footerLanguage(locale, root)}>
     <ReaderLandingHeader locale={locale} language={practicePair(locale, root)} section="practice" entrance />
     <div className="practice-body">
       <div className="practice-opening">

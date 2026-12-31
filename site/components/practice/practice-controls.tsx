@@ -82,13 +82,14 @@ export function StartHere({ places, locale }: { places: readonly PracticePlace[]
 }
 
 /** One strong action per page: the resume card takes over once there is a place to return to. A finished project needs none. */
-export function OpenProject({ list, href, places, locale }: { list: string; href: string; places: readonly PracticePlace[]; locale: PracticeLocale }) {
+/** `first` is the number of the first version that is open. */
+export function OpenProject({ list, first, href, places, locale }: { list: string; first: number; href: string; places: readonly PracticePlace[]; locale: PracticeLocale }) {
   const { openProject, startProject } = practiceWords[locale].front;
   const { next } = useResume(places);
   const topics = places.filter(place => place.list === list).map(place => topicOf(place.id));
   const known = useKnown(topics);
   return next || known === topics.length ? <TextLink href={href}>{openProject}</TextLink>
-    : <PrimaryLink opening href={href}>{known ? openProject : startProject}</PrimaryLink>;
+    : <PrimaryLink opening href={href}>{known ? openProject : startProject(first)}</PrimaryLink>;
 }
 
 // Goes on from the last place, even one reached through a checklist, to the first written topic not marked as known.

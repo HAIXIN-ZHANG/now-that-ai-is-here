@@ -29,7 +29,8 @@ export type PracticeList = {
 // One system the reader builds, in versions. It borrows most of its topics from the checklists,
 // so it reads like a list with its own order, contents and next topic. A version that is written has
 // stages; the topics of all versions stand in one list, so the last of one leads to the first of the next.
-export type ProjectVersion = { name: string; line: string; uses?: string; note?: string; stages?: Stage[] };
+// A version keeps its number when the backend hides the whole of another one.
+export type ProjectVersion = { number: number; name: string; line: string; uses?: string; note?: string; stages?: Stage[] };
 export type PracticeProject = PracticeList & {
   versions: ProjectVersion[];
   // The stages of every written version, in order.
@@ -79,7 +80,7 @@ export type PracticeContents = {
 const planned: Pick<PracticeContents, 'lists' | 'paths' | 'project'> = (() => {
   const { lists, paths } = catalogue as { lists: PracticeList[]; paths: PracticePath[] };
   const listed = new Map(lists.flatMap(list => list.topics.map(topic => [topic.id, topic] as const)));
-  const versions: ProjectVersion[] = catalogue.project.versions;
+  const versions: ProjectVersion[] = catalogue.project.versions.map((version, index) => ({ number: index + 1, ...version }));
   return { lists, paths, project: { ...catalogue.project, versions, stages: versions.flatMap(({ stages }) => stages ?? []), field: '', topics: catalogue.project.topics.map(item => {
     if (typeof item !== 'string') return item as CatalogueTopic;
     const topic = listed.get(item);
@@ -93,7 +94,7 @@ function upToVersion(project: PracticeProject, count: number): PracticeProject {
   const versions = project.versions.slice(0, count), stages = versions.flatMap(version => version.stages ?? []);
   return { ...project, versions, stages, topics: project.topics.slice(0, stages.at(-1)?.end ?? 0) };
 }
-/** Version 1 ends in a page that works, and it is what the front door promises. Later versions go on from there. */
+/** Version 1 ends in a page that works, and it is what the front door promises. Later versions go on from there. While the backend hides all of it, the first that is open stands in. */
 export const firstVersion = (project: PracticeProject) => upToVersion(project, 1);
 
 export type EnglishNames = {
@@ -127,13 +128,13 @@ export function englishContents(names: EnglishNames, written: { zh: ReadonlySet<
     }) };
   };
   const project = upToVersion(whole, waitingVersion < 0 ? whole.versions.length : waitingVersion);
-  const versions = project.versions.map(({ stages = [], uses, note }, index): ProjectVersion => {
+  const versions = project.versions.map(({ number, stages = [], uses, note }, index): ProjectVersion => {
     const own = names.project.versions[index];
     if (own?.stages.length !== stages.length || Boolean(own.uses) !== Boolean(uses) || Boolean(own.note) !== Boolean(note)) {
       missing.push(`version ${index + 1} of the project, with ${stages.length} stages and what the Chinese one says`);
-      return { name: '', line: '' };
+      return { number, name: '', line: '' };
     }
-    return { ...own, stages: stages.map((stage, i) => ({ ...stage, ...own.stages[i] })) };
+    return { ...own, number, stages: stages.map((stage, i) => ({ ...stage, ...own.stages[i] })) };
   });
   const contents: PracticeContents = {
     open: open.project, moreInChinese: open.moreInChinese,
@@ -178,7 +179,7 @@ function writtenIds(locale: Locale): ReadonlySet<string> {
 
 /** 动手做 in one language: its checklists, addresses, topics and prompts. */
 export type PracticeEdition = ReturnType<typeof createEdition>;
-function createEdition(locale: Locale, { open, lists, paths, project, moreInChinese }: PracticeContents, given?: GivenPractice) {
+export function createEdition(locale: Locale, { open, lists, paths, project, moreInChinese }: PracticeContents, given?: GivenPractice) {
   const words = practiceWords[locale], format = practiceFormats[locale], folder = path.join(process.cwd(), 'book/practice', locale);
   const root = locale === 'zh' ? '/zh/practice/' : '/practice/', guide = root + 'how-to-use/';
   const title = locale === 'zh' ? '动手做：让 AI 带着你学编程' : words.section;
@@ -372,13 +373,21 @@ export const practiceEditions: Record<Locale, PracticeEdition> = given ? {
   en: createEdition('en', english()),
 };
 
-const addresses = new Map<Locale, ReadonlySet<string>>();
+type Editions = Record<Locale, PracticeEdition>;
+const addresses = new WeakMap<PracticeEdition, ReadonlySet<string>>();
 /** The same page in the other language, or nothing while it has none. A topic can stand under another list there. */
-export function practicePair(locale: Locale, route: string): string | undefined {
-  const other = locale === 'zh' ? 'en' : 'zh', edition = practiceEditions[other];
-  if (!addresses.has(other)) addresses.set(other, new Set(edition.routes().map(page => page.route)));
-  const below = route.slice(practiceEditions[locale].root.length), same = edition.root + below;
-  return addresses.get(other)!.has(same) ? same : edition.topicAddress(below.split('/')[1] ?? '');
+export function practicePair(locale: Locale, route: string, editions: Editions = practiceEditions): string | undefined {
+  const edition = editions[locale === 'zh' ? 'en' : 'zh'];
+  if (!addresses.has(edition)) addresses.set(edition, new Set(edition.routes().map(page => page.route)));
+  const below = route.slice(editions[locale].root.length), same = edition.root + below;
+  return addresses.get(edition)!.has(same) ? same : edition.topicAddress(below.split('/')[1] ?? '');
+}
+
+/** The language link in the footer: the same page, or else the other language's first practice page, which the link then names. Nothing while the other edition is closed. */
+export function footerLanguage(locale: Locale, route: string, editions: Editions = practiceEditions): { href: string; name: string } | undefined {
+  const zh = locale === 'zh', { open, root } = editions[zh ? 'en' : 'zh'], pair = practicePair(locale, route, editions);
+  if (pair) return { href: pair, name: zh ? 'English' : '中文' };
+  return open ? { href: root, name: zh ? '英文版动手做' : '中文版动手做' } : undefined;
 }
 
 // Existing routes and the change log describe the Chinese edition only.

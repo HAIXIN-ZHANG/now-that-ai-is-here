@@ -97,7 +97,7 @@ test('an English name opens a list or a direction, and topics that are only in C
   const step = (id: string) => ({ id, title: id, level: 'beginner' as const, advice: 'first' as const });
   const stage = (start: number, end: number) => ({ name: '一段', start, end });
   const list = (slug: string, ...ids: string[]) => ({ slug, name: slug, field: '通用基础', topics: ids.map(step), overview: { line: '一句', stages: [stage(1, 1), ...(ids.length > 1 ? [stage(2, ids.length)] : [])] } });
-  const project = { ...practiceProject, versions: [{ name: '一', line: '一', stages: [{ ...stage(1, 1), result: '一' }] }], stages: [], topics: [step('door')] };
+  const project = { ...practiceProject, versions: [{ number: 1, name: '一', line: '一', stages: [{ ...stage(1, 1), result: '一' }] }], stages: [], topics: [step('door')] };
   const words = (stages: string[]) => ({ line: 'A line', stages });
   const names = { fields: { 通用基础: 'Basics' }, project: { name: 'Project', versions: [{ name: 'One', line: 'One', stages: [{ name: 'One', result: 'One' }] }] },
     topics: { door: 'Door', a1: 'A1', a2: 'A2', a3: 'A3' }, lists: { a: { name: 'A', overview: words(['First', 'Second']) } },

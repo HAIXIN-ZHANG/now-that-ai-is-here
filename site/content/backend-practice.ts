@@ -35,11 +35,16 @@ function pathOf({ id, title, details, courses }: SnapshotWork, lists: readonly P
   return { slug: id, name: title, note: text(details, 'note') ?? '', lists: known.map(course => course.id), overview: line === undefined ? undefined : { line, stages } };
 }
 
-/** A written version names its stages with their places in the whole list. Hidden topics move those places. */
+/**
+ * A written version names its stages with their places in the whole list. Hidden topics move those places.
+ * A version that is written and has no open topic goes away, and the others keep their numbers. One without stages is still to be written.
+ */
 function versionsOf(front?: { work: SnapshotWork; stages: Stage[] }): ProjectVersion[] {
   const versions = front?.work.details.versions as ProjectVersion[] | undefined ?? [];
-  return versions.map(version => !version.stages ? version
-    : { ...version, stages: version.stages.flatMap(({ name }) => front!.stages.find(stage => stage.name === name) ?? []) });
+  return versions.flatMap((version, index) => {
+    const stages = version.stages?.flatMap(({ name }) => front!.stages.find(stage => stage.name === name) ?? []);
+    return stages?.length === 0 ? [] : [{ ...version, number: index + 1, ...stages && { stages } }];
+  });
 }
 
 export type GivenPractice = {

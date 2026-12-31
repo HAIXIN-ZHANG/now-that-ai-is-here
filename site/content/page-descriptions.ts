@@ -89,9 +89,10 @@ export function listDescription(list: PracticeList): string {
   return line + `${list.name}，${count}：` + listed(list.topics.map(topic => topic.title), 70);
 }
 
-/** The versions that are written, and none of the others. */
+const writtenVersions = practiceProject.versions.filter(({ stages }) => stages);
+/** The versions that are written, and none of the others. They are the first ones unless the backend hides one of them. */
 export const projectDescription = () =>
-  `从一个能打开的网页，做到出了错也靠得住。写好了前 ${practiceProject.versions.filter(({ stages }) => stages).length} 版，${practiceProject.topics.length} 个主题：` + listed(practiceProject.topics.map(topic => topic.title), 70);
+  `从一个能打开的网页，做到出了错也靠得住。写好了${writtenVersions.at(-1)?.number === writtenVersions.length ? '前' : ''} ${writtenVersions.length} 版，${practiceProject.topics.length} 个主题：` + listed(practiceProject.topics.map(topic => topic.title), 70);
 
 export function pathDescription(path: PracticePath): string {
   const lists = path.lists.map(practiceList);

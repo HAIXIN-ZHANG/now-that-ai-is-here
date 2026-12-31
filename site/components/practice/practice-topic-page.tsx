@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import { site } from '../../config/site.ts';
 import {
-  practiceEditions, practicePair, promptPreview, ringedTopics, stagesOf, topicParts,
+  footerLanguage, practiceEditions, practicePair, promptPreview, ringedTopics, stagesOf, topicParts,
   type PracticeList, type PracticeTopic,
 } from '../../content/practice.ts';
 import { pageColumn } from '../../styled-system/recipes/page-column.js';
@@ -113,8 +113,9 @@ export function PracticeTopicPage({ list, topic, locale }: Props) {
   const next = entry && list.topics.find((item, index) => index > position && practiceTopic(item.id));
   const { level, advice, paid, topic: words } = practiceWords[locale], place = placeId(list, topic.id);
   const facts = [...entry ? [advice[entry.advice], level[entry.level]] : [], ...topic.text ? [words.reading(topic.text.minutes)] : [], words.doing(topic.time)];
-  return <SeriesPage locale={locale}>
-    <ReaderLandingHeader locale={locale} section="practice" language={practicePair(locale, topicPath(list, topic.id))} />
+  const route = topicPath(list, topic.id);
+  return <SeriesPage locale={locale} language={footerLanguage(locale, route)}>
+    <ReaderLandingHeader locale={locale} section="practice" language={practicePair(locale, route)} />
     <div className={pageColumn() + ' ' + topicRecipe()} data-topic="">
       <div className="topic-body"><div className="topic-bar">
         <BackLink href={listPath(list.slug)}>{list.name}</BackLink>

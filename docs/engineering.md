@@ -33,6 +33,8 @@ CONTENT_API=http://127.0.0.1:8000 npm run build
 - **From the backend:** the checklists, directions and project of 动手做 with their order and tags, every topic, and the text of every chapter.
 - **From this repository:** pictures and their places, links, addresses, the chapter lists, the notes beside a book, the first edition of Volume I, glossary marks and the update logs.
 - **A hidden topic or checklist** is left out of every page, list, count, search index and feed. So is a locked one, until there is a page for it. A sentence in another topic that names it stays.
+- **A version of the project with no open topic** goes away too, and the others keep their numbers.
+- **A page that only one language has** links in its footer to the first practice page of the other. `verify:export` compares each of these links with the exported pages.
 - **A hidden or locked chapter stops the build**, and the error names it. Pictures, numbers and links hang on the chapter list, so take the chapter out of the site's list too.
 - **If the backend does not answer, the build stops.** It never falls back to `book/`, which still holds what is hidden.
 

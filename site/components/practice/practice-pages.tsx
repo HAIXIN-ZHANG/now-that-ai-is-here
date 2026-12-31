@@ -5,7 +5,7 @@ import { localEntries } from '../../content/local-edition.ts';
 import { chapterNumber, chapterPath } from '../../content/manifest.ts';
 import { checklistChanges, practiceUpdates, type TopicMark as TopicChange } from '../../content/all-updates.ts';
 import {
-  levelsIn, overviewPrompt as chineseOverview, practiceEditions, practicePair, ringedTopics, stagesOf, type PracticeList, type PracticePath,
+  footerLanguage, levelsIn, overviewPrompt as chineseOverview, practiceEditions, practicePair, ringedTopics, stagesOf, type PracticeList, type PracticePath,
   type PracticeProject, type ProjectVersion as Version,
 } from '../../content/practice.ts';
 import { writtenTopicsOn } from '../../content/practice-directions.ts';
@@ -21,7 +21,7 @@ import { SignUpPreview } from './sign-up-preview.tsx';
 import { TopicMark } from './topic-mark.tsx';
 
 export function PracticeFrame({ children, back, locale = 'zh', route }: { children: ReactNode; locale?: PracticeLocale; route: string; back: { href: string; label: string } }) {
-  return <SeriesPage locale={locale}>
+  return <SeriesPage locale={locale} language={footerLanguage(locale, route)}>
     <ReaderLandingHeader locale={locale} language={practicePair(locale, route)} section="practice" />
     <div className={pageColumn() + ' ' + practicePage()}>
       <BackLink href={back.href}>{back.label}</BackLink>
@@ -43,12 +43,12 @@ export function projectChapters(locale: PracticeLocale) {
 export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale } = {}) {
   const { project, root, listPath } = practiceEditions[locale];
   const { project: words, whereAndCost, section } = practiceWords[locale];
-  const started = project.versions.filter(({ stages }) => stages), later = project.versions.slice(started.length);
+  const started = project.versions.filter(({ stages }) => stages), later = project.versions.filter(({ stages }) => !stages);
   return <PracticeFrame locale={locale} route={listPath(project.slug)} back={{ href: root, label: section }}>
     <h1>{project.name}</h1>
     <p className="practice-dek">{words.dek}</p>
     {whereAndCost && <p className="practice-note">{whereAndCost}</p>}
-    {started.map((version, index) => <ProjectVersion key={version.name} number={index + 1} version={version} stages={version.stages!} locale={locale} />)}
+    {started.map(version => <ProjectVersion key={version.name} version={version} stages={version.stages!} locale={locale} />)}
     <section aria-labelledby="chapters">
       <h2 id="chapters">{words.chapters}</h2>
       <p className="practice-note">{words.chaptersLine}</p>
@@ -57,7 +57,7 @@ export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale
     </section>
     {later.length > 0 && <section aria-labelledby="later">
       <h2 id="later">后面{'零一两三四'[later.length]}版</h2>
-      <ol className="practice-steps practice-versions" start={started.length + 1} style={{ counterReset: 'step ' + started.length }}>{later.map(version => <li key={version.name}><div>
+      <ol className="practice-steps practice-versions" start={later[0]!.number} style={{ counterReset: 'step ' + (later[0]!.number - 1) }}>{later.map(version => <li key={version.name}><div>
         <h3>{version.name}</h3><small>还没写</small>
         <p>{version.line}</p>
         <p>{version.uses}</p>
@@ -67,10 +67,10 @@ export function PracticeProjectPage({ locale = 'zh' }: { locale?: PracticeLocale
 }
 
 /** One written version: what it makes, where to go on, and its stages. Version 1 also has a picture of its page. */
-function ProjectVersion({ number, version, stages, locale }: { number: number; version: Version; stages: PracticeProject['stages']; locale: PracticeLocale }) {
+function ProjectVersion({ version, stages, locale }: { version: Version; stages: PracticeProject['stages']; locale: PracticeLocale }) {
   const { project, places, roughTime } = practiceEditions[locale];
   const { project: words, notWritten, someWritten, topics } = practiceWords[locale];
-  const start = stages[0]!.start, end = stages.at(-1)!.end, count = end - start + 1, ids = project.topics.slice(start - 1, end).map(({ id }) => id);
+  const { number } = version, start = stages[0]!.start, end = stages.at(-1)!.end, count = end - start + 1, ids = project.topics.slice(start - 1, end).map(({ id }) => id);
   const written = places(project).filter(({ topic }) => ids.includes(topic));
   const time = roughTime(project, { start, end }), heading = 'version-' + number, route = number === 1 ? 'route' : 'route-' + number;
   return <>
