@@ -116,7 +116,7 @@ Done when:
 - only the team leader can say yes, and until then the booking doesn't move
 - after a restart, it's still waiting for me
 - however often it's clicked, it changes once and reminds me once
-- if the booking changed before I said yes, leave it alone and tell us
+- if the booking isn't on its old day any more when I say yes, leave it alone and tell us
 ```
 
 ### Starting code
@@ -552,7 +552,7 @@ What an agent is (see "Write an agent loop by hand"), LangGraph from the beginni
 | 1 | Be Hana and ask for a change, then be Amina and say yes, and make all four things on the ticket happen, one by one | I've seen all four with my own eyes, and can point to the lines behind each |
 | 2 | Make a branch `doc-5-approval`, and move the progress from memory to Postgres | Ask for a change, stop the service, start it again, say yes, and the booking really changes |
 | 3 | Add a `proposals` table, and take one step apart into three: propose, wait, do | There's only one reminder. What's waiting for a yes shows in `/waiting`. If Hana says yes, it's a 403 |
-| 4 | However many clicks, do it once. If the booking's changed meanwhile, leave it. No first and yes later, the first one counts | I've tried each of the three, and the booking, `proposals` and the reply all say the same thing |
+| 4 | However many clicks, do it once. If the booking isn't on its old day any more, leave it. No first and yes later, the first one counts | I've tried each of the three, and the booking, `proposals` and the reply all say the same thing |
 | 5 | Write the tests, above all for "it stopped after the yes was written down" and "it stopped after the booking was changed". Write a PR description, and answer one comment from Toby | The tests are green, and go red without `slot = :from_slot`. I can say whether this project would be all right without LangGraph |
 
 ### Cleaning up
@@ -630,6 +630,8 @@ The order matters. Write the yes in the table first, and then wake the graph. Th
 
 How much to check, have me choose. Compare only the slot, and it goes through even if the customer's address has changed. Compare everything, and you ask again over a phone number. When a move changes its date, a new address may need a different truck, so there's a case for both. Put it in the PR.
 
+There's one it can't see: the customer moves to Saturday, then back to Wednesday. The slot matches, so it goes through. Here that's still right, because what she said yes to was Wednesday to Thursday. If any change in between should mean asking again, give the booking a `version` that goes up by one each time, write it down when somebody asks, and compare that.
+
 The same answer a second time still gets a 200 and the same sentence. The opposite answer gets a 409.
 
 Ask before moving on: Amina said yes, it was written in the table, and that very moment the program stopped. What does this one look like now, and who'll carry on with it?
@@ -640,7 +642,7 @@ Listen for: In the table it's `agreed`, the booking hasn't moved, and it isn't i
 
 Wherever it's meant to stop, have the test simply do the work up to there. There's no need to really shut the program down.
 
-At least eight: without a yes nothing moves. One reminder. Whoever asked can't say yes. A new `create_app` still remembers. One that changed isn't touched. No first and then yes is a 409. It stopped after the yes was written down, and one more click carries on. It stopped after the booking was changed, and coming again doesn't change it any more.
+At least eight: without a yes nothing moves. One reminder. Whoever asked can't say yes. A new `create_app` still remembers. One that isn't on its old day any more isn't touched. No first and then yes is a 409. It stopped after the yes was written down, and one more click carries on. It stopped after the booking was changed, and coming again doesn't change it any more.
 
 The last one has to be made a little nasty: after the change, the customer moves back to the first day, and Amina clicks once more. Now the slot matches again, and the only thing that stops it is that it's already `done`. If I just move it to Saturday to test this, the test stays green even without the check on the status.
 
@@ -662,7 +664,7 @@ So either answer will do: take it out now, or keep it, and say which job further
 
 1. It wakes up and runs again from the beginning of that step, so the lines before the stop are done a second time.
 2. The progress belongs to the framework, and says how far it got. Who said yes, when and to what is the company's business. It has to be possible to look it up, and it has to stop a second one.
-3. The slot it had before. If that's changed, not a row's touched, and nobody else's change gets written over.
+3. The slot it had before. If it isn't on that one now, not a row's touched, and nobody else's change gets written over.
 
 ### What it looks like when it's done (for the AI only)
 
@@ -743,7 +745,7 @@ def decide(engine: Engine, id: UUID, agree: bool, by: str) -> str | None:
 
 
 def carry_out(engine: Engine, id: UUID) -> str:
-    """Really change it. However often it comes, it changes once. If the booking has changed since, leave it alone."""
+    """Really change it. However often it comes, it changes once. If the booking is not on its old slot now, leave it alone."""
     with engine.begin() as db:
         row = db.execute(text("SELECT * FROM proposals WHERE id = :id FOR UPDATE"), {"id": id}).one()
         status = row.status

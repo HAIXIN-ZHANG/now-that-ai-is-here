@@ -219,9 +219,24 @@ To run it: `node queue.mjs`.
 
 Before step 4, I sign in as the administrator in a private browser window (the one from step 4 of "Open an account", not root. If I haven't got one, I go back and do that step first) and do two things. **First, copy what's already under the practice identity's Permissions into the table.** Normally that's just `AWSCloudShellFullAccess`. If I've done the Bedrock list there's `AmazonBedrockFullAccess` too, and there may be an `IAMUserChangePassword`. If there's anything else, stop and find out where it came from before we start.
 
-First, make a role for the function. Under IAM, Roles, search for this time's name. If it isn't there, choose Create role, AWS service, Lambda. The only permission is `AWSLambdaSQSQueueExecutionRole`, and the name is `practice-letters-CODE`. That's enough for it to read the queue, delete messages and write logs. Put the ARN in the table straight away.
+First, make a role for the function. Under IAM, Roles, search for this time's name. If it isn't there, choose Create role, AWS service, Lambda. The only permission is `AWSLambdaBasicExecutionRole`, which is enough to write logs, and the name is `practice-letters-CODE`. Put the ARN in the table straight away. Once it's made, open it, choose Add permissions, Create inline policy, and paste this with my own run code, under the name `read-letters`. It can only take from this one queue:
 
-Second, give the practice identity an inline policy for a while, also called `practice-letters-CODE`. Change the five places that say `CODE` to your own:
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:us-east-1:*:practice-letters-CODE"
+    }
+  ]
+}
+```
+
+AWS has a ready-made one called `AWSLambdaSQSQueueExecutionRole`. It's one tick, but it covers every queue in the account, so leave it.
+
+Second, give the practice identity an inline policy for a while, also called `practice-letters-CODE`. The one above is for the function while it runs, and this one's for me while I type commands. They're two different things. Change the five places that say `CODE` to your own:
 
 ```json
 {

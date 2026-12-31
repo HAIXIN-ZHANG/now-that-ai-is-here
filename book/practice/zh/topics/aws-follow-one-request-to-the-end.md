@@ -246,9 +246,22 @@ for (const record of waiting) await mailer({ Records: [record] });
 
 第 4 步之前，请对方在一个无痕窗口里登录管理员身份（用“开账户”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步），做三件事。**先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停，弄清来路再开始。
 
-第一件，给寄信的建一个角色：IAM → Roles 里先搜这次的名字，没有，再 Create role，AWS service 选 Lambda，权限只选 `AWSLambdaSQSQueueExecutionRole`，名字 `practice-trace-批号-mailer`。
+第一件，给寄信的建一个角色：IAM → Roles 里先搜这次的名字，没有，再 Create role，AWS service 选 Lambda，权限只选 `AWSLambdaBasicExecutionRole`，名字 `practice-trace-批号-mailer`。建好以后点进去，Add permissions → Create inline policy，贴这一段（`批号` 换成自己的），名字 `read-letters`，它只能从这一个队列里拿：
 
-第二件，给门口也建一个，权限只选 `AWSLambdaBasicExecutionRole`，名字 `practice-trace-批号-door`。建好以后点进去，Add permissions → Create inline policy，贴这一段，名字 `put-letters`，它只能往这一个队列里放：
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:us-east-1:*:practice-trace-批号"
+    }
+  ]
+}
+```
+
+第二件，给门口也建一个，权限只选 `AWSLambdaBasicExecutionRole`，名字 `practice-trace-批号-door`。同样加一段，名字 `put-letters`，它只能往这一个队列里放：
 
 ```json
 {

@@ -246,9 +246,22 @@ To run it: `node run.mjs`, and then `cat door.log mailer.log`.
 
 Before step 4, I sign in as the administrator in a private browser window (the one from step 4 of "Open an account", not root. If I haven't got one, I go back and do that step first) and do three things. **First, copy what's already under the practice identity's Permissions into the table.** Normally that's just `AWSCloudShellFullAccess`. If I've done the Bedrock list there's `AmazonBedrockFullAccess` too, and there may be an `IAMUserChangePassword`. If there's anything else, stop and find out where it came from before we start.
 
-First, make a role for the letters. Under IAM, Roles, search for this time's name. If it isn't there, choose Create role, AWS service, Lambda. The only permission is `AWSLambdaSQSQueueExecutionRole`, and the name is `practice-trace-CODE-mailer`.
+First, make a role for the letters. Under IAM, Roles, search for this time's name. If it isn't there, choose Create role, AWS service, Lambda. The only permission is `AWSLambdaBasicExecutionRole`, and the name is `practice-trace-CODE-mailer`. Once it's made, open it, choose Add permissions, Create inline policy, and paste this with my own run code, under the name `read-letters`. It can only take from this one queue:
 
-Second, make one for the door as well. The only permission is `AWSLambdaBasicExecutionRole`, and the name is `practice-trace-CODE-door`. Once it's made, open it, choose Add permissions, Create inline policy, and paste this under the name `put-letters`. It can only put things into this one queue:
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:us-east-1:*:practice-trace-CODE"
+    }
+  ]
+}
+```
+
+Second, make one for the door as well. The only permission is `AWSLambdaBasicExecutionRole`, and the name is `practice-trace-CODE-door`. Add a policy to it the same way, under the name `put-letters`. It can only put things into this one queue:
 
 ```json
 {
