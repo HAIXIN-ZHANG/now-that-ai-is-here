@@ -21,7 +21,7 @@ type Release = ReturnType<typeof createReleaseMetadata>;
 type ExtraPage = NonNullable<Release['additional']>[number];
 type PracticePage = ReturnType<typeof practiceRoutes>[number];
 // Published already, so each must still be there. The register adds any other edition.
-const lasting = [['life', 'en'], ['life', 'zh'], ['guide', 'zh']] as const;
+const lasting = [['life', 'en'], ['life', 'zh'], ['guide', 'en'], ['guide', 'zh']] as const;
 
 // Shelf books have no fixed list here: their folders say what is published. Every page was checked
 // in the export already and release.json names each text's digest, so a sample of the live site is
