@@ -124,7 +124,7 @@ On the way home, the dentist went past the desk and said, quiet day, wasn’t it
 Once I've answered "Before we start", go through the points below with me. Wait until I've said in so many words "I understand, and the costs are mine" before you begin step 2.
 
 - This uses my own AWS account. **It costs money, and the bill is mine.** Only do it in an account that's just for practice, with nothing important in it. If the account belongs to a company or is shared, only talk it through. If I have no account, or no budget alert, send me to "Open an account: free credit, budget alerts and MFA" first.
-- **Which step might start costing money:** Not step 1. From the first knock in step 3, API Gateway and the function are both charged by how often they're called, and logs by size, and nothing when nobody comes. The prices listed for `us-east-1` on 30 December 2026 were 1.00 dollars for a million requests to an HTTP API and 0.20 dollars for a million runs of a function, with the running time on top. These steps only make a few dozen, which is less than a cent, before tax.
+- **Which step might start costing money:** Not step 1. From the first knock in step 3, API Gateway and the function are both charged by how often they're called, and nothing when nobody comes. Logs are charged by size, once for writing them and again for keeping them, whether anybody comes or not, so they get deleted at the end. There's a free amount every month, and this won't use it up. The prices listed for `us-east-1` on 30 December 2026 were 1.00 dollars for a million requests to an HTTP API and 0.20 dollars for a million runs of a function, with the running time on top. These steps only make a few dozen, which is less than a cent, before tax.
 - **What could cost money is an address that somebody keeps calling.** So it has a limit from the moment it opens, and it's taken down the same day.
 - **If I have to leave halfway:** Delete the API first, and the address is gone. Then delete the function, the log and the role by the table, and take back the permissions last.
 - **Look the next day:** Are the API Gateway, Lambda and CloudWatch lines on the bill still going up? Are the API, the function and the log group in the table really gone?
@@ -323,7 +323,7 @@ Second, give the practice identity an inline policy for a while, also called `pr
 }
 ```
 
-The fifth part covers every HTTP API in this Region. There's no way to pick out just this one beforehand, because it has no ID yet. So if there are somebody else's APIs in there, only talk it through this time. The last part's there because AWS makes itself a role called `AWSServiceRoleForAPIGateway` the first time an API is made. The whole account shares it and it costs nothing. **It isn't from this time, so don't delete it.**
+The fifth part covers every HTTP API in this Region. There's no way to pick out just this one beforehand, because it has no ID yet. So if there are somebody else's APIs in there, only talk it through this time. Once there's an ID in step 2, it gets narrowed down to that one. The last part's there because AWS makes itself a role called `AWSServiceRoleForAPIGateway` the first time an API is made. The whole account shares it and it costs nothing. **It isn't from this time, so don't delete it.**
 
 If mine is the new kind of account that signs in with Google or GitHub, still make the role, but don't add the permissions. I use my own identity. Use the Region AWS gave me, and change every `us-east-1` to it.
 
@@ -435,6 +435,7 @@ Putting up the function:
 Building the door. Each one prints an ID. If nothing comes back, look with the search above and don't make it twice:
 
 - `API=$(aws apigatewayv2 create-api --name "practice-gate-$RUN" --protocol-type HTTP --query ApiId --output text --region us-east-1); echo "$API"`, and **put it in the table straight away**
+- Back in the administrator window, in the fifth part of `practice-gate-CODE`, I change the one ending `/apis/*` into two, ending `/apis/ID` and `/apis/ID/*`, with the same beginning. The one ending `/apis` stays. Save it, and no other API can be touched. Skip this if no permissions were added
 - `LINE=$(aws apigatewayv2 create-integration --api-id "$API" --integration-type AWS_PROXY --integration-uri "$FUNCTION" --payload-format-version 2.0 --query IntegrationId --output text --region us-east-1); echo "$LINE"`
 - `aws apigatewayv2 create-route --api-id "$API" --route-key 'GET /slots' --target "integrations/$LINE" --region us-east-1`
 - The second route I write myself, from the first.

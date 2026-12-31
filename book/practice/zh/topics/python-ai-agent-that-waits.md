@@ -116,7 +116,7 @@ DOC-5  可以让助手改期，但要我先点头
 - 只有组长点得了头；没点之前，订单不动
 - 重启以后，还等着我
 - 点几次，都只改一次，只提醒一次
-- 我点头之前那一单变过了，就不要动，告诉我们
+- 我点头的时候，那一单已经不在原来那天了，就不要动，告诉我们
 ```
 
 先敲 `uv --version`；没有的，照[官方安装页](https://docs.astral.sh/uv/getting-started/installation/)装，装好关掉终端，重新打开。再敲 `docker version`，看到 `Client` 和 `Server` 两段才行，只有一段，是 Docker Desktop 没打开。
@@ -171,7 +171,7 @@ put("README.md", r'''
 5. uv run uvicorn --factory app.main:create_app --reload
 
 这一份是缩小的：只有改期这一件事，查文件的那半先拿掉了。
-测试：uv run pytest。它会自己建一个 docs_test 数据库。
+测试：uv run pytest。它每次自己新建一个数据库，跑完就删掉。
 ''')
 put("pyproject.toml", r'''
 [project]
@@ -353,6 +353,7 @@ def decide(messages: list[dict]) -> dict:
 ''')
 put("tests/conftest.py", r'''
 import os
+import secrets
 from pathlib import Path
 
 import pytest
@@ -361,20 +362,28 @@ from alembic.config import Config
 from sqlalchemy import create_engine, make_url, text
 
 
-URL = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_test"))
+# 只借这个地址连上去。库每次新建一个，名字随机，原来有的一个也不碰
+SERVER = make_url(
+    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
+)
+
+
+def on_server(words: str) -> None:
+    with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
+        db.execute(text(words))
 
 
 @pytest.fixture(scope="session")
 def database():
-    # 下面会整个删掉重建，所以名字不对就不肯动
-    assert URL.database.endswith("_test"), "测试只碰名字以 _test 结尾的数据库"
-    with create_engine(URL.set(database="postgres"), isolation_level="AUTOCOMMIT").connect() as db:
-        db.execute(text(f'DROP DATABASE IF EXISTS "{URL.database}" WITH (FORCE)'))
-        db.execute(text(f'CREATE DATABASE "{URL.database}"'))
-    config = Config(Path(__file__).parent.parent / "alembic.ini")
-    config.attributes["url"] = URL
-    command.upgrade(config, "head")
-    return create_engine(URL)
+    url = SERVER.set(database=f"docs_test_{secrets.token_hex(4)}")
+    on_server(f"CREATE DATABASE {url.database}")  # 建不成就停在这里，后面的删也轮不到
+    try:
+        config = Config(Path(__file__).parent.parent / "alembic.ini")
+        config.attributes["url"] = url
+        command.upgrade(config, "head")
+        yield create_engine(url)
+    finally:
+        on_server(f"DROP DATABASE {url.database} WITH (FORCE)")  # 只删这一次刚建成的
 
 
 @pytest.fixture
@@ -538,7 +547,7 @@ Agent 是什么（看“手写一个 Agent 循环”）、LangGraph 从头学（
 | 1 | 装成小何提一件，再装成周姐点头，把票上四件事一件一件弄出来 | 四件都亲眼看到；每件指得出是哪几行 |
 | 2 | 开分支 `doc-5-approval`；进度从内存换到 Postgres | 提一件，停掉服务再开，点头，订单真的改了 |
 | 3 | 加一张 `proposals` 表；把一步拆成三步：提、等、做 | 提醒只有一条；没点头的在 `/waiting` 里看得到；小何点头，回 403 |
-| 4 | 点几次都只做一次；那一单变过就不动；先说不行再说行，以先说的为准 | 三种各试一次，订单、`proposals` 和回话，三处说的是同一件事 |
+| 4 | 点几次都只做一次；那一单不在原来那天了就不动；先说不行再说行，以先说的为准 | 三种各试一次，订单、`proposals` 和回话，三处说的是同一件事 |
 | 5 | 写测试，专门试“记下点头以后断了”和“改完订单以后断了”；写 PR 描述，回阿拓的一条评论 | 测试全绿，去掉 `slot = :from_slot` 会变红；说得出这个项目不用 LangGraph 行不行 |
 
 ### 清理
@@ -591,13 +600,14 @@ Agent 是什么（看“手写一个 Agent 循环”）、LangGraph 从头学（
 - 提示：① 点头：`UPDATE proposals SET status = … WHERE id = :id AND status = 'waiting'`，晚来的那次一行也改不到。 ② 动手：先 `SELECT … FOR UPDATE` 锁住这一行，是 `agreed` 才往下走。 ③ 改订单：`WHERE code = :code AND slot = :from_slot`，一行也没改到，就是 `stale`。 ④ 改订单和写 `done`，在同一个事务里。
 - 顺序要紧：先把点头记进表里，再叫醒图。反过来，图醒了去看表，还没有人点头。
 - 查得多宽，让他选：只比日子，客人换了地址也照改；什么都比，改个电话也要重新问。搬家改期，地址变了也许派的车就不一样，所以两种都说得通，写进 PR。
+- 还有一种它看不出来：客人改到周六，又改回周三。日子对得上，照改。这里改了也没错，她点头的就是从周三改到周四。要是中间动过一次就得重新问，给订单加一格 `version`，每改一次加一，提的时候记下，动手时比它。
 - 同一个答案再来一次，照样回 200 和同一句话；相反的答案，回 409。
 - 过关前问：周姐点了头，刚记进表里，程序就断了。这一单现在是什么样，谁会来接着做？
 - 参考答案：表里是 `agreed`，订单没动，`/waiting` 里也没有它了。她再点一次就接上了，可是她不知道要再点。所以要有人隔一阵子查一次“`agreed` 了很久还没 `done`”的，叫醒它们。这张票先不做，写进 PR。
 
 **第 5 步**
 - 先讲：断在哪儿，就在测试里只做到哪儿。不用真的去关程序。
-- 至少八件：没点头不动；提醒一条；提的人点不了；换一个新的 `create_app` 还记得；变过的不动；先不行后行是 409；记下点头以后断了，再点一次接得上；改完订单以后断了，再来也不多改。
+- 至少八件：没点头不动；提醒一条；提的人点不了；换一个新的 `create_app` 还记得；不在原来那天的不动；先不行后行是 409；记下点头以后断了，再点一次接得上；改完订单以后断了，再来也不多改。
 - 最后那件要造得刁一点：改完以后，客人又改回了原来那天，周姐再点一次。这时日子又对得上了，只有“已经是 `done`”拦得住它。随便改到周六来测，去掉状态那道检查，测试照样绿。
 - 两个人同时点：`ThreadPoolExecutor(2)`，两次都是 200，订单只改一次。
 - `tests/conftest.py` 里要加上 `proposals`，每次清空。
@@ -611,7 +621,7 @@ Agent 是什么（看“手写一个 Agent 循环”）、LangGraph 从头学（
 
 1. 醒来是从那一步的开头再跑，停之前的那几句又做了一遍。
 2. 进度是框架的，记的是做到哪儿。谁、什么时候、点了什么头，是公司的事，要查得到，也要挡得住第二次。
-3. 原来的日子。变过了，就一行也改不到，不会盖掉别人改的。
+3. 原来的日子。现在不是那天了，就一行也改不到，不会盖掉别人改的。
 
 ### 做完的样子（只给 AI 看）
 
@@ -692,7 +702,7 @@ def decide(engine: Engine, id: UUID, agree: bool, by: str) -> str | None:
 
 
 def carry_out(engine: Engine, id: UUID) -> str:
-    """真的去改。来几次都只改一次；那一单后来变过，就不动。"""
+    """真的去改。来几次都只改一次；那一单现在不在原来那天，就不动。"""
     with engine.begin() as db:
         row = db.execute(text("SELECT * FROM proposals WHERE id = :id FOR UPDATE"), {"id": id}).one()
         status = row.status

@@ -72,7 +72,10 @@ test('on a computer the names of the columns and the day stay in view', async ({
   await day.locator('li').nth(12).evaluate(row => row.scrollIntoView({ block: 'center' }));
   await expectReadable(day.locator('h3'));
   await expectReadable(month.locator('.updates-columns').getByText('改了什么'));
-  await expect(month.locator('.updates-columns span').first()).toHaveText(/月$/);
+  // The first one names the month that is on screen, not just any month.
+  const date = (await day.locator('time').getAttribute('datetime'))!;
+  await expect(month.locator('h2')).toHaveText(`${date.slice(0, 4)} 年 ${Number(date.slice(5, 7))} 月`);
+  await expect(month.locator('.updates-columns span').first()).toHaveText(`${Number(date.slice(5, 7))} 月`);
 });
 
 test('the English table has what can be read in English, and leads to the rest', async ({ page }) => {

@@ -164,6 +164,15 @@ resource "docker_image" "node" {
 
 第一段是要用哪个 provider。第二段是那个镜像，`keep_locally` 是说以后拆的时候，别把电脑上的镜像也删了。再新建 `.gitignore`，三行：`.terraform/`、`*.tfstate`、`*.tfstate.*`。
 
+数据卷和容器的名字，都用 `courts-test` 开头。先看看 Docker 里有没有人用过这些名字：
+
+```bash
+docker ps -a --filter name=courts-test
+docker volume ls --filter name=courts-test
+```
+
+两张表都是空的，才往下做。报了错，先停下来查。有东西，就把后面的 `courts-test` 都换成另一个词，比如 `courts-test2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
+
 在这个文件夹里敲 `terraform init`。
 
 ### 跳过小题

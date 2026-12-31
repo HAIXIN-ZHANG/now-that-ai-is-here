@@ -223,7 +223,18 @@ output "urls" {
 }
 ```
 
-`.gitignore` has three lines: `.terraform/`, `*.tfstate`, `*.tfstate.*`. Then run `terraform init` and `terraform apply`.
+`.gitignore` has three lines: `.terraform/`, `*.tfstate`, `*.tfstate.*`.
+
+First see whether anything in Docker already has these names:
+
+```bash
+docker ps -a --filter name=courts-east --filter name=courts-west --filter name=courts-north
+docker volume ls --filter name=courts-east --filter name=courts-west --filter name=courts-north
+```
+
+Only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change the `courts` in both `courts-$` names in `hall/main.tf` to another word, such as `courts2`, and in the names you look for below, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+
+Then run `terraform init` and `terraform apply`.
 
 ### Quick checks
 

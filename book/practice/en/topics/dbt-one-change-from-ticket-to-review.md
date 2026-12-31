@@ -115,6 +115,8 @@ uv run dbt debug
 
 When you see `All checks passed!`, type `psql -Atc 'SELECT current_database()'`. Go on only if both of them name the same database.
 
+Today's file drops tables before it makes them, so look at what's in `lesson_raw` as well: `psql -c '\dt lesson_raw.*'`. Go on if there's no `money`. If there is, and you remember making it yourself in this topic, carry on with it. If you don't, stop and choose another name, and change it below too.
+
 See whether the name's taken first: `ls models/money`. You want `No such file`. The old version goes in a drawer of its own today, `lesson_before`. Check that one, and it should be 0:
 
 ```bash

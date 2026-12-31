@@ -9,7 +9,6 @@ export const shareSize = { width: 1200, height: 630 };
 
 /**
  * One landscape picture for each section and language, in site/public/share/. A book without an entry shares its cover.
- * The English picture shows three covers. Its words must not say that all three can be read in English.
  */
 export const sharePictures: Partial<Record<`${ShareSection}-${Locale}`, SharePicture>> = {
   'home-zh': { file: '/share/home-zh.png', alt: '既然 AI 已经来了，标题下并排摆着第一册、第二册和制作指南的中文封面。' },

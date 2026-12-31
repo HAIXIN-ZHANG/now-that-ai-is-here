@@ -37,6 +37,6 @@ Page 2 of the revised Volume I PDF gives the printing code. A5-R6 corrects the r
 ## Live betas
 
 - **Where Does the Saved Time Go? · 《省下来的时间，去哪儿了？》** is a serial about living with AI. Each language edition has a preface, 52 numbered essays in ten parts and an afterword. Two more essays were added later without a number. They are not in the PDFs yet. [Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) · [阅读中文版](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/)
-- **Leave It to the Agents. I'm Going Fishing. · 《活交给 AI，我去钓会儿鱼》** follows how the author worked with AI to make the books, including the handoffs and revisions. The [Chinese beta](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) includes a short preface, 19 chapters and a coda. Chapters 18–19 and the coda are marked “初稿 · 作者修订中”. There’s no English edition yet.
+- **Leave It to the Agents. I'm Going Fishing. · 《活交给 AI，我去钓会儿鱼》** follows how the author worked with AI to make the books, including the handoffs and revisions. Each language edition has a short preface, 19 chapters and an afterword. Chapters 18 and 19 and the afterword are marked as drafts. [Read in English](https://haixin-zhang.github.io/now-that-ai-is-here/books/production-guide/) · [阅读中文版](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/)
 
 Tell us where you lost the thread or what was awkward to use. [Share feedback](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues)

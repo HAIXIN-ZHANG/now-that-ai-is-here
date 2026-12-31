@@ -142,14 +142,27 @@ resource "docker_container" "web" {
 }
 ```
 
-`.gitignore`，三行：`.terraform/`、`*.tfstate`、`*.tfstate.*`。敲 `terraform init`，`terraform apply`，打开 `http://localhost:3330/book` 一次。
+`.gitignore`，三行：`.terraform/`、`*.tfstate`、`*.tfstate.*`。
+
+先看看 Docker 里有没有人用过这些名字：
+
+```bash
+docker ps -a --filter name=courts-hand
+docker volume ls --filter name=courts-hand
+```
+
+两张表都是空的，才往下做。报了错，先停下来查。有东西，就把 `main.tf` 和后面的 `courts-hand` 都换成另一个词，比如 `courts-hand2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
+
+然后敲 `terraform init`，`terraform apply`，打开 `http://localhost:3330/book` 一次。
 
 再敲一次 `terraform plan`，写着 `No changes`，才往下。然后演一下小庄半夜做的事：
 
 ```bash
 docker update --memory 512m --memory-swap 512m --restart unless-stopped courts-hand-web
-docker volume create courts-hand-extra
+docker volume create --label practice=courts-hand courts-hand-extra
 ```
+
+`--label` 是贴一张条子，收尾的时候认得出是这次建的。
 
 第二天早上，群里：
 
@@ -189,7 +202,7 @@ docker volume create courts-hand-extra
 
 ### 清理
 
-不花钱，可是容器还开着。在 `courts-hand` 里敲 `terraform destroy`，看清楚只有这次建的三样，再敲 `yes`。`courts-hand-extra` 不是它建的，它不会拆，自己敲 `docker volume rm courts-hand-extra`。`docker ps -a` 和 `docker volume ls` 里都没有 `courts-hand` 了才算。
+不花钱，可是容器还开着。在 `courts-hand` 里敲 `terraform destroy`，看清楚只有这次建的三样，再敲 `yes`。`courts-hand-extra` 不是它建的，它不会拆。先敲 `docker volume ls --filter label=practice=courts-hand`，里面有它，才是这次建的，再敲 `docker volume rm courts-hand-extra`；没有它，就别删。`docker ps -a` 和 `docker volume ls` 里都没有 `courts-hand` 了才算。
 
 ### 每步怎么带（只给 AI 看）
 

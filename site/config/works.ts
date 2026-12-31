@@ -71,15 +71,16 @@ export const register: Register = {
           stage: '中文 beta',
           readerCover: '/covers/production-guide-zh.webp',
         },
-      },
-      named: {
         en: {
           title: 'Leave It to the Agents. I’m Going Fishing.',
           shortName: 'Guide',
-          scope: 'Guide · No English edition yet',
+          scope: `Guide · ${guideChapters} chapters · Beta`,
+          status: `Preface, ${guideChapters} chapters and afterword · Beta`,
+          stage: 'Beta',
           readerCover: '/covers/production-guide-en.webp',
         },
       },
+      named: {},
     },
   },
 };

@@ -24,6 +24,8 @@ const releases: readonly ReleaseNote[] = [
     title: 'Volume II in English · PDF proof', sentence: `Added “${volumeTwoProofLabel('en')}” to “About this edition”.` },
   { eventId: 'guide-final-three-drafts', bookId: 'guide', locale: 'zh', number: null, changedAt: booksRelease, href: '/zh/books/production-guide/read/incident/',
     title: '第 18、19 章和尾声开放试读', sentence: '这三篇都是初稿，作者正在修订。' },
+  { eventId: 'guide-en-beta', bookId: 'guide', locale: 'en', number: null, changedAt: '2026-12-31T08:00:00Z', href: '/books/production-guide/read/',
+    title: 'The guide is now in English', sentence: 'It has a preface, 19 chapters and an afterword. The last two chapters and the afterword are drafts, and the author is still revising them.' },
 ];
 const updates = [...chapters, ...releases];
 

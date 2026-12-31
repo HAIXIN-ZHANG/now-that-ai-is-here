@@ -464,6 +464,7 @@ console.log('好了，进去看看：cd repair-shop，现在在 ' + branch + ' �
 **第 3 步**
 - 先讲：回来只是个信号。单子上存着 `checkout`，拿它去问。
 - 必讲：状态是 `paid`，金额也对得上，才改成付了；是 `canceled`，把编号和 `checkout` 都清掉，下次才开得出新的一笔；还是 `open`，什么都不动。
+- 必讲：问一句要等，等的时候单子会变。两个窗口都去问已经不付了的 `c1`，先回来的那个清掉了，客人又开了 `c2`，后回来的那个再清一次，`c2` 就丢了，下次按又是新的一笔。所以回话到了，先重新查一遍单子，还是刚才问的那笔、还没付，才改。查和改中间没有 `await`；换成数据库，就写成一条带条件的更新。开收款那一头也一样，回话来晚了，编号对得上才记。
 - 提示：① 问的是哪个地址？ ② 不清编号，点了“不付了”以后再按付款，会拿到哪一页？ ③ 最后用浏览器走一遍：按付款，付款，回来，看见“付了”。
 - 过关前问：客人还没付，老秦把报价从 128 改成 150，再按付款会怎样？
 - 参考答案：编号一样，内容不一样，收款公司会拒绝，这是在保护你。改报价的时候要把编号一起清掉，旧的那一页也最好先取消。这次没做，写进说明里。
@@ -515,7 +516,8 @@ export type Repair = {
       console.error('收款公司没收：' + checkout.error);
       return res.status(502).json({ error: '现在付不了，请打电话给我们' });
     }
-    store.update(repair.id, { checkout: checkout.id });
+    // 回话来晚了，单子可能已经换了编号，那就不记
+    if (store.find(repair.id)?.payKey === payKey) store.update(repair.id, { checkout: checkout.id });
     res.status(201).json({ url: checkout.url });
   });
 
@@ -524,8 +526,12 @@ export type Repair = {
     const repair = store.find(Number(req.params.id));
     if (repair?.checkout && !repair.paid) {
       const checkout = await (await fetch(pay + '/checkouts/' + repair.checkout)).json();
-      if (checkout.status === 'paid' && checkout.amount === repair.price) store.update(repair.id, { paid: true });
-      if (checkout.status === 'canceled') store.update(repair.id, { payKey: null, checkout: null });
+      // 等回话的时候，单子可能已经换了新的一笔。还是刚才问的那笔、还没付，才改
+      const now = store.find(repair.id);
+      if (now?.checkout === repair.checkout && !now.paid) {
+        if (checkout.status === 'paid' && checkout.amount === now.price) store.update(repair.id, { paid: true });
+        if (checkout.status === 'canceled') store.update(repair.id, { payKey: null, checkout: null });
+      }
     }
     res.redirect('/');
   });
@@ -587,6 +593,7 @@ test('这次不付了，下次能重新开', async (t) => {
 - 收完才存编号。
 - `/paid` 里只看有没有 `checkout`，没去问状态。
 - 客人点了“不付了”，编号没清，再也付不了。
+- 回话来晚了，不看单子换了没有就改，把新的一笔抹掉了。
 - 把真的密钥写进代码，或者拿自己的卡去试。
 
 ### 讲清楚

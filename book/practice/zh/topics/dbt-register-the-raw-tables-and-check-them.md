@@ -116,6 +116,8 @@ uv run dbt debug
 
 看到 `All checks passed!`，再敲 `psql -Atc 'SELECT current_database()'`，两边说的是同一个库，才往下做。
 
+今天会把 `lesson_raw.signups` 删掉重建，所以再看一眼里面有什么：`psql -c '\dt lesson_raw.*'`。这张 `signups` 是自己做第一个主题时建的，才往下做；不记得是谁的，就停下来。
+
 `by_hand/export_1.sql`，前天的那份，原来的原始表会换成这一份：
 
 ```sql

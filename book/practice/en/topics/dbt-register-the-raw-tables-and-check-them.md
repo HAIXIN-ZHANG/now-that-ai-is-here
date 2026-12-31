@@ -116,6 +116,8 @@ uv run dbt debug
 
 When you see `All checks passed!`, type `psql -Atc 'SELECT current_database()'`. Go on only if both of them name the same database.
 
+Today `lesson_raw.signups` gets dropped and made again, so look at what's in there as well: `psql -c '\dt lesson_raw.*'`. Go on only if that `signups` is the one you made in the first topic. If you don't know whose it is, stop.
+
 `by_hand/export_1.sql`, the one from the day before. It takes the place of the raw table you had:
 
 ```sql

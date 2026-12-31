@@ -166,7 +166,18 @@ The password is a fake one. It comes from an environment variable, so type this 
 export TF_VAR_db_password=fake-only-for-practice
 ```
 
-In PowerShell it's `$env:TF_VAR_db_password = "fake-only-for-practice"`. Then run `terraform init`.
+In PowerShell it's `$env:TF_VAR_db_password = "fake-only-for-practice"`.
+
+First see whether anything in Docker already has these names:
+
+```bash
+docker ps -a --filter name=courts-state
+docker volume ls --filter name=courts-state
+```
+
+Only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-state` to another word in `main.tf` and everything below, such as `courts-state2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+
+Then run `terraform init`.
 
 ### Quick checks
 

@@ -416,6 +416,7 @@ def downgrade() -> None:
 put("migrations/versions/.gitkeep", "")
 put("tests/conftest.py", r'''
 import os
+import secrets
 from pathlib import Path
 
 import pytest
@@ -423,20 +424,28 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, make_url, text
 
-URL = make_url(os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_test"))
+# Only used to connect. Each run makes a new database with a random name, and leaves every other one alone
+SERVER = make_url(
+    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
+)
+
+
+def on_server(words: str) -> None:
+    with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
+        db.execute(text(words))
 
 
 @pytest.fixture(scope="session")
 def database():
-    # This deletes the whole database and makes it again, so refuse if the name is wrong
-    assert URL.database.endswith("_test"), "tests only touch a database whose name ends in _test"
-    with create_engine(URL.set(database="postgres"), isolation_level="AUTOCOMMIT").connect() as db:
-        db.execute(text(f'DROP DATABASE IF EXISTS "{URL.database}" WITH (FORCE)'))
-        db.execute(text(f'CREATE DATABASE "{URL.database}"'))
-    config = Config(Path(__file__).parent.parent / "alembic.ini")
-    config.attributes["url"] = URL
-    command.upgrade(config, "head")
-    return create_engine(URL)
+    url = SERVER.set(database=f"docs_test_{secrets.token_hex(4)}")
+    on_server(f"CREATE DATABASE {url.database}")  # if this fails, stop here, before the delete below
+    try:
+        config = Config(Path(__file__).parent.parent / "alembic.ini")
+        config.attributes["url"] = url
+        command.upgrade(config, "head")
+        yield create_engine(url)
+    finally:
+        on_server(f"DROP DATABASE {url.database} WITH (FORCE)")  # only the one this run made
 
 
 @pytest.fixture
@@ -569,7 +578,7 @@ Listen for: We made it up, and no number's the right one. It only stops at more 
 
 **Step 5**
 
-`tests/conftest.py` is there already. Have me read it first. It deletes the whole of `docs_test` and makes it again, so if the name doesn't end in `_test`, it refuses. Why not use SQLite in its place? Because besides `ON CONFLICT`, the next topic needs things that only Postgres has, and a stand-in would let real mistakes through.
+`tests/conftest.py` is there already. Have me read it first. Every run makes a new database with a random name and deletes only that one afterwards, so whatever was there before is left alone. Why not use SQLite in its place? Because besides `ON CONFLICT`, the next topic needs things that only Postgres has, and a stand-in would let real mistakes through.
 
 At least six: running it twice is the same as once. A changed one leaves nothing old behind. One that's taken away is gone. With most of them missing, nothing's touched. The broken one keeps its old version and the others are swapped. If it fails halfway through a swap, every old piece is still there.
 

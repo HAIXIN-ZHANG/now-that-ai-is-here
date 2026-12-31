@@ -23,7 +23,8 @@ const guidePath = 'books/production-guide/';
 const guide = pagesBasePath + localePath('zh', guidePath);
 const companionTitles = { en: 'Where Does the Saved Time Go?', zh: '省下来的时间，去哪儿了？' };
 
-type FixtureResponse = { body: string; binary?: Buffer; type: string; status: number };
+/** `failures` answers that many reads with HTTP 503 first. `reads` counts them all. */
+type FixtureResponse = { body: string; binary?: Buffer; type: string; status: number; failures?: number; reads?: number };
 type FixtureDocuments = Map<string, FixtureResponse>;
 type AlterFixture = (documents: FixtureDocuments) => unknown;
 
@@ -166,6 +167,8 @@ async function fixture(change: AlterFixture, run: (url: string) => Promise<void>
   change(documents);
   const server = createServer((request, response) => {
     const item = documents.get(new URL(request.url!, 'http://127.0.0.1').pathname);
+    if (item) item.reads = (item.reads ?? 0) + 1;
+    if (item?.failures && item.reads! <= item.failures) { response.writeHead(503).end('unavailable'); return; }
     response.writeHead(item?.status ?? 404, { 'Content-Type': item?.type ?? 'text/html' });
     response.end(item?.binary ?? item?.body ?? 'missing');
   });
@@ -259,5 +262,44 @@ test('public smoke rejects a release that is wrong, incomplete or out of date', 
   ];
   for (const [name, change, expected] of cases) await t.test(name, async () => {
     await fixture(change, async url => assert.rejects(smokePublicRelease({ url, commit }), expected));
+  });
+});
+
+test('a server error fails the public smoke even when a second read succeeds, and the report has both reads', async t => {
+  const route = '/zh/practice/', other = 'b'.repeat(40);
+  async function report(change: (page: FixtureResponse, release: FixtureResponse) => void, status: RegExp) {
+    let page: FixtureResponse, message = '';
+    await fixture(docs => { change(page = docs.get(pagesBasePath + route)!, docs.get(pagesBasePath + '/release.json')!); }, async url => {
+      await assert.rejects(smokePublicRelease({ url, commit, secondReadAfter: 5 }), (error: Error) => {
+        message = error.message;
+        return status.test(message);
+      });
+      if (page.failures) assert.ok(message.includes(`Address: ${new URL(url).origin}${pagesBasePath}${route}?release-check=${commit}`), message);
+    });
+    return { message, reads: page!.reads };
+  }
+  await t.test('a passing fault', async () => {
+    const { message, reads } = await report(page => { page.failures = 1; }, /practice\/: unexpected HTTP status 503/);
+    assert.match(message, new RegExp(`First read: HTTP 503, release ${commit}\n.*Second read, .*: HTTP 200, release ${commit}`));
+    assert.equal(reads, 2);
+  });
+  await t.test('a lasting fault', async () => {
+    const { message, reads } = await report(page => { page.failures = Infinity; }, /practice\/: unexpected HTTP status 503/);
+    assert.match(message, /Second read, .*: HTTP 503, release/);
+    assert.equal(reads, 2);
+  });
+  await t.test('a server that changes release meanwhile', async () => {
+    const { message } = await report((page, release) => {
+      page.failures = 1;
+      const { body } = release;
+      // The first read is the identity check, the second belongs to the failure and the third to the second read.
+      Object.defineProperty(release, 'body', { get: () => release.reads! < 3 ? body : body.replaceAll(commit, other) });
+    }, /unexpected HTTP status 503/);
+    assert.match(message, new RegExp(`release ${commit}\n.*release ${other}$`));
+  });
+  await t.test('a missing page is not read twice', async () => {
+    const { message, reads } = await report(page => { page.status = 404; }, /practice\/: unexpected HTTP status 404/);
+    assert.doesNotMatch(message, /Second read/);
+    assert.equal(reads, 1);
   });
 });

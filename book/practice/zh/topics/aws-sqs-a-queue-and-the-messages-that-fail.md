@@ -219,9 +219,24 @@ console.log("旁边放着：" + (failed.map((message) => message.body).join(" ")
 
 第 4 步之前，请对方在一个无痕窗口里登录管理员身份（用“开账户”第 4 步记下的那个管理员，不用 root；还没有的，先回去补那一步），做两件事。**先把练习身份 Permissions 里现有的几条抄进表。** 正常只有 `AWSCloudShellFullAccess`，做过 Bedrock 那组的有 `AmazonBedrockFullAccess`，还可能有 `IAMUserChangePassword`。多出别的，先停，弄清来路再开始。
 
-第一件，给函数建一个角色：IAM → Roles 里先搜这次的名字，没有，再 Create role，AWS service 选 Lambda，权限只选 `AWSLambdaSQSQueueExecutionRole`，名字 `practice-letters-批号`。这一份够它读队列、删消息、写日志。ARN 马上填表。
+第一件，给函数建一个角色：IAM → Roles 里先搜这次的名字，没有，再 Create role，AWS service 选 Lambda，权限只选 `AWSLambdaBasicExecutionRole`，名字 `practice-letters-批号`，它够写日志。ARN 马上填表。建好以后点进去，Add permissions → Create inline policy，贴这一段（`批号` 换成自己的），名字 `read-letters`，它只能从这一个队列里拿：
 
-第二件，给练习身份临时加一份内联权限，名字也叫 `practice-letters-批号`，下面的五处 `批号` 换成自己的：
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:us-east-1:*:practice-letters-批号"
+    }
+  ]
+}
+```
+
+AWS 有一份现成的 `AWSLambdaSQSQueueExecutionRole`，一勾就行，可是它管得到账户里所有的队列，所以不用。
+
+第二件，给练习身份临时加一份内联权限，名字也叫 `practice-letters-批号`。上面那份是函数自己跑的时候用的，这份是你敲命令的时候用的，两回事。下面的五处 `批号` 换成自己的：
 
 ```json
 {

@@ -34,11 +34,13 @@ dbt 管这个叫 **incremental**。第一次跑，整张建好。以后再跑，
 SELECT note, bird, seen_on, handed_in
 FROM {{ source('club', 'notes') }}
 {% if is_incremental() %}
-WHERE handed_in >= (SELECT max(handed_in) FROM {{ this }})
+WHERE handed_in >= (SELECT coalesce(max(handed_in), '1900-01-01') FROM {{ this }})
 {% endif %}
 ```
 
 百分号中间的，是说给 dbt 听的。`is_incremental()` 是问：这张表已经有了，这次只是接着跑吗？是，才加上下面那句 `WHERE`。`{{ this }}` 是这张表自己，就是上次抄好的那一本。
+
+`coalesce` 是给空本子留的。一张都没抄过，就没有最晚的一天，拿“没有”去比，一张也挑不到，明天还是空的，也不报错。所以问不出来的时候，当作 1900 年，全部都抄。
 
 原来有四张，跑一次。五月十号交来两张，一张是那只戴胜，一张是前一天看见的白鹭，再跑一次。两次各打印一行，去掉前面的钟点：
 
@@ -108,6 +110,8 @@ uv run dbt debug
 ```
 
 看到 `All checks passed!`，再敲 `psql -Atc 'SELECT current_database()'`，两边说的是同一个库，才往下做。
+
+今天的文件会先删表再建，所以再看一眼 `lesson_raw` 里有什么：`psql -c '\dt lesson_raw.*'`。没有 `checkins`，才往下做。已经有了，记得是自己做这个主题时建的，就接着用；不记得，就停下来换个名字，后面的也跟着换。
 
 先看有没有撞名的：`ls models/checkins`，说 `No such file` 才好。
 
@@ -210,6 +214,7 @@ SELECT 'clean', count(*), sum(minutes) FROM lesson_dbt.checkins_clean;
 - 只说要求：`loaded_at`，大于等于；先不加 `unique_key`，跑一次，看行数。它把同一批的五条又接了一遍，200008。再加上，`uv run dbt run --select checkins --full-refresh`，200004。
 - 再平常地跑两次，都是 `INSERT 0 5`，行数不动。五条是最后一批，每次都重新放一遍。
 - 看它做了什么：`target/run/signup/models/checkins/checkins_clean.sql`，先 `delete`，再 `insert`。
+- 他写的要是光一个 `max(loaded_at)`，问他：第一次跑的时候原始表是空的，后来才有数据，会怎样？参考答案：`max` 是空的，跟空比，一行也挑不到，以后每晚都是 0 行，还说成功。用 `coalesce` 兜一个很早的日子。
 - 提示：① 加了 `unique_key`，为什么还要整张重来一次？ ② 前面已经漏的和重的，会自己好吗？
 - 过关前问：原始表里有一条被删掉了，这边会知道吗？
 - 参考答案：不会，没有新的一行说它删了。要么原始那边不真删，只打个记号，要么隔一阵整张重来。
@@ -245,7 +250,7 @@ SELECT 'clean', count(*), sum(minutes) FROM lesson_dbt.checkins_clean;
 SELECT id, student, happened_at, minutes, round(minutes / 60.0, 2) AS hours, loaded_at
 FROM {{ source('raw', 'checkins') }}
 {% if is_incremental() %}
-WHERE loaded_at >= (SELECT max(loaded_at) FROM {{ this }})
+WHERE loaded_at >= (SELECT coalesce(max(loaded_at), '1900-01-01') FROM {{ this }})
 {% endif %}
 ```
 
@@ -265,6 +270,7 @@ WHERE raw_rows IS DISTINCT FROM clean_rows OR raw_minutes IS DISTINCT FROM clean
 ### 常见错误（只给 AI 看）
 
 - 按发生的时间挑，迟到的永远没有。
+- 表还是空的，`max` 问不出来，一行也接不上，以后一直是空的。
 - 忘了 `is_incremental()`，第一次跑就去找自己，报没有这张表。
 - 改了算法，只敲 `run`，一张表里两种算法。
 - `unique_key` 写的那一列其实会重，换的时候把别的行也抽掉了。
