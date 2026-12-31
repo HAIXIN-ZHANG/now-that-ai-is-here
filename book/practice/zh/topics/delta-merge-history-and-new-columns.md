@@ -257,6 +257,7 @@ spark.sql(f"CREATE TABLE IF NOT EXISTS {table} ({SCHEMA}) USING delta")
 - 只说要求：每个编号，留 `changed_at` 最晚的那一行；表里已经有更新的，就不动。
 - 提示：① 分组以后排个号，留第一名，SQL 里的 `row_number()`。 ② `WHEN MATCHED` 后面还能再接一个 `AND`。
 - 一定要再跑一次三月四号的。少了那个 `AND`，一号就变回未付了，让他亲眼看见一次更好。
+- 说清楚：这几个假文件里，同一个编号、同一个时间，不会有两行内容不一样的。真的有，两行排在前面的是哪一行说不准，这时候别替人家挑，先停下来，退回去问送数据的人。
 - 过关前问：为什么不用 `dropDuplicates(["id"])`？
 - 参考答案：它也只留一行，可是不管留的是哪一行，这次对，下次不一定。
 
@@ -316,6 +317,7 @@ table = f"delta.`{Path('signups').resolve()}`"
 spark = start()
 spark.sql(f"CREATE TABLE IF NOT EXISTS {table} ({SCHEMA}) USING delta")
 day = spark.read.csv(f"changes/{sys.argv[1]}.csv", header=True, schema=SCHEMA)
+# 同一个编号、同一个时间，内容不一样的，练习里没有。真的会有，要先拦下来问，这里会随便挑一行
 newest = Window.partitionBy("id").orderBy(F.desc("changed_at"))
 latest = day.withColumn("place", F.row_number().over(newest)).where("place = 1").drop("place")
 latest.createOrReplaceTempView("changes")

@@ -268,6 +268,8 @@ Give the request only: for each id, keep the row with the latest `changed_at`. I
 
 Be sure to run 4 March again. Without that `AND`, number 1 turns back into unpaid, and it's better still if I see that happen once.
 
+Be clear: in these made-up files, one id never has two rows with the same time and different contents. If that happened for real, there's no telling which of the two comes first. Don't choose for them. Stop, and send it back to whoever sent the data.
+
 Ask before moving on: Why not use `dropDuplicates(["id"])`?
 
 Listen for: It only keeps one row too, but it doesn't mind which. It's right this time, and next time it may not be.
@@ -339,6 +341,7 @@ table = f"delta.`{Path('signups').resolve()}`"
 spark = start()
 spark.sql(f"CREATE TABLE IF NOT EXISTS {table} ({SCHEMA}) USING delta")
 day = spark.read.csv(f"changes/{sys.argv[1]}.csv", header=True, schema=SCHEMA)
+# Same id, same time, different contents: not in this practice. If it can happen, stop it before here and ask, because this picks either one
 newest = Window.partitionBy("id").orderBy(F.desc("changed_at"))
 latest = day.withColumn("place", F.row_number().over(newest)).where("place = 1").drop("place")
 latest.createOrReplaceTempView("changes")
