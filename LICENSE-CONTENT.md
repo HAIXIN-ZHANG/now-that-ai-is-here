@@ -2,6 +2,8 @@
 
 The project's original book prose and original teaching diagrams in this repository, in any edition or language, including `book/drafts/`, `book/revisions/` and `book/adaptations/` and as published on the reading website, are licensed under the **Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)**, to the extent the respective rights holders can grant those rights.
 
+**Except the books on the shelf.** This license does not cover `book/shelf/`, the 随便写 section of the website. Each book there names its own terms in the `rights` of its `book.json`. Where those say `all-rights-reserved`, the author keeps all rights: you may read the book here and on the website, and link to it, but not copy, translate, adapt or republish it without permission.
+
 - License summary: https://creativecommons.org/licenses/by-sa/4.0/
 - Full legal terms: https://creativecommons.org/licenses/by-sa/4.0/legalcode
 - Attribution: **Jar & Prince Explore the World / 缸子太子与世界 and named contributors**, *Now That AI Is Here* (series). Volume I is *AI Wrote It. It Runs. Then What?* (formerly *Vibe Coding, Then What?*). Repository: https://github.com/HAIXIN-ZHANG/now-that-ai-is-here. Retain applicable attribution, license and change notices.

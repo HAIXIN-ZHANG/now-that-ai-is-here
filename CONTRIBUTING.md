@@ -59,7 +59,7 @@ A pull request, review, merge and public deployment are separate steps. Merging 
 
 ## Licensing
 
-Project source code and original programming samples are offered under the [MIT License](LICENSE). Original book prose and teaching diagrams are offered under CC BY-SA 4.0 to the extent the rights holders can grant those rights. Check the [content licence](LICENSE-CONTENT.md) for scope, attribution and exceptions. Before contributing, make sure you have the rights to submit the material under the applicable licence. Identify any third-party material and discuss exceptions with a maintainer. Submitting a contribution does not transfer ownership of your work or override third-party rights.
+Project source code and original programming samples are offered under the [MIT License](LICENSE). Original book prose and teaching diagrams are offered under CC BY-SA 4.0 to the extent the rights holders can grant those rights. Check the [content licence](LICENSE-CONTENT.md) for scope, attribution and exceptions. Before contributing, make sure you have the rights to submit the material under the applicable licence. Identify any third-party material and discuss exceptions with a maintainer. Submitting a contribution does not transfer ownership of your work or override third-party rights. The books on the shelf, in `book/shelf/`, are not included: each names its own terms, and the author keeps all rights to the present ones.
 
 For example, when reusing an abridged excerpt from the book’s English prose, the credit could read as follows.
 

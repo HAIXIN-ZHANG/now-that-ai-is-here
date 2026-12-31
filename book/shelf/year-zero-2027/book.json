@@ -1,0 +1,31 @@
+{
+  "category": "novels",
+  "tags": [],
+  "series": null,
+  "origin": "original",
+  "original": "zh",
+  "title": {
+    "zh": "我从2027年来"
+  },
+  "line": {
+    "zh": "2000年的大连，一个七岁男孩捡到了一部来自2027年的手机。里面有一张他爸爸今天刚拍、还没来得及冲洗的照片。"
+  },
+  "finished": {
+    "zh": false
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与世界",
+      "en": "Jar & Prince Explore the World"
+    },
+    "year": 2026
+  },
+  "editions": {
+    "zh": {
+      "complete": false,
+      "published": "2026-12-31",
+      "latestChapter": "2026-12-31"
+    }
+  }
+}

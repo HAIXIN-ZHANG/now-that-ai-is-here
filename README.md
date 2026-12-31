@@ -88,6 +88,6 @@ Corrections, questions and relevant sources are welcome. [Report an issue](https
 
 ## Licence
 
-Project source code and original programming examples are under the [MIT License](LICENSE). Original book prose and teaching diagrams, in all editions and languages, are under CC BY-SA 4.0 to the extent the rights holders can grant those rights. Third-party material, names and logos may have separate terms. [Content licence and attribution](LICENSE-CONTENT.md)
+Project source code and original programming examples are under the [MIT License](LICENSE). Original book prose and teaching diagrams, in all editions and languages, are under CC BY-SA 4.0 to the extent the rights holders can grant those rights. Third-party material, names and logos may have separate terms. [Content licence and attribution](LICENSE-CONTENT.md) The books on the shelf, in `book/shelf/`, are not included: each names its own terms, and the author keeps all rights to the present ones.
 
 The project takes inspiration from [The Engineering Handbook](https://github.com/handbook-academy/engineering-handbook) for organising technical knowledge and [HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter) for publishing work readers can return to. These acknowledgements imply no affiliation, endorsement or reuse of their work.
