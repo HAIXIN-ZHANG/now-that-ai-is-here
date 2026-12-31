@@ -372,7 +372,7 @@ put("app/load.py", r'''
 import tomllib
 from pathlib import Path
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Connection, Engine, text
 
 from app.db import make_engine
 from app.settings import load_settings
@@ -385,7 +385,9 @@ PEOPLE = {
     "chen": ("陈姐", ["大家", "办公室"]),
 }
 
-TABLES = """
+# 记在 people 这张表上，下次来认得出是自己装的
+MARK = "小熊搬家公司的练习，load 会清掉重来"
+TABLES = f"""
     CREATE EXTENSION IF NOT EXISTS vector;
     DROP TABLE IF EXISTS document_groups, chunks, documents, memberships, people;
     CREATE TABLE people (id text PRIMARY KEY, name text NOT NULL);
@@ -400,12 +402,26 @@ TABLES = """
     CREATE TABLE document_groups (
         document_id integer REFERENCES documents (id), group_name text, PRIMARY KEY (document_id, group_name)
     );
+    COMMENT ON TABLE people IS '{MARK}';
 """
+
+
+def check_it_is_ours(db: Connection) -> None:
+    """下面要先删表。库里已经有别的表，又没有我们上次留的记号，就什么也不动。"""
+    tables = db.scalar(text("SELECT count(*) FROM pg_tables WHERE schemaname = ANY (current_schemas(false))"))
+    mark = db.scalar(text("SELECT obj_description(to_regclass('people'), 'pg_class')"))
+    if tables and mark != MARK:
+        raise SystemExit(
+            f"没有动。{db.engine.url} 里已经有表了，看不出是这个练习装的。\n"
+            "看看 DATABASE_URL 指到哪里：终端里设过同名的，会盖过 .env。\n"
+            "真的是这个练习以前留下的，在这个文件夹里敲 docker compose down -v，再从头开起来。"
+        )
 
 
 def load(engine: Engine, root: Path) -> None:
     access = tomllib.loads((root / "access.toml").read_text(encoding="utf-8"))
     with engine.begin() as db:
+        check_it_is_ours(db)
         for statement in TABLES.split(";"):
             if statement.strip():
                 db.execute(text(statement))
@@ -637,7 +653,7 @@ MCP 从头学（看“自己写一个 MCP server”）、JWT 从头学（看“J
 - 先讲：SDK 的测试可以直接连内存里的 server，又快又省事，可是会绕过门口，token 根本没人看。所以这里真的开一个，走 HTTP。
 - `tests` 文件夹还没有，自己新建一个。
 - 至少六件：好的进得来；六张坏的全是 401；各看各的；多填 `person` 没用；登录认得、我们不认得的人，搜不到东西；移出一组，旧 token 也不行。
-- 提示：① `create_server(…).streamable_http_app()` 交给 `uvicorn.Server`，放在一个线程里开。 ② token 用 `pretend_login.sign_in` 现签，`minutes=-1` 就是过期的。 ③ 测试要另一个数据库，名字以 `_test` 结尾。
+- 提示：① `create_server(…).streamable_http_app()` 交给 `uvicorn.Server`，放在一个线程里开。 ② token 用 `pretend_login.sign_in` 现签，`minutes=-1` 就是过期的。 ③ 测试要另一个数据库：每次新建一个，名字随机，建不成就停，跑完只删这一个。
 - 弄坏一次：把“发给谁”两处都去掉，看哪张混进来了。
 - PR 描述四句：为什么、改了什么、怎么试的、没动什么。
 - 收到描述以后，你扮阿拓，只留这一条：“弄一个固定的密钥给客服组不就行了？放在请求头里，一行就查完，不用公钥私钥这一套。”
@@ -755,6 +771,7 @@ if __name__ == "__main__":
 ```python
 import asyncio
 import os
+import secrets
 import threading
 import time
 from pathlib import Path
@@ -774,9 +791,15 @@ from pretend_login import ISSUER, make_keys, sign_in
 
 PORT = 8765
 HERE = f"http://127.0.0.1:{PORT}/mcp"
-DATABASE = make_url(
-    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_test")
+# 只借这个地址连上去。库每次新建一个，名字随机，原来有的一个也不碰
+SERVER = make_url(
+    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
 )
+
+
+def on_server(words: str) -> None:
+    with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
+        db.execute(text(words))
 
 
 @pytest.fixture(scope="module")
@@ -788,13 +811,14 @@ def keys(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def engine():
-    assert DATABASE.database.endswith("_test"), "测试只碰名字以 _test 结尾的数据库"
-    with create_engine(DATABASE.set(database="postgres"), isolation_level="AUTOCOMMIT").connect() as db:
-        db.execute(text(f'DROP DATABASE IF EXISTS "{DATABASE.database}" WITH (FORCE)'))
-        db.execute(text(f'CREATE DATABASE "{DATABASE.database}"'))
-    engine = create_engine(DATABASE)
-    load(engine, Path(__file__).parent.parent)
-    return engine
+    url = SERVER.set(database=f"docs_test_{secrets.token_hex(4)}")
+    on_server(f"CREATE DATABASE {url.database}")  # 建不成就停在这里，后面的删也轮不到
+    try:
+        engine = create_engine(url)
+        load(engine, Path(__file__).parent.parent)
+        yield engine
+    finally:
+        on_server(f"DROP DATABASE {url.database} WITH (FORCE)")  # 只删这一次刚建成的
 
 
 @pytest.fixture(scope="module", autouse=True)

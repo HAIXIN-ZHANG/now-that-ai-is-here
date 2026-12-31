@@ -142,14 +142,27 @@ resource "docker_container" "web" {
 }
 ```
 
-`.gitignore` has three lines: `.terraform/`, `*.tfstate`, `*.tfstate.*`. Run `terraform init` and `terraform apply`, and open `http://localhost:3330/book` once.
+`.gitignore` has three lines: `.terraform/`, `*.tfstate`, `*.tfstate.*`.
+
+First see whether anything in Docker already has these names:
+
+```bash
+docker ps -a --filter name=courts-hand
+docker volume ls --filter name=courts-hand
+```
+
+Only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-hand` to another word in `main.tf` and everything below, such as `courts-hand2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+
+Then run `terraform init` and `terraform apply`, and open `http://localhost:3330/book` once.
 
 Run `terraform plan` once more, and only go on if it says `No changes`. Then act out what Priti did in the middle of the night:
 
 ```bash
 docker update --memory 512m --memory-swap 512m --restart unless-stopped courts-hand-web
-docker volume create courts-hand-extra
+docker volume create --label practice=courts-hand courts-hand-extra
 ```
+
+`--label` sticks a note on it, so that at the end you can tell it was made this time.
 
 Next morning, in the group chat:
 
@@ -194,7 +207,7 @@ Checking for drift automatically, looking up the activity records in a cloud (th
 
 ### Clean-up
 
-It costs nothing, but the container's still running. In `courts-hand`, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. It didn't make `courts-hand-extra`, so it won't destroy it. Run `docker volume rm courts-hand-extra` yourself. It's done when there's no `courts-hand` in `docker ps -a` or `docker volume ls`.
+It costs nothing, but the container's still running. In `courts-hand`, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. It didn't make `courts-hand-extra`, so it won't destroy it. Run `docker volume ls --filter label=practice=courts-hand` first. If it's in there, it was made this time, so run `docker volume rm courts-hand-extra` yourself. If it isn't, leave it alone. It's done when there's no `courts-hand` in `docker ps -a` or `docker volume ls`.
 
 ### Tutor notes and answer key (for the AI only)
 
