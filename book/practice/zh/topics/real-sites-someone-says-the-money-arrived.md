@@ -407,11 +407,12 @@ npm run tell c1 old        十分钟以前签好的
 - 参考答案：Stripe 每次重送都会重新签，时间是新的。换一家要去看它的文档。
 
 **第 3 步**
-- 先讲：回话以前只做一件事，存下来。存好了，后面慢慢做，丢不了。
+- 先讲：回话以前只做一件事，存下来。存好了，通知就丢不了，后面慢慢做。收据发没发出去，是另一回事。
 - 必讲：
   - 顺序：验签名，存，回 200，再做。
   - 重复分两种：编号一样；编号不一样，可是种类和收款编号都一样。Stripe 的文档两种都提到了。
   - 做的时候，先把单子改成付了，再发收据。收据发不出去，写一行日志，请阿宁去问电话。
+  - 有一笔付了，可是找不到是哪张单子的，不能当作做完就算了。在 `events.json` 里给它做个记号，再写一行日志，请人去查。
   - 一次只做一件，不然三个请求一起来，又会各发一张。
 - 提示：① “做完了”记在哪里？ ② 三个一样的通知同时到，第二个来的时候，第一个存好了吗？ ③ 测试怎么知道是先回的话？把发收据的时间调成半秒，回话以后马上去数收据。
 - 过关前问：为什么存在文件里，不放在一个数组里？
@@ -419,7 +420,7 @@ npm run tell c1 old        十分钟以前签好的
 
 **第 4 步**
 - 做法：`npm run tell c1`，看到 200 以后，三秒之内停掉服务器，再 `npm start`，等三秒，看 `data/receipts.log`。开的时候要记得把没做完的接着做。
-- 必讲：要是正好停在“收据发出去了、还没划掉”的那一下，重开以后会多发一张。这里做得到的是一件都不漏，偶尔多一张。真的不能多的事，要请对方也认一个编号，像付款那次一样。
+- 必讲：要是正好停在“收据发出去了、还没划掉”的那一下，重开以后会多发一张。这里做得到的是，存下来的通知一件都不丢，停在半路的收据会补发，偶尔多一张。发的时候就报错的，像王阿姨那张，只有日志里一行，要人去补。真的不能多的事，要请对方也认一个编号，像付款那次一样。
 - 你扮小禾：“不用记什么编号吧，进来先看单子，已经付了就直接回，一行就够。”
 - 必讲：他对了一半。编号换了、说的还是同一笔，光记编号拦不住，看单子就拦得住。可是三个通知挤在一起来，第一个还没改完单子，后面两个看见的都是没付。
 - 请他在第一步的旧代码里试：在 `await sendReceipt` 前面加一行，付了就直接回，再 `npm run tell c2`，还是会多。
@@ -465,7 +466,7 @@ import { sendReceipt } from './receipt.ts';
 import { signed } from './signature.ts';
 import { openList, type Repair } from './store.ts';
 
-type Event = { id: string; type: string; data: { checkout: string }; done?: boolean };
+type Event = { id: string; type: string; data: { checkout: string }; done?: boolean; unmatched?: boolean }; // unmatched 是收了钱、对不上单子的，留着待查
 
 // folder 里要有 data；secret 是和收款公司约好的暗号；seconds 是发一张收据要几秒
 export function createApp(folder: string, { secret, seconds }: { secret: string; seconds?: number }) {
@@ -486,7 +487,9 @@ export function createApp(folder: string, { secret, seconds }: { secret: string;
         repairs.save(repairs.all().map((r) => (r.id === repair.id ? { ...r, paid: true } : r)));
         await sendReceipt(repair, receipts, seconds).catch((error) => console.error('收据没发出去：' + error.message));
       }
-      events.save(events.all().map((e) => (e.id === id ? { ...e, done: true } : e)));
+      const unmatched = type === 'checkout.paid' && !repair;
+      if (unmatched) console.error('收了钱，对不上单子，请人查：' + data.checkout);
+      events.save(events.all().map((e) => (e.id === id ? { ...e, done: true, unmatched } : e)));
     }
     busy = false;
   }
