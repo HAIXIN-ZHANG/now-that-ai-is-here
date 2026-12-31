@@ -1,0 +1,37 @@
+{
+  "category": "short-stories",
+  "tags": [
+    "fantasy",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "另一只袜子"
+  },
+  "line": {
+    "zh": "它在失物招领箱里躺着，坚持说自己没有丢，丢的是家里那一只。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与世界",
+      "en": "Jar & Prince Explore the World"
+    },
+    "year": 2026
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2026-12-31",
+      "latestChapter": "2026-12-31"
+    }
+  }
+}

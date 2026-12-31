@@ -17,7 +17,7 @@ test.use({ viewport: phone });
 test('a reader finds a topic, copies its prompt, ticks a goal and finds it ticked later', { tag: ['@smoke', '@safari'] }, async ({ page }) => {
   await recordCopy(page);
   await open(page, '/zh/practice/');
-  await page.getByRole('link', { name: 'Git 和 GitHub', exact: true }).click();
+  await page.getByRole('link', { name: /^Git 和 GitHub \d+ 个/ }).click();
   await page.getByRole('link', { name: /撤回还没提交的改动/ }).click();
   await expect(page).toHaveURL(at(undo));
   await page.getByRole('button', { name: '复制 prompt' }).click();
@@ -112,6 +112,20 @@ test('what the reader already knows moves the suggested next topic everywhere', 
   await open(page, '/zh/practice/');
   await resume(page).click();
   await expect(page).toHaveURL(at('/zh/practice/course-signup/git-07-remote/'));
+});
+
+test('the front page shows one field of lists at a time, and Back returns to it', async ({ page }) => {
+  await open(page, '/zh/practice/');
+  const field = (name: string) => page.getByRole('tab', { name: new RegExp('^' + name) }), list = page.getByRole('link', { name: /^SQL 和 Postgres \d+ 个 问错了/ });
+  await expect(field('通用基础')).toHaveAttribute('aria-selected', 'true');
+  await expect(list).toBeHidden();
+  await field('数据库').click();
+  await expect(list).toBeVisible();
+  await list.click();
+  await expect(page).toHaveURL(at('/zh/practice/sql-and-postgres/'));
+  await page.goBack();
+  await expect(field('数据库')).toHaveAttribute('aria-selected', 'true');
+  await expect(list).toBeVisible();
 });
 
 test('an English reader keeps the place and the ticks from version 1, and goes on to version 2', async ({ page }) => {

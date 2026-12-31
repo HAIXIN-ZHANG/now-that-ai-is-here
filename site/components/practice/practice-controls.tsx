@@ -10,7 +10,6 @@ import { CopyButton, type CopyButtonProps } from '../ui/copy-button.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
 import { PrimaryLink } from '../ui/primary-link.tsx';
 import { TextLink } from '../ui/text-link.tsx';
-import { useWide } from '../ui/use-wide.ts';
 import { PracticePicture } from './practice-picture.tsx';
 import { firstUnknown, mark, moveOn, rememberPlace, topicOf, usePractice } from './practice-progress.ts';
 
@@ -109,13 +108,6 @@ export function ProjectAction({ places, locale }: { places: readonly (PracticePl
   const started = at >= 0 || places.some(place => known.includes(topicOf(place.id)));
   const { goOn, start } = practiceWords[locale].project;
   return <PrimaryLink href={next.href}>{(started ? goOn : start)(next.position)}</PrimaryLink>;
-}
-
-/** One field and its lists: open in columns, and folded on phones. */
-export function PracticeField({ name, state, open, children }: { name: string; state: string; open: boolean; children: ReactNode }) {
-  const heading = <><h3>{name}</h3><small>{state}</small></>;
-  return useWide() ? <section><div className="practice-field-name">{heading}</div>{children}</section>
-    : <details open={open}><summary className="practice-field-name">{heading}</summary>{children}</details>;
 }
 
 export function PracticePanel({ places, locale }: { places: readonly PracticePlace[]; locale: PracticeLocale }) {

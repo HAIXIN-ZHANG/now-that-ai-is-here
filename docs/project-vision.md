@@ -14,7 +14,7 @@ The author set this line on 27 December 2026 ([PDR-005](decisions/pdr-005-projec
 | --- | --- | --- |
 | Understand it · 看懂它 | The three books | Published in the editions each book lists |
 | Put it to use · 用起来 | 动手做, for people starting out | Published in Chinese. Topics without a prompt are marked 还没写. |
-| Something you want to do · 做自己想做的事 | 随便写, the author's fiction and other writing | Planned and unpublished. The site does not mention it. |
+| Something you want to do · 做自己想做的事 | 随便写, the author's fiction and other writing | Open in Chinese since 31 December 2026, with three short books and a serial novel. |
 
 ## From three books to a place to learn
 
@@ -100,5 +100,5 @@ The [PRD](product/volume-one-public-edition.md) holds the next edition's require
 - Look after what is published. Fewer topics that still work are better than many that have gone out of date.
 - Do not invent readers, traffic, clients, outcomes or income. Professional visibility may follow; it is not promised.
 - AI assists with research, drafting and revision. The author decides, checks and is responsible. This is stated openly in the preface.
-- Licences: code under [MIT](../LICENSE) and original prose and diagrams under [CC BY-SA 4.0](../LICENSE-CONTENT.md). Third-party rights are checked case by case.
+- Licences: code under [MIT](../LICENSE) and original prose and diagrams under [CC BY-SA 4.0](../LICENSE-CONTENT.md), except the shelf books, which name their own terms. Third-party rights are checked case by case.
 - Formal publishing, paid editions and commercial trials are considered only after the revised edition has readers, as a separate decision.

@@ -1,0 +1,37 @@
+{
+  "category": "short-stories",
+  "tags": [
+    "work-life",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "猫猫自述"
+  },
+  "line": {
+    "zh": "一名在岗六年的职工口述单位近况。译文由译者添了些字，酬金按原文计。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与世界",
+      "en": "Jar & Prince Explore the World"
+    },
+    "year": 2026
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2026-12-31",
+      "latestChapter": "2026-12-31"
+    }
+  }
+}
