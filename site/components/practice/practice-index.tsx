@@ -14,7 +14,7 @@ import { SeriesPage } from '../series-page.tsx';
 import { TextLink } from '../ui/text-link.tsx';
 import { monthAndDay, UpdateChange } from '../updates/update-text.tsx';
 import { OpenProject, PracticeField, ResumePractice } from './practice-controls.tsx';
-import { PracticePicture } from './practice-picture.tsx';
+import { OpeningPicture } from './opening-picture.tsx';
 import { SignUpPreview } from './sign-up-preview.tsx';
 
 type InLocale = { locale: PracticeLocale };
@@ -140,7 +140,7 @@ export function PracticeIndex({ locale }: InLocale) {
       {frontDoor ? <ProjectStages /> : <section aria-labelledby="directions">
         <h2 id="directions">{words.hasDirection}</h2>
         <ul className="practice-directions">{directions.map(({ model, name, links }) => <li key={name}>
-          <PracticePicture model={model} />
+          <OpeningPicture model={model} className="opening-picture" />
           <h3>{name}</h3>
           <p>{links.map(({ href, label }) => <TextLink key={href} href={href} label={`${name} · ${label}`}>{label}</TextLink>)}</p>
         </li>)}</ul>

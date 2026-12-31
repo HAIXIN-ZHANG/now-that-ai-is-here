@@ -1,12 +1,12 @@
 'use client';
 
 import { Fragment } from 'react';
-import Link from 'next/link';
 import { bookCatalog, bookScope, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { BookOutline, OutlineButton, useBookOutline } from '../reading/book-outline.tsx';
+import { coverPassage } from '../reading/cover-passage.tsx';
 import { RecoveredSectionLink } from '../reading/continue-reading.tsx';
 import { PlaceNotices, usePlace, type ShelfItem } from '../reading/shelf-cards.tsx';
 import { useHeldStart } from '../ui/use-held-start.ts';
@@ -14,7 +14,7 @@ import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 
 const hooks: Record<Locale, Record<CatalogueId, readonly string[]>> = {
   zh: {
-    work: ['页面说「报名成功」，', '明天点名时，老师能找到你吗？'],
+    work: ['页面说“报名成功”，', '明天点名时，老师能找到你吗？'],
     life: ['猫身上多了个小疙瘩，', '我怎么今年才摸到？'],
     guide: ['三张首页摆在眼前，', '哪些事得自己拿主意？'],
   },
@@ -39,7 +39,7 @@ function StartReading({ item, title, locale }: { item: ShelfItem; title: string;
   </>;
 }
 
-/** The three books, each with its cover, one way in and its outline in place. A book without this language keeps its cover and its words. */
+/** The three books. A title loads its page afresh, so that the browser can carry the cover across. Each has its cover, one way in and its outline in place. A book without this language keeps its cover and its words. */
 export function ReadingShelf({ items, locale }: { items: ShelfItem[]; locale: Locale }) {
   const outline = useBookOutline();
   return <nav id="books" className="landing-books" aria-label={locale === 'zh' ? '三本书' : 'Three books'}>
@@ -50,9 +50,9 @@ export function ReadingShelf({ items, locale }: { items: ShelfItem[]; locale: Lo
       const open = outline.shown === id;
       return <li key={id} data-edition={id} aria-label={title} onKeyDown={outline.closeOnEscape(id)}>
         <div className="landing-book" data-arrive="">
-          <span className="landing-cover"><span><ReaderBookCover book={id} locale={locale} /></span></span>
+          <span className="landing-cover"><span style={coverPassage(id)}><ReaderBookCover book={id} locale={locale} /></span></span>
           <small>{bookScope(id, locale)}</small>
-          <h3>{home ? <Link prefetch={false} href={home}>{name}</Link> : name}</h3>
+          <h3>{home ? <a href={withBasePath(home, process.env.NEXT_PUBLIC_BASE_PATH)}>{name}</a> : name}</h3>
           <p>{hooks[locale][id].map(line => <span key={line}>{line}</span>)}</p>
           {home && <div className="landing-actions">
             <StartReading item={item} title={title} locale={locale} />

@@ -27,7 +27,7 @@ export const bookPage = defineRecipe({
     },
     // On a phone the place to go on from comes before the picture and the opening line.
     [phone]: { '& .book-hero:has(.resume-card)': { '& .book-front': { width: 'min(140px, 100%)' }, '& blockquote': { display: 'none' } } },
-    '& .book-text': { minWidth: 0, [wide]: { paddingTop: '28px' } },
+    '& .book-text': { minWidth: 0, viewTransitionName: 'book-words', [wide]: { paddingTop: '28px' } },
     '& .book-facts': { color: muted, font: uiFont('label', 1.43, 500) },
     '& h1': {
       textStyle: 'work-title', marginTop: '14px', '& > span': { display: 'inline-block' }, '&[data-reading-font]': { fontFamily: 'var(--serif)' },
