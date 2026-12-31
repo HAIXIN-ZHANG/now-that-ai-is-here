@@ -856,6 +856,38 @@
           }
         ]
       }
+    },
+    {
+      "slug": "job-hunting",
+      "name": "准备找工作",
+      "note": "正在投，或者快要开始投",
+      "lists": [
+        "git-and-github",
+        "ways-of-working",
+        "work-tickets",
+        "system-design",
+        "find-a-job"
+      ],
+      "overview": {
+        "line": "人家问，这段为什么这样写？你答得上来。",
+        "stages": [
+          {
+            "name": "做过的，拿得出来",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "先像上班一样做几件",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "name": "坐下来，讲得清楚",
+            "start": 4,
+            "end": 5
+          }
+        ]
+      }
     }
   ],
   "lists": [
@@ -1468,6 +1500,93 @@
           "title": "接手一个陌生项目，先看哪里",
           "level": "intermediate",
           "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "find-a-job",
+      "name": "在找工作",
+      "field": "通用基础",
+      "overview": {
+        "line": "纸上那几行字，写的人和看的人，想的常常不是一回事。",
+        "stages": [
+          {
+            "name": "投出去之前",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "坐下来聊",
+            "start": 4,
+            "end": 8
+          },
+          {
+            "name": "有了回音，和没有回音",
+            "start": 9,
+            "end": 10
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "find-a-job-read-the-ad",
+          "title": "看懂一份招聘启事",
+          "level": "beginner",
+          "advice": "first"
+        },
+        {
+          "id": "find-a-job-one-line-of-a-resume",
+          "title": "简历上的一行",
+          "level": "beginner",
+          "advice": "first"
+        },
+        {
+          "id": "find-a-job-something-to-show",
+          "title": "作品：让人三分钟看得懂",
+          "level": "beginner",
+          "advice": "common"
+        },
+        {
+          "id": "find-a-job-three-minutes-about-your-project",
+          "title": "讲自己的项目：三分钟，再加三个“为什么”",
+          "level": "beginner",
+          "advice": "first"
+        },
+        {
+          "id": "find-a-job-think-out-loud",
+          "title": "一道题，边想边说",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "find-a-job-read-code-while-they-watch",
+          "title": "有人看着，读一段没见过的代码",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "find-a-job-the-take-home",
+          "title": "带回家做的作业：三个钟头，做到哪儿停",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "find-a-job-tell-me-about-a-time",
+          "title": "“讲一次你……”：先存五件真事",
+          "level": "beginner",
+          "advice": "common"
+        },
+        {
+          "id": "find-a-job-read-the-offer",
+          "title": "看懂一份 offer",
+          "level": "beginner",
+          "advice": "later"
+        },
+        {
+          "id": "find-a-job-twenty-and-no-reply",
+          "title": "投了二十份，没有回音",
+          "level": "beginner",
+          "advice": "later"
         }
       ]
     },
