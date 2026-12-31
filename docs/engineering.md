@@ -45,10 +45,10 @@ A layer may import from the ones above it in this table, never from the ones bel
 **A second language is content and one record.** Every page, link, search result and check reads the register, so nothing opens until the record changes (**checked**), and then the whole edition must be there. For the English edition of the guide:
 
 1. Put the 21 texts in `book/editions/guide/en/`, `00.md` to `20.md`, and the two notes in `book/editions/about/`: `guide-en.md` and `guide-en-known-issues.md`.
-2. List them in `index.json`: one row in `books`, 21 in `entries` and two in `about`. Each text keeps the slug, kind, number, part and `draft` of the Chinese one, and has its own title, part title and label: Preface, Chapter 1 to 19, Afterword. Rows for an unregistered language are ignored.
+2. List them in `index.json`: one row in `books`, 21 in `entries` and two in `about`. Each text keeps the slug, kind, number, part and `draft` of the Chinese one, and has its own title, part title and label: Preface, Chapter 1 to 19, Afterword. Rows for an unregistered language are ignored, so the texts can arrive in batches while the site stays as it is (**checked**). List each file in the same change: a test refuses a file without a row. A registered edition with a piece missing stops the build (**checked**).
 3. In `works.ts`, move the title and cover from `named.en` to `editions.en`, and add its short name, `scope`, `status` and `stage`.
 4. `drafts` in the same record names the texts that open with a draft notice, in every language. When a text is reviewed, remove it there and in both languages' rows.
-5. Correct the places that say there is no such edition: `guide-zh-known-issues.md` and `README.md`. An update note in `published-log.ts` is optional. Then add the edition to `lasting` in `public-smoke.ts`, which keeps it from disappearing later.
+5. Correct the places that say there is no such edition: `guide-zh-known-issues.md`, `README.md`, `reader-roadmap.md`, `roadmap.md` and the comment in `share-images.ts`. Without an update note in `published-log.ts` the edition’s own update page says “No updates yet”. The table of all updates needs a row of its own, by hand, in `all-updates.ts`. Then add the edition to `lasting` in `public-smoke.ts`, which keeps it from disappearing later.
 
 A work opens in the shared reader below `/books/`. Another address or a new section page needs its own route and an accepted design first.
 
