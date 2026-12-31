@@ -147,11 +147,19 @@ resource "docker_container" "web" {
 First see whether anything in Docker already has these names:
 
 ```bash
-docker ps -a --filter name=courts-hand
-docker volume ls --filter name=courts-hand
+D=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+case "$D" in
+  unix://*|npipe://*)
+    unset DOCKER_CONTEXT; export DOCKER_HOST="$D"
+    docker ps -a --filter name=courts-hand
+    docker volume ls --filter name=courts-hand ;;
+  *) echo "Stop. Docker is not on this computer: $D" ;;
+esac
 ```
 
-Only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-hand` to another word in `main.tf` and everything below, such as `courts-hand2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+Docker can be connected to some other computer. This first makes sure it's yours, and then has Terraform use the same one, so that you don't check in one place and destroy in another. If it says “Stop”, don't go on until you know whose it is. Run it again in every new terminal, and before you destroy things at the end. By then you should see only what was made this time.
+
+The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-hand` to another word in `main.tf` and everything below, such as `courts-hand2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
 
 Then run `terraform init` and `terraform apply`, and open `http://localhost:3330/book` once.
 
@@ -207,7 +215,7 @@ Checking for drift automatically, looking up the activity records in a cloud (th
 
 ### Clean-up
 
-It costs nothing, but the container's still running. In `courts-hand`, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. It didn't make `courts-hand-extra`, so it won't destroy it. Run `docker volume ls --filter label=practice=courts-hand` first. If it's in there, it was made this time, so run `docker volume rm courts-hand-extra` yourself. If it isn't, leave it alone. It's done when there's no `courts-hand` in `docker ps -a` or `docker volume ls`.
+It costs nothing, but the container's still running. In `courts-hand`, run the Docker check from the beginning again. If it doesn't say “Stop”, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. It didn't make `courts-hand-extra`, so it won't destroy it. Run `docker volume ls --filter label=practice=courts-hand` first. If it's in there, it was made this time, so run `docker volume rm courts-hand-extra` yourself. If it isn't, leave it alone. It's done when there's no `courts-hand` in `docker ps -a` or `docker volume ls`.
 
 ### Tutor notes and answer key (for the AI only)
 

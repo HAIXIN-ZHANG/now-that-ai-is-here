@@ -10,9 +10,10 @@ export const pageColumn = defineRecipe({
     width: 'min(100% - 44px, 760px)', marginInline: 'auto', paddingBlock: '8px 48px', overflowWrap: 'anywhere',
     '& .page-back': {
       display: 'inline-flex', alignItems: 'center', gap: '.3em', color: 'token(colors.fg.link)',
-      font: uiFont('subhead', 1.45, 500), ...textLink,
+      font: '500 1rem/1.5 token(fonts.ui)', ...textLink,
     },
-    '& h1': { margin: 0, font: '700 2rem/1.375 token(fonts.ui)', letterSpacing: 0, textWrap: 'balance' },
+    // Any words can stand here, so the title takes the reading serif, which every device has, and not the bundled subset.
+    '& h1': { margin: 0, font: '700 1.75rem/1.36 token(fonts.readingChinese)', letterSpacing: 0, textWrap: 'balance' }, '&:lang(en) h1': { fontFamily: 'token(fonts.readingEnglish)' },
     '@media (min-width: 768px)': { paddingBlock: '28px 64px', '& h1': { fontSize: '2.25rem' } },
   },
 });

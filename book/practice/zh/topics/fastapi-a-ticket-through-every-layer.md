@@ -117,7 +117,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlmodel import Session, create_engine
 
-engine = create_engine(os.environ.get("DATABASE_URL", "sqlite:///school.db"))
+engine = create_engine(os.environ.get("SCHOOL_DB", "sqlite:///school.db"))
 
 
 def get_session():
@@ -279,7 +279,7 @@ import os
 import tempfile
 
 # 测试用自己的库和自己的密钥，写在最前面，后面导入的程序才看得到。
-os.environ["DATABASE_URL"] = "sqlite:///" + tempfile.mkdtemp() + "/test.db"
+os.environ["SCHOOL_DB"] = "sqlite:///" + tempfile.mkdtemp() + "/test.db"
 os.environ["TEACHER_KEY"] = "test-key"
 
 import pytest

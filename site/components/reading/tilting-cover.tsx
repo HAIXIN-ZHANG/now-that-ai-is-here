@@ -4,6 +4,7 @@ import type { PointerEvent } from 'react';
 import type { CatalogueId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
+import { coverPassage } from './passages.ts';
 
 // Measure the stationary wrapper. Measuring the rotating image would feed its
 // changing bounding box back into the next pointer event.
@@ -23,7 +24,7 @@ export function TiltingCover({ book, locale }: { book: CatalogueId; locale: Loca
   function reset(event: PointerEvent<HTMLDivElement>) {
     delete event.currentTarget.dataset.turning;
   }
-  return <div className="tilting-cover" aria-hidden="true" onPointerMove={follow} onPointerDown={follow}
+  return <div className="tilting-cover" style={coverPassage(book)} aria-hidden="true" onPointerMove={follow} onPointerDown={follow}
     onPointerLeave={reset} onPointerCancel={reset} onPointerUp={event => {
       if (event.pointerType !== 'mouse') reset(event);
     }}>

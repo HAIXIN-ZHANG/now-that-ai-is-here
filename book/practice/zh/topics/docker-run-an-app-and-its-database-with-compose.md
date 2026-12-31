@@ -348,12 +348,12 @@ CMD ["node", "server.js"]
 
   ```bash
   docker compose ls -a --filter name=signup-together
-  docker compose ps -a
+  docker compose -p signup-together ps -a
   docker volume ls --filter label=com.docker.compose.project=signup-together
   ```
 
   第一张表里的路径是自己这个文件夹，第二张只有 `api` 和 `db`，第三张是空的，或者只有这一套的。没起过名字的数据卷不会出现在这里，第 3 步会讲。
-- 三张都认得，再敲 `docker compose down -v`。`-v` 会删掉这一套的数据，现在还没有要留的。
+- 三张都认得，再敲 `docker compose -p signup-together down -v`。`-v` 会删掉这一套的数据，现在还没有要留的。
 - 必讲：开了，不等于能用。`healthcheck` 隔一会儿问一次，`condition: service_healthy` 等到它说能，再开应用。
 - 参考写法，加在 `db` 下面和 `api` 下面：
 
@@ -392,7 +392,7 @@ CMD ["node", "server.js"]
 
 **第 4 步**
 - 先跑 `docker system df`，抄下四行。再看一遍第 2 步那三张表，认不出来或者报错，就停。
-- 三张都认得，再收自己这份：`docker compose down -v --rmi local`，容器、网络、起了名字的数据卷，还有自己做的镜像，都会没。
+- 三张都认得，再收自己这份：`docker compose -p signup-together down -v --rmi local`，容器、网络、起了名字的数据卷，还有自己做的镜像，都会没。
 - 必讲：第 3 步没起名字的那几次，留下了没人认领的数据卷，名字是一长串字母数字，`down` 不会替你收。
 - 提示：① 单子上抄了哪几个？ ② 一个一个 `docker volume rm`，后面写单子上的名字。 ③ 说没有这个数据卷，是 `down -v` 已经收走了，划掉就行。
 - `docker volume ls` 里比开头多出来的，不一定是这次的，别的项目这会儿也可能在建。单子上没有的，不删。

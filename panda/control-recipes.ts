@@ -1,11 +1,20 @@
 import { defineRecipe } from '@pandacss/dev';
-import { cardRow, colourChange, currentTint, elevation, hairline, motion, phone, pointer, reach, ringInside, sheen, size, textLink, tinted, touch, uiFont } from './foundations.ts';
+import { cardRow, colourChange, currentTint, easing, elevation, hairline, motion, phone, pointer, reach, ringInside, sheen, size, textLink, tinted, touch, uiFont } from './foundations.ts';
+
+// Drawn in front of the words once a prompt is copied.
+const copiedTick = {
+  '& .copied-tick': {
+    flex: 'none', marginInlineEnd: '6px', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
+    [motion]: { '& path': { strokeDasharray: 1, animation: 'copied-tick 200ms ease-out' } },
+  },
+} as const;
 
 // Buttons and rows shared by every page. Each recipe belongs to one component in site/components/ui.
 // Both capsules: 40px for a mouse, 44px for a finger, and pressing makes them a little smaller. Nothing moves on hover.
 const button = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', minHeight: size.button, padding: '4px 20px', border: 0, borderRadius: 'token(radii.full)',
   font: '600 token(fontSizes.ui.button)/1.375 token(fonts.ui)', textAlign: 'center', textDecoration: 'none', cursor: 'pointer',
+  ...copiedTick,
   transition: colourChange,
   [motion]: { transition: `${colourChange}, transform 80ms ease-out`, '&:active': { transform: 'scale(.98)' } },
   '@media (forced-colors: active)': { border: '1px solid ButtonText' },
@@ -40,7 +49,7 @@ export const textAction = defineRecipe({
   className: 'text-action',
   base: {
     display: 'inline-flex', alignItems: 'center', gap: '.3em', padding: 0, border: 0, background: 'none',
-    color: 'token(colors.fg.link)', textAlign: 'start', cursor: 'pointer', font: uiFont('subhead', 1.45, 500), ...textLink,
+    color: 'token(colors.fg.link)', textAlign: 'start', cursor: 'pointer', font: uiFont('subhead', 1.45, 500), ...textLink, ...copiedTick,
   },
 });
 
@@ -68,6 +77,10 @@ export const checkBox = defineRecipe({
       '&:checked::before': {
         content: '""', width: '10px', height: '5px', marginTop: '-3px', rotate: '-45deg',
         borderInlineStart: '2px solid token(colors.onAccent)', borderBlockEnd: '2px solid token(colors.onAccent)',
+      },
+      [motion]: {
+        '&:active': { scale: '.96' },
+        '&[data-now=on]': { animation: `check-box-fill 300ms ${easing.settle}`, '&::before': { animation: 'tick-draw 180ms 90ms ease-out backwards' } },
       },
       '@media (forced-colors: active)': { appearance: 'auto' },
     },
@@ -131,6 +144,8 @@ export const rowList = defineRecipe({
       // The tint is the whole row's, also where a control of its own stands at the end.
       transition: colourChange, [pointer]: { '&:has(> a.row:hover:not(:active))': { background: 'token(colors.state.hover)' } }, '&:has(> a.row:active)': { background: 'token(colors.state.pressed)' },
       '&:first-child': { borderTop: 0 },
+      // The row keeps a faint tint for a moment after its tick.
+      [motion]: { '&:has(> .check-box input[data-now=on])': { animation: 'row-ticked 1.2s ease-out' } },
     },
     '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
     '& .row': {

@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { modelFrame } from '../practice/practice-picture.tsx';
+import { modelFrame } from './practice-picture.tsx';
 import { swingTowards, type Swing } from './spring.ts';
 
 // A sheet stacks these from closed to open.
@@ -51,17 +51,18 @@ function sheetPlayer(canvas: HTMLCanvasElement, pen: CanvasRenderingContext2D, s
 }
 
 /**
- * Opens a direction's model while the reader points at it, reaches it with the keyboard or presses it.
+ * Opens a direction's model while the reader points at the link or list item it stands in, reaches it with the keyboard or presses it.
  * The frames load only near the model and only when motion is welcome. Without them the still image remains.
  */
-export function useOpeningModel(link: RefObject<HTMLElement | null>, canvas: RefObject<HTMLCanvasElement | null>, source: string) {
+export function useOpeningModel(canvas: RefObject<HTMLCanvasElement | null>, source: string) {
   useEffect(() => {
-    const target = link.current, surface = canvas.current, pen = surface?.getContext('2d');
+    const surface = canvas.current, target = surface?.closest('a, li'), pen = surface?.getContext('2d');
     if (!target || !surface || !pen || !('IntersectionObserver' in window)) return;
     const sheet = new Image(), events = new AbortController(), { signal } = events;
     const player = sheetPlayer(surface, pen, sheet);
     let ready = false, wanted = false, pointed = false, seen = false, settling: number | undefined;
 
+    const keyboardIsHere = () => target.matches(':focus-visible, :has(:focus-visible)');
     const moveTo = (open: boolean) => {
       wanted = open;
       if (ready && motionAllowed()) player.moveTo(open ? 1 : 0);
@@ -84,14 +85,16 @@ export function useOpeningModel(link: RefObject<HTMLElement | null>, canvas: Ref
       arrival.disconnect();
       settling = window.setTimeout(() => { if (!wanted) moveTo(false); }, 420);
     }, { threshold: [0, 0.55] });
-    near.observe(target);
+    near.observe(surface); // Where the picture is hidden, nothing loads.
     arrival.observe(surface);
 
-    target.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') moveTo(pointed = true); }, { signal });
-    target.addEventListener('pointerdown', event => { if (event.pointerType !== 'mouse') moveTo(true); }, { signal });
-    target.addEventListener('pointerleave', () => { pointed = false; moveTo(target.matches(':focus-visible')); }, { signal });
-    target.addEventListener('focus', () => { if (target.matches(':focus-visible')) moveTo(true); }, { signal });
-    target.addEventListener('blur', () => moveTo(pointed), { signal });
+    const on = (type: string, act: (mouse: boolean) => void) =>
+      target.addEventListener(type, event => act((event as PointerEvent).pointerType === 'mouse'), { signal });
+    on('pointerenter', mouse => { if (mouse) moveTo(pointed = true); });
+    on('pointerdown', mouse => { if (!mouse) moveTo(true); });
+    on('pointerleave', () => { pointed = false; moveTo(keyboardIsHere()); });
+    on('focusin', () => { if (keyboardIsHere()) moveTo(true); });
+    on('focusout', () => moveTo(pointed));
     matchMedia(calm).addEventListener('change', event => { if (event.matches) player.showStill(); }, { signal });
     return () => {
       events.abort();
@@ -100,5 +103,5 @@ export function useOpeningModel(link: RefObject<HTMLElement | null>, canvas: Ref
       window.clearTimeout(settling);
       player.showStill();
     };
-  }, [link, canvas, source]);
+  }, [canvas, source]);
 }

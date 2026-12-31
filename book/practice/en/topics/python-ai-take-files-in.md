@@ -226,6 +226,7 @@ put("app/__init__.py", "")
 put("app/settings.py", r'''
 from typing import Literal, Self
 
+from dotenv import dotenv_values
 from pydantic import DirectoryPath, SecretStr, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -250,9 +251,13 @@ class Settings(BaseSettings):
 
 def load_settings() -> Settings:
     try:
-        return Settings()
+        settings = Settings()
     except ValidationError as error:
         raise SystemExit(f"The settings are wrong, so it has not started.\n{error}") from None
+    # A variable of the same name left in the terminal overrides .env, and may point at somebody else's database
+    if settings.database_url.get_secret_value() != dotenv_values(".env").get("DATABASE_URL"):
+        raise SystemExit("It has not started. DATABASE_URL is not the one in .env. It was left over in this terminal.\nType unset DATABASE_URL and try again. If there is no .env yet, cp .env.example .env first.")
+    return settings
 ''')
 put("app/model.py", r'''
 import re
@@ -431,6 +436,8 @@ SERVER = make_url(
 
 
 def on_server(words: str) -> None:
+    if SERVER.host not in ("127.0.0.1", "localhost"):
+        pytest.exit("Nothing was touched. TEST_DATABASE_URL points at another computer. See where it goes first.", returncode=2)
     with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
         db.execute(text(words))
 
@@ -459,6 +466,16 @@ commit("Hana", "2026-12-10", "Set up Alembic and a database for the tests", "The
 git("tag", "start")
 print("Done. Go in and have a look: cd docs-assistant")
 ```
+
+This set is called `docs-assistant-2`, and the database's volume is named after it. A variable left over in the terminal overrides what's in the files and doesn't mention it. Look before you start:
+
+```bash
+env | cut -d= -f1 | grep -E '^(DATABASE_URL|TEST_DATABASE_URL|COMPOSE_)'
+docker compose ls -a --filter name=docs-assistant-2
+docker volume ls --filter name=docs-assistant-2
+```
+
+The first line prints only names and no values. `unset` each one it prints, and check again in every new terminal. Only go on if the two tables are empty. If you get an error, stop and sort that out first. If there's something there, change `name: docs-assistant-2` in `make_docs_assistant.py` to another name and look again. Don't carry on with what's there, and don't remove it.
 
 Run `uv run make_docs_assistant.py`, and then go in and start it up:
 
@@ -508,7 +525,7 @@ How to cut up long files (see "Split documents into chunks"), getting text out o
 
 ### Cleaning up
 
-Stop the service and type `docker compose down`. Everything's in the files, so the database can be loaded again at any time. If I don't want any of it, `docker compose down -v` in this folder only deletes this project's own database.
+Stop the service and type `docker compose down`. Everything's in the files, so the database can be loaded again at any time. If I don't want any of it, `docker compose -p docs-assistant-2 down -v` in this folder only deletes this set's own database. If I changed the name at the start, it changes after `-p` too.
 
 ### Tutor notes and answer key (for the AI only)
 

@@ -46,6 +46,19 @@ test('each book opens from the home page, and its cover page opens the first tex
   }
 });
 
+test('a pressed cover travels to its book’s page and back', async ({ page }) => {
+  await page.addInitScript(() => addEventListener('pagereveal', event => { document.documentElement.dataset.carried = String(!!event.viewTransition); }));
+  for (const id of ['work', 'life', 'guide'] as const) {
+    await open(page, '/zh/');
+    await book(page, id).locator('h3 a').click();
+    await expect(page.locator('.book-hero')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-carried', 'true');
+    await page.locator('.page-back').click();
+    await expect(page.locator('#books')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-carried', 'true');
+  }
+});
+
 test('the way to the books ends with a reading button in view', async ({ page }) => {
   for (const [home, name] of [['/zh/', '慢慢读'], ['/', 'Books']] as const) for (const size of [computer, phone]) {
     await page.setViewportSize(size);

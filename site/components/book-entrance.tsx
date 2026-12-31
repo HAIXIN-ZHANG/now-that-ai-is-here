@@ -1,6 +1,7 @@
 import { SeriesPage } from './series-page.tsx';
 import Link from 'next/link';
 import { bookCatalog, bookRoot, bookScope, bookShortName, hasEdition, openEdition, readingRoot, type CatalogueId } from '../config/books.ts';
+import { withBasePath } from '../config/deployment.ts';
 import { bookSelectionPath, localePath, type Locale } from '../config/i18n.ts';
 import { homeText, readingMetadata } from '../config/page-metadata.ts';
 import { sectionName } from '../config/site-sections.ts';
@@ -20,6 +21,7 @@ import { PracticePanel } from './practice/practice-controls.tsx';
 import { ReaderLandingHeader } from './reader-landing-header.tsx';
 import { StartBook } from './reading/start-book.tsx';
 import { StudyRoutes } from './reading/study-routes.tsx';
+import { CoverPassage } from './reading/cover-passage.tsx';
 import { TiltingCover } from './reading/tilting-cover.tsx';
 import { StructuredData } from './structured-data.tsx';
 import { BackLink } from './ui/back-link.tsx';
@@ -72,10 +74,11 @@ export async function BookEntrance({ locale, current }: { locale: Locale; curren
   const translated = hasEdition(current, other), root = bookRoot(current, locale), name = bookShortName(current, locale);
   const aboutTitle = zh ? '关于这一版' : 'About this edition';
   return <SeriesPage className={bookPage()} locale={locale} bookId={current}>
+    <CoverPassage locale={locale} />
     <StructuredData data={bookData(current, locale)} />
     <ReaderLandingHeader locale={locale} bookId={current} language={translated ? openEdition(current, other).home : undefined} />
     <BookPage locale={locale} title={title} line={line}
-      back={<BackLink href={bookSelectionPath(locale)}>{sectionName('books', locale)}</BackLink>}
+      back={<BackLink native href={withBasePath(bookSelectionPath(locale), process.env.NEXT_PUBLIC_BASE_PATH)}>{sectionName('books', locale)}</BackLink>}
       cover={<TiltingCover book={current} locale={locale} />}
       facts={name + ' · ' + bookLanguages(locale, translated)}
       start={<StartBook item={{ id: current, chapters: texts.map(readingLocator) }} locale={locale} contents={readingRoot(current, locale)} />}

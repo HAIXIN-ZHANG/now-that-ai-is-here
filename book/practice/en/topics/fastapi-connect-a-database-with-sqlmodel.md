@@ -320,10 +320,10 @@ uv run python -c 'import psycopg; c = psycopg.connect(); print(c.info.host, c.in
 Only go on if the name is the database that was just made and there are 0 tables in it. If it can't connect, the name's wrong or there are tables already, stop. There may be more than one Postgres on the computer, with `createdb` going into one and Python connecting to another. When it's all right, start it in the same terminal:
 
 ```bash
-DATABASE_URL=postgresql+psycopg:// uv run fastapi dev school.py
+SIGNUPS_DB=postgresql+psycopg:// uv run fastapi dev school.py
 ```
 
-The essential point: there's nothing in the address, so `psycopg` looks at the environment variables `PGHOST`, `PGDATABASE` and `PGPASSWORD`. Only one line of the code changes: `create_engine(os.environ.get("DATABASE_URL", "sqlite:///signups.db"), echo=True)`. Another: wherever you list signups there has to be an `order_by`. Without it, in Postgres a row that's been changed often moves to the end, and SQLite doesn't show that. Stop the other server before the rush, as both want 8000.
+The essential point: there's nothing in the address, so `psycopg` looks at the environment variables `PGHOST`, `PGDATABASE` and `PGPASSWORD`. Only one line of the code changes: `create_engine(os.environ.get("SIGNUPS_DB", "sqlite:///signups.db"), echo=True)`. Another: wherever you list signups there has to be an `order_by`. Without it, in Postgres a row that's been changed often moves to the end, and SQLite doesn't show that. Stop the other server before the rush, as both want 8000.
 
 Ask before moving on: Every test passes on SQLite. Can you go to Postgres with an easy mind?
 

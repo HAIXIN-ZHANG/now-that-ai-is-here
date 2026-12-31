@@ -38,7 +38,7 @@ export const updateLog = defineRecipe({
   base: {
     width: 'min(token(sizes.size.readerMeasure), 100% - 44px)', margin: '20px auto 46px', font: chinese, overflowWrap: 'anywhere',
     '&:lang(en)': { font: english },
-    '& .page-back': { display: 'inline-flex', alignItems: 'center', gap: '.3em', font: uiFont('subhead', 1.45, 500), ...textLink },
+    '& .page-back': { display: 'inline-flex', alignItems: 'center', gap: '.3em', font: '500 1rem/1.5 token(fonts.ui)', ...textLink },
     '& > .page-back + p, & h2': {
       color: 'token(colors.fg.muted)', font: uiFont('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
     },

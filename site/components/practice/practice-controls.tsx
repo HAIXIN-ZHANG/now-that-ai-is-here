@@ -47,6 +47,14 @@ export function KnownCount({ ids, locale, inline = false, project = false }: { i
   if (project) return words.project.skip(count);
   return count ? inline ? words.knownInRow(count) : words.knownCount(count) : null;
 }
+/** How far the reader is in a list, in words and as a line. */
+export function KnownProgress({ ids, locale }: { ids: readonly string[]; locale: PracticeLocale }) {
+  const count = useKnown(ids), { ticked, outOf } = practiceWords[locale].progress;
+  return <p className="practice-progress">
+    <strong>{ticked(count)}</strong><span>{outOf(ids.length)}</span>
+    <span aria-hidden="true"><span style={{ width: `${100 * count / ids.length}%` }} /></span>
+  </p>;
+}
 export function KnownMark({ id, locale }: { id: string; locale: PracticeLocale }) {
   return useKnown([id]) ? <span className="practice-known"><span aria-hidden="true">✓</span><span className="visually-hidden">{practiceWords[locale].known}</span></span> : null;
 }

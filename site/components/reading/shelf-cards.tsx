@@ -23,7 +23,7 @@ export function usePlace({ item, locale }: { item: Item; locale: Locale }) {
   const start = item.chapters[0].href;
   // Compare the full destination. A section in the preface is distinct from its start.
   const resume = saved?.href === start ? null : saved;
-  const action = saved?.stale ? copy.restart : saved ? zh ? '继续阅读' : 'Continue' : zh ? '开始阅读' : 'Start reading';
+  const action = saved?.stale ? copy.restart : saved ? zh ? '接着读' : 'Continue' : zh ? '开始阅读' : 'Start reading';
   const startLabel = resume ? zh ? '从头读' : 'Start again' : action;
   return { saved, label, last, fallback: saved?.stale ? copy.fallback : null, action, start, resume, startLabel };
 }
