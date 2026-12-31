@@ -40,6 +40,12 @@ const opening = {
       [pointer]: { '&:hover': { color: link, textDecorationColor: 'currentColor' } },
       [motion]: { transition: 'color 200ms, text-decoration-color 200ms' },
     },
+    // The three lines are drawn one after another, once in a browser tab. The words are there from the start. Figma page 29, LV · 07.
+    '& h1[data-draw] a': {
+      textDecorationColor: 'transparent', backgroundImage: 'linear-gradient(token(colors.accent.soft), token(colors.accent.soft))', backgroundRepeat: 'no-repeat', backgroundPosition: '0 calc(50% + .78em)',
+      backgroundSize: '0 3px', [motion]: { animation: `line-drawn 500ms ${easing.settle} calc(350ms + var(--place) * 280ms) forwards` },
+      '&:nth-of-type(1)': { '--place': 0 }, '&:nth-of-type(2)': { '--place': 1 }, '&:nth-of-type(3)': { '--place': 2 },
+    },
     '& .resume-card': { maxWidth: '600px', marginInline: 'auto', marginTop: '40px', [tablet]: { marginTop: '36px' }, [phone]: { width: 'calc(100% - 24px)', marginTop: '28px' } },
   },
 } as const;

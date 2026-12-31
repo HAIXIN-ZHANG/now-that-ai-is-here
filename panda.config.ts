@@ -73,6 +73,7 @@ export default defineConfig({
         },
         'check-box-fill': { from: { scale: '.96' }, '40%': { scale: '1.08' }, to: { scale: '1' } },
         'tick-draw': { from: { maskSize: '0% 100%' }, to: { maskSize: '100% 100%' } },
+        'line-drawn': { to: { backgroundSize: '100% 3px' } },
         'field-arrive': { from: { opacity: 0, transform: 'translateY(6px)' } },
         'copied-tick': { from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } },
         'row-ticked': { '0%, 60%': { background: 'color-mix(in srgb, token(colors.accent.default) 8%, transparent)' } },

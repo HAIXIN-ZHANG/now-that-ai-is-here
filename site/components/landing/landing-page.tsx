@@ -27,8 +27,11 @@ import { ReadingShelf } from './reading-shelf.tsx';
 import { ShelfPanel } from './shelf-panel.tsx';
 import { TextLink } from '../ui/text-link.tsx';
 
+// Runs before the first paint. The lines are drawn once in a browser tab, and then the ordinary underlines take over.
+const drawLines = `(h=>{try{if(sessionStorage.getItem('vctw.home.drawn')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;sessionStorage.setItem('vctw.home.drawn','1')}catch{return}
+h.dataset.draw='';h.addEventListener('animationend',e=>{if(e.target===[...h.querySelectorAll('a')].pop())delete h.dataset.draw})})(document.currentScript.previousElementSibling)`;
 function ChineseOpening() {
-  return <h1><span>既然 AI 已经来了，</span><span><a href="#read">慢慢读</a>，<a href="#practice">动手做</a>{shelfIsOpen && <>，<a href="#shelf">{shelfName.zh}</a></>}。</span></h1>;
+  return <><h1><span>既然 AI 已经来了，</span><span><a href="#read">慢慢读</a>，<a href="#practice">动手做</a>{shelfIsOpen && <>，<a href="#shelf">{shelfName.zh}</a></>}。</span></h1><script dangerouslySetInnerHTML={{ __html: drawLines }} /></>;
 }
 function EnglishOpening() {
   return <><h1>{site.name.en}</h1><p>On software, work, and everyday life.</p></>;
