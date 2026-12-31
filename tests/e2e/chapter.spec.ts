@@ -90,7 +90,7 @@ test('next and previous go through the chapters of each book', { tag: '@smoke' }
   }
 });
 
-test('an essay without a number is read in its place and offers no English page', async ({ page }) => {
+test('an essay without a number is read in its place and leads to its English page', async ({ page }) => {
   const root = '/zh/books/everyday-life/read/';
   for (const [before, slug, after] of [['essay-29', 'one-dish', 'essay-30'], ['essay-50', 'oven-clock', 'essay-51']]) {
     await open(page, root + before + '/');
@@ -98,7 +98,7 @@ test('an essay without a number is read in its place and offers no English page'
     await expect(page).toHaveURL(at(root + slug + '/'));
     await expectReadable(page.locator('article h1'));
     await expect(page.locator('.chapter-number')).toHaveCount(0);
-    await expect(page.locator('a[hreflang="en"]')).toHaveCount(0);
+    await expect(page.locator(`a[hreflang="en"][href$="/books/everyday-life/read/${slug}/"]`).first()).toBeAttached();
     await page.locator('.chapter-pagination a[rel="next"]').click();
     await expect(page).toHaveURL(at(root + after + '/'));
     await expect(page.locator('.chapter-number')).toHaveText(String(Number(after!.slice(-2))));

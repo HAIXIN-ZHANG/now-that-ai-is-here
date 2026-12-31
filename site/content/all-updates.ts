@@ -31,7 +31,9 @@ const handWritten: Record<Locale, readonly UpdateRow[]> = {
     detail: '25 个主题都加了讲解，先读几分钟，再动手。' }, {
     section: 'practice', date: '2026-12-31', href: '/zh/practice/', name: '全部主题', place: [], kind: null,
     detail: '436 个主题都写完了，每个先讲几分钟，再动手。' }],
-  en: [{ section: 'practice', date: '2026-12-30', href: '/practice/course-signup/', name: 'An enrolment site', place: ['Practice'], kind: null,
+  en: [{ section: 'books', date: '2026-12-31', href: '/books/everyday-life/read/', name: 'Where Does the Saved Time Go?', place: [], kind: null,
+    detail: 'Two more essays in Volume II, “One Dish, All Told” and “Why’s the Oven Running Slow?”. A website with one dish on it, and an oven that was seven minutes fast.' }, {
+    section: 'practice', date: '2026-12-30', href: '/practice/course-signup/', name: 'An enrolment site', place: ['Practice'], kind: null,
     detail: 'Practice is now in English. Start with 25 small jobs, each with a short read first.' }],
 };
 

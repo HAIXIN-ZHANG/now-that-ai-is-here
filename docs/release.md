@@ -123,8 +123,8 @@ After HTTP identity checks pass, the release operator uses the actual public sit
 - Open `/` and `/zh/`, enter Volume I from each and open its directory. Follow the preface → Chapter 1 → Chapter 2 and back, switch languages on a paired chapter, and follow the English links from Chapter 21 to 22 and from Chapter 48 through 49 to the closing. On an earlier release where Chapter 48 is an overview, check its link to the full Chinese chapter instead. Check these paths against the edition range of the dispatched revision.
 - For a release containing both betas, enter through each language's shelf.
   In Volume II, switch languages on the same essay and follow 52 → closing
-  in both languages. The two Chinese essays without a number follow 29 and
-  50, and offer no English page. Open each Volume II proof from About and the series
+  in both languages. The two essays without a number follow 29 and
+  50 in both languages. Open each Volume II proof from About and the series
   footer. Check the language, proof label and page count (258 Chinese,
   351 English). Verify both Chinese Volume I downloads separately.
   In the Chinese guide follow 15 → 16 → 17 → 18 → 19 → coda. Open the
