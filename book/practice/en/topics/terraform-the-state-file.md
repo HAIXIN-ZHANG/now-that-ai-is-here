@@ -171,11 +171,19 @@ In PowerShell it's `$env:TF_VAR_db_password = "fake-only-for-practice"`.
 First see whether anything in Docker already has these names:
 
 ```bash
-docker ps -a --filter name=courts-state
-docker volume ls --filter name=courts-state
+D=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+case "$D" in
+  unix://*|npipe://*)
+    unset DOCKER_CONTEXT; export DOCKER_HOST="$D"
+    docker ps -a --filter name=courts-state
+    docker volume ls --filter name=courts-state ;;
+  *) echo "Stop. Docker is not on this computer: $D" ;;
+esac
 ```
 
-Only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-state` to another word in `main.tf` and everything below, such as `courts-state2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+Docker can be connected to some other computer. This first makes sure it's yours, and then has Terraform use the same one, so that you don't check in one place and destroy in another. If it says “Stop”, don't go on until you know whose it is. Run it again in every new terminal, and before you destroy things at the end. By then you should see only what was made this time.
+
+The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-state` to another word in `main.tf` and everything below, such as `courts-state2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
 
 Then run `terraform init`.
 
@@ -214,7 +222,7 @@ How to set up a backend in the cloud, splitting a big state into several, and ed
 
 ### Clean-up
 
-It costs nothing, but the container's still running. In `courts-state`, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. Afterwards look for `courts-state` in `docker ps -a` and `docker volume ls`. It's done when there's nothing left. Delete the old notebook in the `safe` folder too.
+It costs nothing, but the container's still running. In `courts-state`, run the Docker check from the beginning again. If it doesn't say “Stop”, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. Afterwards look for `courts-state` in `docker ps -a` and `docker volume ls`. It's done when there's nothing left. Delete the old notebook in the `safe` folder too.
 
 ### Tutor notes and answer key (for the AI only)
 

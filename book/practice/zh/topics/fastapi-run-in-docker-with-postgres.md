@@ -380,7 +380,7 @@ wait
 - 做完把 `pg_sleep` 那一句拿掉。
 
 **第 3 步**
-- 要收掉重来，先看 `docker compose ls -a --filter name=signup-boxed`，路径是自己这个文件夹，再 `docker compose down -v`。`-v` 会删掉这一套的数据，现在还没有要留的。
+- 要收掉重来，先看 `docker compose ls -a --filter name=signup-boxed`，路径是自己这个文件夹，再 `docker compose -p signup-boxed down -v`。`-v` 会删掉这一套的数据，现在还没有要留的。
 - 参考写法，`migrate` 加在 `api` 和 `db` 中间，`api` 的 `depends_on` 换掉：
 
 ```yaml
@@ -479,7 +479,7 @@ docker compose up -d
 - 看镜像里有没有：`docker compose up -d --build`，再 `docker compose exec api pip list`，没有 `pytest`。
 - 过关前问：测试一上来先看库的名字。去掉这一眼，最坏会怎样？
 - 参考答案：哪天环境变量写错了，它连上正式的库，第一件事就是把课程全删掉。
-- 收尾：再看一次 `docker compose ls -a --filter name=signup-boxed`，路径是自己的，再 `docker compose --profile test down -v --rmi local`。不加 `--profile test`，`test-db` 会留在那里。Postgres 和 Python 的镜像别的主题还用，留着。
+- 收尾：再看一次 `docker compose ls -a --filter name=signup-boxed`，路径是自己的，再 `docker compose -p signup-boxed --profile test down -v --rmi local`。不加 `--profile test`，`test-db` 会留在那里。Postgres 和 Python 的镜像别的主题还用，留着。
 
 ### 跳过小题的答案（只给 AI 看）
 
@@ -493,7 +493,7 @@ docker compose up -d
 - 改了迁移，跑出来还是旧的：镜像没有重做。先 `docker compose build`，或者 `run` 的时候加 `--build`。
 - `service "migrate" didn't complete successfully: exit 1`：看 `docker compose logs migrate`，那里才有原因。
 - 把 `condition` 写成了 `service_started`：改表的刚起步，接口就开门了。
-- 一直说密码不对：密码是数据库第一次开的时候定的，改 `.env` 没有用。练习的可以 `down -v` 重来，正式的要在数据库里改。
+- 一直说密码不对：密码是数据库第一次开的时候定的，改 `.env` 没有用。练习的，照第 3 步那样先看路径，再收掉重来；正式的要在数据库里改。
 - 为了让测试变绿，把 `test_order_stays` 改成不看顺序。先问一句，家长看到的顺序要不要紧。
 
 ### 讲清楚

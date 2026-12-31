@@ -103,6 +103,12 @@ test('what the reader already knows moves the suggested next topic everywhere', 
   // The same topic counts in its own checklist.
   await open(page, '/zh/practice/git-and-github/');
   await expect(page.getByRole('checkbox', { name: '第一次提交，我会了' })).toBeChecked();
+  // A tick moves the count, and the rows stay where they are.
+  const progress = page.locator('.practice-progress'), rows = page.locator('.row-list').first(), top = (await rows.boundingBox())!.y;
+  await expect(progress).toContainText('会了 1 个');
+  await page.getByRole('checkbox', { checked: false }).first().check();
+  await expect(progress).toContainText('会了 2 个');
+  expect((await rows.boundingBox())!.y).toBe(top);
   await open(page, '/zh/practice/');
   await resume(page).click();
   await expect(page).toHaveURL(at('/zh/practice/course-signup/git-07-remote/'));

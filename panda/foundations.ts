@@ -159,6 +159,17 @@ export const swatch = {
   modeEdge: '#83858b',
 } as const;
 
+/** What a drawn page that lies down throws on the ground. */
+export const lyingShade = 'rgb(38 48 90 / .2)';
+
+/** A still model with the canvas that opens it on top. site/components/practice/opening-picture.tsx */
+export const openingPicture = {
+  position: 'relative', display: 'block', aspectRatio: '560 / 504',
+  '& :is(img, canvas)': { position: 'absolute', inset: 0, width: '100%', height: '100%' },
+  '& canvas, &[data-playing] img': { opacity: 0 },
+  '&[data-playing] canvas': { opacity: 1 },
+} as const;
+
 // A cover that turns towards the pointer: page edges down its side and the glint across it.
 export const turningCover = {
   pageEdges: '3px 0 #faf9f5, 4px 0 #bbb, 6px 0 #fff, 7px 0 #5558',

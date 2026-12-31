@@ -71,6 +71,10 @@ export default defineConfig({
           '75%': { background: 'token(colors.bg.selected)' },
           to: { background: 'transparent' },
         },
+        'check-box-fill': { from: { scale: '.96' }, '40%': { scale: '1.08' }, to: { scale: '1' } },
+        'tick-draw': { from: { clipPath: 'inset(-2px 100% -2px -2px)' }, to: { clipPath: 'inset(-2px)' } },
+        'copied-tick': { from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } },
+        'row-ticked': { '0%, 60%': { background: 'color-mix(in srgb, token(colors.accent.default) 8%, transparent)' } },
         'reader-mark-fill': { '0%, 100%': { scale: '1' }, '38%': { scale: '1.18' }, '68%': { scale: '.96' } },
         'reader-ribbon': {
           '0%': {

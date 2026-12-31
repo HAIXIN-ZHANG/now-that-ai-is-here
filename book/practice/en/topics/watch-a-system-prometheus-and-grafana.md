@@ -112,7 +112,18 @@ Lou: and one more thing, don't click it together. Last time somebody
 clicked up a page, and when the machine was swapped it was all gone.
 ```
 
-`cd` to wherever you keep your practice folders and make a folder called `courts-prometheus`. If there's one already, look at what's in it first and don't overwrite it. Four files go in it.
+`cd` to wherever you keep your practice folders and make a folder called `courts-prometheus`. If there's one already, look at what's in it first and don't overwrite it.
+
+This set is called `courts-prometheus` too, on the first line of `compose.yaml`. See whether there's another one with that name:
+
+```bash
+env | cut -d= -f1 | grep '^COMPOSE_'
+docker compose ls -a --filter name=courts-prometheus
+```
+
+`unset` each name the first line prints, as they can rename this set. Only go on if the table's empty. If there's something there, change that first line to another name. Don't carry on with what's there, and don't remove it.
+
+Four files go in the folder.
 
 The site, with `/metrics` already written, is `app.mjs`:
 
@@ -180,6 +191,8 @@ for (let i = 0; ; i += 1) {
 `compose.yaml`:
 
 ```yaml
+name: courts-prometheus
+
 services:
   app:
     image: node:24-slim
@@ -258,7 +271,7 @@ Alerts (that's the next topic), how to store them for a long time, finding hundr
 
 ### Clean-up
 
-It costs nothing, but four containers keep running. In `courts-prometheus`, run `docker compose down -v`. That deletes the numbers that were collected as well, and only what this folder started. The images stay. The next topic uses `prom/prometheus` again.
+It costs nothing, but four containers keep running. In `courts-prometheus`, run `docker compose -p courts-prometheus down -v`. That deletes the numbers that were collected as well, and only what belongs to this set. If the name was changed at the start, change it after `-p` too. The images stay. The next topic uses `prom/prometheus` again.
 
 ### Tutor notes and answer key (for the AI only)
 

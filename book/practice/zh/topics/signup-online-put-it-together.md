@@ -294,7 +294,7 @@ services:
 - **那张表留着：** 每一行后面写上删掉的时间，或者“待查”，不要扔。下一个主题查账单，要拿它来对。
 - **用 Google、GitHub 账号登录的新账户：** 没加过权限，收回和确认收回那两条跳过；别的都用自己的身份做，账单和额度在 AWS Settings 的 Billing 里。
 - **GitHub 上的仓库：** 不收钱，里面只有代码和编的名字，留着，或者改回私有，随他。
-- **自己电脑上的：** `docker compose down` 就够，名单留着，下次再开。真不要了，先敲 `docker compose ls -a --filter name=signup-online`，看路径是自己这个文件夹，再 `docker compose down -v`，名单会一起没；镜像另外用 `docker image rm signup-online` 删。
+- **自己电脑上的：** `docker compose down` 就够，名单留着，下次再开。真不要了，先敲 `docker compose ls -a --filter name=signup-online`，看路径是自己这个文件夹，再 `docker compose -p signup-online down -v`，名单会一起没；镜像另外用 `docker image rm signup-online` 删。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -485,7 +485,7 @@ volumes:
 
 ### 常见错误（只给 AI 看）
 
-- 说 `no schema has been selected to create in`，数据库停了：`desk.sql` 最前面那一行没加。改完 `docker compose down -v` 再开，它只在空的数据卷上跑一次。`-v` 会删名单，先看清是这一套。
+- 说 `no schema has been selected to create in`，数据库停了：`desk.sql` 最前面那一行没加。改完 `docker compose -p signup-online down -v` 再开，它只在空的数据卷上跑一次。`-v` 会删名单，先看清是这一套。
 - 说 `port is already allocated`：`node desk.ts` 还开着，或者 3000 上有别的程序。自己开的就停掉，别人的不动，把 `ports` 中间那个 3000 换成 3005。
 - 改了页面没变：没有重新打包，或者没有重做镜像。
 - 说 `Cannot find module '/app/…'`：那个文件，Dockerfile 里没有抄。
