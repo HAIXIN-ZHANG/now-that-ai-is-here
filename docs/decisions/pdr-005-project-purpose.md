@@ -208,4 +208,4 @@ These steps are carried out together, later. Owners follow [Collaboration](https
 5. **Flagship pieces and guide chapter 1** in English.
 6. **Four-week retrospective.** Record the continue / revise / stop decisions as a new PDR or an amendment.
 
-Evidence: [README author section](../../README.md#a-note-from-the-author); [roadmap M4/M5](../archive/roadmap-2026-11-27.md#approved-milestones-24-direction--2026-11-18); [Volume I contents](../../book/revisions/zh/volume-one-making-of/README.md); [M3 delivery record](../delivery/milestone-3.md) (local-only measurement preview and the unpublished listening script).
+Evidence: [README author section](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/blob/41b2f9ad3237b4c0bc86adb66c43b0f0c87fed4d/README.md#a-note-from-the-author); [roadmap M4/M5](../archive/roadmap-2026-11-27.md#approved-milestones-24-direction--2026-11-18); [Volume I contents](../../book/revisions/zh/volume-one-making-of/README.md); [M3 delivery record](../delivery/milestone-3.md) (local-only measurement preview and the unpublished listening script).

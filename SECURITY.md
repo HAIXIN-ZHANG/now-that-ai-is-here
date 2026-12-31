@@ -1,18 +1,14 @@
-# Security and access
+# Security
 
-Public visibility permits reading, comments and proposed contributions. It does not grant permission to push to this repository or edit the original Figma design.
+## Reporting a vulnerability
 
-`main` is the default integration branch. Server-side protection requires pull requests, blocks force pushes and branch deletion, and applies to administrators. See the [access policy](docs/security/access-policy.md) for the verified configuration and its limits. CODEOWNERS and Markdown instructions document responsibilities; they do not enforce permissions themselves.
+Please do not post passwords, tokens, private data or the details of an exploit in a public issue or comment.
 
-## Reporting a problem
+Use GitHub's private vulnerability reporting if the repository's **Security** tab offers it. Otherwise, contact the [repository owner](https://github.com/HAIXIN-ZHANG) through a private method listed on their profile. Include the page or file affected, the steps to reproduce the problem and the impact you observed.
 
-Use a GitHub issue for ordinary bugs and corrections. Do not post passwords, tokens, private data or an actionable security exploit in a public issue or comment.
+There is no guaranteed response time. Use a [GitHub issue](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues) for ordinary bugs and corrections.
 
-For a suspected vulnerability, use GitHub's private vulnerability reporting if the repository offers that option. Otherwise use a private contact method published by the [repository owner](https://github.com/HAIXIN-ZHANG) before sharing sensitive details. This project does not promise a response time or an independently audited security certification.
+## Contributions
 
-## Maintainer rules
-
-- Keep credentials and `.local/` notes outside commits. Never place account tokens in a public issue, PR, design annotation or screenshot.
-- Grant new write access only with the owner's explicit authorization. Public Figma links must remain view-only; comments are permitted.
-- Review changes to workflows, ownership, permissions and branch settings deliberately. Do not weaken branch protections to unblock a merge.
-- A merged change is not permission to deploy, change account security or start a paid service.
+- Keep credentials and personal data out of commits, issues, pull requests and screenshots.
+- `main` accepts changes through pull requests only. Changes to workflows, permissions and branch settings need the owner's review.
