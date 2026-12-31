@@ -6,7 +6,7 @@ import { withBasePath } from '../../config/deployment.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
 import { BookOutline, OutlineButton, useBookOutline } from '../reading/book-outline.tsx';
-import { coverPassage } from '../reading/cover-passage.tsx';
+import { coverPassage } from '../reading/passages.ts';
 import { RecoveredSectionLink } from '../reading/continue-reading.tsx';
 import { PlaceNotices, usePlace, type ShelfItem } from '../reading/shelf-cards.tsx';
 import { useHeldStart } from '../ui/use-held-start.ts';

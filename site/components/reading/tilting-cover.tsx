@@ -4,7 +4,7 @@ import type { PointerEvent } from 'react';
 import type { CatalogueId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { ReaderBookCover } from '../reader-book-cover.tsx';
-import { coverPassage } from './cover-passage.tsx';
+import { coverPassage } from './passages.ts';
 
 // Measure the stationary wrapper. Measuring the rotating image would feed its
 // changing bounding box back into the next pointer event.
