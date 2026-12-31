@@ -13,7 +13,6 @@ const numerals = ['零', '一', '两', '三', '四', '五', '六', '七', '八',
 const positionZh: (list: string, position: number, ofProject: boolean) => string =
   (list, position) => `${list} · 第 ${position} 个`;
 const fillGapLineZh: (sql: boolean) => string = () => '学过，但 Git、SQL 总有一块不踏实。';
-const startedListsZh: (topics: number) => string = () => '写了开头';
 
 const zh = {
   /** The section's name, which the pages above link back to. */
@@ -68,8 +67,7 @@ const zh = {
     fillGapLine: fillGapLineZh,
     pickOne: '挑一样来补',
     later: '以后写：在找工作。',
-    writtenLists: (count: number) => `写好 ${count} 份`,
-    startedLists: startedListsZh,
+    fieldFacts: (lists: number, topics: number) => `${lists} 份，${topics} 个主题`,
     updates: '最近更新',
     allUpdates: (section: string, updates: string) => `${section}的${updates}`,
     costs: '推荐用付费版的 Codex 或 Claude。免费版和别的 AI 也可以试，用量可能不够一次做完。AWS 和 AI API 另外收费，清单里会标出来。',
@@ -322,8 +320,7 @@ const en: PracticeWords = {
     fillGapLine: sql => `You’ve done this before, but Git or ${sql ? 'SQL' : 'debugging'} never quite settled.`,
     pickOne: 'Pick one to brush up',
     later: '',
-    writtenLists: count => counted(count, 'checklist'),
-    startedLists: topics,
+    fieldFacts: (lists, all) => `${counted(lists, 'checklist')}, ${topics(all)}`,
     updates: 'Latest updates',
     allUpdates: (_section, updates) => updates,
     costs,

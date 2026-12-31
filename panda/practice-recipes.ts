@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { colourChange, easing, elevation, focusRing, frameSides, hairline, lyingShade, motion, openingPicture, openingRow, openingRowPlace, phone, pointer, radius, size, tablet, textLink, tinted, touch, uiFont, wide } from './foundations.ts';
+import { colourChange, currentTint, easing, elevation, focusRing, frameSides, hairline, lyingShade, motion, openingPicture, openingRow, openingRowPlace, phone, pointer, radius, ringInside, size, tablet, textLink, tinted, touch, uiFont, wide } from './foundations.ts';
 
 // Practice: the index, how-to-use, project, direction and list pages in the shared page column. A topic's page is in practice-topic-recipe.ts.
 const heading = 'token(fonts.heading)';
@@ -256,31 +256,61 @@ const fields = {
     '& li > span': { alignItems: 'center', justifyContent: 'space-between', gap: '12px', color: 'token(colors.fg.muted)' },
     '& small': { flex: 'none' },
   },
-  '& .practice-field-name': {
-    display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', '& h3': { textStyle: 'item-title' }, '& small': { flex: 'none' },
-  },
+  // One card: the fields on their own ground, and the lists of the chosen one beside them. On phones the fields are a strip on top.
   '& .practice-fields': {
-    // Each card takes as many short rows as its lists need, so that the next field stands right below it, in the order of the page.
-    [wide]: {
-      display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridAutoFlow: 'dense', gridAutoRows: 'minmax(4px, auto)', columnGap: '24px', marginBottom: '-24px',
-      '& > li': { ...sheet, alignSelf: 'start', gridRow: 'span calc(11 * var(--lists) + 26)', gridColumn: 3, marginBottom: '24px', padding: '24px 28px 18px' },
-      '& > li:nth-child(3n + 1)': { gridColumn: 1 }, '& > li:nth-child(3n + 2)': { gridColumn: 2 },
-      '& .practice-field-name': { marginBottom: '8px', cursor: 'default', pointerEvents: 'none', listStyle: 'none' },
-      '& details::details-content': { contentVisibility: 'visible' },
-    },
-    [tablet]: {
-      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      '& > li:nth-child(odd)': { gridColumn: 1 }, '& > li:nth-child(even)': { gridColumn: 2 },
-    },
-    [phone]: {
-      ...sheet, '& > li': { paddingInline: '18px', '& + li': { borderTop: hairline } },
-      '& .practice-field-name': {
-        alignItems: 'center', minHeight: '52px', cursor: 'pointer', listStyle: 'none', '&::-webkit-details-marker': { display: 'none' },
-        '& h3': { flex: 1, font: '500 1rem/1.5 token(fonts.ui)' }, '&::after': { content: '"+"', color: 'token(colors.fg.muted)', font: '500 1.125rem/1 token(fonts.ui)' },
+    ...sheet, overflow: 'hidden', [wide]: { display: 'grid', gridTemplateColumns: '232px minmax(0, 1fr)' }, [tablet]: { gridTemplateColumns: '188px minmax(0, 1fr)' },
+    '& [role=tablist]': {
+      position: 'relative', background: ground, boxShadow: 'none', gap: '4px',
+      [wide]: {
+        display: 'grid', alignContent: 'start', padding: '20px 14px',
+        // The tint slides to the chosen field. Every field is as high as the next.
+        '&::before': {
+          content: '""', position: 'absolute', inset: '20px 14px auto', height: touch, borderRadius: 'token(radii.shape.control)', background: currentTint, translate: '0 calc(var(--at) * (44px + 4px))',
+          [motion]: { transition: `translate 200ms ${easing.settle}` }, '@media (forced-colors: active)': { border: '2px solid Highlight' },
+        },
       },
-      '& details[open] > .practice-field-name::after': { content: '"−"' },
-      '& .practice-topics': { paddingBottom: '8px' },
+      [phone]: { padding: '12px 14px' },
+      '@media (scripting: none)': { display: 'none' },
     },
+    '& [role=tab]': {
+      height: 'auto', minHeight: touch, justifyContent: 'space-between', paddingInline: '14px', borderRadius: 'token(radii.shape.control)', color: 'token(colors.fg.default)', font: '400 1rem/1.5 token(fonts.ui)',
+      '&::after': { display: 'none' },
+      '& > span': { minWidth: 0, padding: 0, background: 'none', color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
+      [pointer]: { '&:hover:not([data-selected])': { background: 'token(colors.state.hover)' } }, '&:active:not([data-selected])': { background: 'token(colors.state.pressed)' },
+      '&[data-selected]': { color: 'token(colors.fg.link)', fontWeight: 600, '& > span': { color: 'inherit' }, [phone]: { background: currentTint } },
+      [phone]: { borderRadius: 'token(radii.full)', gap: '6px' },
+    },
+    '& [role=tabpanel]': {
+      padding: '26px 34px 22px', [tablet]: { padding: '22px 26px 18px' }, [phone]: { padding: '6px 20px 8px' }, ...ringInside,
+      [motion]: { '&:not([hidden])': { animation: `field-arrive 200ms ${easing.settle}` } },
+      '@media (scripting: none)': { '&[hidden]': { display: 'block' }, gridColumn: '1 / -1' },
+    },
+  },
+  '& .practice-field-name': {
+    display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '10px', '& h3': { textStyle: 'item-title', fontSize: '1.5rem' }, '& small': { flex: 'none' },
+    [phone]: { '@media (scripting: enabled)': { display: 'none' } },
+  },
+  '& .practice-field-lists': {
+    display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: '36px', '@media (max-width: 1100px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+    // The whole block is the link. Its tint stands without the lines above and below it.
+    '& li': {
+      borderTop: hairline, '&:first-child': { borderTop: 0 }, '@media (min-width: 1101px)': { '&:nth-child(2)': { borderTop: 0 } },
+      [pointer]: {
+        '&:has(a:hover)': { borderTopColor: 'transparent' },
+        '@media (max-width: 1100px)': { '&:has(a:hover) + li': { borderTopColor: 'transparent' } }, '@media (min-width: 1101px)': { '&:has(a:hover) + li + li': { borderTopColor: 'transparent' } },
+      },
+    },
+    '& li > *': {
+      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignContent: 'start', gap: '1px 12px', height: '100%', marginInline: '-14px', padding: '13px 14px 14px', borderRadius: 'token(radii.shape.control)',
+      color: 'token(colors.fg.muted)', textDecoration: 'none', [phone]: { marginInline: '-12px', paddingInline: '12px' },
+    },
+    '& a': {
+      color: 'inherit', transition: colourChange, ...ringInside,
+      [pointer]: { '&:hover': { background: 'token(colors.state.hover)', '& strong': { color: 'token(colors.fg.link)' } } }, '&:active': { background: 'token(colors.state.pressed)' },
+    },
+    '& strong': { font: '500 1rem/1.5 token(fonts.ui)' },
+    '& small': { paddingTop: '2px' },
+    '& small + span': { gridColumn: '1 / -1', color: 'token(colors.fg.muted)', font: '400 .9375rem/1.6 var(--serif)', textWrap: 'pretty' },
   },
 } as const;
 
@@ -357,6 +387,7 @@ const newest = {
 export const practiceIndex = defineRecipe({
   className: 'practice-index',
   base: {
+    '--serif': 'token(fonts.readingChinese)', '&:lang(en)': { '--serif': 'token(fonts.readingEnglish)' },
     '& .practice-body': {
       paddingInline: frameSides, paddingBlock: '56px', overflowWrap: 'anywhere', color: 'token(colors.fg.default)',
       [tablet]: { paddingTop: '44px' }, [phone]: { paddingBlock: '26px 36px' },
@@ -378,7 +409,7 @@ export const practiceIndex = defineRecipe({
     '& .side-link': { fontSize: '1rem' },
     '& :is(.practice-later, .practice-notes)': { marginTop: '24px', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6), [phone]: { marginTop: '18px' } },
     '& .practice-notes': { maxWidth: '720px', marginTop: '56px', [phone]: { marginTop: '44px' } },
-    '@media (forced-colors: active)': { '& :is(.practice-choices > div, .practice-directions > li, .practice-fields > li, .practice-updates)': { border: '1px solid CanvasText' } },
+    '@media (forced-colors: active)': { '& :is(.practice-choices > div, .practice-directions > li, .practice-fields, .practice-updates)': { border: '1px solid CanvasText' } },
   },
 });
 

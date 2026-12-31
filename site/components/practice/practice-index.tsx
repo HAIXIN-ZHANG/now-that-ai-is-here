@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { englishPractice, practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import { sectionName } from '../../config/site-sections.ts';
@@ -12,19 +11,12 @@ import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { TextLink } from '../ui/text-link.tsx';
 import { monthAndDay, UpdateChange } from '../updates/update-text.tsx';
-import { OpenProject, PracticeField, ResumePractice } from './practice-controls.tsx';
+import { FieldTabs } from './field-tabs.tsx';
+import { OpenProject, ResumePractice } from './practice-controls.tsx';
 import { OpeningPicture } from './opening-picture.tsx';
 import { SignUpPreview } from './sign-up-preview.tsx';
 
 type InLocale = { locale: PracticeLocale };
-
-function fieldState(lists: PracticeList[], locale: PracticeLocale) {
-  const { front, notWritten } = practiceWords[locale];
-  const { listState, writtenTopics } = practiceEditions[locale];
-  const written = lists.filter(list => listState(list) === 'written').length;
-  if (written) return front.writtenLists(written);
-  return lists.some(list => listState(list) === 'started') ? front.startedLists(lists.reduce((sum, list) => sum + writtenTopics(list), 0)) : notWritten;
-}
 
 function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLocale) {
   const words = practiceWords[locale].front;
@@ -70,13 +62,14 @@ function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLoca
   </section>;
 }
 
-function Field({ name, open, locale }: { name: string; open: boolean } & InLocale) {
-  const { lists: practiceLists, listState, listPath } = practiceEditions[locale];
-  const lists = practiceLists.filter(list => list.field === name);
-  return <li style={{ '--lists': lists.length } as CSSProperties}><PracticeField name={name} state={fieldState(lists, locale)} open={open}>
-    <ul className="practice-topics">{lists.map(list => <li key={list.slug}>{listState(list) === 'empty' ? <span>{list.name}<small>{practiceWords[locale].notWritten}</small></span>
-      : <TextLink href={listPath(list.slug)}>{list.name}</TextLink>}</li>)}</ul>
-  </PracticeField></li>;
+/** The lists of a field, each with the line that its own page opens with. */
+function FieldLists({ lists, locale }: { lists: PracticeList[] } & InLocale) {
+  const { listState, listPath, writtenTopics } = practiceEditions[locale], { notWritten, topics } = practiceWords[locale];
+  return <ul className="practice-field-lists">{lists.map(list => {
+    const empty = listState(list) === 'empty';
+    const words = <><strong>{list.name}</strong>{' '}<small>{empty ? notWritten : topics(writtenTopics(list))}</small>{' '}{list.overview && <span>{list.overview.line}</span>}</>;
+    return <li key={list.slug}>{empty ? <div>{words}</div> : <Link prefetch={false} href={listPath(list.slug)}>{words}</Link>}</li>;
+  })}</ul>;
 }
 
 function NewestUpdates({ locale }: InLocale) {
@@ -122,7 +115,7 @@ function RelatedChapters() {
 /** Accepted Chinese frames 1284:4394, 1284:4746 and 1284:4959, and English A–C on page 25. */
 export function PracticeIndex({ locale }: InLocale) {
   const words = practiceWords[locale].front;
-  const { root, allPlaces, fields, guide, moreInChinese } = practiceEditions[locale];
+  const { root, allPlaces, fields, lists: practiceLists, writtenTopics, guide, moreInChinese } = practiceEditions[locale];
   const places = allPlaces(), directions = directionLinks(locale);
   const frontDoor = locale === 'en' && !directions.length;
   return <SeriesPage className={practiceIndex()} locale={locale} language={footerLanguage(locale, root)}>
@@ -147,7 +140,10 @@ export function PracticeIndex({ locale }: InLocale) {
       </section>}
       {fields.length > 0 && <section aria-labelledby="fields">
         <h2 id="fields">{words.onlyOne}</h2>
-        <ul className="practice-fields">{fields.map((name, i) => <Field key={name} name={name} open={i === 0} locale={locale} />)}</ul>
+        <FieldTabs label={words.onlyOne} fields={fields.map(name => {
+          const lists = practiceLists.filter(list => list.field === name);
+          return { name, lists: lists.length, facts: words.fieldFacts(lists.length, lists.reduce((sum, list) => sum + writtenTopics(list), 0)), content: <FieldLists lists={lists} locale={locale} /> };
+        })} />
       </section>}
       {frontDoor && <RelatedChapters />}
       {locale === 'zh' && <NewestUpdates locale={locale} />}
