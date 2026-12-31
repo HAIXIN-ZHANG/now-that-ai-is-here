@@ -20,10 +20,10 @@ The books came first. If you’re only just starting out, though, reading about 
 | --- | --- |
 | are new to code, or getting ready for a first job<br>刚入门，或者正在找第一份工作 | [Practice](https://haixin-zhang.github.io/now-that-ai-is-here/practice/), small jobs to do with your own AI · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/), the same in Chinese |
 | can build with AI, but can’t say why it works or breaks<br>能用 AI 做出来，说不清它为什么能跑、为什么会坏 | [AI Wrote It. It Runs. Then What?](https://haixin-zhang.github.io/now-that-ai-is-here/read/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/read/) |
-| want to see what handing work to AI agents is really like<br>想看看把活交给 AI 到底是什么样 | [《活交给 AI，我去钓会儿鱼》](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/), in Chinese |
+| want to see what handing work to AI agents is really like<br>想看看把活交给 AI 到底是什么样 | [Leave It to the Agents. I’m Going Fishing.](https://haixin-zhang.github.io/now-that-ai-is-here/books/production-guide/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/) |
 | would rather not think about code at all<br>今天不想看代码 | [Where Does the Saved Time Go?](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/) |
 
-[<img src="site/public/covers/volume-one-en.webp" width="29%" alt="AI Wrote It. It Runs. Then What?">](https://haixin-zhang.github.io/now-that-ai-is-here/read/) [<img src="site/public/covers/volume-two-en.webp" width="29%" alt="Where Does the Saved Time Go?">](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) [<img src="site/public/covers/production-guide-zh.webp" width="29%" alt="活交给 AI，我去钓会儿鱼 · 中文试读">](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/)
+[<img src="site/public/covers/volume-one-en.webp" width="29%" alt="AI Wrote It. It Runs. Then What?">](https://haixin-zhang.github.io/now-that-ai-is-here/read/) [<img src="site/public/covers/volume-two-en.webp" width="29%" alt="Where Does the Saved Time Go?">](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) [<img src="site/public/covers/production-guide-en.webp" width="29%" alt="Leave It to the Agents. I’m Going Fishing.">](https://haixin-zhang.github.io/now-that-ai-is-here/books/production-guide/)
 
 ## AI Wrote It. It Runs. Then What?
 
@@ -59,7 +59,7 @@ I can get through a lot more work these days. I’ve also started noticing how m
 
 One chat window became a team of AI agents. Soon the team was writing so many handoff notes that keeping up with them became a job of its own. This guide follows the decisions, mistakes and rewrites behind the books and the reader you’re using.
 
-[中文试读](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) · Currently available in Chinese only
+[English contents](https://haixin-zhang.github.io/now-that-ai-is-here/books/production-guide/read/) · [中文试读](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/read/) · Beta in both languages
 
 See the [reader roadmap](docs/reader-roadmap.md) for edition details, chapter counts and downloads.
 
