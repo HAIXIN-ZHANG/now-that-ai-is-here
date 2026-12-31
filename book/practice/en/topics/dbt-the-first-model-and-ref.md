@@ -201,7 +201,7 @@ FROM lesson_raw.clean GROUP BY 1;
 SELECT * FROM lesson_raw.month ORDER BY month;
 ```
 
-If you don't want to keep it afterwards, type `psql -c 'DROP SCHEMA lesson_raw, lesson_dbt CASCADE'`. If you're going to do more of the dbt topics, leave it for now.
+If you don't want to keep it afterwards, type `psql -Atc 'SELECT current_database()'` first. If it's still the database you started with, type `psql -c 'DROP SCHEMA lesson_raw, lesson_dbt CASCADE'`. If you're going to do more of the dbt topics, leave it for now.
 
 ### Quick checks
 

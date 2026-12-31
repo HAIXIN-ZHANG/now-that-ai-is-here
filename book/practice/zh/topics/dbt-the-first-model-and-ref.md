@@ -201,7 +201,7 @@ FROM lesson_raw.clean GROUP BY 1;
 SELECT * FROM lesson_raw.month ORDER BY month;
 ```
 
-做完不想留了，敲 `psql -c 'DROP SCHEMA lesson_raw, lesson_dbt CASCADE'`。后面还要做 dbt 的，先留着。
+做完不想留了，先敲 `psql -Atc 'SELECT current_database()'`，还是开头那个库，再敲 `psql -c 'DROP SCHEMA lesson_raw, lesson_dbt CASCADE'`。后面还要做 dbt 的，先留着。
 
 ### 跳过小题
 

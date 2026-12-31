@@ -105,6 +105,8 @@ uv run dbt debug
 
 看到 `All checks passed!`，再敲 `psql -Atc 'SELECT current_database()'`，两边说的是同一个库，才往下做。
 
+今天的文件会先删表再建，所以再看一眼 `lesson_raw` 里有什么：`psql -c '\dt lesson_raw.*'`。没有 `hall_signups`，才往下做。已经有了，记得是自己做这个主题时建的，就接着用；不记得，就停下来换个名字，后面的也跟着换。
+
 先看有没有撞名的：`ls models/hall`，说 `No such file` 才好。
 
 `by_hand/hall.sql`：
