@@ -172,8 +172,10 @@ app.listen(port, host, (error) => {
 `.env`. The computer makes up the password. Nobody needs to look at it, and it certainly doesn't go to the AI. If there's already a `.env`, stop, and don't write over it:
 
 ```bash
-printf 'DESK_PASSWORD=%s\n' "$(openssl rand -hex 16)" > .env
+PW=$(openssl rand -hex 16) && [ ! -e .env ] && printf 'DESK_PASSWORD=%s\n' "$PW" > .env && echo '.env written'; unset PW
 ```
+
+If you don't see `.env written`, either no password was made or there was a `.env` already, and the old one hasn't been touched. Find out which before going on.
 
 `compose.yaml` has four things missing, and that's on purpose: which address the app should listen on, where to find the database, waiting until the database is ready, and where to put the list so that it's kept.
 
@@ -207,7 +209,7 @@ services:
 
 **Permissions, only for step 4.** The practice identity needs two more for a while. Have me sign in as the administrator in a private browser window to add them, not as root. **Before adding anything, copy what's already under the practice identity's Permissions into the table, both the attached ones (Directly) and the inline ones (Inline).** Normally that's just `AWSCloudShellFullAccess`. If I've done the Bedrock list there's `AmazonBedrockFullAccess` too, and there may be an `IAMUserChangePassword`. If there's anything else, stop. It may be left over from last time, or something else may be using it. Find out before starting.
 
-- `AmazonEC2FullAccess`: for starting the machine, setting up the security group, looking and deleting.
+- `AmazonEC2FullAccess`: for starting the machine, setting up the security group, looking and deleting. It covers all the EC2 in the account, not just this machine, so check the name and ID before you change or delete anything.
 - An inline policy, `practice-ec2-CODE`, shown below. Change the `CODE` inside it too. It has three parts. You can only connect from the web page to the machine called `practice-web-CODE`. The only machine you can start is a `t3.micro`. And the services that come with the big permission above can only be used in `us-east-1`.
 
 ```json
@@ -457,7 +459,7 @@ Get the code, make up a password, make the image and start it. In the first line
 ```bash
 git clone https://github.com/YOUR_USERNAME/signup-online.git &&
 cd signup-online &&
-(umask 077; printf 'DESK_PASSWORD=%s\nSHOW_ON=0.0.0.0\n' "$(openssl rand -hex 16)" > .env) &&
+(umask 077; PW=$(openssl rand -hex 16) && printf 'DESK_PASSWORD=%s\nSHOW_ON=0.0.0.0\n' "$PW" > .env) &&
 sudo docker build -t signup-online . &&
 sudo docker compose up -d --no-build
 ```
