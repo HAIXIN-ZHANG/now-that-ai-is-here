@@ -221,7 +221,18 @@ output "urls" {
 }
 ```
 
-`.gitignore`，三行：`.terraform/`、`*.tfstate`、`*.tfstate.*`。然后 `terraform init`，`terraform apply`。
+`.gitignore`，三行：`.terraform/`、`*.tfstate`、`*.tfstate.*`。
+
+先看看 Docker 里有没有人用过这些名字：
+
+```bash
+docker ps -a --filter name=courts-east --filter name=courts-west --filter name=courts-north
+docker volume ls --filter name=courts-east --filter name=courts-west --filter name=courts-north
+```
+
+两张表都是空的，才往下做。报了错，先停下来查。有东西，就把 `hall/main.tf` 里两处 `courts-$` 的 `courts` 换成另一个词，比如 `courts2`，后面看到的名字也跟着换，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
+
+然后 `terraform init`，`terraform apply`。
 
 ### 跳过小题
 

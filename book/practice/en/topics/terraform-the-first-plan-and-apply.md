@@ -167,6 +167,15 @@ resource "docker_image" "node" {
 
 The first block says which provider to use. The second is the image, and `keep_locally` means that when things get destroyed later, the image on your computer isn't deleted with them. Then make `.gitignore` with three lines: `.terraform/`, `*.tfstate`, `*.tfstate.*`.
 
+The names of the volume and the container both start with `courts-test`. First see whether anything in Docker already has these names:
+
+```bash
+docker ps -a --filter name=courts-test
+docker volume ls --filter name=courts-test
+```
+
+Only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-test` to another word in everything below, such as `courts-test2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+
 Run `terraform init` in this folder.
 
 ### Quick checks

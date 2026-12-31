@@ -201,7 +201,18 @@ export function check(plan) {
 export TF_VAR_db_password=fake-only-for-practice
 ```
 
-PowerShell 是 `$env:TF_VAR_db_password = "fake-only-for-practice"`。然后 `terraform init`，`terraform apply`，再 `node ci.mjs`，四样都过了，才开始。
+PowerShell 是 `$env:TF_VAR_db_password = "fake-only-for-practice"`。
+
+先看看 Docker 里有没有人用过这些名字：
+
+```bash
+docker ps -a --filter name=courts-check
+docker volume ls --filter name=courts-check
+```
+
+两张表都是空的，才往下做。报了错，先停下来查。有东西，就把 `main.tf` 和后面的 `courts-check` 都换成另一个词，比如 `courts-check2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
+
+然后 `terraform init`，`terraform apply`，再 `node ci.mjs`，四样都过了，才开始。
 
 ### 跳过小题
 
