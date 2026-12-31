@@ -106,7 +106,7 @@ export const updatesPage = defineRecipe({
       [stacked]: { display: 'block', marginBottom: '22px' }, [pairs]: { marginBottom: '32px' },
       '& h1': { textStyle: 'page-title' },
       '& .updates-choice': { [stacked]: { marginTop: '18px' }, '@media (scripting: none)': { display: 'none' } },
-      '& .segments button': { paddingInline: '20px', [stacked]: { paddingInline: '4px' } },
+      '& .segments > label': { paddingInline: '20px', [stacked]: { paddingInline: '4px' } },
     },
     '& :is(.updates-month-heading, summary)': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0 14px', marginInline: frameSides, paddingBottom: '12px', [columns]: { paddingBottom: '8px' },

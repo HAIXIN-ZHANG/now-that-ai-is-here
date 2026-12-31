@@ -7,11 +7,18 @@ import { at, computer, expect, expectReadable, open, pathOf, phone, tabKey, test
 const all = allUpdates('zh'), of = (id: string) => all.filter(({ section }) => section === id);
 const rows = (page: Page) => page.locator('.updates-day a:visible');
 const option = (page: Page, name: string) => page.getByRole('radiogroup', { name: '栏目' }).getByRole('radio', { name, exact: true });
+/** The words in sight, in this order, and for each of them one choice that has the same name and can be used. */
+async function expectChoices(page: Page, names: string[]) {
+  const group = page.getByRole('radiogroup', { name: '栏目', exact: true }), labels = group.locator('label');
+  await expect(labels).toHaveText(names);
+  await expect(group.getByRole('radio')).toHaveCount(names.length);
+  for (const [i, name] of names.entries()) await expect(labels.nth(i).getByRole('radio', { name, exact: true })).toBeEnabled();
+}
 
 test('a reader chooses a section, opens a row, and comes back to the same choice', { tag: ['@smoke', '@safari'] }, async ({ page }) => {
   await page.setViewportSize(phone);
   await open(page, '/zh/updates/');
-  await expect(page.getByRole('radiogroup', { name: '栏目' }).locator('label')).toHaveText(['全部', '慢慢读', '动手做', ...shelfOpen ? ['随便写'] : []]);
+  await expectChoices(page, ['全部', '慢慢读', '动手做', ...shelfOpen ? ['随便写'] : []]);
   await expect(rows(page)).toHaveCount(all.length);
   await option(page, '动手做').click();
   await expect(page).toHaveURL(at('/zh/updates/?section=practice'));

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { at, byId, expect, open, phone, prefix, reading, readOn, ready, store, stored, test } from './reader.ts';
 
 const browser = '/zh/read/browser-foundations/', bookmarks = 'vctw.reader-bookmarks.v1' + prefix;
@@ -157,3 +157,57 @@ test('reporting a problem sends nothing and includes the reader’s text only wh
   await expect(page.locator('dialog[open] a[href*="github.com"]')).toHaveCount(0);
   expect(sent).toEqual([]);
 });
+
+/** Opens the report about a selected text, or about the chapter as a whole, and says where the focus goes back to. */
+const reports: [what: string, start: (page: Page) => Promise<Locator>][] = [
+  ['a selected text', async page => {
+    const text = page.locator('article p[data-passage-section]').nth(5);
+    await text.evaluate(element => {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' });
+      getSelection()!.selectAllChildren(element);
+    });
+    await page.locator('.passage-menu').getByRole('button', { name: '反馈选中文字' }).click();
+    return text;
+  }],
+  ['the chapter', async page => {
+    const trigger = page.locator('.chapter-end-meta .reader-report-trigger');
+    await trigger.press('Enter');
+    return trigger;
+  }],
+];
+for (const [what, start] of reports) {
+  // The window comes from below on a narrow screen and stands in the middle of a wide one.
+  test(`a report about ${what} stays as it is when the screen gets wider or narrower`, { tag: '@safari' }, async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: '报告问题', exact: true });
+    const cancel = dialog.getByRole('button', { name: '取消', exact: true }), include = dialog.getByRole('checkbox');
+    const details = dialog.locator('details'), post = dialog.getByRole('link', { name: /GitHub/ });
+    for (const [width, other] of [[599, 600], [600, 599]]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, browser);
+      const before = await start(page);
+      // A key pressed too early must not decide what becomes public.
+      await expect(cancel).toBeFocused();
+      await expect(include).toHaveCount(what === 'a selected text' ? 1 : 0);
+      if (await include.count()) {
+        await expect(include).not.toBeChecked();
+        await include.check();
+      }
+      await details.locator('summary').click();
+      await post.focus();
+      const draft = (await post.getAttribute('href'))!;
+      for (const next of [other, width]) {
+        await page.setViewportSize({ width: next, height: 844 });
+        // The page has had the time to answer to the new width.
+        await page.evaluate(() => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+        await expect(details).toHaveAttribute('open');
+        await expect(post).toBeFocused();
+        await expect(post).toHaveAttribute('href', draft);
+        if (await include.count()) await expect(include).toBeChecked();
+      }
+      if (width === 599) await page.keyboard.press('Escape');
+      else await cancel.click();
+      await expect(dialog).toHaveCount(0);
+      await expect(before).toBeFocused();
+    }
+  });
+}

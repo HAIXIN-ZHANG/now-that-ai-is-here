@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Button, ButtonLink, Checkbox } from 'paperglass';
 import { revisedPdfReference } from '../../content/downloads.ts';
@@ -38,6 +38,7 @@ const english: typeof chinese = {
 export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   context: SharingContext; draft: ReportDraft; dismiss: () => void; returnFocus: () => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const [include, setInclude] = useState(false);
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
   const zh = context.locale !== 'en';
@@ -49,7 +50,9 @@ export function ReportPreview({ context, draft, dismiss, returnFocus }: {
   const print = zh && issue && (context.bookId ?? 'work') === 'work' ? revisedPdfReference : null;
   const location = [reportBook(context), context.chapterTitle, draft.heading, url,
     ...(print ? ['本站中文修订版印本编号：' + print] : [])].join('\n');
-  return <Window open title={m.title} closeLabel={m.cancel} className={readerReport()}
+  // The library starts at the first field. That is the choice to make the reader's text public, so start at the cross instead.
+  useLayoutEffect(() => { dialog.current?.querySelector('button')?.focus({ preventScroll: true }); }, []);
+  return <Window open ref={dialog} title={m.title} closeLabel={m.cancel} className={readerReport()}
     onOpenChange={() => { flushSync(dismiss); returnFocus(); }}>
     <div className="correction-preview">
       <p>{issue ? m.opensGitHub : m.previewOnly}</p>
