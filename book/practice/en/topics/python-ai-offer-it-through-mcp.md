@@ -423,7 +423,7 @@ def check_it_is_ours(db: Connection) -> None:
         raise SystemExit(
             f"Nothing was touched. {db.engine.url} already has tables, and nothing says this practice made them.\n"
             "Check where DATABASE_URL in .env points.\n"
-            "If they really are left over from this practice, type docker compose down -v in this folder and start again."
+            "If they really are left over from this practice, type docker compose -p docs-assistant-6 down -v and start again.\nIf you changed the name at the start, change it after -p too."
         )
 
 

@@ -419,7 +419,7 @@ def check_it_is_ours(db: Connection) -> None:
         raise SystemExit(
             f"没有动。{db.engine.url} 里已经有表了，看不出是这个练习装的。\n"
             "看看 .env 里的 DATABASE_URL 指到哪里。\n"
-            "真的是这个练习以前留下的，在这个文件夹里敲 docker compose down -v，再从头开起来。"
+            "真的是这个练习以前留下的，敲 docker compose -p docs-assistant-6 down -v，再从头开起来。\n开头换过名字的，-p 后面也换。"
         )
 
 

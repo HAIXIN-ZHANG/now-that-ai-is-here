@@ -392,7 +392,7 @@ Take the `pg_sleep` line out when it's done.
 
 **Step 3**
 
-Before taking it down, look at `docker compose ls -a --filter name=signup-boxed` and see that the path is this folder of mine. Then `docker compose down -v`. The `-v` deletes this set's data, and there's nothing worth keeping yet. For checking against: `migrate` goes between `api` and `db`, and the `depends_on` of `api` changes:
+Before taking it down, look at `docker compose ls -a --filter name=signup-boxed` and see that the path is this folder of mine. Then `docker compose -p signup-boxed down -v`. The `-v` deletes this set's data, and there's nothing worth keeping yet. For checking against: `migrate` goes between `api` and `db`, and the `depends_on` of `api` changes:
 
 ```yaml
   # the last lines of api become
@@ -497,7 +497,7 @@ Ask before moving on: The first thing the tests do is look at the name of the da
 
 Listen for: One day an environment variable's wrong, it connects to the real database, and the first thing it does is delete every course.
 
-To finish, look at `docker compose ls -a --filter name=signup-boxed` once more and see that the path is mine. Then `docker compose --profile test down -v --rmi local`. Without `--profile test`, `test-db` gets left behind. Other topics use the Postgres and Python images, so keep those.
+To finish, look at `docker compose ls -a --filter name=signup-boxed` once more and see that the path is mine. Then `docker compose -p signup-boxed --profile test down -v --rmi local`. Without `--profile test`, `test-db` gets left behind. Other topics use the Postgres and Python images, so keep those.
 
 ### Quick check answers (for the AI only)
 
@@ -511,7 +511,7 @@ To finish, look at `docker compose ls -a --filter name=signup-boxed` once more a
 - A changed migration still runs the old way: the image hasn't been built again. `docker compose build` first, or add `--build` to `run`.
 - `service "migrate" didn't complete successfully: exit 1`: the reason is in `docker compose logs migrate`, not here.
 - `condition` says `service_started`: the tables have only begun to change and the API's already open.
-- It keeps saying the password's wrong: the password is set the first time the database starts, so changing `.env` does nothing. For practice, `down -v` and start again. A real one has to be changed in the database.
+- It keeps saying the password's wrong: the password is set the first time the database starts, so changing `.env` does nothing. For practice, check the path as in step 3, take it down and start again. A real one has to be changed in the database.
 - Changing `test_order_stays` so that it ignores the order, to get it green. Ask first whether the order matters to the parents who read the list.
 
 ### Explain it back
