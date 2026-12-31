@@ -12,9 +12,9 @@ import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { StructuredData } from '../structured-data.tsx';
 import { BackLink } from '../ui/back-link.tsx';
+import { TextLink } from '../ui/text-link.tsx';
 import { shelfBook } from '../../styled-system/recipes/shelf-book.js';
 import { bookPage } from '../../styled-system/recipes/book-page.js';
-import { textAction } from '../../styled-system/recipes/text-action.js';
 import { bookLanguages, BookPage } from '../book-page.tsx';
 import { BookCover } from './book-cover.tsx';
 import { BooksBeside } from './shelf-book.tsx';
@@ -50,7 +50,7 @@ export function ShelfBookPage({ edition, alternate }: { edition: ShelfEdition; a
   ].filter(({ books }) => books.length);
   const titles = coverTitles([row, ...groups.flatMap(({ books }) => books.map(({ book }) => book))]);
   // The shelf is a Chinese page, so from an English book the link says so.
-  const toShelf = <Link className={textAction()} prefetch={false} href={shelfPath} hrefLang="zh">{zh ? shelfName.zh : shelfName.en + ' · 中文'} <span aria-hidden="true">›</span></Link>;
+  const toShelf = <TextLink href={shelfPath} hrefLang="zh">{zh ? shelfName.zh : shelfName.en + ' · 中文'} <span aria-hidden="true">›</span></TextLink>;
 
   return <SeriesPage className={bookPage() + ' ' + shelfBook()} locale={locale} bookId={bookId} shelf={{ ...shelf, alternate }}>
     <ShelfTitleFont />

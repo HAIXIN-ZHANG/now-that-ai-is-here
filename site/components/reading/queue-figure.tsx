@@ -1,9 +1,8 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
+import { Button, SegmentedControl } from 'paperglass';
 import type { Locale } from '../../config/i18n.ts';
-import { Button } from '../ui/button.tsx';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { queueFigure } from '../../styled-system/recipes/queue-figure.js';
 
 // Chapter 24 uses an ideal steady flow for ten seconds, with no rejections.
@@ -34,7 +33,7 @@ export function QueueFigure({ locale }: { locale: Locale }) {
   const zh = locale === 'zh';
   const [choice, choose] = useState<number | null>(null);
   const current = choice === null ? null : cases[choice];
-  const first = useRef<HTMLInputElement>(null);
+  const options = useRef<HTMLDivElement>(null);
   const enter = useRef<HTMLButtonElement>(null);
   return <figure className={queueFigure()} aria-labelledby={id}>
     <figcaption id={id}>{zh ? '十秒后，还有多少份没办完？' : 'How many requests are unfinished after ten seconds?'}</figcaption>
@@ -48,17 +47,15 @@ export function QueueFigure({ locale }: { locale: Locale }) {
       </div>)}
       <div>{zh ? '占用时间从 0.2 秒增加到 0.5 秒，每秒能办完的就从 40 份降到 16 份。十秒内来了 600 份，没办完的从 200 份增到 440 份，含正在办的。此时停收，清空这两批未办完的请求分别约需 5 秒和 27.5 秒。'
         : 'Holding a connection for 0.5 seconds instead of 0.2 cuts capacity from 40 to 16 requests a second. Of 600 arrivals in ten seconds, the unfinished count rises from 200 to 440, including work in progress. If arrivals stop then, clearing the entire backlog takes about 5 seconds and 27.5 seconds respectively.'}</div>
-      <Button visual={null} className={primaryAction() + ' queue-try'} ref={enter} onClick={() => {
-        choose(0); requestAnimationFrame(() => first.current?.focus());
+      <Button className="queue-try" ref={enter} onClick={() => {
+        choose(0); requestAnimationFrame(() => options.current?.querySelector('input')?.focus());
       }}>{zh ? '试一试' : 'Try it'}</Button>
     </> : <>
-      <fieldset>
-        <legend>{zh ? '每份占用连接的时间' : 'Time holding a connection'}</legend>
-        <div className="queue-options">{cases.map((row, index) => <label key={row.seconds}>
-          <input type="radio" name={id} ref={index === 0 ? first : undefined} checked={choice === index} onChange={() => choose(index)} />
-          <span>{row.seconds} {zh ? '秒' : 'seconds'}</span>
-        </label>)}</div>
-      </fieldset>
+      <div className="queue-choice">
+        <span aria-hidden="true">{zh ? '每份占用连接的时间' : 'Time holding a connection'}</span>
+        <SegmentedControl ref={options} label={zh ? '每份占用连接的时间' : 'Time holding a connection'} value={String(choice)} onValueChange={value => choose(Number(value))}
+          options={cases.map(({ seconds }, index) => ({ value: String(index), label: `${seconds} ${zh ? '秒' : 'seconds'}` }))} />
+      </div>
       <div role="status" aria-atomic="true">
         <div className="queue-values"><strong>8 ÷ {current.seconds} = {current.rate} {zh ? '份 / 秒' : 'per second'}</strong>
           <span>{zh ? '共来 600 份' : '600 arrivals'}</span></div>
@@ -68,7 +65,7 @@ export function QueueFigure({ locale }: { locale: Locale }) {
           ? '如果这时停止接收，剩下的 ' + current.open + ' 份（含正在办的）还要约 ' + current.drain + ' 秒才能办完。'
           : 'If arrivals stop now, the remaining ' + current.open + ' requests, including work in progress, take about ' + current.drain + ' seconds to finish.'}</div>
       </div>
-      <Button visual={null} className="queue-return" onClick={() => {
+      <Button variant="plain" className="queue-return" onClick={() => {
         choose(null); requestAnimationFrame(() => enter.current?.focus());
       }}>{zh ? '返回静态图' : 'Back to the static figure'}</Button>
     </>}

@@ -1,17 +1,17 @@
 import { defineConfig } from '@pandacss/dev';
 import { tokens, semanticTokens, textStyles } from './panda/tokens.ts';
 import { globalCss } from './panda/global-styles.ts';
-import { action, readingNavigation, callout, codeBlock, comparison } from './panda/recipes.ts';
+import { readingNavigation, callout, codeBlock, comparison } from './panda/recipes.ts';
 import {
   chapterEdition, chineseDestinations, editionReference, footerTrigger,
   glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
 } from './panda/reader-recipes.ts';
 import {
   chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
-  readerReport, recoveryNotice, reportTrigger,
+  readerReport,
 } from './panda/passage-recipes.ts';
 import { routeProgress, routeStatus, studyRoutes } from './panda/route-recipes.ts';
-import { changeMark, checkBox, copyField, primaryAction, quietAction, rowList, segments, textAction } from './panda/control-recipes.ts';
+import { copyField, checkBox, rowList, segments } from './panda/control-recipes.ts';
 import { practiceIndex, practicePage, practicePanel } from './panda/practice-recipes.ts';
 import { practiceTopic } from './panda/practice-topic-recipe.ts';
 import { searchDialog, sectionLinks } from './panda/search-recipes.ts';
@@ -31,7 +31,7 @@ import {
   chapterRows, chineseOriginals, contentsPage, englishNavigation, notePage, pageColumn,
 } from './panda/directory-recipes.ts';
 import {
-  bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
+  bookmarkList, chapterLanguage, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
   readingSizes, textPopover, textSettings,
 } from './panda/reader-tool-recipes.ts';
 
@@ -72,7 +72,7 @@ export default defineConfig({
           to: { background: 'transparent' },
         },
         'check-box-fill': { from: { scale: '.96' }, '40%': { scale: '1.08' }, to: { scale: '1' } },
-        'tick-draw': { from: { clipPath: 'inset(-2px 100% -2px -2px)' }, to: { clipPath: 'inset(-2px)' } },
+        'tick-draw': { from: { maskSize: '0% 100%' }, to: { maskSize: '100% 100%' } },
         'copied-tick': { from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } },
         'row-ticked': { '0%, 60%': { background: 'color-mix(in srgb, token(colors.accent.default) 8%, transparent)' } },
         'reader-mark-fill': { '0%, 100%': { scale: '1' }, '38%': { scale: '1.18' }, '68%': { scale: '.96' } },
@@ -93,17 +93,17 @@ export default defineConfig({
         'reader-note-inline': { '0%, 32%': { opacity: '0' }, '100%': { opacity: '1' } },
       },
       recipes: {
-        action, chapterEdition, chineseDestinations, editionReference, footerTrigger,
+        chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
         bookCover, homeShelf, shelfBook, shelfPage, shelfSheet, bookPage, otherBooks, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
-        readerReport, recoveryNotice, reportTrigger, routeProgress, routeStatus, studyRoutes,
+        readerReport, routeProgress, routeStatus, studyRoutes,
         searchDialog, sectionLinks, readingNavigation, practiceIndex, practicePage, practicePanel, practiceTopic,
-        changeMark, checkBox, copyField, primaryAction, quietAction, rowList, segments, textAction, updatesPage,
+        copyField, checkBox, rowList, segments, updatesPage,
         adaptationNote, caseIndex, chapterAudio, chapterEnd, chapterEndTools, chapterLayout, chapterOpener, chapterProse, endMarker,
         openingTitles, passageTools, shortReading,
         chapterRows, chineseOriginals, contentsPage, englishNavigation, notePage, pageColumn,
-        bookmarkList, chapterLanguage, readerBookmarks, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
+        bookmarkList, chapterLanguage, readerDock, readerFooter, readerHeader, readerRail, readerSheet,
         readingSizes, textPopover, textSettings,
       },
       slotRecipes: { callout, codeBlock, comparison },

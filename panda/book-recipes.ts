@@ -14,8 +14,7 @@ export const bookPage = defineRecipe({
       paddingInline: frameSides, paddingBlock: '32px 88px', overflowWrap: 'anywhere', lineBreak: 'strict', [phone]: { paddingBlock: '10px 48px' },
     },
     '& :where(.book-body :is(h1, h2, h3, p, ul, ol, blockquote))': { margin: 0, padding: 0 }, '& :where(.book-body :is(ul, ol))': { listStyle: 'none' },
-    '& .book-back': { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: '24px', '& a': { gap: '.3em', font: '500 1rem/1.5 token(fonts.ui)' } },
-    '& .page-back': { display: 'inline-flex', alignItems: 'center', color: link, ...textLink },
+    '& .book-back': { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: '24px', '& a': { fontSize: '1rem' } },
     '& .book-hero': {
       display: 'grid', gridTemplateColumns: '320px minmax(0, 1fr)', columnGap: '120px', alignItems: 'start', marginTop: '28px',
       [tablet]: { gridTemplateColumns: '220px minmax(0, 1fr)', columnGap: '44px' }, [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '24px', marginTop: '10px' },
@@ -38,10 +37,10 @@ export const bookPage = defineRecipe({
     '& .book-note': { marginTop: '8px', color: muted, font: uiFont('subhead', 1.6) },
     '& .book-actions': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 28px', marginTop: '22px', scrollMarginTop: '88px',
-      '& .primary-action': { [phone]: { flex: '1 1 auto' } },
-      '& .text-action': { minWidth: touch, font: '500 1.0625rem/1.65 token(fonts.ui)', [phone]: { justifyContent: 'center' } },
+      '& .book-start': { [phone]: { flex: '1 1 auto' } },
+      '& .side-link': { minWidth: touch, fontSize: '1.0625rem', [phone]: { justifyContent: 'center' } },
       // The card takes the row to itself, so the quiet links start below it.
-      '& > .resume-card': { flex: 'none', width: 'min(30rem, 100%)', marginInlineEnd: 'max(0px, 100% - 30rem)', '& ~ .text-action': { justifyContent: 'start' } },
+      '& > .resume-card': { flex: 'none', width: 'min(30rem, 100%)', marginInlineEnd: 'max(0px, 100% - 30rem)', '& ~ .side-link': { justifyContent: 'start' } },
       '& > :is(.withdrawn-place, .v4-home-restart)': { flexBasis: '100%', margin: 0 }, '& > .v4-home-restart': { justifyItems: 'start', paddingInline: 0 }, '& > .withdrawn-place': { padding: '12px' },
     },
     '& .book-text section': { marginTop: '52px', [phone]: { marginTop: '44px' } },
@@ -53,7 +52,7 @@ export const bookPage = defineRecipe({
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', color: 'inherit', font: '400 1rem/1.5 token(fonts.ui)', ...openingRow, '& span': { color: muted },
       },
     },
-    '& .book-heading': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 24px', '& .text-action': { fontSize: '1rem' } },
+    '& .book-heading': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 24px', '& .side-link': { fontSize: '1rem' } },
     '& :is(.study-routes, .practice-panel)': { marginBlock: '72px 0', [phone]: { marginBlock: '44px 0' } },
 
     // The cover turns a little towards the pointer.

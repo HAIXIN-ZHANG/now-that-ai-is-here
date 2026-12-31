@@ -2,18 +2,16 @@
 
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
+import { BareButton } from '../ui/bare-button.tsx';
 import { passageUrl } from './passage-model.ts';
 import { ReportPreview, type ReportDraft } from './report-preview.tsx';
 import type { SharingContext } from './sharing.ts';
-import { Button } from '../ui/button.tsx';
-import { IconButton } from '../ui/icon-button.tsx';
 import { copyText } from '../ui/copy-text.ts';
-import { Dialog } from '../ui/dialog.tsx';
 import { ManualCopy } from '../ui/manual-copy.tsx';
+import { Window } from '../ui/window.tsx';
 import { passageCopy } from '../../styled-system/recipes/passage-copy.js';
 import { passageMenu } from '../../styled-system/recipes/passage-menu.js';
 import { passageStatus } from '../../styled-system/recipes/passage-status.js';
-import { readerReport } from '../../styled-system/recipes/reader-report.js';
 
 type SelectedPassage = { draft: ReportDraft; x: number; y: number; passage: HTMLElement };
 
@@ -24,7 +22,6 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
   const copyLabel = zh ? '复制这一段的链接' : 'Copy link to this passage';
   const [paragraphs, setParagraphs] = useState<HTMLElement[]>([]);
   const [manualUrl, setManualUrl] = useState<string | null>(null);
-  const manual = useRef<HTMLDialogElement>(null);
   const copied = useRef<HTMLSpanElement>(null);
   const timer = useRef(0);
   const [active, setActive] = useState<SelectedPassage | null>(null);
@@ -71,11 +68,6 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
       window.removeEventListener('resize', readSelection);
     };
   }, [context.sourceHash]);
-  useEffect(() => {
-    if (!manualUrl || !manual.current) return;
-    manual.current.showModal();
-    manual.current.querySelector('textarea')?.focus({ preventScroll: true });
-  }, [manualUrl]);
 
   async function copy(paragraph: HTMLElement) {
     const url = passageUrl(location.href, paragraph.dataset.passageSection!, paragraph.id, context.sourceHash);
@@ -88,20 +80,18 @@ export function PassageSelectionReport({ context }: { context: SharingContext })
 
   return <div ref={root} className="reader-selection-report">
     {paragraphs.map(paragraph => createPortal(
-      <IconButton visual={null} label={copyLabel} className={passageCopy()}
+      <BareButton aria-label={copyLabel} className={passageCopy()}
         onClick={() => void copy(paragraph)} />, paragraph, paragraph.id))}
     <span className={passageStatus() + ' passage-copied'} role="status" ref={copied} />
-    {manualUrl && <Dialog outsideCloses={false} className={readerReport() + ' passage-manual'} ref={manual} aria-label={copyLabel}
-      onClose={() => setManualUrl(null)}>
+    {manualUrl && <Window open onOpenChange={() => setManualUrl(null)} title={copyLabel} closeLabel={zh ? '关闭' : 'Close'}>
       <label>{zh ? '手动复制' : 'Copy manually'}<ManualCopy value={manualUrl} /></label>
-      <Button visual={null} onClick={() => manual.current?.close()}>{zh ? '关闭' : 'Close'}</Button>
-    </Dialog>}
+    </Window>}
     {selected && !active && <div className={passageMenu()}
       style={{ left: selected.x, top: selected.y }} onPointerDown={event => event.preventDefault()}>
-      <Button visual={null} onClick={() => void copy(selected.passage)}>{copyLabel}</Button>
-      <Button visual={null} aria-haspopup="dialog" onClick={() => setActive(selected)}>
+      <BareButton onClick={() => void copy(selected.passage)}>{copyLabel}</BareButton>
+      <BareButton aria-haspopup="dialog" onClick={() => setActive(selected)}>
         {zh ? '反馈选中文字' : 'Report selected text'}
-      </Button>
+      </BareButton>
     </div>}
     {active && <ReportPreview context={context} draft={active.draft} dismiss={() => setActive(null)} returnFocus={() => {
       active.passage.focus({ preventScroll: true });

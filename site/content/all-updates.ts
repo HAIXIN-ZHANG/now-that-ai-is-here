@@ -100,7 +100,10 @@ function practiceRows(): UpdateRow[] {
     const lists = new Map<PracticeList, { fresh: string[]; changed: string[] }>();
     for (const [kind, ids] of [['fresh', fresh], ['changed', changed]] as const) {
       for (const id of ids) {
-        const { list, title } = topicLists.get(id)!;
+        // The log keeps every topic. One that is hidden in the backend has no row.
+        const found = topicLists.get(id);
+        if (!found) continue;
+        const { list, title } = found;
         if (!lists.has(list)) lists.set(list, { fresh: [], changed: [] });
         lists.get(list)![kind].push(title);
       }

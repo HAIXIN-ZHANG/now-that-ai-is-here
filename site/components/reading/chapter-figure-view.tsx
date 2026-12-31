@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Button } from 'paperglass';
 import { chapterFigureMotion } from './chapter-figure-motion.ts';
-import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
 import { chapterFigure } from '../../styled-system/recipes/chapter-figure.js';
 
@@ -54,7 +54,7 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
       {!ready && <div className="chapter-figure-fallback">
         <strong role="status">{fallback === 'loading' ? (english ? 'Loading image…' : '正在加载图片…') : (english ? 'Image did not load' : '图没有加载出来')}</strong>
         <p>{alt}</p>
-        <Button visual={null} ref={retryButton} aria-disabled={fallback === 'loading'}
+        <Button variant="secondary" ref={retryButton} aria-disabled={fallback === 'loading'}
           onClick={() => {
             if (fallback === 'loading') return;
             setFallback('loading');
@@ -111,12 +111,12 @@ export function ChapterFigureView({ url, number, caption, alt, place, children, 
         }}>
       <div className="chapter-figure-dialog-panel">
         <div className="chapter-figure-dialog-actions">
-          <Button visual={null} onClick={() => {
+          <Button variant="secondary" onClick={() => {
             motion.current?.settleOpen();
             if (zoomed) viewport.current?.scrollTo({ left: 0, top: 0, behavior: 'instant' });
             setZoomed(!zoomed);
           }}>{zoomed ? (english ? 'Fit image' : '全图') : (english ? 'Zoom to 150%' : '放大至 150%')}</Button>
-          <Button visual={null} ref={closeButton} onClick={close}>{english ? 'Close image' : '关闭大图'}</Button>
+          <Button variant="secondary" ref={closeButton} onClick={close}>{english ? 'Close image' : '关闭大图'}</Button>
         </div>
         {zoomed && <p role="status">{english ? 'Scroll or swipe to see the whole image.' : '可滑动或滚动查看图片边缘。'}</p>}
         <div ref={viewport} className="chapter-figure-dialog-scroll" role="region" aria-label={english ? 'Scrollable image' : '图像滚动区'} tabIndex={0}>

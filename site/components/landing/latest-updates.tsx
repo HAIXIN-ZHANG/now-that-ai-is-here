@@ -5,6 +5,7 @@ import { shelfName } from '../../config/shelf-section.ts';
 import { updatesName, updatesPath } from '../../config/updates-address.ts';
 import { byDay, homeUpdates } from '../../content/all-updates.ts';
 import { shortMonth } from '../updates/update-text.tsx';
+import { TextLink } from '../ui/text-link.tsx';
 
 /** Read out as a date. The styles put the day on top. */
 function Day({ date, locale }: { date: string; locale: Locale }) {
@@ -36,6 +37,6 @@ export function LatestUpdates({ locale }: { locale: Locale }) {
         <svg className="landing-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </Link></li>)}</ul>
     </li>)}</ol>
-    <div className="landing-actions"><Link prefetch={false} className="landing-more" href={updatesPath(locale)}>{updatesName[locale]} <span aria-hidden="true">›</span></Link></div>
+    <div className="landing-actions"><TextLink href={updatesPath(locale)}>{updatesName[locale]} <span aria-hidden="true">›</span></TextLink></div>
   </>;
 }

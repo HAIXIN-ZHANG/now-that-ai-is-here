@@ -1,11 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Button } from 'paperglass';
 import { copyField } from '../../styled-system/recipes/copy-field.js';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
-import { quietAction } from '../../styled-system/recipes/quiet-action.js';
-import { textAction } from '../../styled-system/recipes/text-action.js';
-import { Button } from './button.tsx';
 import { copyText } from './copy-text.ts';
 import { ManualCopy } from './manual-copy.tsx';
 
@@ -29,7 +26,7 @@ export function CopyButton({ children, source, labels, primary = false, label, o
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => { if (manual) { field.current?.focus(); field.current?.select(); } }, [manual]);
   return <>
-    <Button visual={null} className={!primary ? textAction() : message === labels.copied ? quietAction() : primaryAction()} aria-label={message ? undefined : label} onClick={async () => {
+    <Button variant={!primary ? 'plain' : message === labels.copied ? 'secondary' : 'primary'} aria-label={message ? undefined : label} onClick={async () => {
       const text = 'text' in source ? source.text : document.getElementById(source.from)?.textContent ?? '';
       const copied = await copyText(text);
       if (copied) onCopied?.();

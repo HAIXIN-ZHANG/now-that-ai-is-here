@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Notice } from 'paperglass';
 import type { Locale } from '../../config/i18n.ts';
 import { getMessages } from '../../config/i18n.ts';
 import { useTheme } from '../../theme/use-theme.ts';
@@ -11,7 +12,6 @@ import { ReaderChrome, ReaderContentsLinks } from './reader-chrome.tsx';
 import { useReaderContentsPreference } from './reader-contents-preference.ts';
 import { ReaderWideContents } from './reader-wide-contents.tsx';
 import type { ReaderChapter } from './reader-chrome.tsx';
-import { recoveryNotice } from '../../styled-system/recipes/recovery-notice.js';
 import { ReaderFooter } from '../reader-footer.tsx';
 import { useReadingArrival } from './use-reading-arrival.ts';
 import { chapterLayout } from '../../styled-system/recipes/chapter-layout.js';
@@ -111,9 +111,9 @@ export function ReaderLayout({ locale, chapter, continuation, navigation, outlin
     <div className="reader-body">
       <div className="chapter-column">
         {zh && chapter.bookId === 'work' && <p className="chapter-context visually-hidden">{getMessages(locale).chineseEdition}</p>}
-        {movedSection && <p className={recoveryNotice()} role="status">{zh
+        {movedSection && <Notice role="status" className="reader-recovery-notice">{zh
           ? '你分享的那一节已经换了位置，先帮你打开这一章的开头。'
-          : 'That section has moved. You’re at the start of this chapter.'}</p>}
+          : 'That section has moved. You’re at the start of this chapter.'}</Notice>}
         {children}
       </div>
     </div>

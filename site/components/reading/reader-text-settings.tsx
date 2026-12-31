@@ -1,15 +1,17 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { Button, Notice, SegmentedControl, Slider } from 'paperglass';
+import { BareButton } from '../ui/bare-button.tsx';
 import type { Locale } from '../../config/i18n.ts';
 import { readingScales } from '../../theme/reading-size.ts';
 import { useReadingSizes } from '../../theme/use-reading-sizes.ts';
 import { readerTones, useReaderTone } from '../../theme/use-reader-tone.ts';
+import type { ThemePreference } from '../../theme/runtime.ts';
 import { useTheme } from '../../theme/use-theme.ts';
 import { ReadingRoleSizes } from '../ui/reading-size-control.tsx';
-import { Button } from '../ui/button.tsx';
-import { recoveryNotice } from '../../styled-system/recipes/recovery-notice.js';
 import { textSettings } from '../../styled-system/recipes/text-settings.js';
+import { segments } from '../../styled-system/recipes/segments.js';
 import { readingSizes } from '../../styled-system/recipes/reading-sizes.js';
 
 export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; onSizeChange?: () => void }) {
@@ -42,12 +44,11 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
   const scaleIndex = values.scale !== undefined ? readingScales.indexOf(values.scale) : initial;
   const temporary = sessionOnly || toneTemporary;
   return <div ref={panel} className={textSettings()}>
-    {temporary && <p role="status" className={recoveryNotice() + ' reader-storage-notice'}>
-      <strong>{zh ? '这台设备不允许保存设置。' : 'This device won’t save these settings.'}</strong>{' '}
+    {temporary && <Notice role="status" title={zh ? '这台设备不允许保存设置。' : 'This device won’t save these settings.'}>
       {zh ? '改动在本次浏览有效。' : 'Your changes apply for this visit.'}
-    </p>}
+    </Notice>}
     {advanced ? <>
-      <Button visual={null} ref={backButton} className="reader-settings-back" onClick={() => {
+      <Button variant="plain" ref={backButton} className="reader-settings-back" onClick={() => {
         setAdvanced(false); requestAnimationFrame(() => advancedButton.current?.focus({ preventScroll: true }));
       }}>
         ‹ {zh ? '返回阅读设置' : 'Back to text settings'}
@@ -64,8 +65,7 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
       </div>
       <div className="reader-scale-control">
         <span aria-hidden="true">{zh ? '字' : 'A'}</span>
-        <input id={id} type="range" min="0" max="4" step="1" value={scaleIndex}
-          style={{ '--slider-progress': scaleIndex * 25 + '%' } as CSSProperties}
+        <Slider id={id} min="0" max="4" step="1" value={scaleIndex}
           aria-valuetext={`${Math.round(readingScales[scaleIndex] * 100)}%`}
           onChange={event => {
             const next = { ...values, scale: readingScales[Number(event.target.value)] };
@@ -84,13 +84,11 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
           <span>{toneLabels[i]}</span>
         </label>)}
       </fieldset>
-      <fieldset className="reader-appearance-options">
-        <legend>{zh ? '外观' : 'Appearance'}</legend>
-        {modes.map((mode, i) => <label key={mode}>
-          <input type="radio" name={id + '-appearance'} value={mode} checked={theme.preference === mode} onChange={() => theme.setPreference(mode)} />
-          <span>{modeLabels[i]}</span>
-        </label>)}
-      </fieldset>
+      <div className="reader-appearance-options">
+        <span aria-hidden="true">{zh ? '外观' : 'Appearance'}</span>
+        <SegmentedControl className={segments({ wide: true })} data-options={3} label={zh ? '外观' : 'Appearance'} value={theme.preference} onValueChange={mode => theme.setPreference(mode as ThemePreference)}
+          options={modes.map((mode, i) => ({ value: mode, label: <><i data-mode={mode} aria-hidden="true" />{modeLabels[i]}</> }))} />
+      </div>
       <fieldset className="reader-accent-options">
         <legend>{zh ? '强调色' : 'Accent'}</legend>
         {accents.map((accent, i) => <label key={accent} data-accent={accent}>
@@ -100,15 +98,15 @@ export function ReaderTextSettings({ locale, onSizeChange }: { locale: Locale; o
           <span>{accentLabels[i]}</span>
         </label>)}
       </fieldset>
-      <Button visual={null} ref={advancedButton} className="reader-settings-advanced" onClick={() => {
+      <BareButton ref={advancedButton} className="reader-settings-advanced" onClick={() => {
         setAdvanced(true); requestAnimationFrame(() => backButton.current?.focus({ preventScroll: true }));
       }}>
         {zh ? '分别调整标题、代码和注释' : 'Adjust headings, code and notes separately'} <span aria-hidden="true">›</span>
-      </Button>
+      </BareButton>
     </>}
     <div className="reader-settings-footer">
       {!temporary && <span>{zh ? '只保存在这台设备上' : 'Saved only on this device'}</span>}
-      <Button visual={null} onClick={() => update({})}>{zh ? '恢复默认' : 'Reset sizes'}</Button>
+      <Button variant="plain" onClick={() => update({})}>{zh ? '恢复默认' : 'Reset sizes'}</Button>
     </div>
   </div>;
 }

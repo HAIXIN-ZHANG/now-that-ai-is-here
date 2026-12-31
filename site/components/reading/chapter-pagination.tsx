@@ -1,3 +1,4 @@
+import { ButtonLink } from 'paperglass';
 import { BookNextLabel, RouteNext, RoutePrevious } from './reading-route.tsx';
 import { UpdateNotice } from './update-notice.tsx';
 import { publishedLog } from '../../content/published-log.ts';
@@ -13,7 +14,6 @@ import { SectionLinkActions } from './section-link-actions.tsx';
 import { chapterEnd } from '../../styled-system/recipes/chapter-end.js';
 import { chapterEndTools } from '../../styled-system/recipes/chapter-end-tools.js';
 import { endMarker } from '../../styled-system/recipes/end-marker.js';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 
 type Props = {
   locale: Locale;
@@ -114,10 +114,10 @@ export function ChapterPagination({ locale, chapter, chapters, bodies, source, b
       <RouteNext locale={locale}>
         {source && (gap || next?.overview) && <p>The full English text pauses here.</p>}
         <NextPreview locale={locale} chapter={chapter} next={next} label={label} finished={finished} />
-        {next && <Link href={next.href} data-chapter-link="next" className={primaryAction() + ' chapter-end-next'}>
+        {next && <ButtonLink as={Link} href={next.href} data-chapter-link="next" className="chapter-end-next">
           {action}
           <span className="visually-hidden"> · {next.title}</span>
-        </Link>}
+        </ButtonLink>}
       </RouteNext>
       {source && heading && headingId
         ? <SectionLinkActions chapterEnd={{ previous: previousLink }} headingId={headingId} headingTitle={nodeText(heading)}

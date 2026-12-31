@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { Button, IconButton } from 'paperglass';
+import { BareButton } from '../ui/bare-button.tsx';
 import { useReadingRoute } from './reading-route.tsx';
 import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
 import { useLayoutEffect, useRef } from 'react';
@@ -24,8 +26,6 @@ import { useDockFocus, useTouchReturnFocus, type ContentsMode } from './use-dock
 import { useReaderMedia } from './use-reader-media.ts';
 import { useReaderScroll } from './use-reader-scroll.ts';
 import { ReaderBookmarkList, toastText, useChapterBookmarks } from './reader-bookmarks.tsx';
-import { Button } from '../ui/button.tsx';
-import { IconButton } from '../ui/icon-button.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
 import { routeProgress } from '../../styled-system/recipes/route-progress.js';
 import { readerHeader } from '../../styled-system/recipes/reader-header.js';
@@ -79,7 +79,7 @@ function HeaderTitle({ locale, chapter }: { locale: Locale; chapter: ReaderChapt
 }
 
 function NearbyChapters({ children }: { children: ReactNode }) {
-  return <Button visual={null} className="reader-nearby" onClick={event => {
+  return <Button variant="plain" className="reader-nearby" onClick={event => {
     const body = event.currentTarget.closest<HTMLElement>('.reader-sheet-body');
     const link = body?.querySelector<HTMLAnchorElement>('.reader-book-navigation a[aria-current="page"]');
     if (!body || !link) return;
@@ -97,7 +97,7 @@ function ContentsControl({ locale, mode, wide, centreCurrent, readPercent, mapLi
   mapLink?: ReactNode; onPin?: () => void; children: ReactNode;
 }) {
   const m = chromeMessages(locale);
-  if (wide) return <Button visual={null} data-wide-contents-trigger className="reader-dock-action"
+  if (wide) return <BareButton data-wide-contents-trigger className="reader-dock-action"
     aria-expanded={wide.open} aria-controls={wide.id} onClick={wide.toggle}
     onKeyDown={event => {
       if (event.key !== 'Escape' || !wide.open) return;
@@ -105,7 +105,7 @@ function ContentsControl({ locale, mode, wide, centreCurrent, readPercent, mapLi
       wide.toggle();
     }}>
     {contentsIcon}<span>{m.contents}</span>
-  </Button>;
+  </BareButton>;
   if (mode === 'sheet') return <ReaderSheet kind="contents" centreCurrent={centreCurrent} triggerLabel={m.contents} title={m.contents} done={m.done}
     triggerName={readPercent === undefined ? undefined : m.contentsRead(readPercent)}
     icon={readPercent === undefined ? contentsIcon : progressSlot}
@@ -113,7 +113,7 @@ function ContentsControl({ locale, mode, wide, centreCurrent, readPercent, mapLi
   return <ReadingDisclosure label={m.contents} dock centreCurrent={centreCurrent}>
     {(mapLink || onPin) && <div className="reader-contents-actions">
       {mapLink}
-      {onPin && <Button visual={null} data-contents-pin onClick={onPin}>{m.pin}</Button>}
+      {onPin && <Button variant="plain" data-contents-pin onClick={onPin}>{m.pin}</Button>}
     </div>}
     {children}
   </ReadingDisclosure>;
@@ -143,7 +143,7 @@ function EndDock({ locale, next, shown, showTools }: {
   locale: Locale; next: NonNullable<ReturnType<typeof useNextPlace>>; shown: boolean; showTools: (event: MouseEvent) => void;
 }) {
   return <div className="reader-end-dock" inert={!shown}>
-    <IconButton visual={null} label={chromeMessages(locale).showTools} className="reader-end-tools" onClick={showTools}><ReaderIcon name="grid" /></IconButton>
+    <BareButton aria-label={chromeMessages(locale).showTools} className="reader-end-tools" onClick={showTools}><ReaderIcon name="grid" /></BareButton>
     <a className="reader-end-go" data-chapter-link="dock" href={withBasePath(next.href, process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={[next.action, next.number, next.title].filter(Boolean).join(' · ')}>
       <span>{next.action}{next.number && ` · ${next.number}`}</span><span aria-hidden="true">›</span>
     </a>
@@ -153,7 +153,7 @@ function EndDock({ locale, next, shown, showTools }: {
 function BookmarkButton({ locale, bookmarks }: { locale: Locale; bookmarks: Bookmarks }) {
   const m = chromeMessages(locale);
   const { saved, toast, toggle } = bookmarks;
-  return <IconButton visual={null} className="reader-save-bookmark"
+  return <IconButton className="reader-save-bookmark"
     data-reader-hint={saved ? m.removeHint : m.saveHint} label={saved ? m.remove : m.save}
     aria-pressed={saved} data-bookmark-effect={toast === 'added' || toast === 'removed' ? toast : undefined}
     onClick={toggle}><ReaderIcon name="bookmark" filled={saved} /></IconButton>;
@@ -166,7 +166,7 @@ function BookmarkToast({ locale, bookmarks }: { locale: Locale; bookmarks: Bookm
     <div className="reader-bookmark-toast" data-visible={toast !== null}>
       <span role="status">{toast ? toastText(locale === 'zh', toast) : ''}</span>
       {(toast === 'added' || toast === 'removed') && undo &&
-        <Button visual={null} onClick={undoChange}>{chromeMessages(locale).undo}</Button>}
+        <BareButton onClick={undoChange}>{chromeMessages(locale).undo}</BareButton>}
     </div>
   </>;
 }
@@ -230,9 +230,9 @@ export function ReaderChrome({ locale, layout, chapter, navigation, outline, boo
       {next && <EndDock locale={locale} next={next} shown={showNext} showTools={event => { showTools(event); restoreTools(); }} />}
       {/* One number stays mounted across both dock states. */}
       {progressInDock && <span className="reader-dock-percent" aria-hidden="true">{progress}%</span>}
-      {folded && <Button visual={null} className="reader-progress-pill" aria-label={m.expandTools(progress)} onClick={showTools}>
+      {folded && <BareButton className="reader-progress-pill" aria-label={m.expandTools(progress)} onClick={showTools}>
         <span className="reader-progress-ring" aria-hidden="true" style={{ '--reader-percent': `${progress}%` } as CSSProperties} />
-        {progressInDock ? progressSlot : `${progress}%`}</Button>}
+        {progressInDock ? progressSlot : `${progress}%`}</BareButton>}
     </div>
     <div className="reader-header-actions">
       {chapter.language && <ChapterLanguageSwitch locale={locale} chapter={chapter.language} />}

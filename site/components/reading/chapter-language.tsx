@@ -1,10 +1,10 @@
 'use client';
 
-import { useId, useRef } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
+import { Button } from 'paperglass';
 import type { Locale } from '../../config/i18n.ts';
-import { Button } from '../ui/button.tsx';
-import { Dialog } from '../ui/dialog.tsx';
+import { Window } from '../ui/window.tsx';
 import { chapterLanguage } from '../../styled-system/recipes/chapter-language.js';
 
 export type ChapterLanguage = {
@@ -20,10 +20,7 @@ export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; cha
   const other = zh ? 'en' : 'zh';
   const visible = zh ? 'EN' : '中文';
   const label = zh ? '阅读语言' : 'Reading language';
-  const list = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const close = useRef<HTMLButtonElement>(null);
-  const title = useId();
+  const [open, setOpen] = useState(false);
   const notice = !zh ? 'Switching opens the Chinese chapter at the beginning.'
     : chapter.english === 'unavailable' ? '这一章暂无英文版。可以前往英文目录。'
       : chapter.englishEdition === 'original' && chapter.trial && chapter.english === 'full'
@@ -35,33 +32,26 @@ export function ChapterLanguageSwitch({ locale, chapter }: { locale: Locale; cha
         : '英文概览 · 正文为中文'
     : chapter.trial ? 'Read the paired Chinese chapter' : 'Read the Chinese original';
   return <div className={chapterLanguage()}>
-    <Button visual={null} ref={trigger} className="chapter-language-trigger" aria-haspopup="dialog" aria-label={`${visible} · ${label}`}
-      onClick={() => {
-        list.current?.showModal();
-        close.current?.focus({ preventScroll: true });
-      }}>{visible}</Button>
+    <Button variant="plain" className="chapter-language-trigger" aria-haspopup="dialog" aria-label={`${visible} · ${label}`} onClick={event => {
+      // WebKit can leave pointer focus on <main>. Give the window its real return target.
+      event.currentTarget.focus({ preventScroll: true });
+      setOpen(true);
+    }}>{visible}</Button>
     <Link href={chapter.href} hrefLang={other} className="chapter-language-native" aria-label={`${visible} · ${destination}`}>
       {visible}
     </Link>
-    <Dialog className="chapter-language-dialog" ref={list} aria-labelledby={title}
-      onClose={() => trigger.current?.focus({ preventScroll: true })}>
-      <div className="chapter-language-panel">
-        <header>
-          <h2 id={title}>{label}</h2>
-          <Button visual={null} ref={close} onClick={() => list.current?.close()}>{zh ? '完成' : 'Done'}</Button>
-        </header>
-        <ul>
-          <li aria-current="true">
-            <strong>{zh ? '中文' : 'English'}</strong>
-            <small>{zh ? chapter.trial ? '当前篇章' : '初版' : chapter.english === 'overview' ? 'Current edition · Overview' : chapter.trial ? 'Full text' : 'Original edition'}</small>
-          </li>
-          <li><Link href={chapter.href} hrefLang={other}>
-            <strong lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '中文'}</strong>
-            <small>{destination}{chapter.englishTitle && zh && chapter.english !== 'unavailable' && <> · <span lang="en">{chapter.englishTitle}</span></>}</small>
-          </Link></li>
-        </ul>
-        <p>{notice}</p>
-      </div>
-    </Dialog>
+    <Window open={open} onOpenChange={setOpen} title={label} closeLabel={zh ? '完成' : 'Done'} className="chapter-language-panel">
+      <ul>
+        <li aria-current="true">
+          <strong>{zh ? '中文' : 'English'}</strong>
+          <small>{zh ? chapter.trial ? '当前篇章' : '初版' : chapter.english === 'overview' ? 'Current edition · Overview' : chapter.trial ? 'Full text' : 'Original edition'}</small>
+        </li>
+        <li><Link href={chapter.href} hrefLang={other}>
+          <strong lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '中文'}</strong>
+          <small>{destination}{chapter.englishTitle && zh && chapter.english !== 'unavailable' && <> · <span lang="en">{chapter.englishTitle}</span></>}</small>
+        </Link></li>
+      </ul>
+      <p>{notice}</p>
+    </Window>
   </div>;
 }

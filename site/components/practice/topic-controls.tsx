@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Button } from 'paperglass';
 import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
-import { textAction } from '../../styled-system/recipes/text-action.js';
-import { Button } from '../ui/button.tsx';
 import { dismissDetails } from '../ui/dismiss-details.ts';
+import { TextLink } from '../ui/text-link.tsx';
 import { CopyPrompt } from './practice-controls.tsx';
 import { rememberCopy, useCopied } from './practice-progress.ts';
 
@@ -17,9 +17,9 @@ type Parts = { work: string; help: string };
 export function TopicJump({ topic, hasText, parts, locale }: { topic: string; hasText: boolean; parts: Parts } & InLocale) {
   const copied = useCopied(topic, locale), words = practiceWords[locale].topic;
   if (!copied && !hasText) return null;
-  return <a className={textAction() + ' topic-jump'} href={'#' + (copied ? parts.help : parts.work)}>
+  return <TextLink className="topic-jump" href={'#' + (copied ? parts.help : parts.work)}>
     {copied ? words.toHelp : words.toWork} <span aria-hidden="true">↓</span>
-  </a>;
+  </TextLink>;
 }
 
 /** The first lines of the prompt, or all of it. Without JavaScript the whole text is open. */
@@ -34,7 +34,7 @@ export function TopicPrompt({ topic, place, prompt, preview, id, parts, locale }
     <pre id={id} tabIndex={0} aria-label={words.wholePrompt}>{prompt}</pre>
     <div className="topic-prompt-actions">
       <CopyPrompt primary source={{ from: id }} onCopied={() => rememberCopy(topic, place, locale)} locale={locale}>{words.copyPrompt}</CopyPrompt>
-      <Button visual={null} className={textAction() + ' topic-prompt-toggle'} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      <Button variant="plain" className="topic-prompt-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         {open ? words.closePrompt : words.openPrompt}
       </Button>
     </div>

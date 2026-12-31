@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 import { chip } from './control-recipes.ts';
-import { easing, elevation, focusRing, frameSides, hairline, layer, motion, openingRow, openingRowPlace, phone, pointer, radius, row, rowGap, scrim, searchInput, shelfCover, size, states, tablet, textLink, touch, wide } from './foundations.ts';
+import { easing, elevation, focusRing, frameSides, hairline, layer, motion, openingRow, openingRowPlace, phone, pointer, radius, scrim, shelfCover, tablet, touch, wide } from './foundations.ts';
 
 // The shelf 随便写. Figma page 1239:2, the version 3 frames.
 const reading = 'token(fonts.readingChinese)';
@@ -22,13 +22,11 @@ export const bookCover = defineRecipe({
 const muted = 'token(colors.fg.muted)';
 const link = 'token(colors.fg.link)';
 const clamp = (lines: number) => ({ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }) as const;
-const plainButton = { padding: 0, border: 0, background: 'none', color: 'inherit', cursor: 'pointer' } as const;
 const drawn = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 // Shared by the page and by the sheet, which the browser draws outside the page's own box.
 const choices = {
-  '& .shelf-text-button': { ...plainButton, color: link, font: '500 1rem/1.5 token(fonts.ui)', whiteSpace: 'nowrap', '&:is(a)': { display: 'inline-flex', alignItems: 'center', gap: '6px' }, ...textLink },
-  '& :is(.shelf-chip, .shelf-sheet-opening button) svg': { ...drawn, flex: 'none' },
+  '& .shelf-chip svg': { ...drawn, flex: 'none' },
 } as const;
 
 const opening = {
@@ -45,20 +43,7 @@ const opening = {
     '& p span': { display: 'inline-block' },
   },
   '& .shelf-find': { display: 'grid', justifyItems: 'center', gap: '14px', marginBottom: '18px', [phone]: { justifyItems: 'stretch', gap: '10px', marginBottom: '16px' } },
-  '& .shelf-search': {
-    position: 'relative', width: 'min(640px, 100%)', color: 'token(colors.fg.default)',
-    '& input': {
-      ...searchInput, padding: '8px 48px', backgroundColor: 'token(colors.bg.surface)', boxShadow: elevation.field,
-    },
-    '& .shelf-search-icon': {
-      position: 'absolute', insetBlock: 0, insetInlineStart: '18px', marginBlock: 'auto', width: '20px', height: '20px', background: 'currentColor',
-      maskPosition: 'center', maskRepeat: 'no-repeat', maskSize: 'contain', pointerEvents: 'none',
-    },
-    '& button': {
-      ...plainButton, position: 'absolute', insetBlock: 0, insetInlineEnd: '4px', display: 'grid', placeItems: 'center', width: touch, height: touch, marginBlock: 'auto',
-      borderRadius: 'token(radii.full)', '& circle': { fill: muted }, '& path': { ...drawn, stroke: 'token(colors.bg.surface)', strokeWidth: 1.8 },
-    },
-  },
+  '& .shelf-search': { width: 'min(640px, 100%)' },
   // Without a script nothing here can answer, and the page lists every book instead.
   '@media (scripting: none)': { '& :is(.shelf-find, .shelf-toolbar, .shelf-more-button, .shelf-more > p, .shelf-actions > button)': { display: 'none' } },
 } as const;
@@ -78,32 +63,10 @@ const toolbar = {
     ...chip, font: '500 .9375rem/1.5 token(fonts.ui)', '& svg': { color: muted }, '&[data-chosen] svg': { color: 'inherit' },
     '&:focus-visible': { outline: 'none', '& > span': focusRing },
   },
-  '& .shelf-menus': { display: 'flex', flexWrap: 'wrap', columnGap: '32px', marginInlineStart: 'auto', [phone]: { display: 'none' } },
+  '& .shelf-menus': { display: 'flex', flexWrap: 'wrap', columnGap: '12px', marginInlineStart: 'auto', [phone]: { display: 'none' } },
   '& .shelf-sheet-control': { display: 'none', marginInlineStart: 'auto', [phone]: { display: 'block' } },
-  '& .shelf-menu': {
-    position: 'relative',
-    '& summary': {
-      display: 'flex', alignItems: 'center', cursor: 'pointer', listStyle: 'none', whiteSpace: 'nowrap', ...textLink,
-      '&::-webkit-details-marker': { display: 'none' }, '& svg': { ...drawn, flex: 'none' }, [pointer]: { '&:hover': { color: link } },
-    },
-    '&[data-chosen] summary': { color: link },
-    '&[open] summary svg': { transform: 'rotate(180deg)' },
-    [motion]: { '& summary svg': { transition: `transform 240ms ${easing.settle}` } },
-    '& ul': {
-      position: 'absolute', zIndex: layer.openMenu, top: 'calc(100% + 2px)', insetInlineStart: '-14px', minWidth: '180px', maxHeight: 'min(60vh, 26rem)', overflow: 'auto', overscrollBehavior: 'contain',
-      display: 'grid', rowGap, padding: '4px', borderRadius: radius.menu, background: 'token(colors.bg.surface)', boxShadow: elevation.window,
-      '@media (forced-colors: active)': { border: '1px solid CanvasText' },
-      [motion]: { transformOrigin: 'top', animation: `shelf-menu 200ms ${easing.settle}` },
-    },
-    '&[data-end] ul': { insetInline: 'auto -14px' },
-    '& li button': {
-      ...plainButton, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto 16px', alignItems: 'center', gap: '12px', width: '100%', ...row, ...states('[aria-pressed=true]'), minHeight: size.menuRow,
-      textAlign: 'start', font: '400 1rem/1.5 token(fonts.ui)',
-      '& small': { gridColumn: 2, color: muted, font: '400 .875rem/1.5 token(fonts.ui)', fontVariantNumeric: 'tabular-nums' },
-      '& svg': { ...drawn, gridColumn: 3, strokeWidth: 1.9, color: link, visibility: 'hidden' },
-      '&[aria-pressed=true] svg': { visibility: 'visible' },
-    },
-  },
+  // As wide as its longest choice.
+  '& .shelf-select': { width: 'auto' },
 } as const;
 
 const facts = {
@@ -321,9 +284,7 @@ export const shelfSheet = defineRecipe({
     ...choices,
     '& .reader-sheet-grab': { display: 'grid', placeItems: 'start center', height: '20px', paddingTop: '10px', cursor: 'grab', touchAction: 'none', '& > span': { width: '36px', height: '5px', borderRadius: '3px', background: 'token(colors.border.default)' } },
     '& .shelf-sheet-opening': {
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between', '& h2': { margin: 0, font: `700 1.375rem/1.45 ${reading}` },
-      '& button': { ...plainButton, display: 'grid', placeItems: 'center', width: touch, height: touch, marginInlineEnd: '-6px', borderRadius: 'token(radii.full)' },
-      '& button > span': { display: 'grid', placeItems: 'center', width: '32px', height: '32px', borderRadius: 'token(radii.full)', background: 'token(colors.bg.subtle)' },
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', '& h2': { margin: 0, font: `700 1.375rem/1.45 ${reading}` }, '& button': { marginInlineEnd: '-6px' },
     },
     '& .shelf-sheet-part': { marginBottom: '22px', '& > small': { display: 'block', marginBottom: '10px', color: muted, font: '400 .875rem/1.43 token(fonts.ui)' } },
     '& .shelf-topics': {
@@ -333,8 +294,7 @@ export const shelfSheet = defineRecipe({
       },
     },
     '& .shelf-sheet-actions': {
-      display: 'grid', gridTemplateColumns: '100px minmax(0, 1fr)', alignItems: 'center', '& .primary-action': { minHeight: size.wideButton },
-      '& .shelf-text-button': { textAlign: 'center' },
+      display: 'grid', gridTemplateColumns: '100px minmax(0, 1fr)', alignItems: 'center',
     },
   },
 });

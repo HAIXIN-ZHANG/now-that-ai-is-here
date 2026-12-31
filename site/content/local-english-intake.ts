@@ -1,5 +1,6 @@
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
+import { backendContent } from './backend-content.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { resolveChapterLink } from './links.ts';
 import { chapterNumber, chapterPath } from './manifest.ts';
@@ -171,6 +172,7 @@ export async function loadLocalEnglish(
     throw new Error('Local English source directories must stay within this checkout');
   }
 
+  const given = backendContent();
   const results: LocalEnglishChapter[] = [];
   const uniqueSources = new Set<string>();
   for (const [index, pair] of pairs.entries()) {
@@ -183,7 +185,7 @@ export async function loadLocalEnglish(
       throw new Error(`Illustration numbering needs a numbered chapter: ${pair.id}`);
     }
 
-    const { sha256, text: manuscript } = await readInside(inputDir, sourcePath, pair.id);
+    const { sha256, text: manuscript } = given?.chapter('work', 'en', pair.id) ?? await readInside(inputDir, sourcePath, pair.id);
     const parsed = parseMarkdown(manuscript, proofCount ? pair.slug : undefined, false, url => {
       if (!Object.hasOwn(imageProofs, url)) throw new Error(`Unapproved English figure link: ${url}`);
       return imageProofs[url].url;

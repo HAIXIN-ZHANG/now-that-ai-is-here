@@ -2,10 +2,10 @@
 
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import Link from 'next/link';
+import { Button } from 'paperglass';
 import { bookCatalog, bookScope, bookShortName, readingRoot, type CatalogueId } from '../../config/books.ts';
 import { withBasePath } from '../../config/deployment.ts';
 import { getMessages, type Locale } from '../../config/i18n.ts';
-import { Button } from '../ui/button.tsx';
 
 export type OutlineRow = { label: string; title: string; href: string; draft?: true };
 const panelId = (id: CatalogueId) => 'outline-' + id;
@@ -64,7 +64,7 @@ export function OutlineButton({ id, locale, open, onClick }: { id: CatalogueId; 
   const label = locale === 'zh' ? '目录' : 'Contents';
   const name = label + ' · ' + bookCatalog[id].editions[locale]!.title;
   return <>
-    <Button visual={null} id={buttonId(id)} aria-expanded={open} aria-controls={panelId(id)} aria-label={name} onClick={onClick}>
+    <Button variant="plain" id={buttonId(id)} aria-expanded={open} aria-controls={panelId(id)} aria-label={name} onClick={onClick}>
       {label} <span aria-hidden="true">{open ? '−' : '+'}</span>
     </Button>
     <noscript><a href={withBasePath(readingRoot(id, locale), process.env.NEXT_PUBLIC_BASE_PATH)} aria-label={name}>{label}</a></noscript>
@@ -80,7 +80,7 @@ export function BookOutline({ id, locale, rows, open, onClose }: {
   return <div className="shelf-outline" id={panelId(id)} hidden={!open}>
     <div>
       <small>{parts ? <>{bookShortName(id, locale)} · {rows.length + parts}</> : bookScope(id, locale)}</small>
-      <Button visual={null} onClick={onClose}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></Button>
+      <Button variant="plain" onClick={onClose}>{zh ? '收起' : 'Close'} <span aria-hidden="true">−</span></Button>
     </div>
     <div ref={cutThroughRow}>{rows.map(row => <Link prefetch={false} href={row.href} key={row.href} data-word={row.label.length > 2 || undefined}>
       <small>{row.label}</small>{row.title}

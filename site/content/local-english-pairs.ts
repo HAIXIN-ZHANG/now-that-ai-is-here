@@ -1,4 +1,5 @@
 import type { LocalEnglishPair } from './local-english-intake.ts';
+import { backendContent } from './backend-content.ts';
 import { sourceDigest } from './source-digest.ts';
 
 // chineseSha256 records which Chinese text the English was adapted from. Update it after reviewing the English against a newer one.
@@ -669,4 +670,6 @@ const pairs: readonly Omit<LocalEnglishPair, 'sha256'>[] = [
   }
 ];
 
-export const localEnglishPairs: readonly LocalEnglishPair[] = pairs.map(pair => ({ ...pair, sha256: sourceDigest(pair.source) }));
+const given = backendContent();
+given?.checkBook('work', 'en', pairs.map(({ id }) => id));
+export const localEnglishPairs: readonly LocalEnglishPair[] = pairs.map(pair => ({ ...pair, sha256: given ? given.chapter('work', 'en', pair.id).sha256 : sourceDigest(pair.source) }));

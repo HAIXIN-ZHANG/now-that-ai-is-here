@@ -1,7 +1,11 @@
 import Link from 'next/link';
+import { TextLink as LibraryLink } from 'paperglass';
 import type { ReactNode } from 'react';
-import { textAction } from '../../styled-system/recipes/text-action.js';
 
-export function TextLink({ href, label, hrefLang, children }: { href: string; label?: string; /** Only for a page in the other language. */ hrefLang?: string; children: ReactNode }) {
-  return <Link prefetch={false} className={textAction()} href={href} hrefLang={hrefLang} aria-label={label}>{children}</Link>;
+type Props = { href: string; label?: string; className?: string; /** Only for a page in the other language. */ hrefLang?: string; children: ReactNode };
+
+/** A second way to go. It loads its page only when the reader asks, and stays a plain link within this page or to another site. */
+export function TextLink({ label, className, ...props }: Props) {
+  const own = { ...props, 'aria-label': label, className: className ? 'side-link ' + className : 'side-link' };
+  return props.href.startsWith('/') ? <LibraryLink as={Link} prefetch={false} {...own} /> : <LibraryLink {...own} />;
 }

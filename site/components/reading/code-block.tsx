@@ -1,9 +1,9 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { Button } from 'paperglass';
 import { codeBlock } from '../../styled-system/recipes/code-block.js';
 import type { AuthoredCaption } from './authored-caption.ts';
-import { Button } from '../ui/button.tsx';
 import { copyText } from '../ui/copy-text.ts';
 import { ManualCopy } from '../ui/manual-copy.tsx';
 
@@ -32,7 +32,7 @@ export function CodeBlock({ code, language, labels, caption }: CodeBlockProps) {
   return <figure className={c.root}>
     <Header className={c.header}>
       <span className={c.language} id={labelId}>{language}</span>
-      <Button visual="toolbar" onClick={async event => {
+      <Button variant="plain" onClick={async event => {
         const trigger = event.currentTarget;
         const copied = await copyText(code);
         if (!copied) copyTrigger.current = trigger;

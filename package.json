@@ -29,7 +29,7 @@
     "shelf:samples": "node scripts/published-works.ts > /dev/null && node scripts/shelf-samples.ts",
     "updates": "node scripts/practice-updates.ts",
     "heading-font": "node scripts/published-works.ts > /dev/null && node scripts/heading-font.ts",
-    "codegen": "node scripts/published-works.ts && panda codegen",
+    "codegen": "node scripts/fetch-content.ts && node scripts/published-works.ts && panda codegen",
     "prepare": "npm run codegen"
   },
   "dependencies": {
@@ -37,6 +37,7 @@
     "mdast-util-gfm-table": "2.0.1",
     "micromark-extension-gfm-table": "2.1.2",
     "next": "16.4.6",
+    "paperglass": "0.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

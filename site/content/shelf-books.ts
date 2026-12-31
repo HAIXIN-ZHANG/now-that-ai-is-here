@@ -5,6 +5,7 @@ import { bookRoot, type ShelfFacts, type ShelfId } from '../config/books.ts';
 import { localePath, type Locale } from '../config/i18n.ts';
 import { shelfKinds } from '../config/shelf-section.ts';
 import { licenceIn, licences, type Rights } from '../config/rights.ts';
+import { backendContent } from './backend-content.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { fontCharacters, shelfFontFile } from './heading-font.ts';
 import { parseMarkdown } from './markdown.ts';
@@ -65,8 +66,15 @@ export function readText(file: string) {
   return { sha256: createHash('sha256').update(bytes).digest('hex'), markdown: file.endsWith('.txt') ? plainTextToMarkdown(text) : text };
 }
 
-function parseText(file: string) {
-  const { sha256, markdown } = readText(file);
+/** The text of a published chapter can come from the backend. A private book is always a folder. */
+function readChapter(directory: string, id: ShelfId, locale: Locale, name: string) {
+  const given = directory === shelfDirectory ? backendContent() : null;
+  if (!given) return readText(path.join(directory, id, locale, name));
+  const { text: markdown, sha256 } = given.chapter(id, locale, path.parse(name).name);
+  return { sha256, markdown };
+}
+
+function parseText({ sha256, markdown }: ReturnType<typeof readText>) {
   const parsed = parseMarkdown(markdown);
   checkSourceLinks(parsed.tree);
   return { ...parsed, sha256 };
@@ -103,9 +111,10 @@ function readChapters({ directory, id, file, open, fail }: Folder, locale: Local
     // An address keeps its text, or a saved place would open a stranger.
     if (withdrawn.includes(slug)) fail(`${locale}/${slug} was withdrawn. A used number never gets another text`);
   });
+  if (texts.length && directory === shelfDirectory) backendContent()?.checkBook(id, locale, texts.map(({ slug }) => slug));
   const entries = texts.map(({ name, slug, order }): PreviewEntry => {
     let text;
-    try { text = parseText(path.join(folder, name)); }
+    try { text = parseText(readChapter(directory, id, locale, name)); }
     catch (error) { return fail(`${locale}/${name}: ${(error as Error).message}`); }
     // Two browser tabs or two search results must not read the same.
     const twin = titles.get(text.title);
@@ -366,7 +375,7 @@ export function editionChapters(edition: ReaderEdition): LoadedChapter[] {
   const known = parsed.get(key);
   if (known) return known;
   const chapters = edition.entries.map(({ slug, bookId, locale, title, order, part, source, sha256 }): LoadedChapter => {
-    const text = parseText(path.join(edition.directory, source!));
+    const text = parseText(readChapter(edition.directory, edition.bookId, locale, path.basename(source!)));
     if (text.sha256 !== sha256 || text.title !== title) throw new Error(`${source} changed while it was read`);
     return { ...text, entry: {
       id: slug, bookId, locale, title, slug, order: order + 1, part: part!, source: source!, sha256,

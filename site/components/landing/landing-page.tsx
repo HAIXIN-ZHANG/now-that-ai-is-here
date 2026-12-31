@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { localePath, type Locale } from '../../config/i18n.ts';
 import { published } from '../../config/published.ts';
 import { shelfIsOpen } from '../../config/shelf-open.ts';
@@ -26,6 +25,7 @@ import { LatestUpdates } from './latest-updates.tsx';
 import { PracticeNextStep } from './practice-next-step.tsx';
 import { ReadingShelf } from './reading-shelf.tsx';
 import { ShelfPanel } from './shelf-panel.tsx';
+import { TextLink } from '../ui/text-link.tsx';
 
 function ChineseOpening() {
   return <h1><span>既然 AI 已经来了，</span><span><a href="#read">慢慢读</a>，<a href="#practice">动手做</a>{shelfIsOpen && <>，<a href="#shelf">{shelfName.zh}</a></>}。</span></h1>;
@@ -57,7 +57,7 @@ function EnglishPractice() {
   return <LandingPanel id="practice" title={sectionName('practice', 'en')} line="No English edition yet">
     <div className="landing-pictures" data-arrive="" aria-hidden="true">{['web-page', 'layers', 'laptop'].map(model => <PracticePicture key={model} model={model} />)}</div>
     <div className="landing-actions">
-      <Link prefetch={false} className="landing-more" href={published.sections.practice.home.zh} hrefLang="zh">Open in Chinese <span aria-hidden="true">›</span></Link>
+      <TextLink href={published.sections.practice.home.zh} hrefLang="zh">Open in Chinese <span aria-hidden="true">›</span></TextLink>
     </div>
   </LandingPanel>;
 }

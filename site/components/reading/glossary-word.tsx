@@ -2,8 +2,8 @@
 
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { Button, ButtonLink } from 'paperglass';
 import { mobileQuery, useSheetDrag } from './reader-sheet.tsx';
-import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
 import { glossaryCard } from '../../styled-system/recipes/glossary-card.js';
 import { glossaryWord } from '../../styled-system/recipes/glossary-word.js';
@@ -87,9 +87,9 @@ export function GlossaryWord({ locale, word, definition, label, href }: Term) {
 
   const content = <>
     <p id={id + '-definition'}>{definition}</p>
-    {href ? <a className="glossary-destination" href={href} onClick={close}>{label}</a>
-      : <Button visual={null} className="glossary-destination" onClick={close}>{label}</Button>}
-    <Button visual={null} className="glossary-close" onClick={close}>{locale === 'zh' ? '关闭' : 'Close'}</Button>
+    {href ? <ButtonLink variant="plain" className="glossary-destination" href={href} onClick={close}>{label}</ButtonLink>
+      : <Button variant="plain" className="glossary-destination" onClick={close}>{label}</Button>}
+    <Button variant="plain" className="glossary-close" onClick={close}>{locale === 'zh' ? '关闭' : 'Close'}</Button>
   </>;
   return <>
     <span ref={trigger} className={glossaryWord()} tabIndex={ready ? 0 : undefined} role={ready ? 'button' : undefined}

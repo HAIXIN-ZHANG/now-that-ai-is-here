@@ -5,11 +5,11 @@ import type { ReactNode } from 'react';
 import { englishPractice, practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import type { PracticePlace } from '../../content/practice.ts';
 import { practicePanel } from '../../styled-system/recipes/practice-panel.js';
-import { textAction } from '../../styled-system/recipes/text-action.js';
 import { CheckBox } from '../ui/check-box.tsx';
 import { CopyButton, type CopyButtonProps } from '../ui/copy-button.tsx';
 import { PlaceCard } from '../ui/place-card.tsx';
 import { PrimaryLink } from '../ui/primary-link.tsx';
+import { TextLink } from '../ui/text-link.tsx';
 import { useWide } from '../ui/use-wide.ts';
 import { PracticePicture } from './practice-picture.tsx';
 import { firstUnknown, mark, moveOn, rememberPlace, topicOf, usePractice } from './practice-progress.ts';
@@ -90,13 +90,14 @@ export function StartHere({ places, locale }: { places: readonly PracticePlace[]
 }
 
 /** One strong action per page: the resume card takes over once there is a place to return to. A finished project needs none. */
-export function OpenProject({ list, href, places, locale }: { list: string; href: string; places: readonly PracticePlace[]; locale: PracticeLocale }) {
+/** `first` is the number of the first version that is open. */
+export function OpenProject({ list, first, href, places, locale }: { list: string; first: number; href: string; places: readonly PracticePlace[]; locale: PracticeLocale }) {
   const { openProject, startProject } = practiceWords[locale].front;
   const { next } = useResume(places);
   const topics = places.filter(place => place.list === list).map(place => topicOf(place.id));
   const known = useKnown(topics);
-  return next || known === topics.length ? <Link prefetch={false} className={textAction()} href={href}>{openProject}</Link>
-    : <PrimaryLink opening href={href}>{known ? openProject : startProject}</PrimaryLink>;
+  return next || known === topics.length ? <TextLink href={href}>{openProject}</TextLink>
+    : <PrimaryLink opening href={href}>{known ? openProject : startProject(first)}</PrimaryLink>;
 }
 
 // Goes on from the last place, even one reached through a checklist, to the first written topic not marked as known.

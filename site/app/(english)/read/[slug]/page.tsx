@@ -8,6 +8,8 @@ import { VolumeMapLink } from '../../../../components/reading/volume-map-link.ts
 import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ButtonLink } from 'paperglass';
+import { TextLink } from '../../../../components/ui/text-link.tsx';
 import { notFound } from 'next/navigation';
 import { getEnglishBook, getRevisedBook, getReaderEnglishBook, getReaderEnglishProofs } from '../../../../content/book.ts';
 import { hasEnglishEdition, hasOriginalEnglish, englishAvailability, englishStatus, originalEnglishPath, revisedEnglish } from '../../../../content/english-edition.ts';
@@ -150,11 +152,11 @@ async function ChapterOverview({ params }: OverviewProps) {
     <p className="chapter-overview-benefit">{messages.chapterBenefits[chapter.id]}</p>
     <p className="chapter-overview-availability">{messages.chapterAvailability}.</p>
     <div className="chapter-overview-actions">
-      <Link className="button" href={pairedChinese} hrefLang="zh">
+      <ButtonLink as={Link} href={pairedChinese} hrefLang="zh">
         {comparison ? messages.readOriginal : 'Read the full chapter in Chinese'} <span aria-hidden="true">→</span>
-      </Link>
+      </ButtonLink>
       {comparison && revisedEnglish(chapter.id) && <Link href={chapterPath(chapter, 'en')}>Read the revised English chapter</Link>}
-      <Link className="text-link" href={localePath('en', 'read/')}>{messages.contents}</Link>
+      <TextLink href={localePath('en', 'read/')}>{messages.contents}</TextLink>
     </div>
     <ChapterPagination locale="en" chapter={chapter} chapters={chapters} bodies={english} />
   </article><ReaderFooter locale="en" showLanguage={false} /></div>;

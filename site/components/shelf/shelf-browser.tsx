@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { Button, IconButton, TextField, TextLink } from 'paperglass';
 import { withBasePath } from '../../config/deployment.ts';
 import { booksBeforeSearch, booksPerBatch, rowEdition, shelfOrders, type ShelfFilter, type ShelfList, type ShelfMatch } from '../../content/shelf-list.ts';
 import { shelfAnswer } from '../../content/shelf-text.ts';
 import { searchChapters } from '../search/search-openers.ts';
-import { quietAction } from '../../styled-system/recipes/quiet-action.js';
-import { Button } from '../ui/button.tsx';
-import { IconButton } from '../ui/icon-button.tsx';
+import { crossIcon } from '../ui/cross-icon.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
 import { Segments } from '../ui/segments.tsx';
 import { BookCover } from './book-cover.tsx';
@@ -44,10 +43,10 @@ function OnlyBook({ list, titles, only }: Required<Omit<Props, 'name'>>) {
       {edition.line && <p className="shelf-line" lang={foreign}>{edition.line}</p>}
       <div className="shelf-actions">
         <StartBook item={only} locale={edition.language} />
-        <Button visual={null} className="shelf-text-button" aria-expanded={open} aria-controls="shelf-contents" onClick={() => setOpen(!open)}>
+        <Button variant="plain" aria-expanded={open} aria-controls="shelf-contents" onClick={() => setOpen(!open)}>
           目录 <span aria-hidden="true">{open ? '−' : '＋'}</span>
         </Button>
-        <noscript><a className="shelf-text-button" href={withBasePath(edition.home + 'read/', process.env.NEXT_PUBLIC_BASE_PATH)}>目录</a></noscript>
+        <noscript><TextLink href={withBasePath(edition.home + 'read/', process.env.NEXT_PUBLIC_BASE_PATH)}>目录</TextLink></noscript>
       </div>
       <ol id="shelf-contents" className="shelf-chapters" hidden={!open} lang={foreign}>{only.chapters.map(({ href, title, number }) =>
         <li key={href}><a href={withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH)}><span aria-hidden="true">{number}</span>{title}</a></li>)}</ol>
@@ -101,13 +100,11 @@ export function ShelfBrowser({ name, list, titles, only }: Props) {
   return <div ref={page}>
     {searchable && <div className="shelf-find">
       <form role="search" className="shelf-search" onSubmit={submit}>
-        <MaskIcon name="search" className="shelf-search-icon" />
-        <input ref={input} type="search" aria-label="在书架上找书" placeholder="在书架上找书" value={text} maxLength={80} autoComplete="off" enterKeyHint="search"
+        <TextField ref={input} type="search" aria-label="在书架上找书" placeholder="在书架上找书" value={text} maxLength={80} autoComplete="off" enterKeyHint="search"
+          icon={<MaskIcon name="search" className="search-trigger-icon" />}
+          action={text ? <IconButton label="清空搜索" onClick={clearSearch}>{crossIcon}</IconButton> : undefined}
           onChange={event => type(event.target.value, (event.nativeEvent as InputEvent).isComposing)}
           onCompositionEnd={event => type(event.currentTarget.value)} />
-        {text && <IconButton visual={null} label="清空搜索" onClick={clearSearch}>
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" /><path d="m7.4 7.4 7.2 7.2m0-7.2-7.2 7.2" /></svg>
-        </IconButton>}
       </form>
       <Segments label="类别" options={kinds} chosen={filter.category} choose={category => choose({ ...filter, category })} />
     </div>}
@@ -120,16 +117,16 @@ export function ShelfBrowser({ name, list, titles, only }: Props) {
         </div>
         <ChosenFilters list={list} filter={filter} choose={choose} clear={() => choose({})} />
         {!found.length && <div className="shelf-ways">
-          {query && <Button visual={null} className="shelf-text-button" onClick={clearSearch}>清空搜索</Button>}
-          {conditions && !query && filter.category && <Button visual={null} className="shelf-text-button" onClick={() => choose({})}>全部清空</Button>}
-          {query && <Button visual={null} className="shelf-text-button" onClick={() => searchChapters(query)}>去全站搜章节 <span aria-hidden="true">›</span></Button>}
+          {query && <Button variant="plain" onClick={clearSearch}>清空搜索</Button>}
+          {conditions && !query && filter.category && <Button variant="plain" onClick={() => choose({})}>全部清空</Button>}
+          {query && <Button variant="plain" onClick={() => searchChapters(query)}>去全站搜章节 <span aria-hidden="true">›</span></Button>}
         </div>}
         {searchable && (!!found.length || Object.keys(filter).length > 0) && <><FilterMenus {...filters} /><FilterSheet {...filters} /></>}
       </div>}
       {found.length ? <Ledges matches={matches} few={few} line={!!few} {...ledges} />
         : <div className="shelf-near"><h2>{related ? '类似的书' : '最近更新的书'}</h2><Ledges matches={near} line level="h3" {...ledges} /></div>}
       {rest > 0 && <div className="shelf-more">
-        <Button visual={null} className={quietAction({ size: 'opening' }) + ' shelf-more-button'} onClick={more}>再看 {Math.min(booksPerBatch, rest)} 本</Button>
+        <Button variant="secondary" size="lg" className="shelf-more-button" onClick={more}>再看 {Math.min(booksPerBatch, rest)} 本</Button>
         <p>已显示 {matches.length} / {found.length} 本</p>
         <noscript><ul>{found.slice(shown).map(({ book }) => {
           const { home, title } = rowEdition(book, list.locale);

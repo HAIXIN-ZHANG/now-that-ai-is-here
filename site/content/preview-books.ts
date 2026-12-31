@@ -2,6 +2,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { bookCatalog, hasEdition, openEdition, type BookId, type CatalogueId } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
+import { backendContent } from './backend-content.ts';
 import type { LoadedChapter } from './load-book.ts';
 import { parseMarkdown, walkMarkdown } from './markdown.ts';
 import { digest } from './source-digest.ts';
@@ -86,7 +87,10 @@ let built: CatalogueEdition[] | undefined;
 export function previewEditions(): CatalogueEdition[] {
   if (built && !isLive) return built;
   const index: Record<'entries' | 'about', Written[]> & Pick<Index, 'books'> = JSON.parse(readFile('index.json').toString('utf8'));
+  const given = backendContent();
   const withDigest = (row: Written, order: number): PreviewEntry => ({ ...row, order, sha256: row.source && digest(readFile(row.source)) });
+  const chapter = (row: Written, order: number): PreviewEntry =>
+    given ? { ...row, order, sha256: given.chapter(row.bookId, row.locale, row.slug).sha256 } : withDigest(row, order);
   return built = (Object.keys(bookCatalog) as CatalogueId[]).flatMap(bookId => bookId === 'work' ? [] : (['zh', 'en'] as const).flatMap(locale => {
     if (!hasEdition(bookId, locale)) return [];
     const key = bookId + '/' + locale;
@@ -96,7 +100,9 @@ export function previewEditions(): CatalogueEdition[] {
     if (!book || others.length || book.title !== edition.title || book.author !== bookCatalog[bookId].rights.author[locale]) {
       throw new Error('Unexpected book title or author for ' + key);
     }
-    const entries = index.entries.filter(match).map(withDigest);
+    const written = index.entries.filter(match);
+    given?.checkBook(bookId, locale, written.map(({ slug }) => slug));
+    const entries = written.map(chapter);
     const about = index.about.filter(match).map(withDigest);
     if (!entries.length || about.length !== 2 ||
         !['about', 'known-issues'].every(slug => about.some(row => row.slug === slug))) throw new Error('Incomplete edition ' + key);
@@ -106,7 +112,7 @@ export function previewEditions(): CatalogueEdition[] {
     }
     const { drafts }: { id: string; drafts?: readonly string[] } = bookCatalog[bookId];
     checkEntries(entries, key, drafts,
-      locale === 'en' && hasEdition(bookId, 'zh') ? index.entries.filter(row => row.bookId === bookId && row.locale === 'zh').map(withDigest) : undefined);
+      locale === 'en' && hasEdition(bookId, 'zh') ? index.entries.filter(row => row.bookId === bookId && row.locale === 'zh').map(chapter) : undefined);
     return [{ ...book, bookId, entries, about }];
   }));
 }
@@ -115,9 +121,10 @@ export function workKnownIssues(locale: Locale) {
   return readPreviewFile('about/work-' + locale + '.md');
 }
 
-export function readPreviewFile(source: string) {
+/** A note beside a book is always a file. A chapter can come with its text from the backend. */
+export function readPreviewFile(source: string, given?: string) {
   if (!/^[\w/-]+\.md$/.test(source)) throw new Error('Invalid preview source');
-  const data = readFile(source);
+  const data = given === undefined ? readFile(source) : Buffer.from(given);
   // Preserve the source line and make only the printed URL clickable.
   const text = data.toString('utf8').replace(/^((?:资料｜|Source \| ).*?(?:\u3000| {2}))(https:\/\/[^\s<>]+)$/gm, '$1<$2>');
   const parsed = parseMarkdown(text);
@@ -137,7 +144,7 @@ export function checkSourceLinks(tree: LoadedChapter['tree']) {
 export function previewChapters(edition: PreviewEdition): LoadedChapter[] {
   return edition.entries.flatMap(row => {
     if (!row.source) return [];
-    const { sha256, ...parsed } = readPreviewFile(row.source);
+    const { sha256, ...parsed } = readPreviewFile(row.source, backendContent()?.chapter(row.bookId, row.locale, row.slug).text);
     if (parsed.title !== row.title) throw new Error('Unexpected heading in ' + row.source);
     return [{
       ...parsed, entry: {

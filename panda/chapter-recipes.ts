@@ -340,20 +340,10 @@ export const caseIndex = defineRecipe({
 export const passageTools = defineRecipe({
   className: 'passage-tools',
   base: {
-    '& select': {
-      maxWidth: '100%', minHeight: touch, color: 'inherit',
-      background: 'token(colors.bg.surface)',
-    },
     marginBlock: '.5rem', minWidth: 0,
-    '& summary, & button': { cursor: 'pointer', minHeight: touch, alignContent: 'center' },
+    '& summary': { cursor: 'pointer', minHeight: touch, alignContent: 'center' },
     '& label': { display: 'block' },
-    '& textarea': {
-      display: 'block', width: '100%', padding: '.5rem', color: 'inherit', background: 'token(colors.bg.surface)',
-      border: 'token(borderWidths.stroke.subtle) solid currentColor',
-    },
     '& .passage-actions': { display: 'flex', flexWrap: 'wrap', gap: '.5rem', alignItems: 'center' },
-    '& button': { color: 'token(colors.fg.link)' },
-    '& .passage-actions button': { paddingInline: '.5rem', textDecoration: 'underline' },
     '& blockquote': { overflowWrap: 'anywhere', maxHeight: '9rem', overflow: 'auto' },
   },
 });
@@ -361,15 +351,8 @@ export const passageTools = defineRecipe({
 export const chapterAudio = defineRecipe({
   className: 'chapter-audio',
   base: {
-    '& select': {
-      maxWidth: '100%', minHeight: touch, color: 'inherit',
-      background: 'token(colors.bg.surface)',
-    },
-    '& button': {
-      cursor: 'pointer', minHeight: touch, alignContent: 'center', paddingInline: '.5rem',
-      textDecoration: 'underline',
-    },
     display: 'flex', flexWrap: 'wrap', gap: '.5rem', alignItems: 'center', marginBlock: '.75rem',
+    '& span:has(> select)': { width: 'auto' },
     '& audio': { maxWidth: '100%' },
     '& audio[hidden]': { display: 'none' },
   },
@@ -388,7 +371,7 @@ export const chapterEndTools = defineRecipe({
   className: 'chapter-end-tools',
   base: {
     '& .chapter-end-prev': { gridArea: 'previous', justifySelf: 'start' },
-    '& .chapter-end-share': { gridArea: 'share', justifySelf: 'center', cursor: 'pointer' },
+    '& .chapter-end-share': { gridArea: 'share', justifySelf: 'center' },
   },
 });
 
@@ -425,8 +408,8 @@ export const chapterEnd = defineRecipe({
       alignItems: 'center', gap: '6px',
       borderTop: hairline, marginTop: '24px',
     },
-    '& .chapter-work-actions .chapter-end-meta': { gridArea: 'report', justifySelf: 'end', margin: 0 },
-    '& .chapter-work-actions > :is(.chapter-end-prev, .chapter-end-share), & .chapter-work-actions .chapter-end-meta > .reader-report-trigger': {
+    '& .chapter-work-actions .chapter-end-meta': { gridArea: 'report', justifySelf: 'end', margin: '0 -12px 0 0' },
+    '& .chapter-work-actions > .chapter-end-prev': {
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       minWidth: touch, maxWidth: '100%',
       padding: '4px 0', border: 0, color: 'token(colors.fg.link)', background: 'none',

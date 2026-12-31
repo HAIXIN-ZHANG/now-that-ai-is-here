@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
+import { Button, IconButton, TextField, TextLink } from 'paperglass';
+import { BareButton } from '../ui/bare-button.tsx';
 import { withBasePath } from '../../config/deployment.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { siteSections, type SectionId } from '../../config/site-sections.ts';
 import { normalizeSearch } from '../../content/search.ts';
-import { quietAction } from '../../styled-system/recipes/quiet-action.js';
 import { sectionLinks } from '../../styled-system/recipes/section-links.js';
 import { SectionName, sectionTarget } from '../section-links.tsx';
-import { Button } from '../ui/button.tsx';
-import { IconButton } from '../ui/icon-button.tsx';
+import { crossIcon } from '../ui/cross-icon.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
 import { partNames } from './load-search.ts';
 import { searchMessages } from './messages.ts';
@@ -59,7 +59,7 @@ function Preview({ row, words, m, visit }: { row: SearchRow; words: string; m: R
     {row.place && <small>{row.place}</small>}
     <strong><Marked text={row.title} words={words} whole={row.whole} /></strong>
     {row.preview.map(text => <p key={text}><Marked text={text} words={words} whole={row.whole} /></p>)}
-    <a href={address(row.href)} onClick={visit}>{actionOf(row, m)}</a>
+    <TextLink href={address(row.href)} onClick={visit}>{actionOf(row, m)}</TextLink>
   </div>;
 }
 
@@ -178,7 +178,7 @@ export function SearchWindow({ id, locale, input, section, contents, parts, quer
     id: option(index), role: 'option', tabIndex: -1, 'aria-selected': index === active, onMouseMove: () => { if (keys[index] !== chosen) choose(keys[index]); },
   } as const);
 
-  const retry = <Button visual={null} className={quietAction()} onClick={() => { load(); input.current?.focus({ preventScroll: true }); }}>{m.retry}</Button>;
+  const retry = <Button variant="secondary" onClick={() => { load(); input.current?.focus({ preventScroll: true }); }}>{m.retry}</Button>;
   // Below results it says what is not in them yet, where it moves nothing. Without results it stands in their place.
   const state = asked ? stateText(parts, total > 0, words.trim(), locale, contents) : '';
 
@@ -187,26 +187,24 @@ export function SearchWindow({ id, locale, input, section, contents, parts, quer
     <p role="status" className="visually-hidden">{total ? m.results(total) + (state && (locale === 'zh' ? '。' : '. ') + state) : state}</p>
     <div className="search-bar">
       <div className="search-field">
-        <MaskIcon name="search" className="search-trigger-icon" />
-        <input ref={input} type="search" role="combobox" aria-label={m.name} aria-describedby={`${id}-scope`} aria-autocomplete="list"
+        <TextField ref={input} type="search" role="combobox" aria-label={m.name} aria-describedby={`${id}-scope`} aria-autocomplete="list"
           aria-expanded={keys.length > 0} aria-controls={keys.length ? `${id}-list` : undefined} aria-activedescendant={active >= 0 ? option(active) : undefined}
           placeholder={m.placeholder} value={query} maxLength={160} autoComplete="off" enterKeyHint="search"
+          icon={<MaskIcon name="search" className="search-trigger-icon" />}
+          action={query ? <IconButton label={m.clear} onClick={() => { setQuery(''); look(''); input.current?.focus(); }}>{crossIcon}</IconButton> : undefined}
           onCompositionStart={load}
           onChange={event => {
             setQuery(event.target.value);
             if (!(event.nativeEvent as InputEvent).isComposing) look(event.target.value);
           }}
           onCompositionEnd={event => look(event.currentTarget.value)} />
-        {query && <IconButton visual={null} label={m.clear} onClick={() => { setQuery(''); look(''); input.current?.focus(); }}>
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" /><path d="m7.4 7.4 7.2 7.2m0-7.2-7.2 7.2" /></svg>
-        </IconButton>}
       </div>
       <span id={`${id}-scope`} className="search-scope">{m.scope}</span>
-      <Button visual={null} className="search-close" onClick={close}>{m.close}</Button>
+      <Button variant="plain" className="search-close" onClick={close}>{m.close}</Button>
     </div>
     {!keys.length ? <div className="search-notice" aria-busy={waiting}>
       <p>{state}</p>
-      {!waiting && contents && <div>{retry}<a href={address(contents)} onClick={visit}>{m.contents}</a></div>}
+      {!waiting && contents && <div>{retry}<TextLink href={address(contents)} onClick={visit}>{m.contents}</TextLink></div>}
     </div> : links ? <div ref={list} className="search-ways">
       {asked && (failed.length ? <div className="search-notice"><p>{state}</p><div>{retry}</div></div> : <h3>{state}</h3>)}
       <div id={`${id}-list`} role="listbox" aria-label={m.sections} className={sectionLinks()}>{sections.map((item, index) =>
@@ -221,8 +219,8 @@ export function SearchWindow({ id, locale, input, section, contents, parts, quer
             <span className="search-meta">{row.kind === 'chapter' || row.kind === 'section' ? row.meta : <Marked text={row.meta} words={words} whole={row.whole} />}</span>
             {row.excerpt && <span className="search-excerpt"><Marked text={row.excerpt} words={words} whole={row.whole} /></span>}
           </a>)}
-          {rest > 0 && <Button visual={null} {...optionProps(start + shown.length)} className="search-more"
-            onClick={() => { setChosen(rows[shown.length].href); setKept({ ...kept, [key]: rows.map(row => row.href) }); setExpanded([...expanded, key]); input.current?.focus({ preventScroll: true }); }}>{m.more(rest)}</Button>}
+          {rest > 0 && <BareButton {...optionProps(start + shown.length)} className="search-more"
+            onClick={() => { setChosen(rows[shown.length].href); setKept({ ...kept, [key]: rows.map(row => row.href) }); setExpanded([...expanded, key]); input.current?.focus({ preventScroll: true }); }}>{m.more(rest)}</BareButton>}
         </div>)}
       </div>
       {selected && <Preview row={selected} words={words} m={m} visit={visit} />}
@@ -230,7 +228,7 @@ export function SearchWindow({ id, locale, input, section, contents, parts, quer
     {total > 0 && state && <div className="search-rest"><p>{state}</p>{!pending && retry}</div>}
     <footer>
       <span className="search-keys" aria-hidden="true"><span>↑↓ {m.select}</span><span>Enter {m.open}</span></span>
-      <Button visual={null} onClick={close}><span className="search-keys" aria-hidden="true">Esc </span>{m.close}</Button>
+      <Button variant="plain" onClick={close}><span className="search-keys" aria-hidden="true">Esc </span>{m.close}</Button>
     </footer>
   </div>;
 }

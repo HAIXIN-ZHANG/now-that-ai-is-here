@@ -287,7 +287,7 @@ export const practiceTopic = defineRecipe({
       // The header's room is on the page itself. On small screens the row under it needs its own.
       [narrow]: { ...bars.folded, '& :is(.topic-text, .topic-text > h2, .topic-work, .topic-after > section)': { scrollMarginBlockStart: `calc(${bar} + 8px)` } },
       // Without JavaScript nothing can be copied or ticked, but the goals still say what finished means.
-      '@media (scripting: none)': { '& button, & .practice-goal-list input, & .topic-known': { display: 'none' }, '& .practice-goal-list label': { display: 'flex' } },
+      '@media (scripting: none)': { '& button, & .practice-goal-list input, & .topic-known': { display: 'none' }, '& .practice-goal-list label': { display: 'grid' } },
       ...opening, ...reading, ...work, ...after, ...lists,
     },
   },

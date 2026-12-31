@@ -63,7 +63,7 @@ function Month({ rows, fold, open, sections, choices, locale }: {
 function ChosenBeforeFirstPaint({ offered }: { offered: readonly string[] }) {
   const script = `{const chosen=(${chosenSection.toString()})(location.search,${JSON.stringify(offered)});` +
     'if(chosen){const table=document.currentScript.closest("[data-updates]");table.dataset.chosen=chosen;' +
-    'for(const button of table.querySelectorAll("[data-option]"))button.setAttribute("aria-pressed",button.dataset.option===chosen)}}';
+    'for(const radio of table.querySelectorAll("[type=radio]"))radio.checked=radio.value===chosen}}';
   return <script dangerouslySetInnerHTML={{ __html: script }} />;
 }
 

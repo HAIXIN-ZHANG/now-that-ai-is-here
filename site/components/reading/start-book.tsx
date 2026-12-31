@@ -1,5 +1,6 @@
 'use client';
 
+import { ButtonLink } from 'paperglass';
 import { withBasePath } from '../../config/deployment.ts';
 import type { BookId } from '../../config/books.ts';
 import type { Locale } from '../../config/i18n.ts';
@@ -9,8 +10,6 @@ import { RecoveredSectionLink, WithdrawnPlace } from './continue-reading.tsx';
 import { placeLabel, ReadingLink, resumeNote } from './resume-card.tsx';
 import { usePlace } from './shelf-cards.tsx';
 import { TextLink } from '../ui/text-link.tsx';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
-import { textAction } from '../../styled-system/recipes/text-action.js';
 
 export type StartingBook = { id: BookId; chapters: ReadingLocator[]; withdrawn?: readonly string[] };
 const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH);
@@ -18,12 +17,14 @@ const local = (href: string) => withBasePath(href, process.env.NEXT_PUBLIC_BASE_
 /** One strong way into a book: its opening, or the place this device saved. */
 export function StartBook({ item, locale, contents }: { item: StartingBook; locale: Locale; /** The page with its contents, when this is not that page. */ contents?: string }) {
   const { saved, label, action, start, resume, startLabel } = usePlace({ item, locale });
+  // One link and one key in both looks, so a reader who focused it keeps the focus when a saved place arrives.
+  const opening = (variant: 'primary' | 'plain', words: string) =>
+    <ButtonLink key="opening" variant={variant} size={variant === 'primary' ? 'lg' : 'md'} className="book-start" href={local(start)} hrefLang={locale}>{words}</ButtonLink>;
   return <>
-    {/* The keys keep a focused start link pointing to the opening when a saved place arrives. */}
-    <ReadingLink key={resume ? 'resume' : 'opening'} className={primaryAction({ size: 'opening' }) + ' book-start'} locale={locale} href={local(saved?.href ?? start)} onClick={saved?.onContinue}
-      label={action} card={saved && { saved, place: label, note: resumeNote(saved, locale) }} />
+    {resume ? <ReadingLink key="resume" locale={locale} href={local(saved!.href)} onClick={saved!.onContinue} card={{ saved: saved!, place: label, note: resumeNote(saved!, locale) }} />
+      : opening('primary', action)}
     {contents && <TextLink key="contents" href={contents}>{locale === 'zh' ? '目录' : 'Contents'}</TextLink>}
-    {resume && <ReadingLink key="opening" className={textAction()} locale={locale} href={local(start)} label={startLabel} />}
+    {resume && opening('plain', startLabel)}
     <RecoveredSectionLink locale={locale} result={saved} />
     {item.withdrawn && <WithdrawnPlace bookId={item.id} locale={locale} withdrawn={item.withdrawn} />}
   </>;

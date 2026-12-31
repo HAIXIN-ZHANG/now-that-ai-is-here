@@ -551,7 +551,7 @@ function verifyEntrance(html: string, page: string, locale: Locale) {
   const start = main.slice(main.indexOf('id="start-reading"'), main.indexOf('id="edition-title"'));
   assert.deepEqual(linked(start).map(link => link.href), [basePath + entry, basePath + bookCatalog.work.editions[locale].entry],
     `${page}: expected the first chapter and the contents of the same edition`);
-  assert.match(linked(start)[0].class, /\bprimary-action\b/, `${page}: the first chapter must be the strong action`);
+  assert.match(linked(start)[0].class, /\bpg-button--variant_primary\b/, `${page}: the first chapter must be the strong action`);
   assert.deepEqual(linked(html.slice(0, html.indexOf('<main'))).concat(linked(main)).filter(link => link['aria-current']).map(link => [link.href, link['aria-current']]),
     [[basePath + localePath(locale) + '#read', 'true']], `${page}: the header must mark the books' section and nothing else`);
   assert.ok(!html.includes('figma.com/api/mcp/asset/'), `${page}: expiring design URL exposed`);
@@ -603,6 +603,16 @@ for (const route of practicePages) {
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag)).filter(link => link.rel === 'canonical');
   assert.deepEqual(links.map(link => link.href), [canonicalUrl(originals[0] ?? route)], `${route}: wrong canonical`);
   if (originals.length) borrowed.add(route);
+  // The footer's language link: the same page, the topic under another list, or the first practice page, which it then names.
+  const zh = route.startsWith('/zh/'), root = zh ? '/practice/' : '/zh/practice/', there = practicePages.filter(other => other.startsWith(root));
+  const same = zh ? route.slice(3) : '/zh' + route, topic = /practice\/[^/]+\/([^/]+)\/$/.exec(route)?.[1];
+  const pairs = there.includes(same) ? [same] : topic ? there.filter(other => other.slice(root.length).split('/')[1] === topic) : [];
+  const footer = /<footer class="series-footer"[^>]*>([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? '';
+  const [link, ...more] = [...footer.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].map(([, tag, name]) => ({ ...attributes(tag), name }) as Record<string, string>).filter(({ hreflang }) => hreflang);
+  assert.ok(link && !more.length, `${route}: the footer needs one language link`);
+  const expected = pairs.length ? [pairs, zh ? 'English' : '中文'] as const : there.length ? [[root], zh ? '英文版动手做' : '中文版动手做'] as const : [['/'], '英文首页'] as const;
+  assert.ok(expected[0].some(target => link.href === basePath + target), `${route}: the footer's language link goes to ${link.href}`);
+  assert.equal(link.name, expected[1], `${route}: the footer's language link has the wrong name`);
 }
 assert.ok(borrowed.size >= 7, 'The project must keep its first seven borrowed topics');
 const sitemap = await readFile(path.join(output, 'sitemap.xml'), 'utf8');

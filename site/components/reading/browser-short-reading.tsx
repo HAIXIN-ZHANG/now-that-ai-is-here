@@ -1,3 +1,4 @@
+import { TextLink } from 'paperglass';
 import { withBasePath } from '../../config/deployment.ts';
 import type { Locale } from '../../config/i18n.ts';
 import { chapterManifest, chapterPath } from '../../content/manifest.ts';
@@ -14,9 +15,9 @@ const browserPath = (trial: boolean) =>
   `${chapterPath({ ...browser, archived: trial ? undefined : true })}#${encodeURIComponent(browserShortReadingSection)}`;
 
 export function BrowserShortReadingLink({ locale, returning = false, trial = false }: { locale: Locale; returning?: boolean; trial?: boolean }) {
-  return <a className="text-link" href={withBasePath(samplePath(trial), process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="zh">
+  return <TextLink href={withBasePath(samplePath(trial), process.env.NEXT_PUBLIC_BASE_PATH)} hrefLang="zh">
     {locale === 'en' ? 'Read the browser sample in Chinese' : returning ? '回到短读《我就想搜一门课》' : '短读：我就想搜一门课'}
-  </a>;
+  </TextLink>;
 }
 
 // Story and observations from the reviewed M3 browser sample (fb8f0b84…545d6).
@@ -43,6 +44,6 @@ export function BrowserShortReading({ trial = false }: { trial?: boolean }) {
       <strong>{wait.title}</strong>
       <p>{wait.observation}</p>
     </li>)}</ol>
-    <a className="text-link" href={withBasePath(browserPath(trial), process.env.NEXT_PUBLIC_BASE_PATH)}>读正文：同样是“慢”，等的可能不是一件事</a>
+    <TextLink href={withBasePath(browserPath(trial), process.env.NEXT_PUBLIC_BASE_PATH)}>读正文：同样是“慢”，等的可能不是一件事</TextLink>
   </section>;
 }

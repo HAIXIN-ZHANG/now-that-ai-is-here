@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Button } from 'paperglass';
 import { centreCurrentChapter } from './reader-sheet.tsx';
 import type { Locale } from '../../config/i18n.ts';
-import { Button } from '../ui/button.tsx';
 import { readerRail } from '../../styled-system/recipes/reader-rail.js';
 
 export function sectionTracker(scroll: HTMLElement) {
@@ -81,7 +81,7 @@ export function ReaderWideContents({ id, locale, open, pinned, togglePin, dismis
     }}>
     <div className="reader-wide-contents-heading">
       <h2 id={id + '-title'}>{zh ? '目录' : 'Contents'}</h2>
-      <Button visual={null} data-contents-pin aria-pressed={pinned} onClick={togglePin}>
+      <Button variant="plain" data-contents-pin aria-pressed={pinned} onClick={togglePin}>
         {pinned ? (zh ? '取消固定' : 'Unpin') : (zh ? '固定' : 'Pin')}
       </Button>
     </div>

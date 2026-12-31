@@ -4,12 +4,6 @@ import { alsoHovered, colourChange, current, currentTint, elevation, frameSides,
 // Pages a reader passes through before a chapter: home, bookshelf, part openers and the book map.
 
 // A book's outline opens in place on both bookshelves.
-export const outlineButton = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-  minWidth: 'min(72px,100%)', border: 'none', background: 'transparent',
-  padding: 0, gap: '7px', color: 'token(colors.fg.link)',
-  font: '600 token(fontSizes.ui.label)/1.4 token(fonts.ui)', cursor: 'pointer', ...textLink,
-} as const;
 export const bookOutline = {
   '& .shelf-outline': { gridColumn: '1 / -1' },
   '& .shelf-outline > div:first-child': { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
@@ -77,7 +71,7 @@ export const landingHeader = defineRecipe({
       display: 'inline-flex', alignItems: 'center', minHeight: touch, color: 'inherit', textDecoration: 'none', whiteSpace: 'nowrap',
     },
     // Names and tools: 36px for a mouse, with air above and below. The line under the current name lies on the header's own.
-    '& :is(.v4-home-sections a, .v4-home-language, .search-trigger, .appearance-trigger)': tool,
+    '& :is(.v4-home-sections a, .v4-home-language)': tool,
     // The name shows only where it fits on one line beside its mark. Otherwise it wraps below the box and is clipped.
     '& .v4-home-brand': {
       gridColumn: 1, justifySelf: 'start', maxWidth: '100%', flexWrap: 'wrap', alignContent: 'flex-start', gap: '0 9px', minWidth: touch,
@@ -104,15 +98,10 @@ export const landingHeader = defineRecipe({
     // The last letters end on the same line as the content below.
     '& .v4-home-tools': { gridColumn: 3, justifySelf: 'end', display: 'flex', alignItems: 'center', gap: '4px', marginInlineEnd: '-10px' },
     '& .v4-home-language': { justifyContent: 'center', paddingInline: '10px' },
-    // Both triggers get their whole appearance here, not from the action recipe.
-    '& :is(.search-trigger, .appearance-trigger)': {
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-      width: 'max-content', flexShrink: 0, padding: 0, border: 'none',
-      color: 'inherit', background: 'transparent', font: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer',
-    },
+    // Beside the names they are as high as a name, and as quiet.
+    '& :is(.search-trigger, .appearance-trigger)': { flexShrink: 0, minWidth: size.tool, minHeight: size.tool, height: 'auto', padding: 0, color: 'inherit', font: 'inherit', whiteSpace: 'nowrap' },
     '& .search-trigger-icon': { width: 'max(20px, 1.25rem)', height: 'max(20px, 1.25rem)' },
-    '& .appearance-trigger svg': { display: 'none' },
-    '& .appearance-trigger::after': { content: '"Aa"', font: '600 1.1875rem/1 token(fonts.ui)' },
+    '& .appearance-trigger > span': { font: '600 1.1875rem/1 token(fonts.ui)' },
     '& .search-trigger-label': { display: 'none' },
     '& :is(a, button):focus-visible': { outlineOffset: '-2px', '@media (forced-colors: active)': { outlineColor: 'Highlight' } },
     [`& .appearance-control:has(:popover-open) .appearance-trigger${alsoHovered}`]: { ...current, fontWeight: 'inherit' },
@@ -186,8 +175,7 @@ export const readingRestart = defineRecipe({
   className: 'v4-home-restart',
   base: {
     display: 'grid', placeItems: 'center', width: 'max-content',
-    paddingInline: '8px', marginInline: 'auto', color: 'token(colors.fg.link)',
-    font: '600 1rem/1.3 token(fonts.ui)', ...textLink,
+    paddingInline: '8px', marginInline: 'auto',
     maxWidth: '100%', overflowWrap: 'anywhere',
     '@media (min-width: 900px)': { marginInline: 0 },
   },

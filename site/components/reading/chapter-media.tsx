@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Button, Select } from 'paperglass';
 import type { ChapterRecording } from '../../content/chapter-recordings.ts';
 import { formatDuration } from '../../content/chapter-recordings.ts';
 import { returningToChapter } from './book-return.ts';
 import { withBasePath } from '../../config/deployment.ts';
-import { Button } from '../ui/button.tsx';
 import { passageStatus } from '../../styled-system/recipes/passage-status.js';
 import { chapterAudio } from '../../styled-system/recipes/chapter-audio.js';
 
@@ -82,13 +82,13 @@ export function ChapterAudio({ recording }: { recording: ChapterRecording }) {
     try { await audio.play(); } catch { setFailed(true); }
   }
   return <div className={chapterAudio()}>
-    {(!started || failed) && <Button visual={null} onClick={start}>{failed ? (zh ? '重新播放录音' : 'Retry recording') : (zh ? '听本章' : 'Listen to this chapter')} · {formatDuration(recording.durationSeconds)}</Button>}
+    {(!started || failed) && <Button variant="secondary" onClick={start}>{failed ? (zh ? '重新播放录音' : 'Retry recording') : (zh ? '听本章' : 'Listen to this chapter')} · {formatDuration(recording.durationSeconds)}</Button>}
     <audio ref={ref} controls preload="none" hidden={!started} aria-label={zh ? '本章中文录音' : 'Chapter recording'} onError={() => setFailed(true)} />
-    {started && <label>{zh ? '播放速度' : 'Playback speed'} <select value={rate} onChange={event => {
+    {started && <label>{zh ? '播放速度' : 'Playback speed'} <Select value={rate} onChange={event => {
       const value = Number(event.target.value);
       if (ref.current) ref.current.playbackRate = value;
       setRate(value);
-    }}>{[.75, 1, 1.25, 1.5, 2].map(value => <option value={value} key={value}>{value}×</option>)}</select></label>}
+    }}>{[.75, 1, 1.25, 1.5, 2].map(value => <option value={value} key={value}>{value}×</option>)}</Select></label>}
     {failed && <p role="status">{zh ? '录音未能播放。可以重试，或继续阅读下方正文。' : 'The recording could not play. Retry or continue reading below.'}</p>}
   </div>;
 }

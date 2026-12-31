@@ -78,8 +78,10 @@ function Credits({ locale, shelf }: { locale: Locale; shelf?: ShelfFacts }) {
   </div>;
 }
 
-export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf }: {
+export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf, language }: {
   locale: Locale; bookId?: BookId; recovery?: boolean; shelf?: ShelfFacts & { alternate?: string };
+  /** Where the language link goes and what it says, on a page whose address in the other language only the server knows. */
+  language?: { href: string; name: string };
 }) {
   const { tone } = useReaderTone();
   const columns = useWide();
@@ -89,8 +91,8 @@ export function SeriesFooter({ locale, bookId = 'work', recovery = false, shelf 
   const other = zh ? 'en' : 'zh';
   // This page in the other language, or that language's home page, which the label then names.
   const translated = !recovery && (inCatalogue(bookId) ? hasEdition(bookId, other) : shelf?.alternate);
-  const target = translated ? shelf?.alternate ?? languageSwitchTarget(pathname ?? localePath(locale), locale, process.env.NEXT_PUBLIC_BASE_PATH).href : localePath(other);
-  const languageName = zh ? target === localePath('en') ? '英文首页' : 'English' : translated ? '中文' : '中文首页';
+  const target = language?.href ?? (translated ? shelf?.alternate ?? languageSwitchTarget(pathname ?? localePath(locale), locale, process.env.NEXT_PUBLIC_BASE_PATH).href : localePath(other));
+  const languageName = language?.name ?? (zh ? target === localePath('en') ? '英文首页' : 'English' : translated ? '中文' : '中文首页');
   const sections = siteSections(locale), shelfPath = sections.find(({ id }) => id === 'shelf')?.href;
   const contents: Record<SectionId, ReactNode> = {
     books: <Books locale={locale} />,

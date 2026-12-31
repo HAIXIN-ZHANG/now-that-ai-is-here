@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Button, IconButton, Select } from 'paperglass';
+import { BareButton } from '../ui/bare-button.tsx';
 import type { Locale } from '../../config/i18n.ts';
 import { filterOptions, type ShelfFilter, type ShelfList, type ShelfOrder } from '../../content/shelf-list.ts';
 import { shelfAnswer, shelfStatus } from '../../content/shelf-text.ts';
 import { useSheetDrag } from '../reading/reader-sheet.tsx';
-import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
-import { dismissDetails } from '../ui/dismiss-details.ts';
-import { IconButton } from '../ui/icon-button.tsx';
+import { crossIcon } from '../ui/cross-icon.tsx';
 import { Segments } from '../ui/segments.tsx';
-import { primaryAction } from '../../styled-system/recipes/primary-action.js';
 import { shelfSheet } from '../../styled-system/recipes/shelf-sheet.js';
 
 type Menu = 'status' | 'tag' | 'language';
@@ -23,40 +22,14 @@ function nameOf(list: ShelfList, kind: keyof ShelfFilter, id: string) {
   return (kind === 'tag' ? list.tags : kind === 'series' ? list.series : list.categories)[id];
 }
 
-const chevron = <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="m5.5 7.3 3.5 3.5 3.5-3.5" /></svg>;
 const cross = <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>;
-
-/** A list below its own word. Choosing closes it, and so do Escape, a press elsewhere and moving on with the keyboard. */
-function ChoiceMenu({ label, word, end, options, chosen, choose }: {
-  label: string; word: string; end?: boolean; options: readonly { id?: string; name: string; books?: number }[]; chosen?: string; choose: (id?: string) => void;
-}) {
-  const menu = useRef<HTMLDetailsElement>(null);
-  useEffect(() => dismissDetails(menu.current!), []);
-  function close() {
-    menu.current!.open = false;
-    menu.current!.querySelector('summary')!.focus({ preventScroll: true });
-  }
-  return <details ref={menu} className="shelf-menu" data-end={end || undefined} data-chosen={end && chosen ? true : undefined}
-    onKeyDown={event => {
-      if (event.key === 'Escape' && menu.current!.open) { event.preventDefault(); close(); }
-      // Only the Tab key counts as leaving. Safari does not focus a pressed button, so a rule on focus alone would close the list before its click.
-      if (event.key === 'Tab') requestAnimationFrame(() => { if (menu.current && !menu.current.contains(document.activeElement)) menu.current.open = false; });
-    }}>
-    <summary><span className="visually-hidden">{end ? '' : label + '：'}</span>{word}{chevron}</summary>
-    <ul aria-label={label}>{options.map(({ id, name, books }) => <li key={name}>
-      <Button visual={null} aria-pressed={id === chosen} onClick={() => { close(); if (id !== chosen) choose(id); }}>
-        <span>{name}</span>{books !== undefined && <small>{books}<span className="visually-hidden"> 本</span></small>}
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>
-      </Button>
-    </li>)}</ul>
-  </details>;
-}
 
 const orderNames: Record<ShelfOrder, string> = { updated: '最近更新', newest: '最新上架' };
 export function OrderMenu({ orders, order, choose }: { orders: readonly ShelfOrder[]; order: ShelfOrder; choose: (order: ShelfOrder) => void }) {
   if (!orders.length) return null;
-  return <ChoiceMenu label="排序" word={orderNames[order]} chosen={order} choose={id => choose(id as ShelfOrder)}
-    options={orders.map(id => ({ id, name: orderNames[id] }))} />;
+  return <Select className="shelf-select" aria-label="排序" value={order} onChange={event => choose(event.target.value as ShelfOrder)}>
+    {orders.map(id => <option key={id} value={id}>{orderNames[id]}</option>)}
+  </Select>;
 }
 
 /** Every chosen condition as a word that a press takes away. The kind of book is chosen above and shows there. */
@@ -64,10 +37,10 @@ export function ChosenFilters({ list, filter, choose, clear }: { list: ShelfList
   const chosen = (['status', 'tag', 'language', 'series'] as const).flatMap(kind => filter[kind] ? [{ kind, name: nameOf(list, kind, filter[kind]) }] : []);
   if (!chosen.length) return null;
   return <div className="shelf-chosen">
-    {chosen.map(({ kind, name }) => <Button key={kind} visual={null} className="shelf-chip" onClick={() => choose({ ...filter, [kind]: undefined })}>
+    {chosen.map(({ kind, name }) => <BareButton key={kind} className="shelf-chip" onClick={() => choose({ ...filter, [kind]: undefined })}>
       <span><span className="visually-hidden">取消筛选：</span>{name}{cross}</span>
-    </Button>)}
-    {(chosen.length > 1 || filter.category) && <Button visual={null} className="shelf-text-button" onClick={clear}>全部清空</Button>}
+    </BareButton>)}
+    {(chosen.length > 1 || filter.category) && <Button variant="plain" onClick={clear}>全部清空</Button>}
   </div>;
 }
 
@@ -79,16 +52,17 @@ export function FilterMenus({ list, filter, query, choose }: FilterProps) {
   return <div className="shelf-menus">{menus.map(kind => {
     const options = offered[kind].map(({ id, books }) => ({ id, books, name: nameOf(list, kind, id) }));
     if (!options.length) return null;
-    const chosen = filter[kind];
-    return <ChoiceMenu key={kind} end label={menuNames[kind]} word={menuNames[kind] + (chosen ? '：' + nameOf(list, kind, chosen) : '')} chosen={chosen}
-      options={[{ name: '全部' }, ...options]} choose={id => choose({ ...filter, [kind]: id })} />;
+    return <Select key={kind} className="shelf-select" aria-label={menuNames[kind]} value={filter[kind] ?? ''} onChange={event => choose({ ...filter, [kind]: event.target.value || undefined })}>
+      <option value="">{menuNames[kind]}：全部</option>
+      {options.map(({ id, name, books }) => <option key={id} value={id}>{name}{books !== undefined && ` · ${books} 本`}</option>)}
+    </Select>;
   })}</div>;
 }
 
 function Topics({ options, chosen, choose }: { options: readonly Option[]; chosen?: string; choose: (id?: string) => void }) {
   return <div className="shelf-topics" role="group" aria-label={menuNames.tag}>
     {[{ id: undefined, name: '全部' }, ...options].map(({ id, name }) =>
-      <Button key={name} visual={null} aria-pressed={id === chosen} onClick={() => choose(id)}><span>{name}</span></Button>)}
+      <BareButton key={name} aria-pressed={id === chosen} onClick={() => choose(id)}><span>{name}</span></BareButton>)}
   </div>;
 }
 
@@ -128,15 +102,15 @@ export function FilterSheet({ list, filter, query, choose }: FilterProps) {
     <Segments label={menuNames[kind]} options={options} chosen={wanted[kind]} choose={id => setPending({ ...wanted, [kind]: id })} />);
   const active = menus.some(kind => filter[kind]) || filter.series;
   return <div className="shelf-sheet-control">
-    <Button visual={null} className="shelf-chip" data-chosen={active ? true : undefined} aria-haspopup="dialog" onClick={() => { setPending(filter); move(true); }}>
+    <BareButton className="shelf-chip" data-chosen={active ? true : undefined} aria-haspopup="dialog" onClick={() => { setPending(filter); move(true); }}>
       <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 4.5h12M4 8h8M6 11.5h4" /></svg>筛选</span>
-    </Button>
+    </BareButton>
     <Dialog ref={sheet} className={shelfSheet()} aria-labelledby="shelf-sheet-title" onDismiss={() => move(false)}
       onClose={() => { resetDrag(); sheet.current!.style.transform = ''; setPending(null); }}>
       {handle}
       <div className="shelf-sheet-opening">
         <h2 id="shelf-sheet-title">筛选</h2>
-        <IconButton visual={null} label="关闭" onClick={() => move(false)}><span>{cross}</span></IconButton>
+        <IconButton label="关闭" onClick={() => move(false)}>{crossIcon}</IconButton>
       </div>
       <div className="shelf-sheet-body">
         {segments('status')}
@@ -144,8 +118,8 @@ export function FilterSheet({ list, filter, query, choose }: FilterProps) {
         {segments('language')}
       </div>
       <div className="shelf-sheet-actions">
-        <Button visual={null} className="shelf-text-button" onClick={() => setPending({ category: filter.category })}>清空</Button>
-        <Button visual={null} className={primaryAction()} onClick={() => { move(false); choose(wanted); }}>
+        <Button variant="plain" onClick={() => setPending({ category: filter.category })}>清空</Button>
+        <Button onClick={() => { move(false); choose(wanted); }}>
           看 {shelfAnswer(list, { filter: wanted, query, order: 'updated' }).found.length} 本
         </Button>
       </div>

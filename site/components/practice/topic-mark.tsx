@@ -1,8 +1,8 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { Badge } from 'paperglass';
 import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
-import { changeMark } from '../../styled-system/recipes/change-mark.js';
 
 const never = () => () => {};
 
@@ -13,5 +13,5 @@ const never = () => () => {};
 export function TopicMark({ kind, until, locale }: { kind: '新增' | '改过'; until: number; locale: PracticeLocale }) {
   const fresh = useSyncExternalStore(never, () => Date.now() < until, () => false);
   const mark = kind === '改过' ? 'changed' : 'added';
-  return <span className={'row-mark ' + changeMark({ kind: mark })} data-until={until} hidden={!fresh} suppressHydrationWarning>{practiceWords[locale].change[mark]}</span>;
+  return <Badge tone={mark === 'changed' ? 'info' : 'neutral'} className="row-mark" data-until={until} hidden={!fresh} suppressHydrationWarning>{practiceWords[locale].change[mark]}</Badge>;
 }

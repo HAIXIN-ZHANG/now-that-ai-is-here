@@ -1,4 +1,5 @@
 import type { ChapterEntry } from './manifest.ts';
+import { backendContent } from './backend-content.ts';
 import { sourceDigest } from './source-digest.ts';
 
 const entries: readonly Omit<ChapterEntry, 'sha256'>[] = [
@@ -719,7 +720,9 @@ const entries: readonly Omit<ChapterEntry, 'sha256'>[] = [
 ];
 
 /** Each text's SHA-256 is computed from its file, so an edit needs no other change. */
-export const localEntries: readonly ChapterEntry[] = entries.map(entry => ({ ...entry, sha256: sourceDigest(entry.source) }));
+const given = backendContent();
+given?.checkBook('work', 'zh', entries.map(({ id }) => id));
+export const localEntries: readonly ChapterEntry[] = entries.map(entry => ({ ...entry, sha256: given ? given.chapter('work', 'zh', entry.id).sha256 : sourceDigest(entry.source) }));
 
 export const originalSources: Readonly<Record<string, string>> = {
   "book/revisions/zh/volume-one-making-of/00-before-we-start.md": "opening",

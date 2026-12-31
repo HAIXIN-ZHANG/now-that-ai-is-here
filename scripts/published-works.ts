@@ -1,5 +1,6 @@
 import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { backendContent } from '../site/content/backend-content.ts';
 import { publishedView, register } from '../site/config/works.ts';
 import { clearAbandonedPreview, requireShelf, work } from './shelf-state.ts';
 
@@ -9,7 +10,8 @@ clearAbandonedPreview();
 const view = publishedView(register);
 // The English front door needs version 1 of the project and no more, as in practice-opening.ts.
 const firstVersion = catalogue.project.topics.slice(0, catalogue.project.versions[0]!.stages!.at(-1)!.end);
-const practiceOpen = firstVersion.every(item =>
+const given = backendContent();
+const practiceOpen = given ? given.works('en').some(({ details }) => details.project === true) : firstVersion.every(item =>
   existsSync('book/practice/en/topics/' + (typeof item === 'string' ? item : item.id) + '.md'));
 
 // Everything in site/public is copied to the site as it is, so a draft's pictures cannot wait there.
