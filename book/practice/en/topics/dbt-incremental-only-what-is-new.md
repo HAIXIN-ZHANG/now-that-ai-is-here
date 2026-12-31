@@ -34,11 +34,13 @@ Here’s the big book, `birds.sql`:
 SELECT note, bird, seen_on, handed_in
 FROM {{ source('club', 'notes') }}
 {% if is_incremental() %}
-WHERE handed_in >= (SELECT max(handed_in) FROM {{ this }})
+WHERE handed_in >= (SELECT coalesce(max(handed_in), '1900-01-01') FROM {{ this }})
 {% endif %}
 ```
 
 What’s between the percent signs is meant for dbt. `is_incremental()` asks: is this table there already, and are we only carrying on? If so, it adds the `WHERE` underneath. `{{ this }}` is the table itself, the book as it was when I last put it down.
+
+The `coalesce` is there for an empty book. With nothing copied in yet there isn’t a latest day, and nothing counts as later than a day that doesn’t exist. Not one slip gets picked, the book’s still empty tomorrow, and there’s no error. So when there’s no answer, call it 1900, and they all go in.
 
 There were four slips, and I ran it once. On the tenth of May two more were handed in, one of them Keith’s frogmouth and the other a heron from the day before, and I ran it again. Each run prints one line. With the clock times off the front:
 
@@ -108,6 +110,8 @@ uv run dbt debug
 ```
 
 When you see `All checks passed!`, type `psql -Atc 'SELECT current_database()'`. Go on only if both of them name the same database.
+
+Today's file drops tables before it makes them, so look at what's in `lesson_raw` as well: `psql -c '\dt lesson_raw.*'`. Go on if there's no `checkins`. If there is, and you remember making it yourself in this topic, carry on with it. If you don't, stop and choose another name, and change it below too.
 
 See whether the name's taken first: `ls models/checkins`. You want `No such file`.
 
@@ -222,6 +226,8 @@ Give the request only: `loaded_at`, greater than or equal to. Leave out the `uni
 
 Run it twice more in the ordinary way. It's `INSERT 0 5` both times, and the number of rows doesn't move. Those five are the last batch, and they're put in afresh each time.
 
+If I've only written `max(loaded_at)`, ask me: suppose the raw table was empty on the first run, and the data came later. What happens? Listen for: `max` has no answer, and comparing with that picks nothing. It's 0 rows every night from then on, and it still says it worked. Put a `coalesce` round it with a date that's early enough.
+
 Look at what it does in `target/run/signup/models/checkins/checkins_clean.sql`: first a `delete`, then an `insert`. Hints in order: once the `unique_key`'s there, why does it all have to be built again? Do the ones that were missed and doubled before put themselves right?
 
 Ask before moving on: Somebody deletes a row from the raw table. Does this one know?
@@ -267,7 +273,7 @@ Only for checking against. Don't hand it to me. `models/checkins/checkins_clean.
 SELECT id, student, happened_at, minutes, round(minutes / 60.0, 2) AS hours, loaded_at
 FROM {{ source('raw', 'checkins') }}
 {% if is_incremental() %}
-WHERE loaded_at >= (SELECT max(loaded_at) FROM {{ this }})
+WHERE loaded_at >= (SELECT coalesce(max(loaded_at), '1900-01-01') FROM {{ this }})
 {% endif %}
 ```
 
@@ -287,6 +293,7 @@ WHERE raw_rows IS DISTINCT FROM clean_rows OR raw_minutes IS DISTINCT FROM clean
 ### Common mistakes (for the AI only)
 
 - Picking by when it happened, and what comes late never gets in.
+- The table's still empty, so `max` has no answer, no row ever gets in, and it stays empty.
 - Forgetting `is_incremental()`. The first time, it goes looking for itself and says there's no such table.
 - Changing the sums and only typing `run`, so there are two ways of working things out in one table.
 - Choosing a column for the `unique_key` that isn't really unique, and taking other rows out along with it.
