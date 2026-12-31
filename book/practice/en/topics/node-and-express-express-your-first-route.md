@@ -156,7 +156,7 @@ Run `node first-route.js` and leave it running, then open another terminal for `
 ### Quick checks
 
 1. (Step 1) A handler says `return seats`. Does the other side get it?
-2. (Step 3) There are two routes for the same address. Which one answers?
+2. (Step 3) There are two `GET` routes for the same address, and each of them sends an answer. Which one does the visitor get?
 3. (Step 4) The function in `app.listen` was called. Does that mean it really started?
 
 ### Goals
