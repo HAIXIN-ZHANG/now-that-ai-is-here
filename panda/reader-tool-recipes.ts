@@ -149,7 +149,7 @@ export const readerDock = defineRecipe({
       '& .reader-end-dock::before': {
         content: '""', position: 'absolute', inset: 0, zIndex: layer.behind, borderRadius: 'inherit',
         background: 'token(colors.accent.default)', opacity: 0, transform: 'scaleX(.14)',
-        transition: 'transform 320ms cubic-bezier(.2,.8,.25,1), opacity 180ms linear',
+        transition: `transform 320ms ${easing.settle}, opacity 180ms linear`,
       },
       '& .reader-end-dock > :is(a, button)': {
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
@@ -207,7 +207,7 @@ export const readerDock = defineRecipe({
       '& .reader-dock-action': { fontSize: 'min(.6875rem, 12px)' },
     },
     '@media (prefers-reduced-motion: no-preference)': {
-      '--dock-motion': '420ms cubic-bezier(.2,.8,.25,1)',
+      '--dock-motion': `420ms ${easing.settle}`,
       transition: 'width var(--dock-motion), border-radius var(--dock-motion)',
       '& .reader-dock-percent': { transition: 'left var(--dock-motion), top var(--dock-motion)' },
       // Let the number clear the incoming icons before they fade in.
@@ -379,7 +379,7 @@ export const textPopover = defineRecipe({
       transition: 'transform 240ms ease-in, filter 240ms ease-in, opacity 240ms, display 240ms allow-discrete, overlay 240ms allow-discrete',
       '&:popover-open': {
         pointerEvents: 'auto',
-        transition: 'transform 340ms cubic-bezier(.18,.85,.29,1.09), filter 340ms, opacity 180ms', transform: 'none',
+        transition: `transform 340ms ${easing.arrive}, filter 340ms, opacity 180ms`, transform: 'none',
         filter: 'none', opacity: 1,
       },
       '@starting-style': {

@@ -15,6 +15,7 @@ import { PracticePicture } from '../practice/practice-picture.tsx';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
 import { SeriesPage } from '../series-page.tsx';
 import { shelfItems } from '../shelf-items.ts';
+import { CoverPassage } from '../reading/cover-passage.tsx';
 import { StructuredData } from '../structured-data.tsx';
 import { ArrivingSections } from './arriving-sections.tsx';
 import { ContinueStrip } from './continue-strip.tsx';
@@ -66,6 +67,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
   const zh = locale === 'zh';
   const books = await shelfItems(locale), places = practiceEditions[locale].allPlaces();
   return <SeriesPage className={landingPage()} locale={locale}>
+    <CoverPassage locale={locale} />
     <StructuredData data={homeData(locale)} />
     <MovedAnchor locale={locale} />
     <BookChoiceAnchor />

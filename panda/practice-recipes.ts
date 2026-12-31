@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { colourChange, elevation, focusRing, frameSides, hairline, openingRow, openingRowPlace, phone, pointer, radius, size, tablet, textLink, tinted, touch, uiFont, wide } from './foundations.ts';
+import { colourChange, easing, elevation, focusRing, frameSides, hairline, lyingShade, motion, openingPicture, openingRow, openingRowPlace, phone, pointer, radius, size, tablet, textLink, tinted, touch, uiFont, wide } from './foundations.ts';
 
 // Practice: the index, how-to-use, project, direction and list pages in the shared page column. A topic's page is in practice-topic-recipe.ts.
 const heading = 'token(fonts.heading)';
@@ -18,21 +18,33 @@ const marker = {
   color: 'token(colors.fg.link)', font: uiFont('footnote', 1, 600),
 } as const;
 
-// A picture of the first version, in the paper of its page.
+// A picture of the first version, in the paper of its page. It lies at the angle of the models and nothing in it answers the pointer.
+const accent = 'token(colors.accent.default)';
+const edge = `color-mix(in srgb, ${accent} 18%, token(colors.bg.canvas))`;
+const dot = 'radial-gradient(circle, color-mix(in srgb, token(colors.onAccent) 75%, transparent) 3px, transparent 3.5px)';
+const thickness = Array.from({ length: 8 }, (_, i) => `${-0.8 * (i + 1)}px ${i + 1}px 0 ${edge}`).join(', ');
 const preview = {
-  display: 'grid', gap: '4px', width: '228px', padding: '20px', borderRadius: radius.large, background: 'token(colors.bg.canvas)',
-  font: uiFont('label', 1.57), boxShadow: elevation.card,
-  '& strong': { font: `700 1.125rem/1.45 ${heading}` },
-  '& span': { color: 'token(colors.fg.muted)' },
-  '& .practice-preview-seats': { color: 'inherit', fontWeight: 500 },
-  '& .practice-preview-label': { marginTop: '10px' },
-  '& .practice-preview-field': {
-    padding: '8px 12px', border: hairline, borderRadius: '10px', color: 'inherit', font: '400 1rem/1.5 token(fonts.ui)',
+  display: 'grid', placeItems: 'center', width: '276px', maxWidth: '100%', height: '252px', color: 'token(colors.fg.default)', cursor: 'default', userSelect: 'none',
+  '& > div': {
+    display: 'grid', justifyItems: 'start', gap: '2px', width: '178px', padding: '0 16px 14px', borderRadius: '14px', background: 'token(colors.bg.canvas)',
+    transform: 'translate(2px, -6px) rotateX(48deg) rotateZ(-32deg)', transformStyle: 'preserve-3d', boxShadow: `${thickness}, -22px 30px 36px ${lyingShade}`,
   },
-  '& .practice-preview-action': {
-    display: 'grid', placeItems: 'center', minHeight: touch, marginTop: '12px', borderRadius: '22px', background: 'token(colors.bg.subtle)',
-    color: 'token(colors.fg.link)', font: uiFont('subhead', 1.45, 700),
+  // The bar of a browser window, with its three dots.
+  '& i': {
+    justifySelf: 'stretch', height: '24px', margin: '0 -16px 12px', borderRadius: '14px 14px 0 0', backgroundColor: accent,
+    backgroundImage: `${dot}, ${dot}, ${dot}`, backgroundSize: '11px 24px', backgroundRepeat: 'no-repeat',
+    backgroundPosition: '10px 0, 21px 0, 32px 0',
   },
+  '& strong': { font: `700 1.3125rem/1.35 ${heading}` },
+  '& span': { color: 'token(colors.fg.muted)', font: '400 .875rem/1.5 token(fonts.ui)' },
+  '& em': {
+    justifySelf: 'stretch', marginTop: '12px', paddingBottom: '4px', borderBottom: `2px solid color-mix(in srgb, ${accent} 30%, transparent)`, font: '400 1rem/1.5 token(fonts.ui)',
+  },
+  '& b': {
+    marginTop: '16px', padding: '4px 18px', borderRadius: '8px', background: accent, color: 'token(colors.onAccent)', font: '600 .875rem/1.5 token(fonts.ui)',
+    transform: 'translateZ(14px)', boxShadow: `-5px 8px 10px ${lyingShade}`,
+  },
+  '@media (forced-colors: active)': { '& > div': { border: '1px solid CanvasText' } },
 } as const;
 
 export const practicePage = defineRecipe({
@@ -50,10 +62,22 @@ export const practicePage = defineRecipe({
     '& .practice-note': { ...muted, marginTop: '4px' },
     '& h2 + .practice-note': { marginTop: '-4px' },
     '& .practice-note + .practice-changed': { marginTop: 0 },
+    // How many are ticked, in words and as a line. It always keeps its place, so that the first tick moves nothing.
+    '& .practice-progress': {
+      display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '8px 12px', marginTop: '20px', color: 'token(colors.fg.muted)', font: uiFont('label', 1.5),
+      '& strong': { color: 'token(colors.fg.default)', fontWeight: 500 },
+      '& > span:last-child': {
+        gridColumn: '1 / -1', overflow: 'hidden', height: '6px', borderRadius: '3px', background: 'token(colors.border.default)', '@media (forced-colors: active)': { border: '1px solid CanvasText' },
+        '& > span': { display: 'block', height: '100%', borderRadius: 'inherit', background: accent, '@media (forced-colors: active)': { background: 'Highlight' } },
+      },
+    },
+    // The line moves with a tick made here. When the page opens it is simply where it was.
+    [motion]: { '&:has(input[data-now]) .practice-progress > span:last-child > span': { transition: `width 250ms ${easing.settle}` } },
     '& .practice-notes': { ...muted, marginTop: '20px', '& p + p': { marginTop: '4px' } },
     '& .resume-card': { marginTop: '20px' },
     '& h2 + .resume-card': { marginTop: 0 },
-    '& .practice-links': { display: 'flex', flexWrap: 'wrap', columnGap: '22px' },
+    // Its words line up with the text around them; the room of the button is outside.
+    '& .practice-links': { display: 'flex', flexWrap: 'wrap', columnGap: '22px', '& > button': { marginInlineStart: '-12px' } },
 
     '& .practice-note + :is(.row-list, .practice-versions)': { marginTop: '12px' },
     '& .row-list + .practice-notes': { marginTop: '16px' },
@@ -156,7 +180,7 @@ const startingPoints = {
   '& .practice-start': {
     ...sheet, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 288px', alignItems: 'center', background: `linear-gradient(to left, ${ground} 288px, token(colors.bg.surface) 0)`,
     '& > div:first-child': { containerType: 'inline-size', padding: '40px', [tablet]: { padding: '32px' } },
-    '& .practice-preview': { ...preview, justifySelf: 'center', background: 'color-mix(in srgb, token(colors.bg.surface) 60%, token(colors.bg.subtle))' },
+    '& .practice-preview': { ...preview, justifySelf: 'center', '& > div': { ...preview['& > div'], background: 'token(colors.bg.surface)' } },
     [tablet]: { gridTemplateColumns: 'minmax(0, 1fr) 264px', background: `linear-gradient(to left, ${ground} 264px, token(colors.bg.surface) 0)` },
     [phone]: { display: 'block', background: 'token(colors.bg.surface)', '& > div:first-child': { padding: '20px 22px 22px' }, '& .practice-preview': { display: 'none' } },
   },
@@ -194,14 +218,14 @@ const directions = {
   '& .practice-directions': {
     display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '24px',
     '& > li': { ...sheet, padding: '20px 22px 16px' },
-    '& img': { display: 'block', width: 'auto', height: '124px', maxWidth: '100%', marginInline: 'auto', objectFit: 'contain' },
+    '& .opening-picture': { ...openingPicture, width: 'auto', height: '124px', maxWidth: '100%', marginInline: 'auto' },
     '& h3': { textStyle: 'item-title', marginTop: '12px' },
     '& p': { display: 'grid', justifyItems: 'start' },
     [tablet]: {
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
       '& > li': { display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignContent: 'center', columnGap: '14px', padding: '16px' },
       '& > li:last-child:nth-child(odd)': { gridColumn: '1 / -1' },
-      '& img': { gridRow: '1 / span 2', height: 'auto', alignSelf: 'center' }, '& h3': { marginTop: 0, alignSelf: 'end' },
+      '& .opening-picture': { ...openingPicture, gridRow: '1 / span 2', width: '100%', alignSelf: 'center' }, '& h3': { marginTop: 0, alignSelf: 'end' },
       '& p': { display: 'flex', flexWrap: 'wrap', columnGap: '18px' },
     },
     // A card with one link opens as a whole.
@@ -219,7 +243,7 @@ const directions = {
         display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 12px', minHeight: '52px', padding: '4px 18px',
         borderRadius: 0, background: 'none', boxShadow: 'none', '& + li': { borderTop: hairline },
       },
-      '& img': { display: 'none' }, '& h3': { marginTop: 0, font: '500 1rem/1.5 token(fonts.ui)' },
+      '& .opening-picture': { display: 'none' }, '& h3': { marginTop: 0, font: '500 1rem/1.5 token(fonts.ui)' },
       '& p': { display: 'flex', flexWrap: 'wrap', columnGap: '20px' },
     },
   },

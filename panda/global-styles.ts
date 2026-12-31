@@ -1,7 +1,7 @@
 import { defineGlobalStyles } from '@pandacss/dev';
 import { libraryBridgeCss } from './library-bridge.ts';
 import { readerPaletteCss } from './reader-palettes.ts';
-import { alsoHovered, current, elevation, focusRing, layer, pointer, radius, row, size, states, textLink } from './foundations.ts';
+import { alsoHovered, current, elevation, focusRing, layer, motion, pointer, radius, row, size, states, textLink } from './foundations.ts';
 
 // Shared document foundation; reused reading controls are defined in recipes.ts.
 export const globalCss = defineGlobalStyles({
@@ -27,6 +27,11 @@ export const globalCss = defineGlobalStyles({
   ':where(a, button, input, select, textarea, summary, pre, [tabindex]):focus-visible': focusRing,
   // The library's link is a row of parts. An arrow keeps a little room beside its words.
   ':is(.side-link, .page-back)': { gap: '.3em' },
+  // Drawn in front of the words of a button once a prompt is copied.
+  '.copied-tick': {
+    fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round',
+    [motion]: { '& path': { strokeDasharray: 1, animation: 'copied-tick 200ms ease-out' } },
+  },
   // After a tap or click, moved focus keeps its place without a keyboard ring.
   // Text fields keep theirs because it shows where typing will go.
   ':root[data-pointer] :focus-visible:not(input, textarea, select)': { outlineStyle: 'none !important' },

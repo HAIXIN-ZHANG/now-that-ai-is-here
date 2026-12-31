@@ -26,6 +26,7 @@ const zh = {
   someWritten: (count: number) => `写好 ${count} 个`,
   known: '会了',
   knownCount: (count: number) => `会了 ${count} 个。`,
+  progress: { ticked: (count: number) => `会了 ${count} 个`, outOf: (count: number) => `共 ${count} 个` },
   /** What a screen reader hears after the title of a topic to do first. */
   ringMark: '（先做）',
   knownInRow: (count: number) => ` · 会了 ${count}`,
@@ -97,8 +98,8 @@ const zh = {
 
   /** The drawing of the page that the first version makes. The heading font holds the course. */
   preview: {
-    described: '示意图：一张课程卡片，英语课，周日 10:00，还剩 3 个位子，下面填名字，按报名',
-    course: '英语课', when: '周日 10:00', seats: '还剩 3 个位子', name: '名字', someone: '小林', action: '报名',
+    described: '示意图：一个报名网页，英语课，周日 10:00，还剩 3 个位子，写着小林，下面是报名',
+    course: '英语课', when: '周日 10:00', seats: '还剩 3 个位子', someone: '小林', action: '报名',
   },
 
   /** The page of the starter project. */
@@ -284,6 +285,7 @@ const en: PracticeWords = {
   someWritten: count => count === 1 ? '1 topic so far' : `${count} topics so far`,
   known: 'You know this',
   knownCount: count => `${count} ticked so far. `,
+  progress: { ticked: count => `${count} ticked`, outOf: count => `of ${topics(count)}` },
   ringMark: ' (Do first)',
   knownInRow: count => ` · ${count} ticked`,
   knowTopic: title => 'I know this: ' + title,
@@ -347,8 +349,8 @@ const en: PracticeWords = {
   },
 
   preview: {
-    described: 'Drawing: a card for a Maths class on Sunday at 10:00, 3 places left, a box for a name and a button that says Enrol.',
-    course: 'Maths', when: 'Sunday 10:00', seats: '3 places left', name: 'Name', someone: 'Lin', action: 'Enrol',
+    described: 'Drawing: a page for a Maths class on Sunday at 10:00, 3 places left, with the name Lin and the word Enrol.',
+    course: 'Maths', when: 'Sunday 10:00', seats: '3 places left', someone: 'Lin', action: 'Enrol',
   },
 
   project: {

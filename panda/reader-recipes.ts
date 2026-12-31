@@ -38,6 +38,7 @@ export const updateLog = defineRecipe({
   base: {
     width: 'min(token(sizes.size.readerMeasure), 100% - 44px)', margin: '20px auto 46px', font: chinese, overflowWrap: 'anywhere',
     '&:lang(en)': { font: english },
+    '& .page-back': { fontSize: '1rem' },
     '& > .page-back + p, & h2': {
       color: 'token(colors.fg.muted)', font: uiFont('footnote', 1.5, 500), margin: 0, textTransform: 'uppercase',
     },

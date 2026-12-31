@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 import { bookOutline } from './entrance-recipes.ts';
-import { easing, elevation, frameSides, hairline, layer, motion, narrow, openingRow, openingRowPlace, phone, pointer, radius, standingBook, tablet } from './foundations.ts';
+import { easing, elevation, frameSides, hairline, layer, motion, narrow, openingPicture, openingRow, openingRowPlace, phone, pointer, radius, standingBook, tablet } from './foundations.ts';
 
 // The home page in both languages. Its ground and panel colours are landingPalette.
 const serif = 'var(--serif)';
@@ -196,11 +196,8 @@ const directions = {
     '& b': { color: 'token(colors.fg.default)', marginTop: '12px' },
   },
   '& .landing-model': {
-    position: 'relative', display: 'block', width: 'min(320px, 100%)', aspectRatio: '560 / 504',
+    ...openingPicture, width: 'min(320px, 100%)',
     [phone]: { width: 'calc(100% + 12px)', marginInline: '-6px' },
-    '& :is(img, canvas)': { position: 'absolute', inset: 0, width: '100%', height: '100%' },
-    '& canvas, &[data-playing] img': { opacity: 0 },
-    '&[data-playing] canvas': { opacity: 1 },
     [motion]: { transition: 'transform 160ms ease-out', 'a:active > &': { transform: 'scale(.97)' } },
   },
   // Three still pictures stand for the section where there is nothing to choose yet.

@@ -226,11 +226,19 @@ output "urls" {
 先看看 Docker 里有没有人用过这些名字：
 
 ```bash
-docker ps -a --filter name=courts-east --filter name=courts-west --filter name=courts-north
-docker volume ls --filter name=courts-east --filter name=courts-west --filter name=courts-north
+D=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+case "$D" in
+  unix://*|npipe://*)
+    unset DOCKER_CONTEXT; export DOCKER_HOST="$D"
+    docker ps -a --filter name=courts-east --filter name=courts-west --filter name=courts-north
+    docker volume ls --filter name=courts-east --filter name=courts-west --filter name=courts-north ;;
+  *) echo "停。Docker 连的不是这台电脑：$D" ;;
+esac
 ```
 
-两张表都是空的，才往下做。报了错，先停下来查。有东西，就把 `hall/main.tf` 里两处 `courts-$` 的 `courts` 换成另一个词，比如 `courts2`，后面看到的名字也跟着换，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
+Docker 可以连到别的电脑上去。这一块先认准连的是自己这台，再让 Terraform 也连同一个，免得查的是一边，拆的是另一边。写着“停”的，别往下做，先问清那是谁的。每开一个新终端，还有最后拆以前，都把它再敲一遍，那时候看到的，应该只有这次建的。
+
+头一次两张表都是空的，才往下做。报了错，先停下来查。有东西，就把 `hall/main.tf` 里两处 `courts-$` 的 `courts` 换成另一个词，比如 `courts2`，后面看到的名字也跟着换，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
 
 然后 `terraform init`，`terraform apply`。
 
@@ -265,7 +273,7 @@ docker volume ls --filter name=courts-east --filter name=courts-west --filter na
 
 ### 清理
 
-不花钱，可是容器还开着。在 `courts-halls` 里敲 `terraform destroy`，看清楚只有这次建的，再敲 `yes`。拆完 `docker ps -a` 和 `docker volume ls` 里，没有 `courts-east`、`courts-west`、`courts-north` 才算。
+不花钱，可是容器还开着。在 `courts-halls` 里，先把开头认 Docker 的那一块再敲一遍，没有写“停”，再敲 `terraform destroy`，看清楚只有这次建的，再敲 `yes`。拆完 `docker ps -a` 和 `docker volume ls` 里，没有 `courts-east`、`courts-west`、`courts-north` 才算。
 
 ### 每步怎么带（只给 AI 看）
 

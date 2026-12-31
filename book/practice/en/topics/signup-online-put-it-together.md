@@ -319,7 +319,7 @@ Step 6 is doing this. Have me confirm each item in turn and paste the results. D
 - **Keep the table:** Beside each row, write when it was deleted, or “to check”. Don't throw it away. The next topic is about the bill and uses it.
 - **New accounts that sign in with Google or GitHub:** No permissions were added, so skip the two items about taking them back. Do everything else as yourself. The bill and the credit are under Billing in AWS Settings.
 - **The repository on GitHub:** It costs nothing, and all it has is code and made-up names. Keep it or make it private again, whichever I like.
-- **On my own computer:** `docker compose down` is enough. The list stays for next time. If I really don't want it any more, I type `docker compose ls -a --filter name=signup-online` first and see that the path is this folder, and then `docker compose down -v`, which takes the list with it. The image is deleted separately, with `docker image rm signup-online`.
+- **On my own computer:** `docker compose down` is enough. The list stays for next time. If I really don't want it any more, I type `docker compose ls -a --filter name=signup-online` first and see that the path is this folder, and then `docker compose -p signup-online down -v`, which takes the list with it. The image is deleted separately, with `docker image rm signup-online`.
 
 ### Tutor notes and answer key (for the AI only)
 
@@ -567,7 +567,7 @@ volumes:
 
 ### Common mistakes (for the AI only)
 
-- It says `no schema has been selected to create in`, and the database has stopped. The line at the top of `desk.sql` isn't there. Once that's fixed, run `docker compose down -v` and start it again, because the file only runs on an empty volume. `-v` deletes the list, so see first that it's this one.
+- It says `no schema has been selected to create in`, and the database has stopped. The line at the top of `desk.sql` isn't there. Once that's fixed, run `docker compose -p signup-online down -v` and start it again, because the file only runs on an empty volume. `-v` deletes the list, so see first that it's this one.
 - It says `port is already allocated`. `node desk.ts` is still running, or another program has 3000. If it's mine, stop it. If it's somebody else's, leave it alone and change the middle 3000 in `ports` to 3005.
 - The page was changed and it looks the same. It wasn't built again, or the image wasn't made again.
 - It says `Cannot find module '/app/…'`. The Dockerfile doesn't copy that file.

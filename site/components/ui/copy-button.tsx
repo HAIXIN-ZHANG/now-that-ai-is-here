@@ -34,7 +34,7 @@ export function CopyButton({ children, source, labels, primary = false, label, o
       setMessage(copied ? labels.copied : labels.failed);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setMessage(''), 3500);
-    }}>{message || children}</Button>
+    }}>{message === labels.copied && <svg className="copied-tick" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.4l2.9 2.9 6-6.8" pathLength="1" /></svg>}{message || children}</Button>
     <span className="visually-hidden" role="status">{message}</span>
     {manual && <ManualCopy ref={field} className={copyField()} value={manual} onCopy={onCopied} aria-label={labels.manual} />}
   </>;

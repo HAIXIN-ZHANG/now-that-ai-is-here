@@ -224,6 +224,7 @@ put("app/__init__.py", "")
 put("app/settings.py", r'''
 from typing import Literal, Self
 
+from dotenv import dotenv_values
 from pydantic import DirectoryPath, SecretStr, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -248,9 +249,13 @@ class Settings(BaseSettings):
 
 def load_settings() -> Settings:
     try:
-        return Settings()
+        settings = Settings()
     except ValidationError as error:
         raise SystemExit(f"设置不对，先不开。\n{error}") from None
+    # 终端里留着的同名变量会盖过 .env，指到的可能是别人的数据库
+    if settings.database_url.get_secret_value() != dotenv_values(".env").get("DATABASE_URL"):
+        raise SystemExit("先不开。DATABASE_URL 不是 .env 里写的那个，是终端里留着的。\n敲 unset DATABASE_URL 再来。还没有 .env 的，先 cp .env.example .env。")
+    return settings
 ''')
 put("app/model.py", r'''
 from typing import Protocol
@@ -427,6 +432,8 @@ SERVER = make_url(
 
 
 def on_server(words: str) -> None:
+    if SERVER.host not in ("127.0.0.1", "localhost"):
+        pytest.exit("没有动。TEST_DATABASE_URL 指到的不是这台电脑，先看清是哪里。", returncode=2)
     with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
         db.execute(text(words))
 
@@ -455,6 +462,16 @@ commit("小何", "2026-12-10", "搭好 Alembic 和测试用的数据库", "第�
 git("tag", "start")
 print("好了，进去看看：cd docs-assistant")
 ```
+
+这一套起名叫 `docs-assistant-2`，数据库的卷也跟着它起名。终端里留着的变量，会盖过文件里写的，也不说。开之前先看一遍：
+
+```bash
+env | cut -d= -f1 | grep -E '^(DATABASE_URL|TEST_DATABASE_URL|COMPOSE_)'
+docker compose ls -a --filter name=docs-assistant-2
+docker volume ls --filter name=docs-assistant-2
+```
+
+第一句只打名字，不打值。打出来的，一个一个 `unset`，每开一个新终端都再查一次。后两张表都是空的，才往下做；报了错，先停下来查。有东西，就把 `make_docs_assistant.py` 里的 `name: docs-assistant-2` 换成别的名字，换好再看一遍，不接着用，更不删。
 
 运行 `uv run make_docs_assistant.py`，再进去开起来：
 
@@ -502,7 +519,7 @@ docker compose up -d --wait
 ### 清理
 
 - 停掉服务，敲 `docker compose down`。内容都在文件里，数据库随时装得回来。
-- 整个不要了，在这个文件夹里敲 `docker compose down -v`，它只删这个项目自己的数据库。
+- 整个不要了，在这个文件夹里敲 `docker compose -p docs-assistant-2 down -v`，它只删这一套自己的数据库。开头换过名字的，`-p` 后面也换。
 
 ### 每步怎么带（只给 AI 看）
 

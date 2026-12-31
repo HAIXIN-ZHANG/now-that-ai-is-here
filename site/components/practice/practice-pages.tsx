@@ -16,7 +16,7 @@ import { SeriesPage } from '../series-page.tsx';
 import { monthAndDay } from '../updates/update-text.tsx';
 import { BackLink } from '../ui/back-link.tsx';
 import { FoldRow, Row, RowList } from '../ui/row-list.tsx';
-import { CopyPrompt, KnownCount, PracticeMark, ProjectAction, StartHere } from './practice-controls.tsx';
+import { CopyPrompt, KnownCount, KnownProgress, PracticeMark, ProjectAction, StartHere } from './practice-controls.tsx';
 import { SignUpPreview } from './sign-up-preview.tsx';
 import { TopicMark } from './topic-mark.tsx';
 
@@ -168,9 +168,10 @@ export function PracticeListPage({ list, locale }: { list: PracticeList; locale:
     {list.overview && <p className="practice-dek">{list.overview.line}</p>}
     {whereAndCost && <p className="practice-note">{whereAndCost}</p>}
     {prompt && <div className="practice-links"><CopyPrompt source={{ text: prompt }} locale={locale}>{words.overview}</CopyPrompt></div>}
-    <p className="practice-note">{words.count(list.topics.length, ringedTopics(list).size > 0)}<KnownCount ids={list.topics.map(topic => topic.id)} locale={locale} />{words.tick}</p>
+    <p className="practice-note">{words.count(list.topics.length, ringedTopics(list).size > 0)}{words.tick}</p>
     <p className="practice-note practice-changed">{words.joinLevels(levelsIn(list).map(level => words.levels[level]))}</p>
     {last && <LastChange day={last} locale={locale} />}
+    <KnownProgress ids={list.topics.map(topic => topic.id)} locale={locale} />
     {stagesOf(list).map(stage => {
       const rows = <TopicRows list={list} start={stage.start} end={stage.end} marks={marks} tags locale={locale} />;
       if (!stage.name) return <div key={stage.start} className="practice-stage">{rows}</div>;

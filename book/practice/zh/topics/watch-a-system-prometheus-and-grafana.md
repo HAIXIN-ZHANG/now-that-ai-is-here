@@ -109,7 +109,18 @@ Grafana 自己什么也不记。它去问 Prometheus，把答案画成线。线�
 老唐：再加一条，别用手点。上次谁点出来一页，机器一换全没了。
 ```
 
-`cd` 到平时放练习的地方，新建文件夹 `courts-prometheus`，已经有同名的，先看看里面是什么，别覆盖。里面放四个文件。
+`cd` 到平时放练习的地方，新建文件夹 `courts-prometheus`，已经有同名的，先看看里面是什么，别覆盖。
+
+这一套也起名叫 `courts-prometheus`，写在 `compose.yaml` 第一行。先看有没有别的也叫这个：
+
+```bash
+env | cut -d= -f1 | grep '^COMPOSE_'
+docker compose ls -a --filter name=courts-prometheus
+```
+
+第一句打出来的，一个一个 `unset`，它们会改这一套的名字。那张表是空的，才往下做；有东西，就把第一行换成别的名字，不接着用，更不删。
+
+文件夹里放四个文件。
 
 `app.mjs`，网站，`/metrics` 已经写好：
 
@@ -177,6 +188,8 @@ for (let i = 0; ; i += 1) {
 `compose.yaml`：
 
 ```yaml
+name: courts-prometheus
+
 services:
   app:
     image: node:24-slim
@@ -251,7 +264,7 @@ datasources:
 
 ### 清理
 
-不花钱，可是四个容器一直在跑。在 `courts-prometheus` 里敲 `docker compose down -v`，这句会连抄下来的数一起删，只删这个文件夹开的。镜像会留着，下一个主题还要用 `prom/prometheus`。
+不花钱，可是四个容器一直在跑。在 `courts-prometheus` 里敲 `docker compose -p courts-prometheus down -v`，这句会连抄下来的数一起删，只删这一套。开头换过名字的，`-p` 后面也换。镜像会留着，下一个主题还要用 `prom/prometheus`。
 
 ### 每步怎么带（只给 AI 看）
 

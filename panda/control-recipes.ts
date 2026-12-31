@@ -1,5 +1,5 @@
 import { defineRecipe } from '@pandacss/dev';
-import { cardRow, colourChange, currentTint, hairline, phone, pointer, reach, ringInside, size, tinted, touch, uiFont, layer } from './foundations.ts';
+import { cardRow, colourChange, currentTint, easing, hairline, motion, phone, pointer, reach, ringInside, size, tinted, touch, uiFont, layer } from './foundations.ts';
 
 // What the controls of the UI library, paperglass, need in a place of this site, and the rows shared by every page.
 
@@ -12,7 +12,16 @@ export const copyField = defineRecipe({
 // Nothing can be ticked without JavaScript.
 export const checkBox = defineRecipe({
   className: 'check-box',
-  base: { '@media (scripting: none)': { display: 'none' } },
+  base: {
+    '@media (scripting: none)': { display: 'none' },
+    // A tick made now is drawn. The library cuts the tick out of a plain ground, so what moves is a mask over it.
+    '& input[data-now=on]': {
+      [motion]: {
+        animation: `check-box-fill 300ms ${easing.settle}`,
+        '&::before': { maskImage: 'linear-gradient(currentcolor 0 0)', maskRepeat: 'no-repeat', animation: 'tick-draw 180ms 90ms ease-out backwards' },
+      },
+    },
+  },
   // A tick without visible words stands in the middle of its place at the end of a row.
   variants: { alone: { true: { width: '48px', gridTemplateColumns: 'auto', justifyContent: 'center', '& > span': { display: 'none' } } } },
 });
@@ -53,6 +62,8 @@ export const rowList = defineRecipe({
       // The tint is the whole row's, also where a control of its own stands at the end.
       transition: colourChange, [pointer]: { '&:has(> a.row:hover:not(:active))': { background: 'token(colors.state.hover)' } }, '&:has(> a.row:active)': { background: 'token(colors.state.pressed)' },
       '&:first-child': { borderTop: 0 },
+      // The row keeps a faint tint for a moment after its tick.
+      [motion]: { '&:has(> .check-box input[data-now=on])': { animation: 'row-ticked 1.2s ease-out' } },
     },
     '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.5) },
     '& .row': {

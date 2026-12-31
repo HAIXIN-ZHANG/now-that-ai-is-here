@@ -167,11 +167,19 @@ resource "docker_image" "node" {
 数据卷和容器的名字，都用 `courts-test` 开头。先看看 Docker 里有没有人用过这些名字：
 
 ```bash
-docker ps -a --filter name=courts-test
-docker volume ls --filter name=courts-test
+D=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+case "$D" in
+  unix://*|npipe://*)
+    unset DOCKER_CONTEXT; export DOCKER_HOST="$D"
+    docker ps -a --filter name=courts-test
+    docker volume ls --filter name=courts-test ;;
+  *) echo "停。Docker 连的不是这台电脑：$D" ;;
+esac
 ```
 
-两张表都是空的，才往下做。报了错，先停下来查。有东西，就把后面的 `courts-test` 都换成另一个词，比如 `courts-test2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
+Docker 可以连到别的电脑上去。这一块先认准连的是自己这台，再让 Terraform 也连同一个，免得查的是一边，拆的是另一边。写着“停”的，别往下做，先问清那是谁的。每开一个新终端，还有最后拆以前，都把它再敲一遍，那时候看到的，应该只有这次建的。
+
+头一次两张表都是空的，才往下做。报了错，先停下来查。有东西，就把后面的 `courts-test` 都换成另一个词，比如 `courts-test2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
 
 在这个文件夹里敲 `terraform init`。
 
@@ -206,7 +214,7 @@ docker volume ls --filter name=courts-test
 
 ### 清理
 
-不花钱，可是容器还开着。在 `courts-terraform` 里敲 `terraform destroy`，看清楚它列的只有这次建的三样，再敲 `yes`。写了 `prevent_destroy` 的，它会报错，先把那几行去掉。镜像会留在电脑上。拆完用 `docker ps -a` 和 `docker volume ls` 找一下 `courts-test`，都没有了才算。文件夹可以留着，下一个主题接着用。
+不花钱，可是容器还开着。在 `courts-terraform` 里，先把开头认 Docker 的那一块再敲一遍，没有写“停”，再敲 `terraform destroy`，看清楚它列的只有这次建的三样，再敲 `yes`。写了 `prevent_destroy` 的，它会报错，先把那几行去掉。镜像会留在电脑上。拆完用 `docker ps -a` 和 `docker volume ls` 找一下 `courts-test`，都没有了才算。文件夹可以留着，下一个主题接着用。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -220,7 +228,7 @@ docker volume ls --filter name=courts-test
 - 先讲：单子写的是要有什么，不是怎么做。
 - 必讲：先 `terraform plan`，再 `terraform apply`。第一次应该是 `2 to add`，一个镜像，一个卷。镜像本来就在电脑上也算加，意思是从现在起归它记着。
 - 该看到：再 plan 是 `No changes`。`docker volume ls` 里有 `courts-test-bookings`。
-- 提示：① 一段是 `resource "种类" "小名" { 样子 }`。 ② 说连不上 Docker 的，先看 Docker 开着没有；Mac 上开着还连不上，敲 `docker context inspect --format '{{.Endpoints.docker.Host}}'`，把打出来的那串放进环境变量 `DOCKER_HOST` 再试。 ③ `terraform fmt` 会把空格排整齐。
+- 提示：① 一段是 `resource "种类" "小名" { 样子 }`。 ② 说连不上 Docker 的，先看 Docker 开着没有；开着还连不上，把开头认 Docker 的那一块再敲一遍，每个新终端都要敲。 ③ `terraform fmt` 会把空格排整齐。
 - 过关前问：两段换一下前后，会不会有事？
 - 参考答案：不会。先做哪个，它看谁用到了谁，不看写在第几行。
 
