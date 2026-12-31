@@ -21,7 +21,7 @@ The reader supports search, passage links, adjustable text and bookmarks saved o
 
 **动手做** offers small jobs to do with your own AI, for people who are just starting out. The first seven topics of the course sign-up project lead to a web page with its own address. [Start practising](https://haixin-zhang.github.io/now-that-ai-is-here/practice/course-signup/) · [开始动手](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/)
 
-All 436 topics are written in Chinese, each with a short read before the prompt. English has 326 of them. Versions 1 and 2 of the course sign-up project are in both languages, and versions 3 to 5 are in Chinese for now.
+All 492 topics are written in Chinese, each with a short read before the prompt. English has 487 of them, with all five versions of the course sign-up project. The other five are early pages whose ground newer English topics cover.
 
 ## Downloads
 
