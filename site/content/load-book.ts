@@ -1,6 +1,7 @@
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type { BookId } from '../config/books.ts';
+import { backendContent } from './backend-content.ts';
 import type { ChapterEntry } from './manifest.ts';
 import type { ParsedMarkdown } from './markdown.ts';
 import { chapterManifest, legacyHeadingAliases, validateManifest } from './manifest.ts';
@@ -20,10 +21,15 @@ export async function loadBook(
 ): Promise<LoadedChapter[]> {
   validateManifest(entries);
   const bookRoot = await realpath(path.join(root, 'book'));
+  const readSource = async ({ id, source }: ChapterEntry) => {
+    const file = await realpath(path.join(root, source));
+    if (!file.startsWith(`${bookRoot}${path.sep}`)) throw new Error(`Source escapes book/: ${id}`);
+    return readFile(file);
+  };
+  // The backend has the current edition only. The archived one stays in book/.
+  const given = backendContent();
   const chapters = await Promise.all(entries.map(async entry => {
-    const source = await realpath(path.join(root, entry.source));
-    if (!source.startsWith(`${bookRoot}${path.sep}`)) throw new Error(`Source escapes book/: ${entry.id}`);
-    const bytes = await readFile(source);
+    const bytes = given && entry.localPreview ? Buffer.from(given.chapter('work', entry.locale, entry.id).text) : await readSource(entry);
     // Only the archived first edition has a written fingerprint. The current one takes it from the text just read.
     const sha256 = digest(bytes);
     if (!entry.localPreview && sha256 !== entry.sha256) throw new Error(`Reviewed source hash mismatch: ${entry.id}`);

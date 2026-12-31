@@ -29,7 +29,7 @@
     "shelf:samples": "node scripts/published-works.ts > /dev/null && node scripts/shelf-samples.ts",
     "updates": "node scripts/practice-updates.ts",
     "heading-font": "node scripts/published-works.ts > /dev/null && node scripts/heading-font.ts",
-    "codegen": "node scripts/published-works.ts && panda codegen",
+    "codegen": "node scripts/fetch-content.ts && node scripts/published-works.ts && panda codegen",
     "prepare": "npm run codegen"
   },
   "dependencies": {

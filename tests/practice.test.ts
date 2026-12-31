@@ -225,7 +225,7 @@ test('overview prompts carry the same route as the page', () => {
   const written = everything.filter(item => item.overview);
   assert.equal(written.length, readdirSync('book/practice/zh/overviews').length);
   for (const item of written) {
-    const route = overviewPrompt(item).split('### 路线')[1];
+    const route = overviewPrompt(item)!.split('### 路线')[1];
     const units = 'topics' in item ? item.topics.map(topic => topic.title) : item.lists.map(slug => practiceList(slug).name);
     for (const unit of units) assert.ok(route.includes(unit), item.slug + ': ' + unit);
   }

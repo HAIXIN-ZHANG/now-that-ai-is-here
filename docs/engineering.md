@@ -6,12 +6,13 @@ These rules hold for the reading site and its tools. Lint, the type checker and 
 
 ### System design
 
-There is no server, database or account. Everything a reader opens is a file made at build time, and everything the site remembers stays in the reader's browser.
+Readers meet no server, database or account. Everything they open is a file made at build time, and everything the site remembers stays in the reader's browser.
 
 | Step | Owner | Guarantee |
 | --- | --- | --- |
 | Manuscripts | `book/` | Approved Markdown. The site never edits it. |
 | Load | [`site/content/`](../site/content/) | Order and identity come from the lists, and each current text's SHA-256 from its file. Only the archived first edition, the PDFs and the reviewed figures have a written one, and there a mismatch stops the build. After an edit, `npm run codegen` names the English chapters that are behind, any glossary mark, explanation or margin note that lost its words, and any figure whose numbers came from a paragraph that changed ([`figure-sources.json`](../site/content/figure-sources.json)). |
+| Or load from the backend | [`backend-content.ts`](../site/content/backend-content.ts) | Only with `CONTENT_API` set. The courses and the text of every chapter come from there ([below](#build-from-the-backend)). |
 | Build | [`site/app/`](../site/app/) | Next.js writes static HTML, search indexes, feeds and the sitemap to `site/out/`. |
 | Verify | [`verify-export.ts`](../scripts/verify-export.ts) | Reads the export and checks pages, links, figures, search and language. |
 | Release | [`release-metadata.ts`](../scripts/release-metadata.ts), [`public-smoke.ts`](../scripts/public-smoke.ts) | Records the commit and hashes, then checks the live site against them. See the [release guide](release.md). |
@@ -20,6 +21,20 @@ There is no server, database or account. Everything a reader opens is a file mad
 - Read outside data as `unknown` and check it before use. This covers search indexes, stored positions and settings.
 - Treat browser storage as optional. A blocked or damaged store must leave the page readable.
 - A public URL, heading ID or storage key is a promise to returning readers. Keep the old one working when it changes.
+
+### Build from the backend
+
+```bash
+CONTENT_API=http://127.0.0.1:8000 npm run build
+```
+
+`codegen` asks the backend once for everything a reader may open and keeps the answer in `.artifacts/content/`. All pages of a build come from that one answer. `verify:export` and the browser checks need the same `CONTENT_API`. Without it nothing changes: the site reads `book/`. CI and the live site do that, because the backend is not online yet.
+
+- **From the backend:** the checklists, directions and project of 动手做 with their order and tags, every topic, and the text of every chapter.
+- **From this repository:** pictures and their places, links, addresses, the chapter lists, the notes beside a book, the first edition of Volume I, glossary marks and the update logs.
+- **A hidden topic or checklist** is left out of every page, list, count, search index and feed. So is a locked one, until there is a page for it. A sentence in another topic that names it stays.
+- **A hidden or locked chapter stops the build**, and the error names it. Pictures, numbers and links hang on the chapter list, so take the chapter out of the site's list too.
+- **If the backend does not answer, the build stops.** It never falls back to `book/`, which still holds what is hidden.
 
 ### Layers
 

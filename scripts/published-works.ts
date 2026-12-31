@@ -1,5 +1,6 @@
 import catalogue from '../site/content/practice-catalogue.json' with { type: 'json' };
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { backendContent } from '../site/content/backend-content.ts';
 import { publishedView, register } from '../site/config/works.ts';
 import { clearAbandonedPreview, requireShelf, work } from './shelf-state.ts';
 
@@ -7,7 +8,8 @@ requireShelf('book/shelf', work);
 clearAbandonedPreview();
 
 const view = publishedView(register);
-const practiceOpen = catalogue.project.topics.every(item =>
+const given = backendContent();
+const practiceOpen = given ? given.works('en').some(({ details }) => details.project === true) : catalogue.project.topics.every(item =>
   existsSync('book/practice/en/topics/' + (typeof item === 'string' ? item : item.id) + '.md'));
 
 // Everything in site/public is copied to the site as it is, so a draft's pictures cannot wait there.
