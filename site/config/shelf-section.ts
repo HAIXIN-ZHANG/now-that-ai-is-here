@@ -12,7 +12,9 @@ export const shelfPath = '/zh/shelf/';
 /** The kinds of text a shelf book can be, in the footer's order. A kind is listed there once it has a book, and opens the shelf with only that kind. */
 export const shelfKinds: { id: string; name: Record<Locale, string> }[] = [
   { id: 'novels', name: { zh: '长篇', en: 'Novels' } },
+  { id: 'novellas', name: { zh: '中篇', en: 'Novellas' } },
   { id: 'short-stories', name: { zh: '短篇', en: 'Stories' } },
   { id: 'essays', name: { zh: '随笔', en: 'Essays' } },
+  { id: 'magazines', name: { zh: '杂志', en: 'Magazines' } },
 ];
 export const shelfTitle = `${shelfName.zh} | ${site.name.zh}`;

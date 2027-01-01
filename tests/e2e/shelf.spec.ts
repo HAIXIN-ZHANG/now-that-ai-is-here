@@ -63,6 +63,29 @@ test('the middle of every cover on the shelf opens its book', { tag: '@safari' }
   }
 });
 
+test('the line of kinds sorts the shelf by address, and a bookmark is gone after 30 days', async ({ page }) => {
+  const { books, categories } = shelfList('zh'), [kind, name] = Object.entries(categories).at(-1) ?? [];
+  test.skip(Object.keys(categories).length < 2, 'One kind of book needs no line');
+  const shown = page.locator('.shelf-panel .shelf-books a[data-book]'), kinds = page.getByRole('group', { name: '类别' });
+  const of = books.filter(({ category }) => category === kind).length;
+  await open(page, '/zh/shelf/');
+  await kinds.getByRole('button', { name: `${name}${of}` }).click();
+  await expect(page).toHaveURL(at(`/zh/shelf/?category=${kind}`));
+  await expect(kinds.locator('[aria-pressed=true]')).toContainText(name!);
+  await expect(shown).toHaveCount(of);
+  await kinds.getByRole('button', { name: '全部' }).click();
+  await expect(page).toHaveURL(at('/zh/shelf/'));
+
+  const marks = page.locator('.shelf-mark[data-kind=new]'), last = Math.max(0, ...await marks.evaluateAll(all => all.map(mark => Number((mark as HTMLElement).dataset.until))));
+  test.skip(!last, 'Every book here is hot');
+  for (const [moment, count] of [[last - 1000, 1], [last + 1000, 0]] as const) {
+    await page.clock.setFixedTime(moment);
+    await page.reload();
+    if (count) await expect(marks.filter({ visible: true })).not.toHaveCount(0);
+    else await expect(marks.filter({ visible: true })).toHaveCount(0);
+  }
+});
+
 // The shelf page needs books, so this journey opens the sample shelf on a server of its own.
 test.describe('the sample shelf', { tag: '@local' }, () => {
   const port = 4402, origin = `http://127.0.0.1:${port}`, shelf = origin + at('/zh/shelf/');

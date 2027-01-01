@@ -1,5 +1,7 @@
 {
   "novels": { "zh": "长篇", "en": "Novels" },
+  "novellas": { "zh": "中篇", "en": "Novellas" },
   "short-stories": { "zh": "短篇", "en": "Short stories" },
-  "essays": { "zh": "随笔", "en": "Essays" }
+  "essays": { "zh": "随笔", "en": "Essays" },
+  "magazines": { "zh": "杂志", "en": "Magazines" }
 }

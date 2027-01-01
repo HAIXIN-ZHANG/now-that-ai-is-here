@@ -12,6 +12,8 @@ import { practiceDirections, practiceHeadings } from '../site/content/practice-d
 import { practiceLists } from '../site/content/practice.ts';
 import { publishedLog } from '../site/content/published-log.ts';
 import { readShelf, shelfDirectory, shelfHeadings } from '../site/content/shelf-books.ts';
+import { shelfKinds } from '../site/config/shelf-section.ts';
+import { shelfMarks } from '../site/content/shelf-text.ts';
 import { sourceSha256 } from './font-subset.ts';
 import { headingPages } from './heading-characters.ts';
 import { writeTitleFont } from './shelf-change.ts';
@@ -20,7 +22,7 @@ import { lockShelf, putShelfBack, unlockShelf, work } from './shelf-state.ts';
 
 // Always there, so that an English title or a new sentence of our own rarely waits for a new font.
 const latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
-const ownWords = [latin, '，。、：；？！·—…“”‘’《》「」（）', '既然 AI 已经来了，慢慢读，动手做。', '随便写', '最近更新', '全部更新', '目录', '类似的书', '年月日', '›', '阅读路线：前端、后端、产品', getMessages('zh').missing];
+const ownWords = [latin, '，。、：；？！·—…“”‘’《》「」（）', '既然 AI 已经来了，慢慢读，动手做。', '随便写', '最近更新', '全部更新', '目录', ...shelfKinds.map(({ name }) => name.zh), '全部', shelfMarks.zh.new[0], shelfMarks.zh.hot[0], '类似的书', '年月日', '›', '阅读路线：前端、后端、产品', getMessages('zh').missing];
 
 /** What the site itself sets in this font. It must fit, or the build of the font stops. */
 async function siteTitles() {

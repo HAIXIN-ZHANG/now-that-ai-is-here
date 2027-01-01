@@ -24,6 +24,19 @@ const link = 'token(colors.fg.link)';
 const clamp = (lines: number) => ({ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }) as const;
 const drawn = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
+/** A bookmark stands out of the top of a book and leans a little, each at a place of its own. The cover hides its lower half. */
+const bookmark = {
+  '& .shelf-mark': {
+    '--out': '27px', position: 'absolute', top: 'calc(var(--out) * -1)', insetInlineStart: '38%', rotate: '-1.4deg', transformOrigin: 'bottom', boxSizing: 'border-box', minWidth: '30px', height: '64px', paddingInline: '4px', borderRadius: '2px',
+    color: 'token(colors.shelf.ink)', background: `${shelfCover.ribbon} token(colors.shelf.new)`, boxShadow: shelfCover.ribbonShade,
+    font: `700 17px/29px ${heading}`, textAlign: 'center',
+    [phone]: { '--out': '22px', minWidth: '28px', height: '58px', font: `700 15px/24px ${heading}` },
+    '&[data-kind=hot]': { backgroundColor: 'token(colors.shelf.hot)' }, '&[hidden]': { display: 'none' },
+    '@media (forced-colors: active)': { border: '1px solid CanvasText' },
+  },
+} as const;
+const leaning = (place: number, insetInlineStart: string, rotate: string) => ({ [`& .shelf-books > li:nth-child(4n + ${place}) .shelf-mark`]: { insetInlineStart, rotate } });
+
 // Shared by the page and by the sheet, which the browser draws outside the page's own box.
 const choices = {
   '& .shelf-chip svg': { ...drawn, flex: 'none' },
@@ -48,10 +61,29 @@ const opening = {
   '@media (scripting: none)': { '& :is(.shelf-find, .shelf-toolbar, .shelf-more-button, .shelf-more > p, .shelf-actions > button)': { display: 'none' } },
 } as const;
 
+// The kind that is chosen is set larger and in the heading font. The line keeps the height of the larger one, so nothing below it moves.
+const kinds = {
+  '& .shelf-kinds': {
+    '--big': '1.75rem', '--small': '1.0625rem', '--gap': '26px', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '10px var(--gap)', marginBottom: '49px',
+    [phone]: { '--big': '1.5rem', '--small': '1rem', '--gap': '20px', marginBottom: '36px' }, '&:has(+ .shelf-toolbar)': { marginBottom: '14px' },
+    '& button': {
+      // Small to look at and large to touch.
+      position: 'relative', minHeight: 'calc(var(--big) * 1.2)', padding: 0, border: 0, borderRadius: 'token(radii.shape.control)', color: muted, background: 'none', font: '500 var(--small)/1.2 token(fonts.ui)', whiteSpace: 'nowrap', cursor: 'pointer',
+      '&::after': { content: '""', position: 'absolute', inset: '50% calc(var(--gap) / -2) auto', height: touch, translate: '0 -50%' },
+      '&[aria-pressed=true]': { color: 'token(colors.fg.default)', font: `700 var(--big)/1.2 ${heading}` },
+      [pointer]: { '&:hover': { color: 'token(colors.fg.default)' } },
+      [motion]: { transition: `font-size 420ms ${easing.settle}, color 200ms` },
+    },
+    '& small': { position: 'relative', top: '-.45em', marginInlineStart: '5px', color: muted, font: '500 .8125rem/1 token(fonts.ui)', fontVariantNumeric: 'tabular-nums' },
+    '@media (scripting: none)': { display: 'none' },
+  },
+} as const;
+
 const toolbar = {
   '& .shelf-toolbar': {
-    display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 22px', marginBottom: '22px', font: '500 .9375rem/1.6 token(fonts.ui)',
-    [phone]: { marginBottom: '14px', columnGap: '12px' },
+    display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 22px', marginBottom: '44px', font: '500 .9375rem/1.6 token(fonts.ui)',
+    // Room for the bookmarks that stand out of the first books.
+    [phone]: { marginBottom: '36px', columnGap: '12px' },
     // Nothing found: the answer and the ways out stand above a line.
     '&[data-none]': { paddingBottom: '8px', borderBottom: hairline, marginBottom: '9px', [phone]: { paddingBottom: '10px', marginBottom: '12px' } },
   },
@@ -84,6 +116,7 @@ const facts = {
     display: 'inline-block', marginInlineEnd: '4px', padding: '1px 6px', borderRadius: '5px', color: link, background: 'color-mix(in srgb, token(colors.accent.default) 12%, transparent)',
     font: '500 .8125rem/1.54 token(fonts.ui)', whiteSpace: 'nowrap',
   },
+  '& .shelf-part': { marginTop: '4px', color: muted, font: '400 .875rem/1.6 token(fonts.ui)', [phone]: { marginTop: '2px', fontSize: '.8125rem' } },
   '& .shelf-language': { gridColumn: 2, gridRow: 1, font: '500 .875rem/1.6 token(fonts.ui)', whiteSpace: 'nowrap' },
 } as const;
 
@@ -99,10 +132,10 @@ const ledges = {
     '--gap': '52px', '--over': '34px', [tablet]: { paddingInline: '36px', '--gap': '32px', '--over': '20px' },
     [phone]: { padding: '8px 24px 40px', borderRadius: radius.panelCompact, '--gap': '18px', '--over': '14px' },
     '@media (forced-colors: active)': { border: '1px solid CanvasText' },
-    '&:not(:has(.shelf-toolbar))': { paddingTop: '72px', [phone]: { paddingTop: '44px' } },
+    '&:not(:has(.shelf-toolbar))': { paddingTop: '72px', [phone]: { paddingTop: '44px' } }, '&:has(.shelf-kinds + .shelf-toolbar)': { paddingTop: '40px', [phone]: { paddingTop: '28px' } },
   },
   '& .shelf-rows': { container: 'shelf / inline-size' },
-  '& .shelf-books': { display: 'grid', columnGap: 'var(--gap)', rowGap: '52px', [phone]: { rowGap: '30px' } },
+  '& .shelf-books': { display: 'grid', columnGap: 'var(--gap)', rowGap: '64px', [phone]: { rowGap: '52px' } },
   // The smallest width a card can be read at decides, and it grows with the reader's own text size.
   '@container shelf (width < 13rem)': perRow(1),
   '@container shelf (13rem <= width < 35rem)': perRow(2),
@@ -119,6 +152,7 @@ const ledges = {
     '&::after': { content: '""', position: 'absolute', inset: 'auto 3px -4px', height: '5px', background: 'token(colors.panel.bookShade)', filter: 'blur(2px)' },
     '& .book-cover': { zIndex: layer.raised, boxShadow: shelfCover.contact },
   },
+  ...leaning(1, '58%', '-2.5deg'), ...leaning(2, '17%', '1.8deg'), ...leaning(3, '70%', '3deg'),
   '& .shelf-books .shelf-title': { ...clamp(2), textWrap: 'balance', [phone]: { ...clamp(3), fontSize: '1.0625rem', lineHeight: 1.47 } },
   // The one link of a book covers its cover and its lines.
   '& .shelf-books .shelf-title a::after': { content: '""', position: 'absolute', inset: 0, zIndex: layer.above, borderRadius: '6px' },
@@ -134,16 +168,17 @@ const ledges = {
   },
   [pointer]: { '& .shelf-books > li:hover .shelf-title': { color: link } },
   '@media (prefers-reduced-motion: no-preference)': {
-    '& .shelf-books .book-cover': { transition: `transform 420ms ${easing.settle}`, transformOrigin: 'bottom' },
+    '& .shelf-books :is(.book-cover, .shelf-mark)': { transition: `transform 420ms ${easing.settle}`, transformOrigin: 'bottom' },
     '& .shelf-books .shelf-title': { transition: 'color 200ms' },
     '& .shelf-books > li:active .book-cover': { transform: 'scale(.985)', transitionDuration: '120ms' },
-    '@media (hover: hover)': { '& .shelf-books > li:hover:not(:active) .book-cover': { transform: 'translateY(-3px)' } },
+    '@media (hover: hover)': { '& .shelf-books > li:hover:not(:active) :is(.book-cover, .shelf-mark)': { transform: 'translateY(-3px)' } },
   },
   '& .shelf-more': {
     display: 'grid', justifyItems: 'center', gap: '10px', marginTop: '56px', [phone]: { marginTop: '36px' },
     '& > p': { color: muted, font: '400 .9375rem/1.6 token(fonts.ui)', [phone]: { fontSize: '.875rem' } },
     '& li a': { display: 'inline-block', paddingBlock: '9px', color: link, font: '500 1rem/1.6 token(fonts.ui)' },
   },
+  '& .shelf-parts': { marginTop: '34px', color: muted, font: '400 .9375rem/1.8 token(fonts.ui)', textWrap: 'balance', [phone]: { fontSize: '.875rem' }, '& span': { display: 'block' } },
   '& .shelf-near > h2': { textStyle: 'list-heading', marginBottom: '16px' },
 } as const;
 
@@ -216,7 +251,7 @@ export const shelfPage = defineRecipe({
   className: 'shelf-page',
   base: {
     '--page-line': '1200px', background: 'token(colors.bg.canvas)', color: 'token(colors.fg.default)',
-    ...choices, ...opening, ...toolbar, ...facts, ...chapters, ...ledges, ...beside,
+    ...choices, ...opening, ...kinds, ...toolbar, ...facts, ...chapters, ...bookmark, ...ledges, ...beside,
     // The two layouts below have their own rules at the same widths, so they stay in a block of their own.
     '&': few,
   },
@@ -226,7 +261,7 @@ export const shelfPage = defineRecipe({
 export const shelfBook = defineRecipe({
   className: 'shelf-book',
   base: {
-    ...facts, ...chapters, ...beside,
+    ...facts, ...chapters, ...bookmark, ...beside,
     '& .shelf-tags': {
       display: 'flex', flexWrap: 'wrap', columnGap: '18px', marginTop: '6px', font: '400 .9375rem/1.6 token(fonts.ui)', color: muted,
       '& li': { display: 'flex', alignItems: 'center', minHeight: touch },

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
-import { addTag, countNames, newBook } from '../scripts/shelf.ts';
+import { addTag, countNames, newBook as startBook } from '../scripts/shelf.ts';
 import { describeImport, readManuscript, writeImport } from '../scripts/shelf-import.ts';
 import { applyChange, changedFiles, discardChange, planPublish, planWithdraw, type Places } from '../scripts/shelf-change.ts';
 import { titleFont } from '../scripts/shelf-font.ts';
@@ -14,12 +14,19 @@ import { describePublish, describeWithdraw, leftToFill, notTaken } from '../scri
 import { recoverShelf, requireShelf } from '../scripts/shelf-state.ts';
 import { isSceneBreak, plainTextToMarkdown, readableBooks, readShelf, shelfByCategory, shelfDirectory, shelfList, shelfNotices } from '../site/content/shelf-books.ts';
 import {
-  booksPerBatch, filterOptions, filterShelf, moreOfTopics, readShelfAddress, rowEdition, searchShelf, seriesBooks, shelfAddress, shelfOrders,
+  booksPerBatch, filterOptions, filterShelf, moreOfTopics, newUntil, readShelfAddress, rowEdition, searchShelf, seriesBooks, shelfAddress, shelfOrders,
   similarBooks, sortShelf, type RowEdition, type ShelfList, type ShelfRow,
 } from '../site/content/shelf-list.ts';
 import { shelfIdProblem } from '../site/content/shelf-file.ts';
 import { fontCharacters, headingFontFile } from '../site/content/heading-font.ts';
 import { resolveReadingPosition, withdrawnChapter } from '../site/reading-progress/model.ts';
+
+/** A new private book does not say what its author did. Here it always does, except in the test about that. */
+function newBook(...given: Parameters<typeof startBook>) {
+  const book = startBook(...given), file = path.join(book.folder, 'book.json');
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), authorPart: 'support' }));
+  return book;
+}
 
 // Every text here is invented for the test. Real unpublished text never belongs in this repository.
 function folders(t: TestContext) {
@@ -27,7 +34,7 @@ function folders(t: TestContext) {
   t.after(() => rmSync(root, { recursive: true }));
   const drafts = path.join(root, 'drafts'), shelf = path.join(root, 'shelf');
   mkdirSync(shelf);
-  // A real shelf keeps its three categories in the repository. The private folder only adds tags and series.
+  // A real shelf keeps its few categories in the repository. The private folder only adds tags and series.
   writeFileSync(path.join(shelf, 'categories.json'), '{ "tales": { "zh": "虚构", "en": "Invented" }, "essays": { "zh": "随笔", "en": "Essays" } }');
   const write = (file: string, text: string) => writeFileSync(path.join(drafts, file), text);
   const change = (id: string, fields: object) => {
@@ -696,6 +703,40 @@ test('tags, series and origin come from shared lists, and publishing takes along
   assert.throws(() => readShelf(drafts, { open: false, names: readShelf(shelf) }), /"buccaneers" and "pirates" have the same name/);
 });
 
+test('a published book says what its author did, and only the author makes it hot', t => {
+  const { drafts, shelf, change, publish } = folders(t);
+  const { id, folder } = startBook(drafts, shelf, 'Invented Boat');
+  change(id, { category: 'tales' });
+  assert.match(leftToFill(folder, readShelf(shelf).categories), /authorPart {2}"lead" \(作者主创.*"support" \(作者辅创/);
+  assert.throws(() => publish(id, ['01']), /Say what the author did first[^]*"authorPart": "lead"[^]*"authorPart": "support"/);
+  for (const [fields, message] of [[{ authorPart: 'both' }, /authorPart must be one of: lead, support/], [{ authorPart: 'lead', hot: 'yes' }, /hot must be true or false/]] as const) {
+    change(id, fields);
+    assert.throws(() => publish(id, ['01']), message);
+  }
+  const shown = () => { const { books: [{ authorPart, hot, editions }] } = shelfList('en', readShelf(shelf)); return [authorPart, hot, editions.en!.corrected]; };
+  change(id, { hot: false });
+  publish(id, ['01'], '2026-01-01');
+  assert.deepEqual(shown(), ['lead', false, null]);
+  change(id, { hot: true });
+  publish(id, ['details'], '2026-02-01');
+  assert.deepEqual(shown(), ['lead', true, null], 'a mark on the shelf corrects nothing in the book');
+  change(id, { authorPart: 'support' });
+  publish(id, ['details'], '2026-03-01');
+  assert.deepEqual(shown(), ['support', true, '2026-03-01']);
+});
+
+test('a book is new for 30 days, and a serial again once it is complete', () => {
+  const until = (finished: boolean, published: string | null, latestChapter: string | null) => {
+    const end = newUntil({ finished, published, latestChapter });
+    return end && new Date(end).toISOString();
+  };
+  // Midnight in Perth.
+  assert.equal(until(true, '2026-12-31', '2026-12-31'), '2027-01-29T16:00:00.000Z');
+  assert.equal(until(false, '2026-12-31', '2027-03-01'), '2027-01-29T16:00:00.000Z', 'one more chapter does not make a serial new');
+  assert.equal(until(true, '2026-12-31', '2027-03-01'), '2027-03-30T16:00:00.000Z');
+  assert.equal(until(false, null, null), null);
+});
+
 test('a new category, tag or name moves no address, reading place or bookmark', t => {
   const { drafts, shelf, write, change } = folders(t);
   newBook(drafts, shelf, 'Invented Boat');
@@ -720,7 +761,7 @@ const edition = (id: string, title: string, day: string, fields: Partial<RowEdit
   language: 'zh', title, line: null, author: '虚构作者', home: `/zh/books/${id}/`, cover: null, credit: null, note: null,
   chapters: 1, length: 10, minutes: 1, finished: false, missing: 0, published: day, latestChapter: day, corrected: null, ...fields,
 });
-const row = (id: string, fields: Fields, editions: ShelfRow['editions']) => ({ category: 'novels', tags: [], series: null, origin: 'original', ...fields, id, editions }) as ShelfRow;
+const row = (id: string, fields: Fields, editions: ShelfRow['editions']) => ({ category: 'novels', tags: [], series: null, origin: 'original', authorPart: 'lead', hot: false, ...fields, id, editions }) as ShelfRow;
 const list: ShelfList = { locale: 'zh', ...names, books: [
   row('ship', { tags: ['space'], series: { id: 'stars', place: 2 } }, { zh: edition('ship', '飞船晚点四十年', '2026-01-05') }),
   // Corrected long after its last chapter: that is no reason to come first.
@@ -734,7 +775,7 @@ const list: ShelfList = { locale: 'zh', ...names, books: [
 const ids = (books: readonly { id: string }[]) => books.map(book => book.id);
 
 test('the shelf sorts and filters together, and a filter by language shows and counts that edition', () => {
-  assert.deepEqual(Object.values(readShelf(shelfDirectory).categories).map(({ zh }) => zh), ['长篇', '短篇', '随笔']);
+  assert.deepEqual(Object.values(readShelf(shelfDirectory).categories).map(({ zh }) => zh), ['长篇', '中篇', '短篇', '随笔', '杂志']);
   assert.deepEqual([ids(sortShelf(list.books, 'zh')), ids(sortShelf(list.books, 'zh', 'newest'))], [['ship', 'moon', 'soup', 'walk'], ['ship', 'soup', 'walk', 'moon']]);
   assert.deepEqual(shelfByCategory('zh', { ...list, books: sortShelf(list.books, 'zh') }).map(({ name, books }) => [name, ids(books)]), [['长篇', ['ship', 'moon']], ['随笔', ['soup', 'walk']]]);
   assert.deepEqual(ids(filterShelf(list, { category: 'novels', status: 'ongoing', tag: 'space', language: 'zh' })), ['ship']);

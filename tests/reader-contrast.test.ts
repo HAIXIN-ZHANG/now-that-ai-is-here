@@ -120,6 +120,14 @@ test('the edge of a search field meets 3:1 on the field and around it, and a cho
   }
 });
 
+test('the words on a shelf bookmark meet 4.5:1, light and dark', () => {
+  const { new: fresh, hot, ink }: Record<string, Role> = panda.semanticTokens.colors.shelf;
+  for (const mode of ['base', '_dark'] as const) for (const ground of [fresh, hot]) {
+    const ratio = contrast(ink.value[mode], ground.value[mode]);
+    assert.ok(ratio >= 4.5, [mode, ground.value[mode], ratio].join(' '));
+  }
+});
+
 test('the Chinese home page keeps its words readable on its own colours and on every paper, light and dark', () => {
   type Home = Record<string, Record<string, Role>>;
   const home: Home = panda.semanticTokens.colors.home;

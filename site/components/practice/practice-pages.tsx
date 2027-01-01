@@ -19,6 +19,7 @@ import { FoldRow, Row, RowList } from '../ui/row-list.tsx';
 import { CopyPrompt, KnownCount, KnownProgress, PracticeMark, ProjectAction, StartHere } from './practice-controls.tsx';
 import { SignUpPreview } from './sign-up-preview.tsx';
 import { TopicMark } from './topic-mark.tsx';
+import { RevealFresh } from '../ui/reveal-fresh.tsx';
 
 export function PracticeFrame({ children, back, locale = 'zh', route }: { children: ReactNode; locale?: PracticeLocale; route: string; back: { href: string; label: string } }) {
   return <SeriesPage locale={locale} language={footerLanguage(locale, route)}>
@@ -103,8 +104,6 @@ function ProjectVersion({ version, stages, locale }: { version: Version; stages:
 
 // A mark lasts two weeks from the start of the release day. Every log uses Perth's days, UTC+8 all year.
 const markedUntil = (day: string) => Date.parse(day + 'T00:00:00+08:00') + 14 * 24 * 60 * 60 * 1000;
-// Before the rows are drawn. TopicMark does the same for a reader who comes from another page of the site.
-const showFreshMarks = 'for(const mark of document.currentScript.previousElementSibling.querySelectorAll("[data-until]"))if(Date.now()<Number(mark.dataset.until))mark.hidden=false';
 
 /** The day of the last change. The year appears once it is not the year of the newest change anywhere. */
 function LastChange({ day, locale }: { day: string; locale: PracticeLocale }) {
@@ -126,7 +125,7 @@ function TopicRows({ list, start, end, marks, tags, locale }: {
       mark={(first || change) && <>{first && <span className="visually-hidden">{ringMark}</span>}{change && <TopicMark locale={locale} kind={change.kind} until={markedUntil(change.date)} />}</>}
       meta={tags ? `${level[topic.level]} · ${time}` : time} href={written ? topicPath(list, topic.id) : undefined}
       end={<PracticeMark kind="known" id={topic.id} label={knowTopic(topic.title)} />} />;
-  })}</RowList>{marked && <script dangerouslySetInnerHTML={{ __html: showFreshMarks }} />}</>;
+  })}</RowList>{marked && <RevealFresh />}</>;
 }
 
 export function PracticePathPage({ path, locale = 'zh' }: { path: PracticePath; locale?: PracticeLocale }) {

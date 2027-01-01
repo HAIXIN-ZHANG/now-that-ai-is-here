@@ -9,6 +9,7 @@ import { SeriesPage } from '../series-page.tsx';
 import { StructuredData } from '../structured-data.tsx';
 import { shelfPage } from '../../styled-system/recipes/shelf-page.js';
 import { ShelfBrowser } from './shelf-browser-later.tsx';
+import { RevealFresh } from '../ui/reveal-fresh.tsx';
 import { ShelfTitleFont } from './shelf-title-font.tsx';
 import { coverTitles } from './cover-titles.ts';
 
@@ -35,6 +36,7 @@ export function ShelfPage() {
         <p>{(only ? onlyLine : shelfLine).split(/(?<=[，。])/).map(part => <span key={part}>{part}</span>)}</p>
       </section>
       <ShelfBrowser name={shelfName.zh} list={list} titles={coverTitles(list.books)} only={only ? wayInto(list.books[0]) : undefined} />
+      <RevealFresh />
     </div>
   </SeriesPage>;
 }

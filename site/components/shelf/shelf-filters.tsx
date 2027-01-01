@@ -46,6 +46,16 @@ export function ChosenFilters({ list, filter, choose, clear }: { list: ShelfList
 
 type FilterProps = { list: ShelfList; filter: ShelfFilter; query: string; choose: (filter: ShelfFilter) => void };
 
+/** The kinds of book above the books, each with its number. Always every kind on the shelf: a control that changes its shape under a typed word is hard to hit. */
+export function KindChoice({ list, filter, query, choose }: FilterProps) {
+  const kinds: [string | undefined, string][] = [[undefined, '全部'], ...Object.entries(list.categories)];
+  if (kinds.length < 3) return null;
+  return <div className="shelf-kinds" role="group" aria-label="类别">{kinds.map(([category, name]) =>
+    <BareButton key={name} aria-pressed={filter.category === category} onClick={() => choose({ ...filter, category })}>
+      {name}<small>{shelfAnswer(list, { filter: { ...filter, category }, query, order: 'updated' }).found.length}<span className="visually-hidden"> 本</span></small>
+    </BareButton>)}</div>;
+}
+
 /** The three menus of a wide screen. A phone gets the same choices in a sheet. */
 export function FilterMenus({ list, filter, query, choose }: FilterProps) {
   const offered = filterOptions(list, filter, query);

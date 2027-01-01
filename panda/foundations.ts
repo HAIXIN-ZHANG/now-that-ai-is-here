@@ -196,4 +196,7 @@ export const shelfCover = {
   contact: '0 0 0 1px rgb(20 30 50 / .06), 0 1px 3px rgb(20 30 50 / .16)',
   ledge: 'linear-gradient(token(colors.panel.ledge), token(colors.panel.ledgeFront))',
   grain: `url("data:image/svg+xml,${encodeURIComponent(grain)}")`,
+  // The bookmark above it: light along one edge, and its own small shadow.
+  ribbon: 'linear-gradient(90deg, rgb(255 255 255 / .16), transparent 30% 78%, rgb(0 0 0 / .1))',
+  ribbonShade: '0 1px 3px rgb(20 30 50 / .18)',
 } as const;
