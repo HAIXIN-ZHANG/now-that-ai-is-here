@@ -337,4 +337,4 @@ class Baker(Channel<Order> nail, ILogger<Baker> logger) : BackgroundService
 
 ### 下一个主题
 
-程序这一头，从窗口到后厨都走过了。下一个，坐下来听：人家开口闭口都是 Azure，你怎么听得懂。
+程序这一头，从窗口到后厨都走过了。下一个，把它装进盒子，交得出去。

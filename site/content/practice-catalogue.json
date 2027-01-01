@@ -3387,9 +3387,14 @@
             "end": 6
           },
           {
-            "name": "换个地方，也站得稳",
+            "name": "存得住，也认得人",
             "start": 7,
             "end": 10
+          },
+          {
+            "name": "换个地方，也站得稳",
+            "start": 11,
+            "end": 16
           }
         ]
       },
@@ -3431,6 +3436,30 @@
           "advice": "common"
         },
         {
+          "id": "dotnet-ef-core-who-went-to-the-stockroom",
+          "title": "EF Core：它替你跑了几趟",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "dotnet-change-a-table-somebody-is-wearing",
+          "title": "改一张正在用的表",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dotnet-sign-in-with-a-wristband",
+          "title": "登录：手腕上的那条带子",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "dotnet-test-from-the-window",
+          "title": "给接口写测试：站在窗口外面试",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
           "id": "dotnet-settings-one-on-top-of-another",
           "title": "配置：一张盖着一张",
           "level": "intermediate",
@@ -3447,6 +3476,18 @@
           "title": "后台干活：先说收到，再慢慢做",
           "level": "intermediate",
           "advice": "later"
+        },
+        {
+          "id": "dotnet-pack-it-and-hand-it-to-aws",
+          "title": "装进容器，交给 AWS",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dotnet-a-ticket-in-somebody-elses-project",
+          "title": "在别人的老项目里，接一张票",
+          "level": "intermediate",
+          "advice": "common"
         },
         {
           "id": "dotnet-when-the-team-says-azure",
