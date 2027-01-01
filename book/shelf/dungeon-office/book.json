@@ -1,0 +1,38 @@
+{
+  "category": "novellas",
+  "tags": [
+    "fantasy",
+    "work-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "无限流后勤部"
+  },
+  "line": {
+    "zh": "别人在副本里拼命，她在地下一层订盒饭、开证明、贴发票。鬼打墙多走的路，不算里程。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}

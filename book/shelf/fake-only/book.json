@@ -1,0 +1,38 @@
+{
+  "category": "novellas",
+  "tags": [
+    "feel-good",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "这个真是假的"
+  },
+  "line": {
+    "zh": "鉴宝主播老乔只有一样本事：一看假货，就知道是谁、哪天、心里想着什么做出来的。真货，他看不出。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}

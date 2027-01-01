@@ -1,0 +1,38 @@
+{
+  "category": "novellas",
+  "tags": [
+    "science-fiction",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "她开门就是早晨"
+  },
+  "line": {
+    "zh": "一颗没有太阳的星球，早点铺的卷帘门一拉，全城就算天亮。开门的人想睡个懒觉。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}
