@@ -34,9 +34,8 @@ src/Shelf.Shop/
 **`.csproj`，一箱一张。** 一个文件夹里有这个，就是一个项目（project）。它写着用哪一版 .NET，要哪些外面的包，要接哪几箱。
 
 ```xml
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -46,7 +45,7 @@ src/Shelf.Shop/
 </Project>
 ```
 
-有 `Exe` 的，自己能跑。没有的，是给别的箱子用的。做网页的，第一行会写成 `Microsoft.NET.Sdk.Web`。
+先看第一行。结尾有 `.Web` 的，是开网页、开接口的那种，自己能跑。没有 `.Web` 的，往下找一行 `<OutputType>Exe</OutputType>`，有，也能自己跑；没有，是给别的箱子用的。
 
 它不写有哪些 `.cs` 文件。放在文件夹里的都算，写 JavaScript 的人会有点不习惯：不用 `import` 某个文件，写对名字空间（namespace）就看得见。
 
