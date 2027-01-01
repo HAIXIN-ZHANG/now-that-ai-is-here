@@ -1,6 +1,6 @@
 # Contributing
 
-Help improve the books by **Jar & Prince Explore the World / 缸子太子与世界**, their reading website and its practice pages through a correction, a suggestion or a focused pull request. Find the books and reading links on the [Now That AI Is Here bookshelf](README.md).
+Help improve the books by **Jar & Prince and Their Blue Marble / 缸子太子与它们的球**, their reading website and its practice pages through a correction, a suggestion or a focused pull request. Find the books and reading links on the [Now That AI Is Here bookshelf](README.md).
 
 You don’t owe the project a star or a recommendation. “I tried the example and still couldn’t work out why it failed” is useful feedback.
 
@@ -63,6 +63,6 @@ Project source code and original programming samples are offered under the [MIT 
 
 For example, when reusing an abridged excerpt from the book’s English prose, the credit could read as follows.
 
-> Excerpt from [“What Is This Page Connected To?”](https://haixin-zhang.github.io/now-that-ai-is-here/read/a-page-and-a-system/) in *AI Wrote It. It Runs. Then What?* by Jar & Prince Explore the World and named contributors, [project source](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Abridged for length.
+> Excerpt from [“What Is This Page Connected To?”](https://haixin-zhang.github.io/now-that-ai-is-here/read/a-page-and-a-system/) in *AI Wrote It. It Runs. Then What?* by Jar & Prince and Their Blue Marble and named contributors, [project source](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Abridged for length.
 
 Use the credits and notices supplied with the piece you reuse. Describe any changes you actually made.

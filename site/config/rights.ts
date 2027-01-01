@@ -8,7 +8,7 @@ export type Rights = {
   year: number;
 };
 
-export const penName = { en: 'Jar & Prince Explore the World', zh: '缸子太子与世界' } as const;
+export const penName = { en: 'Jar & Prince and Their Blue Marble', zh: '缸子太子与它们的球' } as const;
 
 /** The books' licence. Another kind of work names its own and never falls back to this one. */
 export const ccBySa = { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' } as const;

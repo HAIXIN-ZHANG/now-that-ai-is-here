@@ -8,7 +8,7 @@ const pairs: readonly Omit<LocalEnglishPair, 'sha256'>[] = [
     "id": "opening",
     "slug": "before-we-start",
     "source": "book/adaptations/en/volume-one-revised-20261207/00-before-we-start.md",
-    "chineseSha256": "a90efbcd0b6fba13f0d1d524e0efc75913d7103e3b49bb28fd617900cc80cb7b",
+    "chineseSha256": "064730c707e4ce36d9c4117df11e7f6233176d2321d52299c81a6905bd1c2d95",
     "figures": {}
   },
   {

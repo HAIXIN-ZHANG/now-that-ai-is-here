@@ -19,8 +19,8 @@ The [series and book titles](../../docs/decisions/pdr-007-titles-and-positioning
 | Chinese subtitle | AI 写的代码背后，那套系统的故事 |
 | Repository slug | `now-that-ai-is-here` |
 | Maintainer and provenance | Jason (Haixin) Zhang as project maintainer and in the code license. Book credits, including the content license attribution, use the pen name. Existing history records remain unchanged |
-| Chosen English pen name | Jar & Prince Explore the World |
-| Chosen Chinese pen name | 缸子太子与世界 |
+| Chosen English pen name | Jar & Prince and Their Blue Marble |
+| Chosen Chinese pen name | 缸子太子与它们的球 |
 | Book byline and writing acknowledgment | Use the Chinese pen name in Chinese book prose and the English pen name for later English/public metadata. Keep one concise AI-writing acknowledgment in the introduction, with human selection/source-checking responsibility; do not repeat prominent creation-method labels across chapters. |
 
 Beyond the Frontend and Engineer Better are historical working names. The entry is an engineer who has built a working product with AI but wants to connect gaps in system understanding. Build informed judgment about interfaces, APIs, data, delivery, recovery and AI capabilities without implying that AI-written code is inherently wrong or promising complete knowledge. This remains full-stack and AI product engineering for readers with development exposure, not a from-zero programming course.
