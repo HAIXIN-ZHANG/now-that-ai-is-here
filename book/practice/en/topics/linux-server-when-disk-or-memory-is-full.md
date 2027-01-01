@@ -181,6 +181,15 @@ process.on('SIGHUP', () => {
 });
 ```
 
+First see whether anybody's using the name `courts-full`. Both commands should only show headings:
+
+```bash
+docker ps -a --filter "name=^courts-full$"
+docker images courts-full
+```
+
+If there's one from the last time you did this page, clear it up as in “Clean-up” below and start again. If it's something else, don't start it and don't delete it. Choose another name, and change it everywhere below.
+
 Then:
 
 ```bash

@@ -149,6 +149,15 @@ COPY courts.env /etc/courts/
 CMD ["/sbin/init"]
 ```
 
+First see whether anybody's using the name `courts-systemd`. Both commands should only show headings:
+
+```bash
+docker ps -a --filter "name=^courts-systemd$"
+docker images courts-systemd
+```
+
+If there's one from the last time you did this page, clear it up as in “Clean-up” below and start again. If it's something else, don't start it and don't delete it. Choose another name, and change it everywhere below.
+
 Then:
 
 ```bash

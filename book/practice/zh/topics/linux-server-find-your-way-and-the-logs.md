@@ -224,6 +224,15 @@ execSync('chown -R courts:adm /var/log/courts && chmod 750 /var/log/courts && ch
 console.log('好了：cd ' + root);
 ```
 
+先看看`courts` 和 `courts-server` 这两个名字有没有人用，两句都该只有表头：
+
+```bash
+docker ps -a --filter "name=^courts$"
+docker images courts-server
+```
+
+已经有的，要是上次做这一页留下的，照后面的“清理”收掉再来。不是的，别开它，也别删它，换个名字，后面的都跟着换。
+
 然后一行一行敲：
 
 ```bash

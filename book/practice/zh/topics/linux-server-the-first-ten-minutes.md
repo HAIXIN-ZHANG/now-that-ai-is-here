@@ -143,6 +143,15 @@ COPY start.sh /root/
 CMD ["bash", "/root/start.sh"]
 ```
 
+先看看`courts-door` 这个名字有没有人用，两句都该只有表头：
+
+```bash
+docker ps -a --filter "name=^courts-door$"
+docker images courts-door
+```
+
+已经有的，要是上次做这一页留下的，照后面的“清理”收掉再来。不是的，别开它，也别删它，换个名字，后面的都跟着换。
+
 然后：
 
 ```bash

@@ -19,13 +19,17 @@ function Marble() {
 function BannerRow({ id, name, banners }: BannerGroup) {
   const list = useRef<HTMLUListElement>(null);
   const edge = () => {
-    const row = list.current;
-    if (!row) return;
-    const place = Math.abs(row.scrollLeft), end = row.scrollWidth - row.clientWidth;
+    const row = list.current!, place = Math.abs(row.scrollLeft), end = row.scrollWidth - row.clientWidth;
     row.parentElement!.dataset.more = [place > 8 && 'before', place < end - 8 && 'after'].filter(Boolean).join(' ');
   };
+  // Also when this row is chosen, which gives it a width.
+  useEffect(() => {
+    const watch = new ResizeObserver(edge);
+    watch.observe(list.current!);
+    return () => watch.disconnect();
+  }, []);
   const slide = (way: 1 | -1) => () => list.current?.scrollBy({ left: way * (list.current.querySelector('li')?.offsetWidth ?? 0), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  return <div className="home-banners" data-of={id} role="group" aria-label={name} data-more="after" onPointerEnter={edge}>
+  return <div className="home-banners" data-of={id} role="group" aria-label={name} data-more="after">
     <ul ref={list} onScroll={edge}>{banners.map(({ id, look, href, over, lines, action, brush, picture }) =>
       <li key={id}><a className="home-banner" data-look={look} data-brush={brush || undefined} href={withBasePath(href, process.env.NEXT_PUBLIC_BASE_PATH)} draggable={false}>
         <small>{over}</small>
@@ -33,9 +37,9 @@ function BannerRow({ id, name, banners }: BannerGroup) {
         <b>{action}</b>
         {picture}
       </a></li>)}</ul>
-    {/* The keyboard moves from banner to banner, and the row follows it. */}
-    {([['before', -1], ['after', 1]] as const).map(([side, way]) => <BareButton key={side} className="home-slide" data-side={side} tabIndex={-1} aria-hidden="true" onClick={slide(way)}>
-      <svg viewBox="0 0 24 24" width="24" height="24"><path d={way > 0 ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7'} /></svg>
+    {/* The Tab key goes from banner to banner, and the row follows it. The names are for a screen reader and for voice control. */}
+    {([['before', -1, '往前翻'], ['after', 1, '往后翻']] as const).map(([side, way, label]) => <BareButton key={side} className="home-slide" data-side={side} tabIndex={-1} aria-label={label} onClick={slide(way)}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d={way > 0 ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7'} /></svg>
     </BareButton>)}
   </div>;
 }

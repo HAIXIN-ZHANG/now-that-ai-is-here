@@ -229,6 +229,15 @@ execSync('chown -R courts:adm /var/log/courts && chmod 750 /var/log/courts && ch
 console.log('Done. Now: cd ' + root);
 ```
 
+First see whether anybody's using the names `courts` and `courts-server`. Both commands should only show headings:
+
+```bash
+docker ps -a --filter "name=^courts$"
+docker images courts-server
+```
+
+If there's one from the last time you did this page, clear it up as in “Clean-up” below and start again. If it's something else, don't start it and don't delete it. Choose another name, and change it everywhere below.
+
 Then type these one line at a time:
 
 ```bash
