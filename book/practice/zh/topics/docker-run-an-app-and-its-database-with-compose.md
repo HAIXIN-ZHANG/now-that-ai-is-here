@@ -140,7 +140,7 @@ docker volume ls --filter name=signup-together
 
 没有报错，也都是空的，才往下做。有东西，就停一下，把后面的 `signup-together` 都换成另一个名字，不接着用，更不删。
 
-再开一张单子，记这次建出来的数据卷，最后只收单子上的。这次会下载 Postgres 的镜像，压缩后约 170 MB，还有 Python 或 Node.js 的镜像和几个包。
+再开一张单子，记这次建出来的数据卷，最后只收单子上的。第一行先记 `docker info --format '{{.ID}}'` 打出来的那一串，是现在连的这个 Docker 的编号。电脑上开着两个 Docker 的，收的时候先再敲一遍，编号一样才收。这次会下载 Postgres 的镜像，压缩后约 170 MB，还有 Python 或 Node.js 的镜像和几个包。
 
 在里面新建文件夹 `together`，放六个文件。`compose.yaml`，它缺了几样，是故意的：
 
@@ -391,7 +391,7 @@ CMD ["node", "server.js"]
 - 参考答案：用迁移脚本，一步一步地改，留得住数据。`init.sql` 只管第一次。
 
 **第 4 步**
-- 先跑 `docker system df`，抄下四行。再看一遍第 2 步那三张表，认不出来或者报错，就停。
+- 先请他敲 `docker info --format '{{.ID}}'`，跟单子第一行不一样就停，那是另一个 Docker。再跑 `docker system df`，抄下四行，看一遍第 2 步那三张表，认不出来或者报错，就停。
 - 三张都认得，再收自己这份：`docker compose -f compose.yaml -p signup-together down -v --rmi local`，容器、网络、起了名字的数据卷，还有自己做的镜像，都会没。
 - 必讲：第 3 步没起名字的那几次，留下了没人认领的数据卷，名字是一长串字母数字，`down` 不会替你收。
 - 提示：① 单子上抄了哪几个？ ② 一个一个 `docker volume rm`，后面写单子上的名字。 ③ 说没有这个数据卷，是 `down -v` 已经收走了，划掉就行。

@@ -18,7 +18,7 @@ The project has three free books and a practice section, in English and Chinese.
 
 | If you… | Start with |
 | --- | --- |
-| are new to code, or getting ready for a first job<br>刚入门，或者正在找第一份工作 | [Practice](https://haixin-zhang.github.io/now-that-ai-is-here/practice/), small jobs to do with your own AI · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/), the same in Chinese |
+| are new to code, or getting ready for a first job<br>刚入门，或者正在找第一份工作 | [Practice](https://haixin-zhang.github.io/now-that-ai-is-here/practice/), small jobs to do with your own AI · [动手做](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/), in Chinese, with more lists |
 | can build with AI, but can’t say why it works or breaks<br>能用 AI 做出来，说不清它为什么能跑、为什么会坏 | [AI Wrote It. It Runs. Then What?](https://haixin-zhang.github.io/now-that-ai-is-here/read/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/read/) |
 | want to see what handing work to AI agents is really like<br>想看看把活交给 AI 到底是什么样 | [Leave It to the Agents. I’m Going Fishing.](https://haixin-zhang.github.io/now-that-ai-is-here/books/production-guide/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/production-guide/) |
 | would rather not think about code at all<br>今天不想看代码 | [Where Does the Saved Time Go?](https://haixin-zhang.github.io/now-that-ai-is-here/books/everyday-life/) · [中文](https://haixin-zhang.github.io/now-that-ai-is-here/zh/books/everyday-life/) |
