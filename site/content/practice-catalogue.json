@@ -772,6 +772,61 @@
       }
     },
     {
+      "slug": "backend-dotnet",
+      "name": "后端（.NET）",
+      "note": "喜欢数据和系统，用 C#",
+      "lists": [
+        "command-line",
+        "learning-with-ai",
+        "javascript",
+        "debugging",
+        "git-and-github",
+        "web-and-http",
+        "ways-of-working",
+        "dotnet",
+        "api-design",
+        "sql-and-postgres",
+        "table-design",
+        "search",
+        "sign-in-and-permissions",
+        "mongodb-and-redis",
+        "docker",
+        "linux-server",
+        "ci-cd",
+        "aws",
+        "aws-together",
+        "watch-a-system",
+        "terraform",
+        "kubernetes",
+        "system-design"
+      ],
+      "overview": {
+        "line": "那套程序跑了很多年，今天轮到你来改一行。",
+        "stages": [
+          {
+            "name": "把底子打好",
+            "start": 1,
+            "end": 7
+          },
+          {
+            "name": "用 C# 开一扇窗",
+            "start": 8,
+            "end": 8
+          },
+          {
+            "name": "数据放哪里，给谁看",
+            "start": 9,
+            "end": 14
+          },
+          {
+            "name": "换个地方也能跑",
+            "start": 15,
+            "end": 23
+          }
+        ]
+      }
+    },
+    {
       "slug": "data",
       "name": "数据",
       "note": "想让报表上的数信得过",
@@ -3311,6 +3366,93 @@
           "title": "接一张票：从表一路改到测试",
           "level": "intermediate",
           "advice": "common"
+        }
+      ]
+    },
+    {
+      "slug": "dotnet",
+      "name": "C# 和 .NET",
+      "field": "后端",
+      "overview": {
+        "line": "编译都过了，八号桌还是付了三号桌的钱。",
+        "stages": [
+          {
+            "name": "先换一副拍子",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "开一扇窗，接得住人",
+            "start": 4,
+            "end": 6
+          },
+          {
+            "name": "换个地方，也站得稳",
+            "start": 7,
+            "end": 10
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "dotnet-csharp-when-you-already-code",
+          "title": "C#：会别的语言，先看这几处",
+          "level": "beginner",
+          "advice": "first"
+        },
+        {
+          "id": "dotnet-whats-in-the-box",
+          "title": "打开一个 .NET 项目，里面都是什么",
+          "level": "beginner",
+          "advice": "first"
+        },
+        {
+          "id": "dotnet-linq-a-note-not-the-shopping",
+          "title": "LINQ：写下来的是条子，不是结果",
+          "level": "beginner",
+          "advice": "common"
+        },
+        {
+          "id": "dotnet-your-first-endpoint",
+          "title": "第一个接口：进来的、出去的，都先说好",
+          "level": "beginner",
+          "advice": "first"
+        },
+        {
+          "id": "dotnet-dependency-injection-how-long-things-live",
+          "title": "依赖注入：一样东西，该活多久",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "dotnet-async-dont-hold-the-line",
+          "title": "async：别举着电话等",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dotnet-settings-one-on-top-of-another",
+          "title": "配置：一张盖着一张",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dotnet-read-an-error-and-leave-a-trail",
+          "title": "报错和日志：别缠胶布",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "dotnet-work-in-the-background",
+          "title": "后台干活：先说收到，再慢慢做",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "dotnet-when-the-team-says-azure",
+          "title": "人家说 Azure，你听成 AWS",
+          "level": "intermediate",
+          "advice": "later"
         }
       ]
     },

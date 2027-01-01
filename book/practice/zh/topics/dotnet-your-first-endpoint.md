@@ -58,7 +58,7 @@ builder.Services.AddValidation();
 从此乱填的，在窗口就退回去，你的函数连见都没见着：
 
 ```text
-{"title":"One or more validation errors occurred.","status":400,
+{"title":"One or more validation errors occurred.",
  "errors":{"Boat":["The field Boat must be between 1 and 12."],
            "People":["The field People must be between 1 and 2."]}}
 ```

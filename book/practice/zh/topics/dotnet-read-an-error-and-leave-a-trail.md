@@ -21,7 +21,7 @@ checked: 2027-01-01
 ```text
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Lockers.DoorOf(Int32 id) in /app/Program.cs:line 17
-   at Desk.Collect(Int32 id) in /app/Program.cs:line 26
+   at Desk.Collect(Int32 id) in /app/Program.cs:line 25
    at Program.<>c.<<Main>$>b__0_0(Int32 id, Desk desk) in /app/Program.cs:line 6
    at lambda_method1(Closure, Object, HttpContext)
    at Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware.Invoke(HttpContext context)
@@ -236,9 +236,9 @@ curl -i -X POST http://127.0.0.1:5100/parcels/999/collect
 - 参考答案：不是。两件事，都从同一个地方重新扔出来，看着就一样了。
 
 **第 2 步**
-- 先改成 `throw;`，再跑。报错里多了 `Lockers.DoorOf` 那一行。
+- 先改成 `throw;`，再跑。报错里多了 `Lockers.DoorOf` 那一行。编译会换一行黄字，说 `problem` 没有用上，不用管它，下一句就整段拿掉了。
 - 再问他：这个 `try` 留着，是为了什么？它没有办法，只是喊了一声。整段拿掉，报错一样清楚，只记一遍。请他选，说理由。建议拿掉。
-- 拿掉以后，`Collect` 里只剩一行 `return`。
+- 拿掉以后，`Collect` 里只剩一行 `return`。`logger` 暂时没有人用，也有一行黄字，留着，第 4 步要用。
 - 过关前问：什么时候该接住？
 - 参考答案：接住了真有办法。比如问别人家的接口没有回，换一个旧的价钱先用着；或者要补一句它不知道的，那就包一层：`throw new InvalidOperationException($"取 {id} 号的时候", problem);`，原来的放在里面，不丢。
 

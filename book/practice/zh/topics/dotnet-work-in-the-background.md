@@ -46,7 +46,7 @@ class Baker(Channel<Order> nail) : BackgroundService
     {
         await foreach (var order in nail.Reader.ReadAllAsync(closing))
         {
-            await Bake(order);
+            await Bake(order, closing);
         }
     }
 }
@@ -77,7 +77,7 @@ crit: The HostOptions.BackgroundServiceExceptionBehavior is configured to StopHo
 
 换新的一版，旧的那个程序会收到一声“准备关门”。`closing` 就是这一声。
 
-上面那样写，是听见就走。烤到一半的扔下，钉子上的也扔下：
+上面那样写，把 `closing` 一路交给了烤箱，是听见就走。烤到一半的扔下，钉子上的也扔下：
 
 ```text
 开始烤 1 号 lemon
@@ -245,7 +245,7 @@ app.MapPost("/orders", async (string cake, Channel<Order> nail) =>
 });
 ```
 
-- `Baker` 照讲解里那段写，`Bake` 搬进去当它的方法。文件头上加 `using System.Threading.Channels;`。
+- `Baker` 照讲解里那段写。`Bake` 搬进去当它的方法，多收一个 `CancellationToken closing`，交给 `Task.Delay(1000, closing)`。文件头上加 `using System.Threading.Channels;`。
 - 过关前问：烤的人要用数据库，括号里能直接写 `DbContext` 吗？
 - 参考答案：不能。他从早站到晚，数据库连接是一桌一口的锅。要用 `IServiceScopeFactory`，每烤一个开一桌，用完收掉。
 
@@ -256,7 +256,7 @@ app.MapPost("/orders", async (string cake, Channel<Order> nail) =>
 - 参考答案：要有个地方写着它没成：订单的状态改成“没做成”，给客人看得见，或者放到一边让人来看。只记日志，客人还是不知道。
 
 **第 4 步**
-- 提示：① 听见 `closing`，别马上扔下，先不收新的。 ② `nail.Writer.TryComplete()` 是“不再插了”。 ③ 那 `ReadAllAsync` 还要不要听 `closing`？
+- 提示：① 听见 `closing`，别马上扔下，先不收新的。 ② `nail.Writer.TryComplete()` 是“不再插了”。 ③ 那取单子的和正在烤的，还要不要听 `closing`？
 - 参考：
 
 ```csharp
@@ -294,6 +294,7 @@ class Baker(Channel<Order> nail, ILogger<Baker> logger) : BackgroundService
 }
 ```
 
+- 先照第 2 步的样子订四个、马上关一次，看只做完一两张，再改。
 - 过关前问：钉子上有四十张，每张一秒，会怎样？
 - 参考答案：默认只等三十秒，后面的还是丢。可以把 `HostOptions.ShutdownTimeout` 调长，可是放容器的平台也有自己的时间，两边都要改，而且谁都不喜欢换一次版等五分钟。
 
