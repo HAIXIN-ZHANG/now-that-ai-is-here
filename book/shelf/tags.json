@@ -5,5 +5,6 @@
   "history": { "zh": "历史", "en": "History", "topic": true },
   "romance": { "zh": "言情", "en": "Romance", "topic": true },
   "work-life": { "zh": "职场", "en": "Work life", "topic": true },
-  "everyday-life": { "zh": "日常", "en": "Everyday life", "topic": true }
+  "everyday-life": { "zh": "日常", "en": "Everyday life", "topic": true },
+  "family": { "zh": "家庭", "en": "Family", "topic": true }
 }

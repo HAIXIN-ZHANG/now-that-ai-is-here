@@ -5,11 +5,12 @@ import { practiceDirections } from './practice-directions.ts';
 import { previewEditions } from './preview-books.ts';
 import { shelfEditions, shelfList } from './shelf-books.ts';
 import { isOngoing, rowEdition, sortShelf, type ShelfRow } from './shelf-list.ts';
+import { lengthText } from './shelf-text.ts';
 
 // What only the Chinese home page says: the banners under its headline and the line of the day. Accepted Figma page 1381:2.
 
 /** A banner's two colours, by name: colors.home.banner in panda/tokens.ts. `plain` needs no choice. */
-export const looks = ['life', 'work', 'guide', 'first', 'aiCode', 'backEnd', 'aiApp', 'yearZero', 'cat', 'doom', 'sock', 'plain'] as const;
+export const looks = ['life', 'work', 'guide', 'first', 'aiCode', 'backEnd', 'aiApp', 'yearZero', 'cat', 'doom', 'sock', 'wood', 'island', 'winter', 'print', 'egg', 'office', 'copy', 'plain'] as const;
 type Look = typeof looks[number];
 export type Banner = { id: string; look: Look; href: string; over: string; lines: readonly string[]; action: string };
 
@@ -25,17 +26,24 @@ const directionBanners: readonly { model: string; look: Look; lines: readonly st
   { model: 'database', look: 'backEnd', lines: ['喜欢数据', '和系统'] },
   { model: 'chip', look: 'aiApp', lines: ['想把 AI', '做进产品'] },
 ];
-/** Optional: a new shelf book goes first, with its title and the plain colours, until it has a line here. */
-const shelfBanners: Record<string, { look: Look; lines: readonly string[] }> = {
+/** Optional: a new shelf book goes first, with its title and the plain colours, until it has a line here. The lines are in the brush font, or `serif` in the font of the headings. */
+const shelfBanners: Record<string, { look: Look; lines: readonly string[]; serif?: true }> = {
+  'year-end-wood': { look: 'wood', lines: ['门板上四个字，', '重金求子'], serif: true },
+  'same-place': { look: 'island', lines: ['两个人一起去，', '写回来两个岛'], serif: true },
   'year-zero-2027': { look: 'yearZero', lines: ['七岁男孩捡到', '一部手机，它', '来自2027年'] },
+  'famous-detective': { look: 'winter', lines: ['求你别出事，', '你出事算我的'], serif: true },
+  'half-fussy': { look: 'egg', lines: ['鸡蛋要圆的，', '不圆就打散'], serif: true },
+  'no-such-book': { look: 'print', lines: ['你读过吗？', '读过两遍。'], serif: true },
+  'color-plus-50c': { look: 'copy', lines: ['人也能印，', '黑白两块钱'], serif: true },
+  'rule-two-later': { look: 'office', lines: ['天凉了，', '让他破产吧'], serif: true },
   'cat-says-so': { look: 'cat', lines: ['在岗六年的', '老职工，说说', '单位近况'] },
   'doomsday-postponed': { look: 'doom', lines: ['星期四下午', '三点那件事，', '改期了'] },
   'the-other-sock': { look: 'sock', lines: ['它坚持说', '自己没有丢'] },
 };
 
 /** The characters in site/public/fonts/MaShanZheng-Home.woff2. Digits stay in the serif on purpose. */
-export const brushLines = () => ['随便写', ...Object.values(shelfBanners).flatMap(({ lines }) => lines)];
-export const inBrush = (id: string) => id in shelfBanners;
+export const brushLines = () => ['随便写', ...Object.values(shelfBanners).flatMap(({ lines, serif }) => serif ? [] : lines)];
+export const inBrush = (id: string) => id in shelfBanners && !shelfBanners[id]!.serif;
 
 export const readBanners = (): Banner[] => bookBanners.map(({ id, lines }) =>
   ({ id, look: id as Look, href: bookCatalog[id].editions.zh.home, over: bookShortName(id, 'zh'), lines, action: '翻开看看' }));
@@ -58,14 +66,14 @@ const joined = (...parts: (string | null)[]) => parts.filter(Boolean).join('，'
 
 export function shelfBookFacts(row: ShelfRow) {
   const edition = rowEdition(row, 'zh');
-  return joined(kindOf(row), isOngoing(edition) ? `写到第 ${edition.chapters} 章` : `约 ${edition.minutes} 分钟`);
+  return joined(kindOf(row), isOngoing(edition) ? `写到第 ${edition.chapters} 章` : lengthText(edition, row.category, 'zh'));
 }
 
 export const writeBanners = (): Banner[] => homeShelf().map(row => {
   const edition = rowEdition(row, 'zh'), ongoing = isOngoing(edition);
   return {
     id: row.id, ...shelfBanners[row.id] ?? { look: 'plain', lines: [edition.title] }, href: edition.home,
-    over: joined(kindOf(row), ongoing ? '在连载' : null), action: ongoing ? `读前 ${edition.chapters} 章` : `约 ${edition.minutes} 分钟`,
+    over: joined(kindOf(row), ongoing ? '在连载' : null), action: ongoing ? `读前 ${edition.chapters} 章` : lengthText(edition, row.category, 'zh'),
   };
 });
 
@@ -96,4 +104,4 @@ export async function dailyLineSources() {
 }
 
 /** What this page alone sets in the heading font, for the build of that font. The shelf's titles have their own file. */
-export const homeTitles = () => ['刚写好的', '月日', ...bookBanners.flatMap(({ lines }) => lines), ...dailyLines.flatMap(({ lines }) => lines)];
+export const homeTitles = () => ['刚写好的', '月日', ...bookBanners.flatMap(({ lines }) => lines), ...Object.values(shelfBanners).flatMap(({ lines, serif }) => serif ? lines : []), ...dailyLines.flatMap(({ lines }) => lines)];

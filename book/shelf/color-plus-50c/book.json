@@ -1,0 +1,38 @@
+{
+  "category": "short-stories",
+  "tags": [
+    "science-fiction",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "彩色加五毛"
+  },
+  "line": {
+    "zh": "小区门口有家复印店，身份证能印，人也能印。黑白的两块，彩色加五毛，只能用一天。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}

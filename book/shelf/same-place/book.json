@@ -1,0 +1,38 @@
+{
+  "category": "novellas",
+  "tags": [
+    "romance",
+    "family"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "我们去的是同一个地方吗"
+  },
+  "line": {
+    "zh": "两口子去海岛住了七天，一人写了一篇游记。客栈老板娘看完，想请大家帮她看看：他们去的是同一个地方吗？"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}

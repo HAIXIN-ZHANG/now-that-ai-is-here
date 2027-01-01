@@ -1,0 +1,38 @@
+{
+  "category": "novellas",
+  "tags": [
+    "work-life",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "没有这本书"
+  },
+  "line": {
+    "zh": "她替人读书，有一回来不及了，连夜自己编了一本。第二天客户说，这本书他大学的时候读过，还说她漏讲了一章。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}

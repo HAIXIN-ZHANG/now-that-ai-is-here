@@ -9,7 +9,7 @@ const brush = `400 var(--size)/var(--line) "Home Brush", token(fonts.heading)`;
 const home = (name: string) => `token(colors.home.${name})`;
 const faces = { read: serif, practice: sans, shelf: brush } as const;
 const order = ['read', 'practice', 'shelf'] as const;
-const looks = ['life', 'work', 'guide', 'first', 'aiCode', 'backEnd', 'aiApp', 'yearZero', 'cat', 'doom', 'sock'] as const;
+const looks = ['life', 'work', 'guide', 'first', 'aiCode', 'backEnd', 'aiApp', 'yearZero', 'cat', 'doom', 'sock', 'wood', 'island', 'winter', 'print', 'egg', 'office', 'copy'] as const;
 /** The same rule for several names. */
 const each = <T extends string>(names: readonly T[], rule: (name: T) => [string, object]) => Object.fromEntries(names.map(rule)) as object;
 /** How long a chosen name takes to grow, and the marble to roll under it. */
@@ -229,7 +229,7 @@ const write = {
     '& .book-cover': { width: 'var(--width)', boxShadow: elevation.ledgeBook, [motion]: { transition: `translate 420ms ${easing.settle}` } },
     [pointer]: { '& a:hover .book-cover': { translate: '0 -5px' } },
     '& :is(h3, small)': { display: 'block', marginInline: '26px 12px', [phone]: { marginInline: '8px 6px' } },
-    '& h3': { marginTop: '18px', font: '700 1.25rem/1.5 token(fonts.heading)', '&[data-reading-font]': { fontFamily: 'var(--face)' }, [phone]: { marginTop: '12px', fontSize: '1rem', lineHeight: 1.625 } },
+    '& h3': { marginTop: '18px', font: '700 1.25rem/1.5 token(fonts.heading)', textWrap: 'balance', '&[data-reading-font]': { fontFamily: 'var(--face)' }, [phone]: { marginTop: '12px', fontSize: '1rem', lineHeight: 1.625 } },
     '& small': { color: 'token(colors.fg.muted)', font: uiAt('.9375rem', '1.6'), [phone]: { fontSize: '.8125rem', lineHeight: 1.62 } },
   },
 } as const;

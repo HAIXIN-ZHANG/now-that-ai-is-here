@@ -1,0 +1,38 @@
+{
+  "category": "novellas",
+  "tags": [
+    "mystery",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "名侦探到了，谁也不敢动"
+  },
+  "line": {
+    "zh": "七个仇人每年要在山庄同住三天，今年来了一位名侦探。谁出了事都要算到自己头上，仇人们只好互相保着。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}
