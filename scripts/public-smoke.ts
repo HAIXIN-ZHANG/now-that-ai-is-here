@@ -337,6 +337,9 @@ export function validatePublicTarget(value: string | URL = `http://127.0.0.1:417
   return url;
 }
 
+/** How many addresses in one check may recover from a server error. One more fails it. */
+export const allowedPassingFaults = 3;
+
 export async function smokePublicRelease({ url, commit, secondReadAfter = 4_000 }: { url?: string | URL; commit?: string; secondReadAfter?: number } = {}) {
   const target = validatePublicTarget(url);
   const expected = createReleaseMetadata(commit, pagesBasePath);
@@ -351,6 +354,7 @@ export async function smokePublicRelease({ url, commit, secondReadAfter = 4_000 
   // The whole run may take longer as the site grows. Each request still has its own ten seconds.
   const deadline = globalThis.AbortSignal.timeout(Math.max(90_000, requestBudget * 150));
   let requests = 0;
+  const passingFaults: string[] = [];
   function addressOf(route: string) {
     const address = new URL(`${pagesBasePath}${route}`, target.origin);
     address.searchParams.set('release-check', expected.commit);
@@ -367,22 +371,30 @@ export async function smokePublicRelease({ url, commit, secondReadAfter = 4_000 
       return typeof served === 'string' && /^[0-9a-f]{40}$/.test(served) ? served : 'unknown, release.json names no commit';
     } catch { return 'unknown, release.json could not be read'; }
   }
-  // After a server error, a second read tells a passing fault from a lasting one. It is only for the report:
-  // the caller throws whatever this finds, so a page that has recovered still fails the check.
-  async function serverErrorReport(address: URL, status: number) {
+  // GitHub Pages sometimes answers one address with a passing 5xx. Such an address gets one second read, a few
+  // seconds later. That read must name this release and then pass every check a first read would have to pass.
+  async function secondRead(route: string, address: URL, status: number) {
     const first = await servedCommit();
     await wait(secondReadAfter);
-    const second = await read(address).then(async response => {
-      await response.body?.cancel();
-      return `HTTP ${response.status}`;
-    }, () => 'no answer');
-    return ['The check has failed. The second read below is only a diagnosis.', `Address: ${address.href}`, `Expected release: ${expected.commit}`,
-      `First read: HTTP ${status}, release ${first}`, `Second read, ${secondReadAfter / 1000} s later: ${second}, release ${await servedCommit()}`].join('\n  ');
+    const response = await read(address).catch(() => null);
+    const release = await servedCommit();
+    const report = [`${route}: unexpected HTTP status ${status}`, `Address: ${address.href}`, `Expected release: ${expected.commit}`,
+      `First read: HTTP ${status}, release ${first}`,
+      `Second read, ${secondReadAfter / 1000} s later: ${response ? `HTTP ${response.status}` : 'no answer'}, release ${release}`].join('\n  ');
+    if (!response || response.status >= 500 || release !== expected.commit) assert.fail(report);
+    passingFaults.push(report);
+    assert.ok(passingFaults.length <= allowedPassingFaults,
+      `More than ${allowedPassingFaults} addresses gave a server error in one check:\n${passingFaults.join('\n')}`);
+    return response;
   }
   async function request(route: string, status: number, type: RegExp) {
     assert.ok(++requests <= requestBudget, 'Public smoke request budget exceeded');
-    const address = addressOf(route), response = await read(address);
-    if (response.status >= 500) assert.fail(`${route}: unexpected HTTP status ${response.status}\n  ${await serverErrorReport(address, response.status)}`);
+    const address = addressOf(route);
+    let response = await read(address);
+    if (response.status >= 500) {
+      await response.body?.cancel();
+      response = await secondRead(route, address, response.status);
+    }
     assert.equal(response.status, status, `${route}: unexpected HTTP status ${response.status}`);
     assert.match(response.headers.get('content-type') || '', type, `${route}: unexpected content type`);
     return response;
@@ -458,10 +470,13 @@ export async function smokePublicRelease({ url, commit, secondReadAfter = 4_000 
   }
   const missing = await get('/__release-smoke-missing__/', 404);
   assert.ok(missing.includes('This page seems to have wandered off') && missing.includes('这一页好像走丢了') && /noindex/.test(missing), 'Expected actual bilingual noindex 404');
-  return { commit: expected.commit, routes: routes.length, assets: assets.size, requests };
+  return { commit: expected.commit, routes: routes.length, assets: assets.size, requests, passingFaults };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [url, commit] = process.argv.slice(2);
-  console.log(JSON.stringify(await smokePublicRelease({ url, commit })));
+  const { passingFaults, ...result } = await smokePublicRelease({ url, commit });
+  console.log(JSON.stringify({ ...result, passingFaults: passingFaults.length }));
+  // A check that passes still shows them, so that a growing number is noticed.
+  for (const fault of passingFaults) console.warn(`Passing server error. ${fault}`);
 }
