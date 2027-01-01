@@ -23,20 +23,12 @@ checked: 2027-01-01
 一个请求，大半时间在等：等数据库，等别人家的接口。等的时候，这个人在干什么，看你怎么写。
 
 ```csharp
-app.MapGet("/hold", () =>
-{
-    AskWarehouse().Wait();
-    return "查到了";
-});
+app.MapGet("/hold", () => { CallGas().Wait(); return "轮到您了"; });
 
-app.MapGet("/callback", async () =>
-{
-    await AskWarehouse();
-    return "查到了";
-});
+app.MapGet("/callback", async () => { await CallGas(); return "轮到您了"; });
 
-// 假装去问仓库，要一秒
-static Task AskWarehouse() => Task.Delay(1000);
+// 假装打给燃气公司，要一秒
+static Task CallGas() => Task.Delay(1000);
 ```
 
 `.Wait()` 是举着电话等。人还在，手占着。
@@ -91,17 +83,17 @@ var page = $"{await stock} 件，{await price} 元";
 
 ### 对方已经挂了
 
-有人点了“查全部”，等不及，把网页关了。你的程序不知道，还在一排一排地翻书架。
+有人点了“查全部”，等不及，把网页关了。你的程序不知道，还在一页一页地翻旧账单。
 
 .NET 会告诉你，只要你肯听。接口的括号里加一个 `CancellationToken`，它就有人给，一路传下去：
 
 ```csharp
-app.MapGet("/long", async (CancellationToken hungUp) =>
+app.MapGet("/bills", async (CancellationToken hungUp) =>
 {
-    for (var shelf = 1; shelf <= 5; shelf++)
+    for (var page = 1; page <= 5; page++)
     {
         await Task.Delay(1000, hungUp);
-        Console.WriteLine($"翻完第 {shelf} 排");
+        Console.WriteLine($"翻完第 {page} 页");
     }
     return "都翻完了";
 });
@@ -110,8 +102,8 @@ app.MapGet("/long", async (CancellationToken hungUp) =>
 两秒半的时候对方挂了，打印出来只有：
 
 ```text
-翻完第 1 排
-翻完第 2 排
+翻完第 1 页
+翻完第 2 页
 ```
 
 能传的地方都传下去，查数据库的、问接口的，多半都收。有一种不要传：已经收了钱，正在记账的那几步。对方挂不挂，都得做完。

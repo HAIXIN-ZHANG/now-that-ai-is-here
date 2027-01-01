@@ -19,7 +19,7 @@ checked: 2027-01-01
 接口里要做一件慢的事，又不想让人等。最容易想到的是，丢出去，不管了：
 
 ```csharp
-app.MapPost("/orders", (string cake) =>
+app.MapPost("/cakes", (string cake) =>
 {
     _ = Task.Run(() => Bake(cake));
     return "收到";

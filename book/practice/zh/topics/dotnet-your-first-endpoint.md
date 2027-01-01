@@ -19,7 +19,7 @@ checked: 2027-01-01
 .NET 里开一扇窗，最短是这样：
 
 ```csharp
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args);  // 开门前的准备
 var app = builder.Build();
 
 app.MapGet("/hello/{name}", (string name) => $"{name}，早上好");
@@ -38,15 +38,15 @@ app.Run();
 小屋里存的那张，什么都有。客人填的，不用填编号。给别人看的，不能有电话。本来就是三张纸：
 
 ```csharp
-record Rental(int Id, int Boat, string Who, string Phone, int People);
+record Rental(int Id, int Boat, string Who, string Phone, int People);  // 小屋自己留着
 
-public record NewRental(
+public record NewRental(  // 客人填的
     [Range(1, 12)] int Boat,
     [Required, StringLength(20)] string Who,
     [Required] string Phone,
     [Range(1, 2)] int People);
 
-record RentalView(int Boat, string Who, int People);
+record RentalView(int Boat, string Who, int People);  // 给别人看的
 ```
 
 `NewRental` 是老板贴的第一张纸：十二条船，一条最多两个人，名字和电话都要填。光写上没有用，还得有个人照着看，在准备那一段说一句：

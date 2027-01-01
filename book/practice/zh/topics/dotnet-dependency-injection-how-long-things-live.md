@@ -21,14 +21,14 @@ checked: 2027-01-01
 .NET 的习惯是，要用的东西不自己 `new`，写在括号里：
 
 ```csharp
-class Checkout(Basket basket, PriceList prices)
+class Checkout(PriceList prices, Basket basket)
 ```
 
-意思是：要我干活，先给我一个菜篮子、一张价目表。谁来给？开门以前登记过的，它去找：
+意思是：要我干活，先给我一张价目表、一个菜篮子。谁来给？开门以前登记过的，它去找：
 
 ```csharp
-builder.Services.AddScoped<Basket>();
-builder.Services.AddSingleton<PriceList>();
+builder.Services.AddScoped<Basket>();       // 每次点单一个
+builder.Services.AddSingleton<PriceList>();  // 全店一张
 ```
 
 这叫依赖注入（dependency injection）。好处后面写测试就看得见，换一张假的价目表，`Checkout` 一个字都不用改。

@@ -96,8 +96,8 @@ app.UseExceptionHandler();
 这两句打出来一模一样：
 
 ```csharp
-logger.LogInformation($"来取包裹 {id}");
-logger.LogInformation("来取包裹 {ParcelId}", id);
+logger.LogInformation($"有人来取 {id}");
+logger.LogInformation("有人来取 {ParcelId}", id);
 ```
 
 第一句，写完就是一行字。第二句，除了那行字，`ParcelId` 是 102 这件事，单独记了一格。
@@ -105,8 +105,8 @@ logger.LogInformation("来取包裹 {ParcelId}", id);
 换成 JSON 的样子打出来，看得清楚：
 
 ```text
-{"LogLevel":"Information","Category":"Desk","Message":"来取包裹 102",
- "State":{"ParcelId":102,"{OriginalFormat}":"来取包裹 {ParcelId}"}}
+{"LogLevel":"Information","Category":"Desk","Message":"有人来取 102",
+ "State":{"ParcelId":102,"{OriginalFormat}":"有人来取 {ParcelId}"}}
 ```
 
 有了那一格，到了 CloudWatch 这种地方，就能问：`ParcelId` 是 102 的，全都拿来。第一句只能去搜“102”，搜出来的还有 1024 号和一个电话号码。
