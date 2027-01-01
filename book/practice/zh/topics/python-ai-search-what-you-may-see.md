@@ -111,11 +111,12 @@ DOC-3  师傅搜到了工资说明
 
 先敲 `uv --version`；没有的，照[官方安装页](https://docs.astral.sh/uv/getting-started/installation/)装，装好关掉终端，重新打开。再敲 `docker version`，看到 `Client` 和 `Server` 两段才行，只有一段，是 Docker Desktop 没打开。
 
-**每个主题都从自己的一份项目开始，不用接着上一个做。** 做过上一个的，把原来那份改名叫 `docs-assistant-2` 留着，在里面敲 `docker compose stop`，让出端口。到平时放练习的地方，新建 `make_docs_assistant.py`，把下面这段原样存进去：
+**每个主题都从自己的一份项目开始，不用接着上一个做。** 做过上一个的，把原来那份改名叫 `docs-assistant-2` 留着；它的数据库还开着的，在里面敲 `docker compose -f compose.yaml -p 名字 stop`，让出端口，`名字` 照 `compose.yaml` 第一行写。到平时放练习的地方，新建 `make_docs_assistant.py`，把下面这段原样存进去：
 
 ```python
 """造出这个主题要用的项目：小熊搬家公司的文件助手。公司、人和规矩都是编的。"""
 import os
+import secrets
 import subprocess
 import sys
 from pathlib import Path
@@ -124,11 +125,14 @@ root = Path("docs-assistant")
 if root.exists():
     sys.exit("这里已经有一个 docs-assistant，什么都没动")
 
+# 这一份自己的记号，项目名和数据库名都带着它，不会和别的撞上
+MARK = secrets.token_hex(3)
+
 
 def put(name, text):
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text.lstrip("\n"), encoding="utf-8", newline="\n")
+    path.write_text(text.lstrip("\n").replace("%MARK%", MARK), encoding="utf-8", newline="\n")
 
 
 def git(*args, **env):
@@ -156,13 +160,20 @@ put("README.md", r'''
 
 1. uv sync
 2. cp .env.example .env
-3. docker compose up -d --wait
+3. docker compose -f compose.yaml -p docs-assistant-3-%MARK% up -d --wait
 4. uv run alembic upgrade head
 5. uv run python -m app.people（编好的三个人）
 6. uv run python -m app.ingest（文件改过，再跑一次）
 7. uv run uvicorn --factory app.main:create_app --reload
 
 测试：uv run pytest。它每次自己新建一个数据库，跑完就删掉。
+
+下面几句只认这一份，在这个文件夹里敲：
+
+看表：docker compose -f compose.yaml -p docs-assistant-3-%MARK% exec db psql -U postgres docs_%MARK%
+停掉：docker compose -f compose.yaml -p docs-assistant-3-%MARK% stop
+全删以前先看：docker compose --dry-run -f compose.yaml -p docs-assistant-3-%MARK% down -v
+它只说会删什么，不动手。每一行都带着 %MARK%，才去掉 --dry-run 再敲一次。有别的，或者一行也没有，就停。
 ''')
 put("pyproject.toml", r'''
 [project]
@@ -191,21 +202,21 @@ __pycache__/
 put(".env.example", r'''
 MODEL=fake
 FILES_DIR=files
-DATABASE_URL=postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs
+DATABASE_URL=postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_%MARK%
 ''')
 put("compose.yaml", r'''
-name: docs-assistant-3
+name: docs-assistant-3-%MARK%
 
 services:
   db:
     image: pgvector/pgvector:pg18
     environment:
       POSTGRES_PASSWORD: practice
-      POSTGRES_DB: docs
+      POSTGRES_DB: docs_%MARK%
     ports: ["127.0.0.1:55432:5432"]
     volumes: ["db:/var/lib/postgresql"]
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "docs"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "docs_%MARK%"]
       interval: 1s
       retries: 30
 volumes:
@@ -321,11 +332,13 @@ put("files/工资说明.txt", r'''
 ''')
 put("app/__init__.py", "")
 put("app/settings.py", r'''
+import os
 from typing import Literal, Self
 
 from dotenv import dotenv_values
 from pydantic import DirectoryPath, SecretStr, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL, make_url
 
 
 class Settings(BaseSettings):
@@ -346,6 +359,18 @@ class Settings(BaseSettings):
         return self
 
 
+def local_address(address: str) -> URL:
+    """只认这台电脑上的练习库。地址后面多带一截，或者终端里留着这几个变量，真正连到的会是别处。"""
+    left = [name for name in ("PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE") if name in os.environ]
+    if left:
+        raise SystemExit(f"先不开。终端里留着 {'、'.join(left)}，先 unset 再来。")
+    url = make_url(address)
+    at_home = url.host in ("127.0.0.1", "localhost") and url.port
+    if url.drivername != "postgresql+psycopg" or not at_home or url.query:
+        raise SystemExit("先不开。数据库的地址只能是 postgresql+psycopg://…@127.0.0.1:端口/库名，后面不带别的。")
+    return url
+
+
 def load_settings() -> Settings:
     try:
         settings = Settings()
@@ -354,6 +379,7 @@ def load_settings() -> Settings:
     # 终端里留着的同名变量会盖过 .env，指到的可能是别人的数据库
     if settings.database_url.get_secret_value() != dotenv_values(".env").get("DATABASE_URL"):
         raise SystemExit("先不开。DATABASE_URL 不是 .env 里写的那个，是终端里留着的。\n敲 unset DATABASE_URL 再来。还没有 .env 的，先 cp .env.example .env。")
+    local_address(settings.database_url.get_secret_value())
     return settings
 ''')
 put("app/model.py", r'''
@@ -596,19 +622,17 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, make_url, text
+from dotenv import dotenv_values
+from sqlalchemy import create_engine, text
 
 from app.people import add_pretend_people
+from app.settings import local_address
 
 # 只借这个地址连上去。库每次新建一个，名字随机，原来有的一个也不碰
-SERVER = make_url(
-    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
-)
+SERVER = local_address(os.environ.get("TEST_DATABASE_URL") or dotenv_values(".env")["DATABASE_URL"])
 
 
 def on_server(words: str) -> None:
-    if SERVER.host not in ("127.0.0.1", "localhost"):
-        pytest.exit("没有动。TEST_DATABASE_URL 指到的不是这台电脑，先看清是哪里。", returncode=2)
     with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
         db.execute(text(words))
 
@@ -770,27 +794,24 @@ git("tag", "start")
 print("好了，进去看看：cd docs-assistant")
 ```
 
-这一套起名叫 `docs-assistant-3`，数据库的卷也跟着它起名。终端里留着的变量，会盖过文件里写的，也不说。开之前先看一遍：
+这一份带着自己的记号，六个随便编的字母和数字，项目名和数据库名里都有，像 `docs-assistant-3-3fa9c1`、`docs_3fa9c1`。端口上开着的要是别的数据库，里面没有这个名字，程序连不上，也就不会动到它。以前造过这个主题的，旧脚本里没有这几道检查：用上面这份盖掉它，旧项目改个名留着，再造一份新的。自己写的代码抄过来，`.env`、`compose.yaml` 和 `tests/conftest.py` 用新的。
+
+终端里留着的变量，会盖过文件里写的，也不说。先看一眼，每开一个新终端都再看一次：
 
 ```bash
-env | cut -d= -f1 | grep -E '^(DATABASE_URL|TEST_DATABASE_URL|COMPOSE_)'
-docker compose ls -a --filter name=docs-assistant-3
-docker volume ls --filter name=docs-assistant-3
+env | cut -d= -f1 | grep -E '^(DATABASE_URL|TEST_DATABASE_URL|COMPOSE_|PGHOSTADDR|PGSERVICE)'
 ```
 
-第一句只打名字，不打值。打出来的，一个一个 `unset`，每开一个新终端都再查一次。后两张表都是空的，才往下做；报了错，先停下来查。有东西，就把 `make_docs_assistant.py` 里的 `name: docs-assistant-3` 换成别的名字，换好再看一遍，不接着用，更不删。
+它只打名字，不打值。打出来的，一个一个 `unset`，什么都不打了才往下做。
 
-运行 `uv run make_docs_assistant.py`，再进去开起来：
+运行 `uv run make_docs_assistant.py`，再进去看说明：
 
 ```bash
 cd docs-assistant
-uv sync
-cp .env.example .env
-docker compose up -d --wait
-uv run alembic upgrade head
-uv run python -m app.people
-uv run python -m app.ingest
+cat README.md
 ```
+
+照里面的，从第 1 句敲到第 6 句，一次一句，编号和括号里的说明不用敲。第 3 句是开数据库，它报了错，就停下来先弄好，后面的都别敲。
 
 第一次要下载几个包和一个数据库镜像，镜像约 700 MB，都不花钱。三个人是编的，口令也是：老唐是师傅 `tang-demo`，小何是前台 `he-demo`，陈姐在办公室 `chen-demo`。
 
@@ -828,7 +849,7 @@ uv run python -m app.ingest
 
 ### 清理
 
-- 停掉服务，敲 `docker compose down`。整个不要了，敲 `docker compose -p docs-assistant-3 down -v`，只删这一套自己的数据库，开头换过名字的，`-p` 后面也换。
+- 停掉服务、整个不要了，都用 `README.md` 最后那几句，它们只认这一份。全删以前先敲带 `--dry-run` 的那句，它写着 `Removed`，其实什么也没动。每一行都带着自己的记号，才去掉 `--dry-run` 再敲一次。有别的，或者一行也没有，就停：多半是连到另一个 Docker 去了。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -1203,7 +1224,8 @@ def test_no_token_no_answer(app):
 - 用 `JOIN memberships` 筛，碰上同时开给两组的文件，两组都在的人看到重复的。
 - 说 `relation "document_groups" does not exist`：新的 migration 写了没跑。
 - 问什么都是“没有找到”：`access.toml` 写好了，还没有再装一次。
-- 说 `port is already allocated`：上一个主题的数据库还开着，到那个文件夹里 `docker compose stop`。
+- 说 `port is already allocated`：上一个主题的数据库还开着，照开头说的那句，到那个文件夹里停掉它。
+- 说 `database "docs_…" does not exist`：端口上开着的不是这一份，多半是自己的没有开成。什么都没被动过，先回去看 README 第 3 句报了什么错。
 
 ### 讲清楚
 

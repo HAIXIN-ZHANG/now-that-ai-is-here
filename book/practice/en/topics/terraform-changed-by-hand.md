@@ -73,7 +73,7 @@ It's all on your own computer with Docker. There's no cloud and nothing to pay. 
 
 ### Starting code
 
-This is a booking site for a badminton hall. The people and the data are made up. `cd` to where you keep your practice and make a folder called `courts-hand`. If there's one already, look at what's in it first and don't overwrite it. Two files go in it.
+This is a booking site for a badminton hall. The people and the data are made up. `cd` to where you keep your practice and make a folder called `courts-hand`. If there's one already, don't overwrite it and don't carry on in it, as it may have an old `terraform.tfstate`. Make one with another name. Two files go in it.
 
 `app.mjs`:
 
@@ -142,22 +142,43 @@ resource "docker_container" "web" {
 }
 ```
 
-`.gitignore` has three lines: `.terraform/`, `*.tfstate`, `*.tfstate.*`.
+`.gitignore` has four lines: `docker-here.txt`, `.terraform/`, `*.tfstate`, `*.tfstate.*`.
 
-First see whether anything in Docker already has these names:
+First see whether anything in Docker already has these names. In `courts-hand`, on Mac or Linux, run this:
 
 ```bash
 D=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
-case "$D" in
-  unix://*|npipe://*)
-    unset DOCKER_CONTEXT; export DOCKER_HOST="$D"
-    docker ps -a --filter name=courts-hand
-    docker volume ls --filter name=courts-hand ;;
-  *) echo "Stop. Docker is not on this computer: $D" ;;
-esac
+ID=$(docker info --format '{{.ID}}')
+case "$D" in unix://*|npipe://*) NOW="${ID:+$D $ID}" ;; *) NOW= ;; esac
+if [ -n "$NOW" ] && [ ! -e docker-here.txt ] && [ ! -e terraform.tfstate ]; then echo "$NOW" > docker-here.txt; fi
+if [ -n "$NOW" ] && [ "$NOW" = "$(cat docker-here.txt)" ]; then
+  unset DOCKER_CONTEXT; export DOCKER_HOST="$D"
+  docker ps -a --filter name=courts-hand &&
+  docker volume ls --filter name=courts-hand
+else
+  echo "Stop. Not connected, or not the Docker from the start: $D"
+fi
 ```
 
-Docker can be connected to some other computer. This first makes sure it's yours, and then has Terraform use the same one, so that you don't check in one place and destroy in another. If it says “Stop”, don't go on until you know whose it is. Run it again in every new terminal, and before you destroy things at the end. By then you should see only what was made this time.
+On Windows, use this one in PowerShell. It does the same:
+
+```powershell
+$D = docker context inspect --format '{{.Endpoints.docker.Host}}'
+$ID = docker info --format '{{.ID}}'
+$NOW = if ($D -match '^(unix|npipe)://' -and $ID) { "$D $ID" }
+if ($NOW -and -not (Test-Path docker-here.txt) -and -not (Test-Path terraform.tfstate)) { $NOW > docker-here.txt }
+if ($NOW -and (Test-Path docker-here.txt) -and (Get-Content docker-here.txt) -eq $NOW) {
+  Remove-Item Env:DOCKER_CONTEXT -ErrorAction SilentlyContinue; $env:DOCKER_HOST = $D
+  docker ps -a --filter name=courts-hand
+  docker volume ls --filter name=courts-hand
+} else {
+  "Stop. Not connected, or not the Docker from the start: $D"
+}
+```
+
+Docker can be connected to some other computer, and one computer can have two of them running. The first time, this writes down which one it's connected to in `docker-here.txt`. After that it compares every time, and only if it's the same one does it have Terraform use it too, so that you don't build in one place and destroy in another. Run it again in this folder in every new terminal, and before you destroy things at the end. By then you should see only what was made this time.
+
+If it says “Stop”, don't go on, and don't delete `docker-here.txt` to get past it. Find out first which one you're connected to. It also stops if the folder has an old `terraform.tfstate` and no `docker-here.txt`. That was made with an earlier version of this page. Keep it as it is, start again in a new folder, and copy over what you wrote. Before you destroy the old set, find out which Docker it was made in.
 
 The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-hand` to another word in `main.tf` and everything below, such as `courts-hand2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
 
@@ -167,10 +188,10 @@ Run `terraform plan` once more, and only go on if it says `No changes`. Then act
 
 ```bash
 docker update --memory 512m --memory-swap 512m --restart unless-stopped courts-hand-web
-docker volume create --label practice=courts-hand courts-hand-extra
+docker volume create --label practice=kqxtmz courts-hand-extra
 ```
 
-`--label` sticks a note on it, so that at the end you can tell it was made this time.
+`--label` sticks a note on it, so that at the end you can tell it was made this time. Before you run it, change `kqxtmz` to any six letters of your own and write them in your notes. Use new ones each time.
 
 Next morning, in the group chat:
 
@@ -215,7 +236,7 @@ Checking for drift automatically, looking up the activity records in a cloud (th
 
 ### Clean-up
 
-It costs nothing, but the container's still running. In `courts-hand`, run the Docker check from the beginning again. If it doesn't say “Stop”, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. It didn't make `courts-hand-extra`, so it won't destroy it. Run `docker volume ls --filter label=practice=courts-hand` first. If it's in there, it was made this time, so run `docker volume rm courts-hand-extra` yourself. If it isn't, leave it alone. It's done when there's no `courts-hand` in `docker ps -a` or `docker volume ls`.
+It costs nothing, but the container's still running. In `courts-hand`, run the Docker check from the beginning again. If it doesn't say “Stop” and gives no errors, run `terraform destroy` in the same terminal, check that it lists only the three things made this time, and then type `yes`. It didn't make `courts-hand-extra`, so it won't destroy it. Run `docker volume ls --filter label=practice=your-six-letters` first. If it's in there, it was made this time, so run `docker volume rm courts-hand-extra` yourself. If it isn't, leave it alone. It's done when there's no `courts-hand` in `docker ps -a` or `docker volume ls`.
 
 ### Tutor notes and answer key (for the AI only)
 

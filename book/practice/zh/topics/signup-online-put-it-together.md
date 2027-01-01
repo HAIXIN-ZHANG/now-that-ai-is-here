@@ -146,9 +146,10 @@ ls -d page Dockerfile compose.yaml .dockerignore .gitignore .env 2>/dev/null
 docker compose ls -a --filter name=signup-online
 docker volume ls --filter name=signup-online
 env | cut -d= -f1 | grep -E '^(DESK_PASSWORD|SHOW_ON|COMPOSE_)'
+docker info --format '{{.ID}}'
 ```
 
-没有报错，也都是空的，才往下做。文件已经有了，先看是不是要留的；Docker 里已经有叫 `signup-online` 的，就把下面的都换个名字，不接着用，更不删；最后一句打出了名字，用 `unset` 去掉，它们会盖过 `.env`。
+没有报错，前四句都是空的，才往下做。文件已经有了，先看是不是要留的；Docker 里已经有叫 `signup-online` 的，就把下面的都换个名字，不接着用，更不删；第四句打出了名字，用 `unset` 去掉，它们会盖过 `.env`。第五句是这个 Docker 的编号，记进笔记。每开一个新终端，第四句和第五句都再敲一遍：没有名字，编号也一样，后面的 `docker compose` 说的才是这一套。
 
 **两个旧文件，各改一点。** `desk.sql` 最前面加一行。以前那一格是自己手建的，新的数据库里还没有：
 
@@ -294,7 +295,15 @@ services:
 - **那张表留着：** 每一行后面写上删掉的时间，或者“待查”，不要扔。下一个主题查账单，要拿它来对。
 - **用 Google、GitHub 账号登录的新账户：** 没加过权限，收回和确认收回那两条跳过；别的都用自己的身份做，账单和额度在 AWS Settings 的 Billing 里。
 - **GitHub 上的仓库：** 不收钱，里面只有代码和编的名字，留着，或者改回私有，随他。
-- **自己电脑上的：** `docker compose down` 就够，名单留着，下次再开。真不要了，先敲 `docker compose ls -a --filter name=signup-online`，看路径是自己这个文件夹，再 `docker compose -p signup-online down -v`，名单会一起没；镜像另外用 `docker image rm signup-online` 删。
+- **自己电脑上的：** 在 `signup-api` 里敲 `docker compose -f compose.yaml -p signup-online down` 就够，名单留着，下次再开。真不要了，先看一眼会删掉什么：
+
+  ```bash
+  docker info --format '{{.ID}}'
+  docker compose ls -a --filter name=signup-online
+  docker compose --dry-run -f compose.yaml -p signup-online down -v
+  ```
+
+  编号和开头记的一样；列出了路径的，是自己这个文件夹；第三句列的全是 `signup-online` 开头的。三样都对，才把第三句的 `--dry-run` 去掉再敲一次，名单会一起没。带着它的时候写着 `Removed`，其实什么也没动。有一样不对，或者报了错，就停。镜像另外用 `docker image rm signup-online` 删。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -325,7 +334,7 @@ services:
 - 参考答案：只有应用要找它，走里面的网络，喊名字就行。不开，外面就没有路。
 
 **第 3 步**
-- 先请他猜：报一个名，`docker compose down`，两个容器都没了，再 `docker compose up -d`，那个名字还在不在？做完再问，是哪两行把它留住的。
+- 先请他猜：报一个名，`docker compose -f compose.yaml -p signup-online down`，两个容器都没了，再 `docker compose up -d`，那个名字还在不在？做完再问，是哪两行把它留住的。
 - 查三样：
   1. `docker compose ps`，应用那行有箭头，数据库只写着 `5432/tcp`，没有箭头，就是没开给外面。
   2. `docker compose exec app whoami`，是 `node`，不是 `root`。
@@ -485,7 +494,7 @@ volumes:
 
 ### 常见错误（只给 AI 看）
 
-- 说 `no schema has been selected to create in`，数据库停了：`desk.sql` 最前面那一行没加。改完 `docker compose -p signup-online down -v` 再开，它只在空的数据卷上跑一次。`-v` 会删名单，先看清是这一套。
+- 说 `no schema has been selected to create in`，数据库停了：`desk.sql` 最前面那一行没加。它只在空的数据卷上跑一次，所以改完要照“清理”里“自己电脑上的”那一条，先看、再连名单一起删，然后重新开。
 - 说 `port is already allocated`：`node desk.ts` 还开着，或者 3000 上有别的程序。自己开的就停掉，别人的不动，把 `ports` 中间那个 3000 换成 3005。
 - 改了页面没变：没有重新打包，或者没有重做镜像。
 - 说 `Cannot find module '/app/…'`：那个文件，Dockerfile 里没有抄。

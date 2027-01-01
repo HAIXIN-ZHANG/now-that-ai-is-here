@@ -128,11 +128,12 @@ Done when:
 
 First type `uv --version`. If you don't have uv, install it from the [official page](https://docs.astral.sh/uv/getting-started/installation/), then close the terminal and open it again. Then type `docker version`. It has to show both a `Client` and a `Server` part. If there's only one, Docker Desktop isn't open.
 
-**Every topic starts from a project of its own, and doesn't carry on from the last one.** If you've done the last one, rename that folder to `docs-assistant-5` and keep it, and type `docker compose stop` in there to free the port. Then go to wherever you keep your practice, make `make_docs_assistant.py`, and paste this in exactly as it is:
+**Every topic starts from a project of its own, and doesn't carry on from the last one.** If you've done the last one, rename that folder to `docs-assistant-5` and keep it. If its database is running, type `docker compose -f compose.yaml -p NAME stop` in there to free the port, where `NAME` is what the first line of its `compose.yaml` says. Then go to wherever you keep your practice, make `make_docs_assistant.py`, and paste this in exactly as it is:
 
 ```python
 """Makes the project for this topic: the document assistant of Small Bear Removals. The company, the people and the rules are made up."""
 import os
+import secrets
 import subprocess
 import sys
 from pathlib import Path
@@ -141,11 +142,14 @@ root = Path("docs-assistant")
 if root.exists():
     sys.exit("There is already a docs-assistant here. Nothing was touched")
 
+# This copy's own mark. It goes in the project name and the database name, so they match nothing else
+MARK = secrets.token_hex(3)
+
 
 def put(name, text):
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text.lstrip("\n"), encoding="utf-8", newline="\n")
+    path.write_text(text.lstrip("\n").replace("%MARK%", MARK), encoding="utf-8", newline="\n")
 
 
 def git(*args, **env):
@@ -173,13 +177,20 @@ Other teams' AI tools can search the company files too.
 
 1. uv sync
 2. cp .env.example .env
-3. docker compose up -d --wait
+3. docker compose -f compose.yaml -p docs-assistant-6-%MARK% up -d --wait
 4. uv run python -m app.load (run it again when a file or access.toml changes)
 5. uv run python -m app.mcp_server, at http://127.0.0.1:8001/mcp
 6. In another terminal: uv run try_it.py "How is overtime paid"
 
 This is a cut-down copy with only the search. The load command makes the tables again every time.
 pretend_login.py pretends to be the company's single sign-in, only for practice.
+
+These only touch this copy. Type them in this folder:
+
+See the tables: docker compose -f compose.yaml -p docs-assistant-6-%MARK% exec db psql -U postgres docs_%MARK%
+Stop it: docker compose -f compose.yaml -p docs-assistant-6-%MARK% stop
+Before deleting it all, look: docker compose --dry-run -f compose.yaml -p docs-assistant-6-%MARK% down -v
+That only says what would go, and deletes nothing. If every line has %MARK% in it, type it again without --dry-run. If anything else is there, or there are no lines at all, stop.
 ''')
 put("pyproject.toml", r'''
 [project]
@@ -207,20 +218,20 @@ __pycache__/
 .env
 keys/
 ''')
-put(".env.example", "DATABASE_URL=postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs\n")
+put(".env.example", "DATABASE_URL=postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_%MARK%\n")
 put("compose.yaml", r'''
-name: docs-assistant-6
+name: docs-assistant-6-%MARK%
 
 services:
   db:
     image: pgvector/pgvector:pg18
     environment:
       POSTGRES_PASSWORD: practice
-      POSTGRES_DB: docs
+      POSTGRES_DB: docs_%MARK%
     ports: ["127.0.0.1:55432:5432"]
     volumes: ["db:/var/lib/postgresql"]
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "docs"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "docs_%MARK%"]
       interval: 1s
       retries: 30
 volumes:
@@ -262,15 +273,30 @@ How extra overtime is paid: over twenty hours a month, $10 more for each hour ab
 ''')
 put("app/__init__.py", "")
 put("app/settings.py", r'''
+import os
+
 from dotenv import dotenv_values
 from pydantic import SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL, make_url
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", hide_input_in_errors=True)
 
     database_url: SecretStr
+
+
+def local_address(address: str) -> URL:
+    """Practice databases on this computer only. Extra parts after the address, or these variables, lead somewhere else."""
+    left = [name for name in ("PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE") if name in os.environ]
+    if left:
+        raise SystemExit(f"It has not started. Left over in this terminal: {', '.join(left)}. unset them and try again.")
+    url = make_url(address)
+    at_home = url.host in ("127.0.0.1", "localhost") and url.port
+    if url.drivername != "postgresql+psycopg" or not at_home or url.query:
+        raise SystemExit("It has not started. The database address has to be postgresql+psycopg://...@127.0.0.1:port/name, with nothing after it.")
+    return url
 
 
 def load_settings() -> Settings:
@@ -281,6 +307,7 @@ def load_settings() -> Settings:
     # A variable of the same name left in the terminal overrides .env, and may point at somebody else's database
     if settings.database_url.get_secret_value() != dotenv_values(".env").get("DATABASE_URL"):
         raise SystemExit("It has not started. DATABASE_URL is not the one in .env. It was left over in this terminal.\nType unset DATABASE_URL and try again. If there is no .env yet, cp .env.example .env first.")
+    local_address(settings.database_url.get_secret_value())
     return settings
 ''')
 put("app/db.py", r'''
@@ -422,8 +449,7 @@ def check_it_is_ours(db: Connection) -> None:
     if tables and mark != MARK:
         raise SystemExit(
             f"Nothing was touched. {db.engine.url} already has tables, and nothing says this practice made them.\n"
-            "Check where DATABASE_URL in .env points.\n"
-            "If they really are left over from this practice, type docker compose -p docs-assistant-6 down -v and start again.\nIf you changed the name at the start, change it after -p too."
+            "Check whether .env and compose.yaml name the same database. If they differ, stop and find out why, and delete nothing."
         )
 
 
@@ -567,25 +593,24 @@ git("tag", "start")
 print("Done. Go in and have a look: cd docs-assistant")
 ```
 
-This set is called `docs-assistant-6`, and the database's volume is named after it. A variable left over in the terminal overrides what's in the files and doesn't mention it. Look before you start:
+This copy has a mark of its own, six random characters, in both the project name and the database name, like `docs-assistant-6-3fa9c1` and `docs_3fa9c1`. If some other database is running on the port, it has nothing by that name, so the program can't connect and can't touch it. If you made this project before, the old script doesn't have these checks. Replace it with the one above, rename the old project and keep it, and make a new one. Copy over the code you wrote, but keep the new `.env`, `compose.yaml` and `tests/conftest.py`.
+
+A variable left over in the terminal overrides what's in the files and doesn't mention it. Look first, and again in every new terminal:
 
 ```bash
-env | cut -d= -f1 | grep -E '^(DATABASE_URL|TEST_DATABASE_URL|COMPOSE_)'
-docker compose ls -a --filter name=docs-assistant-6
-docker volume ls --filter name=docs-assistant-6
+env | cut -d= -f1 | grep -E '^(DATABASE_URL|TEST_DATABASE_URL|COMPOSE_|PGHOSTADDR|PGSERVICE)'
 ```
 
-The first line prints only names and no values. `unset` each one it prints, and check again in every new terminal. Only go on if the two tables are empty. If you get an error, stop and sort that out first. If there's something there, change `name: docs-assistant-6` in `make_docs_assistant.py` to another name and look again. Don't carry on with what's there, and don't remove it.
+It prints only names and no values. `unset` each one it prints, and only go on when it prints nothing.
 
-Run `uv run make_docs_assistant.py`, and then go in and start it up:
+Run `uv run make_docs_assistant.py`, and then go in and read the instructions:
 
 ```bash
 cd docs-assistant
-uv sync
-cp .env.example .env
-docker compose up -d --wait
-uv run python -m app.load
+cat README.md
 ```
+
+Type lines 1 to 4, one at a time, without the numbers or the notes in brackets. Line 3 starts the database. If it gives an error, stop and sort that out, and don't type the rest.
 
 The first time it downloads a few packages and a database image, about 700 MB, and none of it costs anything.
 
@@ -629,7 +654,7 @@ A lot of examples online say `FastMCP`, which is the old version. Here it's `MCP
 
 ### Cleaning up
 
-Stop the service and type `docker compose down`. If I don't want any of it, `docker compose -p docs-assistant-6 down -v` only deletes this set's own database. If I changed the name at the start, it changes after `-p` too. The `keys` folder goes when the project goes.
+To stop it, or to delete all of it, use the last few lines of `README.md`. They only touch this copy. Before deleting, type the one with `--dry-run`. It says `Removed`, but nothing has gone. Only if every line has my own mark in it do I type it again without `--dry-run`. If anything else is there, or there are no lines at all, stop: the terminal is probably talking to a different Docker. The `keys` folder goes when the project goes.
 
 ### Tutor notes and answer key (for the AI only)
 
@@ -729,12 +754,15 @@ If I like, and it costs nothing: if I have a tool that supports remote MCP, conn
 
 ### What it looks like when it's done (for the AI only)
 
-Use this to compare. Don't hand it over. `.env.example` has three more lines: `LOGIN_ISSUER=https://login.bear.example`, `LOGIN_PUBLIC_KEY=keys/public.pem` and `MCP_URL=http://127.0.0.1:8001/mcp`. The top half of `app/settings.py` (`load_settings` stays the same):
+Use this to compare. Don't hand it over. `.env.example` has three more lines: `LOGIN_ISSUER=https://login.bear.example`, `LOGIN_PUBLIC_KEY=keys/public.pem` and `MCP_URL=http://127.0.0.1:8001/mcp`. The top half of `app/settings.py` (the two functions below it stay the same):
 
 ```python
+import os
+
 from dotenv import dotenv_values
 from pydantic import FilePath, HttpUrl, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL, make_url
 
 
 class Settings(BaseSettings):
@@ -842,26 +870,23 @@ import httpx2
 import jwt
 import pytest
 import uvicorn
+from dotenv import dotenv_values
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
-from sqlalchemy import create_engine, make_url, text
+from sqlalchemy import create_engine, text
 
 from app.load import load
 from app.mcp_server import create_server
-from app.settings import Settings
+from app.settings import Settings, local_address
 from pretend_login import ISSUER, make_keys, sign_in
 
 PORT = 8765
 HERE = f"http://127.0.0.1:{PORT}/mcp"
 # Only used to connect. Each run makes a new database with a random name, and leaves every other one alone
-SERVER = make_url(
-    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
-)
+SERVER = local_address(os.environ.get("TEST_DATABASE_URL") or dotenv_values(".env")["DATABASE_URL"])
 
 
 def on_server(words: str) -> None:
-    if SERVER.host not in ("127.0.0.1", "localhost"):
-        pytest.exit("Nothing was touched. TEST_DATABASE_URL points at another computer. See where it goes first.", returncode=2)
     with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
         db.execute(text(words))
 
@@ -965,7 +990,8 @@ def test_leaving_a_group_works_before_the_token_runs_out(keys, engine):
 - One side's address says `localhost` and the other `127.0.0.1`, or there's one slash too many, and even a good token doesn't get in.
 - `LOGIN_PUBLIC_KEY … Path does not point to a file`: `pretend_login.py` hasn't been run yet.
 - Committing `keys` to Git. This pair's only for practice, so delete it and make another. If a real private key has been in Git, count it as lost and change it.
-- `port is already allocated`: the database of another topic is still running. Go to that folder and type `docker compose stop`.
+- `port is already allocated`: the database of another topic is still running. Stop it from its own folder, with the command given at the start.
+- `database "docs_…" does not exist`: what's running on that port isn't this copy, probably because this one never started. Nothing was touched. Go back and see what error line 3 of the README gave.
 
 ### Explain it back
 
