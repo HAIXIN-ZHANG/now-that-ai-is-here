@@ -112,7 +112,7 @@ Done when:
 
 First type `uv --version`. If you don't have uv, install it from the [official page](https://docs.astral.sh/uv/getting-started/installation/), then close the terminal and open it again. Then type `git --version`. Any version number will do.
 
-**Every topic starts from a project of its own, and doesn't carry on from the last one.** If you've done the last one, rename that folder to `docs-assistant-7` and keep it. If the database of another topic is still running, type `docker compose stop` in its folder. Then go to wherever you keep your practice, make `make_docs_assistant.py`, and paste this in exactly as it is:
+**Every topic starts from a project of its own, and doesn't carry on from the last one.** If you've done the last one, rename that folder to `docs-assistant-7` and keep it. If the database of another topic is still running, go into its folder and use the line for stopping it in its README, which says exactly which one it stops. Then go to wherever you keep your practice, make `make_docs_assistant.py`, and paste this in exactly as it is:
 
 ```python
 """Makes the project for this topic: the document assistant of Small Bear Removals. The company, the people and the rules are made up."""

@@ -93,14 +93,21 @@ Airflow 知道哪几天跑过，哪几天没有。告诉它从几号到几号，
 
 接着用第一篇里建的 `docker-signup/airflow`。没有做过那一篇的，先去做，今天要用它的 `compose.yaml`、`Dockerfile`、`db` 和 `sql`。
 
-在终端里进到 `docker-signup/airflow`，把上次的收掉，重新开一份干净的：
+在终端里进到 `docker-signup/airflow`，先看一眼会收掉什么：
 
 ```bash
-docker compose down
-docker compose up -d
+docker compose ls -a --filter name=signup-airflow
+docker compose --dry-run -f compose.yaml -p signup-airflow down
 ```
 
-`down` 只收这一套。这一套没有给数据库留地方，收了就回到最开始那几行假数据，正好重来。打开 `http://127.0.0.1:8080`，看得见 `morning`，才往下做。
+第二句只是说说，不动手。第一句列出来的，路径是自己这个文件夹；第二句里的，都是 `signup-airflow` 开头的。有一样不对，就停。都对，再把上次的收掉，重新开一份干净的：
+
+```bash
+docker compose -f compose.yaml -p signup-airflow down
+docker compose -f compose.yaml -p signup-airflow up -d
+```
+
+这一套没有给数据库留地方，收了就回到最开始那几行假数据，正好重来。打开 `http://127.0.0.1:8080`，看得见 `morning`，才往下做。
 
 `dags/morning.py` 用上一个主题“做完的样子”那份，自己写的也行。再把 06 号的价钱补上，今天不为它停：
 

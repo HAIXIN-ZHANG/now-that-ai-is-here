@@ -96,7 +96,7 @@ kind get clusters
 kubectl config current-context
 ```
 
-PowerShell 的第一行是 `$env:KUBECONFIG = "$PWD\kubeconfig"`。最后一行要打出 `kind-courts`，不是的，停下来，后面的都别敲。还没有集群的，把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。`kubeconfig` 里有进集群用的凭证，不提交，也不贴给 AI。
+PowerShell 的第一行是 `$env:KUBECONFIG = "$PWD\kubeconfig"`。最后一行要打出 `kind-courts`，不是的，停下来，后面的都别敲。`kind get clusters` 里有 `courts`，这里却打不出来的，那一个不是用这个文件夹建的：不用它，也别删，换个名字另建，后面的 `courts` 和 `kind-courts` 跟着换。两边都没有的，就是还没有集群，把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。`kubeconfig` 里有进集群用的凭证，不提交，也不贴给 AI。
 
 ```yaml
 kind: Cluster
@@ -273,7 +273,7 @@ kubectl apply -f db.yaml -f gate.yaml
 
 ### 清理
 
-不花钱。先看 `kubectl config current-context` 是 `kind-courts`，再 `kubectl delete -f gate.yaml -f db.yaml`，`kubectl delete pod visitor --ignore-not-found`。这一组还要接着做的，集群留着；不做了，`kind delete cluster --name courts`。
+不花钱。先看 `kubectl config current-context` 是 `kind-courts`，再 `kubectl delete -f gate.yaml -f db.yaml`，`kubectl delete pod visitor --ignore-not-found`。这一组还要接着做的，集群留着；不做了，先敲 `kubectl get nodes`。这个文件夹的 `kubeconfig` 只认当初用它建的那一个，列得出三台，才是自己的，再敲 `kind delete cluster --name courts`；报了错，就别删。
 
 ### 每步怎么带（只给 AI 看）
 

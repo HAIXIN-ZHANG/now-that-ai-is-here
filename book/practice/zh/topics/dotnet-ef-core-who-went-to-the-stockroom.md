@@ -135,13 +135,7 @@ builder.Services.AddDbContext<StockDb>(options => options.UseNpgsql(address));
 
 ### 起始代码
 
-敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。先开一个只给这次练习用的 Postgres，只有这台电脑连得到：
-
-```bash
-docker run -d --name repairs-db -e POSTGRES_PASSWORD=practice -p 127.0.0.1:55434:5432 postgres:18-alpine
-```
-
-说 `name is already in use` 或者 `port is already allocated` 的，先停下来看看那是不是你的。是你上次开的，敲 `docker start repairs-db` 接着用。不是，就换个名字、换个端口：下面 `ShopDb.cs` 里的 `Port` 跟着改，后面每一句里的 `repairs-db` 也都换成你起的名字。
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。
 
 到平时放练习的地方：
 
@@ -152,6 +146,14 @@ dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
 ```
 
 已经有 `Repairs` 的，换个名字。
+
+先开一个只给这次练习用的 Postgres，只有这台电脑连得到：
+
+```bash
+docker run -d --name repairs-db --cidfile db.cid -e POSTGRES_PASSWORD=practice -p 127.0.0.1:55434:5432 postgres:18-alpine
+```
+
+`db.cid` 里记着这个容器的编号，后面开和收都只认它。隔天回来，敲 `docker start "$(cat db.cid)"` 接着用。说 `name is already in use` 的，这个名字别人占了，不碰它，换一个，后面每一句里的 `repairs-db` 也跟着换。说 `port is already allocated` 的，先敲 `docker rm "$(cat db.cid)"` 和 `rm db.cid`，再换个端口重来，下面 `ShopDb.cs` 里的 `Port` 跟着改。
 
 新建 `ShopDb.cs`，这是仓库。今天不用改它：
 
@@ -263,7 +265,7 @@ Console.WriteLine($"去了数据库 {ShopDb.Trips} 次");
 dotnet run
 ```
 
-说连不上，多半是数据库还在开门，等几秒再来。隔了一天回来的，它可能停着，敲 `docker start repairs-db`。
+说连不上，多半是数据库还在开门，等几秒再来。隔了一天回来的，它可能停着，敲 `docker start "$(cat db.cid)"`。
 
 店里的话：
 
@@ -275,14 +277,15 @@ dotnet run
 想从头再来，把这次的库删掉，下次跑会重新建：
 
 ```bash
-docker exec repairs-db dropdb -U postgres repairs
+docker exec "$(cat db.cid)" dropdb -U postgres repairs
 ```
 
-今天全做完了，再收掉整个数据库。先看一眼，名字和端口都是刚才那个，是别人的就别往下敲：
+今天全做完了，再收掉整个数据库。在这个文件夹里敲，按编号看一眼，是 `repairs-db` 才往下；没有 `db.cid` 的，先别删，弄清是谁的：
 
 ```bash
-docker ps --filter name=repairs-db
-docker rm -f -v repairs-db
+docker inspect -f '{{.Name}}' "$(cat db.cid)"
+docker rm -f -v "$(cat db.cid)"
+rm db.cid
 ```
 
 ### 跳过小题

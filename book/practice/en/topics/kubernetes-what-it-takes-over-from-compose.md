@@ -156,6 +156,8 @@ CMD ["node", "/srv/app.mjs"]
 `compose.yaml`:
 
 ```yaml
+name: courts-k8s
+
 services:
   web:
     build: .
@@ -253,7 +255,7 @@ What each field in the YAML means, the proper way in from a browser, settings an
 
 ### Clean-up
 
-It costs nothing, but it takes up memory. Check the name with `kind get clusters` first, then run `kind delete cluster --name courts`, and delete only that one. For what's left from Step 1, use `docker compose down`. It's done when nothing in `docker ps` starts with `courts`. The image `courts-web:1` was made this time, so `docker rmi courts-web:1` is all right.
+It costs nothing, but it takes up memory. In `courts-k8s`, run `kubectl get nodes` first. The `kubeconfig` in this folder only knows the cluster it was made with, so if it lists three machines, the cluster's yours, and you can run `kind delete cluster --name courts`. If it gives an error, don't delete anything. For what's left from Step 1, use `docker compose -f compose.yaml -p courts-k8s down`. It's done when nothing you started this time is left in `docker ps`. If you checked at the start that there was no `courts-web`, the image was made this time, so `docker rmi courts-web:1` is all right.
 
 ### Tutor notes and answer key (for the AI only)
 
@@ -267,6 +269,8 @@ It costs nothing, but it takes up memory. Check the name with `kind get clusters
 
 Say first: before changing over, find out what the one we've got can and can't do.
 
+Before that, have me run `docker compose ls -a --filter name=courts-k8s`, `docker images courts-web` and `kind get clusters`. Go on only if the first two show nothing and there's no `courts` in the third. If a name's taken, change that name. Don't use what's there, and don't delete it.
+
 Always do: `docker compose up -d --build`, then open `http://localhost:3400`.
 
 - Falls over: open `/crash`, then open the home page again. It's back by itself with the same name. That's what `restart: always` looks after.
@@ -275,7 +279,7 @@ Always do: `docker compose up -d --build`, then open `http://localhost:3400`.
 
 Hints in order: after falling over it comes back so fast that I may never see it down. To get three running I'd have to take out the fixed port and put something in front to take customers, and that belongs to the topic about putting Nginx in front.
 
-Then `docker compose down`.
+Then `docker compose -f compose.yaml -p courts-k8s down`.
 
 Ask before moving on: The time it was deleted, why didn't Docker pick it up?
 

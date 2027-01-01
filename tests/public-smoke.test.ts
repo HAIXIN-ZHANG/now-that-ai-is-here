@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createReleaseMetadata, pagesBasePath } from '../scripts/release-metadata.ts';
-import { smokePublicRelease, validatePublicTarget } from '../scripts/public-smoke.ts';
+import { allowedPassingFaults, smokePublicRelease, validatePublicTarget } from '../scripts/public-smoke.ts';
 import { listeningPort } from '../scripts/static-preview.ts';
 import { volumeTwoProofDownload, volumeTwoProofLabel, volumeTwoProofs } from '../site/content/downloads.ts';
 import { getMessages, localePath } from '../site/config/i18n.ts';
@@ -198,6 +198,7 @@ test('public smoke checks identity, actual routes/assets, approved search in bot
     const routes = 2 + chapters.length + english.length + books.length + practiceRoutes().length + practiceEditions.en.routes().length + sampled;
     assert.equal(result.commit, commit); assert.equal(result.routes, routes); assert.equal(result.assets, 2);
     // Metadata + four PDFs + reading routes + two assets + an index for each edition + actual 404.
+    assert.deepEqual(result.passingFaults, []);
     assert.equal(result.requests, routes + 13 + Number(hasEdition('guide', 'en')) + shelf.length);
     await assert.rejects(smokePublicRelease({ url, commit: 'a'.repeat(40) }), /identity/);
   });
@@ -265,22 +266,43 @@ test('public smoke rejects a release that is wrong, incomplete or out of date', 
   });
 });
 
-test('a server error fails the public smoke even when a second read succeeds, and the report has both reads', async t => {
+test('a server error gets one second read, which must be right in every way', async t => {
   const route = '/zh/practice/', other = 'b'.repeat(40);
-  async function report(change: (page: FixtureResponse, release: FixtureResponse) => void, status: RegExp) {
+  async function report(change: (page: FixtureResponse, release: FixtureResponse) => void, status: RegExp, names = true) {
     let page: FixtureResponse, message = '';
     await fixture(docs => { change(page = docs.get(pagesBasePath + route)!, docs.get(pagesBasePath + '/release.json')!); }, async url => {
       await assert.rejects(smokePublicRelease({ url, commit, secondReadAfter: 5 }), (error: Error) => {
         message = error.message;
         return status.test(message);
       });
-      if (page.failures) assert.ok(message.includes(`Address: ${new URL(url).origin}${pagesBasePath}${route}?release-check=${commit}`), message);
+      if (names && page.failures) assert.ok(message.includes(`Address: ${new URL(url).origin}${pagesBasePath}${route}?release-check=${commit}`), message);
     });
     return { message, reads: page!.reads };
   }
-  await t.test('a passing fault', async () => {
-    const { message, reads } = await report(page => { page.failures = 1; }, /practice\/: unexpected HTTP status 503/);
-    assert.match(message, new RegExp(`First read: HTTP 503, release ${commit}\n.*Second read, .*: HTTP 200, release ${commit}`));
+  const recovering = (count: number): AlterFixture => docs => {
+    for (const { route } of practiceRoutes().slice(0, count)) docs.get(pagesBasePath + route)!.failures = 1;
+  };
+  await t.test('a passing fault is let through and reported', async () => {
+    await fixture(docs => { docs.get(pagesBasePath + route)!.failures = 1; }, async url => {
+      const { passingFaults } = await smokePublicRelease({ url, commit, secondReadAfter: 5 });
+      assert.equal(passingFaults.length, 1);
+      assert.match(passingFaults[0], new RegExp(`practice/: unexpected HTTP status 503\n[^]*First read: HTTP 503, release ${commit}\n.*Second read, .*: HTTP 200, release ${commit}$`));
+    });
+  });
+  await t.test(`${allowedPassingFaults} passing faults are let through, one more is not`, async () => {
+    await fixture(recovering(allowedPassingFaults), async url => {
+      assert.equal((await smokePublicRelease({ url, commit, secondReadAfter: 5 })).passingFaults.length, allowedPassingFaults);
+    });
+    await fixture(recovering(allowedPassingFaults + 1), async url => {
+      await assert.rejects(smokePublicRelease({ url, commit, secondReadAfter: 5 }), new RegExp(`More than ${allowedPassingFaults} addresses gave a server error`));
+    });
+  });
+  await t.test('a page that recovers with the wrong content', async () => {
+    const { reads } = await report(page => { page.failures = 1; page.body = page.body.replace('lang="zh-CN"', 'lang="en"'); }, /practice\/: wrong document language/, false);
+    assert.equal(reads, 2);
+  });
+  await t.test('a page that recovers as missing', async () => {
+    const { reads } = await report(page => { page.failures = 1; page.status = 404; }, /practice\/: unexpected HTTP status 404/, false);
     assert.equal(reads, 2);
   });
   await t.test('a lasting fault', async () => {

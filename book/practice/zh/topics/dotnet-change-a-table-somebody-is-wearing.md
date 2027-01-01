@@ -109,13 +109,7 @@ dotnet ef migrations script --idempotent -o change.sql
 
 ### 起始代码
 
-敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。开一个只给这次练习用的 Postgres：
-
-```bash
-docker run -d --name tailor-db -e POSTGRES_PASSWORD=practice -p 127.0.0.1:55435:5432 postgres:18-alpine
-```
-
-说 `name is already in use` 或者 `port is already allocated` 的，先停下来看看那是不是你的。是你上次开的，敲 `docker start tailor-db` 接着用。不是，就换个名字、换个端口：下面的 `Port` 跟着改，后面每一句里的 `tailor-db` 也都换成你起的名字。
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。
 
 到平时放练习的地方：
 
@@ -129,6 +123,14 @@ dotnet tool install dotnet-ef --version 10.0.16
 ```
 
 已经有 `Tailor` 的，换个名字。最后两句把 `dotnet ef` 装在这个文件夹里，不装到整台电脑上。
+
+开一个只给这次练习用的 Postgres：
+
+```bash
+docker run -d --name tailor-db --cidfile db.cid -e POSTGRES_PASSWORD=practice -p 127.0.0.1:55435:5432 postgres:18-alpine
+```
+
+`db.cid` 里记着这个容器的编号，后面开和收都只认它。隔天回来，敲 `docker start "$(cat db.cid)"` 接着用。说 `name is already in use` 的，这个名字别人占了，不碰它，换一个，后面每一句里的 `tailor-db` 也跟着换。说 `port is already allocated` 的，先敲 `docker rm "$(cat db.cid)"` 和 `rm db.cid`，再换个端口重来，下面的 `Port` 跟着改。
 
 新建 `ShopDb.cs`：
 
@@ -207,11 +209,12 @@ docker exec tailor-db psql -U postgres -d tailor -c 'SELECT * FROM "Customers" O
 二，月底想算算这个月一共做了多少钱的活，现在算不出来。
 ```
 
-全做完了再收掉。先看一眼，名字和端口都是刚才那个，是别人的就别往下敲：
+全做完了再收掉。在这个文件夹里敲，按编号看一眼，是 `tailor-db` 才往下；没有 `db.cid` 的，先别删，弄清是谁的：
 
 ```bash
-docker ps --filter name=tailor-db
-docker rm -f -v tailor-db
+docker inspect -f '{{.Name}}' "$(cat db.cid)"
+docker rm -f -v "$(cat db.cid)"
+rm db.cid
 ```
 
 ### 跳过小题

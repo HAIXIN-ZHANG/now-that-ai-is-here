@@ -93,11 +93,18 @@ Carry on with `docker-signup/airflow`, which you made in the first topic. If you
 Go into `docker-signup/airflow` in a terminal, clear away the last one, and start a clean one:
 
 ```bash
-docker compose down
-docker compose up -d
+docker compose ls -a --filter name=signup-airflow
+docker compose --dry-run -f compose.yaml -p signup-airflow down
 ```
 
-`down` only takes away this set. We didn't give the database anywhere to keep things, so once it's gone it's back to the few made-up rows from the beginning, which is just what we want. Open `http://127.0.0.1:8080`, and go on only when you can see `morning`.
+The second line only says what it would do. In the first, the path should be this folder. In the second, everything should start with `signup-airflow`. If anything's different, stop. If it all matches:
+
+```bash
+docker compose -f compose.yaml -p signup-airflow down
+docker compose -f compose.yaml -p signup-airflow up -d
+```
+
+We didn't give the database anywhere to keep things, so once it's gone it's back to the few made-up rows from the beginning, which is just what we want. Open `http://127.0.0.1:8080`, and go on only when you can see `morning`.
 
 For `dags/morning.py` and `sql/report.sql`, use the ones from “What it looks like when it's done” in the last topic, and leave the retries in. If you didn't do that one, copy those two changes over. Switch it on:
 
@@ -220,7 +227,7 @@ Ask before moving on: Is there one “it worked” that's worth sending?
 
 Listen for: Yes, one a day for the whole run, with how many signups and how much money, sent to whoever reads the report. If a day's missing, they'll come and ask. If you send one for every step, nobody reads any of them.
 
-Tidying up: `docker compose down --rmi local`, which only takes away this set.
+Tidying up: look first with the two lines from the beginning. If they match, `docker compose -f compose.yaml -p signup-airflow down --rmi local`.
 
 ### Quick check answers (for the AI only)
 

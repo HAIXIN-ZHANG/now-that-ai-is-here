@@ -99,7 +99,7 @@ kind get clusters
 kubectl config current-context
 ```
 
-PowerShell 的第一行是 `$env:KUBECONFIG = "$PWD\kubeconfig"`。最后一行要打出 `kind-courts`，不是的，停下来，后面的都别敲。还没有集群的，把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。`kubeconfig` 里有进集群用的凭证，不提交，也不贴给 AI。
+PowerShell 的第一行是 `$env:KUBECONFIG = "$PWD\kubeconfig"`。最后一行要打出 `kind-courts`，不是的，停下来，后面的都别敲。`kind get clusters` 里有 `courts`，这里却打不出来的，那一个不是用这个文件夹建的：不用它，也别删，换个名字另建，后面的 `courts` 和 `kind-courts` 跟着换。两边都没有的，就是还没有集群，把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。`kubeconfig` 里有进集群用的凭证，不提交，也不贴给 AI。
 
 ```yaml
 kind: Cluster

@@ -101,7 +101,7 @@ docker compose ls -a --filter name=signup-airflow
 docker ps --filter publish=8080
 ```
 
-Go on only when both are empty. This downloads the images for Airflow and Postgres. When we looked in December 2026, the one for Airflow was about 300 MB compressed and 1.4 GB unpacked.
+Go on only when both are empty. If there's something there, use another name, in the first line of `compose.yaml` and after every `-p`, and leave what's there alone. This downloads the images for Airflow and Postgres. When we looked in December 2026, the one for Airflow was about 300 MB compressed and 1.4 GB unpacked.
 
 `Dockerfile`, the official image with one package added for talking to Postgres. The address at the end is an official list of versions. Install by the list, and they won't fight with one another:
 
@@ -309,7 +309,7 @@ Ask before moving on: Where should you cut?
 
 Listen for: Wherever you'd want to carry on from after it's broken, cut there. Two pieces of SQL that have to work together or not at all go in one step.
 
-Tidying up: keep it if you're doing the next topic. If you're not, `docker compose down --rmi local` only takes away this set and the image you built yourself.
+Tidying up: keep it if you're doing the next topic. If you're not, run `docker compose ls -a --filter name=signup-airflow` first. If the path is this folder, `docker compose -f compose.yaml -p signup-airflow down --rmi local` takes away this set and the image you built yourself.
 
 ### Quick check answers (for the AI only)
 

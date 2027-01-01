@@ -113,7 +113,7 @@ dotnet new web -n Picnic -f net10.0
 cd Picnic
 ```
 
-已经有 `Picnic` 的，换个名字。
+已经有 `Picnic` 的，换个名字，后面 `Dockerfile` 里的 `Picnic.csproj`、`Picnic.dll` 也跟着换。
 
 `Program.cs` 整个换成：
 
@@ -146,13 +146,23 @@ CMD ["dotnet", "run", "--urls", "http://localhost:8080"]
 bin/
 obj/
 .git/
+*.cid
 ```
+
+先看有没有撞名的：
+
+```bash
+docker images picnic
+docker ps -a --filter name=picnic
+```
+
+两张表都是空的，才往下做。有东西，就把后面的 `picnic` 都换成另一个词，原来的不碰。
 
 做出来，开起来，再去敲门：
 
 ```bash
 docker build -t picnic:one .
-docker run -d --rm --name picnic-try -e Weather__Key=practice-only -p 127.0.0.1:8085:8080 picnic:one
+docker run -d --rm --name picnic-try --cidfile try.cid -e Weather__Key=practice-only -p 127.0.0.1:8085:8080 picnic:one
 curl -i http://127.0.0.1:8085/
 ```
 
@@ -166,17 +176,20 @@ curl -i http://127.0.0.1:8085/
 要换一个来试，先停掉刚才那个：
 
 ```bash
-docker stop picnic-try
+docker stop "$(cat try.cid)"
+rm try.cid
 ```
 
-全做完了，把今天做的镜像收掉。先看一眼，都是 `picnic`：
+`try.cid` 里记着刚开的那个容器的编号，只停它，不会认错。说 `container ID file found` 的，是上一个还没有停。
+
+全做完了，把今天做的镜像收掉。先看一眼，只有 `one` 和 `two`，开头又看过没有别人的，才收：
 
 ```bash
 docker images picnic
 docker rmi picnic:one picnic:two
 ```
 
-说还有容器在用的，先 `docker rm -f picnic-try picnic-nokey`。微软那两个官方镜像还留在电脑上，下次做别的 .NET 练习不用再下载；`docker images` 看得到它们。
+说还有容器在用的，看文件夹里还有没有 `try.cid`、`nokey.cid`，有就是还没收，敲 `docker rm -f "$(cat try.cid)"`，另一个照样。微软那两个官方镜像还留在电脑上，下次做别的 .NET 练习不用再下载；`docker images` 看得到它们。
 
 ### 跳过小题
 
@@ -215,7 +228,7 @@ docker rmi picnic:one picnic:two
 - `docker images picnic`，我这边是 1.35 GB，他那边可能是八九百 MB，记下来，下一步要比。`curl` 会说连不上，或者对方断开了。`docker logs picnic-try` 里却写着已经开门。
 - 提示：① 日志里那个地址，是站在哪里说的？ ② 你站在盒子外面。 ③ `-p` 把门接到了盒子的 8080，可是里面那个人只听自己屋里的声音。
 - 别让他只改成 `0.0.0.0` 就走，下一步一起换掉。
-- 说 `port is already allocated` 的，把 8085 换一个。
+- 说 `port is already allocated` 的，先 `rm try.cid`，再把 8085 换一个。
 
 **第 2 步**
 - 提示：① 编译要用哪一个镜像，跑要用哪一个？ ② 怎么从前一段拿东西？ `COPY --from=`。 ③ 官方镜像已经设好了 8080，不用再写 `--urls`。
@@ -245,9 +258,9 @@ ENTRYPOINT ["dotnet", "Picnic.dll"]
 - 请他把两个 `COPY` 换过来想一想（不用真做）：那就每次都从装包开始。
 
 **第 4 步**
-- `docker run -d --name picnic-nokey picnic:two`，故意不给钥匙，不加 `--rm`，才看得到它怎么走的。等几秒，`docker ps -a --filter name=picnic-nokey`，再 `docker logs picnic-nokey`。
+- `docker run -d --name picnic-nokey --cidfile nokey.cid picnic:two`，故意不给钥匙，不加 `--rm`，才看得到它怎么走的。等几秒，`docker ps -a --filter name=picnic-nokey`，再 `docker logs picnic-nokey`。
 - 两种都有可能。`Exited (134)` 或 `(139)`：倒得干脆。还写着 `Up`，日志却是 `Unhandled exception`：它卡住了，`docker stats --no-stream picnic-nokey` 多半是 100% 左右。两种都算对，说给他听：不能指望崩了就会走。
-- 收掉它：`docker rm -f picnic-nokey`。
+- 收掉它：`docker rm -f "$(cat nokey.cid)"`，再 `rm nokey.cid`。
 - 改 `Program.cs`：
 
 ```csharp
@@ -264,7 +277,7 @@ if (key == "")
 - 参考答案：换版的时候，新的起不来，旧的还在，客人不知道。
 
 **第 5 步**
-- 给钥匙开起来，`docker logs -f picnic-try` 在一个终端看着，另一个 `docker stop picnic-try`。最后几行里有 `Application is shutting down...` 和“要收摊了”。
+- 给钥匙开起来，`docker logs -f picnic-try` 在一个终端看着，另一个 `docker stop "$(cat try.cid)"`，再 `rm try.cid`。最后几行里有 `Application is shutting down...` 和“要收摊了”。
 - 看里面：`docker run --rm --entrypoint ls picnic:two`，有 `Picnic.dll`，没有 `Program.cs`。
 - `appsettings.Development.json` 也在里面。问他：平常里面放没放过不该放的？
 

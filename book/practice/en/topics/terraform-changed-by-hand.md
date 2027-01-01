@@ -111,6 +111,11 @@ resource "docker_image" "node" {
 
 resource "docker_volume" "bookings" {
   name = "courts-hand-bookings"
+
+  labels {
+    label = "practice"
+    value = "kqxtmz"
+  }
 }
 
 resource "docker_container" "web" {
@@ -180,7 +185,7 @@ Docker can be connected to some other computer, and one computer can have two of
 
 If it says “Stop”, don't go on, and don't delete `docker-here.txt` to get past it. Find out first which one you're connected to. It also stops if the folder has an old `terraform.tfstate` and no `docker-here.txt`. That was made with an earlier version of this page. Keep it as it is, start again in a new folder, and copy over what you wrote. Before you destroy the old set, find out which Docker it was made in.
 
-The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-hand` to another word in `main.tf` and everything below, such as `courts-hand2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-hand` to another word in `main.tf` and everything below, such as `courts-hand2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own. That's why the list puts a note on it, in the `labels` block. Before your first apply, change `kqxtmz` to any six letters of your own. Write them in your notes. At the end, that's how you'll know it.
 
 Then run `terraform init` and `terraform apply`, and open `http://localhost:3330/book` once.
 
@@ -191,7 +196,7 @@ docker update --memory 512m --memory-swap 512m --restart unless-stopped courts-h
 docker volume create --label practice=kqxtmz courts-hand-extra
 ```
 
-`--label` sticks a note on it, so that at the end you can tell it was made this time. Before you run it, change `kqxtmz` to any six letters of your own and write them in your notes. Use new ones each time.
+`--label` sticks a note on it, so that at the end you can tell it was made this time. Before you run it, change `kqxtmz` to the same six letters as in the list.
 
 Next morning, in the group chat:
 
@@ -236,7 +241,7 @@ Checking for drift automatically, looking up the activity records in a cloud (th
 
 ### Clean-up
 
-It costs nothing, but the container's still running. In `courts-hand`, run the Docker check from the beginning again. If it doesn't say “Stop” and gives no errors, run `terraform destroy` in the same terminal, check that it lists only the three things made this time, and then type `yes`. It didn't make `courts-hand-extra`, so it won't destroy it. Run `docker volume ls --filter label=practice=your-six-letters` first. If it's in there, it was made this time, so run `docker volume rm courts-hand-extra` yourself. If it isn't, leave it alone. It's done when there's no `courts-hand` in `docker ps -a` or `docker volume ls`.
+It costs nothing, but the container's still running. In `courts-hand`, run the Docker check from the beginning again. If it doesn't say “Stop” and gives no errors, run `docker volume ls --filter label=practice=your-six-letters` in the same terminal. If one of this time's volumes is missing from it, that one wasn't made this time, so stop and don't destroy anything. If you used an earlier version of this page, there's no `labels` block in your list. Then only go on if both tables were empty when you first looked. If they're all there, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. It didn't make `courts-hand-extra`, so it won't destroy it. Run `docker volume ls --filter label=practice=your-six-letters` first. If it's in there, it was made this time, so run `docker volume rm courts-hand-extra` yourself. If it isn't, leave it alone. It's done when there's no `courts-hand` in `docker ps -a` or `docker volume ls`.
 
 ### Tutor notes and answer key (for the AI only)
 

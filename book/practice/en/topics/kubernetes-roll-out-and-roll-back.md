@@ -92,7 +92,7 @@ kind get clusters
 kubectl config current-context
 ```
 
-In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. The last line has to print `kind-courts`. If it doesn't, stop, and don't type anything that comes after. If there's no cluster yet, save the lines below as `kind.yaml`, run `kind create cluster --name courts --config kind.yaml` and then `kubectl wait --for=condition=Ready nodes --all --timeout=90s`. The first time, it downloads an image of over 1 GB. `kubeconfig` holds what's needed to get into the cluster, so don't commit it and don't paste it to an AI.
+In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. The last line has to print `kind-courts`. If it doesn't, stop, and don't type anything that comes after. If `kind get clusters` shows a `courts` and this line still doesn't print it, that one wasn't made from this folder. Don't use it and don't delete it. Make one under another name, and change `courts` in the `kind` commands and `kind-courts` to match. If it's in neither, there's no cluster yet, so save the lines below as `kind.yaml`, run `kind create cluster --name courts --config kind.yaml` and then `kubectl wait --for=condition=Ready nodes --all --timeout=90s`. The first time, it downloads an image of over 1 GB. `kubeconfig` holds what's needed to get into the cluster, so don't commit it and don't paste it to an AI.
 
 ```yaml
 kind: Cluster

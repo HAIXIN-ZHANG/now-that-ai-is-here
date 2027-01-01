@@ -119,6 +119,11 @@ resource "docker_image" "node" {
 
 resource "docker_volume" "bookings" {
   name = "courts-check-bookings"
+
+  labels {
+    label = "practice"
+    value = "kqxtmz"
+  }
 }
 
 resource "docker_container" "web" {
@@ -239,7 +244,7 @@ Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。�
 
 写着“停”的，别往下做，也别删了 `docker-here.txt` 硬过，先弄清现在连的是谁。文件夹里有旧的 `terraform.tfstate`、没有 `docker-here.txt`，也会停：那是照以前的一版做的，留着别动，换个新文件夹从头来，自己写的抄过去；旧的要拆，先弄清当时连的是哪个 Docker。
 
-头一次两张表都是空的，才往下做。报了错，先停下来查。有东西，就把 `main.tf` 和后面的 `courts-check` 都换成另一个词，比如 `courts-check2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
+头一次两张表都是空的，才往下做。报了错，先停下来查。有东西，就把 `main.tf` 和后面的 `courts-check` 都换成另一个词，比如 `courts-check2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。所以单子里给它贴了一张条子，`labels` 那一段。敲第一次 apply 以前，把 `kqxtmz` 换成自己随便按的六个字母。记进笔记，收尾时靠它认。
 
 然后 `terraform init`，`terraform apply`，再 `node ci.mjs`，四样都过了，才开始。
 
@@ -274,7 +279,7 @@ Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。�
 
 ### 清理
 
-不花钱，可是容器还开着。在 `courts-check` 里，先把开头认 Docker 的那一块再敲一遍，没有写“停”，也没有报错，再在同一个终端里敲 `terraform destroy`，看清楚只有这次建的三样，再敲 `yes`。`docker ps -a` 和 `docker volume ls` 里没有 `courts-check` 才算。`plan.out` 也删掉。
+不花钱，可是容器还开着。在 `courts-check` 里，先把开头认 Docker 的那一块再敲一遍，没有写“停”，也没有报错，再在同一个终端里敲 `docker volume ls --filter label=practice=自己那六个字母`，这次的数据卷都在里面，才敲 `terraform destroy`；少了哪一个，那个就不是这次建的，停下来，别拆。照旧稿做的，单子里没有 `labels`，当时看过两张表都是空的，才可以拆。敲了以后，看清楚只有这次建的三样，再敲 `yes`。`docker ps -a` 和 `docker volume ls` 里没有 `courts-check` 才算。`plan.out` 也删掉。
 
 ### 每步怎么带（只给 AI 看）
 

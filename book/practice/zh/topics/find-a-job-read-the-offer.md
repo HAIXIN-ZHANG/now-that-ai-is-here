@@ -3,7 +3,7 @@ name: 看懂一份 offer
 line: 价牌上写着 12,990，后面跟着一颗很小的星星。
 need: 手上有一份 offer，或者想先看看它长什么样；这里讲的是在澳大利亚上班
 time: 约 40 分钟
-out: 一份看过了的 offer，每年到手的算过，要问他们的话写好了
+out: 一份看过了的 offer，工资那一份算过，要问他们的话写好了
 checked: 2027-01-01
 ---
 ## 讲解
@@ -56,7 +56,7 @@ console.log('养老金：', Math.round(quoted - base));
 - **full-time / part-time，permanent。** 长期的。有年假，有病假。
 - **fixed term。** 有到期的那一天。大多数不能超过两年，续的也算在里面，有例外。
 - **casual。** 有活叫你。没有带薪的年假和病假，每个钟头的工钱会高一点，补的就是这个。
-- **contractor，叫你去办 ABN 的。** 这就不是请你上班了，是跟你做买卖。假期、养老金、税，都要另外想。
+- **contractor，叫你去办 ABN 的。** 这就不是请你上班了，是跟你做买卖。带薪的假没有，税要自己留出来。养老金不一定没有，主要是请你这个人来干活的，他们可能还是要交，税务局有一页专门讲。
 
 最后这一种要多看两眼。每天几点到、做什么、用谁的电脑都是他们说了算，又说你是自己做生意的，那就要去问一问了。写在纸上叫什么，不一定就是什么。
 
@@ -132,8 +132,8 @@ Please sign and return by Friday.
 
 - [National Employment Standards](https://www.fairwork.gov.au/employment-conditions/national-employment-standards)、[Fair Work Information Statement](https://www.fairwork.gov.au/employment-conditions/information-statements/fair-work-information-statement)
 - [年假](https://www.fairwork.gov.au/leave/annual-leave)、[病假和照顾家人的假](https://www.fairwork.gov.au/leave/sick-and-carers-leave/paid-sick-and-carers-leave)、[上班的钟头](https://www.fairwork.gov.au/employment-conditions/hours-of-work-breaks-and-rosters/hours-of-work)
-- [定期合同](https://www.fairwork.gov.au/starting-employment/types-of-employees/fixed-term-contract-employees)、[casual](https://www.fairwork.gov.au/starting-employment/types-of-employees/casual-employees)、[contractor](https://www.fairwork.gov.au/find-help-for/independent-contractors)
-- [试用期](https://www.fairwork.gov.au/starting-employment/probation)、[提前通知](https://www.fairwork.gov.au/ending-employment/dismissal)、[谈不谈工资](https://www.fairwork.gov.au/pay-and-wages/pay-secrecy)
+- [定期合同](https://www.fairwork.gov.au/starting-employment/types-of-employees/fixed-term-contract-employees)、[casual](https://www.fairwork.gov.au/starting-employment/types-of-employees/casual-employees)、[contractor](https://www.fairwork.gov.au/find-help-for/independent-contractors)、[contractor 的养老金（税务局）](https://www.ato.gov.au/businesses-and-organisations/super-for-employers/work-out-if-you-have-to-pay-super/super-for-independent-contractors)
+- [试用期](https://www.fairwork.gov.au/starting-employment/probation)、[提前通知](https://www.fairwork.gov.au/tools-and-resources/fact-sheets/minimum-workplace-entitlements/notice-of-termination-and-redundancy-pay)、[谈不谈工资](https://www.fairwork.gov.au/pay-and-wages/pay-secrecy)
 - [养老金的比例（税务局）](https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee)
 
 ### 步骤
@@ -174,7 +174,8 @@ Please sign and return by Friday.
 - 提示：① 哪两行写着“照国家的标准”？那标准是多少，去页面上找。 ② “some work from home by agreement”，跟谁说好？几天？ ③ 不许跟同事说工资那行，去看“谈不谈工资”那一页。
 - 过关前问：“合理的额外钟头”，多少算合理？
 - 参考答案：没有一个数，要看情形，像身体、家里、有没有补钱、这一行平常怎样。可以问一句，上个月组里一般几点走。
-- 参考标记：雇法、年假、通知，底；在家、值班、额外的钟头、写的软件归谁，没说清楚；谈工资那行，多半不作数，现在的规定是可以说也可以不说，看官方页面上的例外。
+- 通知那一行要多看一眼：写着照国家的标准，可是那条标准有例外，定期合同干到期就不用另外通知。中途结束、自己想走，各要提前几天，这一行没有说，要问。
+- 参考标记：年假，底；雇法，写清楚了；通知、在家、值班、额外的钟头、写的软件归谁，没说清楚；谈工资那行，多半不作数，现在的规定是可以说也可以不说，看官方页面上的例外。
 - 软件归公司那行，要问的是：下班以后，用自己的电脑，写跟公司没有关系的东西，算不算。
 
 **第 4 步**

@@ -101,7 +101,7 @@ docker compose ls -a --filter name=signup-airflow
 docker ps --filter publish=8080
 ```
 
-都是空的，才往下做。这次会下载 Airflow 和 Postgres 的镜像，2026 年 12 月看，Airflow 那个压缩后约 300 MB，解开有 1.4 GB。
+都是空的，才往下做。有东西就换个名字，`compose.yaml` 第一行和后面的 `-p` 都跟着换，不碰原来的。这次会下载 Airflow 和 Postgres 的镜像，2026 年 12 月看，Airflow 那个压缩后约 300 MB，解开有 1.4 GB。
 
 `Dockerfile`，官方的镜像，再加上连 Postgres 的那一包。后面那个网址是官方给的一张版本单子，照着装，才不会互相打架：
 
@@ -288,7 +288,7 @@ docker compose exec airflow airflow tasks clear morning -s 2026-03-05T06:00:00 -
 - 提示：① 合起来，和 `morning.sh` 差在哪？ ② 那是不是越碎越好？
 - 过关前问：该在哪儿切开？
 - 参考答案：断了以后，你想从那儿接着跑的地方，就切一刀。两句 SQL 一定要一起成、一起不成的，放在一步里。
-- 收拾：做下一个主题就留着；不做了，`docker compose down --rmi local`，只收这一套和自己做的镜像。
+- 收拾：做下一个主题就留着；不做了，先敲 `docker compose ls -a --filter name=signup-airflow`，路径是自己这个文件夹，再敲 `docker compose -f compose.yaml -p signup-airflow down --rmi local`，这一套和自己做的镜像一起收。
 
 ### 跳过小题的答案（只给 AI 看）
 
