@@ -95,9 +95,10 @@ This set is called `signup-boxed`, which is the first line of `compose.yaml`. Se
 ```bash
 docker compose ls -a --filter name=signup-boxed
 docker volume ls --filter name=signup-boxed
+docker info --format '{{.ID}}'
 ```
 
-Only go on if both tables are empty. If there's something in them, change `signup-boxed` to another name everywhere below. Don't carry on with what's there, and certainly don't delete it.
+Only go on if both tables are empty. If there's something in them, change `signup-boxed` to another name everywhere below. Don't carry on with what's there, and certainly don't delete it. The last line is the ID of this Docker. Write it in your notes, to compare before you take anything down.
 
 It downloads the Python and Postgres images and a few packages, all free. If you've done the Compose topic, you probably have most of them.
 
@@ -322,7 +323,7 @@ First write a line `.env` in `.gitignore`, and then make the `.env`. Make up a n
 POSTGRES_PASSWORD=
 ```
 
-If this terminal still has a variable of the same name, it beats what's in the file. Type `env | cut -d= -f1 | grep -E '^(POSTGRES_PASSWORD|COMPOSE_)'`. It prints only names, not values. Whatever it prints, `unset` them one by one.
+If this terminal still has a variable of the same name, it beats what's in the file. Type `env | cut -d= -f1 | grep -E '^(POSTGRES_PASSWORD|COMPOSE_)'`. It prints only names, not values. Whatever it prints, `unset` them one by one. In every new terminal, type this line and the one for the ID again, and only carry on if there are no names and the ID is the same.
 
 ### Quick checks
 
@@ -392,7 +393,15 @@ Take the `pg_sleep` line out when it's done.
 
 **Step 3**
 
-Before taking it down, look at `docker compose ls -a --filter name=signup-boxed` and see that the path is this folder of mine. Then `docker compose -p signup-boxed down -v`. The `-v` deletes this set's data, and there's nothing worth keeping yet. For checking against: `migrate` goes between `api` and `db`, and the `depends_on` of `api` changes:
+Before taking it down, look at what would go:
+
+```bash
+docker info --format '{{.ID}}'
+docker compose ls -a --filter name=signup-boxed
+docker compose --dry-run -f compose.yaml -p signup-boxed down -v
+```
+
+The ID is the one I wrote down at the start, the path is this folder of mine, and everything the third line lists starts with `signup-boxed`. Only then type the third line again without `--dry-run`. With it, it says `Removed`, but nothing has gone. If one of them is wrong, or there's an error, stop. The `-v` deletes this set's data, and there's nothing worth keeping yet. For checking against: `migrate` goes between `api` and `db`, and the `depends_on` of `api` changes:
 
 ```yaml
   # the last lines of api become
@@ -497,7 +506,7 @@ Ask before moving on: The first thing the tests do is look at the name of the da
 
 Listen for: One day an environment variable's wrong, it connects to the real database, and the first thing it does is delete every course.
 
-To finish, look at `docker compose ls -a --filter name=signup-boxed` once more and see that the path is mine. Then `docker compose -p signup-boxed --profile test down -v --rmi local`. Without `--profile test`, `test-db` gets left behind. Other topics use the Postgres and Python images, so keep those.
+To finish, look first and then delete, as in step 3, with the third line changed to `docker compose --dry-run -f compose.yaml -p signup-boxed --profile test down -v --rmi local`. Without `--profile test`, `test-db` gets left behind. Other topics use the Postgres and Python images, so keep those.
 
 ### Quick check answers (for the AI only)
 
@@ -511,7 +520,7 @@ To finish, look at `docker compose ls -a --filter name=signup-boxed` once more a
 - A changed migration still runs the old way: the image hasn't been built again. `docker compose build` first, or add `--build` to `run`.
 - `service "migrate" didn't complete successfully: exit 1`: the reason is in `docker compose logs migrate`, not here.
 - `condition` says `service_started`: the tables have only begun to change and the API's already open.
-- It keeps saying the password's wrong: the password is set the first time the database starts, so changing `.env` does nothing. For practice, check the path as in step 3, take it down and start again. A real one has to be changed in the database.
+- It keeps saying the password's wrong: the password is set the first time the database starts, so changing `.env` does nothing. For practice, look first as in step 3, take it down and start again. A real one has to be changed in the database.
 - Changing `test_order_stays` so that it ignores the order, to get it green. Ask first whether the order matters to the parents who read the list.
 
 ### Explain it back

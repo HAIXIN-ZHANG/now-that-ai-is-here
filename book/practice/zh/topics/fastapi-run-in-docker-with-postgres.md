@@ -95,9 +95,10 @@ services:
 ```bash
 docker compose ls -a --filter name=signup-boxed
 docker volume ls --filter name=signup-boxed
+docker info --format '{{.ID}}'
 ```
 
-两张表都是空的，才往下做。有东西，就把后面的 `signup-boxed` 都换成别的名字，不接着用，更不删。
+两张表都是空的，才往下做。有东西，就把后面的 `signup-boxed` 都换成别的名字，不接着用，更不删。最后那一串是这个 Docker 的编号，记进笔记，收掉以前要对。
 
 要下载 Python 和 Postgres 的镜像，还有几个包，都不花钱。做过 Compose 那个主题的，多半已经有了。
 
@@ -322,7 +323,7 @@ volumes:
 POSTGRES_PASSWORD=
 ```
 
-终端里要是留着同名的变量，会盖过文件里写的。敲 `env | cut -d= -f1 | grep -E '^(POSTGRES_PASSWORD|COMPOSE_)'`，它只打名字，不打值。打出来的，一个一个 `unset`。
+终端里要是留着同名的变量，会盖过文件里写的。敲 `env | cut -d= -f1 | grep -E '^(POSTGRES_PASSWORD|COMPOSE_)'`，它只打名字，不打值。打出来的，一个一个 `unset`。每开一个新终端，这一句和看编号的那一句都再敲一遍，没有名字，编号也一样，才接着做。
 
 ### 跳过小题
 
@@ -380,7 +381,15 @@ wait
 - 做完把 `pg_sleep` 那一句拿掉。
 
 **第 3 步**
-- 要收掉重来，先看 `docker compose ls -a --filter name=signup-boxed`，路径是自己这个文件夹，再 `docker compose -p signup-boxed down -v`。`-v` 会删掉这一套的数据，现在还没有要留的。
+- 要收掉重来，先看一眼会删掉什么：
+
+```bash
+docker info --format '{{.ID}}'
+docker compose ls -a --filter name=signup-boxed
+docker compose --dry-run -f compose.yaml -p signup-boxed down -v
+```
+
+- 编号和开头记的一样，路径是自己这个文件夹，第三句列的全是 `signup-boxed` 开头的，才把 `--dry-run` 去掉再敲一次。带着它的时候写着 `Removed`，其实什么也没动。有一样不对，或者报了错，就停。`-v` 会删掉这一套的数据，现在还没有要留的。
 - 参考写法，`migrate` 加在 `api` 和 `db` 中间，`api` 的 `depends_on` 换掉：
 
 ```yaml
@@ -479,7 +488,7 @@ docker compose up -d
 - 看镜像里有没有：`docker compose up -d --build`，再 `docker compose exec api pip list`，没有 `pytest`。
 - 过关前问：测试一上来先看库的名字。去掉这一眼，最坏会怎样？
 - 参考答案：哪天环境变量写错了，它连上正式的库，第一件事就是把课程全删掉。
-- 收尾：再看一次 `docker compose ls -a --filter name=signup-boxed`，路径是自己的，再 `docker compose -p signup-boxed --profile test down -v --rmi local`。不加 `--profile test`，`test-db` 会留在那里。Postgres 和 Python 的镜像别的主题还用，留着。
+- 收尾：照第 3 步那样先看再删，第三句换成 `docker compose --dry-run -f compose.yaml -p signup-boxed --profile test down -v --rmi local`。不加 `--profile test`，`test-db` 会留在那里。Postgres 和 Python 的镜像别的主题还用，留着。
 
 ### 跳过小题的答案（只给 AI 看）
 
@@ -493,7 +502,7 @@ docker compose up -d
 - 改了迁移，跑出来还是旧的：镜像没有重做。先 `docker compose build`，或者 `run` 的时候加 `--build`。
 - `service "migrate" didn't complete successfully: exit 1`：看 `docker compose logs migrate`，那里才有原因。
 - 把 `condition` 写成了 `service_started`：改表的刚起步，接口就开门了。
-- 一直说密码不对：密码是数据库第一次开的时候定的，改 `.env` 没有用。练习的，照第 3 步那样先看路径，再收掉重来；正式的要在数据库里改。
+- 一直说密码不对：密码是数据库第一次开的时候定的，改 `.env` 没有用。练习的，照第 3 步那样先看，再收掉重来；正式的要在数据库里改。
 - 为了让测试变绿，把 `test_order_stays` 改成不看顺序。先问一句，家长看到的顺序要不要紧。
 
 ### 讲清楚
