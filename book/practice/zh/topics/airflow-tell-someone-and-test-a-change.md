@@ -90,14 +90,21 @@ with DAG("fishing", schedule="0 9 * * *", start_date=datetime(2026, 2, 1), catch
 
 接着用第一篇里建的 `docker-signup/airflow`。没有做过那一篇的，先去做，今天要用它的 `compose.yaml`、`Dockerfile`、`db` 和 `sql`。
 
-在终端里进到 `docker-signup/airflow`，把上次的收掉，重新开一份干净的：
+在终端里进到 `docker-signup/airflow`，先看一眼会收掉什么：
 
 ```bash
-docker compose down
-docker compose up -d
+docker compose ls -a --filter name=signup-airflow
+docker compose --dry-run -f compose.yaml -p signup-airflow down
 ```
 
-`down` 只收这一套。这一套没有给数据库留地方，收了就回到最开始那几行假数据，正好重来。打开 `http://127.0.0.1:8080`，看得见 `morning`，才往下做。
+第二句只是说说，不动手。第一句列出来的，路径是自己这个文件夹；第二句里的，都是 `signup-airflow` 开头的。有一样不对，就停。都对，再把上次的收掉，重新开一份干净的：
+
+```bash
+docker compose -f compose.yaml -p signup-airflow down
+docker compose -f compose.yaml -p signup-airflow up -d
+```
+
+这一套没有给数据库留地方，收了就回到最开始那几行假数据，正好重来。打开 `http://127.0.0.1:8080`，看得见 `morning`，才往下做。
 
 `dags/morning.py` 和 `sql/report.sql` 用上一个主题“做完的样子”，重试也留着。没有做上一个主题的，把那两处照抄过来。打开开关：
 
@@ -199,7 +206,7 @@ docker compose exec -e AIRFLOW_CONN_SCHOOL=postgresql://postgres@db:5432/school_
 - 提示：① 三步，一天三条，一个月以后谁还看？ ② 他担心的是什么？
 - 过关前问：有没有一条“成功”值得发？
 - 参考答案：有，整条流程一天一条，写着几笔、多少钱，发到看报表的人那里。少了哪天，他会来问。每一步都发，就没有人看了。
-- 收拾：`docker compose down --rmi local`，只收这一套。
+- 收拾：先照开头那两句看一眼，对得上，再敲 `docker compose -f compose.yaml -p signup-airflow down --rmi local`。
 
 ### 跳过小题的答案（只给 AI 看）
 

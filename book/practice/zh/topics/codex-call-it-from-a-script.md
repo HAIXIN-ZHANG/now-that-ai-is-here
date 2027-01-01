@@ -206,7 +206,16 @@ GitHub Actions 怎么写、密钥怎么放、让它在脚本里改代码。
 
 **第 4 步**
 - 先讲：它会有来不了的一天，先演一遍。
-- 必讲：给它一个空的设置文件夹，它就没有登录，也不花用量：`CODEX_HOME=$(mktemp -d) bash explain.sh; echo $?`。这只管这一次，不会动他真的登录。
+- 必讲：不叫真的，找一个假的来顶班，名字也叫 `codex`，一叫就说来不了。这样一点用量也不花：
+
+  ```bash
+  mkdir stand-in
+  printf '#!/bin/sh\nexit 1\n' > stand-in/codex
+  chmod +x stand-in/codex
+  PATH="$PWD/stand-in:$PATH" bash explain.sh; echo $?
+  ```
+
+  最后一句只管这一次，真的那个没有动。先敲 `PATH="$PWD/stand-in:$PATH" command -v codex`，打出来的是 `stand-in` 里那个，再跑。不要用清空设置文件夹的办法来演，终端里要是留着密钥，它照样叫得动，照样收钱。
 - 提示：① 应该看到“说明没写成”，后面是 1。 ② 再把 `fee.mjs` 里的 100 改成 1000。 ③ 再跑一次，看有没有叫它。
 - 过关前问：桌上还留着上一次的 `report.json`。会不会把旧的说明当成新的印出来？
 - 参考答案：这个写法不会，没写成就先结束了。拿掉 `||` 后面那一段就会。

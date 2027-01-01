@@ -153,6 +153,8 @@ CMD ["node", "/srv/app.mjs"]
 `compose.yaml`：
 
 ```yaml
+name: courts-k8s
+
 services:
   web:
     build: .
@@ -243,7 +245,7 @@ YAML 每一格的意思、从浏览器正式进来的路、设定和密码、健
 
 ### 清理
 
-不花钱，可是占内存。先 `kind get clusters` 看清名字，再 `kind delete cluster --name courts`，只删这一个。第 1 步的用 `docker compose down`。最后 `docker ps`，没有 `courts` 开头的就算完。镜像 `courts-web:1` 是这次做的，可以 `docker rmi courts-web:1`。
+不花钱，可是占内存。在 `courts-k8s` 里先敲 `kubectl get nodes`。这个文件夹的 `kubeconfig` 只认当初用它建的那一个，列得出三台，才是自己的，再敲 `kind delete cluster --name courts`；报了错，就别删。第 1 步的用 `docker compose -f compose.yaml -p courts-k8s down`。最后 `docker ps`，这次开的都没有了就算完。开头看过没有 `courts-web` 的，镜像是这次做的，可以 `docker rmi courts-web:1`。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -254,12 +256,13 @@ YAML 每一格的意思、从浏览器正式进来的路、设定和密码、健
 
 **第 1 步**
 - 先讲：换之前，先看清现在这个到底会不会。
+- 先请他敲 `docker compose ls -a --filter name=courts-k8s`、`docker images courts-web`、`kind get clusters`。前两句没有东西，第三句里没有 `courts`，才往下做。有的，把撞上的那个名字换掉，原来的不用，也不删。
 - 必讲：`docker compose up -d --build`，开 `http://localhost:3400`。
   - 倒下：打开 `/crash`，再开首页。它自己回来了，名字还是那一个，`restart: always` 管这个。
   - 删掉：先用 `docker compose ps` 看清名字，再 `docker rm -f` 这一个。没有人补，网页打不开，要再敲一次 `up`。
   - 三份：`docker compose up -d --scale web=3`，第二份就说 `port is already allocated`。
 - 提示：① 倒下以后很快就回来，手慢了看不到它停。 ② 三份想开成，要去掉固定的端口，前面再放一个接客人的，那是“把 Nginx 放在前面”那个主题的事。
-- 做完 `docker compose down`。
+- 做完 `docker compose -f compose.yaml -p courts-k8s down`。
 - 过关前问：被删掉的那次，Docker 为什么不把它扶起来？
 - 参考答案：它管的是程序自己倒下。有人说了删掉，它就当是真的不要了。没有一个地方记着“这里应该有一个”。
 

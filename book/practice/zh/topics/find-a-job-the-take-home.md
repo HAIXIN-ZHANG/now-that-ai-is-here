@@ -154,6 +154,7 @@ checked: 2027-01-01
     const holder = new Map(titles.map((title) => [title, null]));
     return {
       borrow(title, who) {
+        if (!who) return { ok: false, why: '没有写是谁借' };
         if (!holder.has(title)) return { ok: false, why: '没有这本书' };
         if (holder.get(title)) return { ok: false, why: holder.get(title) + ' 借走了' };
         holder.set(title, who);

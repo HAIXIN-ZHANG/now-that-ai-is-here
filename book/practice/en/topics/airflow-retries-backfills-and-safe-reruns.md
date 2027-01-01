@@ -98,11 +98,18 @@ Carry on with `docker-signup/airflow`, which you made in the first topic. If you
 Go into `docker-signup/airflow` in a terminal, clear away the last one, and start a clean one:
 
 ```bash
-docker compose down
-docker compose up -d
+docker compose ls -a --filter name=signup-airflow
+docker compose --dry-run -f compose.yaml -p signup-airflow down
 ```
 
-`down` only takes away this set. We didn't give the database anywhere to keep things, so once it's gone it's back to the few made-up rows from the beginning, which is just what we want. Open `http://127.0.0.1:8080`, and go on only when you can see `morning`.
+The second line only says what it would do. In the first, the path should be this folder. In the second, everything should start with `signup-airflow`. If anything's different, stop. If it all matches:
+
+```bash
+docker compose -f compose.yaml -p signup-airflow down
+docker compose -f compose.yaml -p signup-airflow up -d
+```
+
+We didn't give the database anywhere to keep things, so once it's gone it's back to the few made-up rows from the beginning, which is just what we want. Open `http://127.0.0.1:8080`, and go on only when you can see `morning`.
 
 For `dags/morning.py`, use the one from “What it looks like when it's done” in the last topic, or your own. Fill in the fee for 06 as well, because we don't want to stop for it today:
 

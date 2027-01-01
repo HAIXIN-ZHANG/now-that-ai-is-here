@@ -271,7 +271,7 @@ curl -i --data-binary @poster-3.bin http://127.0.0.1:8080/api/posters
 - 提示：① 有人传一个 5 GB 的，会怎样？ ② 老师真正要的是多大？
 - 过关前问：以后真的要收 20 MB 的呢？
 - 参考答案：改这一个地址的数，应用里的也跟着改，两边写一样的。再大，就别从应用这里过了，让浏览器直接传到存文件的地方。
-- 收拾：`docker compose down`，只收这一套。镜像留着，别的主题还用。
+- 收拾：先敲 `docker compose ls -a --filter name=signup-front`，路径是自己这个文件夹，再敲 `docker compose -f compose.yaml -p signup-front down`。镜像留着，别的主题还用。
 
 ### 跳过小题的答案（只给 AI 看）
 

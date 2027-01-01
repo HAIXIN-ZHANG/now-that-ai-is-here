@@ -115,7 +115,7 @@ DOC-4  我没法照它的话回客人
 
 先敲 `uv --version`；没有的，照[官方安装页](https://docs.astral.sh/uv/getting-started/installation/)装，装好关掉终端，重新打开。再敲 `git --version`，有版本号就行。
 
-**每个主题都从自己的一份项目开始，不用接着上一个做。** 做过上一个的，把原来那份改名叫 `docs-assistant-3` 留着；它的数据库还开着的，在里面敲 `docker compose stop`。到平时放练习的地方，新建 `make_docs_assistant.py`，把下面这段原样存进去：
+**每个主题都从自己的一份项目开始，不用接着上一个做。** 做过上一个的，把原来那份改名叫 `docs-assistant-3` 留着；它的数据库还开着的，在里面照它 README 上“停掉”那一句敲，那句写明了停哪一套。到平时放练习的地方，新建 `make_docs_assistant.py`，把下面这段原样存进去：
 
 ```python
 """造出这个主题要用的项目：小熊搬家公司的文件助手。公司、人和规矩都是编的。"""

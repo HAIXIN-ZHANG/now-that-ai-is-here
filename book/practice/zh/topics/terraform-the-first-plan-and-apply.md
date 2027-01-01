@@ -200,7 +200,7 @@ Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。�
 
 写着“停”的，别往下做，也别删了 `docker-here.txt` 硬过，先弄清现在连的是谁。文件夹里有旧的 `terraform.tfstate`、没有 `docker-here.txt`，也会停：那是照以前的一版做的，留着别动，换个新文件夹从头来，自己写的抄过去；旧的要拆，先弄清当时连的是哪个 Docker。
 
-头一次两张表都是空的，才往下做。报了错，先停下来查。有东西，就把后面的 `courts-test` 都换成另一个词，比如 `courts-test2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。
+头一次两张表都是空的，才往下做。报了错，先停下来查。有东西，就把后面的 `courts-test` 都换成另一个词，比如 `courts-test2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。第 1 步写数据卷的时候，也给它贴一张条子：`labels` 里 `label` 写 `practice`，`value` 写自己随便按的六个字母。记进笔记，收尾时靠它认。
 
 在这个文件夹里敲 `terraform init`。
 
@@ -228,14 +228,14 @@ Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。�
 
 | 步 | 做什么 | 做到算完 |
 |---|---|---|
-| 1 | 在 `main.tf` 里加上数据卷，名字 `courts-test-bookings`。plan，apply，再 plan 一次 | 第二次 plan 说 `No changes`；用 Docker 自己的命令也看得到这个卷 |
+| 1 | 在 `main.tf` 里加上数据卷，名字 `courts-test-bookings`，贴上条子。plan，apply，再 plan 一次 | 第二次 plan 说 `No changes`；用 Docker 自己的命令也看得到这个卷 |
 | 2 | 加上容器 `courts-test-web`，再 plan、apply | plan 说只加一样；浏览器打开 `http://localhost:3300/book` 三次，写着订了 3 次 |
 | 3 | 三处改动，每处先写下你猜它会怎么做，再 plan：内存改成 256；`WHERE` 换几个字；数据卷换名字。前两处可以 apply，第三处只看 | 三处各说得出记号和理由；次数一直是 3；给数据卷加上一句，让它拆不了 |
 | 4 | 提交进 Git，写三句给老唐。再把整套拆掉，照单子搭一遍 | 又打得开了；说得出什么回来了，什么没有 |
 
 ### 清理
 
-不花钱，可是容器还开着。在 `courts-terraform` 里，先把开头认 Docker 的那一块再敲一遍，没有写“停”，也没有报错，再在同一个终端里敲 `terraform destroy`，看清楚它列的只有这次建的三样，再敲 `yes`。写了 `prevent_destroy` 的，它会报错，先把那几行去掉。镜像会留在电脑上。拆完用 `docker ps -a` 和 `docker volume ls` 找一下 `courts-test`，都没有了才算。文件夹可以留着，以后翻看，下一个主题另开一个。
+不花钱，可是容器还开着。在 `courts-terraform` 里，先把开头认 Docker 的那一块再敲一遍，没有写“停”，也没有报错，再在同一个终端里敲 `docker volume ls --filter label=practice=自己那六个字母`，这次的数据卷都在里面，才敲 `terraform destroy`；少了哪一个，那个就不是这次建的，停下来，别拆。照旧稿做的，单子里没有 `labels`，当时看过两张表都是空的，才可以拆。敲了以后，看清楚它列的只有这次建的三样，再敲 `yes`。写了 `prevent_destroy` 的，它会报错，先把那几行去掉。镜像会留在电脑上。拆完用 `docker ps -a` 和 `docker volume ls` 找一下 `courts-test`，都没有了才算。文件夹可以留着，以后翻看，下一个主题另开一个。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -248,7 +248,7 @@ Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。�
 **第 1 步**
 - 先讲：单子写的是要有什么，不是怎么做。
 - 必讲：先 `terraform plan`，再 `terraform apply`。第一次应该是 `2 to add`，一个镜像，一个卷。镜像本来就在电脑上也算加，意思是从现在起归它记着。
-- 该看到：再 plan 是 `No changes`。`docker volume ls` 里有 `courts-test-bookings`。
+- 该看到：再 plan 是 `No changes`。`docker volume ls --filter label=practice=自己那六个字母` 里有 `courts-test-bookings`。没有它，就是接上了别人的，停下来，别拆。
 - 提示：① 一段是 `resource "种类" "小名" { 样子 }`。 ② 说连不上 Docker 的，先看 Docker 开着没有；开着还连不上，把开头认 Docker 的那一块再敲一遍，每个新终端都要敲。 ③ `terraform fmt` 会把空格排整齐。
 - 过关前问：两段换一下前后，会不会有事？
 - 参考答案：不会。先做哪个，它看谁用到了谁，不看写在第几行。
@@ -294,6 +294,11 @@ Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。�
 ```text
 resource "docker_volume" "bookings" {
   name = "courts-test-bookings"
+
+  labels {
+    label = "practice"
+    value = "kqxtmz"
+  }
 
   lifecycle {
     prevent_destroy = true

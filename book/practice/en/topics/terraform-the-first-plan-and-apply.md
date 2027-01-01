@@ -203,7 +203,7 @@ Docker can be connected to some other computer, and one computer can have two of
 
 If it says “Stop”, don't go on, and don't delete `docker-here.txt` to get past it. Find out first which one you're connected to. It also stops if the folder has an old `terraform.tfstate` and no `docker-here.txt`. That was made with an earlier version of this page. Keep it as it is, start again in a new folder, and copy over what you wrote. Before you destroy the old set, find out which Docker it was made in.
 
-The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-test` to another word in everything below, such as `courts-test2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own.
+The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-test` to another word in everything below, such as `courts-test2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own. So in Step 1, when you write the volume, put a note on it too: a `labels` block with `practice` as the `label`, and any six letters of your own as the `value`. Write them in your notes. At the end, that's how you'll know it.
 
 Run `terraform init` in this folder.
 
@@ -236,14 +236,14 @@ The state file that remembers what it built, variables and modules, several peop
 
 | Step | What to do | Evidence |
 |---|---|---|
-| 1 | Add a volume called `courts-test-bookings` to `main.tf`. Plan, apply, then plan again | The second plan says `No changes`, and Docker's own command shows the volume too |
+| 1 | Add a volume called `courts-test-bookings` to `main.tf`, with the note on it. Plan, apply, then plan again | The second plan says `No changes`, and Docker's own command shows the volume too |
 | 2 | Add a container called `courts-test-web`, then plan and apply | The plan says it'll add just one thing. Open `http://localhost:3300/book` in the browser three times and it says 3 bookings |
 | 3 | Make three changes. Before each one, write down what you think it'll do, then plan: memory to 256, different words in `WHERE`, a new name for the volume. You can apply the first two. Only look at the third | You can give the mark and the reason for all three. The count is still 3. You've added a line to the volume so that it can't be destroyed |
 | 4 | Commit it to Git and write three sentences for Lou. Then destroy the whole thing and build it again from the list | It opens again, and you can say what came back and what didn't |
 
 ### Clean-up
 
-It costs nothing, but the container's still running. In `courts-terraform`, run the Docker check from the beginning again. If it doesn't say “Stop” and gives no errors, run `terraform destroy` in the same terminal, check that it lists only the three things made this time, and then type `yes`. If `prevent_destroy` is in there you'll get an error, so take those lines out first. The image stays on the computer. Afterwards look for `courts-test` in `docker ps -a` and `docker volume ls`. It's done when there's nothing left. The folder can stay. It's something to look back at.
+It costs nothing, but the container's still running. In `courts-terraform`, run the Docker check from the beginning again. If it doesn't say “Stop” and gives no errors, run `docker volume ls --filter label=practice=your-six-letters` in the same terminal. If one of this time's volumes is missing from it, that one wasn't made this time, so stop and don't destroy anything. If you used an earlier version of this page, there's no `labels` block in your list. Then only go on if both tables were empty when you first looked. If they're all there, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. If `prevent_destroy` is in there you'll get an error, so take those lines out first. The image stays on the computer. Afterwards look for `courts-test` in `docker ps -a` and `docker volume ls`. It's done when there's nothing left. The folder can stay. It's something to look back at.
 
 ### Tutor notes and answer key (for the AI only)
 
@@ -260,7 +260,7 @@ Say first: the list says what there should be, not how to get there.
 
 Always do `terraform plan` before `terraform apply`. The first time should be `2 to add`, one image and one volume. The image was already on the computer and still counts as an add, because from now on this list keeps track of it.
 
-I should see `No changes` from the next plan, and `courts-test-bookings` in `docker volume ls`.
+I should see `No changes` from the next plan, and `courts-test-bookings` in `docker volume ls --filter label=practice=your-six-letters`. If it isn't in there, it picked up somebody else's. I should stop, and not destroy anything.
 
 Hints in order: a block is `resource "kind" "name on the list" { what it's like }`. If it says it can't connect to Docker, check that Docker's open. If it's open and still won't connect, run the Docker check from the beginning again. Every new terminal needs it. `terraform fmt` lines up the spaces.
 
@@ -329,6 +329,11 @@ Only for checking against. Don't hand it to me. It goes after the beginning I wa
 ```text
 resource "docker_volume" "bookings" {
   name = "courts-test-bookings"
+
+  labels {
+    label = "practice"
+    value = "kqxtmz"
+  }
 
   lifecycle {
     prevent_destroy = true

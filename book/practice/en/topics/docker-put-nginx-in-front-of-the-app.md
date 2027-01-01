@@ -293,7 +293,7 @@ Ask before moving on: And if one day we really do have to take 20 MB?
 
 Listen for: Change the number for this one address, change it in the app too, and write the same in both. If it gets bigger still, don't have it go through the app at all. Let the browser send it straight to wherever the files are kept.
 
-To clear up: `docker compose down`, which only takes this set away. Keep the images, other topics use them.
+To clear up: run `docker compose ls -a --filter name=signup-front` first. If the path is this folder, `docker compose -f compose.yaml -p signup-front down`. Keep the images, other topics use them.
 
 ### Quick check answers (for the AI only)
 

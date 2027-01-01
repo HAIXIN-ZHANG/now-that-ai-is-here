@@ -69,7 +69,8 @@ app.MapGet("/slides", () => "排队十五分钟").RequireAuthorization();
 
 ```csharp
 app.MapGet("/towels/{id}", (int id, ClaimsPrincipal user) =>
-    towels[id].Owner == user.Identity!.Name ? Results.Ok(towels[id]) : Results.NotFound())
+    towels.TryGetValue(id, out var towel) && towel.Owner == user.Identity!.Name
+        ? Results.Ok(towel) : Results.NotFound())
     .RequireAuthorization();
 ```
 
@@ -263,7 +264,7 @@ app.MapGet("/lockers/{number}", (int number, ClaimsPrincipal user) =>
 - 参考：“看柜子现在要登录，只看得到自己的。清柜子只有员工能按。昨天那位先生的事，我们没有记下是谁看过，所以查不出来。”
 - 上线以前还差：真的发带子的地方（Cognito 之类），`user-jwts` 只在自己电脑上用；到期时间；走 HTTPS；日志里不打印 `Authorization`；要不要记谁开过哪个柜子。
 - 最后一条要是他自己想到的，夸一句。
-- 以后真接 Cognito，要知道它的 access token 里没有 `aud`，有的是 `client_id`，得照它的文档另外对。这里只要他知道有这回事。
+- 以后真接 Cognito，要知道它的 access token 里一般没有 `aud`，有的是 `client_id`；要的时候写明了给哪个资源用，才会有 `aud`，得照它的文档另外对。这里只要他知道有这回事。
 
 ### 跳过小题的答案（只给 AI 看）
 

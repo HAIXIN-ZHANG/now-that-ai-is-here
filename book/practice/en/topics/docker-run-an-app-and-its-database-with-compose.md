@@ -354,11 +354,11 @@ Before taking it down to start over, look at these three lists. If I don't recog
 
 ```bash
 docker compose ls -a --filter name=signup-together
-docker compose -p signup-together ps -a
+docker compose -f compose.yaml -p signup-together ps -a
 docker volume ls --filter label=com.docker.compose.project=signup-together
 ```
 
-In the first, the path is my own folder. The second has only `api` and `db`. The third is empty, or has only this set's. Volumes that were never given a name don't show up here, and step 3 deals with those. If I recognise all three, run `docker compose -p signup-together down -v`. `-v` deletes this set's data, and there's nothing to keep yet. Started doesn't mean ready. `healthcheck` asks every so often, and `condition: service_healthy` waits for a yes before starting the app. One way to write it, under `db` and under `api`:
+In the first, the path is my own folder. The second has only `api` and `db`. The third is empty, or has only this set's. Volumes that were never given a name don't show up here, and step 3 deals with those. If I recognise all three, run `docker compose -f compose.yaml -p signup-together down -v`. `-v` deletes this set's data, and there's nothing to keep yet. Started doesn't mean ready. `healthcheck` asks every so often, and `condition: service_healthy` waits for a yes before starting the app. One way to write it, under `db` and under `api`:
 
 ```yaml
 # db
@@ -380,10 +380,10 @@ Listen for: Whatever it was doing at that moment fails. This Python version make
 
 **Step 3**
 
-To sign up, `curl -X POST http://127.0.0.1:8000/courses/3/signups`. A second one gets a 409. Have me guess how many are left in Coding after `docker compose down` and `up`. In this step, before every `down`, see which volume this set is using and write it on the list. After it's down you can't tell whose it was.
+To sign up, `curl -X POST http://127.0.0.1:8000/courses/3/signups`. A second one gets a 409. Have me guess how many are left in Coding after `docker compose -f compose.yaml -p signup-together down` and `up`. In this step, before every `down`, see which volume this set is using and write it on the list. After it's down you can't tell whose it was.
 
 ```bash
-docker inspect -f '{{range .Mounts}}{{.Type}} {{.Name}}{{println}}{{end}}' $(docker compose ps -aq db)
+docker inspect -f '{{range .Mounts}}{{.Type}} {{.Name}}{{println}}{{end}}' $(docker compose -f compose.yaml -p signup-together ps -aq db)
 ```
 
 It's the part after `volume`. One that was never given a name is a long string of letters and numbers. Without a name for the volume, it's a new one each time, and `init.sql` runs from the start. Add two things. Under `db`, a line in `volumes` with `- db-data:/var/lib/postgresql`. At the very bottom, right against the left edge, `volumes:`, and indented under it `db-data:`. Hints in order: there are two `volumes`, one inside `db` and one outside everything. The first time after adding it, it still starts from nothing, so sign up once more, take it down and start it again. `docker volume ls` has a new one, `signup-together_db-data`. Then have me change English to 30 in `init.sql`, run `up` and see that nothing happens. There's already something in the volume, so it doesn't run.
@@ -394,7 +394,7 @@ Listen for: With migration scripts, one change at a time, which keep the data. `
 
 **Step 4**
 
-Run `docker system df` first and write down the four lines. Look at the three lists from step 2 again. If there's something I don't recognise or an error, stop. If I recognise them all, take down my own set with `docker compose -p signup-together down -v --rmi local`. The containers, the network, the volumes with names and the image I built all go. In step 3, the times without a name left volumes behind that nobody has claimed, named with a long string of letters and numbers. `down` doesn't clear those up. Hints in order: which ones are on your list? `docker volume rm` one at a time, with the name from the list. If it says there's no such volume, `down -v` already took it, so cross it off. A volume in `docker volume ls` that wasn't there at the start isn't necessarily from this. Another project may be making some right now. If it isn't on the list, don't delete it. For the cache, only look and don't clear it. The whole computer shares it, `docker builder prune` can't tell which parts are from this, and other projects would have to build again too. If the disk is really short of room, ask me first. If I won't be using the Postgres image again, `docker image rm postgres:18`. If I took the Docker way in “Install Postgres and connect”, keep it, because `signup-pg` still uses it. Don't run `docker system prune -a --volumes` for me. If I want to, explain first that stopped containers, images not in use and volumes without names will all go, other projects' too. On a Mac the disk space may take a while to come back, as the virtual machine's file shrinks slowly.
+Run `docker system df` first and write down the four lines. Look at the three lists from step 2 again. If there's something I don't recognise or an error, stop. If I recognise them all, take down my own set with `docker compose -f compose.yaml -p signup-together down -v --rmi local`. The containers, the network, the volumes with names and the image I built all go. In step 3, the times without a name left volumes behind that nobody has claimed, named with a long string of letters and numbers. `down` doesn't clear those up. Hints in order: which ones are on your list? `docker volume rm` one at a time, with the name from the list. If it says there's no such volume, `down -v` already took it, so cross it off. A volume in `docker volume ls` that wasn't there at the start isn't necessarily from this. Another project may be making some right now. If it isn't on the list, don't delete it. For the cache, only look and don't clear it. The whole computer shares it, `docker builder prune` can't tell which parts are from this, and other projects would have to build again too. If the disk is really short of room, ask me first. If I won't be using the Postgres image again, `docker image rm postgres:18`. If I took the Docker way in “Install Postgres and connect”, keep it, because `signup-pg` still uses it. Don't run `docker system prune -a --volumes` for me. If I want to, explain first that stopped containers, images not in use and volumes without names will all go, other projects' too. On a Mac the disk space may take a while to come back, as the virtual machine's file shrinks slowly.
 
 Ask before moving on: Of the four lines, which are you most careful with?
 

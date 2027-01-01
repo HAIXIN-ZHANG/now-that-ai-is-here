@@ -97,7 +97,7 @@ kind get clusters
 kubectl config current-context
 ```
 
-In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. The last line has to print `kind-courts`. If it doesn't, stop, and don't type anything that comes after. If there's no cluster yet, save the lines below as `kind.yaml`, run `kind create cluster --name courts --config kind.yaml` and then `kubectl wait --for=condition=Ready nodes --all --timeout=90s`. The first time, it downloads an image of over 1 GB. `kubeconfig` holds what's needed to get into the cluster, so don't commit it and don't paste it to an AI.
+In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. The last line has to print `kind-courts`. If it doesn't, stop, and don't type anything that comes after. If `kind get clusters` shows a `courts` and this line still doesn't print it, that one wasn't made from this folder. Don't use it and don't delete it. Make one under another name, and change `courts` in the `kind` commands and `kind-courts` to match. If it's in neither, there's no cluster yet, so save the lines below as `kind.yaml`, run `kind create cluster --name courts --config kind.yaml` and then `kubectl wait --for=condition=Ready nodes --all --timeout=90s`. The first time, it downloads an image of over 1 GB. `kubeconfig` holds what's needed to get into the cluster, so don't commit it and don't paste it to an AI.
 
 ```yaml
 kind: Cluster
@@ -276,7 +276,7 @@ kubectl apply -f db.yaml -f gate.yaml
 
 ### Clean-up
 
-It costs nothing. Check that `kubectl config current-context` is `kind-courts` first, then run `kubectl delete -f gate.yaml -f db.yaml` and `kubectl delete pod visitor --ignore-not-found`. If you're carrying on with this group, keep the cluster. If not, `kind delete cluster --name courts`.
+It costs nothing. Check that `kubectl config current-context` is `kind-courts` first, then run `kubectl delete -f gate.yaml -f db.yaml` and `kubectl delete pod visitor --ignore-not-found`. If you're carrying on with this group, keep the cluster. If not, run `kubectl get nodes` first. The `kubeconfig` in this folder only knows the cluster it was made with, so if it lists three machines, the cluster's yours, and you can run `kind delete cluster --name courts`. If it gives an error, don't delete anything.
 
 ### Tutor notes and answer key (for the AI only)
 
