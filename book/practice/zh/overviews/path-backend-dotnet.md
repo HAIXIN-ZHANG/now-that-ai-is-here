@@ -62,4 +62,4 @@ checked: 2027-01-01
 
 ### 依据
 
-[微软：.NET 是什么](https://learn.microsoft.com/zh-cn/dotnet/core/introduction)、[微软：ASP.NET Core 教程](https://learn.microsoft.com/zh-cn/aspnet/core/tutorials/)、[微软：处理同时修改的冲突](https://learn.microsoft.com/zh-cn/ef/core/saving/concurrency)。每组清单另有自己的官方出处。
+[微软：.NET 是什么](https://learn.microsoft.com/zh-cn/dotnet/core/introduction)、[微软：写一个 Minimal API](https://learn.microsoft.com/zh-cn/aspnet/core/tutorials/min-web-api)、[微软：处理同时修改的冲突](https://learn.microsoft.com/zh-cn/ef/core/saving/concurrency)。每组清单另有自己的官方出处。

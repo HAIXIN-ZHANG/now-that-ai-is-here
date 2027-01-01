@@ -211,7 +211,7 @@ curl -i http://127.0.0.1:5080/rentals -H 'content-type: application/json' -d '{"
 
 ### 依据
 
-[微软：Minimal API 一览](https://learn.microsoft.com/zh-cn/aspnet/core/fundamentals/minimal-apis)、[微软：Minimal API 里的检查](https://learn.microsoft.com/zh-cn/aspnet/core/fundamentals/minimal-apis/validation)、[微软：怎么回答](https://learn.microsoft.com/zh-cn/aspnet/core/fundamentals/minimal-apis/responses)、[微软：用控制器写接口](https://learn.microsoft.com/zh-cn/aspnet/core/web-api/)
+[微软：Minimal API 一览](https://learn.microsoft.com/zh-cn/aspnet/core/fundamentals/minimal-apis)、[微软：Minimal API 里的检查](https://learn.microsoft.com/zh-cn/aspnet/core/fundamentals/validation)、[微软：怎么回答](https://learn.microsoft.com/zh-cn/aspnet/core/fundamentals/minimal-apis/responses)、[微软：用控制器写接口](https://learn.microsoft.com/zh-cn/aspnet/core/web-api/)
 
 ### 步骤
 

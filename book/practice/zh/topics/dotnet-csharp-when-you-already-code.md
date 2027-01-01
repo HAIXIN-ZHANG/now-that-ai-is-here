@@ -208,7 +208,7 @@ class Ticket(string plate, int minutes, string? member)
 
 ### 依据
 
-[微软：数字类型](https://learn.microsoft.com/zh-cn/dotnet/csharp/language-reference/builtin-types/numeric-types)、[微软：record](https://learn.microsoft.com/zh-cn/dotnet/csharp/language-reference/builtin-types/record)、[微软：可能为空的引用](https://learn.microsoft.com/zh-cn/dotnet/csharp/nullable-references)、[微软：写给 JavaScript 开发者的 C#](https://learn.microsoft.com/zh-cn/dotnet/csharp/tour-of-csharp/tips-for-javascript-developers)、[微软：.NET 各版支持到哪天](https://dotnet.microsoft.com/zh-cn/platform/support/policy/dotnet-core)
+[微软：带小数的数字类型](https://learn.microsoft.com/zh-cn/dotnet/csharp/language-reference/builtin-types/floating-point-numeric-types)、[微软：record](https://learn.microsoft.com/zh-cn/dotnet/csharp/language-reference/builtin-types/record)、[微软：可能为空的引用](https://learn.microsoft.com/zh-cn/dotnet/csharp/fundamentals/null-safety/nullable-reference-types)、[微软：写给 JavaScript 开发者的 C#](https://learn.microsoft.com/zh-cn/dotnet/csharp/tour-of-csharp/tips-for-javascript-developers)、[微软：.NET 各版支持到哪天](https://dotnet.microsoft.com/zh-cn/platform/support/policy/dotnet-core)
 
 ### 步骤
 
