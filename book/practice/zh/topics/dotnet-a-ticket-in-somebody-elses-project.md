@@ -91,13 +91,21 @@ diff before.txt after.txt
 
 ### 起始代码
 
-`dotnet --version` 要 10 以上。到平时放练习的地方，把下面一整段贴进终端，它会建一个 `Library` 文件夹，里面就是那个老项目。Windows 上用 Git Bash 贴：
+`dotnet --version` 要 10 以上。到平时放练习的地方：
 
 ```bash
 dotnet new web -n Library -f net10.0 &&
 cd Library &&
-mkdir Controllers Services Repositories Models Helpers &&
-cat > Program.cs <<'EOF'
+mkdir Controllers Services Repositories Models Helpers
+```
+
+说 `Library` 已经有了的，后面的都没有跑，换个名字再来。
+
+下面六个文件就是那个老项目。文件不少，每个都很短，照着路径一个一个建。建的时候先别细看，后面要练的就是从外面找进去。
+
+`Program.cs` 整个换成，这里登记了谁是谁：
+
+```csharp
 using Library.Repositories;
 using Library.Services;
 
@@ -109,68 +117,39 @@ builder.Services.AddScoped<ILoanService, LoanService>();
 var app = builder.Build();
 app.MapControllers();
 app.Run();
-EOF
-cat > Models/Loan.cs <<'EOF'
-namespace Library.Models;
+```
 
-public class Loan
-{
-    public int Id { get; set; }
-    public string Title { get; set; } = "";
-    public DateTime BorrowedOn { get; set; }
-    public DateTime DueOn { get; set; }
-}
+`Controllers/LoansController.cs`：
 
-public class ReturnSlip
-{
-    public string Title { get; set; } = "";
-    public int DaysKept { get; set; }
-    public int DaysLate { get; set; }
-    public decimal Fee { get; set; }
-}
-EOF
-cat > Helpers/DateHelper.cs <<'EOF'
-namespace Library.Helpers;
+```csharp
+using Library.Services;
+using Microsoft.AspNetCore.Mvc;
 
-public static class DateHelper
+namespace Library.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class LoansController : ControllerBase
 {
-    // 2019-04 别动这个，别的地方也在用
-    public static int DaysBetween(DateTime from, DateTime to)
+    private readonly ILoanService _loanService;
+
+    public LoansController(ILoanService loanService)
     {
-        return Math.Max(0, (to.Date - from.Date).Days);
+        _loanService = loanService;
     }
 
-    public static string ToShelfLabel(DateTime d)
+    [HttpPost("{id}/return")]
+    public IActionResult Return(int id, [FromQuery] DateTime on)
     {
-        return d.ToString("yyMM");
+        var slip = _loanService.Return(id, on);
+        return slip == null ? NotFound() : Ok(slip);
     }
 }
-EOF
-cat > Repositories/LoanRepository.cs <<'EOF'
-using Library.Models;
+```
 
-namespace Library.Repositories;
+`Services/LoanService.cs`：
 
-public interface ILoanRepository
-{
-    Loan? Find(int id);
-}
-
-public class LoanRepository : ILoanRepository
-{
-    private readonly List<Loan> _loans = new()
-    {
-        new Loan { Id = 1, Title = "养蜂手册", BorrowedOn = new(2027, 2, 27), DueOn = new(2027, 3, 13) },
-        new Loan { Id = 2, Title = "面包为什么会塌", BorrowedOn = new(2027, 2, 24), DueOn = new(2027, 3, 10) },
-    };
-
-    public Loan? Find(int id)
-    {
-        return _loans.FirstOrDefault(l => l.Id == id);
-    }
-}
-EOF
-cat > Services/LoanService.cs <<'EOF'
+```csharp
 using Library.Helpers;
 using Library.Models;
 using Library.Repositories;
@@ -210,35 +189,76 @@ public class LoanService : ILoanService
         };
     }
 }
-EOF
-cat > Controllers/LoansController.cs <<'EOF'
-using Library.Services;
-using Microsoft.AspNetCore.Mvc;
-
-namespace Library.Controllers;
-
-[ApiController]
-[Route("api/[controller]")]
-public class LoansController : ControllerBase
-{
-    private readonly ILoanService _loanService;
-
-    public LoansController(ILoanService loanService)
-    {
-        _loanService = loanService;
-    }
-
-    [HttpPost("{id}/return")]
-    public IActionResult Return(int id, [FromQuery] DateTime on)
-    {
-        var slip = _loanService.Return(id, on);
-        return slip == null ? NotFound() : Ok(slip);
-    }
-}
-EOF
 ```
 
-说 `Library` 已经有了的，后面的都没有跑，换个地方再贴。
+`Repositories/LoanRepository.cs`，真的项目里这后面是数据库，这里放两本：
+
+```csharp
+using Library.Models;
+
+namespace Library.Repositories;
+
+public interface ILoanRepository
+{
+    Loan? Find(int id);
+}
+
+public class LoanRepository : ILoanRepository
+{
+    private readonly List<Loan> _loans = new()
+    {
+        new Loan { Id = 1, Title = "养蜂手册", BorrowedOn = new(2027, 2, 27), DueOn = new(2027, 3, 13) },
+        new Loan { Id = 2, Title = "面包为什么会塌", BorrowedOn = new(2027, 2, 24), DueOn = new(2027, 3, 10) },
+    };
+
+    public Loan? Find(int id)
+    {
+        return _loans.FirstOrDefault(l => l.Id == id);
+    }
+}
+```
+
+`Models/Loan.cs`，一本借出去的书，和还书时给的小票：
+
+```csharp
+namespace Library.Models;
+
+public class Loan
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public DateTime BorrowedOn { get; set; }
+    public DateTime DueOn { get; set; }
+}
+
+public class ReturnSlip
+{
+    public string Title { get; set; } = "";
+    public int DaysKept { get; set; }
+    public int DaysLate { get; set; }
+    public decimal Fee { get; set; }
+}
+```
+
+`Helpers/DateHelper.cs`：
+
+```csharp
+namespace Library.Helpers;
+
+public static class DateHelper
+{
+    // 2019-04 别动这个，别的地方也在用
+    public static int DaysBetween(DateTime from, DateTime to)
+    {
+        return Math.Max(0, (to.Date - from.Date).Days);
+    }
+
+    public static string ToShelfLabel(DateTime d)
+    {
+        return d.ToString("yyMM");
+    }
+}
+```
 
 开起来，这个终端留着：
 

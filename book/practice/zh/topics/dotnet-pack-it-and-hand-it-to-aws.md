@@ -23,12 +23,14 @@ checked: 2027-01-01
 官方把它们做成了两个镜像，一个 `sdk`，一个 `aspnet`。所以 `Dockerfile` 里常常有两个 `FROM`：
 
 ```dockerfile
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS kitchen
+FROM …/dotnet/sdk:10.0 AS build
 # 在厨房里：拿材料，做好，放进 /out
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM …/dotnet/aspnet:10.0
 # 出门的这一盒：只从厨房端来 /out
 ```
+
+前面省掉的那一截是 `mcr.microsoft.com`，微软自己放镜像的地方。
 
 第二个 `FROM` 一开始，前面那间厨房就留在家里了。最后的镜像里，没有编译器，没有源代码。我这边量过，同一个小程序，连厨房一起背的是 1.35 GB，只带饭团的是 370 MB。你那边的数会不一样，看 Docker 怎么算，差出好几倍是一样的。
 
@@ -110,6 +112,8 @@ return 1;
 dotnet new web -n Picnic -f net10.0
 cd Picnic
 ```
+
+已经有 `Picnic` 的，换个名字。
 
 `Program.cs` 整个换成：
 

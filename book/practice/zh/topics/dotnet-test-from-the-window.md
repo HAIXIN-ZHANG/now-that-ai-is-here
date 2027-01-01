@@ -103,15 +103,18 @@ factory.WithWebHostBuilder(host =>
 `dotnet --version` 要 10 以上。到平时放练习的地方，一个程序，一个测试，放在一起：
 
 ```bash
-mkdir Wheel && cd Wheel
-dotnet new sln -n Wheel
-dotnet new web -n Wheel.Api -f net10.0
-dotnet new xunit -n Wheel.Tests -f net10.0
-dotnet sln add Wheel.Api Wheel.Tests
-dotnet add Wheel.Tests reference Wheel.Api
-dotnet add Wheel.Tests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.16
+mkdir Wheel &&
+cd Wheel &&
+dotnet new sln -n Wheel &&
+dotnet new web -n Wheel.Api -f net10.0 &&
+dotnet new xunit -n Wheel.Tests -f net10.0 &&
+dotnet sln add Wheel.Api Wheel.Tests &&
+dotnet add Wheel.Tests reference Wheel.Api &&
+dotnet add Wheel.Tests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.16 &&
 rm Wheel.Tests/UnitTest1.cs
 ```
+
+说 `Wheel` 已经有了的，后面的都没有跑，换个名字再来。
 
 `Wheel.Api/Program.cs` 整个换成：
 

@@ -151,6 +151,8 @@ cd Repairs
 dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
 ```
 
+已经有 `Repairs` 的，换个名字。
+
 新建 `ShopDb.cs`，这是仓库。今天不用改它：
 
 ```csharp

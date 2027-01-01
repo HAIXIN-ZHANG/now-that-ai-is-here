@@ -122,7 +122,7 @@ dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0.
 dotnet add package Microsoft.Bcl.Cryptography --version 10.0.16
 ```
 
-第三句后面会有一行黄字，`NU1903`，说它顺手带来的一个小包，旧的那版有安全问题。第四句就是点名要修好的那版。
+已经有 `Lockers` 的，换个名字。第三句后面会有一行黄字，`NU1903`，说它顺手带来的一个小包，旧的那版有安全问题。第四句就是点名要修好的那版。
 
 `Program.cs` 整个换成：
 

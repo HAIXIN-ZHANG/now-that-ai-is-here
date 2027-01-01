@@ -126,7 +126,7 @@ dotnet new tool-manifest
 dotnet tool install dotnet-ef --version 10.0.16
 ```
 
-最后两句把 `dotnet ef` 装在这个文件夹里，不装到整台电脑上。
+已经有 `Tailor` 的，换个名字。最后两句把 `dotnet ef` 装在这个文件夹里，不装到整台电脑上。
 
 新建 `ShopDb.cs`：
 
