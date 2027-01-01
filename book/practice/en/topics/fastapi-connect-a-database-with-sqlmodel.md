@@ -299,7 +299,7 @@ Listen for: Somebody else would see the -1 in between and act on it. And if the 
 
 If there's no Postgres on the computer, skip this step and write that on the progress card. Don't install it now. The first topic in the SQL list goes through installing it later.
 
-If I have Postgres.app, or installed it myself on Windows: have it running, open a new terminal in `fastapi-signup`, `source` `pg.sh` once as in the SQL list, then run this. Use a new name and don't touch a database that's already there:
+If I have Postgres.app, or installed it myself on Windows: have it running, open a new terminal in `fastapi-signup`, and `source` `pg.sh` once as in the SQL list. Before making a database, see where it would go. Type `env | cut -d= -f1 | grep -E '^PG(HOSTADDR|SERVICE)'` and `unset` whatever it prints. Then type `psql -c '\conninfo'`. The address should be `localhost`, and the port the one my own Postgres uses, normally `5432`. If it's wrong or can't connect, stop and don't make anything. If it's right, run this. Use a new name and don't touch a database that's already there:
 
 ```bash
 uv add "psycopg[binary]" &&
@@ -309,7 +309,7 @@ export PGDATABASE=fastapi_signup
 
 If it says `already exists`, don't use that name, whether or not it's mine. Choose a new one, change it in both places above and run the whole piece again.
 
-If I use Docker: have the container running, `source` that same `pg.sh` first, and run the piece above. Then in this terminal type `export PGHOST=localhost PGUSER=postgres`, type the password with `read -rs PGPASSWORD`, and then `export PGPASSWORD`. Don't send the password to the AI and don't write it in the code.
+If I use Docker: have the container running, and `source` that same `pg.sh` first. The database is made inside the container, so the place to look is `docker port signup-pg`. To the right of the arrow it should say `127.0.0.1:5432`. If it does, run the piece above. If the port's a different one, also type `export PGPORT=that-number` below. Then in this terminal type `export PGHOST=localhost PGUSER=postgres`, type the password with `read -rs PGPASSWORD`, and then `export PGPASSWORD`. Don't send the password to the AI and don't write it in the code.
 
 Either way, before starting the server, use Python to see where it has connected:
 
@@ -317,7 +317,7 @@ Either way, before starting the server, use Python to see where it has connected
 uv run python -c 'import psycopg; c = psycopg.connect(); print(c.info.host, c.info.port, c.info.dbname, "tables in here:", len(c.execute("SELECT 1 FROM pg_tables WHERE schemaname = current_schema()").fetchall()))'
 ```
 
-Only go on if the name is the database that was just made and there are 0 tables in it. If it can't connect, the name's wrong or there are tables already, stop. There may be more than one Postgres on the computer, with `createdb` going into one and Python connecting to another. When it's all right, start it in the same terminal:
+Only go on if the address and port are the ones I just looked at, the name is the database that was just made, and there are 0 tables in it. If it can't connect, any of those is wrong or there are tables already, stop. There may be more than one Postgres on the computer, with `createdb` going into one and Python connecting to another. When it's all right, start it in the same terminal:
 
 ```bash
 SIGNUPS_DB=postgresql+psycopg:// uv run fastapi dev school.py

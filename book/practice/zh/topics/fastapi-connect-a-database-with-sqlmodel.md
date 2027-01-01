@@ -291,7 +291,7 @@ SQL 本身（另有一组主题）、`Relationship` 和连表、改已经有数�
 
 **第 4 步**
 - 电脑上没有 Postgres 的，这一步跳过，写进进度卡，不要现在去装。以后做 SQL 那一组的第一个主题，会带着装。
-- 装的是 Postgres.app 的，或者 Windows 上自己装好的：开着它，在 `fastapi-signup` 里新开一个终端，像 SQL 那一组那样先 `source` 一次 `pg.sh`，再运行下面这段。名字用新的，别碰已经有的库：
+- 装的是 Postgres.app 的，或者 Windows 上自己装好的：开着它，在 `fastapi-signup` 里新开一个终端，像 SQL 那一组那样先 `source` 一次 `pg.sh`。建库以前，先看会建到哪里：敲 `env | cut -d= -f1 | grep -E '^PG(HOSTADDR|SERVICE)'`，打出来的先 `unset`；再敲 `psql -c '\conninfo'`，地址该是 `localhost`，端口是自己那个 Postgres 的，平常是 `5432`。不对，或者连不上，就停，先不建。对了，再运行下面这段。名字用新的，别碰已经有的库：
 
   ```bash
   uv add "psycopg[binary]" &&
@@ -300,14 +300,14 @@ SQL 本身（另有一组主题）、`Relationship` 和连表、改已经有数�
   ```
 
 - 说 `already exists`，这个名字就不用了，是不是自己的都一样。换一个新的，上面两处一起换，把整段重新跑一遍。
-- 用 Docker 的，容器先开着，也先 `source` 那份 `pg.sh`，再跑上面那段；然后在这个终端里敲 `export PGHOST=localhost PGUSER=postgres`，密码用 `read -rs PGPASSWORD` 现打，再 `export PGPASSWORD`。密码不发给 AI，也不写进代码。
+- 用 Docker 的，容器先开着，也先 `source` 那份 `pg.sh`。它建在容器里，所以看的是 `docker port signup-pg`，箭头右边该是 `127.0.0.1:5432`，对了再跑上面那段；是别的端口，下面多敲一句 `export PGPORT=那个数`。然后在这个终端里敲 `export PGHOST=localhost PGUSER=postgres`，密码用 `read -rs PGPASSWORD` 现打，再 `export PGPASSWORD`。密码不发给 AI，也不写进代码。
 - 两条路都一样，开服务器之前，先用 Python 去看一眼连到了哪里：
 
   ```bash
   uv run python -c 'import psycopg; c = psycopg.connect(); print(c.info.host, c.info.port, c.info.dbname, "里面有几张表：", len(c.execute("SELECT 1 FROM pg_tables WHERE schemaname = current_schema()").fetchall()))'
   ```
 
-- 库名是刚建的那个，里面 0 张表，才往下走。连不上、名字不对，或者已经有表，就先停：电脑上可能不止一个 Postgres，`createdb` 进的是一个，Python 连的是另一个。都对了，在同一个终端里开：
+- 地址和端口跟刚才看的一样，库名是刚建的那个，里面 0 张表，才往下走。连不上、有一样不对，或者已经有表，就先停：电脑上可能不止一个 Postgres，`createdb` 进的是一个，Python 连的是另一个。都对了，在同一个终端里开：
 
   ```bash
   SIGNUPS_DB=postgresql+psycopg:// uv run fastapi dev school.py
