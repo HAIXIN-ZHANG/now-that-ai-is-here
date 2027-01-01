@@ -91,6 +91,8 @@ export const textLink = {
 
 export const uiFont = (size: 'caption' | 'footnote' | 'label' | 'subhead', lineHeight: number, weight = 400) =>
   `${weight} token(fontSizes.ui.${size})/${lineHeight} token(fonts.ui)`;
+/** The same typeface at a size that one page's drawing sets for itself. */
+export const uiAt = (size: string, lineHeight: string, weight = 400) => `${weight} ${size}/${lineHeight} token(fonts.ui)`;
 
 // Every shadow of a control or a surface, by what it stands on. The values are shadow tokens; those below them belong to books and to the slider.
 export const elevation = {
@@ -106,6 +108,8 @@ export const elevation = {
   workPanel: 'inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 28px -16px rgb(20 30 55 / .42)',
   message: '0 0 0 1px token(colors.panel.rim), 0 1px 3px token(colors.panel.rim)',
   standingBook: '0 1px 1px rgb(20 30 50 / .12), 0 18px 36px -16px rgb(20 30 50 / .4)',
+  leaningBook: '-1px 22px 26px -14px rgb(16 24 40 / .6)',
+  ledgeBook: '0 8px 14px -6px rgb(16 24 40 / .48)',
   updateCover: '0 1px 2px rgb(20 30 50 / .2), 0 10px 18px -8px rgb(20 30 50 / .45)',
 } as const;
 

@@ -27,12 +27,13 @@ export function fontCharacters(bytes: Buffer, limit?: number) {
   subsetBytes(bytes, limit);
   let at = 48, before = 0, start = -1;
   for (let i = 0; i < bytes.readUInt16BE(12); i++) {
-    const flags = bytes[at++];
-    assert.ok(flags < 63, 'Transformed or custom font table');
-    if (flags === 0) start = before;
-    let length = 0, byte;
-    do { byte = bytes[at++]; length = length * 128 + (byte & 127); } while (byte & 128);
-    before += length;
+    const flags = bytes[at++], table = flags & 63, version = flags >> 6;
+    assert.ok(table < 63, 'Custom font table');
+    const size = () => { let length = 0, byte; do { byte = bytes[at++]; length = length * 128 + (byte & 127); } while (byte & 128); return length; };
+    if (table === 0) start = before;
+    // Outlines and their index (10 and 11) are stored in a shorter form unless the version is 3, and other tables unless it is 0.
+    const length = size();
+    before += version === (table === 10 || table === 11 ? 3 : 0) ? length : size();
   }
   assert.ok(start >= 0, 'Font has no character table');
   const cmap = brotliDecompressSync(bytes.subarray(at, at + bytes.readUInt32BE(20))).subarray(start);

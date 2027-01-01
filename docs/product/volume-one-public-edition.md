@@ -99,6 +99,7 @@ Decisions are the author’s in 2026 unless noted. Reconstructed dates indicate 
 **Three sections (author, 28 December 2026).** 慢慢读, 动手做 and 随便写 share one design, kept on Figma page “22 · Site / Three sections · Accepted 28 Dec 2026”.
 
 - **Header:** the same on every page except a chapter: the project's name, the sections, search, language and reading settings. It marks the section of the page.
+- **Chinese home page (1 January 2027):** the headline is also the choice. The chosen section's name is large, a blue marble rolls under it, and its banners stand below. Every banner has its own colours, and each section keeps its own letters, serif, sans or brush. Figma page 30. The English home page keeps its earlier design.
 - **Continue strip:** the home page offers one place to go on from, the last one read, in whichever section it is.
 - **Book page:** every book uses one page: cover, title, one line and a start button, then what that book has.
 - **Contents:** one layout for every book. Wide screens add a side list of its parts, where it has them.

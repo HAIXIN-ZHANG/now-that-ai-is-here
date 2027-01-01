@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { bookCatalog, booksIn } from '../site/config/books.ts';
 import { getMessages } from '../site/config/i18n.ts';
 import { homeUpdates } from '../site/content/all-updates.ts';
+import { homeTitles } from '../site/content/home-page.ts';
 import { fontCharacters, headingFontFile, headingFontLimit, shelfFontFile } from '../site/content/heading-font.ts';
 import { practiceDirections, practiceHeadings } from '../site/content/practice-directions.ts';
 import { practiceLists } from '../site/content/practice.ts';
@@ -30,7 +31,7 @@ async function siteTitles() {
   const news = homeUpdates('zh').flatMap(({ section, name }) => section === 'shelf' ? [] : name);
   // Any checklist can be the next update, so a release rarely waits for a new font.
   const checklists = practiceLists.map(({ name }) => name);
-  return [...ownWords, ...openings, ...books, ...practiceDirections().map(({ name }) => name), ...practiceHeadings, ...updates, ...news, ...checklists];
+  return [...ownWords, ...openings, ...books, ...practiceDirections().map(({ name }) => name), ...practiceHeadings, ...updates, ...news, ...checklists, ...homeTitles()];
 }
 
 const missing = (titles: readonly string[], font: ReadonlySet<string>) => titles.filter(title => [...title].some(character => !font.has(character)));

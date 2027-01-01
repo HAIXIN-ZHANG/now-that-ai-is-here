@@ -119,3 +119,26 @@ test('the edge of a search field meets 3:1 on the field and around it, and a cho
     }
   }
 });
+
+test('the Chinese home page keeps its words readable on its own colours and on every paper, light and dark', () => {
+  type Home = Record<string, Record<string, Role>>;
+  const home: Home = panda.semanticTokens.colors.home;
+  const banners = panda.semanticTokens.colors.home.banner as Record<string, { ground: Role; ink: Role }>;
+  for (const mode of ['base', '_dark'] as const) {
+    const colors: Record<string, string> = landingPalette[mode], of = (role: Role) => role.value[mode];
+    const check = (label: string, text: string, ground: string, least = 4.5) => {
+      const ratio = contrast(text, ground);
+      assert.ok(ratio >= least, [mode, label, text, ground, ratio].join(' '));
+    };
+    for (const [name, { ground, ink }] of Object.entries(banners)) check('banner ' + name, of(ink), of(ground));
+    for (const tone of readerTones) {
+      const ground = tone === 'white' ? colors['bg-canvas'] : overrides('tone', tone, mode === '_dark')('bg-canvas');
+      check('a name that is not chosen, ' + tone, of(home.text.tabRest), ground);
+    }
+    for (const text of [colors['fg-default'], of(home.read.muted)]) check('books', text, of(home.read.ground));
+    const accents: Record<string, { fg: { value: string }; fgDark: { value: string } }> = panda.tokens.colors.families;
+    for (const [name, accent] of Object.entries(accents)) check('book link, ' + name, accent[mode === 'base' ? 'fg' : 'fgDark'].value, of(home.read.ground));
+    for (const role of ['muted', 'count', 'link']) check('practice ' + role, of(home.make[role]), of(home.make.ground));
+    check('practice', of(home.text.onColour), of(home.make.ground));
+  }
+});

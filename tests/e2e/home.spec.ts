@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { shelfOpen } from '../../site/config/published.ts';
 import { hasEdition } from '../../site/config/books.ts';
 import { homeUpdates } from '../../site/content/all-updates.ts';
+import { makeBanners, readBanners, writeBanners } from '../../site/content/home-page.ts';
 import { allPlaces } from '../../site/content/practice.ts';
 import { practiceDirections } from '../../site/content/practice-directions.ts';
 import { at, computer, expect, expectReadable, largeText, open, phone, readOn, store, test } from './reader.ts';
@@ -10,14 +11,36 @@ const book = (page: Page, id: string) => page.locator(`#books [data-edition="${i
 
 test('the Chinese home page leads to reading and to practice', { tag: '@smoke' }, async ({ page }) => {
   await open(page, '/zh/');
-  await expect(page.locator('.landing-panel h2')).toHaveText(['慢慢读', '动手做', ...shelfOpen ? ['随便写'] : [], '最近更新']);
-  for (const [word, id] of [['慢慢读', 'read'], ['动手做', 'practice'], ...shelfOpen ? [['随便写', 'shelf']] : []]) {
-    await page.locator('h1').getByRole('link', { name: word }).click();
-    await expect(page).toHaveURL(at('/zh/#' + id));
-    await expectReadable(page.locator(`#${id} h2`));
+  await expect(page.locator('.landing-panel h2')).toHaveText(['慢慢读', '动手做', ...shelfOpen ? ['随便写'] : [], '刚写好的']);
+  await page.locator('.v4-home-sections').getByRole('link', { name: '慢慢读' }).click();
+  await expect(page).toHaveURL(at('/zh/#read'));
+  await expectReadable(page.locator('#read h2'));
+  for (const [id, name, path] of [['practice', '所有清单', '/zh/practice/'], ...shelfOpen ? [['shelf', '去书架看看', '/zh/shelf/']] as const : []] as const) {
+    await open(page, '/zh/');
+    await page.locator('#' + id).getByRole('link', { name }).click();
+    await expect(page).toHaveURL(at(path));
   }
-  await page.locator('#practice').getByRole('link', { name: '所有清单' }).click();
-  await expect(page).toHaveURL(at('/zh/practice/'));
+});
+
+test('the headline chooses the banners, with a finger, a mouse or the arrow keys', { tag: '@safari' }, async ({ page }) => {
+  const sections = [['慢慢读', 'read', readBanners()], ['动手做', 'practice', makeBanners()], ...shelfOpen ? [['随便写', 'shelf', writeBanners()] as const] : []] as const;
+  const shown = page.locator('.home-banners:visible');
+  for (const size of [phone, computer]) {
+    await page.setViewportSize(size);
+    await open(page, '/zh/');
+    await expect(shown).toHaveAttribute('data-of', 'read');
+    await expect(page.locator('.home-tabs label')).toHaveText(sections.map(([name]) => name));
+    for (const [name, id, banners] of sections) {
+      await page.locator('.home-tabs label').filter({ hasText: name }).click();
+      await expect(shown).toHaveAttribute('data-of', id);
+      await expect(shown.locator('a')).toHaveCount(banners.length);
+      for (const [i, { href }] of banners.entries()) await expect(shown.locator('a').nth(i)).toHaveAttribute('href', at(href));
+    }
+    await page.getByRole('radio', { name: '慢慢读' }).press('ArrowRight');
+    await expect(shown).toHaveAttribute('data-of', 'practice');
+    await shown.locator('a').first().click();
+    await expect(page).toHaveURL(at(makeBanners()[0]!.href));
+  }
 });
 
 test('each book opens from the home page, and its cover page opens the first text and the contents', { tag: '@smoke' }, async ({ page }) => {
@@ -60,7 +83,8 @@ test('a pressed cover travels to its book’s page and back', async ({ page }) =
 });
 
 test('the way to the books ends with a reading button in view', async ({ page }) => {
-  for (const [home, name] of [['/zh/', '慢慢读'], ['/', 'Books']] as const) for (const size of [computer, phone]) {
+  // On a phone the Chinese headline does the work of the names in the header, and its first banner leads to a book.
+  for (const [home, name, size] of [['/zh/', '慢慢读', computer], ['/', 'Books', computer], ['/', 'Books', phone]] as const) {
     await page.setViewportSize(size);
     await open(page, home);
     await page.locator('.v4-home-sections').getByRole('link', { name }).click();
@@ -73,7 +97,7 @@ test('a link to a part of the home page shows its title, also with large text', 
   // Every machine draws the site's name in its own font. A wide one once made the header cover the title.
   for (const [size, percent, spacing] of [[phone, 100, 'normal'], [phone, 200, 'normal'], [phone, 200, '.4em'], [computer, 100, 'normal']] as const) {
     await page.setViewportSize(size);
-    for (const id of ['read', 'practice', 'updates']) {
+    for (const id of ['read', 'practice', ...shelfOpen ? ['shelf'] : [], 'updates']) {
       await page.goto('about:blank');
       await open(page, '/zh/');
       await largeText(page, percent);
