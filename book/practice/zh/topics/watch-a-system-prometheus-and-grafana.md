@@ -116,9 +116,10 @@ Grafana 自己什么也不记。它去问 Prometheus，把答案画成线。线�
 ```bash
 env | cut -d= -f1 | grep '^COMPOSE_'
 docker compose ls -a --filter name=courts-prometheus
+docker info --format '{{.ID}}'
 ```
 
-第一句打出来的，一个一个 `unset`，它们会改这一套的名字。那张表是空的，才往下做；有东西，就把第一行换成别的名字，不接着用，更不删。
+第一句打出来的，一个一个 `unset`，它们会改这一套的名字。那张表是空的，才往下做；有东西，就把第一行换成别的名字，不接着用，更不删。最后那一串是这个 Docker 的编号，记进笔记。每开一个新终端，第一句和最后一句都再敲一遍，没有名字，编号也一样，才接着做。
 
 文件夹里放四个文件。
 
@@ -264,7 +265,15 @@ datasources:
 
 ### 清理
 
-不花钱，可是四个容器一直在跑。在 `courts-prometheus` 里敲 `docker compose -p courts-prometheus down -v`，这句会连抄下来的数一起删，只删这一套。开头换过名字的，`-p` 后面也换。镜像会留着，下一个主题还要用 `prom/prometheus`。
+不花钱，可是四个容器一直在跑。在 `courts-prometheus` 里，先看一眼会删掉什么：
+
+```bash
+docker info --format '{{.ID}}'
+docker compose ls -a --filter name=courts-prometheus
+docker compose --dry-run -f compose.yaml -p courts-prometheus down -v
+```
+
+编号和开头记的一样，路径是自己这个文件夹，第三句列的全是 `courts-prometheus` 开头的，才把 `--dry-run` 去掉再敲一次，抄下来的数会一起删。带着它的时候写着 `Removed`，其实什么也没动。有一样不对，或者报了错，就停。开头换过名字的，`-p` 后面也换。镜像会留着，下一个主题还要用 `prom/prometheus`。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -287,7 +296,7 @@ datasources:
   ```
 
 - 该看到：Targets 上一家，UP。`up` 答 1。
-- 提示：① 地址写 `app:3000`，不写 `localhost`，在 Prometheus 那个容器里，`localhost` 是它自己。 ② 设定写错了，它开了马上就停，看 `docker compose logs prometheus`。 ③ 已经建出一个叫 `prometheus.yml` 的文件夹的，先 `docker compose down`，看清是空的，再删掉它。
+- 提示：① 地址写 `app:3000`，不写 `localhost`，在 Prometheus 那个容器里，`localhost` 是它自己。 ② 设定写错了，它开了马上就停，看 `docker compose logs prometheus`。 ③ 已经建出一个叫 `prometheus.yml` 的文件夹的，先 `docker compose -f compose.yaml -p courts-prometheus down`，看清那个文件夹是空的，再删掉它。
 - 过关前问：把 `app` 停掉，`up` 会没有了，还是会变成 0？
 - 参考答案：变成 0，它来过，门没开，也记一笔。试一下，`docker compose stop app`，十秒后再问，看完 `docker compose start app`。
 

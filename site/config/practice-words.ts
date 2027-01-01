@@ -84,7 +84,7 @@ const zh = {
     laptop: { name: '用 AI 写代码', note: '会一点，想用好它', count: (topics: number) => `${topics} 个主题` },
   },
   seePath: '看这份清单',
-  pathLinks: { 'backend-node': '用 Node.js', 'backend-python': '用 Python', data: '做数据', 'full-stack-with-ai': '再加上 AI' } as Record<string, string>,
+  pathLinks: { 'backend-node': '用 Node.js', 'backend-python': '用 Python', 'backend-dotnet': '用 .NET', data: '做数据', 'full-stack-with-ai': '再加上 AI' } as Record<string, string>,
 
   /** The panel on the home page. */
   home: {

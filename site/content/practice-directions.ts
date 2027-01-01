@@ -10,7 +10,7 @@ type Direction = { model: string; name: string; note: string; path: string; unit
 const directions: readonly Direction[] = [
   { model: 'compass', name: '还没想好', note: '从零做出一个网页', path: practiceProject.slug },
   { model: 'web-page', name: '前端', note: '喜欢界面和交互', path: 'frontend' },
-  { model: 'database', name: '后端', note: '喜欢数据和系统', path: 'backend-node', unit: '个基础主题', lists: { 'backend-node': '用 Node.js', 'backend-python': '用 Python', data: '做数据' } },
+  { model: 'database', name: '后端', note: '喜欢数据和系统', path: 'backend-node', unit: '个基础主题', lists: { 'backend-node': '用 Node.js', 'backend-python': '用 Python', 'backend-dotnet': '用 .NET', data: '做数据' } },
   { model: 'layers', name: '全栈', note: '自己做完一个应用', path: 'full-stack', lists: { 'full-stack': '看这份清单', 'full-stack-with-ai': '再加上 AI' } },
   { model: 'chip', name: 'AI 应用', note: '想把 AI 做进产品', path: 'ai-engineer' },
   { model: 'laptop', name: '用 AI 写代码', note: '会一点，想用好它', path: 'coding-with-ai' },

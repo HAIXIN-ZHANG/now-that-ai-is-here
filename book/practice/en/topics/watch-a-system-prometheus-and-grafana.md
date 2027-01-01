@@ -119,9 +119,10 @@ This set is called `courts-prometheus` too, on the first line of `compose.yaml`.
 ```bash
 env | cut -d= -f1 | grep '^COMPOSE_'
 docker compose ls -a --filter name=courts-prometheus
+docker info --format '{{.ID}}'
 ```
 
-`unset` each name the first line prints, as they can rename this set. Only go on if the table's empty. If there's something there, change that first line to another name. Don't carry on with what's there, and don't remove it.
+`unset` each name the first line prints, as they can rename this set. Only go on if the table's empty. If there's something there, change that first line to another name. Don't carry on with what's there, and don't remove it. The last line is the ID of this Docker. Write it in your notes. In every new terminal, type the first and last lines again, and only carry on if there are no names and the ID is the same.
 
 Four files go in the folder.
 
@@ -271,7 +272,15 @@ Alerts (that's the next topic), how to store them for a long time, finding hundr
 
 ### Clean-up
 
-It costs nothing, but four containers keep running. In `courts-prometheus`, run `docker compose -p courts-prometheus down -v`. That deletes the numbers that were collected as well, and only what belongs to this set. If the name was changed at the start, change it after `-p` too. The images stay. The next topic uses `prom/prometheus` again.
+It costs nothing, but four containers keep running. In `courts-prometheus`, look first at what would go:
+
+```bash
+docker info --format '{{.ID}}'
+docker compose ls -a --filter name=courts-prometheus
+docker compose --dry-run -f compose.yaml -p courts-prometheus down -v
+```
+
+The ID is the one written down at the start, the path is this folder, and everything the third line lists starts with `courts-prometheus`. Only then type the third line again without `--dry-run`. The numbers that were collected go too. With `--dry-run` it says `Removed`, but nothing has gone. If one of them is wrong, or there's an error, stop. If the name was changed at the start, change it after `-p` too. The images stay. The next topic uses `prom/prometheus` again.
 
 ### Tutor notes and answer key (for the AI only)
 
@@ -298,7 +307,7 @@ scrape_configs:
 
 I should see: one house in Targets, UP. `up` answers 1.
 
-Hints in order: the address is `app:3000` and not `localhost`. Inside the Prometheus container, `localhost` is itself. If the settings are wrong, it stops as soon as it starts, so look at `docker compose logs prometheus`. If there's already a folder called `prometheus.yml`, run `docker compose down` first, see that it's empty, and then delete it.
+Hints in order: the address is `app:3000` and not `localhost`. Inside the Prometheus container, `localhost` is itself. If the settings are wrong, it stops as soon as it starts, so look at `docker compose logs prometheus`. If there's already a folder called `prometheus.yml`, run `docker compose -f compose.yaml -p courts-prometheus down` first, see that the folder's empty, and then delete it.
 
 Ask before moving on: If you stop `app`, does `up` disappear, or does it turn into 0?
 

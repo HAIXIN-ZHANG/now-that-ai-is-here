@@ -126,11 +126,12 @@ DOC-6  想在我们自己的 AI 工具里搜公司文件
 
 先敲 `uv --version`；没有的，照[官方安装页](https://docs.astral.sh/uv/getting-started/installation/)装，装好关掉终端，重新打开。再敲 `docker version`，看到 `Client` 和 `Server` 两段才行，只有一段，是 Docker Desktop 没打开。
 
-**每个主题都从自己的一份项目开始，不用接着上一个做。** 做过上一个的，把原来那份改名叫 `docs-assistant-5` 留着，在里面敲 `docker compose stop`，让出端口。到平时放练习的地方，新建 `make_docs_assistant.py`，把下面这段原样存进去：
+**每个主题都从自己的一份项目开始，不用接着上一个做。** 做过上一个的，把原来那份改名叫 `docs-assistant-5` 留着；它的数据库还开着的，在里面敲 `docker compose -f compose.yaml -p 名字 stop`，让出端口，`名字` 照 `compose.yaml` 第一行写。到平时放练习的地方，新建 `make_docs_assistant.py`，把下面这段原样存进去：
 
 ```python
 """造出这个主题要用的项目：小熊搬家公司的文件助手。公司、人和规矩都是编的。"""
 import os
+import secrets
 import subprocess
 import sys
 from pathlib import Path
@@ -139,11 +140,14 @@ root = Path("docs-assistant")
 if root.exists():
     sys.exit("这里已经有一个 docs-assistant，什么都没动")
 
+# 这一份自己的记号，项目名和数据库名都带着它，不会和别的撞上
+MARK = secrets.token_hex(3)
+
 
 def put(name, text):
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text.lstrip("\n"), encoding="utf-8", newline="\n")
+    path.write_text(text.lstrip("\n").replace("%MARK%", MARK), encoding="utf-8", newline="\n")
 
 
 def git(*args, **env):
@@ -171,13 +175,20 @@ put("README.md", r'''
 
 1. uv sync
 2. cp .env.example .env
-3. docker compose up -d --wait
+3. docker compose -f compose.yaml -p docs-assistant-6-%MARK% up -d --wait
 4. uv run python -m app.load（文件或 access.toml 改过，再跑一次）
 5. uv run python -m app.mcp_server，开在 http://127.0.0.1:8001/mcp
 6. 另开一个终端：uv run try_it.py 加班怎么算
 
 这一份是缩小的：只有搜索，表由 load 每次重建。
 pretend_login.py 假装是公司的统一登录，只在练习里用。
+
+下面几句只认这一份，在这个文件夹里敲：
+
+看表：docker compose -f compose.yaml -p docs-assistant-6-%MARK% exec db psql -U postgres docs_%MARK%
+停掉：docker compose -f compose.yaml -p docs-assistant-6-%MARK% stop
+全删以前先看：docker compose --dry-run -f compose.yaml -p docs-assistant-6-%MARK% down -v
+它只说会删什么，不动手。每一行都带着 %MARK%，才去掉 --dry-run 再敲一次。有别的，或者一行也没有，就停。
 ''')
 put("pyproject.toml", r'''
 [project]
@@ -205,20 +216,20 @@ __pycache__/
 .env
 keys/
 ''')
-put(".env.example", "DATABASE_URL=postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs\n")
+put(".env.example", "DATABASE_URL=postgresql+psycopg://postgres:practice@127.0.0.1:55432/docs_%MARK%\n")
 put("compose.yaml", r'''
-name: docs-assistant-6
+name: docs-assistant-6-%MARK%
 
 services:
   db:
     image: pgvector/pgvector:pg18
     environment:
       POSTGRES_PASSWORD: practice
-      POSTGRES_DB: docs
+      POSTGRES_DB: docs_%MARK%
     ports: ["127.0.0.1:55432:5432"]
     volumes: ["db:/var/lib/postgresql"]
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "docs"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "docs_%MARK%"]
       interval: 1s
       retries: 30
 volumes:
@@ -260,15 +271,30 @@ put("files/工资说明.txt", r'''
 ''')
 put("app/__init__.py", "")
 put("app/settings.py", r'''
+import os
+
 from dotenv import dotenv_values
 from pydantic import SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL, make_url
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", hide_input_in_errors=True)
 
     database_url: SecretStr
+
+
+def local_address(address: str) -> URL:
+    """只认这台电脑上的练习库。地址后面多带一截，或者终端里留着这几个变量，真正连到的会是别处。"""
+    left = [name for name in ("PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE") if name in os.environ]
+    if left:
+        raise SystemExit(f"先不开。终端里留着 {'、'.join(left)}，先 unset 再来。")
+    url = make_url(address)
+    at_home = url.host in ("127.0.0.1", "localhost") and url.port
+    if url.drivername != "postgresql+psycopg" or not at_home or url.query:
+        raise SystemExit("先不开。数据库的地址只能是 postgresql+psycopg://…@127.0.0.1:端口/库名，后面不带别的。")
+    return url
 
 
 def load_settings() -> Settings:
@@ -279,6 +305,7 @@ def load_settings() -> Settings:
     # 终端里留着的同名变量会盖过 .env，指到的可能是别人的数据库
     if settings.database_url.get_secret_value() != dotenv_values(".env").get("DATABASE_URL"):
         raise SystemExit("先不开。DATABASE_URL 不是 .env 里写的那个，是终端里留着的。\n敲 unset DATABASE_URL 再来。还没有 .env 的，先 cp .env.example .env。")
+    local_address(settings.database_url.get_secret_value())
     return settings
 ''')
 put("app/db.py", r'''
@@ -418,8 +445,7 @@ def check_it_is_ours(db: Connection) -> None:
     if tables and mark != MARK:
         raise SystemExit(
             f"没有动。{db.engine.url} 里已经有表了，看不出是这个练习装的。\n"
-            "看看 .env 里的 DATABASE_URL 指到哪里。\n"
-            "真的是这个练习以前留下的，敲 docker compose -p docs-assistant-6 down -v，再从头开起来。\n开头换过名字的，-p 后面也换。"
+            "看看 .env 里的库名，和 compose.yaml 里的是不是同一个。对不上就先停下来查，什么也别删。"
         )
 
 
@@ -563,25 +589,24 @@ git("tag", "start")
 print("好了，进去看看：cd docs-assistant")
 ```
 
-这一套起名叫 `docs-assistant-6`，数据库的卷也跟着它起名。终端里留着的变量，会盖过文件里写的，也不说。开之前先看一遍：
+这一份带着自己的记号，六个随便编的字母和数字，项目名和数据库名里都有，像 `docs-assistant-6-3fa9c1`、`docs_3fa9c1`。端口上开着的要是别的数据库，里面没有这个名字，程序连不上，也就不会动到它。以前造过这个主题的，旧脚本里没有这几道检查：用上面这份盖掉它，旧项目改个名留着，再造一份新的。自己写的代码抄过来，`.env`、`compose.yaml` 和 `tests/conftest.py` 用新的。
+
+终端里留着的变量，会盖过文件里写的，也不说。先看一眼，每开一个新终端都再看一次：
 
 ```bash
-env | cut -d= -f1 | grep -E '^(DATABASE_URL|TEST_DATABASE_URL|COMPOSE_)'
-docker compose ls -a --filter name=docs-assistant-6
-docker volume ls --filter name=docs-assistant-6
+env | cut -d= -f1 | grep -E '^(DATABASE_URL|TEST_DATABASE_URL|COMPOSE_|PGHOSTADDR|PGSERVICE)'
 ```
 
-第一句只打名字，不打值。打出来的，一个一个 `unset`，每开一个新终端都再查一次。后两张表都是空的，才往下做；报了错，先停下来查。有东西，就把 `make_docs_assistant.py` 里的 `name: docs-assistant-6` 换成别的名字，换好再看一遍，不接着用，更不删。
+它只打名字，不打值。打出来的，一个一个 `unset`，什么都不打了才往下做。
 
-运行 `uv run make_docs_assistant.py`，再进去开起来：
+运行 `uv run make_docs_assistant.py`，再进去看说明：
 
 ```bash
 cd docs-assistant
-uv sync
-cp .env.example .env
-docker compose up -d --wait
-uv run python -m app.load
+cat README.md
 ```
+
+照里面的，从第 1 句敲到第 4 句，一次一句，编号和括号里的说明不用敲。第 3 句是开数据库，它报了错，就停下来先弄好，后面的都别敲。
 
 第一次要下载几个包和一个数据库镜像，镜像约 700 MB，都不花钱。
 
@@ -621,7 +646,7 @@ MCP 从头学（看“自己写一个 MCP server”）、JWT 从头学（看“J
 
 ### 清理
 
-- 停掉服务，敲 `docker compose down`。整个不要了，敲 `docker compose -p docs-assistant-6 down -v`，只删这一套自己的数据库，开头换过名字的，`-p` 后面也换；`keys` 文件夹跟着项目一起删。
+- 停掉服务、整个不要了，都用 `README.md` 最后那几句，它们只认这一份。全删以前先敲带 `--dry-run` 的那句，它写着 `Removed`，其实什么也没动。每一行都带着自己的记号，才去掉 `--dry-run` 再敲一次。有别的，或者一行也没有，就停：多半是连到另一个 Docker 去了。`keys` 文件夹跟着项目一起删。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -684,12 +709,15 @@ MCP 从头学（看“自己写一个 MCP server”）、JWT 从头学（看“J
 
 ### 做完的样子（只给 AI 看）
 
-只用来对照，不直接给对方。`.env.example` 多三行：`LOGIN_ISSUER=https://login.bear.example`、`LOGIN_PUBLIC_KEY=keys/public.pem`、`MCP_URL=http://127.0.0.1:8001/mcp`。`app/settings.py` 上半截（`load_settings` 不变）：
+只用来对照，不直接给对方。`.env.example` 多三行：`LOGIN_ISSUER=https://login.bear.example`、`LOGIN_PUBLIC_KEY=keys/public.pem`、`MCP_URL=http://127.0.0.1:8001/mcp`。`app/settings.py` 上半截（下面两个函数不变）：
 
 ```python
+import os
+
 from dotenv import dotenv_values
 from pydantic import FilePath, HttpUrl, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL, make_url
 
 
 class Settings(BaseSettings):
@@ -796,26 +824,23 @@ import httpx2
 import jwt
 import pytest
 import uvicorn
+from dotenv import dotenv_values
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
-from sqlalchemy import create_engine, make_url, text
+from sqlalchemy import create_engine, text
 
 from app.load import load
 from app.mcp_server import create_server
-from app.settings import Settings
+from app.settings import Settings, local_address
 from pretend_login import ISSUER, make_keys, sign_in
 
 PORT = 8765
 HERE = f"http://127.0.0.1:{PORT}/mcp"
 # 只借这个地址连上去。库每次新建一个，名字随机，原来有的一个也不碰
-SERVER = make_url(
-    os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres:practice@127.0.0.1:55432/postgres")
-)
+SERVER = local_address(os.environ.get("TEST_DATABASE_URL") or dotenv_values(".env")["DATABASE_URL"])
 
 
 def on_server(words: str) -> None:
-    if SERVER.host not in ("127.0.0.1", "localhost"):
-        pytest.exit("没有动。TEST_DATABASE_URL 指到的不是这台电脑，先看清是哪里。", returncode=2)
     with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as db:
         db.execute(text(words))
 
@@ -919,7 +944,8 @@ def test_leaving_a_group_works_before_the_token_runs_out(keys, engine):
 - 网址一边写 `localhost`，一边写 `127.0.0.1`，或者多一个斜杠，好的 token 也进不来。
 - 说 `LOGIN_PUBLIC_KEY … Path does not point to a file`：还没有跑过一次 `pretend_login.py`。
 - 把 `keys` 提交进了 Git。这一对是练习用的，删掉重造就行；真的私钥进过 Git，就当已经丢了，要换。
-- 说 `port is already allocated`：别的主题的数据库还开着，到那个文件夹里 `docker compose stop`。
+- 说 `port is already allocated`：别的主题的数据库还开着，照开头说的那句，到那个文件夹里停掉它。
+- 说 `database "docs_…" does not exist`：端口上开着的不是这一份，多半是自己的没有开成。什么都没被动过，先回去看 README 第 3 句报了什么错。
 
 ### 讲清楚
 
