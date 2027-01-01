@@ -73,7 +73,7 @@ const accentRoles = (value: string) => roles({ 'accent-default': value, 'fg-link
 const dark = (selector: string) => '[data-theme="dark"] ' + selector;
 
 // What stands on white panels: the home page, the shelf, the practice page, the end of a topic's page, and the search window over any page.
-const panelPages = ':is(.landing-page, .shelf-page, .practice-index, .topic-after, .search-dialog)';
+const panelPages = ':is(.landing-page, .home-page, .shelf-page, .practice-index, .topic-after, .search-dialog)';
 
 export const readerPaletteCss = {
   // Reader and series pages share one paper palette, including cross-tab changes.

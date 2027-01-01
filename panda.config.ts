@@ -19,6 +19,7 @@ import {
   landingHeader, readingRestart, resumeCard, volumeMapLink, volumePage,
 } from './panda/entrance-recipes.ts';
 import { bookPage, otherBooks } from './panda/book-recipes.ts';
+import { homePage } from './panda/home-recipes.ts';
 import { landingPage } from './panda/landing-recipes.ts';
 import { updatesPage } from './panda/updates-recipes.ts';
 import { bookCover, homeShelf, shelfBook, shelfPage, shelfSheet } from './panda/shelf-recipes.ts';
@@ -73,7 +74,7 @@ export default defineConfig({
         },
         'check-box-fill': { from: { scale: '.96' }, '40%': { scale: '1.08' }, to: { scale: '1' } },
         'tick-draw': { from: { maskSize: '0% 100%' }, to: { maskSize: '100% 100%' } },
-        'line-drawn': { to: { backgroundSize: '100% 3px' } },
+        'banner-in': { from: { opacity: 0, transform: 'translateX(64px)' } },
         'field-arrive': { from: { opacity: 0, transform: 'translateY(6px)' } },
         'copied-tick': { from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } },
         'row-ticked': { '0%, 60%': { background: 'color-mix(in srgb, token(colors.accent.default) 8%, transparent)' } },
@@ -97,7 +98,7 @@ export default defineConfig({
       recipes: {
         chapterEdition, chineseDestinations, editionReference, footerTrigger,
         glossaryCard, glossaryWord, queueFigure, seriesFooter, seriesPage, updateLog, updateNotice,
-        bookCover, homeShelf, shelfBook, shelfPage, shelfSheet, bookPage, otherBooks, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
+        bookCover, homePage, homeShelf, shelfBook, shelfPage, shelfSheet, bookPage, otherBooks, landingHeader, landingPage, readingRestart, resumeCard, volumeMapLink, volumePage,
         chapterFigure, figureOriginal, missingPage, passageCopy, passageMenu, passageStatus,
         readerReport, routeProgress, routeStatus, studyRoutes,
         searchDialog, sectionLinks, readingNavigation, practiceIndex, practicePage, practicePanel, practiceTopic,

@@ -1,15 +1,15 @@
 import { localePath, type Locale } from '../../config/i18n.ts';
 import { published } from '../../config/published.ts';
 import { shelfIsOpen } from '../../config/shelf-open.ts';
-import { shelfName } from '../../config/shelf-section.ts';
 import { sectionName } from '../../config/site-sections.ts';
 import { site } from '../../config/site.ts';
 import { englishPractice } from '../../config/practice-words.ts';
-import { allPlaces, howToUsePath, practiceEditions } from '../../content/practice.ts';
+import { practiceEditions } from '../../content/practice.ts';
 import { placePictures, practiceDirections } from '../../content/practice-directions.ts';
 import { homeData } from '../../content/structured-data.ts';
 import { landingPage } from '../../styled-system/recipes/landing-page.js';
 import { BookChoiceAnchor } from '../book-choice-anchor.tsx';
+import { ChineseHome } from '../home/chinese-home.tsx';
 import { MovedAnchor } from '../moved-anchor.tsx';
 import { PracticePicture } from '../practice/practice-picture.tsx';
 import { ReaderLandingHeader } from '../reader-landing-header.tsx';
@@ -27,23 +27,10 @@ import { ReadingShelf } from './reading-shelf.tsx';
 import { ShelfPanel } from './shelf-panel.tsx';
 import { TextLink } from '../ui/text-link.tsx';
 
-// Runs before the first paint. The lines are drawn once in a browser tab, and then the ordinary underlines take over.
-const drawLines = `(h=>{try{if(sessionStorage.getItem('vctw.home.drawn')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;sessionStorage.setItem('vctw.home.drawn','1')}catch{return}
-h.dataset.draw='';h.addEventListener('animationend',e=>{if(e.target===[...h.querySelectorAll('a')].pop())delete h.dataset.draw})})(document.currentScript.previousElementSibling)`;
-function ChineseOpening() {
-  return <><h1><span>既然 AI 已经来了，</span><span><a href="#read">慢慢读</a>，<a href="#practice">动手做</a>{shelfIsOpen && <>，<a href="#shelf">{shelfName.zh}</a></>}。</span></h1><script dangerouslySetInnerHTML={{ __html: drawLines }} /></>;
-}
 function EnglishOpening() {
   return <><h1>{site.name.en}</h1><p>On software, work, and everyday life.</p></>;
 }
 
-function ChinesePractice({ places }: { places: ReturnType<typeof allPlaces> }) {
-  return <LandingPanel id="practice" title="动手做" line={<><span>挑一个方向，</span><span>让你的 AI 带着你做。</span></>}>
-    <ul className="landing-directions">{practiceDirections().map(direction =>
-      <li key={direction.href} data-arrive=""><DirectionLink {...direction} /></li>)}</ul>
-    <PracticeNextStep places={places} guide={howToUsePath} />
-  </LandingPanel>;
-}
 function EnglishPractice() {
   const edition = practiceEditions.en;
   if (edition.open) {
@@ -65,31 +52,29 @@ function EnglishPractice() {
   </LandingPanel>;
 }
 
-/** The front page in either language: the sections, one place to go on from, and what is new. Accepted Figma frames 1282:662 and 1295:4764. */
-export async function LandingPage({ locale }: { locale: Locale }) {
-  const zh = locale === 'zh';
-  const books = await shelfItems(locale), places = practiceEditions[locale].allPlaces();
-  return <SeriesPage className={landingPage()} locale={locale}>
-    <CoverPassage locale={locale} />
-    <StructuredData data={homeData(locale)} />
-    <MovedAnchor locale={locale} />
+/** The front page in English: the sections, one place to go on from, and what is new. Accepted Figma frame 1295:4764. */
+async function EnglishHome() {
+  const books = await shelfItems('en'), { open, allPlaces } = practiceEditions.en, places = allPlaces();
+  return <SeriesPage className={landingPage()} locale="en">
+    <CoverPassage locale="en" />
+    <StructuredData data={homeData('en')} />
+    <MovedAnchor locale="en" />
     <BookChoiceAnchor />
-    <ReaderLandingHeader locale={locale} section={null} language={localePath(zh ? 'en' : 'zh')} />
+    <ReaderLandingHeader locale="en" section={null} language={localePath('zh')} />
     <div className="landing-body">
       <section className="landing-opening">
-        {zh ? <ChineseOpening /> : <EnglishOpening />}
-        <ContinueStrip locale={locale} books={books} practice={practiceEditions[locale].open ? { places, pictures: placePictures(places, locale) } : undefined} />
+        <EnglishOpening />
+        <ContinueStrip locale="en" books={books} practice={open ? { places, pictures: placePictures(places, 'en') } : undefined} />
       </section>
       <ArrivingSections>
-        <LandingPanel id="read" title={sectionName('books', locale)} line={zh && <><span>三本书，</span><span>聊软件、工作和下班后的日子。</span></>}>
-          <ReadingShelf items={books} locale={locale} />
-        </LandingPanel>
-        {zh ? <ChinesePractice places={places} /> : <EnglishPractice />}
-        {shelfIsOpen && <ShelfPanel locale={locale} />}
-        <LandingPanel id="updates" title={zh ? '最近更新' : 'Latest updates'} line={zh && '新写的、改过的，都记在这里。'}>
-          <LatestUpdates locale={locale} />
-        </LandingPanel>
+        <LandingPanel id="read" title={sectionName('books', 'en')}><ReadingShelf items={books} /></LandingPanel>
+        <EnglishPractice />
+        {shelfIsOpen && <ShelfPanel />}
+        <LandingPanel id="updates" title="Latest updates"><LatestUpdates /></LandingPanel>
       </ArrivingSections>
     </div>
   </SeriesPage>;
 }
+
+/** The Chinese page has a design of its own since 1 January 2027. */
+export const LandingPage = ({ locale }: { locale: Locale }) => locale === 'zh' ? <ChineseHome /> : <EnglishHome />;

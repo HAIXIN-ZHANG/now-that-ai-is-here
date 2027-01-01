@@ -558,6 +558,33 @@ export const semanticTokens = defineSemanticTokens({
       "raised": dayNight('#ffffff', '#2b3443'),
       "lift": dayNight('#18306447', '#00000080')
     },
+    // The Chinese home page. Names and values come from the Figma collection “Site / Home”. Its other words use fg, which follows the reader's paper and accent. A banner keeps its own two colours.
+    "home": {
+      "text": {
+        "tabRest": dayNight('#56647d', '#93a0b6'), "onColour": dayNight('#ffffff', '#ffffff')
+      },
+      "line": { "day": dayNight('#d5ddea', '#39424f') },
+      "read": { "ground": dayNight('#f4efe2', '#1e1b16'), "muted": dayNight('#5f5a4c', '#b0a690') },
+      "make": {
+        "ground": dayNight('#14213f', '#1b2745'), "muted": dayNight('#b9c7e6', '#b9c7e6'), "count": dayNight('#9dbcf7', '#9dbcf7'),
+        "link": dayNight('#b9cdfb', '#b9cdfb'), "line": dayNight('#ffffff2b', '#ffffff2b')
+      },
+      "write": { "ledge": dayNight('#c9d4e4', '#2f3a4c') },
+      "marble": { "lit": dayNight('#b4ceff', '#b4ceff'), "body": dayNight('#3f78ea', '#3f78ea'), "shade": dayNight('#1a49b4', '#1a49b4') },
+      "banner": {
+        "life": { "ground": dayNight('#cc3a20', '#b5331c'), "ink": dayNight('#ffffff', '#ffffff') },
+        "work": { "ground": dayNight('#1f4d3f', '#1f4d3f'), "ink": dayNight('#f6f0de', '#f6f0de') },
+        "guide": { "ground": dayNight('#e0a83c', '#c08c2b'), "ink": dayNight('#33240a', '#33240a') },
+        "first": { "ground": dayNight('#bcd2ff', '#22386e'), "ink": dayNight('#12285c', '#dbe6ff') },
+        "aiCode": { "ground": dayNight('#ffd98a', '#4c3b12'), "ink": dayNight('#43300a', '#ffe9b5') },
+        "backEnd": { "ground": dayNight('#bfe3cf', '#1c4433'), "ink": dayNight('#123d2b', '#d3f0e0') },
+        "aiApp": { "ground": dayNight('#f9c6b5', '#5c2c1e'), "ink": dayNight('#56200f', '#ffdccf') },
+        "yearZero": { "ground": dayNight('#c9d6f5', '#26315a'), "ink": dayNight('#101a3c', '#dfe6fb') },
+        "cat": { "ground": dayNight('#5b3a1a', '#5b3a1a'), "ink": dayNight('#ffe9c2', '#ffe9c2') },
+        "doom": { "ground": dayNight('#c8332b', '#b02c25'), "ink": dayNight('#ffffff', '#ffffff') },
+        "sock": { "ground": dayNight('#f3cf57', '#d3ae3a'), "ink": dayNight('#43202a', '#43202a') }
+      }
+    },
     // Laid over whatever ground a link or a row has.
     "state": {
       // The tint under the pointer and of a press, the same on every page. The shares are in opacity.state.

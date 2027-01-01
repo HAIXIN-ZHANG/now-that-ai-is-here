@@ -11,7 +11,7 @@ const onlyInChinese = practiceProject.topics.find(({ id }) => !practiceEditions.
 
 const kinds = {
   'Chinese reading pages': [
-    ['/zh/', `既然 AI 已经来了，慢慢读，动手做${shelfOpen ? '，随便写' : ''}。`], ['/zh/books/ai-wrote-it/', 'AI 写完了，能跑，然后呢？'],
+    ['/zh/', '既然 AI 已经来了，'], ['/zh/books/ai-wrote-it/', 'AI 写完了，能跑，然后呢？'],
     ['/zh/books/everyday-life/', '省下来的时间，去哪儿了？'], ['/zh/books/production-guide/', '活交给 AI，我去钓会儿鱼'],
     ['/zh/read/', '目录'], ['/zh/books/everyday-life/read/', '目录'], ['/zh/read/map/', '全书地图'], ['/zh/read/parts/1/', '一个页面连着什么'],
     ['/zh/read/browser-foundations/', '页面出现之前，浏览器在忙什么？'], ['/zh/read/original-browser-foundations/', '页面出现之前，浏览器在忙什么？'],

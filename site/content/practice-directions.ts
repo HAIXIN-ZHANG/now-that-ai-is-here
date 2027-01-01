@@ -52,10 +52,17 @@ export function directionLinks(locale: PracticeLocale = 'zh') {
   }));
 }
 
-/** The picture beside a place in this list: that of the first direction with the list. The project's own is the web page it makes. */
+/** The picture beside a place in this list: that of the first direction with the list, on its main path or then on another. The project's own is the web page it makes. */
 export function listPicture(slug: string, locale: PracticeLocale = 'zh'): string {
-  const direction = available(locale).find(({ path }) => path !== practiceProject.slug && listsOn(path, locale).some(list => list.slug === slug));
-  return direction?.model ?? 'web-page';
+  const open = available(locale).filter(({ path }) => path !== practiceProject.slug), paths = practiceEditions[locale].paths;
+  const on = (path: string) => paths.some(item => item.slug === path) && listsOn(path, locale).some(list => list.slug === slug);
+  return (open.find(({ path }) => on(path)) ?? open.find(({ lists }) => Object.keys(lists ?? {}).some(on)))?.model ?? 'web-page';
+}
+
+/** The picture beside an update. A list on no direction belongs to everyone, so it has the compass. */
+export function updatePicture(slug: string): string {
+  const model = listPicture(slug);
+  return model === 'web-page' && slug !== practiceProject.slug && !listsOn('frontend').some(list => list.slug === slug) ? 'compass' : model;
 }
 
 /** The picture for each list that these places belong to. */

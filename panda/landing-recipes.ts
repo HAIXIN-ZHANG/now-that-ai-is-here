@@ -32,20 +32,6 @@ const opening = {
       font: `${bold} clamp(2rem, 5.6vw, 4.25rem)/1.32 ${heading}`, letterSpacing: '-.015em',
       [phone]: { fontSize: 'clamp(1.5rem, 7.6vw, 2rem)' },
     },
-    '& h1 > span': { display: 'block' },
-    '& h1 a': {
-      // The padding makes the target at least 44px high without moving the line. The letters' own box is about 1.4em.
-      paddingBlock: 'max(.12em, (44px - 1.35em) / 2)', color: 'inherit', textDecoration: 'underline', textDecorationColor: 'token(colors.accent.soft)',
-      textDecorationThickness: '3px', textUnderlineOffset: '.32em', borderRadius: 'token(radii.sm)',
-      [pointer]: { '&:hover': { color: link, textDecorationColor: 'currentColor' } },
-      [motion]: { transition: 'color 200ms, text-decoration-color 200ms' },
-    },
-    // The three lines are drawn one after another, once in a browser tab. The words are there from the start. Figma page 29, LV · 07.
-    '& h1[data-draw] a': {
-      textDecorationColor: 'transparent', backgroundImage: 'linear-gradient(token(colors.accent.soft), token(colors.accent.soft))', backgroundRepeat: 'no-repeat', backgroundPosition: '0 calc(50% + .78em)',
-      backgroundSize: '0 3px', [motion]: { animation: `line-drawn 500ms ${easing.settle} calc(350ms + var(--place) * 280ms) forwards` },
-      '&:nth-of-type(1)': { '--place': 0 }, '&:nth-of-type(2)': { '--place': 1 }, '&:nth-of-type(3)': { '--place': 2 },
-    },
     '& .resume-card': { maxWidth: '600px', marginInline: 'auto', marginTop: '40px', [tablet]: { marginTop: '36px' }, [phone]: { width: 'calc(100% - 24px)', marginTop: '28px' } },
   },
 } as const;
