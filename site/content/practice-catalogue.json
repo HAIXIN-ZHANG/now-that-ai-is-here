@@ -829,7 +829,8 @@
         "learning-with-ai",
         "git-and-github",
         "ways-of-working",
-        "ai-coding-tools"
+        "ai-coding-tools",
+        "codex"
       ],
       "overview": {
         "line": "只请它修一处，它动了六个文件，收不收？",
@@ -852,7 +853,7 @@
           {
             "name": "放手让它做",
             "start": 4,
-            "end": 4
+            "end": 5
           }
         ]
       }
@@ -5525,6 +5526,98 @@
           "title": "给它权限之前想什么",
           "level": "intermediate",
           "advice": "first"
+        }
+      ]
+    },
+    {
+      "slug": "codex",
+      "name": "用好 Codex",
+      "field": "AI 应用",
+      "overview": {
+        "line": "它自己会改、会跑，你坐在旁边做什么？",
+        "stages": [
+          {
+            "name": "先认识它",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "name": "做完一件真的",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "name": "把规矩留下来",
+            "start": 6,
+            "end": 8
+          },
+          {
+            "name": "你不在旁边的时候",
+            "start": 9,
+            "end": 10
+          }
+        ]
+      },
+      "topics": [
+        {
+          "id": "codex-look-around-first",
+          "title": "第一次打开 Codex，先只让它看",
+          "level": "beginner",
+          "advice": "first"
+        },
+        {
+          "id": "codex-write-a-task-it-can-finish",
+          "title": "一张工单，怎么讲给 Codex 听",
+          "level": "beginner",
+          "advice": "first"
+        },
+        {
+          "id": "codex-what-the-sandbox-stops",
+          "title": "沙盒拦得住什么，自己试一遍",
+          "level": "intermediate",
+          "advice": "first"
+        },
+        {
+          "id": "codex-from-a-wrong-date-to-a-tested-fix",
+          "title": "差了一天：带着 Codex 修一个 bug",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "codex-review-before-you-send-it",
+          "title": "交出去以前，请 Codex 再看一遍",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "codex-which-notes-did-it-read",
+          "title": "它到底读了哪几张纸条",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "codex-a-rule-for-git-push",
+          "title": "给 git push 定一条规则",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "codex-connect-the-official-docs",
+          "title": "给它接上官方文档",
+          "level": "intermediate",
+          "advice": "common"
+        },
+        {
+          "id": "codex-call-it-from-a-script",
+          "title": "把 Codex 写进一个小脚本",
+          "level": "intermediate",
+          "advice": "later"
+        },
+        {
+          "id": "codex-two-halves-that-fit",
+          "title": "两个 Codex 一起做，最后合得上",
+          "level": "intermediate",
+          "advice": "later"
         }
       ]
     }
