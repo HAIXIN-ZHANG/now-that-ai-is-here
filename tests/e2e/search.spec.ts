@@ -8,6 +8,8 @@ const field = (page: Page) => page.getByRole('combobox');
 const options = (page: Page) => page.locator('dialog[open]').getByRole('option');
 const group = (page: Page, name: string) => page.locator('dialog[open]').getByRole('group', { name, exact: true });
 const said = (page: Page) => page.locator('dialog[open]').getByRole('status');
+/** The parts of the site arrive one after another. Until all are in, the count and the first result still change. */
+const allFound = (page: Page) => expect(said(page)).toHaveText(/^找到 \d+ 条$/);
 /** The shelf is a section from its first published book on, and always the last one here. */
 const sections = (...names: RegExp[]) => names.slice(0, shelfOpen ? 3 : 2);
 async function search(page: Page, words: string) {
@@ -238,6 +240,7 @@ test('an input method keeps its own keys, and the results wait for its words', a
   await open(page, '/zh/practice/');
   await search(page, 'HTML');
   await expect(options(page).first()).toContainText('HTML');
+  await allFound(page);
   const before = await said(page).innerText();
   const compose = (type: string, value: string) => field(page).evaluate((input: HTMLInputElement, { type, value }) => {
     if (type !== 'compositionend') {
@@ -328,7 +331,7 @@ test.describe('on a phone', () => {
     expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, width, phone.height]);
     await expectNoSidewaysScroll(page);
     await field(page).fill('浏览器');
-    await expect(said(page)).toHaveText(/^找到/);
+    await allFound(page);
     await options(page).first().tap();
     await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(page.locator('article')).toBeVisible();
