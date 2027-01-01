@@ -1,6 +1,22 @@
 {
   "releases": [
     {
+      "date": "2027-01-01",
+      "new": [
+        "find-a-job-read-the-ad",
+        "find-a-job-one-line-of-a-resume",
+        "find-a-job-something-to-show",
+        "find-a-job-three-minutes-about-your-project",
+        "find-a-job-think-out-loud",
+        "find-a-job-read-code-while-they-watch",
+        "find-a-job-the-take-home",
+        "find-a-job-tell-me-about-a-time",
+        "find-a-job-read-the-offer",
+        "find-a-job-twenty-and-no-reply"
+      ],
+      "changed": []
+    },
+    {
       "date": "2026-12-31",
       "new": [
         "terraform-the-first-plan-and-apply",
@@ -641,6 +657,16 @@
     "ways-of-working-write-down-what-done-means": "steps:9324f6 code:bc501e goals:3ce6c9 facts:b5c918",
     "ways-of-working-take-a-review-and-answer-comments": "steps:87e128 code:9f5d26 goals:fc06c0 facts:105a86",
     "ways-of-working-a-project-youve-never-seen-where-to-look-first": "steps:5d6064 code:b89a99 goals:b2f1aa facts:a289d1",
+    "find-a-job-read-the-ad": "steps:bdc68d code:1c2ed5 goals:d5cffc facts:2f17b1",
+    "find-a-job-one-line-of-a-resume": "steps:69417e code:bea149 goals:905881 facts:1a3660",
+    "find-a-job-something-to-show": "steps:f7a7d1 code:3479da goals:27a937 facts:efefcc",
+    "find-a-job-three-minutes-about-your-project": "steps:9cb9ff code:682fd9 goals:d40437 facts:d297d4",
+    "find-a-job-think-out-loud": "steps:21d5c7 code:78c260 goals:352574 facts:401250",
+    "find-a-job-read-code-while-they-watch": "steps:fe673a code:2ba058 goals:a9cd6f facts:ea8a22",
+    "find-a-job-the-take-home": "steps:0d3afc code:144c9e goals:0f2d19 facts:34ba20",
+    "find-a-job-tell-me-about-a-time": "steps:0dceaf code:189962 goals:90c199 facts:2be5d1",
+    "find-a-job-read-the-offer": "steps:b1467c code:7c29fa goals:fe1796 facts:532aa2",
+    "find-a-job-twenty-and-no-reply": "steps:0f51dd code:d4a27d goals:0ddf5b facts:74665e",
     "html-page-structure-and-semantic-elements": "steps:75e92c code:bc9581 goals:b134b4 facts:256b47",
     "html-headings-lists-and-links": "steps:a3bdd6 code:d3afd5 goals:765b3f facts:e66af6",
     "html-forms-inputs-labels-and-buttons": "steps:fd3ea4 code:107159 goals:c20f5d facts:d5dc9e",

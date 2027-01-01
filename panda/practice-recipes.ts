@@ -236,15 +236,15 @@ const directions = {
         transition: colourChange, [pointer]: { '&:hover:not(:active)': { background: tinted('hover', 'token(colors.bg.surface)') } }, '&:active': { background: tinted('pressed', 'token(colors.bg.surface)') },
       },
     },
-    // On phones the directions are the rows of one card.
+    // On phones the directions are the rows of one card, each with its picture at the start. Figma page 29, LV · 06.
     [phone]: {
       ...sheet, display: 'block',
       '& > li': {
-        display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 12px', minHeight: '52px', padding: '4px 18px',
+        display: 'grid', gridTemplateColumns: '72px minmax(0, 1fr)', alignItems: 'center', columnGap: '14px', padding: '10px 16px 6px 12px',
         borderRadius: 0, background: 'none', boxShadow: 'none', '& + li': { borderTop: hairline },
       },
-      '& .opening-picture': { display: 'none' }, '& h3': { marginTop: 0, font: '500 1rem/1.5 token(fonts.ui)' },
-      '& p': { display: 'flex', flexWrap: 'wrap', columnGap: '20px' },
+      '& .opening-picture': { ...openingPicture, gridRow: '1 / span 2', width: '72px', height: 'auto', marginInline: 0 }, '& h3': { marginTop: 0, alignSelf: 'end', fontSize: '1.125rem', lineHeight: 1.4 },
+      '& p': { display: 'flex', flexWrap: 'wrap', alignSelf: 'start', columnGap: '14px' },
     },
   },
 } as const;

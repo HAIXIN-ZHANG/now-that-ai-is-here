@@ -20,9 +20,10 @@ type InLocale = { locale: PracticeLocale };
 
 function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLocale) {
   const words = practiceWords[locale].front;
-  const { project, lists, listPath, roughTime } = practiceEditions[locale];
+  const { project, lists, paths, listPath, roughTime } = practiceEditions[locale];
   const { slug, versions } = project;
   const gaps = ['git-and-github', 'sql-and-postgres', 'debugging'].flatMap(id => lists.filter(list => list.slug === id));
+  const jobHunting = paths.find(path => path.slug === 'job-hunting');
   if (locale === 'en' && !lists.length) {
     const time = roughTime(project, { start: 1, end: project.topics.length });
     return <section className="practice-choices practice-single" aria-labelledby="project">
@@ -58,7 +59,7 @@ function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLoca
         <TextLink href="#fields">{words.pickOne} <span aria-hidden="true">›</span></TextLink>
       </div>
     </div>
-    {words.later && <p className="practice-later">{words.later}</p>}
+    {jobHunting && <p className="practice-later">{words.jobHunting} <TextLink href={listPath(jobHunting.slug)}>{jobHunting.name} <span aria-hidden="true">›</span></TextLink></p>}
   </section>;
 }
 
