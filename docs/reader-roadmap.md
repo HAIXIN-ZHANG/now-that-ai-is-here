@@ -25,12 +25,12 @@ There are 492 topics in Chinese and 487 in English. Each has a short read before
 
 | Book | A5 PDF | Pages |
 | --- | --- | ---: |
-| Volume I | [Chinese revised edition · A5-R6 / 中文修订版](https://haixin-zhang.github.io/now-that-ai-is-here/downloads/volume-one-zh-revised-a5.pdf) | 293 |
+| Volume I | [Chinese revised edition · A5-R7 / 中文修订版](https://haixin-zhang.github.io/now-that-ai-is-here/downloads/volume-one-zh-revised-a5.pdf) | 293 |
 | Volume I | [Chinese first edition / 中文初版](https://haixin-zhang.github.io/now-that-ai-is-here/downloads/volume-one-zh-a5.pdf) | 209 |
 | Volume II | [Chinese proof / 中文校样版](https://haixin-zhang.github.io/now-that-ai-is-here/downloads/volume-two-zh-a5-r3.pdf) | 258 |
 | Volume II | [English proof / 英文校样版](https://haixin-zhang.github.io/now-that-ai-is-here/downloads/volume-two-en-a5-r3.pdf) | 351 |
 
-The website has the latest text. The revised Volume I PDF (A5-R6, with the code on page 2) does not include the December 2026 changes to Chapters 5, 43–46 and 48. The first edition keeps the original text. PDF checksums are in the [release record](https://haixin-zhang.github.io/now-that-ai-is-here/release.json).
+The website has the latest text. The revised Volume I PDF (A5-R7, with the code on page 2) does not include the December 2026 changes to Chapters 5, 43–46 and 48. The first edition keeps the original text. PDF checksums are in the [release record](https://haixin-zhang.github.io/now-that-ai-is-here/release.json).
 
 ## Beta editions
 

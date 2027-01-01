@@ -51,7 +51,7 @@ test('release metadata exposes only exact public identities, canonical routes an
   assert.ok(!pages.some(page => 'source' in page || 'title' in page));
   assert.throws(() => verifyReleaseMetadata({ ...metadata, additional: metadata.additional.slice(1) }, commit));
   assert.deepEqual(Object.keys(metadata), keys);
-  assert.equal(metadata.pdfs.revised.editionCode, 'A5-R6');
+  assert.equal(metadata.pdfs.revised.editionCode, 'A5-R7');
   assert.equal(metadata.pdfs.revised.pages, 293);
   assert.equal(metadata.pdfs.first.pages, 209);
   assert.deepEqual([metadata.pdfs.lifeZh.pages, metadata.pdfs.lifeEn.pages], [258, 351]);

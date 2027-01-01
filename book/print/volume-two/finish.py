@@ -1,4 +1,4 @@
-"""Repair Chrome's copy text and audit both R3 editions before writing final PDFs."""
+"""Repair Chrome's copy text and audit both R4 editions before writing final PDFs."""
 import hashlib
 import io
 import json
@@ -26,8 +26,8 @@ def reviewed_bytes(lang, data):
     # Compare every byte of the reviewed layout except the two PDF timestamps.
     # This also guards against a silent font substitution or pagination drift.
     reference = {
-        "zh": "f35e66912b71ac9616ed0394e8bc7bc6890e7171fdc5d102e1e17f4d4afc8b2e",
-        "en": "c524fb536c77a418d0247b6699d4d6799c3787c8392a8e8681f89732de3aaacc",
+        "zh": "9f0935af4adcb9f783ba3480259823f36fcad9aa9d81b32a3d578e2adc5a6437",
+        "en": "c6e9b25d9690651d5181e1ea2923bde723c4851392ce0ebaea3475ea1c69d311",
     }
     dates = rb"(?m)^/(CreationDate|ModDate) \(D\\072\d{14}\\05300\\04700\\047\)$"
     masked = re.sub(dates, rb"/\1 (UTC)", data)
@@ -164,10 +164,10 @@ results = {lang: finish(lang) for lang in ("zh", "en")}
 output = directory / "final"
 output.mkdir()
 for lang, (data, result) in results.items():
-    with (output / f"volume-two-{lang}-A5-R3.pdf").open("xb") as f:
+    with (output / f"volume-two-{lang}-A5-R4.pdf").open("xb") as f:
         f.write(data)
     with (output / f"{lang}-audit.json").open("x") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 
 if not all(result["sameLayoutBytes"] for _, result in results.values()):
-    sys.exit("R3 byte comparison differs. Inspect the proof, fonts and page geometry before any use.")
+    sys.exit("R4 byte comparison differs. Inspect the proof, fonts and page geometry before any use.")

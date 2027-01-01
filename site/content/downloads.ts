@@ -62,15 +62,16 @@ export function volumeOneDownloadLinks(locale: Locale) {
   ] as const;
 }
 
+// Both files are the R4 printing. Their addresses stay, so that earlier links keep working.
 export const volumeTwoProofs = {
   zh: {
-    path: '/downloads/volume-two-zh-a5-r3.pdf', pages: 258, bytes: 2298622,
-    sha256: 'c81c427a6c04aafce9adf5673d1c7f8ea4e137e3e33d00e251fd3254165fbcff',
+    path: '/downloads/volume-two-zh-a5-r3.pdf', pages: 258, bytes: 2301982,
+    sha256: '5fdf00c3691febd6ca2c0b069923b9a44abe699eb93056fb18ddf93182fcaeb9',
     sourceChaptersSha256: 'cdf6effaa9f93db769c2b82d11f9a254571a15b6794c6968383dfa9a7af13394',
   },
   en: {
-    path: '/downloads/volume-two-en-a5-r3.pdf', pages: 351, bytes: 1947758,
-    sha256: '8056e9e0609d96fa7cecb076cb21060cda54015b20e03634b403ca9a6c28b241',
+    path: '/downloads/volume-two-en-a5-r3.pdf', pages: 351, bytes: 1948054,
+    sha256: '16458f08ce3d60970cdfb91c0d4e855f978573e7de118e0a4502a776e18e8b4c',
     sourceChaptersSha256: '65ccec8c6f1846e1d0689c653af5a38a9dc99025858545fbce972dad6344f62c',
   },
 } as const;
