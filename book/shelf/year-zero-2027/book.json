@@ -1,6 +1,9 @@
 {
   "category": "novels",
-  "tags": [],
+  "tags": [
+    "science-fiction",
+    "everyday-life"
+  ],
   "series": null,
   "origin": "original",
   "authorPart": "lead",
@@ -27,9 +30,10 @@
   },
   "editions": {
     "zh": {
-      "complete": false,
+      "complete": true,
       "published": "2026-12-31",
-      "latestChapter": "2026-12-31"
+      "latestChapter": "2026-12-31",
+      "corrected": "2027-01-02"
     }
   }
 }
