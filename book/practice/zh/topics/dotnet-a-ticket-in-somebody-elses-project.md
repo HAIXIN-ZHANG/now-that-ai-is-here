@@ -24,7 +24,7 @@ checked: 2027-01-01
 |---|---|
 | `<TargetFramework>net10.0</TargetFramework>`，短短十几行 | 现在的 .NET，Mac 上也能开 |
 | `net6.0`、`net7.0` 这样的 | 写法差不多，只是那一版已经没有人补了，升级是另一张票 |
-| `<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>`，旁边有 `packages.config`、`Web.config` | 老的 .NET Framework，只在 Windows 上，要用 Visual Studio 开 |
+| `<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>`，旁边有 `packages.config`、`Web.config` | 老的 .NET Framework，只在 Windows 上，多半用 Visual Studio 开 |
 
 第三种在大一点的公司还很多，活得好好的。别第一天就说要重写。
 
@@ -48,7 +48,7 @@ Helpers        不知道放哪里的，都放在这里
 
 门口写的是 `ILetterService`，点进去只有一个空架子，方法都没有身体。别急，这是接口。在编辑器里右键，“转到实现”，就到了真的那个。或者去 `Program.cs`（更老的在 `Startup.cs`）里找，谁登记成了它。
 
-一路走到底，拿张纸，记四五行：从哪里进，经过谁，在哪里算的。这张纸以后你会谢谢自己。
+一路走到底，拿张纸，记四五行：从哪里进，经过谁，在哪里算的。以后你会谢谢这张纸。
 
 ### 最像答案的那个地方
 
@@ -91,7 +91,7 @@ diff before.txt after.txt
 
 ### 起始代码
 
-`dotnet --version` 要 10 以上。到平时放练习的地方：
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。到平时放练习的地方：
 
 ```bash
 dotnet new web -n Library -f net10.0 &&
@@ -377,7 +377,7 @@ private static int OpenDaysLate(DateTime due, DateTime on)
 ### 常见错误（只给 AI 看）
 
 - 改完没有重开，比出来没有差别，以为没改到。
-- 请 AI “把这个项目看一遍再改”，改回来二十个文件：说清楚只许动哪一个，改完看 `git diff --stat`。
+- 请 AI “把这个项目看一遍再改”，改回来二十个文件：说清楚只许动哪一个，改完再跑一遍 `ask.sh`，跟 `before.txt` 比。
 - 为了这张票，先把接口、仓储那几层都拆了，说是多余。也许是，可是不在这张票里。
 - 给 `DaysBetween` 加一个 `bool skipSunday = false`：也能用，可是图书馆几点开门，跑进了数日子的工具里。下一位要加公共假期，它就会有五个开关。
 - 时间带着钟点：星期一早上九点还，和星期六半夜比。这里先取了 `.Date`，自己写的时候别漏。

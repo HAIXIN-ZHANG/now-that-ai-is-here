@@ -32,7 +32,7 @@ FROM …/dotnet/aspnet:10.0
 
 前面省掉的那一截是 `mcr.microsoft.com`，微软自己放镜像的地方。
 
-第二个 `FROM` 一开始，前面那间厨房就留在家里了。最后的镜像里，没有编译器，没有源代码。我这边量过，同一个小程序，连厨房一起背的是 1.35 GB，只带饭团的是 370 MB。你那边的数会不一样，看 Docker 怎么算，差出好几倍是一样的。
+第二个 `FROM` 一开始，前面那间厨房就留在家里了。最后的镜像里，没有编译器，没有源代码。我这边量过，同一个小程序，连厨房一起背的是 1.35 GB，只带饭团的是 370 MB。你那边的数会不一样，看 Docker 怎么算；差好几倍，这一点不会变。
 
 小，下载就快。里面东西少，要补的漏洞也少。
 
@@ -104,7 +104,7 @@ return 1;
 
 ### 起始代码
 
-`dotnet --version` 要 10 以上，Docker 要开着。今天不用 AWS 账号，也不会花钱。头一次用那两个官方镜像，要下载大概几百 MB。
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。Docker 要开着。今天不用 AWS 账号，也不会花钱。头一次用那两个官方镜像，要下载大概几百 MB。
 
 到平时放练习的地方：
 
@@ -175,6 +175,8 @@ docker stop picnic-try
 docker images picnic
 docker rmi picnic:one picnic:two
 ```
+
+说还有容器在用的，先 `docker rm -f picnic-try picnic-nokey`。微软那两个官方镜像还留在电脑上，下次做别的 .NET 练习不用再下载；`docker images` 看得到它们。
 
 ### 跳过小题
 
@@ -262,8 +264,8 @@ if (key == "")
 - 参考答案：换版的时候，新的起不来，旧的还在，客人不知道。
 
 **第 5 步**
-- 给钥匙开起来，`docker logs -f picnic-try` 在一个终端看着，另一个 `docker stop picnic-try`。最后两行是 `Application is shutting down...` 和“要收摊了”。
-- 看里面：`docker run --rm --entrypoint ls picnic:two /app`，有 `Picnic.dll`，没有 `Program.cs`。
+- 给钥匙开起来，`docker logs -f picnic-try` 在一个终端看着，另一个 `docker stop picnic-try`。最后几行里有 `Application is shutting down...` 和“要收摊了”。
+- 看里面：`docker run --rm --entrypoint ls picnic:two`，有 `Picnic.dll`，没有 `Program.cs`。
 - `appsettings.Development.json` 也在里面。问他：平常里面放没放过不该放的？
 
 **第 6 步**

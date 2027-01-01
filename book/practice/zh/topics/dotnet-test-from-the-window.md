@@ -100,7 +100,7 @@ factory.WithWebHostBuilder(host =>
 
 ### 起始代码
 
-`dotnet --version` 要 10 以上。到平时放练习的地方，一个程序，一个测试，放在一起：
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。到平时放练习的地方，一个程序，一个测试，放在一起：
 
 ```bash
 mkdir Wheel &&
@@ -286,7 +286,7 @@ public async Task The_line_on_the_wall(int height, bool withAdult, HttpStatusCod
 **第 5 步**
 - 两处可以这样挑：把 `|| ride.WithAdult` 去掉；把 15 改成 50。第一处 95 那条会红，第二处风大那条会红。
 - 他自己想一处没有人喊的，比如 `cabin = 7` 改成 8，或者名字写反了。没有人喊。要不要补，由他说：客人会不会因为它走错车厢？
-- 改坏的都要改回来，最后全绿再停。`git diff` 看一眼更稳。
+- 改坏的都要改回来，最后再跑一遍，全绿再停。
 
 **第 6 步**
 - 给检票口：“刚好一米二的，现在可以自己订了。风大停的时候，手机上不会再显示订好了。已经订了的人会不会收到通知，这次没有做。”
@@ -301,6 +301,7 @@ public async Task The_line_on_the_wall(int height, bool withAdult, HttpStatusCod
 ### 常见错误（只给 AI 看）
 
 - `'IWind' is inaccessible due to its protection level`：接口前面少了 `public`，测试在另一个项目里，看不见。
+- 测试项目里找不到 ASP.NET 的东西：把 `Wheel.Tests.csproj` 第一行的 `Microsoft.NET.Sdk` 改成 `Microsoft.NET.Sdk.Web`。
 - `Program` 找不到：测试项目没有引用那个程序，或者你在用旧一点的 .NET，要在 `Program.cs` 最后加一句 `public partial class Program;`。
 - 一条测试靠上一条留下的东西，换个次序就红：每一条自己准备自己的。
 - 为了变绿，去改期望的那个数。

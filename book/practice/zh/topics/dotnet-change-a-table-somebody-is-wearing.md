@@ -50,6 +50,8 @@ dotnet ef database update
 
 数字都还在，一个没丢，全错了。
 
+它也会反过来猜。你真的只是换个叫法，它写成剪掉一列、另外加一列，里面的数就没了。
+
 这一下不会报错，也没有黄字。它真的猜不出来，你是换了个叫法，还是不要那个、另外要这个。只有你知道。
 
 所以改衣单写出来，要先看再做。看三样：
@@ -107,13 +109,13 @@ dotnet ef migrations script --idempotent -o change.sql
 
 ### 起始代码
 
-`dotnet --version` 要 10 以上。开一个只给这次练习用的 Postgres：
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。开一个只给这次练习用的 Postgres：
 
 ```bash
 docker run -d --name tailor-db -e POSTGRES_PASSWORD=practice -p 127.0.0.1:55435:5432 postgres:18-alpine
 ```
 
-说 `name is already in use` 或者 `port is already allocated` 的，先停下来看看那是不是你的。不是，就换个名字、换个端口，下面的 `Port` 跟着改。
+说 `name is already in use` 或者 `port is already allocated` 的，先停下来看看那是不是你的。是你上次开的，敲 `docker start tailor-db` 接着用。不是，就换个名字、换个端口：下面的 `Port` 跟着改，后面每一句里的 `tailor-db` 也都换成你起的名字。
 
 到平时放练习的地方：
 
@@ -205,7 +207,7 @@ docker exec tailor-db psql -U postgres -d tailor -c 'SELECT * FROM "Customers" O
 二，月底想算算这个月一共做了多少钱的活，现在算不出来。
 ```
 
-全做完了再收掉。先看一眼，名字和端口都是刚才那个：
+全做完了再收掉。先看一眼，名字和端口都是刚才那个，是别人的就别往下敲：
 
 ```bash
 docker ps --filter name=tailor-db
@@ -239,7 +241,7 @@ docker rm -f -v tailor-db
 | 1 | 照着准备好，打开 `Migrations` 里的第一张，和 `__EFMigrationsHistory` 各看一眼 | 说得出改衣单在哪里，做过没有记在哪里 |
 | 2 | 照老板娘的话，把 `Phone` 直接改成 `Email`，写一张，只看不做 | 说得出照做的话，邮箱那一列里会是什么；收回去了 |
 | 3 | 重新写一张：加一列可以空着的 `Email`，`Phone` 留着 | 三个电话都在，邮箱都空着 |
-| 4 | 把 `Price` 直接改成数字，做一次，看它停在哪里，再收回去 | 四行原样；说得出是哪两格拦住的 |
+| 4 | 把 `Price` 直接改成数字，做一次，看它停在哪里，再收回去 | 四行原样；说得出它为什么连试都没试，真去转又会停在哪一格 |
 | 5 | 加一列 `Amount`，把认得的搬过去，认不得的空着 | 45、120.5、0、空；`Price` 没有动 |
 | 6 | 出一份 SQL 给管数据库的人，写几句话：做什么、怎么看成没成、以后还有什么 | 跑两遍不出错；有一张要去问顾姐的单子 |
 
@@ -294,7 +296,7 @@ migrationBuilder.Sql("""
 
 ### 跳过小题的答案（只给 AI 看）
 
-1. 改名。电话会变成邮箱那一列里的东西。
+1. 这一回是改名，因为两列样子一样，电话会变成邮箱那一列里的东西。样子不一样的时候，它会写成删一列、加一列，微软那页举的是这一种。两种都要先看再做。
 2. 整张不做，数据原样，不会只改一半。
 3. 旧的那版还在找原来的名字，会报错，直到它被换下来。
 

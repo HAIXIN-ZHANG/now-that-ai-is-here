@@ -122,7 +122,7 @@ The LINQ expression … could not be translated.
 builder.Services.AddDbContext<StockDb>(options => options.UseNpgsql(address));
 ```
 
-同一个他，也不能同时派去两个地方。两句查询用 `Task.WhenAll` 一起发，他会当场跟你翻脸。
+同一个他，也不能同时派去两个地方。两句查询用 `Task.WhenAll` 一起发，他多半当场跟你翻脸。没翻脸的那几次更糟，拿回来的东西可能是乱的。
 
 下午徒弟学会了，出门前先问清楚。四辆车，一趟就回来了，手里拿着一张纸。师傅看了看纸，说，内胎呢？
 
@@ -135,13 +135,13 @@ builder.Services.AddDbContext<StockDb>(options => options.UseNpgsql(address));
 
 ### 起始代码
 
-`dotnet --version` 要 10 以上。先开一个只给这次练习用的 Postgres，只有这台电脑连得到：
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。先开一个只给这次练习用的 Postgres，只有这台电脑连得到：
 
 ```bash
 docker run -d --name repairs-db -e POSTGRES_PASSWORD=practice -p 127.0.0.1:55434:5432 postgres:18-alpine
 ```
 
-说 `name is already in use` 或者 `port is already allocated` 的，先停下来看看那是不是你的。不是，就换个名字、换个端口，下面 `ShopDb.cs` 里的 `Port` 跟着改。
+说 `name is already in use` 或者 `port is already allocated` 的，先停下来看看那是不是你的。是你上次开的，敲 `docker start repairs-db` 接着用。不是，就换个名字、换个端口：下面 `ShopDb.cs` 里的 `Port` 跟着改，后面每一句里的 `repairs-db` 也都换成你起的名字。
 
 到平时放练习的地方：
 
@@ -263,7 +263,7 @@ Console.WriteLine($"去了数据库 {ShopDb.Trips} 次");
 dotnet run
 ```
 
-说连不上，多半是数据库还在开门，等几秒再来。
+说连不上，多半是数据库还在开门，等几秒再来。隔了一天回来的，它可能停着，敲 `docker start repairs-db`。
 
 店里的话：
 
@@ -278,7 +278,7 @@ dotnet run
 docker exec repairs-db dropdb -U postgres repairs
 ```
 
-今天全做完了，再收掉整个数据库。先看一眼，名字和端口都是刚才那个：
+今天全做完了，再收掉整个数据库。先看一眼，名字和端口都是刚才那个，是别人的就别往下敲：
 
 ```bash
 docker ps --filter name=repairs-db
@@ -373,7 +373,7 @@ static class Rules
 - 看完改回来。想把规矩放在一处的，可以写成一个收 `IQueryable<Job>`、还 `IQueryable<Job>` 的方法，里面还是那句 `Where`，它认得。
 
 **第 6 步**
-- 参考：“今天的单子以前要问数据库十次，第一次把两千张旧的都拿回来了。现在一次，只拿四张。‘修好了’以前没有存，页面却说存了，现在存了。上午点过的那几辆，要请你们再点一次。没有在真的数据量上量过时间。”
+- 参考：“这一段以前要去数据库十次，第一次把两千张旧的都拿回来了。现在三次，列单子只要一次，只拿四张。‘修好了’以前没有存，页面却说存了，现在存了。上午点过的那几辆，要请你们再点一次。没有在真的数据量上量过时间。”
 - 有没有人想到“以前点过的都没存”，这一条最要紧。
 
 ### 跳过小题的答案（只给 AI 看）

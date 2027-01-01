@@ -113,7 +113,7 @@ JWT 也这样。发出去了，没到时间，它就一直是真的，你把他�
 
 ### 起始代码
 
-`dotnet --version` 要 10 以上。到平时放练习的地方：
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有更新的也不要紧。到平时放练习的地方：
 
 ```bash
 dotnet new web -n Lockers -f net10.0
@@ -206,7 +206,7 @@ curl -i http://127.0.0.1:5103/lockers/13
 | 2 | 给小满发一条带子，看看上面的字；看柜子的门贴上条 | 没戴是 401，戴了看十二号是 200 |
 | 3 | 让小满去看十三号，再改到只能看自己的 | 十二号 200，十三号 404，九十九号也是 404 |
 | 4 | 清柜子只给员工：没戴、客人、员工，各试一次 | 401、403、204 |
-| 5 | 一条改过字的，一条去年到期的，一条一秒就到期的 | 前两条 401，第三条说得出为什么还能进 |
+| 5 | 一条改过字的，一条早就到期的，一条一秒就到期的 | 前两条 401，第三条说得出为什么还能进 |
 | 6 | 给失物招领处回一句，再写一张上线以前还差什么 | 有：带子以后谁来发、多久到期、日志里不记带子 |
 
 ### 每步怎么带（只给 AI 看）
@@ -220,14 +220,14 @@ curl -i http://127.0.0.1:5103/lockers/13
 - 在第二个终端发带子，放进一个变量，不用贴来贴去：
 
 ```bash
-XIAOMAN=$(dotnet user-jwts create --name xiaoman -o token)
+XIAOMAN=$(dotnet user-jwts create --name xiaoman -o token | tr -d '\r')
 curl -i http://127.0.0.1:5103/lockers/12 -H "Authorization: Bearer $XIAOMAN"
 ```
 
 - 发第一条的时候，它把一把练习用的钥匙放进了你用户目录里的一个抽屉（叫 user-secrets，配置那篇会讲），把“信谁发的”写进了 `appsettings.Development.json`。正开着的程序不知道，要停掉重开。没有重开的，会是 401。
 - 看字：`dotnet user-jwts list` 找到编号，`dotnet user-jwts print 编号`。
 - 在 `MapGet("/lockers/…` 那一句的最后加 `.RequireAuthorization()`，只加这一扇。
-- PowerShell 里写 `$XIAOMAN = dotnet user-jwts create --name xiaoman -o token`，`curl` 换成 `curl.exe`。
+- 后面那个 `tr` 是给 Windows 的 Git Bash 用的，去掉行尾多出来的一个看不见的字，别的电脑上加了也没事。
 
 **第 3 步**
 - 先试：小满看十三号，200，西瓜还在。停在这里，问他：带子是真的吗？有没有过期？那是哪里不对？
@@ -247,22 +247,23 @@ app.MapGet("/lockers/{number}", (int number, ClaimsPrincipal user) =>
 - 参考答案：回 403，就告诉他这个号有人用。
 
 **第 4 步**
-- 阿姨的带子：`STAFF=$(dotnet user-jwts create --name ayi --role staff -o token)`。
+- 阿姨的带子：`STAFF=$(dotnet user-jwts create --name ayi --role staff -o token | tr -d '\r')`。
 - 清柜子那一句最后加 `.RequireAuthorization(policy => policy.RequireRole("staff"))`。
 - 三次：不带，401；带小满的，403；带阿姨的，204。用 `-X DELETE`。
 - 过关前问：小满想清自己的十二号，现在也不行。这是对的吗？
 - 参考答案：代码不知道，要去问。是一条没有写清楚的规矩，不是一个错。
 
 **第 5 步**
-- 改字：把 `$XIAOMAN` 打印出来，在两个点中间那一段里换一个字母，再去试。别挑整串的最后一个字，那一个有时候换了等于没换。401，回头里写着 `invalid_token`。
-- 去年的：`dotnet user-jwts create --name xiaoman --not-before 2026-01-01 --expires-on 2026-01-02 -o token`。401，回头里说了几时到期的。
+- 改字：把 `$XIAOMAN` 打印出来，在两个点中间那一段里换一个字母，再去试。别挑整串的最后一个字，那一个有时候换了等于没换。401，响应头里写着 `invalid_token`。
+- 早就到期的：`dotnet user-jwts create --name xiaoman --not-before 2026-01-01 --expires-on 2026-01-02 -o token`。401，响应头里说了几时到期的。
 - 一秒的：`--valid-for 1s`，等十秒再去，还是 200。默认多给五分钟。
 - 必讲：改不了字，靠的是章。收不回来，靠的是时间短。是两件事。
 
 **第 6 步**
 - 参考：“看柜子现在要登录，只看得到自己的。清柜子只有员工能按。昨天那位先生的事，我们没有记下是谁看过，所以查不出来。”
 - 上线以前还差：真的发带子的地方（Cognito 之类），`user-jwts` 只在自己电脑上用；到期时间；走 HTTPS；日志里不打印 `Authorization`；要不要记谁开过哪个柜子。
-- 最后一条是他自己想到的，要说一声想得好。
+- 最后一条要是他自己想到的，夸一句。
+- 以后真接 Cognito，要知道它的 access token 里没有 `aud`，有的是 `client_id`，得照它的文档另外对。这里只要他知道有这回事。
 
 ### 跳过小题的答案（只给 AI 看）
 
@@ -275,7 +276,7 @@ app.MapGet("/lockers/{number}", (int number, ClaimsPrincipal user) =>
 - 一直 401，带子明明是刚发的：程序没有重开；或者是 `--environment Production` 开的，开发用的那层没有读到。
 - 少了 `Bearer` 和后面那个空格。
 - 把“登录了”当成“可以看”。新加一个接口，忘了贴条：可以反过来，整组先都贴上，再把不用看的写 `AllowAnonymous()`。
-- 章不对，就把检查关掉（`ValidateIssuerSigningKey = false` 这一类）：那就谁都能自己印带子了。
+- 老是 401，就把检查一项一项关掉（`ValidateLifetime = false`、`ValidateAudience = false` 这一类）：门是开了，过期的、发给别家用的带子，也都进得来。
 - 把整条带子打进日志：拿到日志的人，就是他。
 
 ### 讲清楚
