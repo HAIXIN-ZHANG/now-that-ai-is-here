@@ -1,6 +1,5 @@
-/** A5 R3 replay from the same reviewed inputs as the reader, without a running site. */
+/** A5 R4 replay from the same reviewed inputs as the reader, without a running site. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -33,15 +32,14 @@ function markup(n: Nodes): string {
 function prepare(edition: PreviewEdition) {
   const { title, locale, notice } = edition;
   const zh = locale === 'zh';
-  // R3 was printed with the covers of d493b46. The website's covers have carried a newer pen name since.
-  const cover = execFileSync('git', ['show', `d493b46:site/public/covers/volume-two-${locale}.webp`]);
+  const cover = readFileSync(`site/public/covers/volume-two-${locale}.webp`);
   // The colophon and last-paragraph keeps below belong to this exact edition.
   assert.equal(printedDigest(edition.entries), zh
     ? 'cdf6effaa9f93db769c2b82d11f9a254571a15b6794c6968383dfa9a7af13394'
     : '65ccec8c6f1846e1d0689c653af5a38a9dc99025858545fbce972dad6344f62c');
   assert.equal(digest(cover), zh
-    ? '617d5e4e7aa526ba2eb68dc3295761f2ed9752fed98c73da515d7710bd3fc2a0'
-    : '2c131c7c9823e658791ce653b2a5239a1293db58fd3777f3943dcd24f018c1c7');
+    ? 'e76e3967d71d5ea89bfcbc7f506e364aa9dcd622fbc09ebadf9984138fd0051e'
+    : 'a353f0ae6c62c9d9958c7c07cda677d930930e40a64dee6f95cc0d89e87886c1');
   const chapters = previewChapters(edition).map(({ tree, entry }, i) => {
     assert.equal(tree.children[0].type, 'heading');
     const blocks = tree.children.slice(1);
@@ -64,7 +62,7 @@ function prepare(edition: PreviewEdition) {
       body: html.join('') };
   });
   assert.equal(chapters.length, 54);
-  const colophon = `<footer>Now That AI Is Here · ${zh ? '缸子太子与世界及署名贡献者' : 'Jar &amp; Prince Explore the World and named contributors'}<br>${zh ? '第二册 · A5 排印版 R3 · 版式调整，原文未改' : 'Volume II · A5 R3 · Layout adapted, text unchanged'} · d493b46<br>${zh ? '原创正文' : 'Original prose'} · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · ${zh ? '第三方权利保留' : 'Third-party rights reserved'}<br><a href="${site.repository}">${site.repository.replace('https://', '')}</a></footer>`;
+  const colophon = `<footer>Now That AI Is Here · ${zh ? '缸子太子与它们的球及署名贡献者' : 'Jar &amp; Prince and Their Blue Marble and named contributors'}<br>${zh ? '第二册 · A5 排印版 R4 · 版式调整，原文未改' : 'Volume II · A5 R4 · Layout adapted, text unchanged'} · d493b46<br>${zh ? '原创正文' : 'Original prose'} · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · ${zh ? '第三方权利保留' : 'Third-party rights reserved'}<br><a href="${site.repository}">${site.repository.replace('https://', '')}</a></footer>`;
   const contents = Array.from({ length: 5 }, (_, n) => {
     const rows = chapters.slice(n * 11, n * 11 + 11).map(c =>
       `<a href="#${c.id}"><b>${c.number}</b>${escape(c.title)}</a>`).join('');

@@ -2,9 +2,19 @@
 
 The [downloadable PDF](../../../site/public/downloads/volume-one-zh-a5.pdf) is the reviewed 209-page edition of 22 November 2026. Its [reading order](../../revisions/zh/volume-one-making-of/README.md) contains 51 Chinese chapters. The [edition record](edition.json) identifies the approved PDF bytes, ordered source digest and reference browser.
 
-## A5-R6 · revised edition
+## A5-R7 · revised edition
 
-The [revised Chinese PDF](../../../site/public/downloads/volume-one-zh-revised-a5.pdf) has 293 pages. Page 2 identifies the printing. On page 236, Chapter 40 starts replay from a point before the mistaken deletion. This matches the English example. The [edition record](../../../site/content/volume-one-revised-a5.json) binds these bytes to the ordered Chinese chapter hashes.
+A5-R7 of 1 January 2027 prints the author's new pen name on the cover, page 2 and page 6. The text is that of A5-R6. Every page was drawn next to A5-R6 and compared: only those three pages differ, in the pen name and the printing code. The 241 links and the contents are the same. To reproduce its text layer and author metadata, use a fresh output directory and pypdf 6.21.4, which wrote the published file. The replay has not been tried with the pinned 7.4.2.
+
+```sh
+mkdir -p .artifacts/print/a5-r7
+python3 book/print/volume-one/repair-r7.py site/public/downloads/volume-one-zh-revised-a5.pdf .artifacts/print/a5-r7/proof.pdf
+cmp .artifacts/print/a5-r7/proof.pdf site/public/downloads/volume-one-zh-revised-a5.pdf
+```
+
+## A5-R6 · earlier printing
+
+A5-R6 has 293 pages. Page 2 identifies the printing. On page 236, Chapter 40 starts replay from a point before the mistaken deletion. This matches the English example. The [edition record](../../../site/content/volume-one-revised-a5.json) binds the published bytes, now A5-R7, to the ordered Chinese chapter hashes.
 
 R6 retains the continuation marks and hanging indents introduced in A5-R5 on pages 69, 139, 142 and 145. For that earlier printing, see [the R5 repair script](repair-r5.py) and PDF SHA-256 `5a0f07b2e2102a69336d2f00223b56b7185437bbadc5ede23872bbbc7a72bed1`. The [R4 script](repair-r4.py) remains tied to its own printing.
 
@@ -12,8 +22,9 @@ To reproduce the R6 text layer, author metadata and link targets, use Python 3.1
 
 ```sh
 mkdir -p .artifacts/print/a5-r6
-python3 book/print/volume-one/repair-r6.py site/public/downloads/volume-one-zh-revised-a5.pdf .artifacts/print/a5-r6/proof.pdf
-cmp .artifacts/print/a5-r6/proof.pdf site/public/downloads/volume-one-zh-revised-a5.pdf
+git show d493b46:site/public/downloads/volume-one-zh-revised-a5.pdf > .artifacts/print/a5-r6/published.pdf
+python3 book/print/volume-one/repair-r6.py .artifacts/print/a5-r6/published.pdf .artifacts/print/a5-r6/proof.pdf
+cmp .artifacts/print/a5-r6/proof.pdf .artifacts/print/a5-r6/published.pdf
 ```
 
 Before replacing a revised PDF, compare the h1–h4 text from each of the 51 exported Chinese reader articles with that chapter in the new PDF. Check all 222 headings in order and record the PDF digest. Also check unnormalised text before the normalised prose audit. In A5-R5, pypdf 6.21.4 finds 53 occurrences of “接口” and zero of “接又”. Both pypdf and pdfplumber 0.11.9 read “接口” on pages 6 and 8, “最后一把椅子” on page 141 and “school_id、course_id” on page 155. Check the 60 contents destinations and preserve the illustration and caption checks.
