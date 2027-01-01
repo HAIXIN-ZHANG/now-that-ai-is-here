@@ -13,7 +13,7 @@ const edition = (id: string, language: 'zh' | 'en', title: string, line = ''): R
   minutes: 3, finished: true, missing: 0, published: '2026-12-01', latestChapter: '2026-12-01', corrected: null,
 });
 const row = (id: string, title: string, tags: string[], line?: string): ShelfRow =>
-  ({ id: id as ShelfId, category: 'essays', tags, series: null, origin: 'original', editions: { zh: edition(id, 'zh', title, line) } });
+  ({ id: id as ShelfId, category: 'essays', tags, series: null, origin: 'original', authorPart: 'support', hot: false, editions: { zh: edition(id, 'zh', title, line) } });
 const list: ShelfList = {
   locale: 'zh', categories: { essays: '随笔' }, tags: { cat: '猫', rain: '雨' }, topics: [], series: {},
   books: [row('one', '纸船', ['rain']), row('two', '伞', ['rain'], '纸船漂走以后'), row('three', '罐头', ['cat']), row('four', '尾巴', ['cat']), row('five', '门', [])],

@@ -337,8 +337,8 @@ function rowEditionOf({ id, file: { credit, note } }: ShelfBook, edition: ShelfE
  */
 export function shelfList(locale: Locale, shelf: Shelf = siteShelf()): ShelfList {
   const books = sortShelf(readableBooks(shelf).map((book): ShelfRow => {
-    const { id, category, tags, series, origin, editions } = book;
-    return { id, category, tags, series, origin,
+    const { id, category, tags, series, origin, editions, file: { authorPart = null, hot = false } } = book;
+    return { id, category, tags, series, origin, authorPart, hot,
       editions: Object.fromEntries(locales.flatMap(language => editions[language] ? [[language, rowEditionOf(book, editions[language])]] : [])) };
   }), locale);
   const used = (names: SharedNames, keys: readonly (string | null | undefined)[]) =>

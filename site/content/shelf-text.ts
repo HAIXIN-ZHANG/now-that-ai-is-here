@@ -5,6 +5,12 @@ import { filterShelf, searchShelf, similarBooks, sortShelf, type RowEdition, typ
 
 export const shelfStatus = { zh: { ongoing: '连载中', finished: '已完结' }, en: { ongoing: 'Ongoing', finished: 'Finished' } } as const;
 
+/** The bookmark that stands out of a book. The visible character alone says too little when it is read aloud. */
+export const shelfMarks = { zh: { new: ['新', '书'], hot: ['热', '门'] }, en: { new: ['New', ''], hot: ['Hot', ''] } } as const;
+/** One of the two under every book, and what they mean, once at the foot of the shelf. */
+export const authorPartText = { zh: { lead: '作者主创', support: '作者辅创' }, en: { lead: 'Led by the author', support: 'Chosen by the author' } } as const;
+export const authorPartMeaning = { lead: '点子和方向是作者的，AI 帮着写。', support: '点子多半是 AI 的，作者来挑、来定。' } as const;
+
 /** A book the author wrote to the end, with chapters withdrawn. It is not finished for readers until they are back. */
 export const missingText = (chapters: number, locale: Locale) => locale === 'zh' ? `已写完，暂缺 ${chapters} 章`
   : `Written to the end, ${chapters} ${chapters === 1 ? 'chapter' : 'chapters'} missing for now`;

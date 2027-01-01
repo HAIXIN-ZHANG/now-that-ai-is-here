@@ -585,6 +585,10 @@ export const semanticTokens = defineSemanticTokens({
         "sock": { "ground": dayNight('#f3cf57', '#d3ae3a'), "ink": dayNight('#43202a', '#43202a') }
       }
     },
+    // The bookmark that stands out of a shelf book. Names and values come from the Figma collection “Site / Shelf”.
+    "shelf": {
+      "new": dayNight('#2b7a58', '#2f7f5d'), "hot": dayNight('#cf3b1e', '#c5391e'), "ink": dayNight('#fffdf5', '#fffdf5')
+    },
     // Laid over whatever ground a link or a row has.
     "state": {
       // The tint under the pointer and of a press, the same on every page. The shares are in opacity.state.

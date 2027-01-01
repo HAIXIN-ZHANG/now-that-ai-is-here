@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { Button, IconButton, TextField, TextLink } from 'paperglass';
 import { withBasePath } from '../../config/deployment.ts';
-import { booksBeforeSearch, booksPerBatch, rowEdition, shelfOrders, type ShelfFilter, type ShelfList, type ShelfMatch } from '../../content/shelf-list.ts';
-import { shelfAnswer } from '../../content/shelf-text.ts';
+import { authorParts, booksBeforeSearch, booksPerBatch, rowEdition, shelfOrders, type ShelfFilter, type ShelfList, type ShelfMatch } from '../../content/shelf-list.ts';
+import { authorPartMeaning, authorPartText, shelfAnswer } from '../../content/shelf-text.ts';
 import { searchChapters } from '../search/search-openers.ts';
 import { crossIcon } from '../ui/cross-icon.tsx';
 import { MaskIcon } from '../ui/mask-icon.tsx';
-import { Segments } from '../ui/segments.tsx';
 import { BookCover } from './book-cover.tsx';
-import { BookFacts, BooksBeside, BookTitle, StandingBook, type CoverTitles } from './shelf-book.tsx';
-import { ChosenFilters, FilterMenus, FilterSheet, OrderMenu } from './shelf-filters.tsx';
+import { AuthorPart, BookFacts, BooksBeside, BookTitle, StandingBook, type CoverTitles } from './shelf-book.tsx';
+import { ShelfMark } from './shelf-mark.tsx';
+import { ChosenFilters, FilterMenus, FilterSheet, KindChoice, OrderMenu } from './shelf-filters.tsx';
 import { StartBook, type StartingBook } from '../reading/start-book.tsx';
 import { bookLeftBy, useShelfView } from './use-shelf-view.ts';
 
@@ -31,14 +31,21 @@ function Ledges({ matches, few, line, level, list, titles, language, onLeave }: 
   </div>;
 }
 
+/** Once at the foot of the shelf: what the words under the books mean. */
+function PartMeanings({ list: { books } }: Pick<Props, 'list'>) {
+  const used = authorParts.filter(part => books.some(({ authorPart }) => authorPart === part));
+  return !!used.length && <p className="shelf-parts">{used.map(part => <span key={part}>{authorPartText.zh[part]}：{authorPartMeaning[part]}</span>)}</p>;
+}
+
 /** The shelf with a single book on it. */
 function OnlyBook({ list, titles, only }: Required<Omit<Props, 'name'>>) {
   const [open, setOpen] = useState(false);
   const row = list.books[0], edition = rowEdition(row, list.locale), foreign = edition.language !== list.locale ? edition.language : undefined;
   return <div className="shelf-rows" data-few="1">
     <div className="shelf-only">
-      <span className="shelf-standing"><BookCover book={{ id: row.id, author: edition.author, cover: edition.cover }} title={titles[row.id]?.[edition.language] ?? null} eager /></span>
+      <span className="shelf-standing"><ShelfMark row={row} edition={edition} locale={list.locale} /><BookCover book={{ id: row.id, author: edition.author, cover: edition.cover }} title={titles[row.id]?.[edition.language] ?? null} eager /></span>
       <BookFacts row={row} edition={edition} names={list} />
+      <AuthorPart row={row} locale={list.locale} />
       <BookTitle row={row} names={list} titles={titles} />
       {edition.line && <p className="shelf-line" lang={foreign}>{edition.line}</p>}
       <div className="shelf-actions">
@@ -94,9 +101,9 @@ export function ShelfBrowser({ name, list, titles, only }: Props) {
   const answer = found.length ? query ? `找到 ${found.length} 本` : `${found.length} 本` : query ? `没找到“${query}”` : '没找到';
   const ledges = { list, titles, language: filter.language, onLeave: leave };
   const filters = { list, filter, query, choose };
-  // Always every kind on the shelf: a control that changes its shape under a typed word is hard to hit.
-  const kinds = Object.entries(list.categories).map(([id, name]) => ({ id, name }));
-  if (list.books.length === 1 && only) return <section className="shelf-panel" aria-label={name}><OnlyBook list={list} titles={titles} only={only} /></section>;
+  // The line of kinds says by itself how many books a kind has. The bar below it is for everything else a reader can ask.
+  const toolbar = searchable || Boolean(query) || Object.keys(filter).some(key => key !== 'category');
+  if (list.books.length === 1 && only) return <section className="shelf-panel" aria-label={name}><OnlyBook list={list} titles={titles} only={only} /><PartMeanings list={list} /></section>;
   return <div ref={page}>
     {searchable && <div className="shelf-find">
       <form role="search" className="shelf-search" onSubmit={submit}>
@@ -106,11 +113,11 @@ export function ShelfBrowser({ name, list, titles, only }: Props) {
           onChange={event => type(event.target.value, (event.nativeEvent as InputEvent).isComposing)}
           onCompositionEnd={event => type(event.currentTarget.value)} />
       </form>
-      <Segments label="类别" options={kinds} chosen={filter.category} choose={category => choose({ ...filter, category })} />
     </div>}
     <p className="visually-hidden" role="status">{(searchable || conditions) && answer}</p>
     <section className="shelf-panel" aria-label={name}>
-      {(searchable || conditions) && <div className="shelf-toolbar" data-none={found.length ? undefined : true}>
+      <KindChoice {...filters} />
+      {toolbar && <div className="shelf-toolbar" data-none={found.length ? undefined : true}>
         <div className="shelf-answer">
           {found.length ? <p className="shelf-count" tabIndex={-1}>{answer}</p> : <h2 className="shelf-count" tabIndex={-1}>{answer}</h2>}
           {!!found.length && <OrderMenu orders={shelfOrders(filter)} order={order} choose={next => apply({ order: next })} />}
@@ -133,6 +140,7 @@ export function ShelfBrowser({ name, list, titles, only }: Props) {
           return <li key={book.id}><a href={withBasePath(home, process.env.NEXT_PUBLIC_BASE_PATH)}>{title}</a></li>;
         })}</ul></noscript>
       </div>}
+      <PartMeanings list={list} />
     </section>
     {!!found.length && <BooksBeside id="shelf-near" title="类似的书" books={near.map(({ book }) => ({ book }))} names={list} titles={titles} />}
   </div>;

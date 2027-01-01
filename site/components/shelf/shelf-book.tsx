@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 import type { Locale } from '../../config/i18n.ts';
 import type { CoverTitle } from '../../content/shelf-cover.ts';
 import { isOngoing, rowEdition, type MatchReason, type RowEdition, type ShelfList, type ShelfRow } from '../../content/shelf-list.ts';
-import { languageMark, lengthText, shelfStatus } from '../../content/shelf-text.ts';
+import { authorPartText, languageMark, lengthText, shelfStatus } from '../../content/shelf-text.ts';
 import { BookCover } from './book-cover.tsx';
+import { ShelfMark } from './shelf-mark.tsx';
 
 /** How each title is set, on its drawn cover and beside it. The server splits the words and knows the font. */
 export type CoverTitles = Record<string, Partial<Record<Locale, CoverTitle>>>;
@@ -47,6 +48,10 @@ export function BookFacts({ row, edition, names, language = true, reasons = [], 
   </p>;
 }
 
+/** Under every book: whose ideas it holds. The foot of the shelf says what the two words mean. */
+export const AuthorPart = ({ row: { authorPart }, locale }: { row: Pick<ShelfRow, 'authorPart'>; locale: Locale }) =>
+  authorPart && <p className="shelf-part">{authorPartText[locale][authorPart]}</p>;
+
 type BookProps = { row: ShelfRow; names: ShelfNames; titles: CoverTitles; language?: Locale; level?: 'h2' | 'h3'; reasons?: readonly MatchReason[] };
 
 /** One link for a book: its title. The style sheet stretches it over the cover and the lines below. */
@@ -65,13 +70,14 @@ export function StandingBook({ line = false, eager, ...props }: BookProps & { li
   const { row, names, titles, language, reasons = [] } = props;
   const edition = rowEdition(row, names.locale, language);
   return <>
-    <span className="shelf-standing"><BookCover book={{ id: row.id, author: edition.author, cover: edition.cover }}
+    <span className="shelf-standing"><ShelfMark row={row} edition={edition} locale={names.locale} /><BookCover book={{ id: row.id, author: edition.author, cover: edition.cover }}
       title={titles[row.id]?.[edition.language] ?? null} eager={eager} /></span>
     <BookTitle {...props} />
     {line && edition.line && <p className="shelf-line" lang={edition.language !== names.locale ? edition.language : undefined}>
       <Marked text={edition.line} parts={reasons.find(({ field, text }) => field === 'line' && text === edition.line)?.matched} />
     </p>}
     <BookFacts row={row} edition={edition} names={names} reasons={reasons} />
+    <AuthorPart row={row} locale={names.locale} />
   </>;
 }
 

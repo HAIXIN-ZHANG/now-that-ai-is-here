@@ -5,6 +5,8 @@ import path from 'node:path';
 import type { Locale } from '../site/config/i18n.ts';
 import { chapterFiles, isSceneBreak, readableLanguages, readCover, readShelf, readText, shelfHeadings, type Shelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
 import { checkSpelling, locales, numbersUsed, withdrawnChapters, writtenToTheEnd, type BookFile, type EditionRecord, type Names, type ShelfNames } from '../site/content/shelf-file.ts';
+import { authorParts } from '../site/content/shelf-list.ts';
+import { authorPartMeaning, authorPartText } from '../site/content/shelf-text.ts';
 import { shelfFontFile } from '../site/content/heading-font.ts';
 import { parseMarkdown } from '../site/content/markdown.ts';
 import { onlyPicture } from '../site/content/picture-file.ts';
@@ -102,7 +104,7 @@ const pickKeys = <Value>(values: Record<string, Value> = {}, keep: (key: string)
 
 /** Every field of the public book.json is named here, so a private one cannot come along. Words come only in the languages with something to read. */
 function publicFile(file: BookFile, languages: readonly Locale[], isPublic: (chapter: string) => boolean) {
-  const { category, tags = [], series, origin = 'original', rights: { licence, author, year } } = file;
+  const { category, tags = [], series, origin = 'original', authorPart, hot, rights: { licence, author, year } } = file;
   const credit = pick(file.credit, languages), note = pick(file.note, languages), places = pickKeys(file.places, isPublic);
   const [elsewhere] = Object.keys(pick(file.credit, locales));
   if (origin !== 'original' && elsewhere && !Object.keys(credit).length) {
@@ -111,6 +113,7 @@ function publicFile(file: BookFile, languages: readonly Locale[], isPublic: (cha
   return {
     category, tags, series: series ? { id: series.id, place: series.place } : null, origin,
     ...origin === 'original' ? {} : { credit },
+    authorPart, ...hot ? { hot } : {},
     ...Object.keys(note).length ? { note } : {},
     original: file.original, title: pick(file.title, languages), line: pick(file.line, languages),
     finished: Object.fromEntries(languages.map(locale => [locale, writtenToTheEnd(file, locale)])),
@@ -169,9 +172,9 @@ function checkAddresses({ drafts, shelf }: Places, { id }: ShelfBook, open: Shel
   }
 }
 
-/** What one language says about the book. A difference is a correction, even without another text. */
-function details({ title, line, note, credit, category, tags, series, origin, rights, places }: BookFile, { locale, entries }: ShelfEdition) {
-  return JSON.stringify([title[locale], line?.[locale], note?.[locale], credit?.[locale], category, tags, series, origin,
+/** What one language says about the book. A difference is a correction, even without another text. The mark `hot` is not one. */
+function details({ title, line, note, credit, category, tags, series, origin, authorPart, rights, places }: BookFile, { locale, entries }: ShelfEdition) {
+  return JSON.stringify([title[locale], line?.[locale], note?.[locale], credit?.[locale], category, tags, series, origin, authorPart,
     rights.licence, rights.author[locale], rights.year, entries.map(({ slug }) => places?.[slug])]);
 }
 
@@ -222,6 +225,10 @@ function publishing(places: Places, openShelf: Shelf, id: string | undefined, wo
   if (!draft.category) {
     stop(`Choose a category first. Write one of these in ${path.join(drafts, draft.id, 'book.json')}:\n` +
       Object.entries(names.categories).map(([key, { zh, en }]) => `  "category": "${key}"   ${zh} / ${en}`).join('\n'));
+  }
+  if (!draft.file.authorPart) {
+    stop(`Say what the author did first. Write one of these in ${path.join(drafts, draft.id, 'book.json')}:\n` +
+      authorParts.map(part => `  "authorPart": "${part}"   ${authorPartText.zh[part]}：${authorPartMeaning[part]}`).join('\n'));
   }
   checkAddresses(places, draft, open, chosen, restore);
 
@@ -277,10 +284,10 @@ function removeUnusedCovers(folder: string, languages: readonly Locale[]) {
   for (const name of readdirSync(folder)) if (name.startsWith('cover') && !used.includes(name)) rmSync(path.join(folder, name));
 }
 
-/** Nothing is left to describe, so only the title, the author, the category and the numbers stay. */
+/** Nothing is left to describe, so only the title, the author and their part, the category and the numbers stay. */
 function forgetDescription(file: BookFile) {
   Object.assign(file, { tags: [], series: null, origin: 'original' } satisfies Partial<BookFile>);
-  for (const field of ['line', 'note', 'credit'] as const) delete file[field];
+  for (const field of ['line', 'note', 'credit', 'hot'] as const) delete file[field];
 }
 
 function withdrawing({ books }: Shelf, id: string | undefined, wanted: readonly string[], date: string): Plan {

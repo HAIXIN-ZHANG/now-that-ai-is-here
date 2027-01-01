@@ -1,7 +1,7 @@
 import { bookCatalog } from '../config/books.ts';
 import type { Locale } from '../config/i18n.ts';
 import { licences } from '../config/rights.ts';
-import { origins, type Origin } from './shelf-list.ts';
+import { authorParts, origins, type AuthorPart, type Origin } from './shelf-list.ts';
 
 // What book.json and the three shared lists beside the books may say, and the checks on them.
 // A build log is public, so a message names a folder, a key or a number and never the book's words.
@@ -39,6 +39,10 @@ export type BookFile = {
   /** `original` unless it says otherwise. The other two need a credit in at least one language. */
   origin?: Origin;
   credit?: Names;
+  /** What the author did: `lead` gave the ideas and the direction, `support` chose and decided among the AI's. A private book can wait for it. */
+  authorPart?: AuthorPart;
+  /** Only the author sets this, for a book many readers should not miss. */
+  hot?: boolean;
   /** What a reader may want to know before starting. */
   note?: Names;
   original: Locale;
@@ -126,7 +130,7 @@ function checkEdition({ complete, missing = 1, published, latestChapter, correct
   if (!Object.keys(withdrawn).every(chapter => chapterSlug.test(chapter))) fail('editions: withdrawn names chapter numbers');
 }
 
-const fields = ['category', 'tags', 'series', 'origin', 'credit', 'note', 'original', 'title', 'line', 'finished', 'places', 'rights'];
+const fields = ['category', 'tags', 'series', 'origin', 'credit', 'authorPart', 'hot', 'note', 'original', 'title', 'line', 'finished', 'places', 'rights'];
 
 /** `open` is the repository's own folder, where the record that publishing writes has to be there. */
 export function checkFile(file: Partial<BookFile>, names: ShelfNames, open: boolean, fail: Fail) {
@@ -147,6 +151,8 @@ export function checkFile(file: Partial<BookFile>, names: ShelfNames, open: bool
     only(texts, locales, field, fail);
     if (Object.values(texts!).some(text => typeof text !== 'string')) fail(`${field} holds one text for zh, en or both`);
   }
+  if (file.authorPart !== undefined && !authorParts.includes(file.authorPart)) fail(`authorPart must be one of: ${authorParts.join(', ')}`);
+  if (file.hot !== undefined && typeof file.hot !== 'boolean') fail('hot must be true or false');
   if (places !== undefined) checkPlaces(places, fail);
   if (open) {
     if (!editions || !Object.keys(editions).length) fail('nothing says that it was published. Use npm run shelf publish, and never copy a private folder here');
@@ -156,6 +162,7 @@ export function checkFile(file: Partial<BookFile>, names: ShelfNames, open: bool
       checkEdition(edition, fail);
     }
     if (!file.category) fail('a published book needs a category');
+    if (!file.authorPart) fail(`a published book needs authorPart, one of: ${authorParts.join(', ')}`);
   }
   checkGroups(file, names, fail);
 }

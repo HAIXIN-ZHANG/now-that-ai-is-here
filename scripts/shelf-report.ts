@@ -5,8 +5,8 @@ import { createInterface } from 'node:readline/promises';
 import { bookRoot } from '../site/config/books.ts';
 import type { Locale } from '../site/config/i18n.ts';
 import { readableBooks, readShelf, type ShelfBook, type ShelfEdition } from '../site/content/shelf-books.ts';
-import { isOngoing } from '../site/content/shelf-list.ts';
-import { missingText, shelfStatus } from '../site/content/shelf-text.ts';
+import { authorParts, isOngoing } from '../site/content/shelf-list.ts';
+import { authorPartMeaning, authorPartText, missingText, shelfStatus } from '../site/content/shelf-text.ts';
 import { locales, withdrawnChapters, writtenToTheEnd, type BookFile, type ShelfNames } from '../site/content/shelf-file.ts';
 import { changedFiles, discardChange, applyChange, type Change } from './shelf-change.ts';
 import { titlesWithoutFont, withoutFont } from './shelf-font.ts';
@@ -22,6 +22,7 @@ function facts(file: BookFile, before: BookFile | undefined, shelf: ReturnType<t
     title: quoted(book.title), line: quoted(book.line), note: quoted(book.note),
     credit: book.origin === 'original' ? '' : `${book.origin}: ${quoted(book.credit)}`,
     author: quoted(book.rights.author), rights: `${book.rights.licence}, ${book.rights.year}`,
+    "author's part": book.authorPart ? authorPartText.zh[book.authorPart] : '', hot: book.hot ? 'yes' : '',
     category: book.category ? name('categories', book.category) : '',
     tags: (book.tags ?? []).map(key => name('tags', key)).join(', '),
     series: book.series ? `${name('series', book.series.id)}, volume ${book.series.place}` : '',
@@ -93,9 +94,10 @@ function privateParts(draft: ShelfBook, { book }: Change) {
 
 /** What a new private book still lacks before it is published, with the file to write it in. */
 export function leftToFill(folder: string, categories: ShelfNames['categories']) {
-  const file = path.join(folder, 'book.json'), { category, line, original, finished }: BookFile = JSON.parse(readFileSync(file, 'utf8'));
+  const file = path.join(folder, 'book.json'), { category, authorPart, line, original, finished }: BookFile = JSON.parse(readFileSync(file, 'utf8'));
   return [`Before you publish it, fill in ${file}:`,
     ...category ? [] : ['  category  one of ' + Object.entries(categories).map(([key, { zh }]) => `"${key}" (${zh})`).join(', ')],
+    ...authorPart ? [] : ['  authorPart  ' + authorParts.map(part => `"${part}" (${authorPartText.zh[part]}，${authorPartMeaning[part].replace('。', '')})`).join(' or ')],
     ...line?.[original]?.trim() ? [] : [`  line      one sentence about the book, in "${original}"`],
     ...finished ? [] : [`  finished  true if the last chapter is written. While it is false, readers see ${shelfStatus.zh.ongoing}`],
   ].join('\n');

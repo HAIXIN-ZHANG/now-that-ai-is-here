@@ -69,6 +69,8 @@ export function writeSamples(folder: string, count: number) {
     const home = path.join(folder, 'sample-' + String(index + 1).padStart(3, '0'));
     const file: BookFile = {
       ...book, ...more, original: zh ? 'zh' : 'en', finished: zh && en ? { zh: finished, en: finished && en >= zh } : finished,
+      // Both parts, and one book that the author picked.
+      authorPart: index % 3 ? 'support' : 'lead', ...index === 2 ? { hot: true } : {},
       rights: { licence: 'all-rights-reserved', author: { ...penName }, year: 2026 },
     };
     for (const [locale, chapters] of [['zh', zh], ['en', en]] as const) {

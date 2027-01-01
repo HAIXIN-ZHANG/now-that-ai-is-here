@@ -20,6 +20,7 @@ export const bookPage = defineRecipe({
       [tablet]: { gridTemplateColumns: '220px minmax(0, 1fr)', columnGap: '44px' }, [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', rowGap: '24px', marginTop: '10px' },
     },
     '& .book-front': {
+      position: 'relative',
       // A tall window keeps the cover beside a long list of chapters.
       [wide]: { '@media (min-height: 640px)': { position: 'sticky', top: '88px' } }, [phone]: { width: 'min(220px, 100%)', marginInline: 'auto' },
       '& .book-cover': { boxShadow: elevation.standingBook },
@@ -34,7 +35,7 @@ export const bookPage = defineRecipe({
     '& blockquote': {
       marginTop: '14px', paddingInlineStart: '16px', borderInlineStart: `3px solid ${link}`, font: '400 1.1875rem/1.68 var(--serif)', textWrap: 'pretty', [phone]: { fontSize: '1.0625rem', lineHeight: 1.65 },
     },
-    '& .book-note': { marginTop: '8px', color: muted, font: uiFont('subhead', 1.6) },
+    '& .book-note': { marginTop: '8px', color: muted, font: uiFont('subhead', 1.6), '& + &': { marginTop: '4px' } },
     '& .book-actions': {
       display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 28px', marginTop: '22px', scrollMarginTop: '88px',
       '& .book-start': { [phone]: { flex: '1 1 auto' } },

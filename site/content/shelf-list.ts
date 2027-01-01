@@ -13,6 +13,10 @@ export const booksPerBatch = 24;
 export const origins = ['original', 'continuation', 'translation'] as const;
 export type Origin = typeof origins[number];
 
+/** `lead`: the ideas and the direction are the author's. `support`: most ideas are the AI's, and the author chose and decided. */
+export const authorParts = ['lead', 'support'] as const;
+export type AuthorPart = typeof authorParts[number];
+
 /** Keys of the shared lists beside the books, so a name is written and changed in one place. */
 export type ShelfGroups = { category: string | null; tags: readonly string[]; series: { id: string; place: number } | null };
 
@@ -35,7 +39,10 @@ export type RowEdition = {
   /** The first day, the day of the latest new chapter, and the day of the latest correction or changed detail. A private book has none. */
   published: string | null; latestChapter: string | null; corrected: string | null;
 };
-export type ShelfRow = ShelfGroups & { id: ShelfId; origin: Origin; editions: Partial<Record<Locale, RowEdition>> };
+export type ShelfRow = ShelfGroups & {
+  id: ShelfId; origin: Origin; /** Null only for a private book that does not say yet. */ authorPart: AuthorPart | null; /** The author picked it. */ hot: boolean;
+  editions: Partial<Record<Locale, RowEdition>>;
+};
 
 type NamesInOneLanguage = Record<string, string>;
 export type ShelfList = {
@@ -58,6 +65,15 @@ export const isOngoing = ({ finished, missing }: Pick<RowEdition, 'finished' | '
 const orders = ['updated', 'newest'] as const;
 /** `updated` puts the latest new chapter first and is the usual order; a correction moves nothing. `newest` puts the latest arrival first. */
 export type ShelfOrder = typeof orders[number];
+
+/**
+ * The moment a book stops being new: 30 days from the start of its first day, and for a serial again from the day of its last
+ * chapter. Every log uses Perth's days, UTC+8 all year. A private book has no dates and no mark.
+ */
+export function newUntil({ finished, published, latestChapter }: Pick<RowEdition, 'finished' | 'published' | 'latestChapter'>) {
+  const day = finished ? latestChapter : published;
+  return day && Date.parse(day + 'T00:00:00+08:00') + 30 * 24 * 60 * 60 * 1000;
+}
 
 // A private book has no dates yet. It comes first, where its author can see it.
 const latest = (a: string | null, b: string | null) => (b ?? '9').localeCompare(a ?? '9');

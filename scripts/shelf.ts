@@ -35,7 +35,7 @@ function freeId(title: string, used: (id: string) => boolean) {
 
 /** Only a title that says what it is gives a category away. The author chooses the others. */
 function obviousCategory(title: string) {
-  return /长篇|\ba novel\b/i.test(title) ? 'novels' : /短篇|\bshort stor(?:y|ies)\b/i.test(title) ? 'short-stories'
+  return /长篇|\ba novel\b/i.test(title) ? 'novels' : /中篇|\bnovella\b/i.test(title) ? 'novellas' : /短篇|\bshort stor(?:y|ies)\b/i.test(title) ? 'short-stories'
     : /随笔|散文|\bessays?\b/i.test(title) ? 'essays' : null;
 }
 
