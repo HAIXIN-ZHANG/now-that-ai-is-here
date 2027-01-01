@@ -100,7 +100,7 @@ DataAnnotation validation failed for 'ShopOptions' members:
 'PrinterKey' with the error: 'The PrinterKey field is required.'.
 ```
 
-新的一版开不起来，旧的那版还在接客，这是最好的一种坏法。
+要是换版的时候，新的站稳了才撤旧的（ECS 平常就是这样），那么新的一版开不起来，旧的那版还在接客，这是最好的一种坏法。
 
 ### 钥匙不贴在门上
 
@@ -272,7 +272,7 @@ Shop_MaxCakes=8 dotnet run --no-launch-profile -- --urls http://127.0.0.1:5092 -
 - `/print` 也换成照单子领，`options.Value.PrinterKey.Length`。
 - 有意先不写 `.ValidateOnStart()` 开一次：门开了，问 `/shop` 才出错。再加上。
 - 过关前问：店开不了门，不是更糟吗？
-- 参考答案：换新的一版时，新的没起来，旧的不撤，客人看不出来。开了门才坏，坏的是客人手上那一次。
+- 参考答案：换版的时候新的站稳了才撤旧的，新的没起来，客人看不出来。开了门才坏，坏的是客人手上那一次。
 
 **第 5 步**
 - 敲那两句 `user-secrets`，钥匙写一个练习用的，比如 `practice-only`，不用真的。

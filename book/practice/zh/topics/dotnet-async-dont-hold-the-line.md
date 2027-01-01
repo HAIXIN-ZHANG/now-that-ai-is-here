@@ -255,7 +255,7 @@ dotnet run -- hold 1
 
 **第 5 步**
 - 先看现在：`curl -m 2.5 http://127.0.0.1:5090/long`，两秒半自己挂断。`Calls` 那边还会一直翻到第 5 排。
-- 提示：① 括号里加 `CancellationToken hungUp`。 ② `AskWarehouse` 也要收得下它，再传给 `Task.Delay(1000, hungUp)`。 ③ 每一次叫它都要传。
+- 提示：① 括号里加 `CancellationToken hungUp`。 ② `AskWarehouse` 也要收得下它：`static Task AskWarehouse(CancellationToken hungUp = default) => Task.Delay(1000, hungUp);`。写上 `= default`，别的几条不用改。 ③ 每一次叫它都要传。
 - 过关前问：翻到第 3 排的时候顺手扣了一次款，还传不传？
 - 参考答案：扣款和记账那几步不传，做完再说。前面只是看看的，才可以停。
 

@@ -83,6 +83,8 @@ JavaScript 的 `filter` 是当场就买回来的。用惯了那边的人，都�
 | `Single(…)` | 报错停下 | 也报错停下 |
 | `SingleOrDefault(…)` | 给你一个空 | 报错停下 |
 
+这个“空”，是对类和 `record` 说的。一堆 `int` 里没有找到，给你的是 0，看着像真的，这时候先用 `Any` 问有没有。
+
 照编号找一个人，本来就该只有一个，用 `Single` 那一种。多出来一个，是出了事，早点停下来好。
 
 找不到很平常的，比如“他今天有没有借书”，用 `OrDefault`，然后记得先看是不是空。写成 `First`，平时没事，哪天真的没有，就是一句 `Sequence contains no matching element`。

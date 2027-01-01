@@ -83,7 +83,7 @@ True
 
 一份数据，进来、传走、打印出来，多半用 `record`，一行就写完了。有自己的脾气、会变的，用 `class`。
 
-顺手还有一件：`record` 改不了，只能抄一份新的，抄的时候换一个字。
+顺手还有一件：这样一行写完的 `record`，写好就不能改里面的字，只能抄一份新的，抄的时候换一个字。
 
 ```csharp
 Console.WriteLine(first with { Number = "XYZ-789" });
@@ -136,7 +136,7 @@ warning CS8602: Dereference of a possibly null reference.
 
 ### 起始代码
 
-先敲 `dotnet --version`，要 10 以上。没有的，从 [.NET 官网](https://dotnet.microsoft.com/zh-cn/download) 装 .NET 10 的 SDK，它是长期支持的一版，免费。装好关掉终端，重新打开。公司的电脑，先问一声能不能装。
+这一组照 .NET 10 写。先敲 `dotnet --list-sdks`，里面要有一行 10 开头的，还有别的也没关系，几版可以一起放着。没有的，从 [.NET 官网](https://dotnet.microsoft.com/zh-cn/download) 装 .NET 10 的 SDK，它是长期支持的一版，免费。装好关掉终端，重新打开。公司的电脑，先问一声能不能装。
 
 到平时放练习的地方，敲：
 

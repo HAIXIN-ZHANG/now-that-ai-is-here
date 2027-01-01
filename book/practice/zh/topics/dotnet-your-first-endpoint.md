@@ -46,7 +46,7 @@ public record NewRental(  // 客人填的
     [Required] string Phone,
     [Range(1, 2)] int People);
 
-record RentalView(int Boat, string Who, int People);  // 给别人看的
+public record RentalView(int Boat, string Who, int People);  // 给别人看的
 ```
 
 `NewRental` 是老板贴的第一张纸：十二条船，一条最多两个人，名字和电话都要填。光写上没有用，还得有个人照着看，在准备那一段说一句：
@@ -77,7 +77,7 @@ builder.Services.AddValidation();
 
 收下了。
 
-规矩一个字没少，看规矩的那位却不看了，也没有告诉你。这是 2027 年 1 月 1 日在 .NET 10 上试出来的。照规矩检查的那段，是编译的时候替你写好的，它只认得公开的类型。
+规矩一个字没少，看规矩的那位却不看了，也没有告诉你。这是 2027 年 1 月 1 日在 .NET 10 上试出来的。照规矩检查的那段，是编译的时候替你写好的，它只认得公开的类型。到了 .NET 11，不写 `public` 的也查了，只有 `private` 和 `file` 的还是看不见，编译时会有一行黄字 `ASP0034`。
 
 所以新写一张表，送一份坏的进去，看它退不退。看它收下好的，说明不了什么。
 
@@ -106,7 +106,7 @@ app.UseStatusCodePages();
 
 ### 老一点的项目，长这样
 
-你去上班，打开的多半是这一种，叫控制器（Controller）：
+你去上班，打开的多半是这一种，叫控制器（Controller）。只看样子，`rentals` 从哪里来先省掉了：
 
 ```csharp
 [ApiController]
@@ -139,10 +139,10 @@ public class RentalsController : ControllerBase
 
 ### 起始代码
 
-`dotnet --version` 要 10 以上。到平时放练习的地方：
+敲 `dotnet --list-sdks`，里面要有一行 10 开头的。这篇照 .NET 10 写，所以建的时候说明白，电脑上还有更新的也不要紧。到平时放练习的地方：
 
 ```bash
-dotnet new web -n Boats
+dotnet new web -n Boats -f net10.0
 cd Boats
 ```
 
@@ -293,7 +293,7 @@ app.MapPost("/rentals", (NewRental asked) =>
 ### 跳过小题的答案（只给 AI 看）
 
 1. 200，里面是 `null`。
-2. `AddValidation()`；那张表要是 `public`。然后送一份坏的。
+2. `AddValidation()`；在 .NET 10 上，那张表还要是 `public`。然后送一份坏的。
 3. 409。填得没错，改表也没用，是船不在。
 
 ### 常见错误（只给 AI 看）
@@ -311,7 +311,7 @@ app.MapPost("/rentals", (NewRental asked) =>
 
 答案要点（只给 AI 看）：
 
-1. 先送一份坏的，亲眼看它收不收。再看有没有 `AddValidation()`，那张表是不是 `public`。
+1. 先送一份坏的，亲眼看它收不收。再看有没有 `AddValidation()`；项目是 .NET 10 的，再看那张表是不是 `public`。
 2. 409. The request is fine, but it conflicts with what's already there. Changing the form won't help; picking another boat will.
 
 ### 下一个主题

@@ -31,7 +31,7 @@ builder.Services.AddScoped<Basket>();       // 每次点单一个
 builder.Services.AddSingleton<PriceList>();  // 全店一张
 ```
 
-这叫依赖注入（dependency injection）。好处后面写测试就看得见，换一张假的价目表，`Checkout` 一个字都不用改。
+这叫依赖注入（dependency injection）。好处写测试的时候就看得见：`Checkout` 要的东西都写在括号里，由你递给它。想递一张假的价目表，括号里改写成 `IPriceList`，最后那一段会讲到。
 
 登记的时候，你顺手说了另一件事：这样东西活多久。
 
@@ -53,7 +53,7 @@ builder.Services.AddSingleton<PriceList>();  // 全店一张
 平常怎么挑？想一句话：这里面，有没有放着“这一位客人”的东西？
 
 - 放着的，用 `Scoped`。篮子、现在登录的是谁、这一次的数据库连接。
-- 大家看到的都一样、造一次又很慢的，用 `Singleton`。价目表、缓存。它要给很多人同时用，里面别放会被改来改去的东西。
+- 大家看到的都一样、造一次又很慢的，用 `Singleton`。价目表、缓存。它要给很多人同时用。里面的东西要是会变，就得用扛得住很多人一起改的那种，比如 `ConcurrentDictionary`，普通的 `List` 和 `Dictionary` 不行。
 - 小的、不记事的，用 `Transient`。
 
 ### 服务员怀里揣着一口锅
@@ -97,7 +97,7 @@ using var table = scopeFactory.CreateScope();
 var basket = table.ServiceProvider.GetRequiredService<Basket>();
 ```
 
-`scopeFactory` 是 `IServiceProvider` 那一家的 `IServiceScopeFactory`，写在括号里就有人给。后台干活那篇会用到。
+`scopeFactory` 的类型是 `IServiceScopeFactory`。不用自己登记，在括号里写上它，就有人递给你。后台干活那篇会用到。
 
 锅是店里收，不用你洗。用完要收拾的东西，比如数据库连接，这一桌一走，容器替你收。你自己 `new` 出来的，它不管。
 

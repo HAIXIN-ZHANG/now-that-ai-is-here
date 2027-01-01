@@ -117,7 +117,7 @@ crit: The HostOptions.BackgroundServiceExceptionBehavior is configured to StopHo
 
 后两样做的是同一件事：存住单子，一次给一个人，做完了说一声才划掉，没有说的，过一会儿再给别人。做了几次都不行的，移到另一根钉子上，那叫死信队列（dead-letter queue）。
 
-不一样的地方也有。Service Bus 自己能认出重复的、能照次序给，SQS 要选 FIFO 那一种才行。名字对得上，脾气要各看各的说明。
+不一样的地方也有。两边都能照次序给、认出重复的，可是都要你开口：Service Bus 建队列的时候打开 sessions 和重复检测，最便宜的 Basic 那一档没有；SQS 选 FIFO 那一种。名字对得上，脾气要各看各的说明。
 
 不管插在哪，有一件事省不掉：同一张单子，有可能给你两次。烤以前看一眼，这个号是不是已经烤过了。
 
