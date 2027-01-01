@@ -582,7 +582,14 @@ export const semanticTokens = defineSemanticTokens({
         "yearZero": { "ground": dayNight('#c9d6f5', '#26315a'), "ink": dayNight('#101a3c', '#dfe6fb') },
         "cat": { "ground": dayNight('#5b3a1a', '#5b3a1a'), "ink": dayNight('#ffe9c2', '#ffe9c2') },
         "doom": { "ground": dayNight('#c8332b', '#b02c25'), "ink": dayNight('#ffffff', '#ffffff') },
-        "sock": { "ground": dayNight('#f3cf57', '#d3ae3a'), "ink": dayNight('#43202a', '#43202a') }
+        "sock": { "ground": dayNight('#f3cf57', '#d3ae3a'), "ink": dayNight('#43202a', '#43202a') },
+        "wood": { "ground": dayNight('#dfb98e', '#6a472a'), "ink": dayNight('#3a2210', '#fbe9d2') },
+        "island": { "ground": dayNight('#1f6a72', '#1f5d65'), "ink": dayNight('#f2fbf7', '#f2fbf7') },
+        "winter": { "ground": dayNight('#43324f', '#43324f'), "ink": dayNight('#f6edf9', '#f6edf9') },
+        "print": { "ground": dayNight('#d8dcd3', '#3a4038'), "ink": dayNight('#23291f', '#e8ece2') },
+        "egg": { "ground": dayNight('#cfe6ee', '#23444f'), "ink": dayNight('#123642', '#dcf1f8') },
+        "office": { "ground": dayNight('#34527a', '#2c4769'), "ink": dayNight('#f1f6ff', '#f1f6ff') },
+        "copy": { "ground": dayNight('#f2b8c9', '#6a2a40'), "ink": dayNight('#4a1228', '#ffe0ea') }
       }
     },
     // The bookmark that stands out of a shelf book. Names and values come from the Figma collection “Site / Shelf”.

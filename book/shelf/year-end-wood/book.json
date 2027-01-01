@@ -1,0 +1,38 @@
+{
+  "category": "novels",
+  "tags": [
+    "science-fiction",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "lead",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "年终奖是一块木头"
+  },
+  "line": {
+    "zh": "谷神星上的矿工领到一份年终奖：半扇旧门板，上头刻着四个字，重金求子。他照着底下的号码，把电话打了过去。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}

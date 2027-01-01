@@ -1,0 +1,38 @@
+{
+  "category": "short-stories",
+  "tags": [
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "lead",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "半个强迫症"
+  },
+  "line": {
+    "zh": "煎鸡蛋要圆的，筷子要一样长，手机不充到一百不出门。大夫说他这个不算病，他有点儿不放心。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02",
+      "corrected": "2027-01-02"
+    }
+  }
+}

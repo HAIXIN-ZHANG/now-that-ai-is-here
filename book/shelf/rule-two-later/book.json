@@ -1,0 +1,38 @@
+{
+  "category": "short-stories",
+  "tags": [
+    "work-life",
+    "everyday-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "第二条，到时候再说"
+  },
+  "line": {
+    "zh": "总裁要对手三天之内破产，一个人的公司要办年会，四十六位代表要统一麻将规则。五个短篇，规矩都定得很好。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}
