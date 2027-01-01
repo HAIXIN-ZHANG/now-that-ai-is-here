@@ -82,7 +82,7 @@ NEXT_PUBLIC_BASE_PATH='' npm run dev
 
 ## About
 
-The books are written under the pen name **Jar & Prince Explore the World / 缸子太子与世界**. The project is maintained by [Jason (Haixin) Zhang](https://github.com/HAIXIN-ZHANG). AI helped organise sources, draft and revise the writing. The author makes the editorial decisions, checks the sources and marks the limits of the examples. [Read the acknowledgement in the preface](https://haixin-zhang.github.io/now-that-ai-is-here/read/before-we-start/)
+The books are written under the pen name **Jar & Prince and Their Blue Marble / 缸子太子与它们的球**. The project is maintained by [Jason (Haixin) Zhang](https://github.com/HAIXIN-ZHANG). AI helped organise sources, draft and revise the writing. The author makes the editorial decisions, checks the sources and marks the limits of the examples. [Read the acknowledgement in the preface](https://haixin-zhang.github.io/now-that-ai-is-here/read/before-we-start/)
 
 Corrections, questions and relevant sources are welcome. [Report an issue](https://github.com/HAIXIN-ZHANG/now-that-ai-is-here/issues)
 

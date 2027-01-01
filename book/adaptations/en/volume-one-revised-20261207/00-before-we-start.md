@@ -1,6 +1,6 @@
 # Before We Start: It Runs. Then What?
 
-**By Jar & Prince Explore the World**
+**By Jar & Prince and Their Blue Marble**
 
 ## Why I wanted to write this book
 

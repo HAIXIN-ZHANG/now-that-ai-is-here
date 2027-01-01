@@ -1,5 +1,6 @@
 /** A5 R3 replay from the same reviewed inputs as the reader, without a running site. */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -32,7 +33,8 @@ function markup(n: Nodes): string {
 function prepare(edition: PreviewEdition) {
   const { title, locale, notice } = edition;
   const zh = locale === 'zh';
-  const cover = readFileSync('site/public/covers/volume-two-' + locale + '.webp');
+  // R3 was printed with the covers of d493b46. The website's covers have carried a newer pen name since.
+  const cover = execFileSync('git', ['show', `d493b46:site/public/covers/volume-two-${locale}.webp`]);
   // The colophon and last-paragraph keeps below belong to this exact edition.
   assert.equal(printedDigest(edition.entries), zh
     ? 'cdf6effaa9f93db769c2b82d11f9a254571a15b6794c6968383dfa9a7af13394'
