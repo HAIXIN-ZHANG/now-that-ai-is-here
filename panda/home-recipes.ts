@@ -97,12 +97,14 @@ const banners = {
   // Only for a mouse, which has nothing to slide with, and only where there is more on that side.
   '& .home-slide': {
     display: 'none', position: 'absolute', zIndex: layer.above, top: 'calc(50% - 8px)', placeItems: 'center', width: '48px', height: '48px', padding: 0, border: 0, borderRadius: 'token(radii.full)', cursor: 'pointer',
-    background: 'token(colors.bg.surface)', color: 'token(colors.fg.default)', boxShadow: elevation.window, opacity: 0, pointerEvents: 'none',
+    background: 'token(colors.bg.surface)', color: 'token(colors.fg.default)', boxShadow: elevation.window, opacity: 0, visibility: 'hidden',
     '& svg': { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
     '&[data-side="before"]': { insetInlineStart: '20px' }, '&[data-side="after"]': { insetInlineEnd: '20px' },
     [mouse]: { display: 'grid' }, [motion]: { transition: 'opacity 160ms' },
   },
-  '& .home-banners:hover': { '&[data-more~="before"] [data-side="before"], &[data-more~="after"] [data-side="after"]': { opacity: 1, pointerEvents: 'auto' } },
+  // A screen reader finds the arrow without a mouse over the row, so it is there and only not seen.
+  '& .home-banners[data-more~="before"] [data-side="before"], & .home-banners[data-more~="after"] [data-side="after"]': { visibility: 'visible' },
+  '& .home-banners:is(:hover, :focus-within) .home-slide': { opacity: 1 },
   '@media screen and (prefers-reduced-motion: no-preference)': {
     '& .landing-opening[data-chosen] .home-banners li': {
       animation: `banner-in 520ms ${easing.settle} backwards`, '&:nth-child(2)': { animationDelay: '60ms' }, '&:nth-child(n + 3)': { animationDelay: '120ms' },

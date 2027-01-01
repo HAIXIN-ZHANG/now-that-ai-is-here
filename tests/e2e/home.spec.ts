@@ -43,6 +43,21 @@ test('the headline chooses the banners, with a finger, a mouse or the arrow keys
   }
 });
 
+test('the arrows beside the banners have names and are there only where more follows', async ({ page }) => {
+  await page.setViewportSize(computer);
+  await open(page, '/zh/');
+  const before = page.getByRole('button', { name: '往前翻' }), after = page.getByRole('button', { name: '往后翻' });
+  for (const name of ['慢慢读', '动手做']) {
+    await page.locator('.home-tabs label').filter({ hasText: name }).click();
+    await expect(before).toHaveCount(0);
+    await after.click();
+    await expect(before).toHaveCount(1);
+    while (await after.count()) await after.click({ timeout: 2000 }).catch(() => {});
+    await before.click();
+    await expect(after).toHaveCount(1);
+  }
+});
+
 test('each book opens from the home page, and its cover page opens the first text and the contents', { tag: '@smoke' }, async ({ page }) => {
   for (const [home, id, first, contents] of [
     ['/zh/', 'work', '/zh/read/before-we-start/', '/zh/read/'], ['/', 'work', '/read/before-we-start/', '/read/'],

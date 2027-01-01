@@ -245,7 +245,28 @@ YAML 每一格的意思、从浏览器正式进来的路、设定和密码、健
 
 ### 清理
 
-不花钱，可是占内存。在 `courts-k8s` 里先敲 `kubectl get nodes`。这个文件夹的 `kubeconfig` 只认当初用它建的那一个，列得出三台，才是自己的，再敲 `kind delete cluster --name courts`；报了错，就别删。第 1 步的用 `docker compose -f compose.yaml -p courts-k8s down`。最后 `docker ps`，这次开的都没有了就算完。开头看过没有 `courts-web` 的，镜像是这次做的，可以 `docker rmi courts-web:1`。
+不花钱，可是占内存。在 `courts-k8s` 里，敲下面这一段，第一段给 Mac 和 Linux，第二段给 PowerShell。每个集群有自己的一张证书，它拿现在这个 `courts` 的，跟 `kubeconfig` 里记的比，一样才删。集群里后来放的别的东西，也会一起没有，先想一想有没有要留的。
+
+```bash
+export KUBECONFIG="$PWD/kubeconfig"
+MINE="$(awk '/certificate-authority-data/ {print $2}' kubeconfig)"
+NOW="$(kind get kubeconfig --name courts | awk '/certificate-authority-data/ {print $2}')"
+if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ]; then
+  kind delete cluster --name courts
+else
+  echo "停。对不上，或者没连上，别删"
+fi
+```
+
+```powershell
+$env:KUBECONFIG = "$PWD\kubeconfig"
+$K = 'certificate-authority-data: (\S+)'
+$MINE = Select-String $K kubeconfig | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$NOW = kind get kubeconfig --name courts | Select-String $K | ForEach-Object { $_.Matches[0].Groups[1].Value }
+if ($NOW -and $NOW -eq $MINE) { kind delete cluster --name courts } else { "停。对不上，或者没连上，别删" }
+```
+
+第 1 步的用 `docker compose -f compose.yaml -p courts-k8s down`。最后 `docker ps`，这次开的都没有了就算完。开头看过没有 `courts-web` 的，镜像是这次做的，可以 `docker rmi courts-web:1`。
 
 ### 每步怎么带（只给 AI 看）
 

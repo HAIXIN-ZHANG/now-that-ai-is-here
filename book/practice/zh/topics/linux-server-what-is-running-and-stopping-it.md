@@ -167,6 +167,15 @@ COPY start.sh /root/
 CMD ["bash", "/root/start.sh"]
 ```
 
+先看看`courts-running` 这个名字有没有人用，两句都该只有表头：
+
+```bash
+docker ps -a --filter "name=^courts-running$"
+docker images courts-running
+```
+
+已经有的，要是上次做这一页留下的，照后面的“清理”收掉再来。不是的，别开它，也别删它，换个名字，后面的都跟着换。
+
 两个 `.sh` 要用 LF 换行，VS Code 右下角写着 `CRLF` 的，点一下换成 `LF` 再存。然后：
 
 ```bash

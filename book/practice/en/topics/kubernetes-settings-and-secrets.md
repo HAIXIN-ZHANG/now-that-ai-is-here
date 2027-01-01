@@ -90,7 +90,14 @@ kind get clusters
 kubectl config current-context
 ```
 
-In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. The last line has to print `kind-courts`. If it doesn't, stop, and don't type anything that comes after. If `kind get clusters` shows a `courts` and this line still doesn't print it, that one wasn't made from this folder. Don't use it and don't delete it. Make one under another name, and change `courts` in the `kind` commands and `kind-courts` to match. If it's in neither, there's no cluster yet, so save the lines below as `kind.yaml`, run `kind create cluster --name courts --config kind.yaml` and then `kubectl wait --for=condition=Ready nodes --all --timeout=90s`. The first time, it downloads an image of over 1 GB. `kubeconfig` holds what's needed to get into the cluster, so don't commit it and don't paste it to an AI.
+In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. See what the last two lines print:
+
+- There's a `courts`, and a `kind-courts`. It was made from this folder, so carry on with it.
+- There's no `courts`, and the last line says `current-context is not set`. There's no cluster yet, so make one now. Save the lines below as `kind.yaml`, run `kind create cluster --name courts --config kind.yaml` and then `kubectl wait --for=condition=Ready nodes --all --timeout=90s`. The first time, it downloads an image of over 1 GB. Then run the last line again, and go on once it prints `kind-courts`.
+- There's a `courts`, but the last line isn't `kind-courts`. That one wasn't made from this folder. Don't use it and don't delete it. Make one under another name, and change `courts` in the `kind` commands and `kind-courts` to match.
+- Anything else, such as no connection to Docker, or a `kind-courts` without a `courts`. Stop, and don't type anything that comes after. See whether Docker is running, and whether it's the same Docker as before.
+
+`kubeconfig` holds what's needed to get into the cluster, so don't commit it and don't paste it to an AI.
 
 ```yaml
 kind: Cluster
@@ -171,7 +178,26 @@ Cloud services made for keeping passwords (they're in the AWS topic “Where to 
 
 ### Clean-up
 
-It costs nothing. Check that `kubectl config current-context` is `kind-courts` first, then run `kubectl delete -f settings.yaml` and `kubectl delete secret courts-db`, and delete the file `password.txt`. If you're carrying on with this group, keep the cluster. If not, run `kubectl get nodes` first. The `kubeconfig` in this folder only knows the cluster it was made with, so if it lists three machines, the cluster's yours, and you can run `kind delete cluster --name courts`. If it gives an error, don't delete anything.
+It costs nothing. Check that `kubectl config current-context` is `kind-courts` first, then run `kubectl delete -f settings.yaml` and `kubectl delete secret courts-db`, and delete the file `password.txt`. If you're carrying on with this group, keep the cluster. If not, go back to `courts-k8s`. The first block below is for Mac and Linux, the second for PowerShell. Every cluster has a certificate of its own. This compares the one in today's `courts` with the one in your `kubeconfig`, and deletes only if they match. Anything else you've put in the cluster since goes too, so think first whether there's something to keep.
+
+```bash
+export KUBECONFIG="$PWD/kubeconfig"
+MINE="$(awk '/certificate-authority-data/ {print $2}' kubeconfig)"
+NOW="$(kind get kubeconfig --name courts | awk '/certificate-authority-data/ {print $2}')"
+if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ]; then
+  kind delete cluster --name courts
+else
+  echo "Stop. It doesn't match, or there's no connection. Don't delete it"
+fi
+```
+
+```powershell
+$env:KUBECONFIG = "$PWD\kubeconfig"
+$K = 'certificate-authority-data: (\S+)'
+$MINE = Select-String $K kubeconfig | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$NOW = kind get kubeconfig --name courts | Select-String $K | ForEach-Object { $_.Matches[0].Groups[1].Value }
+if ($NOW -and $NOW -eq $MINE) { kind delete cluster --name courts } else { "Stop. It doesn't match, or there's no connection. Don't delete it" }
+```
 
 ### Tutor notes and answer key (for the AI only)
 

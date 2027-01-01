@@ -255,7 +255,28 @@ What each field in the YAML means, the proper way in from a browser, settings an
 
 ### Clean-up
 
-It costs nothing, but it takes up memory. In `courts-k8s`, run `kubectl get nodes` first. The `kubeconfig` in this folder only knows the cluster it was made with, so if it lists three machines, the cluster's yours, and you can run `kind delete cluster --name courts`. If it gives an error, don't delete anything. For what's left from Step 1, use `docker compose -f compose.yaml -p courts-k8s down`. It's done when nothing you started this time is left in `docker ps`. If you checked at the start that there was no `courts-web`, the image was made this time, so `docker rmi courts-web:1` is all right.
+It costs nothing, but it takes up memory. Do this in `courts-k8s`. The first block below is for Mac and Linux, the second for PowerShell. Every cluster has a certificate of its own. This compares the one in today's `courts` with the one in your `kubeconfig`, and deletes only if they match. Anything else you've put in the cluster since goes too, so think first whether there's something to keep.
+
+```bash
+export KUBECONFIG="$PWD/kubeconfig"
+MINE="$(awk '/certificate-authority-data/ {print $2}' kubeconfig)"
+NOW="$(kind get kubeconfig --name courts | awk '/certificate-authority-data/ {print $2}')"
+if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ]; then
+  kind delete cluster --name courts
+else
+  echo "Stop. It doesn't match, or there's no connection. Don't delete it"
+fi
+```
+
+```powershell
+$env:KUBECONFIG = "$PWD\kubeconfig"
+$K = 'certificate-authority-data: (\S+)'
+$MINE = Select-String $K kubeconfig | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$NOW = kind get kubeconfig --name courts | Select-String $K | ForEach-Object { $_.Matches[0].Groups[1].Value }
+if ($NOW -and $NOW -eq $MINE) { kind delete cluster --name courts } else { "Stop. It doesn't match, or there's no connection. Don't delete it" }
+```
+
+For what's left from Step 1, use `docker compose -f compose.yaml -p courts-k8s down`. It's done when nothing you started this time is left in `docker ps`. If you checked at the start that there was no `courts-web`, the image was made this time, so `docker rmi courts-web:1` is all right.
 
 ### Tutor notes and answer key (for the AI only)
 
