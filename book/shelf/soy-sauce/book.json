@@ -1,0 +1,38 @@
+{
+  "category": "novels",
+  "tags": [
+    "feel-good",
+    "work-life"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "真假千金都不要酱油厂"
+  },
+  "line": {
+    "zh": "医院说抱错了孩子，两个姑娘高兴坏了：那家快倒的酱油厂，总算可以归对方了。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}
