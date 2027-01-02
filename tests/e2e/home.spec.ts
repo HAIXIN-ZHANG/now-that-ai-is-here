@@ -185,6 +185,8 @@ test('the home page shows the newest five changes, some from every section, and 
     await open(page, home);
     const rows = page.locator('.landing-updates a'), expected = homeUpdates(locale);
     await expect(rows.locator('h3')).toHaveText(expected.map(({ name }) => name));
+    // A shelf book that is not among the five on the ledge has its small picture here too.
+    if (locale === 'zh') await expect(page.locator('.landing-updates .home-update-picture:not(:empty)')).toHaveCount(expected.length);
     if (locale === 'zh') for (const name of ['慢慢读', '动手做', ...shelfOpen ? ['随便写'] : []]) await expect(rows.filter({ hasText: name }).first()).toBeVisible();
     await expect(page.locator('#updates .landing-actions a')).toHaveText(new RegExp('^' + all));
     await rows.last().click();
