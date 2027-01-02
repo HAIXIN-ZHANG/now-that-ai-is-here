@@ -314,41 +314,54 @@ Always do, in `courts-k8s`, first thing in every new terminal. Every cluster has
 
 ```bash
 C=courts
+unset -f kubectl helm kind 2>/dev/null
 export KUBECONFIG="$PWD/kubeconfig"
-MINE="$(awk '/certificate-authority-data/ {print $2}' kubeconfig 2>/dev/null)"
+CA='{.clusters[0].cluster.certificate-authority-data}'
+NOTHING='^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+LEFT="$(ls -d kubeconfig >/dev/null 2>&1 && grep -vE "$NOTHING" kubeconfig 2>&1)"
 ON="$(kubectl config current-context 2>/dev/null)"
+MINE="$(kubectl config view --raw --minify -o jsonpath="$CA" 2>/dev/null)"
 NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '/certificate-authority-data/ {print $2}')"
 if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
   echo "It's the same one, so carry on"
-elif [ -z "$MINE$ON$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
+elif [ -z "$LEFT$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
   echo "No cluster yet, so make one now"
 else
-  export KUBECONFIG="$PWD/no-cluster"
-  echo "Stop. Not connected, or not the one made from this folder"
+  export KUBECONFIG=/dev/null
+  function kubectl { echo "This terminal is stopped. Check the cluster from courts-k8s first" >&2; return 1; }
+  function helm { kubectl; }
+  function kind { kubectl; }
+  echo "Stop. Not connected, or no telling whether it's the one made from this folder"
 fi
 ```
 
 ```powershell
 $C = 'courts'
+Remove-Item Function:kubectl, Function:helm, Function:kind -ErrorAction SilentlyContinue
 $env:KUBECONFIG = "$PWD\kubeconfig"
-$K = 'certificate-authority-data: (\S+)'
-$MINE = Select-String $K kubeconfig -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$CA = '{.clusters[0].cluster.certificate-authority-data}'
+$NOTHING = '^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+$LEFT = if (Test-Path kubeconfig) { try { Get-Content kubeconfig -ErrorAction Stop | Where-Object { $_ -notmatch $NOTHING } } catch { 'unreadable' } }
 $ON = kubectl config current-context 2>$null
-$NOW = kind get kubeconfig --name $C 2>$null | Select-String $K | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$MINE = kubectl config view --raw --minify -o jsonpath=$CA 2>$null
+$NOW = kind get kubeconfig --name $C 2>$null | Select-String 'certificate-authority-data: (\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
 $ALL = kind get clusters
 $ASKED = $LASTEXITCODE -eq 0
 if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
   "It's the same one, so carry on"
-} elseif ($ASKED -and -not $MINE -and -not $ON -and -not $NOW -and $ALL -notcontains $C) {
+} elseif ($ASKED -and -not $LEFT -and -not $NOW -and $ALL -notcontains $C) {
   "No cluster yet, so make one now"
 } else {
-  $env:KUBECONFIG = "$PWD\no-cluster"
-  "Stop. Not connected, or not the one made from this folder"
+  $env:KUBECONFIG = "$PWD\no-cluster-$([guid]::NewGuid())"
+  function kubectl { Write-Warning "This terminal is stopped. Check the cluster from courts-k8s first" }
+  function helm { kubectl }
+  function kind { kubectl }
+  "Stop. Not connected, or no telling whether it's the one made from this folder"
 }
 ```
 
 - “No cluster yet”: run `kind create cluster --name courts --config kind.yaml`. Then run the block again, and go on once it says “It's the same one”.
-- “Stop”: don't type anything that comes after. It has already cut `kubectl` in this terminal off from every cluster. See whether Docker is running, and whether it's the same Docker as before. If it still says “Stop”, don't use that cluster and don't delete it. Make a new folder without the old `kubeconfig`, and give the cluster another name, in the first line and in every `--name courts`.
+- “Stop”: don't type anything that comes after. It has already stopped `kubectl`, `helm` and `kind` from doing anything in this terminal. See whether Docker is running, and whether it's the same Docker as before. If it still says “Stop”, don't use that cluster or this `kubeconfig`, and don't delete either. Make a new folder without the old `kubeconfig`, and give the cluster another name, in the first line and in every `--name courts`.
 
 Wait until all three are standing before putting anything on them: `kubectl wait --for=condition=Ready nodes --all --timeout=90s`, and all three lines say `condition met`. If I hurry, all three copies crowd onto whichever machine was up first.
 

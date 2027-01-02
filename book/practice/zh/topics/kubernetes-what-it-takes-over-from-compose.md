@@ -293,41 +293,54 @@ if ($NOW -and $NOW -eq $MINE) { kind delete cluster --name courts } else { "停�
 
   ```bash
   C=courts
+  unset -f kubectl helm kind 2>/dev/null
   export KUBECONFIG="$PWD/kubeconfig"
-  MINE="$(awk '/certificate-authority-data/ {print $2}' kubeconfig 2>/dev/null)"
+  CA='{.clusters[0].cluster.certificate-authority-data}'
+  NOTHING='^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+  LEFT="$(ls -d kubeconfig >/dev/null 2>&1 && grep -vE "$NOTHING" kubeconfig 2>&1)"
   ON="$(kubectl config current-context 2>/dev/null)"
+  MINE="$(kubectl config view --raw --minify -o jsonpath="$CA" 2>/dev/null)"
   NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '/certificate-authority-data/ {print $2}')"
   if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
     echo "是同一个，接着用"
-  elif [ -z "$MINE$ON$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
+  elif [ -z "$LEFT$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
     echo "还没有集群，现在建"
   else
-    export KUBECONFIG="$PWD/no-cluster"
-    echo "停。没连上，或者不是这个文件夹建的那一个"
+    export KUBECONFIG=/dev/null
+    function kubectl { echo "这个终端停着，先回 courts-k8s 认一遍集群" >&2; return 1; }
+    function helm { kubectl; }
+    function kind { kubectl; }
+    echo "停。没连上，或者说不清是不是这个文件夹建的那一个"
   fi
   ```
 
   ```powershell
   $C = 'courts'
+  Remove-Item Function:kubectl, Function:helm, Function:kind -ErrorAction SilentlyContinue
   $env:KUBECONFIG = "$PWD\kubeconfig"
-  $K = 'certificate-authority-data: (\S+)'
-  $MINE = Select-String $K kubeconfig -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value }
+  $CA = '{.clusters[0].cluster.certificate-authority-data}'
+  $NOTHING = '^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+  $LEFT = if (Test-Path kubeconfig) { try { Get-Content kubeconfig -ErrorAction Stop | Where-Object { $_ -notmatch $NOTHING } } catch { 'unreadable' } }
   $ON = kubectl config current-context 2>$null
-  $NOW = kind get kubeconfig --name $C 2>$null | Select-String $K | ForEach-Object { $_.Matches[0].Groups[1].Value }
+  $MINE = kubectl config view --raw --minify -o jsonpath=$CA 2>$null
+  $NOW = kind get kubeconfig --name $C 2>$null | Select-String 'certificate-authority-data: (\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
   $ALL = kind get clusters
   $ASKED = $LASTEXITCODE -eq 0
   if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
     "是同一个，接着用"
-  } elseif ($ASKED -and -not $MINE -and -not $ON -and -not $NOW -and $ALL -notcontains $C) {
+  } elseif ($ASKED -and -not $LEFT -and -not $NOW -and $ALL -notcontains $C) {
     "还没有集群，现在建"
   } else {
-    $env:KUBECONFIG = "$PWD\no-cluster"
-    "停。没连上，或者不是这个文件夹建的那一个"
+    $env:KUBECONFIG = "$PWD\no-cluster-$([guid]::NewGuid())"
+    function kubectl { Write-Warning "这个终端停着，先回 courts-k8s 认一遍集群" }
+    function helm { kubectl }
+    function kind { kubectl }
+    "停。没连上，或者说不清是不是这个文件夹建的那一个"
   }
   ```
 
   - “还没有集群”：敲 `kind create cluster --name courts --config kind.yaml`，建好了再敲一遍，写着“是同一个”才往下。
-  - “停”：后面的都别敲，它已经让这个终端里的 `kubectl` 连不上任何集群。先看 Docker 开着没有，连的是不是当初那一个。还是“停”，就不用那一个，也不删，换一个新文件夹，`kubeconfig` 不抄，集群换个名字，第一行和后面的 `--name courts` 跟着换。
+  - “停”：后面的都别敲，它已经让这个终端里的 `kubectl`、`helm` 和 `kind` 都不干活了。先看 Docker 开着没有，连的是不是当初那一个。还是“停”，那个集群和这里的 `kubeconfig` 就都不用，也都不删，换一个新文件夹，`kubeconfig` 不抄，集群换个名字，第一行和后面的 `--name courts` 跟着换。
 - 等三台都站好，再放东西：`kubectl wait --for=condition=Ready nodes --all --timeout=90s`，三行都写着 `condition met`。急着放，三份会全挤在先站好的那一台上。
 - 再把镜像送进去，把网站放上去：`docker build -t courts-web:1 .`，`kind load docker-image courts-web:1 --name courts`，`kubectl apply -f web.yaml`，`kubectl get pods -o wide`。
 - 该看到：`kubectl get nodes` 三台，都是 `Ready`。Pod 三个，分在两台出力气的上面。`kubectl exec deploy/courts-web -- node /srv/ask.mjs`，六行里不止一个名字，每次不一样，不一定轮得很匀。

@@ -86,36 +86,49 @@ bridge-6478db6fcf   0      2
 
 ```bash
 C=courts
+unset -f kubectl helm kind 2>/dev/null
 export KUBECONFIG="$PWD/kubeconfig"
-MINE="$(awk '/certificate-authority-data/ {print $2}' kubeconfig 2>/dev/null)"
+CA='{.clusters[0].cluster.certificate-authority-data}'
+NOTHING='^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+LEFT="$(ls -d kubeconfig >/dev/null 2>&1 && grep -vE "$NOTHING" kubeconfig 2>&1)"
 ON="$(kubectl config current-context 2>/dev/null)"
+MINE="$(kubectl config view --raw --minify -o jsonpath="$CA" 2>/dev/null)"
 NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '/certificate-authority-data/ {print $2}')"
 if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
   echo "是同一个，接着用"
-elif [ -z "$MINE$ON$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
+elif [ -z "$LEFT$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
   echo "还没有集群，现在建"
 else
-  export KUBECONFIG="$PWD/no-cluster"
-  echo "停。没连上，或者不是这个文件夹建的那一个"
+  export KUBECONFIG=/dev/null
+  function kubectl { echo "这个终端停着，先回 courts-k8s 认一遍集群" >&2; return 1; }
+  function helm { kubectl; }
+  function kind { kubectl; }
+  echo "停。没连上，或者说不清是不是这个文件夹建的那一个"
 fi
 ```
 
 ```powershell
 $C = 'courts'
+Remove-Item Function:kubectl, Function:helm, Function:kind -ErrorAction SilentlyContinue
 $env:KUBECONFIG = "$PWD\kubeconfig"
-$K = 'certificate-authority-data: (\S+)'
-$MINE = Select-String $K kubeconfig -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$CA = '{.clusters[0].cluster.certificate-authority-data}'
+$NOTHING = '^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+$LEFT = if (Test-Path kubeconfig) { try { Get-Content kubeconfig -ErrorAction Stop | Where-Object { $_ -notmatch $NOTHING } } catch { 'unreadable' } }
 $ON = kubectl config current-context 2>$null
-$NOW = kind get kubeconfig --name $C 2>$null | Select-String $K | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$MINE = kubectl config view --raw --minify -o jsonpath=$CA 2>$null
+$NOW = kind get kubeconfig --name $C 2>$null | Select-String 'certificate-authority-data: (\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
 $ALL = kind get clusters
 $ASKED = $LASTEXITCODE -eq 0
 if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
   "是同一个，接着用"
-} elseif ($ASKED -and -not $MINE -and -not $ON -and -not $NOW -and $ALL -notcontains $C) {
+} elseif ($ASKED -and -not $LEFT -and -not $NOW -and $ALL -notcontains $C) {
   "还没有集群，现在建"
 } else {
-  $env:KUBECONFIG = "$PWD\no-cluster"
-  "停。没连上，或者不是这个文件夹建的那一个"
+  $env:KUBECONFIG = "$PWD\no-cluster-$([guid]::NewGuid())"
+  function kubectl { Write-Warning "这个终端停着，先回 courts-k8s 认一遍集群" }
+  function helm { kubectl }
+  function kind { kubectl }
+  "停。没连上，或者说不清是不是这个文件夹建的那一个"
 }
 ```
 
@@ -123,7 +136,7 @@ if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
 
 - “是同一个”：接着用。
 - “还没有集群”：现在建。把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。建好了，把上面那一段再敲一遍，写着“是同一个”才往下。
-- “停”：后面的都别敲。它已经让这个终端里的 `kubectl` 连不上任何集群，免得顺手改到别的。先看 Docker 开着没有，连的是不是当初那一个，弄好了再敲一遍。还是“停”，就是有一个 `courts`，可是跟这里记的对不上，或者这里记着一个，现在找不到了。不用它，也别删。换一个新文件夹，比如 `courts-k8s-2`，自己写的抄过去，`kubeconfig` 不抄；集群也换个名字，比如 `courts2`，上面那一段的第一行、后面用到的 `--name courts` 和收尾时删集群的那一段，都跟着换。
+- “停”：后面的都别敲。它已经让这个终端里的 `kubectl`、`helm` 和 `kind` 都不干活了，免得顺手改到别的。先看 Docker 开着没有，连的是不是当初那一个，弄好了再敲一遍。还是“停”，就是有一个 `courts`，可是跟这里记的对不上，或者这里记着一个，现在找不到了，再不然，这里的 `kubeconfig` 说不清是哪来的。集群和文件都不用，也都别删。换一个新文件夹，比如 `courts-k8s-2`，自己写的抄过去，`kubeconfig` 不抄；集群也换个名字，比如 `courts2`，上面那一段的第一行、后面用到的 `--name courts` 和收尾时删集群的那一段，都跟着换。
 
 `kubeconfig` 里有进集群用的凭证，不提交，也不贴给 AI。
 
