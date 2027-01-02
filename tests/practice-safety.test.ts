@@ -151,8 +151,8 @@ test("before anything is changed, the cluster has to be the one made from this f
         if (state.kubeconfig !== undefined) assert.equal(readFileSync(path.join(folder, "kubeconfig"), "utf8"), state.kubeconfig);
         return word;
       };
-      const file = "clusters:\n- name: kind-courts\n", now = (authority: string) => `    certificate-authority-data: ${authority}\n`;
-      const mine = { kubeconfig: file, context: "kind-courts\n", authority: "AAA=", clusters: "courts\nother\n", now: now("AAA=") };
+      const file = "clusters:\n- name: kind-courts\n", now = (authority: string, port = 1) => `    certificate-authority-data: ${authority}\n    server: https://127.0.0.1:${port}\n`;
+      const mine = { kubeconfig: file, context: "kind-courts\n", authority: "AAA= https://127.0.0.1:1", clusters: "courts\nother\n", now: now("AAA=") };
       assert.equal(answer(mine), "same", shell);
       assert.equal(answer({}), "none", shell);
       assert.equal(answer({ clusters: "courts-of-another\n" }), "none", shell);
@@ -161,6 +161,8 @@ test("before anything is changed, the cluster has to be the one made from this f
       assert.equal(answer({ kubeconfig: 'apiVersion: v1\nclusters: null\ncontexts: []\ncurrent-context: ""\nkind: Config\npreferences: {}\nusers: null\n' }), "none", shell);
       for (const [why, state] of Object.entries<Record<string, string>>({
         "another cluster with both names": { ...mine, now: now("BBB=") },
+        "the same certificate at another address": { ...mine, now: now("AAA=", 2) },
+        "a cluster that gives no address": { ...mine, authority: "AAA= ", now: "    certificate-authority-data: AAA=\n" },
         "the context is another one": { ...mine, context: "work\n" },
         "not made from this folder": { clusters: "courts\n", now: now("AAA=") },
         "there, but not running": { clusters: "courts\n" },

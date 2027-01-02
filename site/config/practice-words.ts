@@ -70,7 +70,7 @@ const zh = {
     fieldFacts: (lists: number, topics: number) => `${lists} 份，${topics} 个主题`,
     updates: '最近更新',
     allUpdates: (section: string, updates: string) => `${section}的${updates}`,
-    costs: '用你手上的 AI 就能开始，免费版也可以试。额度用完会停，等它恢复了再接着做，付费版宽裕一些。AWS 和 AI API 另外收费，清单里会标出来。',
+    costs: '用你手上的 AI 就能开始，免费版也可以试，能走多远看各家给多少。额度用完会停，等它恢复了再接着做，付费版宽裕一些。AWS 和 AI API 另外收费，清单里会标出来。',
     resume: '接着来',
   },
 
@@ -150,7 +150,7 @@ const zh = {
     rules: '我们跟它说好了：不替你写完，没看到你的结果，不说“对了”。它忘了，你就提醒一句。',
     which: '用哪个 AI',
     assistants: [
-      ['手上有的', 'ChatGPT、Claude、Gemini，有哪个用哪个。免费版也可以试，额度用完会停，等它恢复了再接着做。'],
+      ['手上有的', 'ChatGPT、Claude、Gemini，有哪个用哪个。免费版也可以试，能走多远看各家给多少。额度用完会停，等它恢复了再接着做。'],
       ['常常用完', '再考虑付费版的 Codex 或 Claude，中途停下来的时候少一些。'],
       ['能选的话', '选会思考的模型，推理强度选中等，打开联网。'],
     ],
@@ -207,7 +207,7 @@ const zh = {
     out: '做完有',
     folder: '在哪做',
     cost: '费用',
-    costLine: '用你手上的 AI 就能开始，免费版也可以试。额度用完会停，等它恢复了再接着做。',
+    costLine: '用你手上的 AI 就能开始，免费版也可以试，能走多远看各家给多少。额度用完会停，等它恢复了再接着做。',
     paidHeading: '这个主题要另外花钱',
     paidLines: {
       aws: ['账户要你自己注册，要填手机号和付款方式。产生的费用由你自己承担。',
@@ -267,7 +267,7 @@ AI 讲错、漏讲或跑偏的地方：
 
 export type PracticeWords = typeof zh;
 
-const costs = 'Start with the AI you already have. A free plan is worth a try. If it runs out, wait and pick up where you stopped. AWS and AI API topics cost extra.';
+const costs = 'Start with the AI you already have. A free plan is worth a try, though how far it gets depends on the provider. If it runs out, wait and pick up where you stopped. AWS and AI API topics cost extra.';
 const whereAndCost = 'You do this in your own AI, not on this site. ' + costs;
 const counted = (count: number, one: string) => count === 1 ? '1 ' + one : `${count} ${one}s`;
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -398,7 +398,7 @@ const en: PracticeWords = {
     rules: 'We’ve asked it not to finish things for you, and not to say “that’s right” before it has seen your result. If it forgets, remind it.',
     which: 'Which AI',
     assistants: [
-      ['To start', 'The one you already have: ChatGPT, Claude or Gemini. A free plan is worth a try. If it runs out, wait and pick up where you stopped.'],
+      ['To start', 'The one you already have: ChatGPT, Claude or Gemini. A free plan is worth a try, though how far it gets depends on the provider. If it runs out, wait and pick up where you stopped.'],
       ['If it keeps running out', 'Think about a paid Codex or Claude plan. It stops less often.'],
       ['Settings', 'A model that thinks, at medium effort, with web search on.'],
     ],

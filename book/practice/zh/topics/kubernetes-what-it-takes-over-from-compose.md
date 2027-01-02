@@ -289,18 +289,18 @@ if ($NOW -and $NOW -eq $MINE) { kind delete cluster --name courts } else { "停�
 
 **第 2 步**
 - 先讲：先保证说话的对象是自己的这个集群。
-- 必讲，在 `courts-k8s` 里，每开一个新终端都要先敲一遍。每个集群有自己的一张证书，它拿现在这个 `courts` 的，跟这个文件夹的 `kubeconfig` 里记的比。第一段给 Mac 和 Linux，第二段给 PowerShell：
+- 必讲，在 `courts-k8s` 里，每开一个新终端都要先敲一遍。每个集群有自己的一张证书、一个地址，它拿现在这个 `courts` 的，跟这个文件夹的 `kubeconfig` 里记的比，两样都要对上。第一段给 Mac 和 Linux，第二段给 PowerShell：
 
   ```bash
   C=courts
   unset -f kubectl helm kind 2>/dev/null
   export KUBECONFIG="$PWD/kubeconfig"
-  CA='{.clusters[0].cluster.certificate-authority-data}'
+  WHICH='{.clusters[0].cluster.certificate-authority-data} {.clusters[0].cluster.server}'
   NOTHING='^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
   LEFT="$(ls -d kubeconfig >/dev/null 2>&1 && grep -vE "$NOTHING" kubeconfig 2>&1)"
   ON="$(kubectl config current-context 2>/dev/null)"
-  MINE="$(kubectl config view --raw --minify -o jsonpath="$CA" 2>/dev/null)"
-  NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '/certificate-authority-data/ {print $2}')"
+  MINE="$(kubectl config view --raw --minify -o jsonpath="$WHICH" 2>/dev/null)"
+  NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '$1 == "certificate-authority-data:" {ca = $2} $1 == "server:" {at = $2} END {if (ca && at) print ca, at}')"
   if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
     echo "是同一个，接着用"
   elif [ -z "$LEFT$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
@@ -318,12 +318,13 @@ if ($NOW -and $NOW -eq $MINE) { kind delete cluster --name courts } else { "停�
   $C = 'courts'
   Remove-Item Function:kubectl, Function:helm, Function:kind -ErrorAction SilentlyContinue
   $env:KUBECONFIG = "$PWD\kubeconfig"
-  $CA = '{.clusters[0].cluster.certificate-authority-data}'
+  $WHICH = '{.clusters[0].cluster.certificate-authority-data} {.clusters[0].cluster.server}'
   $NOTHING = '^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
   $LEFT = if (Test-Path kubeconfig) { try { Get-Content kubeconfig -ErrorAction Stop | Where-Object { $_ -notmatch $NOTHING } } catch { 'unreadable' } }
   $ON = kubectl config current-context 2>$null
-  $MINE = kubectl config view --raw --minify -o jsonpath=$CA 2>$null
-  $NOW = kind get kubeconfig --name $C 2>$null | Select-String 'certificate-authority-data: (\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
+  $MINE = kubectl config view --raw --minify -o jsonpath=$WHICH 2>$null
+  $KIND = kind get kubeconfig --name $C 2>$null | Out-String
+  $NOW = if ($KIND -match '(?m)^ *certificate-authority-data: (\S+)') { $CA = $Matches[1]; if ($KIND -match '(?m)^ *server: (\S+)') { "$CA $($Matches[1])" } }
   $ALL = kind get clusters
   $ASKED = $LASTEXITCODE -eq 0
   if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {

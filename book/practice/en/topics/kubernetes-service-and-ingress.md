@@ -91,18 +91,18 @@ customers to have only one address to remember: /shop goes to the
 kiosk, everything else to the booking desk.
 ```
 
-This whole group shares one small cluster called `courts`, the same one as in the last topic. Another folder or another Docker can have one with that name too, so check which one it is before you change anything. Every cluster has a certificate of its own. This compares the one in today's `courts` with the one in this folder's `kubeconfig`. Run it in `courts-k8s`, first thing in every new terminal. The first block is for Mac and Linux, the second for PowerShell:
+This whole group shares one small cluster called `courts`, the same one as in the last topic. Another folder or another Docker can have one with that name too, so check which one it is before you change anything. Every cluster has a certificate and an address of its own. This compares those of today's `courts` with the ones in this folder's `kubeconfig`, and both have to match. Run it in `courts-k8s`, first thing in every new terminal. The first block is for Mac and Linux, the second for PowerShell:
 
 ```bash
 C=courts
 unset -f kubectl helm kind 2>/dev/null
 export KUBECONFIG="$PWD/kubeconfig"
-CA='{.clusters[0].cluster.certificate-authority-data}'
+WHICH='{.clusters[0].cluster.certificate-authority-data} {.clusters[0].cluster.server}'
 NOTHING='^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
 LEFT="$(ls -d kubeconfig >/dev/null 2>&1 && grep -vE "$NOTHING" kubeconfig 2>&1)"
 ON="$(kubectl config current-context 2>/dev/null)"
-MINE="$(kubectl config view --raw --minify -o jsonpath="$CA" 2>/dev/null)"
-NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '/certificate-authority-data/ {print $2}')"
+MINE="$(kubectl config view --raw --minify -o jsonpath="$WHICH" 2>/dev/null)"
+NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '$1 == "certificate-authority-data:" {ca = $2} $1 == "server:" {at = $2} END {if (ca && at) print ca, at}')"
 if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
   echo "It's the same one, so carry on"
 elif [ -z "$LEFT$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
@@ -120,12 +120,13 @@ fi
 $C = 'courts'
 Remove-Item Function:kubectl, Function:helm, Function:kind -ErrorAction SilentlyContinue
 $env:KUBECONFIG = "$PWD\kubeconfig"
-$CA = '{.clusters[0].cluster.certificate-authority-data}'
+$WHICH = '{.clusters[0].cluster.certificate-authority-data} {.clusters[0].cluster.server}'
 $NOTHING = '^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
 $LEFT = if (Test-Path kubeconfig) { try { Get-Content kubeconfig -ErrorAction Stop | Where-Object { $_ -notmatch $NOTHING } } catch { 'unreadable' } }
 $ON = kubectl config current-context 2>$null
-$MINE = kubectl config view --raw --minify -o jsonpath=$CA 2>$null
-$NOW = kind get kubeconfig --name $C 2>$null | Select-String 'certificate-authority-data: (\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$MINE = kubectl config view --raw --minify -o jsonpath=$WHICH 2>$null
+$KIND = kind get kubeconfig --name $C 2>$null | Out-String
+$NOW = if ($KIND -match '(?m)^ *certificate-authority-data: (\S+)') { $CA = $Matches[1]; if ($KIND -match '(?m)^ *server: (\S+)') { "$CA $($Matches[1])" } }
 $ALL = kind get clusters
 $ASKED = $LASTEXITCODE -eq 0
 if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
