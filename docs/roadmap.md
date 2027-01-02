@@ -54,6 +54,7 @@ Code already under way for accepted designs is finished locally and waits for st
 | **One pen name on every book** | The author settled it on 1 January 2027: 缸子太子与它们的球 / Jar & Prince and Their Blue Marble, for the two cats and their ball | Live since 1 January 2027: bylines, the six covers and the two share pictures (PR 218), then the three PDFs (PR 219). The old name stays in the first edition and its preface, where guide chapter 16 quotes the old page, in history files, and as “formerly” in the content licence. |
 | **Marks on shelf books: 新书 and 热门, categories and tags** | Readers should find a book by kind and see what has just arrived | Asked for on 1 January 2027, after the pen name. 新书 shows for 30 days from the day a book goes up and leaves by itself; a serial counts again when the whole book is up. 热门 is picked by the author by hand, first for 《我从2027年来》 when its full text goes live. The tags 穿越, 校园, 爽文 and 家庭 are approved and come in with the first book that uses them. Each book also says 作者主创 or 作者辅创. Drawing accepted on 2 January 2027, Figma page 21, and built with the categories 中篇 and 杂志. Released on 2 January 2027 (PR 222). |
 | **A quote card, and a picture when a shelf link is shared** | Sharing a passage is link-only, and shelf pages have no picture when their link is shared | Order agreed by the author on 1 January 2027: after the marks above. The card is made in the browser from up to 200 selected characters, with the title, chapter, pen name and address. Link pictures use the shelf's text covers. The words “分享本节” at the end of a novel chapter become “分享本章”. EPUB, then PDF, wait until a book is complete. Needs a drawing first. |
+| **Paste a job ad, see what to learn first** | The author's idea of 2 January 2027. A reader pastes a job ad into 动手做 and gets a short list of topics to do first | An idea only, by the author's decision the same day. Readers come first, and what they ask for decides whether it is built. It would also wait for the backend and sign-in, because AI will read the ad. The drawing is accepted, Figma page 17, section 13. No code is written. [The plan](#job-ad) is below. |
 
 <a name="refined-controls"></a>
 
@@ -67,6 +68,18 @@ Code already under way for accepted designs is finished locally and waits for st
 - **Accent words need a light enough ground.** On the reader's warm and grey papers the current words are ink, because accent falls to 4.13 there.
 
 The shelf, the update table and the footer follow these rules but were not drawn again.
+
+<a name="job-ad"></a>
+
+**Paste a job ad: an idea with a plan, 2 January 2027.** Nothing is scheduled. If readers ask for it, it starts only after three things are live: the backend, sign-in, and questions about the books answered by AI with a spending limit. The last one proves the limit, the log rules and the way answers are checked, and this feature uses the same parts.
+
+- **What stays from the accepted drawing:** the ad as a sheet of paper, words to learn in yellow, known ones in green and a dashed line under what we do not teach; at most eight topics in order, each with the word that brought it; no match score.
+- **What AI adds:** it knows different names for one skill, in Chinese and English, and sorts each line into a real condition, something the work needs, or a line every ad has. Each judgement points to the line it came from. It picks only from topics that exist, and the order comes from our own levels, not from the model.
+- **What the drawing must change first:** “只在你的浏览器里看，不上传” will no longer be true. The page says before sending that the text goes to our server and to the AI, and asks the reader to take out names and contact details. The card with a prompt to copy becomes part of the result, and stays as the way on when the day's budget is used up.
+- **What sign-in adds:** known topics follow the reader to another device. A reader may keep a list and delete it. The ad itself is not kept unless the reader chooses to, and never goes into a log.
+- **Before it opens:** an exam of about thirty made-up ads, Chinese and English, including ones with nothing for us and ones with instructions hidden in the text. The pass marks are set before the first run.
+- **Not in it:** advice on whether to apply, a percentage, job listings, or reading ads from other sites.
+- **For the author to decide then:** whether a visitor can try it once without signing in, how many a day are free, and the monthly limit.
 
 **English text, once the pages are ready, in this order**
 
