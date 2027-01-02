@@ -1,19 +1,6 @@
 {
   "releases": [
     {
-      "date": "2027-01-03",
-      "new": [],
-      "changed": [
-        "kubernetes-pods-and-deployments",
-        "kubernetes-service-and-ingress",
-        "kubernetes-settings-and-secrets",
-        "kubernetes-ready-alive-and-limits",
-        "kubernetes-roll-out-and-roll-back",
-        "kubernetes-helm-one-pattern-two-halls",
-        "kubernetes-why-wont-it-start"
-      ]
-    },
-    {
       "date": "2027-01-02",
       "new": [],
       "changed": [
