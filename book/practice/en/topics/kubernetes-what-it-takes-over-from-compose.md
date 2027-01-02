@@ -310,15 +310,58 @@ Listen for: It looks after programs that fall over by themselves. Somebody said 
 
 Say first: before anything else, make sure it's our own cluster we're talking to.
 
-Always do, in `courts-k8s`, and type the first line again in every new terminal:
+Always do, in `courts-k8s`, first thing in every new terminal. Every cluster has a certificate of its own. This compares the one in today's `courts` with the one in this folder's `kubeconfig`. The first block is for Mac and Linux, the second for PowerShell:
 
 ```bash
+C=courts
+unset -f kubectl helm kind 2>/dev/null
 export KUBECONFIG="$PWD/kubeconfig"
-kind create cluster --name courts --config kind.yaml
-kubectl config current-context
+CA='{.clusters[0].cluster.certificate-authority-data}'
+NOTHING='^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+LEFT="$(ls -d kubeconfig >/dev/null 2>&1 && grep -vE "$NOTHING" kubeconfig 2>&1)"
+ON="$(kubectl config current-context 2>/dev/null)"
+MINE="$(kubectl config view --raw --minify -o jsonpath="$CA" 2>/dev/null)"
+NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '/certificate-authority-data/ {print $2}')"
+if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
+  echo "It's the same one, so carry on"
+elif [ -z "$LEFT$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
+  echo "No cluster yet, so make one now"
+else
+  export KUBECONFIG=/dev/null
+  function kubectl { echo "This terminal is stopped. Check the cluster from courts-k8s first" >&2; return 1; }
+  function helm { kubectl; }
+  function kind { kubectl; }
+  echo "Stop. Not connected, or no telling whether it's the one made from this folder"
+fi
 ```
 
-In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. The third line has to print `kind-courts`. If it doesn't, stop, and don't type anything that comes after.
+```powershell
+$C = 'courts'
+Remove-Item Function:kubectl, Function:helm, Function:kind -ErrorAction SilentlyContinue
+$env:KUBECONFIG = "$PWD\kubeconfig"
+$CA = '{.clusters[0].cluster.certificate-authority-data}'
+$NOTHING = '^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+$LEFT = if (Test-Path kubeconfig) { try { Get-Content kubeconfig -ErrorAction Stop | Where-Object { $_ -notmatch $NOTHING } } catch { 'unreadable' } }
+$ON = kubectl config current-context 2>$null
+$MINE = kubectl config view --raw --minify -o jsonpath=$CA 2>$null
+$NOW = kind get kubeconfig --name $C 2>$null | Select-String 'certificate-authority-data: (\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$ALL = kind get clusters
+$ASKED = $LASTEXITCODE -eq 0
+if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
+  "It's the same one, so carry on"
+} elseif ($ASKED -and -not $LEFT -and -not $NOW -and $ALL -notcontains $C) {
+  "No cluster yet, so make one now"
+} else {
+  $env:KUBECONFIG = "$PWD\no-cluster-$([guid]::NewGuid())"
+  function kubectl { Write-Warning "This terminal is stopped. Check the cluster from courts-k8s first" }
+  function helm { kubectl }
+  function kind { kubectl }
+  "Stop. Not connected, or no telling whether it's the one made from this folder"
+}
+```
+
+- “No cluster yet”: run `kind create cluster --name courts --config kind.yaml`. Then run the block again, and go on once it says “It's the same one”.
+- “Stop”: don't type anything that comes after. It has already stopped `kubectl`, `helm` and `kind` from doing anything in this terminal. See whether Docker is running, and whether it's the same Docker as before. If it still says “Stop”, don't use that cluster or this `kubeconfig`, and don't delete either. Make a new folder without the old `kubeconfig`, and give the cluster another name, in the first line and in every `--name courts`.
 
 Wait until all three are standing before putting anything on them: `kubectl wait --for=condition=Ready nodes --all --timeout=90s`, and all three lines say `condition met`. If I hurry, all three copies crowd onto whichever machine was up first.
 
