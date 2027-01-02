@@ -198,7 +198,7 @@ if ($NOW -and (Test-Path docker-here.txt) -and (Get-Content docker-here.txt) -eq
 
 Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。头一次敲，它把连的是哪一个记进 `docker-here.txt`；以后每次都拿来对，对得上，才让 Terraform 也连同一个，免得建在一边，拆的是另一边。每开一个新终端，还有最后拆以前，都在这个文件夹里把它再敲一遍，那时候看到的，应该只有这次建的。
 
-写着“停”的，别往下做，也别删了 `docker-here.txt` 硬过，先弄清现在连的是谁。文件夹里有旧的 `terraform.tfstate`、没有 `docker-here.txt`，也会停：那是照以前的一版做的，留着别动，换个新文件夹从头来，自己写的抄过去；旧的要拆，在旧文件夹里先认一认：`terraform show` 里每个容器都有一行 `id`，再敲 `docker inspect 那个容器的名字 --format '{{.Id}}'`，两边要一模一样。数据卷没有编号，靠挂着它的容器认，所以容器要还在，而且当时那两张表是空的。都对得上，才敲 `echo "$NOW" > docker-here.txt`，PowerShell 是 `$NOW > docker-here.txt`，把上面那一段再敲一遍，再照后面的“清理”做。有一样对不上，或者记不清了，就都别拆，留着也不花钱。
+写着“停”的，别往下做，也别删了 `docker-here.txt` 硬过，先弄清现在连的是谁。文件夹里有旧的 `terraform.tfstate`、没有 `docker-here.txt`，也会停：那是照以前的一版做的，留着别动，换个新文件夹从头来，自己写的抄过去；旧的那一套想收，照后面“清理”里“没有 `labels` 的”那一段做，不敲 `terraform destroy`。
 
 头一次两张表都是空的，才往下做。报了错，先停下来查。有东西，就把后面的 `courts-test` 都换成另一个词，比如 `courts-test2`，换好再看一遍，不接着用，更不删。数据卷最要当心：名字已经有了，Terraform 不会说，会直接把旧的那个接上来，收尾的时候再当成自己的删掉。第 1 步写数据卷的时候，也给它贴一张条子：`labels` 里 `label` 写 `practice`，`value` 写自己随便按的六个字母。记进笔记，收尾时靠它认。
 
@@ -235,7 +235,17 @@ Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。�
 
 ### 清理
 
-不花钱，可是容器还开着。在 `courts-terraform` 里，先把开头认 Docker 的那一块再敲一遍，没有写“停”，也没有报错，再在同一个终端里敲 `docker volume ls --filter label=practice=自己那六个字母`，这次的数据卷都在里面，才敲 `terraform destroy`；少了哪一个，那个就不是这次建的，停下来，别拆。单子里没有 `labels` 的，是照旧稿做的，没有条子可看，要照开头说的比过容器的 `id`，才可以拆。敲了以后，看清楚它列的只有这次建的三样，再敲 `yes`。写了 `prevent_destroy` 的，它会报错，先把那几行去掉。镜像会留在电脑上。拆完用 `docker ps -a` 和 `docker volume ls` 找一下 `courts-test`，都没有了才算。文件夹可以留着，以后翻看，下一个主题另开一个。
+不花钱，可是容器还开着。先看单子里有没有 `labels` 那一段，两种收法不一样。
+
+**有 `labels` 的：** 在 `courts-terraform` 里，先把开头认 Docker 的那一块再敲一遍，没有写“停”，也没有报错，再在同一个终端里敲 `docker volume ls --filter label=practice=自己那六个字母`，这次的数据卷都在里面，才敲 `terraform destroy`；少了哪一个，那个就不是这次建的，停下来，别拆。敲了以后，看清楚它列的只有这次建的三样，再敲 `yes`。写了 `prevent_destroy` 的，它会报错，先把那几行去掉。镜像会留在电脑上。拆完用 `docker ps -a` 和 `docker volume ls` 找一下 `courts-test`，都没有了才算。文件夹可以留着，以后翻看，下一个主题另开一个。
+
+**没有 `labels` 的：** 多半是照以前的一版做的。数据卷上没有条子，说不准是不是这次建的，所以别敲 `terraform destroy`，它会把数据卷也拆掉。只收容器：
+
+1. 在那个旧文件夹里敲 `terraform show`，每个容器都有一行 `id`，长长的一串。一个一个来。
+2. 敲 `docker inspect 那一串 --format '{{.Name}}'`。打出来的是这次练习的名字，比如 `courts-test-web`，才敲 `docker rm -f 那一串`。用编号，不用名字，别处同名的就碰不到。
+3. 说 `no such object`，是容器已经没了，或者现在连的不是当时那个 Docker。停在这里，别改用名字去删。
+
+数据卷留着，不花钱。这个文件夹里以后也别再敲 `terraform apply` 和 `terraform destroy`。
 
 ### 每步怎么带（只给 AI 看）
 
@@ -276,7 +286,7 @@ Docker 可以连到别的电脑上去，一台电脑上也可能开着两个。�
 - 先讲：单子值不值钱，拆一次就知道。
 - 提交 `main.tf`、`app.mjs`、`.gitignore`、`.terraform.lock.hcl`。最后一个记着用的是哪一版 provider，别人搭的时候才一样。`terraform.tfstate` 不提交，里面的东西是明着写的，以后会有密码。
 - 给老唐的样子：“试用那一套写在 `main.tf` 里，三样：镜像、数据卷、容器，敲两句就搭得起来。改内存是当场改，改 `WHERE` 会换一个新容器，次数不受影响。给数据卷换名字会把旧的删掉，我加了一句拦住，要换先找我说。”
-- 拆以前，跟收尾时一样先认一遍：开头认 Docker 的那一块没有写“停”，`docker volume ls --filter label=practice=自己那六个字母` 里有 `courts-test-bookings`。少一样就不拆。
+- 拆以前，跟收尾时一样先认一遍：开头认 Docker 的那一块没有写“停”，`docker volume ls --filter label=practice=自己那六个字母` 里有 `courts-test-bookings`。少一样就不拆。单子里没写 `labels` 的，也停在这里，这一步只看不做，不拆，照“清理”里没有 `labels` 的那一段收。
 - 拆：先去掉 `prevent_destroy`，`terraform destroy`，应该是 `3 to destroy`，三样都是这次建的，再敲 `yes`。再 `terraform apply`，不到一分钟又打得开，写着订了 0 次。
 - 提示：① 哪三样回来了？ ② 那 3 次在哪里？ ③ 要是想让它也回来，单子里还差什么？
 - 过关前问：所以写成了单子，还要不要备份？

@@ -28,7 +28,7 @@ If you’ve made a few things that run, perhaps that’s a good place for us to 
 
 AI helped me organise the material for this book, draft it and revise it many times. I’m grateful for the help. Something I’d been thinking about for a long time is now something another person can read and argue with. The decisions about what belongs here, the checks against the original sources, and the duty to say where I’ve made an assumption or left something unverified are mine.
 
-I write these books and build the site for the pleasure of it. I don’t market or promote them. If you get halfway through a chapter and decide you’d have been better off asking AI, I’d love to know one thing. What did it say that made it click? That’s probably where I owe you a rewrite.
+I write these books and build the site for the pleasure of it. If you get halfway through a chapter and decide you’d have been better off asking AI, I’d love to know one thing. What did it say that made it click? That’s probably where I owe you a rewrite.
 
 ## What the teacher needs when she opens the door
 

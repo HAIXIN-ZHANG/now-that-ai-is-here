@@ -92,20 +92,62 @@ stage-77454f5b75-vflxz   1/1     Running   0          2s    soldier
 想留着它慢慢查，又不能让客人再碰到它。
 ```
 
-这一组共用一个小集群，名字叫 `courts`，和上一个主题的是同一个。在 `courts-k8s` 里敲，每开一个新终端都要先敲第一行：
+这一组共用一个小集群，名字叫 `courts`，和上一个主题的是同一个。叫这个名字的，别的文件夹、别的 Docker 里也可能有，所以动手以前先认一认：每个集群有自己的一张证书、一个地址，拿现在这个 `courts` 的，跟这个文件夹的 `kubeconfig` 里记的比，两样都要对上。在 `courts-k8s` 里敲，每开一个新终端都要先敲一遍，第一段给 Mac 和 Linux，第二段给 PowerShell：
 
 ```bash
+C=courts
+unset -f kubectl helm kind 2>/dev/null
 export KUBECONFIG="$PWD/kubeconfig"
-kind get clusters
-kubectl config current-context
+WHICH='{.clusters[0].cluster.certificate-authority-data} {.clusters[0].cluster.server}'
+NOTHING='^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+LEFT="$(ls -d kubeconfig >/dev/null 2>&1 && grep -vE "$NOTHING" kubeconfig 2>&1)"
+ON="$(kubectl config current-context 2>/dev/null)"
+MINE="$(kubectl config view --raw --minify -o jsonpath="$WHICH" 2>/dev/null)"
+NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '$1 == "certificate-authority-data:" {ca = $2} $1 == "server:" {at = $2} END {if (ca && at) print ca, at}')"
+if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
+  echo "是同一个，接着用"
+elif [ -z "$LEFT$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
+  echo "还没有集群，现在建"
+else
+  export KUBECONFIG=/dev/null
+  function kubectl { echo "这个终端停着，先回 courts-k8s 认一遍集群" >&2; return 1; }
+  function helm { kubectl; }
+  function kind { kubectl; }
+  echo "停。没连上，或者说不清是不是这个文件夹建的那一个"
+fi
 ```
 
-PowerShell 的第一行是 `$env:KUBECONFIG = "$PWD\kubeconfig"`。看后两行打出什么：
+```powershell
+$C = 'courts'
+Remove-Item Function:kubectl, Function:helm, Function:kind -ErrorAction SilentlyContinue
+$env:KUBECONFIG = "$PWD\kubeconfig"
+$WHICH = '{.clusters[0].cluster.certificate-authority-data} {.clusters[0].cluster.server}'
+$NOTHING = '^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+$LEFT = if (Test-Path kubeconfig) { try { Get-Content kubeconfig -ErrorAction Stop | Where-Object { $_ -notmatch $NOTHING } } catch { 'unreadable' } }
+$ON = kubectl config current-context 2>$null
+$MINE = kubectl config view --raw --minify -o jsonpath=$WHICH 2>$null
+$KIND = kind get kubeconfig --name $C 2>$null | Out-String
+$NOW = if ($KIND -match '(?m)^ *certificate-authority-data: (\S+)') { $CA = $Matches[1]; if ($KIND -match '(?m)^ *server: (\S+)') { "$CA $($Matches[1])" } }
+$ALL = kind get clusters
+$ASKED = $LASTEXITCODE -eq 0
+if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
+  "是同一个，接着用"
+} elseif ($ASKED -and -not $LEFT -and -not $NOW -and $ALL -notcontains $C) {
+  "还没有集群，现在建"
+} else {
+  $env:KUBECONFIG = "$PWD\no-cluster-$([guid]::NewGuid())"
+  function kubectl { Write-Warning "这个终端停着，先回 courts-k8s 认一遍集群" }
+  function helm { kubectl }
+  function kind { kubectl }
+  "停。没连上，或者说不清是不是这个文件夹建的那一个"
+}
+```
 
-- 有 `courts`，也有 `kind-courts`：是用这个文件夹建的，接着用。
-- 没有 `courts`，最后一行说 `current-context is not set`：还没有集群，现在建。把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。建好了，把最后一行再敲一遍，打出 `kind-courts` 才往下。
-- 有 `courts`，最后一行却不是 `kind-courts`：那一个不是用这个文件夹建的。不用它，也别删，换个名字另建，后面的 `courts` 和 `kind-courts` 跟着换。
-- 别的样子，比如说连不上 Docker，或者只有 `kind-courts`、没有 `courts`：停下来，后面的都别敲，先看 Docker 开着没有，连的是不是当初那一个。
+看它写的是什么：
+
+- “是同一个”：接着用。
+- “还没有集群”：现在建。把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。建好了，把上面那一段再敲一遍，写着“是同一个”才往下。
+- “停”：后面的都别敲。它已经让这个终端里的 `kubectl`、`helm` 和 `kind` 都不干活了，免得顺手改到别的。先看 Docker 开着没有，连的是不是当初那一个，弄好了再敲一遍。还是“停”，就是有一个 `courts`，可是跟这里记的对不上，或者这里记着一个，现在找不到了，再不然，这里的 `kubeconfig` 说不清是哪来的。集群和文件都不用，也都别删。换一个新文件夹，比如 `courts-k8s-2`，自己写的抄过去，`kubeconfig` 不抄；集群也换个名字，比如 `courts2`，上面那一段的第一行、后面用到的 `--name courts` 和收尾时删集群的那一段，都跟着换。
 
 `kubeconfig` 里有进集群用的凭证，不提交，也不贴给 AI。
 
@@ -184,7 +226,7 @@ kind load docker-image courts-odd:1 --name courts
 
 ### 清理
 
-不花钱，集群还占着内存。先看 `kubectl config current-context` 是 `kind-courts`，再 `kubectl delete -f web.yaml`，`kubectl get pods` 看还有没有请到旁边、忘了送走的。这一组还要接着做的，集群留着；不做了，回到 `courts-k8s`，敲下面这一段，第一段给 Mac 和 Linux，第二段给 PowerShell。每个集群有自己的一张证书，它拿现在这个 `courts` 的，跟 `kubeconfig` 里记的比，一样才删。集群里后来放的别的东西，也会一起没有，先想一想有没有要留的。
+不花钱，集群还占着内存。先回到 `courts-k8s`，把开头认集群的那一段再敲一遍，写着“是同一个”，才 `cd pods` 进去，接着 `kubectl delete -f web.yaml`，`kubectl get pods` 看还有没有请到旁边、忘了送走的。这一组还要接着做的，集群留着；不做了，回到 `courts-k8s`，敲下面这一段，第一段给 Mac 和 Linux，第二段给 PowerShell。每个集群有自己的一张证书，它拿现在这个 `courts` 的，跟 `kubeconfig` 里记的比，一样才删。集群里后来放的别的东西，也会一起没有，先想一想有没有要留的。
 
 ```bash
 export KUBECONFIG="$PWD/kubeconfig"

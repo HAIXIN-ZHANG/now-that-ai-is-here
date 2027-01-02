@@ -157,7 +157,7 @@ Listen for: Whatever really happened. The faster it goes, the less people often 
 
 **Step 4**
 
-I don't have to pick only one, and I needn't install them all. Coding tools may share an allowance with chat or have limits of their own, and that changes, so I look at the plan page myself. A paid Codex or Claude plan is recommended, and a free one is worth trying first. Hints: Think it through in chat, then let the tool do it. One job per conversation. If a search will find it, don't send the tool through the whole project.
+I don't have to pick only one, and I needn't install them all. Coding tools may share an allowance with chat or have limits of their own, and that changes, so I look at the plan page myself. I start with the one I already have, and a free plan is worth a try. If it keeps running out, I decide for myself whether to pay. Hints: Think it through in chat, then let the tool do it. One job per conversation. If a search will find it, don't send the tool through the whole project.
 
 Ask before moving on: Name one thing you wouldn't use AI for, and why.
 

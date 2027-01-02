@@ -89,20 +89,62 @@ Then try that check of yours, and see what happens when the database
 really isn't there.
 ```
 
-This whole group shares one small cluster called `courts`, the same one as in the last topic. Type these in `courts-k8s`, and type the first line again in every new terminal:
+This whole group shares one small cluster called `courts`, the same one as in the last topic. Another folder or another Docker can have one with that name too, so check which one it is before you change anything. Every cluster has a certificate and an address of its own. This compares those of today's `courts` with the ones in this folder's `kubeconfig`, and both have to match. Run it in `courts-k8s`, first thing in every new terminal. The first block is for Mac and Linux, the second for PowerShell:
 
 ```bash
+C=courts
+unset -f kubectl helm kind 2>/dev/null
 export KUBECONFIG="$PWD/kubeconfig"
-kind get clusters
-kubectl config current-context
+WHICH='{.clusters[0].cluster.certificate-authority-data} {.clusters[0].cluster.server}'
+NOTHING='^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+LEFT="$(ls -d kubeconfig >/dev/null 2>&1 && grep -vE "$NOTHING" kubeconfig 2>&1)"
+ON="$(kubectl config current-context 2>/dev/null)"
+MINE="$(kubectl config view --raw --minify -o jsonpath="$WHICH" 2>/dev/null)"
+NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '$1 == "certificate-authority-data:" {ca = $2} $1 == "server:" {at = $2} END {if (ca && at) print ca, at}')"
+if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
+  echo "It's the same one, so carry on"
+elif [ -z "$LEFT$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
+  echo "No cluster yet, so make one now"
+else
+  export KUBECONFIG=/dev/null
+  function kubectl { echo "This terminal is stopped. Check the cluster from courts-k8s first" >&2; return 1; }
+  function helm { kubectl; }
+  function kind { kubectl; }
+  echo "Stop. Not connected, or no telling whether it's the one made from this folder"
+fi
 ```
 
-In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. See what the last two lines print:
+```powershell
+$C = 'courts'
+Remove-Item Function:kubectl, Function:helm, Function:kind -ErrorAction SilentlyContinue
+$env:KUBECONFIG = "$PWD\kubeconfig"
+$WHICH = '{.clusters[0].cluster.certificate-authority-data} {.clusters[0].cluster.server}'
+$NOTHING = '^(apiVersion: v1|kind: Config|(clusters|contexts|users): (null|\[\])|current-context: ""|preferences: \{\})?$'
+$LEFT = if (Test-Path kubeconfig) { try { Get-Content kubeconfig -ErrorAction Stop | Where-Object { $_ -notmatch $NOTHING } } catch { 'unreadable' } }
+$ON = kubectl config current-context 2>$null
+$MINE = kubectl config view --raw --minify -o jsonpath=$WHICH 2>$null
+$KIND = kind get kubeconfig --name $C 2>$null | Out-String
+$NOW = if ($KIND -match '(?m)^ *certificate-authority-data: (\S+)') { $CA = $Matches[1]; if ($KIND -match '(?m)^ *server: (\S+)') { "$CA $($Matches[1])" } }
+$ALL = kind get clusters
+$ASKED = $LASTEXITCODE -eq 0
+if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
+  "It's the same one, so carry on"
+} elseif ($ASKED -and -not $LEFT -and -not $NOW -and $ALL -notcontains $C) {
+  "No cluster yet, so make one now"
+} else {
+  $env:KUBECONFIG = "$PWD\no-cluster-$([guid]::NewGuid())"
+  function kubectl { Write-Warning "This terminal is stopped. Check the cluster from courts-k8s first" }
+  function helm { kubectl }
+  function kind { kubectl }
+  "Stop. Not connected, or no telling whether it's the one made from this folder"
+}
+```
 
-- There's a `courts`, and a `kind-courts`. It was made from this folder, so carry on with it.
-- There's no `courts`, and the last line says `current-context is not set`. There's no cluster yet, so make one now. Save the lines below as `kind.yaml`, run `kind create cluster --name courts --config kind.yaml` and then `kubectl wait --for=condition=Ready nodes --all --timeout=90s`. The first time, it downloads an image of over 1 GB. Then run the last line again, and go on once it prints `kind-courts`.
-- There's a `courts`, but the last line isn't `kind-courts`. That one wasn't made from this folder. Don't use it and don't delete it. Make one under another name, and change `courts` in the `kind` commands and `kind-courts` to match.
-- Anything else, such as no connection to Docker, or a `kind-courts` without a `courts`. Stop, and don't type anything that comes after. See whether Docker is running, and whether it's the same Docker as before.
+See what it says:
+
+- “It's the same one”. Carry on with it.
+- “No cluster yet”. Make one now. Save the lines below as `kind.yaml`, run `kind create cluster --name courts --config kind.yaml` and then `kubectl wait --for=condition=Ready nodes --all --timeout=90s`. The first time, it downloads an image of over 1 GB. Then run the block above again, and go on once it says “It's the same one”.
+- “Stop”. Don't type anything that comes after. It has already stopped `kubectl`, `helm` and `kind` from doing anything in this terminal, so that you can't change the wrong one by accident. See whether Docker is running, and whether it's the same Docker as before, then run the block again. If it still says “Stop”, there's a `courts` that doesn't match what's written here, or there's one written here that can't be found any more, or there's no telling where this `kubeconfig` came from. Don't use the cluster or the file, and don't delete either. Make a new folder, such as `courts-k8s-2`, and copy over what you wrote, but not `kubeconfig`. Give the cluster another name too, such as `courts2`. Change it in the first line of the block above, in every `--name courts`, and in the block that deletes the cluster at the end.
 
 `kubeconfig` holds what's needed to get into the cluster, so don't commit it and don't paste it to an AI.
 
@@ -283,7 +325,7 @@ kubectl apply -f db.yaml -f gate.yaml
 
 ### Clean-up
 
-It costs nothing. Check that `kubectl config current-context` is `kind-courts` first, then run `kubectl delete -f gate.yaml -f db.yaml` and `kubectl delete pod visitor --ignore-not-found`. If you're carrying on with this group, keep the cluster. If not, go back to `courts-k8s`. The first block below is for Mac and Linux, the second for PowerShell. Every cluster has a certificate of its own. This compares the one in today's `courts` with the one in your `kubeconfig`, and deletes only if they match. Anything else you've put in the cluster since goes too, so think first whether there's something to keep.
+It costs nothing. Go back to `courts-k8s` and run the block from the beginning that checks the cluster. Only if it says “It's the same one”, `cd gate` again, then run `kubectl delete -f gate.yaml -f db.yaml` and `kubectl delete pod visitor --ignore-not-found`. If you're carrying on with this group, keep the cluster. If not, go back to `courts-k8s`. The first block below is for Mac and Linux, the second for PowerShell. Every cluster has a certificate of its own. This compares the one in today's `courts` with the one in your `kubeconfig`, and deletes only if they match. Anything else you've put in the cluster since goes too, so think first whether there's something to keep.
 
 ```bash
 export KUBECONFIG="$PWD/kubeconfig"
@@ -315,7 +357,7 @@ if ($NOW -and $NOW -eq $MINE) { kind delete cluster --name courts } else { "Stop
 
 Say first: Omar says “a few customers”. Let's count how many.
 
-Always do: open a terminal to play the customers, `kubectl exec deploy/courts-db -- node /srv/visit.mjs 40`. Three seconds later, in another terminal, `kubectl rollout restart deploy/courts-gate`. Both terminals need `KUBECONFIG` set first.
+Always do: open a terminal to play the customers, `kubectl exec deploy/courts-db -- node /srv/visit.mjs 40`. Three seconds later, in another terminal, `kubectl rollout restart deploy/courts-gate`. Check the cluster from `courts-k8s` in both terminals first.
 
 The time we did it, 179 came. 145 booked, 32 couldn't, and 2 found nobody answering.
 
