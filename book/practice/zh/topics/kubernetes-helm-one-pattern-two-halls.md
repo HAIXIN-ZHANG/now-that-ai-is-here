@@ -91,20 +91,48 @@ Helm 也记着，每装一次、改一次，是一个新的号。改坏了，`he
 东边三份，西边两份。
 ```
 
-这一组共用一个小集群，名字叫 `courts`，和上一个主题的是同一个。在 `courts-k8s` 里敲，每开一个新终端都要先敲第一行：
+这一组共用一个小集群，名字叫 `courts`，和上一个主题的是同一个。叫这个名字的，别的文件夹、别的 Docker 里也可能有，所以动手以前先认一认：每个集群有自己的一张证书，拿现在这个 `courts` 的，跟这个文件夹的 `kubeconfig` 里记的比。在 `courts-k8s` 里敲，每开一个新终端都要先敲一遍，第一段给 Mac 和 Linux，第二段给 PowerShell：
 
 ```bash
+C=courts
 export KUBECONFIG="$PWD/kubeconfig"
-kind get clusters
-kubectl config current-context
+MINE="$(awk '/certificate-authority-data/ {print $2}' kubeconfig 2>/dev/null)"
+ON="$(kubectl config current-context 2>/dev/null)"
+NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '/certificate-authority-data/ {print $2}')"
+if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
+  echo "是同一个，接着用"
+elif [ -z "$MINE$ON$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
+  echo "还没有集群，现在建"
+else
+  export KUBECONFIG="$PWD/no-cluster"
+  echo "停。没连上，或者不是这个文件夹建的那一个"
+fi
 ```
 
-PowerShell 的第一行是 `$env:KUBECONFIG = "$PWD\kubeconfig"`。看后两行打出什么：
+```powershell
+$C = 'courts'
+$env:KUBECONFIG = "$PWD\kubeconfig"
+$K = 'certificate-authority-data: (\S+)'
+$MINE = Select-String $K kubeconfig -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$ON = kubectl config current-context 2>$null
+$NOW = kind get kubeconfig --name $C 2>$null | Select-String $K | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$ALL = kind get clusters
+$ASKED = $LASTEXITCODE -eq 0
+if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
+  "是同一个，接着用"
+} elseif ($ASKED -and -not $MINE -and -not $ON -and -not $NOW -and $ALL -notcontains $C) {
+  "还没有集群，现在建"
+} else {
+  $env:KUBECONFIG = "$PWD\no-cluster"
+  "停。没连上，或者不是这个文件夹建的那一个"
+}
+```
 
-- 有 `courts`，也有 `kind-courts`：是用这个文件夹建的，接着用。
-- 没有 `courts`，最后一行说 `current-context is not set`：还没有集群，现在建。把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。建好了，把最后一行再敲一遍，打出 `kind-courts` 才往下。
-- 有 `courts`，最后一行却不是 `kind-courts`：那一个不是用这个文件夹建的。不用它，也别删，换个名字另建，后面的 `courts` 和 `kind-courts` 跟着换。
-- 别的样子，比如说连不上 Docker，或者只有 `kind-courts`、没有 `courts`：停下来，后面的都别敲，先看 Docker 开着没有，连的是不是当初那一个。
+看它写的是什么：
+
+- “是同一个”：接着用。
+- “还没有集群”：现在建。把下面这几行存成 `kind.yaml`，敲 `kind create cluster --name courts --config kind.yaml`，再敲 `kubectl wait --for=condition=Ready nodes --all --timeout=90s`。第一次要下载一个多 GB 的镜像。建好了，把上面那一段再敲一遍，写着“是同一个”才往下。
+- “停”：后面的都别敲。它已经让这个终端里的 `kubectl` 连不上任何集群，免得顺手改到别的。先看 Docker 开着没有，连的是不是当初那一个，弄好了再敲一遍。还是“停”，就是有一个 `courts`，可是跟这里记的对不上，或者这里记着一个，现在找不到了。不用它，也别删。换一个新文件夹，比如 `courts-k8s-2`，自己写的抄过去，`kubeconfig` 不抄；集群也换个名字，比如 `courts2`，上面那一段的第一行、后面用到的 `--name courts` 和收尾时删集群的那一段，都跟着换。
 
 `kubeconfig` 里有进集群用的凭证，不提交，也不贴给 AI。
 
@@ -190,7 +218,7 @@ kind load docker-image courts-hall:1.0 --name courts
 
 ### 清理
 
-不花钱。先看 `kubectl config current-context` 是 `kind-courts`，再 `helm list -A` 看清名字，`helm uninstall east -n east`、`helm uninstall west -n west`，最后 `kubectl delete namespace east west`，只删这两个。集群要不要留，照前面说的。
+不花钱。先回到 `courts-k8s`，把开头认集群的那一段再敲一遍，写着“是同一个”，才 `cd halls` 进去，接着 `helm list -A` 看清名字，`helm uninstall east -n east`、`helm uninstall west -n west`，最后 `kubectl delete namespace east west`，只删这两个。集群要不要留，照前面说的。
 
 ### 每步怎么带（只给 AI 看）
 

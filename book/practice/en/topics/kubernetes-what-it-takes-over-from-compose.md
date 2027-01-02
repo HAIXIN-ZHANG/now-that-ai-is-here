@@ -310,15 +310,45 @@ Listen for: It looks after programs that fall over by themselves. Somebody said 
 
 Say first: before anything else, make sure it's our own cluster we're talking to.
 
-Always do, in `courts-k8s`, and type the first line again in every new terminal:
+Always do, in `courts-k8s`, first thing in every new terminal. Every cluster has a certificate of its own. This compares the one in today's `courts` with the one in this folder's `kubeconfig`. The first block is for Mac and Linux, the second for PowerShell:
 
 ```bash
+C=courts
 export KUBECONFIG="$PWD/kubeconfig"
-kind create cluster --name courts --config kind.yaml
-kubectl config current-context
+MINE="$(awk '/certificate-authority-data/ {print $2}' kubeconfig 2>/dev/null)"
+ON="$(kubectl config current-context 2>/dev/null)"
+NOW="$(kind get kubeconfig --name "$C" 2>/dev/null | awk '/certificate-authority-data/ {print $2}')"
+if [ -n "$NOW" ] && [ "$NOW" = "$MINE" ] && [ "$ON" = "kind-$C" ]; then
+  echo "It's the same one, so carry on"
+elif [ -z "$MINE$ON$NOW" ] && ALL="$(kind get clusters)" && ! echo "$ALL" | grep -qx "$C"; then
+  echo "No cluster yet, so make one now"
+else
+  export KUBECONFIG="$PWD/no-cluster"
+  echo "Stop. Not connected, or not the one made from this folder"
+fi
 ```
 
-In PowerShell the first line is `$env:KUBECONFIG = "$PWD\kubeconfig"`. The third line has to print `kind-courts`. If it doesn't, stop, and don't type anything that comes after.
+```powershell
+$C = 'courts'
+$env:KUBECONFIG = "$PWD\kubeconfig"
+$K = 'certificate-authority-data: (\S+)'
+$MINE = Select-String $K kubeconfig -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$ON = kubectl config current-context 2>$null
+$NOW = kind get kubeconfig --name $C 2>$null | Select-String $K | ForEach-Object { $_.Matches[0].Groups[1].Value }
+$ALL = kind get clusters
+$ASKED = $LASTEXITCODE -eq 0
+if ($NOW -and $NOW -eq $MINE -and $ON -eq "kind-$C") {
+  "It's the same one, so carry on"
+} elseif ($ASKED -and -not $MINE -and -not $ON -and -not $NOW -and $ALL -notcontains $C) {
+  "No cluster yet, so make one now"
+} else {
+  $env:KUBECONFIG = "$PWD\no-cluster"
+  "Stop. Not connected, or not the one made from this folder"
+}
+```
+
+- “No cluster yet”: run `kind create cluster --name courts --config kind.yaml`. Then run the block again, and go on once it says “It's the same one”.
+- “Stop”: don't type anything that comes after. It has already cut `kubectl` in this terminal off from every cluster. See whether Docker is running, and whether it's the same Docker as before. If it still says “Stop”, don't use that cluster and don't delete it. Make a new folder without the old `kubeconfig`, and give the cluster another name, in the first line and in every `--name courts`.
 
 Wait until all three are standing before putting anything on them: `kubectl wait --for=condition=Ready nodes --all --timeout=90s`, and all three lines say `condition met`. If I hurry, all three copies crowd onto whichever machine was up first.
 
