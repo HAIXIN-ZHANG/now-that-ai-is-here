@@ -169,12 +169,52 @@ export const practicePage = defineRecipe({
 const sheet = { borderRadius: radius.large, background: 'token(colors.bg.surface)', boxShadow: elevation.card } as const;
 const ground = 'token(colors.bg.inset)';
 
+// The card of the small topic at the door. Unlike the drawing above, it stands upright and answers the pointer.
+export const signUpCard = defineRecipe({
+  className: 'sign-up-card',
+  base: {
+    display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', justifyItems: 'start', rowGap: '4px', width: '100%', maxWidth: '300px', padding: '20px',
+    borderRadius: radius.large, background: 'token(colors.bg.surface)', boxShadow: elevation.window, color: 'token(colors.fg.default)',
+    '& strong': { font: `700 1.1875rem/1.47 ${heading}` },
+    '& > :is(small, p)': { gridColumn: '1 / -1' },
+    '& small': { color: 'token(colors.fg.muted)', font: uiFont('label', 1.43) },
+    '&& p': { color: 'inherit', marginTop: '6px', font: '500 1.25rem/1.4 token(fonts.ui)', textAlign: 'start', fontVariantNumeric: 'tabular-nums' },
+    // The way back to three places keeps its corner, so that nothing moves when it appears.
+    '& button:first-of-type': { gridArea: '1 / 2', marginBlock: '-8px', marginInlineEnd: '-12px', '&:disabled': { visibility: 'hidden' } },
+    '& button:last-of-type': { gridColumn: '1 / -1', width: '100%', marginTop: '14px' },
+    '@media (forced-colors: active)': { border: '1px solid CanvasText' },
+  },
+});
+
+// One thing to do before choosing anything: the words, the card on its own ground, and the button under the words.
+const doorstep = {
+  '& .practice-doorstep': {
+    ...sheet, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 45%', gridTemplateRows: '1fr auto', background: `linear-gradient(to left, ${ground} 45%, token(colors.bg.surface) 0)`,
+    '& > div:first-child': { alignSelf: 'end', padding: '40px 40px 0' },
+    '& > div:last-child': { display: 'grid', justifyItems: 'start', gap: '14px', padding: '14px 40px 40px' },
+    '& > div:first-child > h2': { margin: 0, font: `700 1.75rem/1.43 ${heading}`, [phone]: { fontSize: '1.375rem' } },
+    '& > div:first-child > p': { marginTop: '10px', color: 'token(colors.fg.muted)', font: '400 1.0625rem/1.65 token(fonts.ui)', textWrap: 'pretty' },
+    '& .sign-up-card': { gridArea: '1 / 2 / -1 / 3', placeSelf: 'center', marginBlock: '40px' },
+    [tablet]: { '& > div:first-child': { paddingInline: '32px' }, '& > div:last-child': { paddingInline: '32px' } },
+    [phone]: {
+      display: 'block', padding: '20px 22px 22px', background: 'token(colors.bg.surface)', '& > div:first-child, & > div:last-child': { padding: 0 },
+      '& .sign-up-card': { maxWidth: 'none', marginBlock: '18px 20px', background: ground },
+    },
+  },
+} as const;
+
 const startingPoints = {
   '& .practice-choices': {
     display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 384px', gap: '24px', [tablet]: { gridTemplateColumns: 'minmax(0, 1fr)' },
     [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', gap: '14px' },
     '& h3': { font: `700 1.75rem/1.43 ${heading}`, [phone]: { fontSize: '1.375rem' } },
     '& p': { marginTop: '18px', color: 'token(colors.fg.muted)', font: '400 1.0625rem/1.65 token(fonts.ui)', textWrap: 'pretty', [phone]: { marginTop: '12px' } },
+  },
+  // With a small topic at the door, the two ways on are as wide as each other and neither has a picture.
+  '& .practice-choices[data-even]': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', [tablet]: { gridTemplateColumns: 'minmax(0, 1fr)' }, [phone]: { gridTemplateColumns: 'minmax(0, 1fr)' },
+    '& .practice-start': { display: 'block', background: 'token(colors.bg.surface)', '& p': { marginTop: '8px' } },
+    '& .practice-gap': { paddingTop: '40px', paddingInline: '40px', [tablet]: { paddingTop: '28px', paddingInline: '32px' }, [phone]: { paddingTop: '20px', paddingInline: '22px' } },
   },
   // The picture stands on its own ground at the end of the card.
   '& .practice-start': {
@@ -405,11 +445,11 @@ export const practiceIndex = defineRecipe({
       [tablet]: { gridTemplateColumns: 'minmax(0, 1fr)', '& p': { maxWidth: '32em' }, '& .resume-card': { width: 'auto', marginTop: '20px' } },
       [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', '& .resume-card': { width: 'auto', marginTop: '20px' } },
     },
-    ...startingPoints, ...directions, ...fields, ...newest, ...frontDoor,
+    ...doorstep, ...startingPoints, ...directions, ...fields, ...newest, ...frontDoor,
     '& .side-link': { fontSize: '1rem' },
     '& :is(.practice-later, .practice-notes)': { marginTop: '24px', color: 'token(colors.fg.muted)', font: uiFont('subhead', 1.6), [phone]: { marginTop: '18px' } },
     '& .practice-notes': { maxWidth: '720px', marginTop: '56px', [phone]: { marginTop: '44px' } },
-    '@media (forced-colors: active)': { '& :is(.practice-choices > div, .practice-directions > li, .practice-fields, .practice-updates)': { border: '1px solid CanvasText' } },
+    '@media (forced-colors: active)': { '& :is(.practice-doorstep, .practice-choices > div, .practice-directions > li, .practice-fields, .practice-updates)': { border: '1px solid CanvasText' } },
   },
 });
 

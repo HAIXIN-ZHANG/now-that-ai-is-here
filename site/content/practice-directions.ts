@@ -70,5 +70,5 @@ export const placePictures = (places: readonly PracticePlace[], locale: Practice
 
 /** What the practice page and the project's page set in the heading font. */
 const { title, where, fromZero, fillGap, hasDirection, onlyOne } = practiceWords.zh.front;
-export const practiceHeadings = [title, where, fromZero, fillGap, hasDirection, onlyOne, practiceWords.zh.preview.course,
+export const practiceHeadings = [title, where, fromZero, fillGap, hasDirection, onlyOne, practiceWords.zh.preview.course, ...practiceEditions.zh.doorstep?.topics.map(({ title }) => title) ?? [],
   ...directionLinks().map(({ name }) => name), ...practiceFields, ...practiceProject.versions.map(({ name }) => name)];

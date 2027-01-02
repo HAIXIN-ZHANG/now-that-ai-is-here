@@ -88,6 +88,12 @@ export function StartHere({ places, locale }: { places: readonly PracticePlace[]
   </section>;
 }
 
+/** The way into the small topic at the door. It is the strong action of the page until there is a place to return to. */
+export function OpenDoorstep({ topic, href, places, children }: { topic: string; href: string; places: readonly PracticePlace[]; children: string }) {
+  const { next } = useResume(places), known = useKnown([topic]);
+  return next || known ? <TextLink href={href}>{children}</TextLink> : <PrimaryLink opening href={href}>{children}</PrimaryLink>;
+}
+
 /** One strong action per page: the resume card takes over once there is a place to return to. A finished project needs none. */
 /** `first` is the number of the first version that is open. */
 export function OpenProject({ list, first, href, places, locale }: { list: string; first: number; href: string; places: readonly PracticePlace[]; locale: PracticeLocale }) {

@@ -2,7 +2,9 @@
   "releases": [
     {
       "date": "2027-01-02",
-      "new": [],
+      "new": [
+        "first-fix-minus-one-seat"
+      ],
       "changed": [
         "linux-server-find-your-way-and-the-logs",
         "linux-server-who-may-touch-which-file",
@@ -664,6 +666,7 @@
     }
   ],
   "fingerprints": {
+    "first-fix-minus-one-seat": "steps:de6209 code:e13b9f goals:67789c facts:34ac07",
     "command-line-what-a-terminal-is-and-moving-between-folders": "steps:d0b543 code:753170 goals:93b739 facts:1ae7b7",
     "command-line-install-vs-code-git-and-nodejs": "steps:fdf28f code:613108 goals:0728ad facts:b3ab7e",
     "command-line-absolute-and-relative-paths": "steps:60e665 code:6ab612 goals:167dad facts:35e896",
