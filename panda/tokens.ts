@@ -594,7 +594,10 @@ export const semanticTokens = defineSemanticTokens({
         "porcelain": { "ground": dayNight('#2456a6', '#234a8c'), "ink": dayNight('#f3f8ff', '#f3f8ff') },
         "dawn": { "ground": dayNight('#ffcf7a', '#6b4512'), "ink": dayNight('#4a2c05', '#ffecc7') },
         "market": { "ground": dayNight('#b9d68c', '#3b5224'), "ink": dayNight('#22380e', '#e9f6d3') },
-        "cement": { "ground": dayNight('#b9b6b0', '#45433f'), "ink": dayNight('#2b2925', '#f0ede6') }
+        "cement": { "ground": dayNight('#b9b6b0', '#45433f'), "ink": dayNight('#2b2925', '#f0ede6') },
+        "village": { "ground": dayNight('#f3dc6b', '#5c4d12'), "ink": dayNight('#3a3006', '#fbf0bd') },
+        "soy": { "ground": dayNight('#5a2418', '#5a2418'), "ink": dayNight('#ffd9a0', '#ffd9a0') },
+        "blackboard": { "ground": dayNight('#1f5a4c', '#1c4f43'), "ink": dayNight('#f4f8ef', '#f4f8ef') }
       }
     },
     // The bookmark that stands out of a shelf book. Names and values come from the Figma collection “Site / Shelf”.

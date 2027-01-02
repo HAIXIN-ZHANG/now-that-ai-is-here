@@ -9,7 +9,7 @@ const brush = `400 var(--size)/var(--line) "Home Brush", token(fonts.heading)`;
 const home = (name: string) => `token(colors.home.${name})`;
 const faces = { read: serif, practice: sans, shelf: brush } as const;
 const order = ['read', 'practice', 'shelf'] as const;
-const looks = ['life', 'work', 'guide', 'first', 'aiCode', 'backEnd', 'aiApp', 'yearZero', 'cat', 'doom', 'sock', 'wood', 'island', 'winter', 'print', 'egg', 'office', 'copy', 'basement', 'porcelain', 'dawn', 'market', 'cement'] as const;
+const looks = ['life', 'work', 'guide', 'first', 'aiCode', 'backEnd', 'aiApp', 'yearZero', 'cat', 'doom', 'sock', 'wood', 'island', 'winter', 'print', 'egg', 'office', 'copy', 'basement', 'porcelain', 'dawn', 'market', 'cement', 'village', 'soy', 'blackboard'] as const;
 /** The same rule for several names. */
 const each = <T extends string>(names: readonly T[], rule: (name: T) => [string, object]) => Object.fromEntries(names.map(rule)) as object;
 /** How long a chosen name takes to grow, and the marble to roll under it. */

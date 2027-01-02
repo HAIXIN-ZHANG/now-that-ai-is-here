@@ -107,7 +107,7 @@ function Updates({ books, titles }: { books: readonly ShelfRow[]; titles: CoverT
 
 /** The Chinese front page. Accepted Figma page 1381:2, 1 January 2027. The English one keeps its earlier design in landing-page.tsx. */
 export async function ChineseHome() {
-  const books = await shelfItems('zh'), places = allPlaces(), shelf = homeShelf(), titles = coverTitles(shelf);
+  const books = await shelfItems('zh'), places = allPlaces(), shelf = homeShelf(), everyBook = homeShelf(Infinity), titles = coverTitles(everyBook);
   const group = (id: BannerGroup['id'], name: string, banners: Banner[], picture: (banner: Banner, first: boolean) => ReactNode): BannerGroup =>
     ({ id, name, banners: banners.map((banner, i) => ({ ...banner, picture: picture(banner, !i) })) });
   const groups = [
@@ -130,7 +130,7 @@ export async function ChineseHome() {
         <Part id="read" className="home-read" title={sectionName('books', 'zh')} line="三本书，聊软件、工作和下班后的日子。"><HomeBooks items={books} /></Part>
         <Practice places={places} />
         {shelfIsOpen && <Shelf books={shelf} titles={titles} />}
-        <Updates books={shelf} titles={titles} />
+        <Updates books={everyBook} titles={titles} />
       </ArrivingSections>
     </div>
   </SeriesPage>;

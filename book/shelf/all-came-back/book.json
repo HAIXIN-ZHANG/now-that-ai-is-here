@@ -1,0 +1,38 @@
+{
+  "category": "novellas",
+  "tags": [
+    "campus",
+    "fantasy"
+  ],
+  "series": null,
+  "origin": "original",
+  "authorPart": "support",
+  "note": {
+    "zh": "这一本由 AI 执笔。"
+  },
+  "original": "zh",
+  "title": {
+    "zh": "全班都管我叫您"
+  },
+  "line": {
+    "zh": "高三开学，全班五十一个同学都从二十年后回来了，就我没有。他们对我客气得要命，可谁也不肯说为什么。"
+  },
+  "finished": {
+    "zh": true
+  },
+  "rights": {
+    "licence": "all-rights-reserved",
+    "author": {
+      "zh": "缸子太子与它们的球",
+      "en": "Jar & Prince and Their Blue Marble"
+    },
+    "year": 2027
+  },
+  "editions": {
+    "zh": {
+      "complete": true,
+      "published": "2027-01-02",
+      "latestChapter": "2027-01-02"
+    }
+  }
+}

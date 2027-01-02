@@ -10,7 +10,7 @@ import { lengthText } from './shelf-text.ts';
 // What only the Chinese home page says: the banners under its headline and the line of the day. Accepted Figma page 1381:2.
 
 /** A banner's two colours, by name: colors.home.banner in panda/tokens.ts. `plain` needs no choice. */
-export const looks = ['life', 'work', 'guide', 'first', 'aiCode', 'backEnd', 'aiApp', 'yearZero', 'cat', 'doom', 'sock', 'wood', 'island', 'winter', 'print', 'egg', 'office', 'copy', 'basement', 'porcelain', 'dawn', 'market', 'cement', 'plain'] as const;
+export const looks = ['life', 'work', 'guide', 'first', 'aiCode', 'backEnd', 'aiApp', 'yearZero', 'cat', 'doom', 'sock', 'wood', 'island', 'winter', 'print', 'egg', 'office', 'copy', 'basement', 'porcelain', 'dawn', 'market', 'cement', 'village', 'soy', 'blackboard', 'plain'] as const;
 type Look = typeof looks[number];
 export type Banner = { id: string; look: Look; href: string; over: string; lines: readonly string[]; action: string };
 
@@ -29,9 +29,12 @@ const directionBanners: readonly { model: string; look: Look; lines: readonly st
 /** Optional: a new shelf book goes first, with its title and the plain colours, until it has a line here. The lines are in the brush font, or `serif` in the font of the headings. */
 const shelfBanners: Record<string, { look: Look; lines: readonly string[]; serif?: true }> = {
   'dungeon-office': { look: 'basement', lines: ['打怪归他们，', '盒饭归我'], serif: true },
+  'village-chief': { look: 'village', lines: ['勇者睡一觉，', '村里过一年'], serif: true },
   'year-end-wood': { look: 'wood', lines: ['门板上四个字，', '重金求子'], serif: true },
-  'fake-only': { look: 'porcelain', lines: ['这个真是假的，', '这个我不会'], serif: true },
+  'all-came-back': { look: 'blackboard', lines: ['全班都回来了，', '就我没有'], serif: true },
+  'soy-sauce': { look: 'soy', lines: ['抢着不要的酱油厂，', '越救越走不掉'], serif: true },
   'year-zero-2027': { look: 'yearZero', lines: ['七岁男孩捡到', '一部手机，它', '来自2027年'] },
+  'fake-only': { look: 'porcelain', lines: ['这个真是假的，', '这个我不会'], serif: true },
   'morning-shop': { look: 'dawn', lines: ['还没到早晨，', '再睡一会儿'], serif: true },
   'same-place': { look: 'island', lines: ['两个人一起去，', '写回来两个岛'], serif: true },
   'market-spies': { look: 'market', lines: ['你那秤不准，', '你豆腐掺水'], serif: true },
