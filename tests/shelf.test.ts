@@ -17,6 +17,7 @@ import {
   booksPerBatch, filterOptions, filterShelf, moreOfTopics, newUntil, readShelfAddress, rowEdition, searchShelf, seriesBooks, shelfAddress, shelfOrders,
   similarBooks, sortShelf, type RowEdition, type ShelfList, type ShelfRow,
 } from '../site/content/shelf-list.ts';
+import { whenOver } from '../site/components/ui/use-fresh.ts';
 import { shelfIdProblem } from '../site/content/shelf-file.ts';
 import { fontCharacters, headingFontFile } from '../site/content/heading-font.ts';
 import { resolveReadingPosition, withdrawnChapter } from '../site/reading-progress/model.ts';
@@ -735,6 +736,33 @@ test('a book is new for 30 days, and a serial again once it is complete', () => 
   assert.equal(until(false, '2026-12-31', '2027-03-01'), '2027-01-29T16:00:00.000Z', 'one more chapter does not make a serial new');
   assert.equal(until(true, '2026-12-31', '2027-03-01'), '2027-03-30T16:00:00.000Z');
   assert.equal(until(false, null, null), null);
+});
+
+test('a mark goes out on a page that stays open, and on one that slept while its time came', t => {
+  const DAY = 86_400_000;
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
+  const page = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+  Object.assign(globalThis, { document: page });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'document'); });
+  let changed = 0;
+  // Longer than one timer can wait.
+  const stop = whenOver(30 * DAY, () => { changed += 1; });
+  t.mock.timers.tick(25 * DAY);
+  t.mock.timers.tick(5 * DAY - 1);
+  assert.equal(changed, 0);
+  t.mock.timers.tick(1);
+  assert.equal(changed, 1);
+  stop();
+
+  const stopAsleep = whenOver(31 * DAY, () => { changed += 1; });
+  t.mock.timers.setTime(32 * DAY);
+  page.dispatchEvent(new Event('visibilitychange'));
+  assert.ok(changed > 1);
+  const before = changed;
+  stopAsleep();
+  page.dispatchEvent(new Event('visibilitychange'));
+  t.mock.timers.tick(DAY);
+  assert.equal(changed, before);
 });
 
 test('a new category, tag or name moves no address, reading place or bookmark', t => {

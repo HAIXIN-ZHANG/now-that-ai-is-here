@@ -244,7 +244,7 @@ if ($NOW -and (Test-Path docker-here.txt) -and (Get-Content docker-here.txt) -eq
 
 Docker can be connected to some other computer, and one computer can have two of them running. The first time, this writes down which one it's connected to in `docker-here.txt`. After that it compares every time, and only if it's the same one does it have Terraform use it too, so that you don't build in one place and destroy in another. Run it again in this folder in every new terminal, and before you destroy things at the end. By then you should see only what was made this time.
 
-If it says “Stop”, don't go on, and don't delete `docker-here.txt` to get past it. Find out first which one you're connected to. It also stops if the folder has an old `terraform.tfstate` and no `docker-here.txt`. That was made with an earlier version of this page. Keep it as it is, start again in a new folder, and copy over what you wrote. Before you destroy the old set, check in its folder that it's yours. In `terraform show` every container has a line `id`. Run `docker inspect the-container-name --format '{{.Id}}'`, and the two have to be exactly the same. A volume has no number, so you go by the container that uses it. That means the container has to be there still, and both tables have to have been empty back then. Only if it all matches, run `echo "$NOW" > docker-here.txt`, or `$NOW > docker-here.txt` in PowerShell, run the block above again, and then follow the clean-up below. If one thing doesn't match, or you can't remember, don't destroy any of it. It costs nothing to keep.
+If it says “Stop”, don't go on, and don't delete `docker-here.txt` to get past it. Find out first which one you're connected to. It also stops if the folder has an old `terraform.tfstate` and no `docker-here.txt`. That was made with an earlier version of this page. Keep it as it is, start again in a new folder, and copy over what you wrote. To put the old set away, follow the part of the clean-up for a list without `labels`, and don't run `terraform destroy` on it.
 
 The first time, only go on if both are empty. If you get an error, stop and sort that out first. If there's something there, change `courts-check` to another word in `main.tf` and everything below, such as `courts-check2`, then look again. Don't carry on with what's there, and don't remove it. Volumes need the most care. If the name's already taken, Terraform doesn't mention it. It just picks up the old one, and at the end it deletes it as if it were its own. That's why the list puts a note on it, in the `labels` block. Before your first apply, change `kqxtmz` to any six letters of your own. Write them in your notes. At the end, that's how you'll know it.
 
@@ -284,7 +284,17 @@ How to write this for GitHub Actions, how the machine gets its permissions in th
 
 ### Clean-up
 
-It costs nothing, but the container's still running. In `courts-check`, run the Docker check from the beginning again. If it doesn't say “Stop” and gives no errors, run `docker volume ls --filter label=practice=your-six-letters` in the same terminal. If one of this time's volumes is missing from it, that one wasn't made this time, so stop and don't destroy anything. If there's no `labels` block in your list, you used an earlier version of this page and there's nothing to look for. Then only go on if you've compared the `id` of the containers, as described at the beginning. If they're all there, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. It's done when there's no `courts-check` in `docker ps -a` or `docker volume ls`. Delete `plan.out` too.
+It costs nothing, but the container's still running. See whether your list has a `labels` block, because there are two ways to do this.
+
+**If it has `labels`:** In `courts-check`, run the Docker check from the beginning again. If it doesn't say “Stop” and gives no errors, run `docker volume ls --filter label=practice=your-six-letters` in the same terminal. If one of this time's volumes is missing from it, that one wasn't made this time, so stop and don't destroy anything. If they're all there, run `terraform destroy`, check that it lists only the three things made this time, and then type `yes`. It's done when there's no `courts-check` in `docker ps -a` or `docker volume ls`. Delete `plan.out` too.
+
+**If it has no `labels`**, you most likely used an earlier version of this page. Nothing on the volume says whether it was made this time, so don't run `terraform destroy`. That would take the volume too. Put away only the containers:
+
+1. In that old folder, run `terraform show`. Every container has a line `id`, a long string. Take them one at a time.
+2. Run `docker inspect that-string --format '{{.Name}}'`. Only if it prints a name from this practice, such as `courts-check-web`, run `docker rm -f that-string`. Go by the id and not the name, so that you can't hit another one with the same name.
+3. If it says `no such object`, the container's gone already, or this isn't the Docker from back then. Stop there, and don't delete by name instead.
+
+Keep the volume. It costs nothing. Don't run `terraform apply` or `terraform destroy` in that folder again.
 
 ### Tutor notes and answer key (for the AI only)
 
