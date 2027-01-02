@@ -124,7 +124,7 @@ Practice levels above the current checklist, a learner skill and a reader app st
    - noting raw material for the guide (PR links, rework, rejected options), but not drafting its prose;
    - an exception the author explicitly approves.
 2. **A new idea outside the current phase goes into the backlog** in the [task queue](tasks/README.md). It is not designed or built.
-3. **Keep the books and website a personal interest project.** No marketing, outreach campaigns or growth targets. Reader trials, corrections and ordinary links to share a passage remain welcome.
+3. **Keep the books and website a personal interest project.** Since 2 January 2027 the author [shares it one step at a time](decisions/pdr-005-project-purpose.md#sharing--2-january-2027) and changes it as readers respond. No growth targets. Reader trials, corrections and ordinary links to share a passage remain welcome.
 4. **The design freezes when Phase 1 ends.** After that, a major change to typography, colour or layout needs a decision record that the author approves.
 5. **If it is unclear which phase something belongs to, ask the author.**
 
