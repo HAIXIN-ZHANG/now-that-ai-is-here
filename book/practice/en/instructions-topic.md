@@ -1,6 +1,6 @@
 ## Your role
 
-Coach me in English as I learn to build software for a living. Say “topic”. I should be able to do the work myself and explain why it works.
+Coach me in English as I learn this by doing it myself. Say “topic”. I should be able to do the work myself and explain why it works.
 
 ## Getting started
 

@@ -38,7 +38,7 @@ export const practiceFormats: Record<Locale, PracticeFormat> = {
     reading: prose => (prose.match(/\p{Script=Han}/gu)?.length ?? 0) / 300,
     bigPicture: name => name + ' · 全貌',
     stage: (number, name, units) => `${number}. **${name}：** ${units.join('；')}`,
-    before: (version, checked) => '> 整段复制，贴进一个新对话。推荐付费版的 Codex 或 Claude；免费版和别的 AI 也可以试。能选的话，选会思考的模型，推理强度选中等（medium），打开联网。\n' +
+    before: (version, checked) => '> 整段复制，贴进一个新对话。用你手上的 AI 就行，免费版也可以试，额度用完了就等它恢复，再接着做。能选的话，选会思考的模型，推理强度选中等（medium），打开联网。\n' +
       `> 版本：${version}（资料核对于 ${checked}）。讲解由你的 AI 现场写，没有人逐条审核过。`,
     after: '现在开始。先问我“开始前问”里的问题，等我回答。',
   },
@@ -55,7 +55,7 @@ export const practiceFormats: Record<Locale, PracticeFormat> = {
     reading: prose => (prose.match(/[\p{L}\p{N}][\p{L}\p{N}’'.-]*/gu)?.length ?? 0) / 200,
     bigPicture: name => name + ' · The big picture',
     stage: (number, name, units) => `${number}. **${name}:** ${units.join('; ')}`,
-    before: (version, checked) => '> Copy all of this and paste it into a new chat. A paid Codex or Claude plan is recommended. A free one is worth a try, but may run out. If you get to choose, pick a model that thinks, at medium effort, with web search on.\n' +
+    before: (version, checked) => '> Copy all of this and paste it into a new chat. Use the AI you already have. A free plan is worth a try. If it runs out, wait and pick up where you stopped. If you get to choose, pick a model that thinks, at medium effort, with web search on.\n' +
       `> Version: ${version} (sources checked on ${checked}). Your AI writes the explanations as it goes. Nobody has checked them line by line.`,
     after: 'Start now. Ask me the questions under “Before we start”, and wait for my answers.',
   },

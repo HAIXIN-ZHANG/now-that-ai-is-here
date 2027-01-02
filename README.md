@@ -43,7 +43,7 @@ The book follows a course sign-up. Here you build one. Each job opens with a few
 
 [Start with the first job](https://haixin-zhang.github.io/now-that-ai-is-here/practice/course-signup/) · [从第一件事开始](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/course-signup/) · [How it works](https://haixin-zhang.github.io/now-that-ai-is-here/practice/how-to-use/) · [怎么用](https://haixin-zhang.github.io/now-that-ai-is-here/zh/practice/how-to-use/)
 
-The prompts are written for a paid Codex or Claude plan. The site has no accounts, grades or certificates.
+Readers use the AI they already have. A free plan is worth a try, though it may run out partway. The site has no accounts, grades or certificates.
 
 ## Where Does the Saved Time Go?
 

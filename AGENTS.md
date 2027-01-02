@@ -28,7 +28,7 @@ The author decides goals, voice, scope and publication, and can swap the tools i
 
 ## Before starting
 
-1. Read the [roadmap](docs/roadmap.md) for the order of work and [what is on hold](docs/roadmap.md#current-holds). New ideas go in its list. This is a personal interest project, so plan no marketing.
+1. Read the [roadmap](docs/roadmap.md) for the order of work and [what is on hold](docs/roadmap.md#current-holds). New ideas go in its list. This is a personal interest project. The author shares it with readers one step at a time, and posts and accounts are the author's own. Never invent readers, numbers or reviews.
 2. Work on a branch in `.local/worktrees/<task>`, never in the author's checkout. One writer edits a worktree at a time.
 3. When you continue someone else's work, first check that they have stopped, then look at the branch, open pull requests and uncommitted changes. Leave work you cannot place as it is, and ask.
 

@@ -70,7 +70,7 @@ const zh = {
     fieldFacts: (lists: number, topics: number) => `${lists} 份，${topics} 个主题`,
     updates: '最近更新',
     allUpdates: (section: string, updates: string) => `${section}的${updates}`,
-    costs: '推荐用付费版的 Codex 或 Claude。免费版和别的 AI 也可以试，用量可能不够一次做完。AWS 和 AI API 另外收费，清单里会标出来。',
+    costs: '用你手上的 AI 就能开始，免费版也可以试。额度用完会停，等它恢复了再接着做，付费版宽裕一些。AWS 和 AI API 另外收费，清单里会标出来。',
     resume: '接着来',
   },
 
@@ -134,7 +134,7 @@ const zh = {
     description: '挑一个主题，把 prompt 贴给你自己的 AI，照着做。用哪个 AI、哪里会花钱、做到一半怎么接着来。',
     dek: '这里没有老师，也没有视频。带你做的是你自己的 AI，我们给它写好了怎么带。',
     steps: '三步就开始',
-    stepLines: ['挑一个主题，按“复制 prompt”', '打开 Codex 或 Claude，开一个新对话，贴进去', '回答它开头的几个问题，照着做'],
+    stepLines: ['挑一个主题，按“复制 prompt”', '打开你的 AI，开一个新对话，贴进去', '回答它开头的几个问题，照着做'],
     chat: '大概是这样聊的',
     chatLine: '示意。你的 AI 说法会不一样。',
     speaker: { ai: 'AI 说：', reader: '你说：' },
@@ -150,8 +150,8 @@ const zh = {
     rules: '我们跟它说好了：不替你写完，没看到你的结果，不说“对了”。它忘了，你就提醒一句。',
     which: '用哪个 AI',
     assistants: [
-      ['推荐', '付费版的 Codex 或 Claude。'],
-      ['也可以试', '它们的免费版，还有 Gemini、Grok。用量可能不够一次做完。'],
+      ['手上有的', 'ChatGPT、Claude、Gemini，有哪个用哪个。免费版也可以试，额度用完会停，等它恢复了再接着做。'],
+      ['常常用完', '再考虑付费版的 Codex 或 Claude，中途停下来的时候少一些。'],
       ['能选的话', '选会思考的模型，推理强度选中等，打开联网。'],
     ],
     halfway: '做到一半停了',
@@ -160,7 +160,7 @@ const zh = {
     /** In place of the rows below while no topic that costs extra is open. */
     costsLine: null as string | null,
     costRows: [
-      ['AI', 'Codex、Claude 的月费，你自己付。'],
+      ['AI', '免费版不花钱。想订阅，月费直接付给它们，不经过这里。'],
       ['另外收费', 'AWS 和 AI API。要自己注册账户，费用也由你自己承担。'],
       ['练完', '一定要清理。没删的东西可能一直收钱，这笔钱也是你的。'],
     ],
@@ -207,7 +207,7 @@ const zh = {
     out: '做完有',
     folder: '在哪做',
     cost: '费用',
-    costLine: '推荐用付费版的 Codex 或 Claude，免费版也可以试，用量可能不够一次做完。',
+    costLine: '用你手上的 AI 就能开始，免费版也可以试。额度用完会停，等它恢复了再接着做。',
     paidHeading: '这个主题要另外花钱',
     paidLines: {
       aws: ['账户要你自己注册，要填手机号和付款方式。产生的费用由你自己承担。',
@@ -227,7 +227,7 @@ const zh = {
     closePrompt: '收起全文',
     wholePrompt: 'prompt 全文',
     afterCopying: '卡住了，回到这一页，下面有三句现成的话。',
-    paste: '打开 Codex 或 Claude，开一个新对话，贴进去，回答它开头的几个问题。',
+    paste: '打开你的 AI，开一个新对话，贴进去，回答它开头的几个问题。',
     settings: '能选的话，选会思考的模型，推理强度选中等，打开联网。',
     toText: '回到讲解',
 
@@ -249,7 +249,7 @@ const zh = {
     restNotWritten: '后面的还没写',
     backToList: (list: string) => `回到${spaced(list)}清单`,
     backToProject: (project: string) => `回到${spaced(project)}`.trim(),
-    tellMe: 'AI 讲错了，卡住了，中途不想做了，都可以告诉我。不要写名字、公司、密码和密钥。',
+    tellMe: 'AI 讲错了，卡住了，中途不想做了，都可以告诉我。没有 GitHub 账号也行：复制反馈格式，回给发你链接的人，或者贴到那个帖子下面。不要写名字、公司、密码和密钥。',
     copyFeedback: '复制反馈格式',
     ask: '去 GitHub 提问',
     feedback: (topic: string, version: string) => `反馈
@@ -267,7 +267,7 @@ AI 讲错、漏讲或跑偏的地方：
 
 export type PracticeWords = typeof zh;
 
-const costs = 'A paid Codex or Claude plan is recommended. A free one is worth a try, but may run out. AWS and AI API topics cost extra.';
+const costs = 'Start with the AI you already have. A free plan is worth a try. If it runs out, wait and pick up where you stopped. AWS and AI API topics cost extra.';
 const whereAndCost = 'You do this in your own AI, not on this site. ' + costs;
 const counted = (count: number, one: string) => count === 1 ? '1 ' + one : `${count} ${one}s`;
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -383,7 +383,7 @@ const en: PracticeWords = {
     description: 'There’s no teacher here and no videos. Your own AI takes you through it, and we’ve written down how it should.',
     dek: 'There’s no teacher here and no videos. Your own AI takes you through it, and we’ve written down how it should.',
     steps: 'Three steps and you’re off',
-    stepLines: ['Pick a topic and press “Copy the prompt”.', 'Open Codex or Claude, start a new chat and paste it in.', 'Answer its first few questions and do what it asks.'],
+    stepLines: ['Pick a topic and press “Copy the prompt”.', 'Open your AI, start a new chat and paste it in.', 'Answer its first few questions and do what it asks.'],
     chat: 'It goes something like this',
     chatLine: 'A made-up chat. Yours won’t go word for word.',
     speaker: { ai: 'AI: ', reader: 'You: ' },
@@ -398,8 +398,8 @@ const en: PracticeWords = {
     rules: 'We’ve asked it not to finish things for you, and not to say “that’s right” before it has seen your result. If it forgets, remind it.',
     which: 'Which AI',
     assistants: [
-      ['Best', 'Codex or Claude, on a paid plan.'],
-      ['Worth a try', 'A free plan, or another AI such as Gemini or Grok. It may run out.'],
+      ['To start', 'The one you already have: ChatGPT, Claude or Gemini. A free plan is worth a try. If it runs out, wait and pick up where you stopped.'],
+      ['If it keeps running out', 'Think about a paid Codex or Claude plan. It stops less often.'],
       ['Settings', 'A model that thinks, at medium effort, with web search on.'],
     ],
     halfway: 'Stopping halfway',
@@ -407,7 +407,7 @@ const en: PracticeWords = {
     costs: 'What costs money',
     costsLine: costs + ' Whatever you pay for, you pay the provider directly.',
     costRows: [
-      ['AI', 'A paid Codex or Claude plan is recommended. A free one is worth a try, but may run out.'],
+      ['AI', 'A free plan costs nothing. If you subscribe, you pay the provider, not this site.'],
       ['Extra', 'AWS and AI API topics cost extra. You open the account and pay the bill.'],
       ['Afterwards', 'Always clean up. Anything you leave running can go on charging you.'],
     ],
@@ -471,7 +471,7 @@ const en: PracticeWords = {
     closePrompt: 'Close the prompt',
     wholePrompt: 'The whole prompt',
     afterCopying: 'Stuck later? Come back here. There are three lines ready to paste, further down.',
-    paste: 'Open Codex or Claude, start a new chat, paste it in and answer its first few questions.',
+    paste: 'Open your AI, start a new chat, paste it in and answer its first few questions.',
     settings: 'If you get to choose, pick a model that thinks, at medium effort, with web search on.',
     toText: 'Back to the explanation',
 
@@ -493,7 +493,7 @@ const en: PracticeWords = {
     restNotWritten: 'That’s the last one',
     backToList: list => `Back to the ${list} checklist`,
     backToProject: () => 'Back to the enrolment site',
-    tellMe: 'Did the AI get something wrong? Did you get stuck, or give up halfway? You can tell me about any of it. Leave out names, companies, passwords and keys.',
+    tellMe: 'Did the AI get something wrong? Did you get stuck, or give up halfway? You can tell me about any of it. No GitHub account? Copy the feedback form and send it to whoever gave you the link, or post it where you found it. Leave out names, companies, passwords and keys.',
     copyFeedback: 'Copy the feedback form',
     ask: 'Ask on GitHub',
     feedback: (topic, version) => `Feedback

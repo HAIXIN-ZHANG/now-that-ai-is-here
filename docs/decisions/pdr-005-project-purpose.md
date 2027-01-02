@@ -42,6 +42,10 @@ What stays the same: it is a personal project with no marketing, prices or growt
 
 The order and upkeep points are the PM's proposal from the author's direction. They take effect when the author approves this change for merge.
 
+## Sharing · 2 January 2027
+
+The author decided to show the project to people now, in steps, and to keep improving it from what they say. Practice goes first. New features wait for what readers ask for. This replaces "no marketing" in the sections below. The rest stays: a personal project, no growth targets, no promise of a job, and no invented readers, numbers or reviews. The author makes every post and account.
+
 ## Personal project · 11 December 2026
 
 The author writes the three works and maintains the site for enjoyment. This supersedes the earlier promotion, acquisition and campaign measurement proposals below. Publishing an edition, inviting readers to try it and listening to criticism remain part of the work. Readers can still recommend, share or reuse material under the existing licences. This decision sets no new terms for them.
