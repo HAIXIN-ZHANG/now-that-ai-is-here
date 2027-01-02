@@ -12,15 +12,34 @@ import { SeriesPage } from '../series-page.tsx';
 import { TextLink } from '../ui/text-link.tsx';
 import { monthAndDay, UpdateChange } from '../updates/update-text.tsx';
 import { FieldTabs } from './field-tabs.tsx';
-import { OpenProject, ResumePractice } from './practice-controls.tsx';
+import { OpenDoorstep, OpenProject, ResumePractice } from './practice-controls.tsx';
 import { OpeningPicture } from './opening-picture.tsx';
+import { SignUpCard } from './sign-up-card.tsx';
 import { SignUpPreview } from './sign-up-preview.tsx';
 
 type InLocale = { locale: PracticeLocale };
 
+/** One small thing to do before choosing anything: a card that goes wrong in front of the reader, and the topic that mends it. */
+function Doorstep({ list, places, locale }: { list: PracticeList; places: PracticePlace[] } & InLocale) {
+  const { topic: practiceTopic, topicPath } = practiceEditions[locale], { front: { doorstep: words }, topic: { doorstepFacts } } = practiceWords[locale];
+  const topic = practiceTopic(list.topics[0]!.id);
+  if (!topic) return null;
+  return <section className="practice-doorstep" aria-labelledby="doorstep">
+    <div>
+      <h2 id="doorstep">{topic.name}</h2>
+      <p>{topic.line}{words.invitation}</p>
+    </div>
+    <SignUpCard locale={locale} />
+    <div>
+      <small>{topic.time} · {doorstepFacts}</small>
+      <OpenDoorstep topic={topic.id} href={topicPath(list, topic.id)} places={places}>{words.start}</OpenDoorstep>
+    </div>
+  </section>;
+}
+
 function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLocale) {
   const words = practiceWords[locale].front;
-  const { project, lists, paths, listPath, roughTime } = practiceEditions[locale];
+  const { project, lists, paths, listPath, roughTime, doorstep } = practiceEditions[locale];
   const { slug, versions } = project;
   const gaps = ['git-and-github', 'sql-and-postgres', 'debugging'].flatMap(id => lists.filter(list => list.slug === id));
   const jobHunting = paths.find(path => path.slug === 'job-hunting');
@@ -40,16 +59,17 @@ function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLoca
   }
   return <section aria-labelledby="where">
     <h2 id="where">{words.where}</h2>
-    <div className="practice-choices">
+    <div className="practice-choices" data-even={doorstep && true}>
       <div className="practice-start">
         <div>
           <h3>{words.fromZero}</h3>
           <p>{words.fromZeroLine}</p>
           {locale === 'zh' && <ol className="practice-track">{versions.map(({ name, number }, index) =>
             <li key={name} style={number === index + 1 ? undefined : { counterReset: 'version ' + (number - 1) }}>{name}</li>)}</ol>}
-          <OpenProject list={slug} first={versions[0]!.number} href={listPath(slug)} places={places} locale={locale} />
+          {doorstep ? <TextLink href={listPath(slug)}>{words.openProject}</TextLink>
+            : <OpenProject list={slug} first={versions[0]!.number} href={listPath(slug)} places={places} locale={locale} />}
         </div>
-        <SignUpPreview locale={locale} />
+        {!doorstep && <SignUpPreview locale={locale} />}
       </div>
       <div className="practice-gap">
         <h3>{words.fillGap}</h3>
@@ -65,11 +85,11 @@ function StartingPoints({ places, locale }: { places: PracticePlace[] } & InLoca
 
 /** The lists of a field, each with the line that its own page opens with. */
 function FieldLists({ lists, locale }: { lists: PracticeList[] } & InLocale) {
-  const { listState, listPath, writtenTopics } = practiceEditions[locale], { notWritten, topics } = practiceWords[locale];
+  const { listState, listPath, topicPath, topic: practiceTopic, writtenTopics } = practiceEditions[locale], { notWritten, topics } = practiceWords[locale];
   return <ul className="practice-field-lists">{lists.map(list => {
-    const empty = listState(list) === 'empty';
-    const words = <><strong>{list.name}</strong>{' '}<small>{empty ? notWritten : topics(writtenTopics(list))}</small>{' '}{list.overview && <span>{list.overview.line}</span>}</>;
-    return <li key={list.slug}>{empty ? <div>{words}</div> : <Link prefetch={false} href={listPath(list.slug)}>{words}</Link>}</li>;
+    const empty = listState(list) === 'empty', door = list.leadsTo ? practiceTopic(list.topics[0]!.id) : null;
+    const words = <><strong>{list.name}</strong>{' '}<small>{empty ? notWritten : topics(writtenTopics(list))}</small>{' '}{(list.overview ?? door) && <span>{(list.overview ?? door)!.line}</span>}</>;
+    return <li key={list.slug}>{empty ? <div>{words}</div> : <Link prefetch={false} href={door ? topicPath(list, door.id) : listPath(list.slug)}>{words}</Link>}</li>;
   })}</ul>;
 }
 
@@ -116,7 +136,7 @@ function RelatedChapters() {
 /** Accepted Chinese frames 1284:4394, 1284:4746 and 1284:4959, and English A–C on page 25. */
 export function PracticeIndex({ locale }: InLocale) {
   const words = practiceWords[locale].front;
-  const { root, allPlaces, fields, lists: practiceLists, writtenTopics, guide, moreInChinese } = practiceEditions[locale];
+  const { root, allPlaces, fields, lists: practiceLists, writtenTopics, guide, doorstep, moreInChinese } = practiceEditions[locale];
   const places = allPlaces(), directions = directionLinks(locale);
   const frontDoor = locale === 'en' && !directions.length;
   return <SeriesPage className={practiceIndex()} locale={locale} language={footerLanguage(locale, root)}>
@@ -130,6 +150,7 @@ export function PracticeIndex({ locale }: InLocale) {
         </div>
         <ResumePractice places={places} pictures={placePictures(places, locale)} locale={locale} />
       </div>
+      {doorstep && <Doorstep list={doorstep} places={places} locale={locale} />}
       <StartingPoints places={places} locale={locale} />
       {frontDoor ? <ProjectStages /> : <section aria-labelledby="directions">
         <h2 id="directions">{words.hasDirection}</h2>

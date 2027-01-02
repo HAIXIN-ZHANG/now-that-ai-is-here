@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { BlockContent, DefinitionContent, PhrasingContent } from 'mdast';
 import { practiceWords, type PracticeLocale } from '../../config/practice-words.ts';
 import { nodeText } from '../../content/markdown.ts';
+import { CopyLine } from './practice-controls.tsx';
+import { SignUpCard } from './sign-up-card.tsx';
 import type { TopicBlock, TopicPicture, TopicText as Text } from '../../content/topic-text.ts';
 
-// Draws the text before the prompt. It is plainer than a chapter: no copy buttons, captions or passage links.
+// Draws the text before the prompt. It is plainer than a chapter: no captions or passage links, and a copy button only where the text asks for one.
 const paragraphs = (nodes: readonly (BlockContent | DefinitionContent)[]) => nodes.flatMap(node => node.type === 'paragraph' ? node.children : []);
 
 /** A short piece of code stays on one line. A long one may break between its words, and only then inside one. */
@@ -50,6 +52,9 @@ function Lines({ code, lang }: { code: string; lang: string }) {
   });
 }
 
+/** A long line of code to copy may break before a dot, and not inside a word. */
+const breakAtDots = (code: string) => code.split(/(?=\.\w)/).map((part, index) => <Fragment key={index}>{index > 0 && <wbr />}{part}</Fragment>);
+
 function Picture({ picture }: { picture: TopicPicture }) {
   if (picture.kind === 'pieces') return <figure className="topic-pieces">
     <p>{picture.pieces.map((piece, index) => <span key={index}>{piece}</span>)}</p>
@@ -76,10 +81,11 @@ function Block({ block, locale }: { block: TopicBlock; locale: PracticeLocale })
         <tbody>{rows.map(row => <tr key={nodeText(row)}>{row.children.map((cell, index) => <td key={index}><Inline nodes={cell.children} /></td>)}</tr>)}</tbody>
       </table>;
     }
-    case 'example': return <div className="topic-example">
-      <pre><code><Lines code={block.code} lang={block.lang} /></code></pre>
+    case 'live': return <SignUpCard locale={locale} />;
+    case 'example': return <><div className="topic-example">
+      <pre><code>{block.copy ? breakAtDots(block.code) : <Lines code={block.code} lang={block.lang} />}</code></pre>
       {block.output !== undefined && <><p>{practiceWords[locale].topic.printed}</p><pre><samp>{block.output}</samp></pre></>}
-    </div>;
+    </div>{block.copy && <div className="topic-example-copy"><CopyLine source={{ text: block.code }} locale={locale}>{practiceWords[locale].topic.copyCode}</CopyLine></div>}</>;
     case 'picture': return <Picture picture={block.picture} />;
   }
 }

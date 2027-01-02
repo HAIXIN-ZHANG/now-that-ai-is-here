@@ -148,8 +148,9 @@ export function practiceTopicData(from: PracticeList, topic: PracticeTopic, loca
     '@type': 'LearningResource', '@id': reference(route, 'topic'), name: topic.name, url: publicUrl(route), description: plain(topic.line),
     inLanguage: searchLanguage[locale], author: author(locale), teaches: topic.goals.map(goal => plain(goal.text)),
     ...(minutes ? { timeRequired: `PT${minutes}M` } : {}),
-    isPartOf: collection(list.name, listPath(list.slug), locale),
-  }, breadcrumbs(locale, [practiceStep(locale), { name: list.name, route: listPath(list.slug) }, { name: topic.name, route }])];
+    // The topic at the door belongs to the section: its page does not name its list.
+    isPartOf: list.leadsTo ? collection(practiceWords[locale].section, practiceEditions[locale].root, locale) : collection(list.name, listPath(list.slug), locale),
+  }, breadcrumbs(locale, [practiceStep(locale), ...list.leadsTo ? [] : [{ name: list.name, route: listPath(list.slug) }], { name: topic.name, route }])];
 }
 
 /** JSON that cannot close its script element or start another one. */

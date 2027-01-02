@@ -107,19 +107,21 @@ function Finished({ list, topic, listed, locale }: Props & { listed: boolean }) 
 }
 
 export function PracticeTopicPage({ list, topic, locale }: Props) {
-  const { topic: practiceTopic, project, listPath, topicPath, placeId } = practiceEditions[locale];
+  const { topic: practiceTopic, root, lists, project, listPath, topicPath, placeId } = practiceEditions[locale];
   const position = list.topics.findIndex(item => item.id === topic.id), entry = list.topics[position];
+  // The topic at the door has no contents and no neighbours. It leads to the first topic of a list or the project.
+  const onward = list.leadsTo ? [project, ...lists].find(({ slug }) => slug === list.leadsTo) : undefined;
   // The next one that can be opened. Topics still being written are passed over.
-  const next = entry && list.topics.find((item, index) => index > position && practiceTopic(item.id));
-  const { level, advice, paid, topic: words } = practiceWords[locale], place = placeId(list, topic.id);
-  const facts = [...entry ? [advice[entry.advice], level[entry.level]] : [], ...topic.text ? [words.reading(topic.text.minutes)] : [], words.doing(topic.time)];
+  const from = onward ?? list, next = entry && from.topics.find((item, index) => (onward || index > position) && practiceTopic(item.id));
+  const { section, level, advice, paid, topic: words } = practiceWords[locale], place = placeId(list, topic.id);
+  const facts = onward ? [topic.time, words.doorstepFacts] : [...entry ? [advice[entry.advice], level[entry.level]] : [], ...topic.text ? [words.reading(topic.text.minutes)] : [], words.doing(topic.time)];
   const route = topicPath(list, topic.id);
   return <SeriesPage locale={locale} language={footerLanguage(locale, route)}>
     <ReaderLandingHeader locale={locale} section="practice" language={practicePair(locale, route)} />
     <div className={pageColumn() + ' ' + topicRecipe()} data-topic="">
       <div className="topic-body"><div className="topic-bar">
-        <BackLink href={listPath(list.slug)}>{list.name}</BackLink>
-        {entry && <TopicContents position={`${position + 1} / ${list.topics.length}`} locale={locale}>
+        {onward ? <BackLink href={root}>{section}</BackLink> : <BackLink href={listPath(list.slug)}>{list.name}</BackLink>}
+        {entry && !onward && <TopicContents position={`${position + 1} / ${list.topics.length}`} locale={locale}>
           <OnThisPage topic={topic} className="topic-list" locale={locale} />
           <Contents list={list} current={position} locale={locale} />
         </TopicContents>}
@@ -141,7 +143,7 @@ export function PracticeTopicPage({ list, topic, locale }: Props) {
       <div className="topic-after">
         <Help locale={locale} />
         <Finished list={list} topic={topic} listed={Boolean(entry)} locale={locale} />
-        {next ? <NextTopic from={place} to={placeId(list, next.id)} href={topicPath(list, next.id)}>
+        {next ? <NextTopic from={place} to={placeId(from, next.id)} href={topicPath(from, next.id)}>
           <span><small>{words.next}</small><strong>{next.title}</strong></span><span aria-hidden="true">›</span>
         </NextTopic> : entry && <Link prefetch={false} href={listPath(list.slug)}>
           <span><small>{position === list.topics.length - 1 ? words.last : words.restNotWritten}</small><strong>{(list === project ? words.backToProject : words.backToList)(list.name)}</strong></span><span aria-hidden="true">›</span>

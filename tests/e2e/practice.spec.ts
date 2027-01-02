@@ -77,9 +77,29 @@ test('on a phone the contents open at the topic the reader is on, and the page s
   expect(await page.evaluate(() => window.scrollY)).toBe(300);
 });
 
+test('the card at the door sells a seat that is not there, and its topic leads to the project', { tag: '@smoke' }, async ({ page }) => {
+  await open(page, '/zh/practice/');
+  const card = page.getByRole('group', { name: '一张报名卡片，可以按' }), enrol = card.getByRole('button', { name: '报名' }), again = card.getByRole('button', { name: '再来一次' });
+  for (const left of [2, 1, 0, -1]) {
+    await expect(again).toBeHidden();
+    await enrol.click();
+    await expect(card.getByRole('status')).toHaveText(`还剩 ${left} 个位子`);
+  }
+  await again.click();
+  // The button that was pressed is gone, so the keyboard goes on from the one beside it.
+  await expect(enrol).toBeFocused();
+  await expect(card.getByRole('status')).toHaveText('还剩 3 个位子');
+  await page.getByRole('link', { name: '修好它' }).click();
+  await expect(page.locator('h1')).toHaveText('还剩 -1 个位子');
+  await expect(card).toBeVisible();
+  await expect(page.getByRole('button', { name: '复制这段代码' })).toBeVisible();
+  await page.locator('a[rel="next"]').click();
+  await expect(page).toHaveURL(at(`/zh/practice/course-signup/${practiceProject.topics[0]!.id}/`));
+});
+
 test('the project starts at its first topic and goes on to the next', { tag: '@smoke' }, async ({ page }) => {
   await open(page, '/zh/practice/');
-  await page.getByRole('link', { name: '从第 1 版开始' }).click();
+  await page.getByRole('link', { name: '打开这个项目' }).click();
   await page.getByRole('link', { name: '从第 1 个开始' }).click();
   for (const topic of practiceProject.topics.slice(0, 2)) {
     await expect(page.locator('h1')).toHaveText(topic.title);
@@ -161,7 +181,7 @@ test('a finished list offers nothing to go on with', async ({ page }) => {
   const topics = practiceList('learning-with-ai').topics.map(topic => topic.id);
   await store(page, { 'vctw.practice.v1': JSON.stringify({ last: topics[0], known: topics, checked: [] }) });
   await page.reload();
-  await expect(page.getByRole('link', { name: '从第 1 版开始' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '修好它' })).toBeVisible();
   await expect(resume(page)).toHaveCount(0);
 });
 

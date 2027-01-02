@@ -948,6 +948,20 @@
   ],
   "lists": [
     {
+      "slug": "first-fix",
+      "name": "先修一个小毛病",
+      "field": "通用基础",
+      "leadsTo": "course-signup",
+      "topics": [
+        {
+          "id": "first-fix-minus-one-seat",
+          "title": "还剩 -1 个位子",
+          "level": "beginner",
+          "advice": "first"
+        }
+      ]
+    },
+    {
       "slug": "command-line",
       "name": "命令行和环境",
       "field": "通用基础",

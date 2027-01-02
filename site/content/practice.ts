@@ -25,6 +25,8 @@ export type PracticeList = {
   slug: string; name: string; field: string;
   // One prompt that serves the whole list until each topic has its own.
   shared?: string; overview?: Overview; topics: CatalogueTopic[];
+  // A list of one small topic that stands at the door. Its page goes back to the front page, and on to this list or project.
+  leadsTo?: string;
 };
 // One system the reader builds, in versions. It borrows most of its topics from the checklists,
 // so it reads like a list with its own order, contents and next topic. A version that is written has
@@ -186,6 +188,8 @@ export function createEdition(locale: Locale, { open, lists, paths, project, mor
   const listed = new Map(lists.flatMap(list => list.topics.map(topic => [topic.id, list] as const)));
   const everyList = open ? [project, ...lists] : [];
 
+  /** The small topic on the front page, where this edition has one. */
+  const doorstep = lists.find(({ leadsTo }) => leadsTo);
   const listPath = (slug: string) => root + slug + '/';
   const topicPath = (list: PracticeList, id: string) => listPath(list.slug) + id + '/';
   /** The checklist a topic belongs to. A project borrows topics from several. */
@@ -352,7 +356,7 @@ export function createEdition(locale: Locale, { open, lists, paths, project, mor
   };
 
   return {
-    locale, open, root, guide, title, lists, paths, project, moreInChinese, fields: [...new Set(lists.map(item => item.field))],
+    locale, open, root, guide, title, lists, paths, project, doorstep, moreInChinese, fields: [...new Set(lists.map(item => item.field))],
     list, listPath, topicPath, canonicalTopicPath, home, folderLine, topic, source, overviewPrompt,
     placeId, places, allPlaces, routes, topicAddress, stageTime, roughTime, writtenTopics, listState,
   };

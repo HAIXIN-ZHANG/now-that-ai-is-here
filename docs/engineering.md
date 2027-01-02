@@ -306,7 +306,10 @@ swift book/print/volume-two/samples.swift "$proof"
 - What an example prints follows it: a paragraph with only `打印出来：`, then a ` ```text ` block. The page puts both in one box.
 - `npm test` runs every ` ```js ` block alone and compares what it prints. Write ` ```js continues ` for a block that needs the ones before it, back to the last one that stands alone, and ` ```js not-run ` for one that must not run.
 - ` ```picture ` draws one of two figures. A conversation has a label on its first line, then `你：…` and `AI：…`, then `—— label ——` and the lines that are still in front of the model. A row of pieces has them on one line, separated by `｜`, with the caption below.
+- ` ```html copy ` gives an example a copy button, for code that the reader takes somewhere else. ` ```live ` with the word `sign-up` puts the enrolment card there, which works when it is pressed. [`sign-up-card.tsx`](../site/components/practice/sign-up-card.tsx) draws it.
 - The page counts the reading time: 300 Chinese characters a minute, 600 characters of code, rounded up.
+
+**The topic at the door.** A checklist with `"leadsTo"` holds one small topic. The first page of 动手做 opens with its card, and its own page goes back there and on to the first topic of the list or project that `leadsTo` names.
 
 **Words.** Every word of the topic page, the checklists and the first page of 动手做 that is not in a topic's file is in [`practice-words.ts`](../site/config/practice-words.ts), once for each language.
 

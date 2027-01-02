@@ -61,7 +61,9 @@ function linesOf(block: Exclude<TopicBlock, { kind: 'heading' }>): string[] {
     case 'paragraph': return [block.content.map(publicText).join('')];
     case 'list': return block.list.children.map(publicText);
     case 'table': return block.table.children.map(publicText);
-    case 'example': return [block.code, block.output ?? ''].join('\n').split('\n').filter(line => /[\p{L}\p{N}]/u.test(line));
+    // Code to copy is the starting code of the prompt, which search leaves out.
+    case 'example': return block.copy ? [] : [block.code, block.output ?? ''].join('\n').split('\n').filter(line => /[\p{L}\p{N}]/u.test(line));
+    case 'live': return [];
     case 'picture': return block.picture.kind === 'pieces' ? [block.picture.pieces.join(' '), ...block.picture.caption]
       : block.picture.parts.flatMap(({ label, lines }) => [label, ...lines.map(({ speaker, text }) => speaker + ' ' + text)]);
   }

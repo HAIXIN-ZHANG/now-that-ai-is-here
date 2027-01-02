@@ -59,7 +59,9 @@ const zh = {
     fillGap: '会一点，想补缺的',
     hasDirection: '已经有方向了？',
     onlyOne: '只想补一样？',
-    lead: '书里的事，自己做一遍。挑一个主题，把 prompt 贴给你的 AI，它一步一步带你做。',
+    lead: '用你手上的 AI 做一个能上线的项目，做到不看 AI 也讲得清。',
+    /** The small topic at the door. Its name and its line come from its own file. */
+    doorstep: { invitation: '先按按看，再让你的 AI 陪你把它修好。', start: '修好它' },
     howToUse: '第一次来？先看怎么用',
     fromZeroLine: '做一个课程报名系统。先做出能打开的网页，再一版一版加。',
     openProject: '打开这个项目',
@@ -99,6 +101,8 @@ const zh = {
     described: '示意图：一个报名网页，英语课，周日 10:00，还剩 3 个位子，写着小林，下面是报名',
     course: '英语课', when: '周日 10:00', seats: '还剩 3 个位子', someone: '小林', action: '报名',
   },
+  /** The same class as a card that can be pressed. It sells a seat that is not there, which is the point. */
+  card: { label: '一张报名卡片，可以按', left: (seats: number) => `还剩 ${seats} 个位子`, again: '再来一次' },
 
   /** The page of the starter project. */
   project: {
@@ -196,6 +200,9 @@ const zh = {
     onThisPage: '这一页',
     reading: (minutes: number) => `读约 ${minutes} 分钟`,
     doing: (time: string) => `动手${time}`,
+    /** On the small topic at the door, in place of its tags and its reading time. */
+    doorstepFacts: '不用装东西 · 没写过代码也行',
+    copyCode: '复制这段代码',
     toWork: '直接动手',
     toHelp: '卡住了，去拿一句话',
 
@@ -313,6 +320,7 @@ const en: PracticeWords = {
     hasDirection: 'Already know where you’re heading?',
     onlyOne: 'Just want to brush up on one thing?',
     lead: 'Try your hand at what the books describe. Pick a topic, paste its prompt into your own AI, and it takes you through one step at a time.',
+    doorstep: { invitation: 'Press it and see, then let your AI help you fix it.', start: 'Fix it' },
     howToUse: 'First time here? See how it works',
     fromZeroLine: 'Build an enrolment site. First a page that opens, then a bit more at a time.',
     openProject: 'Open the project',
@@ -349,6 +357,7 @@ const en: PracticeWords = {
     described: 'Drawing: a page for a Maths class on Sunday at 10:00, 3 places left, with the name Lin and the word Enrol.',
     course: 'Maths', when: 'Sunday 10:00', seats: '3 places left', someone: 'Lin', action: 'Enrol',
   },
+  card: { label: 'An enrolment card you can press', left: seats => `${seats} places left`, again: 'Start again' },
 
   project: {
     dek: 'Start with a page that opens, then build on it a version at a time. Stop after any of them and you’ve still got something that works.',
@@ -441,6 +450,8 @@ const en: PracticeWords = {
     onThisPage: 'On this page',
     reading: minutes => `${minutes} min read`,
     doing: time => 'about ' + time.replace(/^\d+ min/, '$& to do'),
+    doorstepFacts: 'nothing to install · no coding needed',
+    copyCode: 'Copy this code',
     toWork: 'Go straight to the prompt',
     toHelp: 'Stuck? Get a line to paste',
 

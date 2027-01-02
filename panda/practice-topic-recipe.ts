@@ -143,6 +143,8 @@ const reading = {
     '& > p': { margin: '14px 0 4px', paddingTop: '12px', borderTop: hairline, color: muted, font: uiFont('label', 1.43) },
     '& :is([data-line=command], [data-line=added])': { fontWeight: 700 }, '& :is([data-line=where], [data-line=removed])': { color: muted },
   },
+  '& .topic-example-copy': { marginTop: '4px', marginInlineStart: '-12px' },
+  '& .topic-text > .sign-up-card': { marginBlock: '24px 28px', marginInline: 'auto', [phone]: { maxWidth: 'none' } },
   '& .topic-text table': {
     display: 'table', width: '100%', borderCollapse: 'collapse', font: `400 1rem/1.625 ${ui}`, tableLayout: 'fixed',
     '& :is(th, td)': { paddingInline: 0 },
